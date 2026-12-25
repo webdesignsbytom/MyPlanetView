@@ -19,9 +19,9 @@ const T1 = '11111111-1111-4111-8111-111111111111';
 const T2 = '22222222-2222-4222-8222-222222222222';
 
 describe('the catalogue', () => {
-  it('holds about 80 animals, 30 wonders and 40 journeys, each key once', () => {
+  it('holds about 105 animals, 30 wonders and 40 journeys, each key once', () => {
     const count = (list) => ONE_SHOTS.filter((shot) => shot.list === list).length;
-    expect(count('WILDLIFE')).toBe(80);
+    expect(count('WILDLIFE')).toBe(105);
     expect(count('WONDERS')).toBe(32);
     expect(count('JOURNEYS')).toBe(43);
     expect(new Set(ONE_SHOTS.map((shot) => shot.key)).size).toBe(ONE_SHOTS.length);
@@ -39,6 +39,17 @@ describe('the catalogue', () => {
     }
     // Every group has something in it
     for (const list of ONE_SHOT_LISTS) for (const group of ONE_SHOT_GROUPS[list]) expect(ONE_SHOTS.some((s) => s.list === list && s.group === group), group).toBe(true);
+  });
+
+  // 25 Dec 2026, the user's wish: "a special category for nudibranch"
+  it('has a chapter of nudibranchs among the wildlife, after the ocean', () => {
+    expect(ONE_SHOT_GROUPS.WILDLIFE).toEqual(['safari', 'asia', 'americas', 'oceania', 'cold', 'ocean', 'nudibranchs', 'birds']);
+    const nudibranchs = ONE_SHOTS.filter((shot) => shot.group === 'nudibranchs');
+    expect(nudibranchs.every((shot) => shot.list === 'WILDLIFE')).toBe(true);
+    expect(nudibranchs.map((shot) => shot.key)).toEqual(
+      expect.arrayContaining(['spanish-dancer', 'blue-dragon', 'sea-bunny', 'spanish-shawl', 'hooded-nudibranch']),
+    );
+    expect(nudibranchs).toHaveLength(25);
   });
 
   it('has volcanoes, no disasters, the Big Five, and the four lines a flight crosses', () => {

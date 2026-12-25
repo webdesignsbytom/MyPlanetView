@@ -19,7 +19,7 @@ const PRINT =
 function PolaroidsCard({ progress, yours, ownMap, mapHref, onAdd = null, onShowList }) {
   const { stats, done } = cardNumbers(progress, yours);
   return (
-    <div data-card-option='polaroids' data-bucket-stats='' data-bucket-progress={done} className='grid w-full gap-8 justify-self-center pt-3 lg:w-3/4'>
+    <div data-card-option='polaroids' data-bucket-stats='' data-bucket-progress={done} className='grid w-full gap-8 justify-self-center pt-3 lg:w-[calc(100%-4rem)] xl:w-3/4'>
       <ul aria-label='The list in numbers' className='grid grid-cols-3 gap-3 sm:gap-10'>
         {stats.map((stat, index) => {
           const Icon = STAT_ICONS[stat.id];

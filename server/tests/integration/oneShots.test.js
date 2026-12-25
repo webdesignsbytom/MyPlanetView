@@ -163,4 +163,14 @@ describe('Life’s One Shots', () => {
       expect.objectContaining({ item: 'equator', source: 'FLIGHT' }),
     ]);
   });
+
+  // 25 Dec 2026, the user's wish: "a special category for nudibranch"
+  it('ticks a nudibranch from its own chapter, counted with the wildlife', async () => {
+    const res = await owner.agent.put(url('spanish-dancer')).send({ seenOn: '2025-06', countryCode: 'EG' });
+    expect(res.status).toBe(201);
+    expect(data(res).oneShot).toMatchObject({ itemKey: 'spanish-dancer', countryCode: 'EG', datePrecision: 'MONTH' });
+    const { badges } = data(await owner.agent.get(`/api/maps/${map.id}/badges`));
+    expect(badges.find((b) => b.key === 'oneshots-wildlife-10')).toMatchObject({ have: 3 });
+    expect(data(await owner.agent.delete(url('spanish-dancer')))).toEqual({ itemKey: 'spanish-dancer', ticked: false });
+  });
 });

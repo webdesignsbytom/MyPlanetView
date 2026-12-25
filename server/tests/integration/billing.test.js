@@ -173,8 +173,9 @@ describe('GET /billing', () => {
       // The founding members' price (docs/API.md "Founding members' price"): off here, as the
       // test settings have no founding prices
       founding: null,
-      includedMaps: 1,
-      freeEconomyMaps: 2,
+      // All 3 free maps on the plan (25 Dec 2026), none on Economy
+      includedMaps: 3,
+      freeEconomyMaps: 0,
       extraMapsPaid: 0,
       extraMapsGiven: 0,
       ownedMaps: 1,
@@ -264,7 +265,7 @@ describe('checkout', () => {
     expect(fake.openSessions.get(customer)).toHaveLength(1);
   });
 
-  it('refuses bad input, nothing to buy, an unverified address and a second subscription', async () => {
+  it('refuses bad input, nothing to buy and a second subscription, but not an unverified address', async () => {
     const { agent, user } = await signUp('Picky Buyer');
     for (const body of [
       { plan: 'GOLD', interval: 'MONTH' },
@@ -284,9 +285,26 @@ describe('checkout', () => {
     expect((await agent.post('/api/billing/checkout').send({ plan: 'PREMIUM', interval: 'MONTH' })).status).toBe(200);
     expect(callsTo('checkout.sessions.create').at(-1).args[0]).toMatchObject({ customer: `cus_it_${user.id}` });
 
+    // Paying needs no verified address (25 Dec 2026, the user's decision: the plan page straight
+    // after sign-up goes on to payment before the email link is clicked)
     const unverified = await signUp('Unverified Buyer', { verified: false });
-    expect((await unverified.agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'MONTH' })).status).toBe(403);
-    expect(fake.calls.filter((c) => c.name === 'checkout.sessions.create')).toHaveLength(1);
+    expect((await unverified.agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'MONTH' })).status).toBe(200);
+    expect(fake.calls.filter((c) => c.name === 'checkout.sessions.create')).toHaveLength(2);
+    // So does Stripe's portal, so whoever paid can always cancel (a mistyped address is never
+    // verified); the rest of billing still needs one
+    await givePlan(unverified.user.id, { plan: 'REGULAR', status: 'trialing' });
+    expect(data(await unverified.agent.post('/api/billing/portal').send({}))).toEqual({ url: 'https://billing.stripe.test/p/session' });
+    expect((await unverified.agent.post('/api/billing/change-plan').send({ plan: 'PREMIUM', interval: 'MONTH' })).status).toBe(403);
+    expect((await unverified.agent.post('/api/billing/extra-maps').send({ extraMaps: 1 })).status).toBe(403);
+  });
+
+  it('from the plan page after sign-up, comes back to the map setup, or the plan page when cancelled', async () => {
+    const { agent } = await signUp('New Buyer', { verified: false });
+    expect((await agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'YEAR', from: 'sign-up' })).status).toBe(200);
+    expect(callsTo('checkout.sessions.create')[0].args[0]).toMatchObject({
+      success_url: 'http://localhost:5173/welcome?billing=success',
+      cancel_url: 'http://localhost:5173/welcome/plan?billing=cancelled',
+    });
   });
 });
 
@@ -799,9 +817,34 @@ describe('complimentary memberships', () => {
     expect(events.some((e) => e.message.includes('Travel creator'))).toBe(false);
   });
 
+  // 25 Dec 2026, the user's wish: admins they hire can't touch the owner's (a developer's) account
+  it("a developer's memberships only a developer gives or ends", async () => {
+    const admin = await signUp('GrantAdminNotDev');
+    await prisma.user.update({ where: { id: admin.user.id }, data: { role: 'ADMIN' } });
+    const developer = await signUp('GrantDeveloper');
+    await prisma.user.update({ where: { id: developer.user.id }, data: { role: 'DEVELOPER' } });
+    const otherDeveloper = await signUp('GrantOtherDeveloper');
+    await prisma.user.update({ where: { id: otherDeveloper.user.id }, data: { role: 'DEVELOPER' } });
+
+    const url = `/api/users/admin/plan-grants/${developer.user.id}`;
+    const given = await otherDeveloper.agent.post(url).send({ plan: 'PREMIUM', forLife: true, extraMaps: 2 });
+    expect(given.status).toBe(201);
+    const grant = data(given).grant;
+
+    const refused = await admin.agent.post(url).send({ plan: 'REGULAR', months: 1 });
+    expect(refused.status).toBe(403);
+    expect(refused.body.message).toBe('Only a developer can manage developer accounts.');
+    expect((await admin.agent.patch(`/api/users/admin/end-plan-grant/${grant.id}`)).status).toBe(403);
+    expect(await prisma.planGrant.count({ where: { userId: developer.user.id } })).toBe(1);
+    expect(data(await developer.agent.get('/api/billing'))).toMatchObject({ plan: 'PREMIUM', source: 'COMPLIMENTARY', grant: { endsAt: '9999-12-31T00:00:00.000Z' } });
+
+    // Another developer still can
+    expect((await otherDeveloper.agent.patch(`/api/users/admin/end-plan-grant/${grant.id}`)).status).toBe(200);
+  });
+
   // 3 Dec 2026, the user's wish: Business for life on one map for some people, First Class on
   // all three for others, each set on its own
-  it('gives a membership for life with extra maps: they go on its plan, the rest stay on Economy', async () => {
+  it('gives a membership for life with extra maps: the 3 free maps and its extra ones on its plan', async () => {
     const admin = await signUp('LifeAdmin');
     await prisma.user.update({ where: { id: admin.user.id }, data: { role: 'ADMIN' } });
     const friend = await signUp('LifeFriend');
@@ -825,21 +868,21 @@ describe('complimentary memberships', () => {
     const tiers = async () => Object.fromEntries(data(await friend.agent.get('/api/maps')).maps.map((m) => [m.id, m.tier]));
     const planOfMap = async (mapId) => data(await friend.agent.get(`/api/maps/${mapId}`)).map;
 
-    // Business for life on one map: the main map is Business, the two free maps stay on Economy
+    // Business for life, no extra maps: all three free maps are Business (25 Dec 2026, the
+    // user's wish; it was the main map only, the other two on Economy)
     const business = await admin.agent.post(url).send({ plan: 'REGULAR', forLife: true, reason: 'A friend' });
     expect(business.status).toBe(201);
     expect(data(business).grant).toMatchObject({ plan: 'REGULAR', extraMaps: 0, endsAt: FOR_LIFE_ENDS_AT.toISOString(), active: true });
-    expect(await tiers()).toEqual({ [main.id]: 'PLAN', [second.id]: 'ECONOMY', [third.id]: 'ECONOMY' });
+    expect(await tiers()).toEqual({ [main.id]: 'PLAN', [second.id]: 'PLAN', [third.id]: 'PLAN' });
     expect(await planOfMap(second.id)).toMatchObject({
-      plan: { id: 'FREE' },
+      plan: { id: 'REGULAR' },
       accountPlan: { id: 'REGULAR' },
-      tier: 'ECONOMY',
-      // The upgrade dialog knows a trial wouldn't lift this map's limits
-      uploadRules: { plan: 'FREE', tier: 'ECONOMY' },
+      tier: 'PLAN',
+      uploadRules: { plan: 'REGULAR', tier: 'PLAN', keepsOriginals: true },
     });
-    expect(data(await friend.agent.get('/api/billing'))).toMatchObject({ plan: 'REGULAR', extraMapsPaid: 0, extraMapsGiven: 0 });
+    expect(data(await friend.agent.get('/api/billing'))).toMatchObject({ plan: 'REGULAR', extraMapsPaid: 0, extraMapsGiven: 0, economyMapIds: [] });
 
-    // First Class for life with 2 extra maps: all three maps are First Class
+    // First Class for life with 2 extra maps: the three are First Class, and two more maps can be
     const premium = data(await admin.agent.post(url).send({ plan: 'PREMIUM', forLife: true, extraMaps: 2 })).grant;
     expect(premium).toMatchObject({ plan: 'PREMIUM', extraMaps: 2, endsAt: FOR_LIFE_ENDS_AT.toISOString() });
     expect(await tiers()).toEqual({ [main.id]: 'PLAN', [second.id]: 'PLAN', [third.id]: 'PLAN' });
@@ -853,15 +896,15 @@ describe('complimentary memberships', () => {
       economyMapIds: [],
       lockedMapIds: [],
     });
-    // A fourth map is one of the free ones, on Economy
+    // A fourth map is one of the extra ones, First Class too
     const fourth = await newMap('Fourth');
-    expect((await tiers())[fourth.id]).toBe('ECONOMY');
+    expect(await planOfMap(fourth.id)).toMatchObject({ plan: { id: 'PREMIUM' }, tier: 'PLAN' });
 
-    // Ending it takes its extra maps with it (nothing is deleted)
+    // Ending it takes its extra maps with it (nothing is deleted): back to Business on the
+    // three free maps, and the fourth locked
     expect((await admin.agent.patch(`/api/users/admin/end-plan-grant/${premium.id}`)).status).toBe(200);
     expect(data(await friend.agent.get('/api/billing'))).toMatchObject({ plan: 'REGULAR', extraMapsGiven: 0 });
-    expect((await tiers())[main.id]).toBe('PLAN');
-    expect(Object.values(await tiers()).filter((tier) => tier === 'PLAN')).toHaveLength(1);
+    expect(await tiers()).toEqual({ [main.id]: 'PLAN', [second.id]: 'PLAN', [third.id]: 'PLAN', [fourth.id]: 'LOCKED' });
 
     const detail = await vi.waitFor(async () => {
       const rows = await prisma.appEvent.findMany({ where: { domain: 'billing', targetId: friend.user.id, action: 'Grant Create Success' } });

@@ -25,12 +25,19 @@ export const findPromoCodeByCode = (code) => prisma.promoCode.findUnique({ where
 
 export const findPromoCodeById = (id) => prisma.promoCode.findUnique({ where: { id }, select: PROMO_SELECT });
 
-/** The accounts using it: signed up with it and verified, or made in the last day (PROMO_UNVERIFIED_HOLD_MS). */
+/**
+ * The accounts using it: signed up with it and verified, made in the last day
+ * (PROMO_UNVERIFIED_HOLD_MS), or whose free days have started, verified or not (25 Dec 2026: a
+ * trial may start before the email link is clicked, and it still counts once the day is over).
+ */
 export const countPromoUses = (promoCodeId, now = new Date(), db = prisma) =>
   db.profile.count({
     where: {
       promoCodeId,
-      user: { OR: [{ emailVerified: true }, { createdAt: { gt: new Date(now.getTime() - PROMO_UNVERIFIED_HOLD_MS) } }] },
+      OR: [
+        { promoTrialUsedAt: { not: null } },
+        { user: { OR: [{ emailVerified: true }, { createdAt: { gt: new Date(now.getTime() - PROMO_UNVERIFIED_HOLD_MS) } }] } },
+      ],
     },
   });
 

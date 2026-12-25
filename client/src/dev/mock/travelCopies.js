@@ -108,7 +108,7 @@ export function parseCopyChoice(body) {
 
 // Choosing (server domain/travelCopies.js)
 
-// Never a hidden photo, never a video (its file is in Cloudflare Stream)
+// Never a hidden photo, never a video (its file is in Mux)
 export const isCopyable = (photo) => (photo.kind || 'PHOTO') === 'PHOTO' && !photo.hidden;
 const day = (value) => (value ? String(value).slice(0, 10) : null);
 // Oldest first, undated last (as Postgres sorts ascending), then the oldest made
@@ -192,7 +192,8 @@ export function pruneCopyRequests(db) {
   const travellers = new Set(db.travellers.map((t) => t.id));
   const users = new Set(db.users.map((u) => u.id));
   db.travelCopyRequests = (db.travelCopyRequests || []).filter(
-    (r) => maps.has(r.fromMapId) && maps.has(r.toMapId) && travellers.has(r.travellerId) && users.has(r.requestedById),
+    // A sent trip's copy has no traveller (docs/API.md "Sending a trip")
+    (r) => maps.has(r.fromMapId) && maps.has(r.toMapId) && (!r.travellerId || travellers.has(r.travellerId)) && users.has(r.requestedById),
   );
 }
 
@@ -211,7 +212,8 @@ export function copyView(r, { canDecide = false } = {}) {
     status: r.status,
     fromMap: mapOf(r.fromMapId),
     toMap: mapOf(r.toMapId),
-    traveller: { id: r.travellerId, name: traveller?.name ?? '' },
+    traveller: r.travellerId ? { id: r.travellerId, name: traveller?.name ?? '' } : null,
+    sent: !r.travellerId,
     requestedBy: { id: r.requestedById, name: asker?.name ?? '' },
     trips: r.tripIds.length,
     moments: r.momentIds.length,

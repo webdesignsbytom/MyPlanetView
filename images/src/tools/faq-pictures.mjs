@@ -3,12 +3,15 @@
 // "even more landscape", the passport open on both pages with the page round it; since 17 Dec
 // 2026, the user's wish, "3 images ... photos of the website", the three prints in its top; a
 // fourth on 19 Dec 2026, the user's wish: "4 photos with another one taken from the map page of
-// anything for now"): four screenshots of mock mode (`npm run dev:mock`, the demo couple's map), each 2:1, the
-// thing itself, never a page shrunk. On the map, every menu is put away
+// anything for now"): four screenshots, each 2:1, the thing itself, never a page shrunk. Three
+// are of mock mode (`npm run dev:mock`, the demo couple's map), every menu on the map put away
 // with the toolbar's "Hide the menus" tab, and the tab, the "Mock mode" badge
 // and the map's notes are hidden; the pointer rests on the sea, so no country wears the hover
 // colour. Shot at 1280 × 640, twice the pixels:
-//   world-map.png    Europe and the Mediterranean, zoomed in, its star stickers and strings
+//   plan.png         Settings open at Plan, the First Class stamp and the free month (25 Dec
+//                    2026, the user's choice, in place of Europe on the world map): the showcase
+//                    account's shot (Page Images, map-settings-plan-1440x900.png) cut to the panel,
+//                    2500 × 1250 from 190, 275
 //   passport.png     the whole book open at France with the page's navy round it (a 2:1 frame
 //                    centred on the book, the page bar hidden)
 //   country-map.png  the United States on its own map, one step in, with its landmark models
@@ -31,7 +34,7 @@ import sharp from 'sharp';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const outDir = resolve(root, 'client/src/assets/faq');
-const NAMES = ['world-map', 'passport', 'country-map', 'whole-world'];
+const NAMES = ['country-map', 'passport', 'plan', 'whole-world'];
 const WIDTHS = [480, 960];
 const RATIO = 1 / 2;
 

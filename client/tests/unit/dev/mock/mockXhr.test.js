@@ -57,14 +57,14 @@ describe('the upload interceptor', () => {
     expect(session.blobs.has(key)).toBe(false);
   });
 
-  it('answers tus requests to the mock Stream, with their headers', async () => {
+  it('answers a piece sent to the mock Mux upload, with its headers', async () => {
     const { uploadUrl } = createMockStreamUpload({ bytes: 9 });
     const xhr = new window.XMLHttpRequest();
-    xhr.open('HEAD', uploadUrl);
-    const done = await send(xhr);
-    expect(done.status).toBe(200);
-    expect(done.getResponseHeader('upload-offset')).toBe('0');
-    expect(done.getResponseHeader('UPLOAD-LENGTH')).toBe('9');
+    xhr.open('PUT', uploadUrl);
+    xhr.setRequestHeader('Content-Range', 'bytes 0-3/9');
+    const done = await send(xhr, new Blob(['abcd']));
+    expect(done.status).toBe(308);
+    expect(done.getResponseHeader('range')).toBe('bytes=0-3');
     expect(done.getResponseHeader('nope')).toBeNull();
   });
 

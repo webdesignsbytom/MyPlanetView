@@ -17,6 +17,11 @@ import { ROLES } from '../utils/constants/userConstants.js';
 
 const REASON_MAX = 200;
 
+// The admin rules for accounts (checkAdminAction) hold for memberships too: only a developer
+// gives or ends one on a developer's account (25 Dec 2026, the user's wish: admins they hire
+// can't touch the owner's account)
+const developerOnly = (target, req) => target?.role === ROLES.DEVELOPER && req.user.role !== ROLES.DEVELOPER;
+
 const grantView = (grant, now = new Date()) => ({
   id: grant.id,
   plan: grant.plan,
@@ -52,6 +57,7 @@ export const createGrantHandler = handler(DOMAINS.billing, 'Create plan grant', 
   const target = await findUserById(req.params.userId);
   if (!target) return notFound(req, res, DOMAINS.billing, EVENT_MESSAGES.userNotFound);
   if (target.id === req.user.id) return forbidden(req, res, DOMAINS.billing, EVENT_MESSAGES.cannotGrantSelf);
+  if (developerOnly(target, req)) return forbidden(req, res, DOMAINS.billing, EVENT_MESSAGES.cannotActOnDeveloper);
 
   const { plan, months, forLife = false, extraMaps = 0, reason } = req.body || {};
   const length = forLife === true ? months === undefined || months === null : forLife === false && isMonths(months);
@@ -78,6 +84,9 @@ export const createGrantHandler = handler(DOMAINS.billing, 'Create plan grant', 
 export const endGrantHandler = handler(DOMAINS.billing, 'End plan grant', async (req, res) => {
   const grant = isUuid(req.params.grantId) ? await findGrant(req.params.grantId) : null;
   if (!grant) return notFound(req, res, DOMAINS.billing, EVENT_MESSAGES.grantNotFound);
+  if (developerOnly(await findUserById(grant.userId), req)) {
+    return forbidden(req, res, DOMAINS.billing, EVENT_MESSAGES.cannotActOnDeveloper);
+  }
   const ended = await endGrantInDB(grant.id);
   if (!ended) return conflict(req, res, DOMAINS.billing, EVENT_MESSAGES.grantAlreadyEnded);
   logEvent(createBillingEvent({ user: req.user, action: 'Grant End Success', id: grant.id, targetId: grant.userId }));

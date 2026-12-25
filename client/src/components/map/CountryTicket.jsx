@@ -52,8 +52,8 @@ function CountryTicket({ title, titleLang = null, closeName = null, kicker, subt
   const punch = `${PUNCH} ${atlas ? PUNCH_LOOK.atlas : PUNCH_LOOK.poster}`;
   const columns = stub ? 'grid-cols-[6.5rem_minmax(0,1fr)] nophone:grid-cols-[15rem_minmax(0,1fr)]' : 'grid-cols-1';
   // A country's ticket is wider than the list's (16 Nov 2026): its forms (notes, moments)
-  // set fields side by side
-  const width = stub ? 'nophone:w-[min(56rem,calc(100vw_-_12rem))]' : 'nophone:w-[min(46rem,calc(100vw_-_12rem))]';
+  // set fields side by side; 5% wider again where the screen has room (25 Dec 2026)
+  const width = stub ? 'nophone:w-[min(58.8rem,calc(100vw_-_12rem))]' : 'nophone:w-[min(46rem,calc(100vw_-_12rem))]';
   // On a phone, while a form that needs the room is open (marked `data-ticket-form`: a
   // moment's), the stub steps aside and the content takes the ticket's whole width
   const formTakesStub = 'phone:group-has-[[data-ticket-form]]:hidden';

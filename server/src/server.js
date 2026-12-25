@@ -40,6 +40,7 @@ import { shopRouter } from './routes/shop.js';
 import previewRouter from './routes/previews.js';
 import sharedRouter from './routes/shared.js';
 import inviteRouter from './routes/invites.js';
+import tripOfferRouter from './routes/tripOffers.js';
 // Plans and payments
 import billingRouter from './routes/billing.js';
 import { stripeWebhookHandler } from './controllers/billing.js';
@@ -120,7 +121,7 @@ app.post(
   express.raw({ type: 'application/json', limit: '1mb' }),
   stripeWebhookHandler,
 );
-// Cloudflare Stream's notices (a video converted, or failed): raw body for the signature
+// Mux's notices (a video converted, or failed): raw body for the signature
 app.post(
   '/api/videos/stream-webhook',
   globalRateLimiter,
@@ -190,6 +191,7 @@ app.use('/api/shop', shopRouter);
 app.use('/go', offerClickRouter);
 app.use('/api/shared', sharedRouter);
 app.use('/api/invites', inviteRouter);
+app.use('/api/trip-offers', tripOfferRouter);
 app.use('/api/billing', billingRouter);
 
 app.get('/', (_req, res) => {

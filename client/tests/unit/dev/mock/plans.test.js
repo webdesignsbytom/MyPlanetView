@@ -118,25 +118,28 @@ describe('mapSlots', () => {
     return mock;
   };
 
-  it('gives the test user the main map and one paid extra on Business, then two on Economy, then locks', () => {
+  // 25 Dec 2026, the user's wish: all 3 free maps on the account's plan, none on Economy
+  it('gives the test user its three free maps and one paid extra on Business, then locks', () => {
     addMap('m1', { createdAt: iso(-30) });
     addMap('m2', { createdAt: iso(-20) });
     addMap('m3', { createdAt: iso(-10) });
     addMap('m4', { createdAt: iso(-5) });
     const slots = compare(USER);
-    expect(slots.tiers).toEqual({ [HOME_MAP]: 'PLAN', m1: 'PLAN', m2: 'ECONOMY', m3: 'ECONOMY', m4: 'LOCKED' });
-    expect(slots.canCreate).toBe(false);
+    expect(slots.tiers).toEqual({ [HOME_MAP]: 'PLAN', m1: 'PLAN', m2: 'PLAN', m3: 'PLAN', m4: 'LOCKED' });
+    expect(slots).toMatchObject({ economyIds: [], slots: 4, canCreate: false });
     expect(isMapLocked(map('m4'))).toBe(true);
     expect(mapPlanId(map('m1'))).toBe('REGULAR');
-    expect(mapPlanId(map('m2'))).toBe('FREE');
+    expect(mapPlanId(map('m2'))).toBe('REGULAR');
   });
 
   it('puts a chosen upgrade on the plan first, and a map in its grace on it always', () => {
     addMap('m1', { createdAt: iso(-30) });
-    addMap('m2', { createdAt: iso(-20), upgradedAt: iso(-1) });
+    addMap('m2', { createdAt: iso(-20) });
+    addMap('m4', { createdAt: iso(-15) });
+    addMap('m5', { createdAt: iso(-12), upgradedAt: iso(-1) });
     addMap('m3', { createdAt: iso(-10), graceUntil: iso(30) });
     const slots = compare(USER);
-    expect(slots.tiers).toMatchObject({ m2: 'PLAN', m3: 'PLAN', m1: 'ECONOMY' });
+    expect(slots.tiers).toMatchObject({ m5: 'PLAN', m3: 'PLAN', m1: 'PLAN', m2: 'PLAN', m4: 'LOCKED' });
   });
 
   // 3 Dec 2026: a membership's extra maps, free, as paid ones
@@ -145,25 +148,26 @@ describe('mapSlots', () => {
     sams('s1', -30);
     sams('s2', -20);
     sams('s3', -10);
-    // Business for life on one map: the main map only
+    // Business for life with no extra maps: the 3 free maps on Business, the 4th locked
     db().planGrants = [grant({ plan: 'REGULAR', endsAt: '9999-12-31T00:00:00.000Z', extraMaps: 0 })];
     expect(extraMapsGiven(SAM)).toBe(0);
-    expect(compare(SAM).tiers).toEqual({ [SAM_MAP]: 'PLAN', s1: 'ECONOMY', s2: 'ECONOMY', s3: 'LOCKED' });
-    // First Class for life with 2 extra maps: three on the plan
+    expect(compare(SAM).tiers).toEqual({ [SAM_MAP]: 'PLAN', s1: 'PLAN', s2: 'PLAN', s3: 'LOCKED' });
+    expect(mapPlanId(map('s2'))).toBe('REGULAR');
+    // First Class for life with 2 extra maps: the 4th on the plan too
     db().planGrants.push(grant({ endsAt: '9999-12-31T00:00:00.000Z', extraMaps: 2 }));
     expect(extraMapsGiven(SAM)).toBe(2);
-    expect(compare(SAM).tiers).toEqual({ [SAM_MAP]: 'PLAN', s1: 'PLAN', s2: 'PLAN', s3: 'ECONOMY' });
-    expect(mapPlanId(map('s2'))).toBe('PREMIUM');
-    expect(billingView(SAM)).toMatchObject({ extraMapsPaid: 0, extraMapsGiven: 2, economyMapIds: ['s3'] });
+    expect(compare(SAM).tiers).toEqual({ [SAM_MAP]: 'PLAN', s1: 'PLAN', s2: 'PLAN', s3: 'PLAN' });
+    expect(mapPlanId(map('s3'))).toBe('PREMIUM');
+    expect(billingView(SAM)).toMatchObject({ extraMapsPaid: 0, extraMapsGiven: 2, economyMapIds: [], lockedMapIds: [] });
     // An ended membership gives none
     db().planGrants = [grant({ endsAt: iso(-1), extraMaps: 2 })];
     expect(extraMapsGiven(SAM)).toBe(0);
-    expect(compare(SAM).tiers.s1).toBe('ECONOMY');
+    expect(compare(SAM).tiers.s3).toBe('LOCKED');
   });
 
   it('agrees with the server for Sam (no plan, one map) and with no maps at all', () => {
     expect(compare(SAM).canCreate).toBe(true);
-    expect(compare('nobody')).toMatchObject({ slots: 1, used: 0, canCreate: true });
+    expect(compare('nobody')).toMatchObject({ slots: 3, used: 0, canCreate: true });
   });
 
   it('gives a transferred map grace only when its new owner has no free slot', () => {
@@ -304,8 +308,8 @@ describe('billingView', () => {
       grant: null,
       promoTrial: null,
       inviteOffer: null,
-      includedMaps: 1,
-      freeEconomyMaps: 2,
+      includedMaps: 3,
+      freeEconomyMaps: 0,
       extraMapsPaid: 1,
       ownedMaps: 1,
       economyMapIds: [],

@@ -1,5 +1,5 @@
 // Mock mode only: First Class videos (docs/API.md "Videos"), as the server's
-// controllers/videos.js: starting an upload to (the mock) Cloudflare Stream, then saving
+// controllers/videos.js: starting an upload to (the mock) Mux, then saving
 // it as a video on the map, PROCESSING until the mock has "converted" it (../stream.js).
 import { deny, fail, ok, route } from '../mockAdapter';
 import { placeOnMap } from '@/utils/map/ukNations';
@@ -87,7 +87,7 @@ export function registerVideoRoutes() {
     if (!country.ok) return fail(400, MESSAGES.country);
     const video = mockStreamVideo(ticket.uid);
     if (!video?.arrived) return fail(400, MESSAGES.notArrived);
-    // The country's videos, with the final country: full -> 409, and the Stream video goes
+    // The country's videos, with the final country: full -> 409, and the Mux video goes
     const place = country.value && placeOnMap(country.value, target.map.splitUk);
     const full = countryCapProblem(target.map, place, 'VIDEO');
     if (full) {

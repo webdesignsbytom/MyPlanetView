@@ -20,7 +20,7 @@ const TICKS = Array.from({ length: 24 }, (_, i) => i * 15);
 function CompassCard({ progress, yours, ownMap, mapHref, onAdd = null, onShowList }) {
   const { stats, items, done, share, percent } = cardNumbers(progress, yours);
   return (
-    <div data-card-option='compass' className='atlas-card grid w-full items-center gap-8 justify-self-center px-6 py-7 text-atlas-cream sm:px-10 lg:w-3/4 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12'>
+    <div data-card-option='compass' className='atlas-card grid w-full items-center gap-8 justify-self-center px-6 py-7 text-atlas-cream sm:px-10 lg:w-[calc(100%-4rem)] xl:w-3/4 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12'>
       <div
         role='progressbar'
         aria-label='Ticked off'

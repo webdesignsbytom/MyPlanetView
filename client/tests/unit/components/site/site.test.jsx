@@ -5,6 +5,7 @@ import SiteHeader from '@/components/site/SiteHeader';
 import SitePage from '@/components/site/SitePage';
 import { useAtlasDocument, useAtlasLook } from '@/components/site/siteLook';
 import { ABOUT_PAGE_URL, ADMIN_OFFERS_PAGE_URL, ADMIN_PAGE_URL, HOME_PAGE_URL, LOGIN_PAGE_URL } from '@/utils/constants/routes';
+import { BOOK_OPEN_ICON, IMAGE_ICON } from '@/utils/data/svgIcons';
 import { renderPage, signedIn } from '../../pages/renderPage';
 
 // The atlas look's page pieces (3 Dec 2026): the site's top bar (the home page's, which
@@ -105,6 +106,15 @@ describe('SiteHeader’s stamp and menu', () => {
     expect(logout.querySelector('.nav-icon svg')).toBeTruthy();
     // Logout goes nowhere, so no arrow (20 Dec 2026, the user's wish)
     expect(logout.querySelector('.nav-arrow')).toBeNull();
+  });
+
+  // 25 Dec 2026, the user's wish: the scrapbook's icon an open book, not the photo
+  it('gives the Scrapbook an open book for its icon, not a photo', () => {
+    renderPage(<SiteHeader />, { path: ABOUT_PAGE_URL, auth: signedIn() });
+    const icon = item('Scrapbook').querySelector('.nav-icon svg');
+    expect(icon.getAttribute('viewBox')).toBe(BOOK_OPEN_ICON.viewBox);
+    expect(icon.querySelector('path').getAttribute('d')).toBe(BOOK_OPEN_ICON.paths[0]);
+    expect(icon.querySelector('path').getAttribute('d')).not.toBe(IMAGE_ICON.paths[0]);
   });
 
   // 20 Dec 2026, the user's wish: "i want the menu button like the selected button in the menu.

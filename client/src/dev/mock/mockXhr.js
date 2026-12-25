@@ -3,12 +3,12 @@
 // - photos PUT their files (utils/photos/putFile.js) to presigned URLs on
 //   MOCK_UPLOAD_ORIGIN. Like the real bucket, it refuses (403) a PUT whose Content-Type or
 //   size isn't the signed one (./uploads.js);
-// - videos go to the mock Cloudflare Stream on MOCK_STREAM_ORIGIN as tus does it
-//   (tus-js-client: HEAD, then PATCHes; ./stream.js), which refuses a video that still
-//   holds a location.
+// - videos go to the mock Mux upload on MOCK_STREAM_ORIGIN in pieces (PUTs with a
+//   Content-Range, utils/photos/streamUpload.js; ./stream.js), which refuses a video that
+//   still holds a location.
 import { MOCK_UPLOAD_ORIGIN } from './mockAdapter';
 import { receiveMockUpload } from './uploads';
-import { MOCK_STREAM_ORIGIN, answerTus } from './stream';
+import { MOCK_STREAM_ORIGIN, answerUpload } from './stream';
 
 const ANSWER_AFTER_MS = 200;
 
@@ -63,7 +63,7 @@ export function installUploadInterceptor() {
         receiveMockUpload(this.mockUrl, body, this.mockHeaders['content-type'] ?? null).then(answer, () => answer(500));
         return;
       }
-      answerTus(this.mockMethod, this.mockUrl, this.mockHeaders, body).then(
+      answerUpload(this.mockMethod, this.mockUrl, this.mockHeaders, body).then(
         ({ status, headers }) => answer(status, headers),
         () => answer(500),
       );

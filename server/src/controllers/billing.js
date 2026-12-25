@@ -34,6 +34,7 @@ import {
 import { applyStripeSubscription, latestSubscription, linkCheckoutSession } from '../services/billing/subscriptions.js';
 import { accountFoundingView, claimFoundingPrice, hasFoundingPrice, publicFoundingView } from '../services/billing/founding.js';
 import { checkoutExpiresAt } from '../utils/foundingPlaces.js';
+import { checkoutReturnUrls } from '../utils/checkoutReturn.js';
 import { promoTrialFor } from '../services/billing/promo.js';
 import { loadTrials } from '../services/billing/trials.js';
 import { TRIAL_DAYS, trialEndsAt } from '../utils/trials.js';
@@ -118,7 +119,7 @@ async function billingView(userId, ask = {}) {
     // The offer this subscription took, `{ percentOff, since }`: what they pay is that much off
     dealKept: await keptDealView(userId, sub, { live: hasLiveSubscription(sub) }),
     includedMaps: INCLUDED_MAPS,
-    // 3 free maps (19 Nov 2026): the main one on the plan and these many more on Economy
+    // 3 free maps (19 Nov 2026), all on the plan since 25 Dec 2026, so none more on Economy (0)
     freeEconomyMaps: FREE_ECONOMY_MAPS,
     extraMapsPaid: state.extraMapsPaid,
     // Extra maps a complimentary membership gives free (3 Dec 2026), on top of those paid for
@@ -151,9 +152,11 @@ async function billingView(userId, ask = {}) {
  * its id, so the webhook marks it taken.
  * `currency`: the account's (services/billing/currency.js). Each Price has every currency as a
  * currency option (scripts/stripe-currencies.mjs), and the session charges this one.
+ * `from: 'sign-up'` (the plan page straight after sign-up) comes back to the map's setup, or to
+ * that page when cancelled, instead of the account page (utils/checkoutReturn.js).
  * -> `{ url }`, or null when a price id isn't configured
  */
-async function createCheckout(user, { plan, interval, extraMaps, customerId, currency, trial = null, inviteOffer = null, deal = null }) {
+async function createCheckout(user, { plan, interval, extraMaps, customerId, currency, trial = null, inviteOffer = null, deal = null, from = null }) {
   const lineItems = [];
   if (plan !== 'FREE') lineItems.push({ price: planPriceId(plan, interval), quantity: 1 });
   if (extraMaps > 0) lineItems.push({ price: extraMapPriceId(plan, interval), quantity: extraMaps });
@@ -192,8 +195,7 @@ async function createCheckout(user, { plan, interval, extraMaps, customerId, cur
     ...(trial ? { payment_method_collection: 'always' } : {}),
     ...(founding ? { expires_at: Math.floor(checkoutExpiresAt(now).getTime() / 1000) } : {}),
     customer,
-    success_url: accountUrl(trial?.isTrial ? '?billing=trial' : '?billing=success'),
-    cancel_url: accountUrl('?billing=cancelled'),
+    ...checkoutReturnUrls(siteOrigin(), { from, isTrial: Boolean(trial?.isTrial) }),
   });
   return { url: session.url };
 }
@@ -261,7 +263,7 @@ export const getFoundingHandler = handler(D, 'Get founding offer', async (req, r
   return sendDataResponse(res, 200, { founding });
 });
 
-// POST /billing/trials `{ plan, interval }` (docs/API.md "Free trials"; 7 Dec 2026, the user:
+// POST /billing/trials `{ plan, interval, from? }` (docs/API.md "Free trials"; 7 Dec 2026, the user:
 // a trial takes a card): 30 days of Business or First Class, then the plan's price at
 // `interval` (MONTH unless given) unless cancelled. With no live subscription, a Checkout with
 // the trial -> 200 `{ url }`: Stripe takes the card, and the webhook records the trial. A
@@ -313,13 +315,14 @@ export const startTrialHandler = handler(D, 'Start trial', async (req, res) => {
     currency,
     trial: { days: Math.max(TRIAL_DAYS, promo?.days ?? 0), code: promo?.code ?? null, isTrial: true },
     deal,
+    from: req.body?.from,
   });
   if (!checkout) return paymentsOff(req, res);
   logEvent(createBillingEvent({ user: req.user, action: 'Trial Checkout Started', detail: `plan=${plan} interval=${interval} currency=${currency}${deal ? ' deal' : ''}` }));
   return sendDataResponse(res, 200, checkout);
 });
 
-// `{ plan, interval, extraMaps }`: FREE means extra maps only. 409 when the account
+// `{ plan, interval, extraMaps, from? }`: FREE means extra maps only. 409 when the account
 // already has a subscription (change-plan and extra-maps change it).
 export const checkoutHandler = handler(D, 'Checkout', async (req, res) => {
   if (!paymentsEnabled()) return paymentsOff(req, res);
@@ -352,6 +355,7 @@ export const checkoutHandler = handler(D, 'Checkout', async (req, res) => {
     trial,
     inviteOffer,
     deal,
+    from: body.from,
   });
   if (!checkout) return paymentsOff(req, res);
   const trialDetail = (trial ? ` trialDays=${trial.days}` : '') + (inviteOffer ? ' inviteOffer' : '') + (deal ? ' deal' : '');

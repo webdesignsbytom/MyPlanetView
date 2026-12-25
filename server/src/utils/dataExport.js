@@ -430,7 +430,7 @@ export function exportMapView(rows, { userId }) {
 const FILE_SIZES = ['ORIGINAL', 'PRINT', 'DISPLAY'];
 const EXTENSION = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
-/** The copy a photo's download link is for, or null (a video: Stream keeps no file to hand back). */
+/** The copy a photo's download link is for, or null (a video: Mux keeps no file to hand back). */
 export function exportFileOf(photo) {
   if (photo.kind === 'VIDEO') return null;
   for (const size of FILE_SIZES) {
@@ -485,7 +485,7 @@ export function exportPhotoView(photo, { userId, fileUrl = null }) {
       variant && fileUrl
         ? { copy: variant.size, contentType: variant.media.contentType, bytes: variant.media.bytes ?? null, width: variant.width, height: variant.height, url: fileUrl }
         : null,
-    ...(video ? { fileNote: 'Videos are kept by Cloudflare Stream, which keeps no original file to download. It plays on the site.' } : {}),
+    ...(video ? { fileNote: 'Videos are kept by Mux, which keeps no original file to download. It plays on the site.' } : {}),
   };
 }
 

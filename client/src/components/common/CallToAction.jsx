@@ -18,8 +18,14 @@ const NOTCH = 'absolute z-[2] size-5 rounded-full border border-atlas-gold atlas
 // A button's words with the plane arrow after them, as components/common/ButtonLink draws it. On a phone
 // the two buttons stack at one width: the words start at the left and the arrow sits at the right,
 // with the same padding on both (btn-paper's own is narrower), so the words start at one point and
-// the arrows line up (23 Dec 2026, the user's report)
-const BUTTON = 'grid-flow-col justify-between gap-2 [--btn-pad-x:1.75rem] [--btn-size:1rem]';
+// the arrows line up (23 Dec 2026, the user's report). From sm the words keep to one line (25 Dec
+// 2026, the user: "i need these buttons to fit on one line")
+const BUTTON = 'grid-flow-col justify-between gap-2 [--btn-pad-x:1.75rem] [--btn-size:1rem] sm:whitespace-nowrap';
+// The two buttons: stacked at one width on a phone; from sm side by side where both fit, else
+// stacked again (the user, the same day: "the buttons might have to be in two rows"), as many
+// columns as 15.25rem ones fit (the longest label's width, "Start your free map", so two never
+// spill out), the empty ones folded away, each as wide as its words or that
+const BUTTONS = 'grid gap-3 sm:w-full sm:grid-cols-[repeat(auto-fit,minmax(15.25rem,max-content))]';
 const withArrow = (label) => (
   <>
     <span>{label}</span>
@@ -36,8 +42,9 @@ export const CTA_KICKER = 'Your travel map';
  * container", with "a image of a map"): About's banner to the plans' ticket (styles/stubTicket.css,
  * navy in light mode and cream in dark). Its kicker and h2, a dashed line under them running across
  * to the photo's part, then its words, the burgundy button (`link`, AppLink's own props: to, label,
- * description) and a quieter second one (`secondLink`, the FAQ's "Compare plans"), and from sm
- * a barcode. The photo (`picture`, `{ avif, webp, src, position }` srcsets; a compass on an old map
+ * description) and a quieter second one (`secondLink`, the FAQ's "Compare plans"); from sm a
+ * barcode at the top's right, beside the kicker (25 Dec 2026, the user: "i need these buttons to fit
+ * on one line, start by moving the barcode into the top part"). The photo (`picture`, `{ avif, webp, src, position }` srcsets; a compass on an old map
  * unless given another, utils/layout/backToMapPhoto.js) fills its own part on the right from lg, out
  * to the ticket's edge, behind a dashed perforation punched at both ends; on a phone it comes first,
  * across the top, the perforation under it. Used by every page's banner back to the map (About, the
@@ -57,28 +64,29 @@ function CallToAction({ headingId, kicker = CTA_KICKER, title, text, link, secon
       className='stub-ticket relative grid w-full overflow-hidden lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]'
     >
       <div className='grid content-start'>
-        <div className='grid justify-items-start gap-4 px-6 pb-5 pt-8 sm:px-10 sm:pt-10'>
-          <p data-cta-kicker='' className='text-2xs font-bold uppercase tracking-xl text-atlas-gold'>{kicker}</p>
-          <h2 id={headingId} className='text-3xl font-bold uppercase leading-tight tracking-wide sm:text-4xl'>
-            {title}
-          </h2>
+        <div className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 px-6 pb-5 pt-8 sm:px-10 sm:pt-10'>
+          <div className='grid justify-items-start gap-4'>
+            <p data-cta-kicker='' className='text-2xs font-bold uppercase tracking-xl text-atlas-gold'>{kicker}</p>
+            <h2 id={headingId} className='text-3xl font-bold uppercase leading-tight tracking-wide sm:text-4xl'>
+              {title}
+            </h2>
+          </div>
+          {/* At the top's right, so the buttons have their row; none on a phone, where the title
+              needs the width */}
+          <span aria-hidden='true' data-barcode='' className='atlas-barcode hidden h-9 w-16 sm:block' />
         </div>
         {/* Under the title, across to the perforation down the card */}
         <span aria-hidden='true' {...{ [`data-${name}-line`]: 'across' }} className='border-t-2 border-dashed border-atlas-gold-muted' />
         <div className='grid justify-items-start gap-5 px-6 pb-8 pt-5 sm:px-10 sm:pb-10'>
           <p data-cta-text='' className='max-w-prose leading-relaxed'>{text}</p>
-          <div className='grid w-full grid-cols-[minmax(0,auto)_auto] items-end justify-between gap-4'>
-            {secondLink ? (
-              <div data-cta-buttons='' className='grid gap-3 sm:grid-cols-[auto_auto]'>
-                <AppLink {...link} label={withArrow(link.label)} className={`btn-atlas ${BUTTON}`} />
-                <AppLink {...secondLink} label={withArrow(secondLink.label)} className={`btn-paper ${BUTTON}`} />
-              </div>
-            ) : (
+          {secondLink ? (
+            <div data-cta-buttons='' className={BUTTONS}>
               <AppLink {...link} label={withArrow(link.label)} className={`btn-atlas ${BUTTON}`} />
-            )}
-            {/* None on a phone, where the buttons need the row */}
-            <span aria-hidden='true' data-barcode='' className='atlas-barcode hidden h-9 w-16 sm:block' />
-          </div>
+              <AppLink {...secondLink} label={withArrow(secondLink.label)} className={`btn-paper ${BUTTON}`} />
+            </div>
+          ) : (
+            <AppLink {...link} label={withArrow(link.label)} className={`btn-atlas ${BUTTON}`} />
+          )}
         </div>
       </div>
       {/* The photo's own part: the perforation down its left from lg (under it on a phone, where

@@ -77,7 +77,7 @@ function photoView(photo) {
         distanceM: pl.distanceM ?? null,
       })),
     file: best?.originalUrl ? { copy: best.bestCopy, contentType: 'image/jpeg', bytes: null, width: photo.width, height: photo.height, url: best.originalUrl } : null,
-    ...(video ? { fileNote: 'Videos are kept by Cloudflare Stream, which keeps no original file to download. It plays on the site.' } : {}),
+    ...(video ? { fileNote: 'Videos are kept by Mux, which keeps no original file to download. It plays on the site.' } : {}),
   };
 }
 

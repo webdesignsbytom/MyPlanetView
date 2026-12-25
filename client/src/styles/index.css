@@ -835,6 +835,12 @@
      on as a lamp does, and the plane jolting along its bumpy path, then flying level a while */
   --animate-sign-on: sign-on 0.9s linear 0.4s both;
   --animate-turbulence: turbulence 1.8s ease-in-out infinite;
+  /* A count going up by one (RollingCount, CountUpPill; 25 Dec 2026): the pill comes in with the
+     old number, its changing digits roll up to the new one, and it fades out by 2.6 s
+     (CountUpPill's SHOWN_MS). Not motion-safe: with reduced motion both jump to their end at once
+     (the base layer's 0.01 ms), so the new number still shows, then goes */
+  --animate-count-roll: count-roll 0.55s cubic-bezier(0.3, 1.35, 0.5, 1) 0.45s both;
+  --animate-count-pill: count-pill-in 0.25s ease-out both, count-pill-out 0.4s ease-in 2.2s forwards;
 
   /* font sizes */
   --text-2xs: 0.6875rem; /* 11px: captions, chips, field hints */
@@ -1040,6 +1046,33 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+
+  /* The strip holds the old figure over the new one: half its height is one figure */
+  @keyframes count-roll {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  @keyframes count-pill-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.35rem) scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes count-pill-out {
+    to {
+      opacity: 0;
     }
   }
 }
@@ -1347,11 +1380,13 @@ textarea:-webkit-autofill {
 }
 
 /* Status styling. tone-* is a status hue as ink on a 10% wash of itself, with a border
-   in the same hue. solid-* is a filled control in the hue, inked in the page ground. */
+   in the same hue. solid-* is a filled control in the hue, inked in the page ground.
+   tone-danger's border is the full red (25 Dec 2026, the user: "give them a red border"),
+   as the 35% mix read grey on the navy cards. */
 @utility tone-danger {
   color: var(--status-critical);
   background-color: color-mix(in oklab, var(--status-critical) 10%, transparent);
-  border-color: color-mix(in oklab, var(--status-critical) 35%, transparent);
+  border-color: var(--status-critical);
 }
 @utility tone-warn {
   color: var(--status-warning);
@@ -1648,17 +1683,17 @@ textarea:-webkit-autofill {
    (21 Dec 2026, the user's wish: "buttons in a row or group should be uniform anywhere"; the
    photo album's "Play my world" was 15.2px beside "Slideshows" at 13.7px). With no --btn-size
    it's 1.125rem, as before */
-/* A ticked Life's One Shot's seal on its card (OneShotCard; 9 Dec 2026, the user's wish): the
-   atlas button's burgundy, gold edge and rings as a small disc, its tick the look's gold */
+/* A ticked Life's One Shot's seal on its card (OneShotCard; 9 Dec 2026, the user's wish), and a
+   ticked photo's on the bucket list and the upload preview: the atlas button's burgundy as a
+   small disc, with its one thin line of muted gold and no rings inside (25 Dec 2026, the user's
+   report: it kept the old 2px edge and copper rings the buttons lost on 21 Dec), its tick the
+   look's gold */
 @utility atlas-seal {
-  border: 2px solid var(--atlas-red-edge);
+  border: 1px solid var(--atlas-gold-muted);
   border-radius: 999px;
   background-color: var(--atlas-red);
   background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 65%, var(--atlas-red-deep));
-  box-shadow:
-    inset 0 0 0 2px var(--atlas-ring-dark),
-    inset 0 0 0 3px var(--atlas-ring),
-    0 3px 8px var(--atlas-shadow);
+  box-shadow: 0 3px 8px var(--atlas-shadow);
   color: var(--atlas-gold-bright);
 }
 

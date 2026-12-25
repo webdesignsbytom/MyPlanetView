@@ -8,9 +8,8 @@ import { POSTCARD_PHOTOS } from '@/utils/postcards/postcardPhotos';
 import festivals from 'virtual:country-festival-photos';
 import { FESTIVAL_PHOTOS } from '@/content/countries/festivalPhotos.generated';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
-import { HOME_HERO_PHOTOS, HOME_PAGE_PHOTOS, HOME_PLACES, HOME_ROW_PHOTOS } from '@/utils/home/destinations';
+import { HOME_HERO_PHOTOS, HOME_PAGE_PHOTOS, HOME_PLACES, HOME_ROW_PHOTOS, HOME_TITLE_PHOTOS } from '@/utils/home/destinations';
 import {
-  BACK_TO_MAP_PLACES,
   CROPPED_WORDS,
   POSTCARD_WORDS,
   creditCount,
@@ -45,6 +44,11 @@ describe('creditSections', () => {
       expect(section.title).toBeTruthy();
       expect(section.where).toBeTruthy();
     }
+    // Short enough for the contents at the top of the page, the pages named in its words instead
+    // (the long list as its title until 25 Dec 2026)
+    const pages = sectionOf(sections, 'pages');
+    expect(pages.title).toBe('The other pages');
+    expect(pages.where).toContain('About, FAQ, Pricing, bucket list, challenges, Vs mode, passport, daily landmark and country guides pages');
   });
 
   it('credits every landmark photo, every festival photo on the guides and every One Shot’s photo', () => {
@@ -63,8 +67,10 @@ describe('creditSections', () => {
       for (const item of entriesOf(section)) {
         expect(item.author, item.id).toBeTruthy();
         expect(item.licence, item.id).toBeTruthy();
-        // The user's own photos (the challenges pages' rally, 20 Dec 2026) have no page to link to
-        if (item.licence !== 'All rights reserved') expect(item.source, item.id).toMatch(/^https:\/\//);
+        // The user's own pictures are never listed (25 Dec 2026, the user's wish)
+        expect(item.licence, item.id).not.toBe('All rights reserved');
+        expect(item.author, item.id).not.toBe('My Planet View');
+        expect(item.source, item.id).toMatch(/^https:\/\//);
         if (/^CC /.test(item.licence)) expect(item.licenceUrl, item.id).toMatch(/^https:\/\/creativecommons\.org\//);
       }
     }
@@ -119,13 +125,25 @@ describe('creditSections', () => {
 
   // 24 Dec 2026: the three on the home page's top; the globe's picture of the Earth and its twenty
   // cards' photos before
-  it('credits the home page’s travel photos, its top’s three and the row’s four, and no globe', () => {
+  it('credits the home page’s travel photos, its top’s three, the title’s two and the row’s four, and no globe', () => {
     const home = entriesOf(sectionOf(sections, 'home'));
     expect(home.map((item) => item.id)).toEqual(HOME_PAGE_PHOTOS.map((id) => `home:${id}`));
     expect(HOME_HERO_PHOTOS).toEqual(['392', '604', '764']);
     // and the row of four further down (24 Dec 2026), none of them the top's
     expect(HOME_ROW_PHOTOS).toEqual(['152', '356', '036', '242']);
-    expect(new Set(HOME_PAGE_PHOTOS).size).toBe(7);
+    // and the two beside the title on phones and tablets (25 Dec 2026), Bangkok at Chinese New Year
+    // and the Iguaçu Falls (the user, the same day: "replace the two images you just added with
+    // these two", for Giza and Mont-Saint-Michel, now on the home page no more, then "replace the
+    // first image with this one", for Shark Bay)
+    expect(HOME_TITLE_PHOTOS).toEqual(['bangkok', '076']);
+    expect(HOME_PAGE_PHOTOS).toEqual(['392', '604', '764', 'bangkok', '076', '152', '356', '036', '242']);
+    expect(new Set(HOME_PAGE_PHOTOS).size).toBe(9);
+    expect(find(sections, 'home:bangkok')).toMatchObject({ name: 'Wat Mangkon Kamalawat, Thailand', author: 'K.Phothiwijit', licence: 'CC BY-SA 3.0' });
+    expect(find(sections, 'home:bangkok').picture.src).toMatch(/bangkok\.jpg$/);
+    expect(find(sections, 'home:shark-bay')).toBeUndefined();
+    expect(find(sections, 'home:076')).toMatchObject({ name: 'Iguaçu Falls, Brazil', author: 'Mariordo (Mario Roberto Durán Ortiz)', licence: 'CC BY-SA 4.0' });
+    expect(find(sections, 'home:818')).toBeUndefined();
+    expect(find(sections, 'home:250')).toBeUndefined();
     expect(find(sections, 'home:globe')).toBeUndefined();
     const fuji = find(sections, 'home:392');
     expect(fuji).toMatchObject({ name: 'Mount Fuji, Japan', author: 'Suicasmo', licence: 'CC BY-SA 4.0' });
@@ -141,13 +159,12 @@ describe('creditSections', () => {
       // The hero's two, the three cards, the banner to the plans, and the three under "How it
       // works" (20 Dec 2026)
       ['About', 9],
-      // Every page's banner back to the map (20 Dec 2026, the user's wish), the FAQ's sunset before;
-      // and the daily landmark's own, the United States' map (21 Dec 2026)
-      ['The banners back to the map', 2],
+      // The banners back to the map's pictures are the user's own: not listed (25 Dec 2026)
       ['Pricing', 6],
       ['Bucket list', 3],
-      // The top's four, and the two above "How challenges work" (21 Dec 2026)
-      ['Challenges', 6],
+      // The top's balloons and zipline (its two rally photos are the user's own), and the two
+      // above "How challenges work" (21 Dec 2026)
+      ['Challenges', 4],
       // The top's four, and a comparison's own page's four (21 Dec 2026, the user's wish: "make it
       // 4 images in both")
       ['Vs mode', 8],
@@ -203,19 +220,11 @@ describe('creditSections', () => {
     expect(find(sections, 'bucket:tandem-skydive').picture.src).toContain('tandem-skydive-1200.webp');
     expect(find(sections, 'bucket:alhambra')).toBeFalsy();
     // The challenges pages' top (19 Dec 2026): the user's own Mongol Rally photos in the Great
-    // Wall's and Uluru's places (20 Dec 2026), credited to the site by name alone
+    // Wall's and Uluru's places (20 Dec 2026), left off the list (25 Dec 2026)
     expect(find(sections, 'challenges:great-wall-of-china-badaling')).toBeFalsy();
     expect(find(sections, 'challenges:uluru-kata-tjuta-national-park')).toBeFalsy();
-    expect(find(sections, 'challenges:mongol-rally-cars')).toMatchObject({
-      name: 'Mongol Rally cars at sunset',
-      place: 'At the top of the challenges pages',
-      author: 'My Planet View',
-      licence: 'All rights reserved',
-      licenceUrl: '',
-      source: '',
-      note: null,
-    });
-    expect(find(sections, 'challenges:mongol-rally-statue').picture.src).toContain('mongol-rally-statue-1200.webp');
+    expect(find(sections, 'challenges:mongol-rally-cars')).toBeFalsy();
+    expect(find(sections, 'challenges:mongol-rally-statue')).toBeFalsy();
     // A fourth, the zipline (20 Dec 2026, the user's wish: "i need a 4th image in the row"), with its own
     expect(find(sections, 'challenges:jungle-zipline')).toMatchObject({
       name: 'A zipline over the jungle',
@@ -239,7 +248,6 @@ describe('creditSections', () => {
       // The pages' photos need no credit beside them, but Giza's and Paharpur's on the guides' index
       // and Machu Picchu on the bucket list (the user's picks), credited here, and the daily
       // landmark's four CC BY-SA prints (21 Dec 2026, the user's picks)
-      // (the user's own rally photos have none: 20 Dec 2026; nor the banners' maps, ours: 21 Dec 2026)
       const creditedHere = [
         'countries:pyramids-of-giza',
         'countries:paharpur-buddhist-vihara',
@@ -249,7 +257,7 @@ describe('creditSections', () => {
         'daily:angkor-wat',
         'daily:itsukushima-shrine',
       ];
-      if (![...creditedHere, 'challenges:mongol-rally-cars', 'challenges:mongol-rally-statue', 'banners:world-map', 'banners:united-states-landmarks-map'].includes(item.id)) {
+      if (!creditedHere.includes(item.id)) {
         expect(['Public domain', 'CC0', 'Pixabay Content License', 'Pexels License', 'Unsplash License']).toContain(item.licence);
       }
       // Vs mode's four keep their whole frame (3:2 already), and so do About's top two and its
@@ -264,10 +272,8 @@ describe('creditSections', () => {
           // About's couple, family and three prints under "How it works", some cut to 3:2, but
           // Pexels' licence doesn't ask to say so
           ['about:friends-sunset', 'about:mountain-river', 'about:solo', 'about:couple', 'about:family', 'about:train-backpack', 'about:beach-sunset', 'about:river-boat', 'countries:tokyo-taxi', 'bucket:tandem-skydive', 'bucket:tiger-in-snow', 'bucket:machu-picchu', 'challenges:cappadocia-balloons'].includes(item.id) ||
-          // The user's own and the zipline: cut to 3:2, but neither licence asks to say so
-          ['challenges:mongol-rally-cars', 'challenges:mongol-rally-statue', 'challenges:jungle-zipline'].includes(item.id) ||
-          // The banners back to the map's pictures (21 Dec 2026, ours): kept whole
-          ['banners:world-map', 'banners:united-states-landmarks-map'].includes(item.id)
+          // The zipline: cut to 3:2, but Pexels' licence doesn't ask to say so
+          item.id === 'challenges:jungle-zipline'
           ? null
           : CROPPED_WORDS,
       );
@@ -371,31 +377,10 @@ describe('creditSections', () => {
     expect(find(sections, 'pricing-bandmiddle:las-medulas')).toMatchObject({ place: 'The middle print under the gifts', licence: 'Public domain' });
     expect(find(sections, 'pricing-bandleft:old-town-of-regensburg').picture.src).toContain('band-regensburg-1200.webp');
     expect(find(sections, 'pricing-bandright:k-gari-fraser-island').place).toBe('The right print under the gifts');
-    // Every page's banner back to the map: since 21 Dec 2026 (the user's wish) the site's own world
-    // map in the starry night style, whole, ours, so no licence or source to link
-    expect(find(sections, 'banners:world-map')).toMatchObject({
-      name: 'The world on My Planet View in the starry night style, each country in its own language',
-      place: BACK_TO_MAP_PLACES,
-      author: 'My Planet View',
-      licence: 'All rights reserved',
-      licenceUrl: '',
-      source: '',
-      note: null,
-    });
-    expect(find(sections, 'banners:world-map').picture.src).toContain('world-map-1600.webp');
-    // The daily landmark's own banner (21 Dec 2026, the user's wish): the United States' map with
-    // its landmark models, ours too
-    expect(BACK_TO_MAP_PLACES).not.toContain('daily landmark');
-    expect(find(sections, 'banners:united-states-landmarks-map')).toMatchObject({
-      name: 'The United States on My Planet View, its states and landmark models',
-      place: 'The banner at the foot of the daily landmark game',
-      author: 'My Planet View',
-      licence: 'All rights reserved',
-      licenceUrl: '',
-      source: '',
-      note: null,
-    });
-    expect(find(sections, 'banners:united-states-landmarks-map').picture.src).toContain('united-states-landmarks-map-1485.webp');
+    // The banners back to the map's pictures (the world map, the United States' map) are the
+    // user's own: not listed (25 Dec 2026, the user's wish)
+    expect(find(sections, 'banners:world-map')).toBeFalsy();
+    expect(find(sections, 'banners:united-states-landmarks-map')).toBeFalsy();
     expect(find(sections, 'faq:papahanaumokuakea')).toBeFalsy();
     expect(find(sections, 'countries:nahanni-national-park')).toBeFalsy();
   });

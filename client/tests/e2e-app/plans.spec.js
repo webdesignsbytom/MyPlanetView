@@ -97,7 +97,7 @@ test.describe('Plans', () => {
     await expect(card.getByText('Business', { exact: true })).toBeVisible();
     await expect(card.getByText('Paid monthly, £5.99 a month')).toBeVisible();
     await expect(card.getByText(/^Renews on /)).toBeVisible();
-    await expect(card).toContainText('You own 1 map. You have 3 free maps: your main one on your plan, and 2 more on Economy (0 in use). You pay for 1 extra map (0 in use), each one more map on your plan.');
+    await expect(card).toContainText('You own 1 map. Your 3 free maps are all on your plan. You pay for 1 extra map (0 in use), each one more map on your plan.');
 
     // An upgrade changes the subscription in place
     await card.getByRole('button', { name: 'Upgrade to First Class' }).click();
@@ -274,10 +274,9 @@ test.describe('Plans', () => {
     await expect(card).toContainText('£2.99 a month for 3 months, then £5.99 a month');
   });
 
-  // 19 Nov 2026: the owner chooses which free map an extra map upgrades
-  test('a free map runs on Economy, and the owner moves the paid extra map onto it', async ({ page }) => {
+  // 25 Dec 2026, the user's wish: every free map is on the account's plan, none on Economy
+  test('a new map runs on the account’s plan straight away, as all its maps do', async ({ page }) => {
     await openMap(page);
-    // The seed pays for one extra map: the first new map takes it, the second is a free map
     await newMap(page, HOME_MAP, 'Road trips');
     await newMap(page, 'Road trips', 'Weekends');
     await expectMapOpen(page, 'Weekends');
@@ -285,10 +284,9 @@ test.describe('Plans', () => {
     // Settings' "Plan" (18 Dec 2026, the user's redesign of Settings)
     const { part } = await openSettings(page, 'Plan');
     const plan = part.getByRole('region', { name: 'This map’s plan' });
-    await expect(plan).toContainText('“Weekends” is one of your 3 free maps, on Economy');
-    await plan.getByRole('button', { name: 'Upgrade this map to Business' }).click();
-    await expect(plan).toContainText('“Weekends” runs on your Business plan, as one of your extra maps.');
-    await expect(plan.getByRole('button', { name: 'Move the upgrade off this map' })).toBeVisible();
+    await expect(plan).toContainText('“Weekends” runs on your Business plan, as all your maps do.');
+    await expect(plan.getByRole('button')).toHaveCount(0);
+    await expect(part).toContainText('Like all your maps, it travels on your Business plan.');
   });
 
   test('on Economy an upload keeps a print copy, not the original', async ({ page }) => {

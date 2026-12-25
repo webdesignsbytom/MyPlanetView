@@ -2,8 +2,8 @@
 // a image of a map"): on the right of every page's banner back to the map (About, the FAQ, the
 // country guides and their index, the month pages, a trip's page). Since 21 Dec
 // 2026 (the user's wish) the site's own world map in the starry night style, each country named in
-// its own language: a screenshot of the map page, ours, so no credit line (src/assets/backToMap/CREDITS.txt; the credits
-// page lists it). A plain file built into the site, never fetched from the bucket.
+// its own language: a screenshot of the map page, ours, so no credit line (src/assets/backToMap/CREDITS.txt) and not on
+// the credits page. A plain file built into the site, never fetched from the bucket.
 import map960Avif from '@/assets/backToMap/world-map-960.avif';
 import map960Webp from '@/assets/backToMap/world-map-960.webp';
 import map1600Avif from '@/assets/backToMap/world-map-1600.avif';
@@ -33,7 +33,7 @@ export const backToMapPicture = () => ({ ...printPicture('world-map', BACK_TO_MA
 // The daily landmark game's banner, "Collect the ones you've seen" (components/daily/DailyCta.jsx;
 // 21 Dec 2026, the user's wish: about collecting landmarks): the United States' own map on the
 // site, every state in its pastel and its landmark models standing on it. A screenshot of the map
-// page, ours, so no credit line (src/assets/backToMap/CREDITS.txt; the credits page lists it).
+// page, ours, so no credit line (src/assets/backToMap/CREDITS.txt) and not on the credits page.
 // Saved whole at 960 and its own width, 1485.
 export const USA_LANDMARKS_MAP_PHOTO = Object.freeze({
   files: { 960: [usa960Avif, usa960Webp], 1485: [usa1485Avif, usa1485Webp] },

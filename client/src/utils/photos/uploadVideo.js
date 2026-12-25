@@ -1,6 +1,6 @@
 // One video, end to end (docs/API.md "Videos"; First Class maps only): read its length
-// from its boxes, take its location out, ask the server to start an upload to Cloudflare
-// Stream, send the file there (resumable, in pieces), then save it. Stream converts it so
+// from its boxes, take its location out, ask the server to start an upload to Mux, send
+// the file there (resumable, in pieces), then save it. Mux converts it so
 // every browser can play it and makes its poster frames; until then it's PROCESSING. A
 // video keeps no position: it goes in the uploader's chosen country (or under Unplaced
 // photos), and no landmark is suggested. Every refusal the browser can make comes before

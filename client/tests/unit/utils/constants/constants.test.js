@@ -56,6 +56,19 @@ describe('brandColours', () => {
     expect(brand.BRAND_GROUND).toBe(light('colour1'));
   });
 
+  // 25 Dec 2026, the user: "replace any stamps on the site with these": a postcard's stamp
+  it('draws a postcard’s postage stamp in the stamps’ own shades, paper, ink and gold', () => {
+    const stamp = brand.STAMP_COLOURS;
+    for (const token of ['atlas-night', 'atlas-red-top', 'poster-gold-dark', 'atlas-ring']) expect(stamp.fields[token], token).toBe(light(token));
+    const stamps = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/postageStamp.css'), 'utf8');
+    const own = (name) => new RegExp(`--${name}: (#[0-9a-f]{6});`).exec(stamps)?.[1];
+    expect(stamp.fields['rose-deep']).toBe(own('rose-deep'));
+    expect(stamp.fields['leaf-deep']).toBe(own('leaf-deep'));
+    expect(stamp.note).toBe(own('note'));
+    expect(stamp.corner).toBe(own('corner'));
+    expect(stamp.gold).toBe(own('washi-mustard'));
+  });
+
   it('draws the share card in the World map’s and the poster’s light-mode colours', () => {
     const card = brand.SHARE_CARD_COLOURS;
     expect(card.frame).toBe(light('poster-red-deep'));
@@ -216,9 +229,10 @@ describe('plans', () => {
     expect(clientPlans.planView('REGULAR')).toMatchObject({ id: 'REGULAR', name: 'Business', photosPerCountry: 200, keepsOriginals: true });
   });
 
-  it('gives two free Economy maps beside the main one', () => {
-    expect(clientPlans.FREE_ECONOMY_MAPS).toBe(clientPlans.FREE_MAPS - clientPlans.INCLUDED_MAPS);
-    expect(clientPlans.FREE_ECONOMY_MAPS).toBe(2);
+  it('puts all three free maps on the account’s plan, none on Economy (25 Dec 2026)', () => {
+    expect(clientPlans.FREE_MAPS).toBe(3);
+    expect(clientPlans.INCLUDED_MAPS).toBe(clientPlans.FREE_MAPS);
+    expect(clientPlans.FREE_ECONOMY_MAPS).toBe(0);
   });
 });
 

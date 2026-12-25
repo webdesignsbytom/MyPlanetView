@@ -25,7 +25,7 @@ export function stampModelFor(code) {
  */
 export const STAMP_TEXTURES = [
   'lines',
-  'upright',
+  'pinstripe',
   'diagonal',
   'crosshatch',
   'grid',
@@ -44,3 +44,9 @@ export const stampTintFor = (code) => STAMP_TINTS[stampHash(code) % STAMP_TINTS.
 
 /** A stamp's texture, by its place's code or its scene's name: picked apart from its shade. */
 export const stampTextureFor = (key) => STAMP_TEXTURES[stampHash(`texture:${key}`) % STAMP_TEXTURES.length];
+
+/** The values a place's own stamp is printed with (25 Dec 2026, the user: "do all of them", of "other values than 25"). */
+export const STAMP_VALUES = ['5', '10', '15', '25', '50', '1½'];
+
+/** A place's stamp's value, the same on every page: picked from its code, apart from its shade and texture. */
+export const stampValueFor = (code) => STAMP_VALUES[stampHash(`value:${code}`) % STAMP_VALUES.length];

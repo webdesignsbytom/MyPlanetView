@@ -61,6 +61,7 @@ import {
   MAP_BY_ID_PAGE_URL,
   TRIP_PAGE_URL,
   WELCOME_PAGE_URL,
+  WELCOME_PLAN_PAGE_URL,
   SHARED_PAGE_URL,
   EMBED_PAGE_URL,
   GUESS_PAGE_URL,
@@ -68,6 +69,7 @@ import {
   POSTCARD_PAGE_URL,
   isEmbedPath,
   INVITE_PAGE_URL,
+  SENT_TRIP_PAGE_URL,
   CHALLENGES_PAGE_URL,
   CHALLENGE_PAGE_URL,
   CHALLENGE_JOIN_PAGE_URL,
@@ -150,12 +152,14 @@ import {
   MapPage,
   TripPage,
   WelcomePage,
+  WelcomePlanPage,
   SharedPage,
   EmbedPage,
   GuessPage,
   ShowPage,
   PostcardPage,
   InviteAcceptPage,
+  SentTripPage,
   ChallengesPage,
   ChallengePage,
   ChallengeJoinPage,
@@ -444,6 +448,14 @@ function App() {
               }
             />
             <Route
+              path={WELCOME_PLAN_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <WelcomePlanPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route
               path={MAP_PASSPORT_PAGE_URL}
               element={
                 <AuthenticateUser>
@@ -519,6 +531,7 @@ function App() {
             <Route path={POSTCARD_PAGE_URL} element={<PostcardPage />} />
             <Route path={SHARED_PASSPORT_PAGE_URL} element={<PassportPage />} />
             <Route path={INVITE_PAGE_URL} element={<InviteAcceptPage />} />
+            <Route path={SENT_TRIP_PAGE_URL} element={<SentTripPage />} />
 
             {/* Friends challenges: yours (signed in), and a challenge's join link (anyone) */}
             <Route

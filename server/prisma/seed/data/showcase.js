@@ -69,8 +69,9 @@ export const HANNAH = {
     showStrings: false,
     showPlannedStrings: false,
   },
-  // First Class, paid yearly, with two extra maps (so all three are First Class)
-  subscription: { plan: 'PREMIUM', interval: 'YEAR', extraMaps: 2, renewsOn: '2027-08-14' },
+  // First Class, paid yearly: all three free maps are First Class (since 25 Dec 2026, no extra
+  // maps needed for that)
+  subscription: { plan: 'PREMIUM', interval: 'YEAR', extraMaps: 0, renewsOn: '2027-08-14' },
 };
 
 // --- Hannah's world ---------------------------------------------------------------------------

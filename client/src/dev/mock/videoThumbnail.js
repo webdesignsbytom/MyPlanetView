@@ -1,8 +1,8 @@
-// Mock mode only. Cloudflare Stream makes a video's thumbnails (docs/API.md "Videos"); the
-// mock's stand-in draws a frame about a second in onto a canvas, as Stream's
-// `thumbnail.jpg?time=1s` does, at its two sizes (400 and 1,080 px). A file this browser
+// Mock mode only. Mux makes a video's thumbnails (docs/API.md "Videos"); the
+// mock's stand-in draws a frame about a second in onto a canvas, as Mux's
+// thumbnail at 1 s does, at its two sizes (400 and 1,080 px). A file this browser
 // can't decode (an iPhone's HEVC in Chrome, the tests' made-up MP4s) has none, as a real
-// video whose frame Stream couldn't draw would show its card instead.
+// video whose frame Mux couldn't draw would show its card instead.
 import { encode } from '@/utils/photos/makePhotoCopies';
 
 const FRAME_AT_SECONDS = 1;

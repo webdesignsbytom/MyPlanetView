@@ -59,7 +59,7 @@ describe('VsPage', () => {
     expect(printsOn('right')).toEqual(['trophies-and-medals', 'friends-dancing-in-the-street']);
     // Three quarters of the page's width from lg, as the challenges page (21 Dec 2026, the user's wish)
     const content = main.querySelector('[data-vs-content]');
-    expect(content.className).toContain('lg:w-3/4');
+    expect(content.className).toContain('lg:w-[calc(100%-4rem)] xl:w-3/4');
     expect([...content.querySelectorAll('[data-card]')]).toHaveLength(2);
     // Stamps over the prints (21 Dec 2026, the user's wish: "we need some stamps over the hero image")
     expect([...hero.querySelectorAll('[data-vs-postmark]')].map((mark) => mark.getAttribute('data-vs-postmark'))).toEqual(['head', 'air']);

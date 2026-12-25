@@ -16,6 +16,7 @@ import { getTripPhotosHandler } from '../controllers/photos.js';
 import { getTripSeenHandler } from '../controllers/photoGroups.js';
 import { getTripMomentsHandler } from '../controllers/moments.js';
 import { sharingHandlers } from '../controllers/sharing.js';
+import { deleteTripOfferHandler, getTripOffersHandler, sendTripOfferHandler } from '../controllers/tripOffers.js';
 import { requireVerifiedEmail as verified, validateAuthentication } from '../middleware/auth.js';
 import { createDbRateLimiter, keyByUserId } from '../middleware/dbRateLimit.js';
 import {
@@ -64,5 +65,11 @@ router.post('/:id/members', verified, memberInviteLimiter, memberInviteDailyLimi
 router.patch('/:id/members/:userId', verified, sharing.updateMember);
 router.delete('/:id/members/:userId', verified, sharing.removeMember);
 router.delete('/:id/invites/:inviteId', verified, sharing.deleteInvite);
+
+// Sending a copy to someone who was there (docs/API.md "Sending a trip"): it emails, so the
+// share invites' limits
+router.get('/:id/offers', getTripOffersHandler);
+router.post('/:id/offers', verified, memberInviteLimiter, memberInviteDailyLimiter, sendTripOfferHandler);
+router.delete('/:id/offers/:offerId', verified, deleteTripOfferHandler);
 
 export default router;

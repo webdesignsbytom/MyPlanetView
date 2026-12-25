@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-// A video's link (docs/API.md "Videos") is Cloudflare Stream's HLS playlist (`….m3u8`).
+// A video's link (docs/API.md "Videos") is Mux's HLS playlist (`….m3u8`).
 // Safari and some phones play HLS themselves; elsewhere hls.js (its light build, loaded
 // only then) feeds the same <video> through Media Source Extensions. Any other link (a
 // plain MP4: mock mode's files) is played as it is.

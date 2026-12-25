@@ -997,6 +997,49 @@ test.describe('Public pages', () => {
 // The atlas look on every public page (3 Dec 2026, the user's wish: the home page's style for
 // them all): the site's bar, the navy page, cards edged in gold and the book serif; what's drawn
 // outside the page (the cookie pop-up, a dialog) takes it too; the map keeps its own
+// 25 Dec 2026, the user: "on lg to xl screen sizes we need the home page content to take up all
+// the space available", "add just a little more x padding", then "all the other pages need to match
+// these width changes to the main content on the home page"
+test.describe('The main content’s width', () => {
+  for (const [path, content] of [
+    ['/', '[data-home-width]'],
+    ['/about', '[data-about-content]'],
+  ]) {
+    test(`${path}: all the page but 2rem a side from lg to xl, three quarters from xl`, async ({ page }) => {
+      await page.setViewportSize({ width: 1100, height: 900 });
+      await page.goto(path);
+      const box = page.locator(content).first();
+      await box.scrollIntoViewIfNeeded();
+      const measure = () =>
+        box.evaluate((el) => {
+          const room = el.parentElement;
+          const style = getComputedStyle(room);
+          const inner = room.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          return { width: el.getBoundingClientRect().width, inner };
+        });
+      const lg = await measure();
+      expect(Math.abs(lg.width - (lg.inner - 64))).toBeLessThanOrEqual(1);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await expect.poll(async () => { const xl = await measure(); return Math.abs(xl.width - xl.inner * 0.75); }).toBeLessThanOrEqual(1);
+    });
+  }
+});
+
+// 25 Dec 2026, the user: "on lg to xl screen on all pages excluding the map page. i need a tiny bit
+// less padding on the white border around images, so the image is a fraction bigger"
+test('a photo’s white edge is a little thinner from lg to xl only', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.goto('/about');
+  const print = page.locator('.deckle-print:not(.deckle-print-aged)').first();
+  await expect(print).toBeVisible();
+  const edge = () => print.evaluate((el) => getComputedStyle(el).paddingLeft);
+  await expect.poll(edge).toBe('11px');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(edge).toBe('14px');
+  await page.setViewportSize({ width: 900, height: 900 });
+  await expect.poll(edge).toBe('14px');
+});
+
 test.describe('The atlas look', () => {
   const PAGES = ['/about', '/faq', '/pricing', '/contact', '/user-agreements', '/countries', '/countries/france', '/where-to-go/january', '/no-such-page-here'];
   const NAVY_PANEL = 'rgb(5, 35, 63)'; // --atlas-panel
@@ -1136,6 +1179,45 @@ test.describe('The atlas look', () => {
     await expect(cta.getByRole('link')).toHaveText(['Start your free map', 'Compare plans']);
     await expect(cta.getByRole('link', { name: 'Start your free map' })).toHaveAttribute('href', '/sign-up');
     for (const link of await cta.getByRole('link').all()) expect(await link.locator('span').first().evaluate((words) => words.getClientRects().length)).toBe(1);
+  });
+
+  // 25 Dec 2026, the user: "i need these buttons to fit on one line, start by moving the barcode
+  // into the top part", then "the buttons might have to be in two rows": each button's words on
+  // one line at every width, side by side where both fit, else stacked at one width
+  test('a banner’s two buttons keep their words to one line, side by side or stacked, inside the banner', async ({ page }) => {
+    await signOut(page);
+    await goInApp(page, '/faq');
+    const cta = page.getByRole('region', { name: 'Start your map' });
+    await expect(cta.getByRole('link')).toHaveText(['Start your free map', 'Compare plans']);
+    // The barcode in the top part, beside the title
+    await expect(cta.locator('[data-barcode]')).toBeVisible();
+    const [barcode, heading, text] = await Promise.all([cta.locator('[data-barcode]').boundingBox(), cta.locator('h2').boundingBox(), cta.locator('[data-cta-text]').boundingBox()]);
+    expect(barcode.y + barcode.height).toBeLessThan(text.y);
+    expect(barcode.x).toBeGreaterThan(heading.x);
+    const seen = new Set();
+    for (const width of [700, 1024, 1180, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect.poll(() => cta.locator('[data-cta-buttons] a span').first().evaluate((words) => words.getClientRects().length)).toBe(1);
+      const found = await cta.evaluate((section) => {
+        const links = [...section.querySelectorAll('[data-cta-buttons] a')].map((a) => ({ box: a.getBoundingClientRect(), lines: a.querySelector('span').getClientRects().length, spill: a.scrollWidth > a.clientWidth + 1 }));
+        return { links, right: section.querySelector('[data-cta-text]').parentElement.getBoundingClientRect().right };
+      });
+      const [first, second] = found.links;
+      for (const link of found.links) {
+        expect(link.lines, `${width}px`).toBe(1);
+        expect(link.spill, `${width}px`).toBe(false);
+        expect(link.box.right, `${width}px`).toBeLessThanOrEqual(found.right);
+      }
+      const row = Math.abs(first.box.top - second.box.top) <= 1;
+      seen.add(row ? 'row' : 'stacked');
+      // Side by side, or stacked at one width
+      if (!row) {
+        expect(Math.abs(first.box.left - second.box.left)).toBeLessThanOrEqual(1);
+        expect(Math.abs(first.box.width - second.box.width)).toBeLessThanOrEqual(1);
+      }
+    }
+    // Both, at these widths
+    expect([...seen].sort()).toEqual(['row', 'stacked']);
   });
 
   // 23 Dec 2026, the user's report: stacked on a phone, the banner's two buttons' words started at

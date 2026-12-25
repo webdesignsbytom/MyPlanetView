@@ -1,12 +1,13 @@
-// Mock mode only. A stand-in for Cloudflare Stream (docs/API.md "Videos"), kept in the
-// browser for the session, like the mock bucket's files:
-// - the resumable (tus) upload a video is sent to: HEAD says how much has arrived, each
-//   PATCH adds a piece at that offset (mockXhr.js routes the requests here);
+// Mock mode only. A stand-in for Mux (docs/API.md "Videos"), kept in the browser for the
+// session, like the mock bucket's files:
+// - the resumable upload a video is sent to, as Mux's (Google Cloud Storage's) answers it:
+//   each PUT of a piece names its bytes in Content-Range, and is answered 308 with the
+//   Range arrived so far until the last one's 200 (mockXhr.js routes the requests here);
 // - a few seconds of "converting" once it's saved (views.js videoStateOf), then
 // - its playback link and thumbnails. A browser's own recording (a fragmented MP4, as the
-//   e2e tests make) is served as an HLS playlist, as Stream serves every video, so hls.js
+//   e2e tests make) is served as an HLS playlist, as Mux serves every video, so hls.js
 //   really plays it; any other file is served as it is.
-// Stricter than Stream, like the mock bucket: a file still holding a location is refused.
+// Stricter than Mux, like the mock bucket: a file still holding a location is refused.
 import { videoStillHasLocation } from './uploads';
 import { makeMockThumbnails } from './videoThumbnail';
 
@@ -14,7 +15,6 @@ export const MOCK_STREAM_ORIGIN = 'https://mock-stream.myplanetview.local';
 // How long the mock takes to "convert" a saved video
 export const MOCK_CONVERT_MS = 4000;
 
-const TUS = { 'Tus-Resumable': '1.0.0' };
 // uid -> { bytes, parts, received, blob }
 const uploads = new Map();
 // uid -> { videoUrl, thumb, display } once saved
@@ -26,44 +26,46 @@ const uidOf = (url) => new URL(url).pathname.split('/').pop();
 export function createMockStreamUpload({ bytes }) {
   const uid = crypto.randomUUID().replaceAll('-', '');
   uploads.set(uid, { bytes, parts: [], received: 0, blob: null });
-  return { uid, uploadUrl: `${MOCK_STREAM_ORIGIN}/tus/${uid}` };
+  return { uid, uploadUrl: `${MOCK_STREAM_ORIGIN}/upload/${uid}` };
 }
 
 /**
- * Stream's answer to a tus request (`headers` with lower-case names). -> `{ status, headers }`
+ * The upload's answer to a PUT of a piece (`headers` with lower-case names): bytes already
+ * here are skipped, as the real one does with a piece sent again. -> `{ status, headers }`
  */
-export async function answerTus(method, url, headers, body) {
+export async function answerUpload(method, url, headers, body) {
   const upload = uploads.get(uidOf(url));
-  if (!upload) return { status: 404, headers: TUS };
-  if (method === 'HEAD') {
-    return { status: 200, headers: { ...TUS, 'Upload-Offset': String(upload.received), 'Upload-Length': String(upload.bytes), 'Cache-Control': 'no-store' } };
-  }
-  if (method !== 'PATCH') return { status: 405, headers: TUS };
-  if (headers['content-type'] !== 'application/offset+octet-stream' || !(body instanceof Blob)) return { status: 415, headers: TUS };
-  if (Number(headers['upload-offset']) !== upload.received) return { status: 409, headers: TUS };
-  if (upload.received + body.size > upload.bytes) return { status: 413, headers: TUS };
-  upload.parts.push(body);
-  upload.received += body.size;
-  if (upload.received === upload.bytes) {
+  if (!upload) return { status: 404, headers: {} };
+  if (method !== 'PUT') return { status: 405, headers: {} };
+  const range = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(headers['content-range'] ?? '');
+  if (!range || !(body instanceof Blob)) return { status: 400, headers: {} };
+  const [from, to, total] = range.slice(1).map(Number);
+  // The wrong file, a piece that isn't the size it says, or one past a gap
+  if (total !== upload.bytes || to >= total || to - from + 1 !== body.size || from > upload.received) return { status: 400, headers: {} };
+  const fresh = body.slice(Math.max(0, upload.received - from));
+  if (fresh.size) upload.parts.push(fresh);
+  upload.received += fresh.size;
+  if (upload.received < upload.bytes) return { status: 308, headers: { Range: `bytes=0-${upload.received - 1}` } };
+  if (!upload.blob) {
     const blob = new Blob(upload.parts);
     upload.parts = [];
     if (await videoStillHasLocation(blob)) {
       console.warn('[mock stream] 403: this video still holds a location (or has no movie box to check)');
       upload.received = 0;
-      return { status: 403, headers: TUS };
+      return { status: 403, headers: {} };
     }
     upload.blob = blob;
   }
-  return { status: 204, headers: { ...TUS, 'Upload-Offset': String(upload.received) } };
+  return { status: 200, headers: {} };
 }
 
-/** As Stream's GET of a video: null (no such upload), else `{ arrived, size }`. */
+/** As Mux's GET of an upload: null (no such upload), else `{ arrived, size }`. */
 export function mockStreamVideo(uid) {
   const upload = uploads.get(uid);
   return upload ? { arrived: Boolean(upload.blob), size: upload.blob?.size ?? 0 } : null;
 }
 
-/** Forget an upload (a refused save, as the server deletes the Stream video). */
+/** Forget an upload (a refused save, as the server deletes the Mux video). */
 export function deleteMockStreamVideo(uid) {
   uploads.delete(uid);
   playback.delete(uid);
@@ -87,7 +89,7 @@ async function firstFragmentAt(blob) {
 
 // A fragmented MP4 as a one-segment HLS playlist: its start (ftyp and moov) is the
 // playlist's map, the fragments its segment. `#video.m3u8` marks the link as HLS, as
-// Stream's `…/manifest/video.m3u8` is (the part after # never reaches the request).
+// Mux's `….m3u8` is (the part after # never reaches the request).
 async function playbackUrl(blob, seconds) {
   const at = await firstFragmentAt(blob);
   if (at <= 0) return URL.createObjectURL(blob);

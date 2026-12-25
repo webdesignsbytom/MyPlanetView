@@ -166,7 +166,7 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     // The site's own dropdown (the same day, the user's wish: a burgundy pill "looks terrible")
     expect(picker.className.trim()).toBe('app-select');
     expect(picker.value).toBe('WILDLIFE');
-    expect([...picker.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['Wildlife 1/80', 'Nature’s wonders 0/32', 'Journeys and feats 0/43']);
+    expect([...picker.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['Wildlife 1/105', 'Nature’s wonders 0/32', 'Journeys and feats 0/43']);
   });
 
   // 17 Dec 2026, the user's wish: the gap between the rows of cards 80% less
@@ -191,16 +191,17 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     const { container } = open();
     const index = within(screen.getByRole('navigation', { name: 'Chapters' }));
     const rows = index.getAllByRole('button');
-    expect(rows.map(chapterName)).toEqual(['On safari', 'Asia', 'The Americas', 'Australia and New Zealand', 'The cold north and south', 'In the ocean', 'Birds']);
+    expect(rows.map(chapterName)).toEqual(['On safari', 'Asia', 'The Americas', 'Australia and New Zealand', 'The cold north and south', 'In the ocean', 'Nudibranchs', 'Birds']);
     // Each a slim ticket with how many of it are ticked: the puffin among the birds (22 Dec 2026,
     // the user's pick)
     expect(rows.every((b) => b.closest('li').classList.contains('stub-ticket-slim'))).toBe(true);
-    const birds = rows[6];
+    const birds = rows[7];
     expect(birds.querySelector('[data-one-shot-chapter-count] [aria-hidden="true"]').textContent).toMatch(/^1\/\d+$/);
     expect(document.getElementById(birds.getAttribute('aria-describedby')).textContent).toMatch(/^1 of \d+ ticked$/);
     expect(rows[0].querySelector('[data-one-shot-chapter-count] [aria-hidden="true"]').textContent).toMatch(/^0\/18$/);
     // The user's own icons, as masks in the look's gold
     expect(rows.every((b) => b.querySelector('[data-group-icon="picture"]'))).toBe(true);
+    expect(rows[6].querySelector('[data-group-icon]').style.maskImage).toContain('wildlife-nudibranchs.webp');
     expect(rows[0].querySelector('[data-group-icon]').style.maskImage).toContain('wildlife-safari.webp');
     // The one showing burgundy, its cards beside the index under its name
     expect(rows[0].getAttribute('aria-current')).toBe('true');
@@ -356,7 +357,7 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
       const actions = container.querySelector('[data-panel-actions]');
       expect(actions.contains(group)).toBe(true);
       const buttons = within(group).getAllByRole('button');
-      expect(buttons.map((b) => b.textContent)).toEqual(['Wildlife 1/80', 'Nature’s wonders 0/32', 'Journeys and feats 0/43']);
+      expect(buttons.map((b) => b.textContent)).toEqual(['Wildlife 1/105', 'Nature’s wonders 0/32', 'Journeys and feats 0/43']);
       expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
       expect(buttons[0].className).toMatch(/\bbtn-poster\b/);
       expect(buttons[0].className).not.toMatch(/\bbtn-paper\b/);

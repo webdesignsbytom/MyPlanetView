@@ -574,7 +574,7 @@ test.describe('The bucket list', () => {
         const drawn = party.locator('[data-celebration-tick] path').last();
         const stamp = party.locator('[data-celebration-bucket-stamp]');
         await expect(party.locator('[data-celebration-plane]')).toHaveCount(0);
-        await expect(page.locator('[data-celebration-confetti] > *')).toHaveCount(90);
+        await expect(page.locator('[data-celebration-confetti] > *')).toHaveCount(155);
         const undrawn = () => drawn.evaluate((el) => parseFloat(getComputedStyle(el).strokeDashoffset));
 
         // Nothing yet
@@ -583,13 +583,14 @@ test.describe('The bucket list', () => {
         expect(await opacityOf(model)).toBe(0);
         expect(await undrawn()).toBe(1);
 
-        // Its picture up, the tick drawn over it, no stamp yet
+        // Its picture up, the tick drawn over it, the stamp coming down (a second after the pass
+        // slides in: 25 Dec 2026)
         await stopCelebrationAt(page, 1500);
         expect(await opacityOf(outline)).toBe(1);
         expect(await opacityOf(model)).toBe(1);
         expect(await undrawn()).toBe(0);
         expect(await opacityOf(party.locator('[data-celebration-tick]'))).toBe(1);
-        expect(await opacityOf(stamp)).toBe(0);
+        expect(await opacityOf(stamp)).toBeGreaterThan(0);
 
         // The tick gone, the stamp down
         await stopCelebrationAt(page, 2900);

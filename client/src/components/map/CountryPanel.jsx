@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 // Icons
-import { FaBookOpen, FaCamera, FaLandmark, FaMapMarkedAlt, FaPen, FaPlay } from 'react-icons/fa';
+import { FaBookOpen, FaCamera, FaLandmark, FaMapMarkedAlt, FaPen, FaPlay, FaSuitcaseRolling } from 'react-icons/fa';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
 import useLandmarks from '@/hooks/useLandmarks';
@@ -56,7 +56,7 @@ import { NOTES_MAX } from '@/utils/map/visitNotes';
 import { closedForVisit, rememberFold } from '@/utils/layout/foldForVisit';
 import { STAMP_INK, STAMP_PILL } from '@/utils/layout/stampLook';
 import { countryOf } from '@/utils/map/ukNations';
-import { countryPagePath } from '@/utils/constants/routes';
+import { countryPagePath, tripPath } from '@/utils/constants/routes';
 
 // A status's weight, to raise a nation to the UK's mark and never lower it
 const STATUS_RANK = { WANT_TO_GO: 1, VISITED: 2, LIVED: 3 };
@@ -251,6 +251,9 @@ function CountryPanel({
   const canPlay = !parent && Boolean(onPlay) && photos.photos.length > 0;
   const canAddPhotos = !parent && canEdit && Boolean(onAddPhotos);
   const canPlanTrip = canEdit && Boolean(onPlanTrip);
+  // The round suitcase to the trip planned here (25 Dec 2026, the user's wish), the soonest of
+  // several; never a group trip the viewer isn't on, which they can't open
+  const plannedHere = plannedTrips.find((trip) => trip.canOpen !== false) ?? null;
   // The note belongs to the visit, so an editor writes one once the country has a status
   const canNote = canEdit && Boolean(status);
   const notesOpen = canNote && notesOpenFor === code;
@@ -398,6 +401,22 @@ function CountryPanel({
         }
       : null,
     canPlanTrip ? { key: 'plan', node: <MapActionButton onClick={() => onPlanTrip(code)}>Plan a trip</MapActionButton> } : null,
+    plannedHere
+      ? {
+          key: 'planned',
+          icon: true,
+          node: (
+            <MapIconButton
+              quiet
+              label={`${plannedTrips.length > 1 ? 'Next planned trip' : 'Planned trip'}: ${plannedHere.title}`}
+              to={tripPath(plannedHere.id)}
+              data-planned-trip-button=''
+            >
+              <FaSuitcaseRolling aria-hidden='true' />
+            </MapIconButton>
+          ),
+        }
+      : null,
     canNote
       ? {
           key: 'note',
@@ -681,8 +700,10 @@ function CountryPanel({
           equal columns that fill the row (18 Nov 2026, the user's wish), one to a row below,
           evenly spaced; the labels name no country. Their lettering a size smaller than the map's
           buttons, 15px (19 Dec 2026, the user's wish): each is a button in a span, the dialogs
-          they open beside it, so the rule reaches the buttons alone (data-ticket-more-buttons). */}
-      <div className='grid gap-2 lg:auto-cols-fr lg:grid-flow-col [&>span>button]:[--btn-size:0.9375rem]' data-ticket-more-buttons=''>
+          they open beside it, so the rule reaches the buttons alone (data-ticket-more-buttons).
+          Their two-line labels a little closer, 18px lines (25 Dec 2026, the user's wish), a
+          pixel more room above and below so a one-line button keeps its height. */}
+      <div className='grid gap-2 lg:auto-cols-fr lg:grid-flow-col [&>span>button]:[--btn-size:0.9375rem] [&>span>button]:[--btn-leading:1.125rem] [&>span>button]:[--btn-pad-y:0.4375rem]' data-ticket-more-buttons=''>
         {!parent && (canEdit || locked) && photoSource?.mapId && photos.photos.length ? (
           <PrintDownload inMapPanel fill scope={{ mapId: photoSource.mapId, country: code }} title={country.name} />
         ) : null}

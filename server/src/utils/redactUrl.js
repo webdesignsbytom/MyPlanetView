@@ -24,6 +24,8 @@ const SECRET_PATHS = [
   [/^(\/api\/gifts\/)(?!redeem(?:[/?#]|$))[^/?#]+/i, '$1:code'],
   // Invites: accepting takes the token in the body; any other segment could be one
   [/^(\/api\/invites\/)(?!accept(?:[/?#]|$))[^/?#]+/i, '$1:token'],
+  // A sent trip's link: /api/trip-offers/<token> (accepting and declining take it in the body)
+  [/^(\/api\/trip-offers\/)(?!(?:accept|decline)(?:[/?#]|$))[^/?#]+/i, '$1:token'],
   // better-auth's links: /api/auth/reset-password/<token>, /api/auth/verify-email/<token>
   [/^(\/api\/auth\/(?:reset-password|verify-email)\/)[^/?#]+/i, '$1:token'],
 ];

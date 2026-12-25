@@ -41,7 +41,7 @@ function SeatMapCard({ progress, yours, ownMap, mapHref, onAdd = null, onShowLis
   // Window seats on each side of the aisle, filled front to back
   const rows = [0, 1].map((side) => Array.from({ length: seats }, (_, i) => i).filter((i) => i % 2 === side));
   return (
-    <div data-card-option='seats' data-bucket-stats='' data-bucket-progress={done} className='atlas-card grid w-full gap-6 justify-self-center px-5 py-6 text-atlas-cream sm:px-8 lg:w-3/4'>
+    <div data-card-option='seats' data-bucket-stats='' data-bucket-progress={done} className='atlas-card grid w-full gap-6 justify-self-center px-5 py-6 text-atlas-cream sm:px-8 lg:w-[calc(100%-4rem)] xl:w-3/4'>
       <p className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 text-2xs font-bold uppercase tracking-xl text-atlas-gold sm:text-xs'>
         <FaPlane aria-hidden='true' className='size-4' />
         Seat map · Bucket list

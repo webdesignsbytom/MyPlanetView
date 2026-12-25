@@ -33,7 +33,7 @@ function Postmark({ className }) {
 function PostcardsCard({ progress, yours, ownMap, mapHref, onAdd = null, onShowList }) {
   const { stats, done } = cardNumbers(progress, yours);
   return (
-    <div data-card-option='postcards' data-bucket-stats='' data-bucket-progress={done} className='grid w-full gap-6 justify-self-center lg:w-3/4'>
+    <div data-card-option='postcards' data-bucket-stats='' data-bucket-progress={done} className='grid w-full gap-6 justify-self-center lg:w-[calc(100%-4rem)] xl:w-3/4'>
       <ul aria-label='The list in numbers' className='grid gap-5 sm:grid-cols-3 sm:gap-6'>
         {stats.map((stat, index) => {
           const Icon = STAT_ICONS[stat.id];

@@ -132,7 +132,7 @@ describe('the showcase’s data', () => {
     // Her places been to: badge and deep purple (the user's pick), a look the site takes
     expect(parseVisitedLook(data.HANNAH.visitedLook)).toEqual({ data: { visitedLook: 'BOTH', visitedColour: '#4c1d95' } });
     expect(new Set(hannah.trips.map((t) => t.status))).toEqual(new Set(['COMPLETED', 'ACTIVE', 'PLANNED']));
-    expect(data.HANNAH.subscription).toMatchObject({ plan: 'PREMIUM', extraMaps: 2 });
+    expect(data.HANNAH.subscription).toMatchObject({ plan: 'PREMIUM', extraMaps: 0 });
   });
 
   it('flies within each trip’s days, and each stop keeps within them', () => {

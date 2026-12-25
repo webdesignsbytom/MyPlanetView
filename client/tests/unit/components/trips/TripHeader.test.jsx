@@ -200,6 +200,22 @@ describe('TripHeader', () => {
     expect(onDelete).toHaveBeenCalled();
   });
 
+  // Sending a copy to someone who was there (docs/API.md "Sending a trip"; 25 Dec 2026)
+  it('offers "Send a copy" under who went, only when given it, leaving the top row as it was', () => {
+    const onSendCopy = vi.fn();
+    show({ onSendCopy });
+    const who = document.querySelector('[data-trip-people-part="who"]');
+    expect(who.textContent).toContain('Send a copy');
+    expect([...document.querySelector('[data-trip-actions]').querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Share']);
+    fireEvent.click(screen.getByText('Send a copy'));
+    expect(onSendCopy).toHaveBeenCalled();
+  });
+
+  it('has no "Send a copy" without it', () => {
+    show();
+    expect(screen.queryByText('Send a copy')).toBeNull();
+  });
+
   it('offers no delete to someone added to the trip alone', () => {
     show({ trip: { ...TRIP, canDelete: false, role: 'EDITOR' } });
     expect(screen.getByLabelText('Edit trip')).toBeTruthy();

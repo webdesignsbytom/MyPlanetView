@@ -159,6 +159,19 @@ describe('VideoPlayer', () => {
     expect(useVideoSource.mock.lastCall[1]).toBe('/v.m3u8');
   });
 
+  // 25 Dec 2026, the user's wish: the browser's own controls faded away while it played
+  it('has its own controls always under it, never the browser’s, and a click on the picture plays it', () => {
+    render(<VideoPlayer photo={{ id: 'v', videoState: 'READY', videoUrl: '/v.m3u8', displayUrl: '/p.jpg', durationS: 90 }} />);
+    const video = document.querySelector('video');
+    expect(video.hasAttribute('controls')).toBe(false);
+    expect(document.querySelector('[data-video-box] [data-video-controls]')).toBeTruthy();
+    expect(document.querySelector('[data-video-time]').textContent).toBe('0:00 / 1:30');
+    const play = vi.fn(() => Promise.resolve());
+    Object.defineProperty(video, 'play', { value: play, configurable: true });
+    fireEvent.click(video);
+    expect(play).toHaveBeenCalled();
+  });
+
   // 21 Dec 2026, the user's wish: no cream frame round a photo; the album viewer's photos have none
   it('plays in the album viewer on its black with no frame, as its photos', () => {
     render(<VideoPlayer photo={{ id: 'v', videoState: 'READY', videoUrl: '/v.m3u8', displayUrl: '/p.jpg' }} />);

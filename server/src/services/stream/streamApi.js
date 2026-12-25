@@ -1,9 +1,10 @@
-// Cloudflare Stream's API (docs/API.md "Videos"): starting a direct upload, reading,
-// changing, listing and deleting videos, and the seed's upload of a file. The integration
-// tests replace this module with an in-memory Stream (tests/integration/setup.js).
+// Mux's video API (docs/API.md "Videos"): starting a direct upload, reading uploads and
+// videos (Mux calls a video an asset), listing and deleting videos, the seed's upload of a
+// file and the one-off signing key. The integration tests replace this module with an
+// in-memory Mux (tests/integration/setup.js).
 import { streamConfig } from './streamConfig.js';
 
-const API = 'https://api.cloudflare.com/client/v4';
+const API = 'https://api.mux.com';
 
 class StreamApiError extends Error {
   constructor(message, status) {
@@ -13,67 +14,62 @@ class StreamApiError extends Error {
   }
 }
 
-async function call(path, { method = 'GET', headers = {}, body } = {}) {
-  const { accountId, apiToken } = streamConfig();
-  const res = await fetch(`${API}/accounts/${accountId}/stream${path}`, {
+function call(path, { method = 'GET', body } = {}) {
+  const { tokenId, tokenSecret } = streamConfig();
+  return fetch(`${API}${path}`, {
     method,
-    headers: { Authorization: `Bearer ${apiToken}`, ...headers },
-    body,
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${tokenId}:${tokenSecret}`).toString('base64')}`,
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
   });
-  return res;
 }
 
+/** Mux's whole answer, or null for a 404. */
 async function json(path, options) {
   const res = await call(path, options);
   if (res.status === 404) return null;
-  const data = await res.json().catch(() => null);
-  if (!res.ok || data?.success === false) {
-    throw new StreamApiError(`Stream ${options?.method ?? 'GET'} ${path} failed (${res.status})`, res.status);
-  }
-  return data?.result ?? null;
+  const answer = await res.json().catch(() => null);
+  if (!res.ok) throw new StreamApiError(`Mux ${options?.method ?? 'GET'} ${path.split('?')[0]} failed (${res.status})`, res.status);
+  return answer;
 }
 
-// Upload-Metadata values are base64; a key alone is a flag
-const tusMetadata = (entries) =>
-  Object.entries(entries)
-    .map(([key, value]) => (value === true ? key : `${key} ${Buffer.from(String(value)).toString('base64')}`))
-    .join(',');
+const dataOf = async (path, options) => (await json(path, options))?.data ?? null;
 
 /**
- * A resumable (tus) direct upload the browser sends the file to, with no credentials:
- * Stream refuses it past `maxDurationSeconds`, and the video needs signed URLs to play.
- * -> `{ uid, uploadUrl }`
+ * A direct upload the browser sends the file to (in pieces, resumably), with no
+ * credentials, from `corsOrigin` only, for `timeoutS`. The video it makes needs signed
+ * links to play, is kept at 1080p at most, and carries `passthrough` (the photo id it will
+ * have). -> `{ uploadId, uploadUrl }`
  */
-export async function createDirectUpload({ bytes, maxDurationSeconds, name, expiresAt }) {
-  const res = await call('?direct_user=true', {
+export async function createDirectUpload({ passthrough, corsOrigin, timeoutS }) {
+  const upload = await dataOf('/video/v1/uploads', {
     method: 'POST',
-    headers: {
-      'Tus-Resumable': '1.0.0',
-      'Upload-Length': String(bytes),
-      'Upload-Metadata': tusMetadata({
-        name,
-        maxdurationseconds: maxDurationSeconds,
-        requiresignedurls: true,
-        expiry: expiresAt.toISOString(),
-      }),
+    body: {
+      cors_origin: corsOrigin,
+      timeout: timeoutS,
+      new_asset_settings: {
+        playback_policies: ['signed'],
+        video_quality: 'basic',
+        max_resolution_tier: '1080p',
+        passthrough,
+      },
     },
   });
-  const uploadUrl = res.headers.get('location');
-  const uid = res.headers.get('stream-media-id');
-  if (!res.ok || !uploadUrl || !uid) throw new StreamApiError(`Stream direct upload failed (${res.status})`, res.status);
-  const host = uploadHostOf(uploadUrl);
+  if (!upload?.id || !upload.url) throw new StreamApiError('Mux direct upload failed (no upload in the answer)', 502);
+  const host = uploadHostOf(upload.url);
   if (!host || !UPLOAD_HOSTS.some((allowed) => allowed.test(host))) {
-    throw new StreamApiError(`Stream gave an upload host the site's CSP doesn't allow: ${host ?? 'none'}`, 502);
+    throw new StreamApiError(`Mux gave an upload host the site's CSP doesn't allow: ${host ?? 'none'}`, 502);
   }
-  return { uid, uploadUrl };
+  return { uploadId: upload.id, uploadUrl: upload.url };
 }
 
 // Where the browser may send a video: the hosts in the CSP's connect-src (client/public/.htaccess,
-// client/netlify.toml). Stream names the host in its Location header, and nobody has seen a
-// real one yet (19 Nov 2026, the audit, B13): one outside these would be blocked in the browser
-// with nothing to say why, so it's refused here instead, and the logged error names it. Add it
-// to both CSP files and here.
-const UPLOAD_HOSTS = [/^upload\.videodelivery\.net$/, /(^|\.)cloudflarestream\.com$/];
+// client/netlify.toml). Mux's upload links are Google Cloud Storage ones; a host outside these
+// would be blocked in the browser with nothing to say why, so it's refused here instead, and
+// the logged error names it. Add it to both CSP files and here.
+const UPLOAD_HOSTS = [/^storage\.googleapis\.com$/, /(^|\.)mux\.com$/];
 const uploadHostOf = (url) => {
   try {
     const parsed = new URL(url);
@@ -83,44 +79,60 @@ const uploadHostOf = (url) => {
   }
 };
 
-/** A video's details, or null when Stream has no such video. */
-export const getVideo = (uid) => json(`/${encodeURIComponent(uid)}`);
+/**
+ * A direct upload: `{ id, status, asset_id }`, status `waiting`, `asset_created`,
+ * `errored`, `cancelled` or `timed_out`; null when Mux has no such upload.
+ */
+export const getUpload = (uploadId) => dataOf(`/video/v1/uploads/${encodeURIComponent(uploadId)}`);
 
-/** Set a video's meta (and keep it needing signed URLs). */
-export const updateVideo = (uid, { meta }) =>
-  json(`/${encodeURIComponent(uid)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ meta, requireSignedURLs: true }),
-  });
+/**
+ * A video: `{ id, status, duration, playback_ids, tracks, passthrough, created_at }`,
+ * status `preparing`, `ready` or `errored`; null when Mux has no such video.
+ */
+export const getAsset = (assetId) => dataOf(`/video/v1/assets/${encodeURIComponent(assetId)}`);
 
 /** Delete a video; one already gone counts as deleted. -> true */
-export async function deleteVideo(uid) {
-  const res = await call(`/${encodeURIComponent(uid)}`, { method: 'DELETE' });
+export async function deleteAsset(assetId) {
+  const res = await call(`/video/v1/assets/${encodeURIComponent(assetId)}`, { method: 'DELETE' });
   if (res.ok || res.status === 404) return true;
-  throw new StreamApiError(`Stream DELETE failed (${res.status})`, res.status);
+  throw new StreamApiError(`Mux DELETE failed (${res.status})`, res.status);
 }
 
-/** Up to 1,000 videos created before `before` (a Date), newest first. */
-export const listVideos = async ({ before }) =>
-  (await json(`?asc=false&before=${encodeURIComponent(before.toISOString())}`)) ?? [];
-
-/** The seed's upload of a whole file (up to 200 MB) from the server. -> the video */
-export async function uploadFile({ buffer, name, contentType = 'video/mp4' }) {
-  const form = new FormData();
-  form.append('file', new Blob([buffer], { type: contentType }), name);
-  return json('', { method: 'POST', body: form });
+/**
+ * A page of up to 100 videos (Mux's default is 25; it names no maximum, so a refusal of 100
+ * would show as the clean-up failing). -> `{ assets, nextCursor }` (null on the last page)
+ */
+export async function listAssets({ cursor } = {}) {
+  const query = new URLSearchParams({ limit: '100', ...(cursor ? { cursor } : {}) });
+  const page = await json(`/video/v1/assets?${query}`);
+  return { assets: page?.data ?? [], nextCursor: page?.next_cursor || null };
 }
 
-// Setup, run once by the user (createSigningKey.js, setWebhook.js)
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * The seed's upload of a whole file from the server: a direct upload, the file PUT to it
+ * in one go, then a wait (up to `waitMs`) for Mux to make the video. -> the video
+ */
+export async function uploadFile({ buffer, passthrough, contentType = 'video/mp4', waitMs = 60000, pollMs = 2000 }) {
+  const { uploadId, uploadUrl } = await createDirectUpload({ passthrough, corsOrigin: '*', timeoutS: 3600 });
+  const put = await fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: buffer });
+  if (!put.ok) throw new StreamApiError(`Mux upload PUT failed (${put.status})`, put.status);
+  const until = Date.now() + waitMs;
+  while (Date.now() < until) {
+    const upload = await getUpload(uploadId);
+    if (upload?.asset_id) return getAsset(upload.asset_id);
+    if (upload && upload.status !== 'waiting') throw new StreamApiError(`Mux upload ${upload.status}`, 502);
+    await wait(pollMs);
+  }
+  throw new StreamApiError('Mux didn’t make the video in time', 504);
+}
+
+// Setup, run once by the user (createSigningKey.js)
 
 /** A signing key for private playback links. -> `{ id, pem }` (pem is base64, as stored in the env) */
-export const createSigningKey = () => json('/keys', { method: 'POST' });
-
-/** Where Stream sends its notices. -> `{ notificationUrl, secret }` */
-export const setWebhook = (notificationUrl) =>
-  json('/webhook', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ notificationUrl }),
-  });
+export async function createSigningKey() {
+  const key = await dataOf('/system/v1/signing-keys', { method: 'POST' });
+  if (!key?.id || !key.private_key) throw new StreamApiError('Mux gave no signing key', 502);
+  return { id: key.id, pem: key.private_key };
+}

@@ -90,6 +90,11 @@ test.describe('The credits page', () => {
     await expect(credit(page, 'home:604').locator('[data-credit-line]')).toHaveText('Photo: Draceane (opens in a new tab), CC BY-SA 4.0 (opens in a new tab)');
     await searchFor(page, 'solar system scope');
     await expect(page.locator('[data-credit]')).toHaveCount(0);
+    // The user's own pictures (the banners' maps, the Mongol Rally photos) aren't listed (25 Dec 2026)
+    for (const words of ['starry night', 'states and landmark models', 'mongol rally', 'all rights reserved']) {
+      await searchFor(page, words);
+      await expect(page.locator('[data-credit]')).toHaveCount(0);
+    }
 
     // Nothing found, said
     await searchFor(page, 'nowhere at all');
@@ -103,15 +108,16 @@ test.describe('The credits page', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('France');
   });
 
-  test('a photo is bigger beside its credit, and a press opens it full screen with its credit', { tag: '@phone' }, async ({ page }) => {
+  test('a photo fills the top of its credit’s tile, and a press opens it full screen with its credit', { tag: '@phone' }, async ({ page }) => {
     await openCredits(page);
     await searchFor(page, 'colosseum');
     const colosseum = credit(page, 'landmark:colosseum');
     const open = colosseum.getByRole('button', { name: 'Show the photo of Colosseum full screen' });
-    // 7rem wide, a photo's shape
-    const thumb = await open.boundingBox();
-    expect(Math.round(thumb.width)).toBe(112);
-    expect(Math.round(thumb.height)).toBeCloseTo(75, -1);
+    // The tile's whole width (17rem or more, or the card's width on a phone), a photo's shape
+    const [thumb, tile] = [await open.boundingBox(), await colosseum.boundingBox()];
+    expect(Math.round(thumb.width)).toBe(Math.round(tile.width));
+    expect(thumb.width).toBeGreaterThan(240);
+    expect(thumb.height).toBeCloseTo((thumb.width * 2) / 3, 0);
 
     await open.click();
     const viewer = page.getByRole('dialog', { name: 'Colosseum' });

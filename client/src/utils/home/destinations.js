@@ -3,6 +3,9 @@
 // Each is a country by its ISO 3166 numeric code (world-atlas's ids), a place there, a line about
 // it, its [longitude, latitude], its photo and the photo's credit (each asks for its author's name
 // and licence: the credits page shows them). The files' names are in src/assets/home/CREDITS.txt.
+// And one more, not a country's: Wat Mangkon Kamalawat in Bangkok at Chinese New Year (id
+// 'bangkok', a second for Thailand), beside the title since 25 Dec 2026, a copy of the Thailand
+// guide's festival photo.
 import photo036 from '@/assets/home/036.jpg';
 import photo076 from '@/assets/home/076.jpg';
 import photo152 from '@/assets/home/152.jpg';
@@ -23,6 +26,7 @@ import photo804 from '@/assets/home/804.jpg';
 import photo818 from '@/assets/home/818.jpg';
 import photo840 from '@/assets/home/840.jpg';
 import photo882 from '@/assets/home/882.jpg';
+import photoBangkok from '@/assets/home/bangkok.jpg';
 
 const PHOTOS = {
   '036': photo036,
@@ -45,17 +49,24 @@ const PHOTOS = {
   '818': photo818,
   '840': photo840,
   '882': photo882,
+  bangkok: photoBangkok,
 };
 
 // The three on the home page's top (components/home/HomeHero.jsx; 24 Dec 2026, the user's pick from
 // the hero lab): Mount Fuji, Machu Picchu and Railay Beach, round your world map
 export const HOME_HERO_PHOTOS = Object.freeze(['392', '604', '764']);
+// The two beside the title on phones and tablets, where the collage is still below the screen (25
+// Dec 2026, the user's pick of Claude's ideas: "A photo beside the title", then "i want the two
+// images you just mocked up"): Bangkok at Chinese New Year and the Iguaçu Falls (the user, the same
+// day: "replace the two images you just added with these two", for Giza and Mont-Saint-Michel, then
+// "replace the first image with this one", for Shark Bay), none of the collage's
+export const HOME_TITLE_PHOTOS = Object.freeze(['bangkok', '076']);
 // The four in the row between the members' words and the questions (components/home/HomeTravelRow.jsx;
 // the same day, the user's wish: "a row of 4 images just like this from the challenges page"):
 // Cuernos del Paine, Hawa Mahal, Uluru and the Mamanuca Islands, none of them the top's
 export const HOME_ROW_PHOTOS = Object.freeze(['152', '356', '036', '242']);
 // Every one the home page shows, each credited on the credits page
-export const HOME_PAGE_PHOTOS = Object.freeze([...HOME_HERO_PHOTOS, ...HOME_ROW_PHOTOS]);
+export const HOME_PAGE_PHOTOS = Object.freeze([...HOME_HERO_PHOTOS, ...HOME_TITLE_PHOTOS, ...HOME_ROW_PHOTOS]);
 
 // The licences the photos are under
 export const LICENCES = {
@@ -93,6 +104,7 @@ const CREDITS = {
   '818': ['KennyOMG', 'CC BY-SA 4.0', `${COMMONS}Pyramids_of_the_Giza_Necropolis.jpg`],
   '840': ['Navin75', 'CC BY-SA 2.0', `${COMMONS}Haleakala_crater_%281%29.jpg`],
   '882': ['Balou46', 'CC BY-SA 4.0', 'https://en.wikipedia.org/wiki/File:WS-apia-regierg.jpg'],
+  bangkok: ['K.Phothiwijit', 'CC BY-SA 3.0', `${COMMONS}CHM_4202.jpg`],
 };
 
 const PLACES = [
@@ -114,6 +126,7 @@ const PLACES = [
   ['604', 'Peru', 'Machu Picchu', 'An Inca citadel high in the Andes.', -72.55, -13.16],
   ['152', 'Chile', 'Cuernos del Paine', 'Granite peaks in Chilean Patagonia.', -73.01, -50.99],
   ['740', 'Suriname', 'Rainforest canopy', 'Tropical forest covers much of the interior.', -56.5, 4.1],
+  ['bangkok', 'Thailand', 'Wat Mangkon Kamalawat', 'Red lanterns for Chinese New Year in Bangkok’s Chinatown.', 100.51, 13.74],
   ['076', 'Brazil', 'Iguaçu Falls', 'Waterfalls thunder along the Argentine border.', -54.44, -25.69],
   ['504', 'Morocco', 'Aït Benhaddou', 'An earthen settlement on a former caravan route.', -7.13, 31.05],
 ];

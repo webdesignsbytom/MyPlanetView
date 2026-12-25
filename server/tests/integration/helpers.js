@@ -170,8 +170,9 @@ export async function uploadPhoto(
 
 /**
  * A First Class video as the browser sends it (docs/API.md "Videos"): start the upload,
- * "send" the file to the fake Stream, save it with the ticket. `ready` has Stream finish
- * converting first. Returns the save's response (with `streamUid`), or the start's if it failed.
+ * "send" the file to the fake Mux, save it with the ticket. `ready` has Mux finish
+ * converting first. Returns the save's response (with `streamUid`, the Mux video's id, and
+ * `uploadId`), or the start's if it failed.
  */
 export async function uploadVideo(
   agent,
@@ -181,11 +182,12 @@ export async function uploadVideo(
   const start = await agent.post(`/api/maps/${mapId}/videos/upload`).send({ bytes, durationS, contentType, countryCode, tripId });
   if (start.status !== 200) return start;
   const { ticket, uploadUrl } = data(start);
-  const uid = uploadUrl.split('/').pop();
-  if (!skipUpload) globalThis.__fakeStreamUploaded(uid);
-  if (ready) globalThis.__fakeStreamReady(uid, { duration: durationS });
+  const uploadId = uploadUrl.split('/').pop();
+  const assetId = skipUpload ? null : globalThis.__fakeMuxUploaded(uploadId);
+  if (ready) globalThis.__fakeMuxReady(assetId, { duration: durationS });
   const res = await agent.post(`/api/maps/${mapId}/videos`).send({ ticket, countryCode, caption, takenAt });
-  res.streamUid = uid;
+  res.streamUid = assetId;
+  res.uploadId = uploadId;
   res.ticket = ticket;
   return res;
 }

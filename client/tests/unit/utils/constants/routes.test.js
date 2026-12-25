@@ -65,7 +65,7 @@ describe('CLIENT_ONLY_ROUTE_PREFIXES', () => {
     expect([...CLIENT_ONLY_ROUTE_PREFIXES].sort()).toEqual(
       [
         '/admin', '/account', '/login', '/sign-up', '/forgot-password', '/verify-email-address', '/reset-password',
-        '/down-for-maintenance', '/map', '/maps', '/passport', '/trips', '/welcome', '/shared', '/invite', '/challenges', '/gifts',
+        '/down-for-maintenance', '/map', '/maps', '/passport', '/trips', '/welcome', '/shared', '/invite', '/sent-trip', '/challenges', '/gifts',
         '/gift', '/import', '/scan', '/unsubscribe', '/compare', '/embed', '/guess', '/show', '/postcard', '/travel-showdown',
         '/bucket-list', '/scrapbook', '/shop', '/credits',
       ].sort(),
@@ -88,7 +88,7 @@ describe('CLIENT_ONLY_ROUTE_PREFIXES', () => {
 describe('the analytics lists', () => {
   it('pauses analytics on the pages whose address holds a secret', () => {
     expect([...ANALYTICS_EXCLUDED_PREFIXES].sort()).toEqual(
-      ['/shared', '/embed', '/guess', '/show', '/postcard', '/challenges/join', '/travel-showdown/join', '/gift', '/unsubscribe', '/invite', '/reset-password', '/verify-email-address'].sort(),
+      ['/shared', '/embed', '/guess', '/show', '/postcard', '/challenges/join', '/travel-showdown/join', '/gift', '/unsubscribe', '/invite', '/sent-trip', '/reset-password', '/verify-email-address'].sort(),
     );
   });
 

@@ -132,11 +132,13 @@ export function formatPrice(amount, currency) {
   return `${CURRENCY_SYMBOLS[code]}${Number.isInteger(whole) ? whole : whole.toFixed(2)}`;
 }
 
-// Maps every account owns without paying (19 Nov 2026, the user's wish: 3 free maps): the
-// main one on the account's plan, and FREE_ECONOMY_MAPS more on Economy's limits. Each extra
-// map paid for is one more on the plan (upgrading one of those, or a 4th map and on)
-export const INCLUDED_MAPS = 1;
+// Maps every account owns without paying (19 Nov 2026, the user's wish: 3 free maps), all on
+// the account's plan (25 Dec 2026, the user's wish: Business and First Class cover all three;
+// it was the main map only, the other two on Economy). Each extra map paid for, a 4th and on,
+// is one more on the plan, at its plan's extra-map price. None are on Economy now: the
+// ECONOMY tier (utils/mapSlots.js) is left for FREE_ECONOMY_MAPS 0 and never comes up.
 export const FREE_MAPS = 3;
+export const INCLUDED_MAPS = FREE_MAPS;
 export const FREE_ECONOMY_MAPS = FREE_MAPS - INCLUDED_MAPS;
 // On every plan: editors on a map (EDITOR members plus pending EDITOR invites; 5 since 19 Nov
 // 2026, was 10; co-owners are counted apart: utils/planLimits.js checkCoOwnerCap), and

@@ -53,7 +53,7 @@ My Planet View (`myplanetview.me`, not live yet): a private travel photo album o
 | Folder | What |
 | --- | --- |
 | `client/` | Vite 7 + React 19 SPA, Tailwind 4, React Router 7. Public pages pre-rendered at build. Hosted on InMotion (cPanel): built locally, `dist/` uploaded. A Netlify test site meanwhile. |
-| `server/` | Express 5 API, Prisma 7 (Postgres), better-auth 1.7.20 (pinned), Cloudflare R2 storage, Cloudflare Stream videos, Resend email, Stripe, Printful. Hosted on Vercel. |
+| `server/` | Express 5 API, Prisma 7 (Postgres), better-auth 1.7.20 (pinned), Cloudflare R2 storage, Mux videos, Resend email, Stripe, Printful. Hosted on Vercel. |
 | `docs/` | Every document (above). |
 | `coming-soon/` | What `myplanetview.me` shows until launch; its `README.md` says how. |
 | `images/` | The image toolchain (`npm run img:gen`), the tools in `images/src/tools/`, the landmark models (`images/src/models-hq/`; the old toon ones are in `WorkTop/Design Files/MyPlanetView/models-old/toon/`). Searches from the repo root skip it (`.ignore`): search it by its path only when the work is about it. What the site doesn't need but is worth a copy goes in `WorkTop/Design Files/MyPlanetView/` (the user's wish, 22 Dec 2026), never back in the repo: the models' Blender `.blend` working copies are there (`model-blend-files/hq`, `toon`), and `images/.gitignore` keeps new ones out of git. |
@@ -89,7 +89,7 @@ Full rules in `docs/API.md` "Access".
 - **Map role:** owner, else the `MapMember` role (`VIEWER`, `EDITOR`, `CO_OWNER`). **Trip role:** the higher of the map role and the `TripMember` role. A share code with link access on gives `VIEWER`, through `/api/shared/:code` only.
 - **No role → 404** (so ids and codes can't be probed); a role that isn't enough → 403.
 - Viewers never get hidden photos, GPS coordinates or originals.
-- **Adding or changing content needs a verified email:** `requireVerifiedEmail` (`middleware/auth.js`) on each write route, before any lookup. A new write route needs it too. Not needed: reads, setting up a map (`PATCH /maps/:mapId` and its travellers), map settings, the account, the contact form.
+- **Adding or changing content needs a verified email:** `requireVerifiedEmail` (`middleware/auth.js`) on each write route, before any lookup. A new write route needs it too. Not needed: reads, setting up a map (`PATCH /maps/:mapId` and its travellers), map settings, the account, the contact form, starting a trial, paying for a plan or Stripe's portal (`POST /billing/trials`, `/billing/checkout`, `/billing/portal`: the plan page after sign-up pays before the email link, and whoever paid can always cancel).
 - The rules are pure functions in `server/src/utils/access.js` (tested). Controllers load the row with the caller's membership (`loadMap`, `loadTrip`, `loadPhoto`, `loadUploadTarget`) and decide with them.
 - **The Prisma trap:** `where: { userId: undefined }` means *no filter*. Access queries read the caller's `MapMember`/`TripMember` only when there is a user; keep that in any new access query, or an anonymous request inherits the first member's role.
 - Every cap (photos per country, travellers, editors, pins, goals…) is counted inside the write's transaction with the parent row locked.

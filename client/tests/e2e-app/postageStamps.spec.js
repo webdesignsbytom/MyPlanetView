@@ -146,3 +146,96 @@ test('each country page’s postage stamp has a scene picked for its country, th
   // The same scene when the first country's page opens again
   expect(await sceneOf(0)).toEqual(picked[0]);
 });
+
+// 25 Dec 2026, the user: "do all of them" (the triangles, diamonds, rounds, blocks of four,
+// overprints, cancellings, values and gold among them), "do more of the different shape ones" and
+// "use a few more of the decortive stamps": most scenes print on a shaped stamp, its paper cut
+// round its own perforations, its picture clipped to the shape, its words kept whole inside it.
+test('the decorative stamps come in a dozen shapes, each cut round its perforations', async ({ page }) => {
+  await page.goto('/dev/postage-stamps');
+  const stamps = page.locator('[data-stamp-scenes] .scrap-postage');
+  await expect(stamps.first()).toBeVisible();
+  const looks = await stamps.evaluateAll((all) =>
+    all.map((stamp) => {
+      const face = stamp.querySelector('.scrap-postage-face').getBoundingClientRect();
+      const print = stamp.querySelector('.scrap-postage-print');
+      const frame = stamp.querySelector('.scrap-postage-frame')?.getBoundingClientRect();
+      return {
+        shape: stamp.dataset.shape,
+        cut: 'cut' in stamp.dataset,
+        ratio: face.width / face.height,
+        clip: getComputedStyle(print).clipPath,
+        holes: stamp.querySelectorAll('.scrap-postage-paper mask circle').length,
+        frameInside: !frame || (frame.left >= face.left - 1 && frame.right <= face.right + 1 && frame.top >= face.top - 1 && frame.bottom <= face.bottom + 1),
+        quarters: stamp.querySelectorAll('[data-stamp-scene][data-part]').length,
+        cancelled: 'cancelled' in stamp.dataset,
+        cancel: Boolean(stamp.querySelector('.scrap-postage-cancel')),
+      };
+    })
+  );
+  expect(new Set(looks.map((one) => one.shape)).size).toBe(12);
+  expect(looks.filter((one) => one.shape !== 'upright').length).toBeGreaterThanOrEqual(55);
+  for (const one of looks) {
+    if (one.cut) {
+      expect(one.clip, one.shape).toMatch(/^(polygon|ellipse)\(/);
+      expect(one.holes, one.shape).toBeGreaterThan(20);
+      expect(one.frameInside, one.shape).toBe(true);
+    }
+    expect(one.cancel, one.shape).toBe(one.cancelled);
+    expect(one.quarters, one.shape).toBe(one.shape === 'block' ? 4 : 0);
+  }
+  // Each shape keeps its own proportions: a round stamp as wide as it's tall, a wide one wider
+  const ratioOf = (shape) => looks.find((one) => one.shape === shape).ratio;
+  expect(ratioOf('round')).toBeCloseTo(1, 1);
+  expect(ratioOf('square')).toBeCloseTo(1, 1);
+  expect(ratioOf('wide')).toBeCloseTo(1.25, 1);
+  expect(ratioOf('oval')).toBeLessThan(0.85);
+  // Every value and name sits inside its stamp's face
+  const outside = await stamps.evaluateAll((all) =>
+    all.flatMap((stamp) =>
+      [...stamp.querySelectorAll('.scrap-postage-face')].flatMap((face) => {
+        const box = face.getBoundingClientRect();
+        return [...face.querySelectorAll('.scrap-postage-value, .scrap-postage-name')]
+          .map((label) => label.getBoundingClientRect())
+          .filter((label) => label.left < box.left - 1 || label.right > box.right + 1 || label.top < box.top - 1 || label.bottom > box.bottom + 1)
+          .map(() => stamp.dataset.shape);
+      })
+    )
+  );
+  expect(outside).toEqual([]);
+});
+
+// 25 Dec 2026, the user: "replace any stamps on the site with these": the scrapbook's cover and
+// landmark pages and the account's sent postcards stick on the decorative stamps, each its
+// country's scene on its shade, never a landmark's model; a stamp brings its own styles with it
+test('the scrapbook’s cover and landmark pages, and the account’s postcards, carry the decorative stamps', async ({ page }) => {
+  await page.goto('/maps/map-home/scrapbook');
+  const choose = page.locator('[data-scrap-choose="collage"]');
+  const sights = page.locator('[data-scrapbook-card]:not([data-scrapbook-country])');
+  await choose.or(sights.first()).first().waitFor({ timeout: 30_000 });
+  if (await choose.isVisible()) await choose.click();
+  await expect(sights.first()).toBeVisible({ timeout: 30_000 });
+  const drawn = async (stamp) => {
+    await expect(stamp.locator('[data-stamp-scene]').first()).toBeAttached();
+    await expect(stamp).toHaveAttribute('data-postage-kind', 'drawn');
+    await expect(stamp).toHaveAttribute('data-tinted', '');
+    await expect(stamp.locator('img')).toHaveCount(0);
+    // Its own styles: the paper's white, its print on the place's shade
+    const look = await stamp.evaluate((el) => ({
+      paper: getComputedStyle(el).getPropertyValue('--note').trim(),
+      field: getComputedStyle(el.querySelector('.scrap-postage-print')).backgroundColor,
+    }));
+    expect(look.paper).toBe('#fffdf7');
+    expect(look.field).not.toBe('rgba(0, 0, 0, 0)');
+  };
+  await drawn(page.locator('[data-scrapbook-cover] .scrap-cover-postage'));
+  await sights.first().click();
+  await drawn(page.locator('[data-sight-entry] .scrap-keep-postage'));
+  await expect(page.locator('[data-postage-kind="model"]')).toHaveCount(0);
+  await page.goto('/account');
+  const rows = page.locator('[data-postcard-row]');
+  await expect(rows.first()).toBeVisible();
+  const total = await rows.count();
+  expect(total).toBeGreaterThan(1);
+  for (let i = 0; i < total; i += 1) await drawn(rows.nth(i).locator('[data-postage-stamp]'));
+});

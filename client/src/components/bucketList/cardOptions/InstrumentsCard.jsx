@@ -55,7 +55,7 @@ function InstrumentsCard({ progress, yours, ownMap, mapHref, onAdd = null, onSho
   const { stats, items, done, share } = cardNumbers(progress, yours);
   const shares = { items: items ? 1 : 0, done: share, left: items ? 1 - share : 0 };
   return (
-    <div data-card-option='instruments' data-bucket-stats='' data-bucket-progress={done} className='atlas-card grid w-full gap-6 justify-self-center px-5 py-6 text-atlas-cream sm:px-8 lg:w-3/4'>
+    <div data-card-option='instruments' data-bucket-stats='' data-bucket-progress={done} className='atlas-card grid w-full gap-6 justify-self-center px-5 py-6 text-atlas-cream sm:px-8 lg:w-[calc(100%-4rem)] xl:w-3/4'>
       <p className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 text-2xs font-bold uppercase tracking-xl text-atlas-gold sm:text-xs'>
         <FaPlane aria-hidden='true' className='size-4' />
         Instruments · Bucket list

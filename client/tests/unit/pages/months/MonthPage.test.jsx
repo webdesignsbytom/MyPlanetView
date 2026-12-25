@@ -45,7 +45,7 @@ describe('MonthPage', { timeout: 20000 }, () => {
     const main = onlyMain().main;
     expect(main.querySelector('header[data-month-hero]')).toBeTruthy();
     const content = main.querySelector('[data-month-content]');
-    expect(content.className).toContain('lg:w-3/4');
+    expect(content.className).toContain('lg:w-[calc(100%-4rem)] xl:w-3/4');
     // The intro straight on the ground, with the month's postmark beside its heading
     const intro = content.querySelector('section[data-month-intro]');
     expect(intro.className).toContain('guide-paper');

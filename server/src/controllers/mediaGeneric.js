@@ -18,6 +18,7 @@ import {
 import { deleteExpiredRateLimits } from '../middleware/dbRateLimit.js';
 import { deleteOldEvents } from '../domain/events.js';
 import { deleteOldInvites } from '../domain/sharing.js';
+import { deleteOldTripOffers } from '../domain/tripOffers.js';
 import { deleteExpiredSessions, deleteExpiredVerifications } from '../domain/users.js';
 import { deleteOldStripeEvents } from '../domain/billing.js';
 import { deleteUnnamedGuessPlays } from '../domain/guessGames.js';
@@ -80,7 +81,7 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
   // clean-up can't skip them: finished rate-limit windows, events older than 90 days
   // (docs/audits/AUDIT.md B3), expired sessions and verifications, invites accepted or
   // expired over 30 days ago, Stripe webhook event ids over 90 days old (Stripe
-  // retries for 3 days at most), and Cloudflare Stream videos no row points at (an upload
+  // retries for 3 days at most), and Mux videos no row points at (an upload
   // never saved, a video deleted with its map or account; services/stream/videos.js). Also
   // approved travel copies nobody's browser finished (docs/API.md "Travel copies"), and gifts
   // whose Checkout was never finished (docs/API.md "Gifts"), and "Guess where I was" plays never
@@ -92,13 +93,14 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
   // And maps deleted over 30 days ago, with their files (the bin: docs/API.md "Deleting a map"),
   // and every friends challenge's board worked out again, the finished ones settled (docs/JOBS.md
   // job 23: ranks move even when nobody looks)
-  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent, binnedMapsDeleted, challengesRefreshed] =
+  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldTripOffers, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent, binnedMapsDeleted, challengesRefreshed] =
     await Promise.all([
       purge('rate-limit', deleteExpiredRateLimits),
       purge('event', () => deleteOldEvents()),
       purge('session', deleteExpiredSessions),
       purge('verification', deleteExpiredVerifications),
       purge('invite', () => deleteOldInvites()),
+      purge('trip-offer', () => deleteOldTripOffers()),
       purge('stripe-event', () => deleteOldStripeEvents()),
       purge('stream-video', () => deleteOrphanStreamVideos({ budgetMs: 15000 })),
       purge('travel-copy', () => continueApprovedCopies({ budgetMs: 15000 })),
@@ -117,6 +119,7 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
     expiredSessions,
     expiredVerifications,
     oldInvites,
+    oldTripOffers,
     oldStripeEvents,
     orphanStreamVideos,
     travelCopiesFinished,

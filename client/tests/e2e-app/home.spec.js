@@ -286,6 +286,19 @@ test.describe('The home page', () => {
       await expect(questions.getByText(/where it opens full screen with its own icon/)).toBeVisible();
     });
 
+    // 25 Dec 2026, the user: "make the text in these containers on the home page 1px smaller for
+    // all page sizes"
+    test('the features’ tickets’ words are 1px under the page’s size at every width', async ({ page }) => {
+      await openHome(page);
+      const words = page.locator('[data-home-point-words]').first();
+      await words.scrollIntoViewIfNeeded();
+      for (const width of [390, 820, 1100, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const sizes = await words.evaluate((el) => [parseFloat(getComputedStyle(el).fontSize), parseFloat(getComputedStyle(el.parentElement).fontSize)]);
+        expect(sizes[1] - sizes[0], `${width}px`).toBeCloseTo(1, 1);
+      }
+    });
+
     test('is the cream paper with navy tickets in light mode, the leather with cream tickets in dark', async ({ page }) => {
       const fill = (locator) =>
         locator.evaluate((element) => {
@@ -402,6 +415,174 @@ test.describe('The home page', () => {
 
   // 24 Dec 2026, the user's wishes: city stamps and postmarks where the user marked them, the hero's
   // Hakone over Fuji's photo
+  // 25 Dec 2026, the user's wishes on a phone: "The map just gets bunched up at the top of the
+  // page. I want it to come down further", and "these buttons should be centered on phones and the
+  // plane needs to be in the same place on both and the text start from the same position"
+  test('on a phone the faint world comes down behind the words, and the buttons are centred and lined up', { tag: '@phone' }, async ({ page }) => {
+    await openHome(page);
+    const width = page.viewportSize().width;
+    const world = await hero(page).locator('[data-home-world]').boundingBox();
+    const top = await hero(page).boundingBox();
+    expect(Math.round(world.y)).toBe(Math.round(top.y));
+    if (width >= 1024) {
+      // A wide screen keeps the whole map across its width
+      expect(Math.round(world.x)).toBe(0);
+      expect(Math.round(world.width)).toBe(width);
+      return;
+    }
+    // Bigger than the screen, its middle in the middle, the sides cut, the page never wider
+    expect(world.width).toBeGreaterThan(width * 1.5);
+    expect(Math.abs(world.x + world.width / 2 - width / 2)).toBeLessThan(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    if (width >= 640) return;
+    // On a phone, down past the title to the tagline
+    const tagline = await hero(page).locator('[data-home-tagline]').boundingBox();
+    expect(world.y + world.height).toBeGreaterThan(tagline.y);
+    // The buttons one above the other, as wide as each other, centred under the tickets, their
+    // words starting at one place and their planes in line
+    const tickets = await hero(page).locator('ul').first().boundingBox();
+    const parts = await hero(page)
+      .locator('[data-home-buttons] a')
+      .evaluateAll((links) => links.map((a) => ({ box: a.getBoundingClientRect().toJSON(), words: a.querySelector('span').getBoundingClientRect().left, plane: a.querySelector('[data-plane-arrow]').getBoundingClientRect().left })));
+    expect(parts).toHaveLength(2);
+    const [first, second] = parts;
+    expect(second.box.top).toBeGreaterThan(first.box.bottom);
+    expect(Math.abs(first.box.width - second.box.width)).toBeLessThan(1);
+    expect(Math.abs(first.box.left + first.box.width / 2 - (tickets.x + tickets.width / 2))).toBeLessThan(2);
+    expect(Math.abs(first.words - second.words)).toBeLessThan(1);
+    expect(Math.abs(first.plane - second.plane)).toBeLessThan(1);
+  });
+
+  // 25 Dec 2026, the user's report at about 1090 wide, "on this size screen there are no plane
+  // icons on hte buttons they seem to grow bigger as i widen the page": from lg to xl the two stack
+  // at one width, words at one start and planes in line; side by side from xl; at every width each
+  // plane its full size and the buttons inside the words' column
+  test('the top’s two buttons keep their planes at full size at every desktop width', async ({ page }) => {
+    await openHome(page);
+    for (const width of [1024, 1090, 1180, 1279, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const parts = await hero(page)
+        .locator('[data-home-buttons]')
+        .evaluate((group) => ({
+          room: group.parentElement.getBoundingClientRect().right,
+          links: [...group.querySelectorAll('a')].map((a) => {
+            const plane = a.querySelector('[data-plane-arrow]').getBoundingClientRect();
+            return { box: a.getBoundingClientRect().toJSON(), words: a.querySelector('span').getBoundingClientRect().left, plane: plane.width, planeLeft: plane.left, em: parseFloat(getComputedStyle(a).fontSize), scroll: a.scrollWidth - a.clientWidth };
+          }),
+        }));
+      expect(parts.links).toHaveLength(2);
+      for (const link of parts.links) {
+        expect(link.plane, `${width}: the plane's width`).toBeCloseTo(link.em * 1.3, 0);
+        expect(link.scroll, `${width}: nothing spills`).toBeLessThanOrEqual(0);
+        expect(link.box.right, `${width}: inside the words' column`).toBeLessThanOrEqual(parts.room + 0.5);
+      }
+      const [first, second] = parts.links;
+      if (width < 1280) {
+        expect(second.box.top, `${width}: stacked`).toBeGreaterThan(first.box.bottom);
+        expect(Math.abs(first.box.width - second.box.width)).toBeLessThan(1);
+        expect(Math.abs(first.words - second.words)).toBeLessThan(1);
+        expect(Math.abs(first.planeLeft - second.planeLeft)).toBeLessThan(1);
+      } else {
+        expect(Math.abs(first.box.top - second.box.top), `${width}: side by side`).toBeLessThan(1);
+      }
+    }
+  });
+
+  // 25 Dec 2026, the user's pick of Claude's ideas for the phone's first screen: "A photo beside
+  // the title", in the navy its set lines leave; then "its covering the text and missing from some
+  // sizes where its needed. i think we need it on tablets as well", and "i want the two images you
+  // just mocked up": clear of every word at every width from phones to tablets, none on desktops
+  test('two travel prints sit beside the title on phones and tablets, clear of every word', { tag: '@phone' }, async ({ page }) => {
+    await openHome(page);
+    const prints = hero(page).locator('[data-home-title-print]');
+    const sizes = page.viewportSize().width < 640 ? [null, 360, 390, 540] : [null, 640, 768, 1000];
+    for (const size of sizes) {
+      if (size) await page.setViewportSize({ width: size, height: 900 });
+      const width = page.viewportSize().width;
+      if (width >= 1024) {
+        await expect(prints.first()).toBeHidden();
+        await expect(prints.last()).toBeHidden();
+        continue;
+      }
+      // Bangkok always; the Iguaçu Falls from 390px, with no stamp (the user: "remove the stamp
+      // over the image"); Bangkok's only where Bangkok is alone
+      const both = width >= 390;
+      await expect(hero(page).locator('[data-home-title-print="bangkok"]')).toBeVisible();
+      await expect(hero(page).locator('[data-home-title-print="076"]')).toBeVisible({ visible: both });
+      await expect(hero(page).locator('[data-home-title-stamp="bangkok"]')).toBeVisible({ visible: !both });
+      await expect(hero(page).locator('[data-home-title-print="076"] [data-home-title-stamp]')).toHaveCount(0);
+      await expect
+        .poll(() => prints.evaluateAll((all) => all.filter((el) => el.getClientRects().length).every((el) => el.querySelector('img').complete && el.querySelector('img').naturalWidth > 0)))
+        .toBe(true);
+      const found = await hero(page).evaluate((top) => {
+        const lines = (el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return [...range.getClientRects()].filter((rect) => rect.width > 2);
+        };
+        const words = top.querySelector('[data-home-title-words]');
+        const texts = [top.querySelector('#home-heading'), top.querySelector('[data-home-tagline]'), top.querySelector('p')].flatMap(lines);
+        const boxes = [...top.querySelectorAll('[data-home-ticket], [data-home-buttons] a')].map((el) => el.getBoundingClientRect());
+        const shown = [...top.querySelectorAll('[data-home-title-print] .deckle-shadow, [data-home-title-stamp]')].filter((el) => el.getClientRects().length);
+        const parts = shown.map((el) => el.getBoundingClientRect());
+        const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        return {
+          titleLines: lines(words).length,
+          widest: Math.max(...lines(words).map((rect) => rect.right)),
+          left: Math.min(...parts.map((part) => part.left)),
+          top: Math.min(...parts.map((part) => part.top)),
+          right: Math.max(...parts.map((part) => part.right)),
+          bottom: Math.max(...parts.map((part) => part.bottom)),
+          hits: parts.filter((part) => [...texts, ...boxes].some((rect) => hit(part, rect))).length,
+          headingTop: top.querySelector('#home-heading').getBoundingClientRect().top,
+        };
+      });
+      // The title's lines set: a word a line on a phone, two on a tablet
+      expect(found.titleLines).toBe(width < 640 ? 4 : 2);
+      // Past its longest line, beside it, on the first screen, touching no word, ticket or button
+      expect(found.left).toBeGreaterThan(found.widest);
+      expect(found.top).toBeLessThan(found.headingTop + 40);
+      expect(found.bottom).toBeLessThan(page.viewportSize().height);
+      expect(found.hits).toBe(0);
+      // Cut by the screen's edge on a narrow phone, the page never wider
+      if (width <= 412) expect(found.right).toBeGreaterThan(width + 20);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+    // None on a screen under 360px, where too little of them would show
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expect(prints.first()).toBeHidden();
+    await expect(prints.last()).toBeHidden();
+  });
+
+  // 25 Dec 2026, the user's wish: "try colouring in a few countries" on the faint world: seven
+  // groups of the page's own countries in the map's visited colours, over the land, under the edges
+  test('the faint world has a few countries coloured in, in the map’s visited colours', { tag: '@phone' }, async ({ page }) => {
+    await openHome(page);
+    const layers = await hero(page)
+      .locator('.home-world')
+      .evaluateAll((all) =>
+        all.map((el) => {
+          const style = getComputedStyle(el);
+          const probe = document.createElement('span');
+          probe.style.color = el.dataset.homeWorldVisit ? `var(--map-visit-${el.dataset.homeWorldVisit})` : '';
+          document.body.append(probe);
+          const want = getComputedStyle(probe).color;
+          probe.remove();
+          return { visit: el.dataset.homeWorldVisit ?? null, mask: style.maskImage || style.webkitMaskImage, fill: style.backgroundColor, want, opacity: style.opacity, height: el.getBoundingClientRect().height };
+        }),
+      );
+    // None in lavender (6) since the Dominican Republic went to Italy's coral
+    expect(layers.map((layer) => layer.visit)).toEqual([null, '1', '2', '3', '4', '5', '7', null]);
+    // Each its own picture (small ones come inlined, so by their contents, not their names)
+    expect(new Set(layers.slice(1, 7).map((layer) => layer.mask)).size).toBe(6);
+    for (const layer of layers.slice(1, 7)) {
+      expect(layer.mask).toMatch(/^url\(/);
+      expect(layer.fill).toBe(layer.want);
+      expect(layer.opacity).toBe('0.45');
+      expect(layer.height).toBeGreaterThan(100);
+    }
+  });
+
   test('the stamps the user placed all show, none past the page’s edge', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 900 });
     await openHome(page);

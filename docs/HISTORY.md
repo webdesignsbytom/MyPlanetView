@@ -59,6 +59,7 @@ A button that opens partner offers when asked (trips, a country's ticket, countr
 Stripe Checkout, the billing portal and the webhook; extra maps are a quantity on the same subscription. A full refund within 14 days of the first payment, none after; cancelling ends the plan at the end of the paid period. UK VAT: not registered until turnover reaches £90,000 (the user, 29 Nov 2026); EU VAT is still open (WAITING-ON-YOU.md).
 
 - **Free trials (jobs 1 and 12):** 30 days of Business or First Class, each plan once, with a card; charged when it ends unless cancelled, with reminders 7 days and 1 day before.
+- **Choosing a plan at sign-up (25 Dec 2026):** straight after the sign-up page, `/welcome/plan` offers Economy, Business and First Class as tickets; a trial or a plan goes on to Stripe and back to the map's setup, before the email is verified (paying needs no verified email). A plan picked on the Pricing page is carried through.
 - **The upgrade dialog (job 2)** opens at every plan limit.
 - **Founding members' price (job 14):** a quarter off for the first 250 paying members, kept while they keep paying.
 - **The invite offer:** someone who signs up from an invite to a Business or First Class map gets that plan at half price for 3 months (the same saving off a year) if they subscribe within 7 days. Never on top of another offer.

@@ -6,7 +6,7 @@ import { getPhotoShowPage } from '@/api/photoShowsApi';
 import { SLIDE_PAGE_SIZE, chosenShowOrder } from '@/utils/photos/slideshow';
 
 const START = { photos: [], nextCursor: null, loading: true, error: null, complete: false, stale: false };
-// A video plays only once Cloudflare has converted it (docs/API.md "Videos"): its editors'
+// A video plays only once Mux has converted it (docs/API.md "Videos"): its editors'
 // lists also hold ones still converting, or failed, with nothing to play, so the show skips them
 const playable = (photo) => photo.kind !== 'VIDEO' || Boolean(photo.videoUrl);
 

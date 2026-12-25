@@ -23,6 +23,35 @@ import NewTabHint from '@/components/common/NewTabHint';
 const LINK = 'text-colour6 underline underline-offset-2 hover:brightness-75';
 const WIKIPEDIA_LICENCE = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
+// How many photos a section holds, said ("1 photo", "1,034 photos")
+const photosWords = (section) => {
+  const count = creditCount([section]);
+  return `${count.toLocaleString('en-GB')} ${count === 1 ? 'photo' : 'photos'}`;
+};
+
+// The sections' list at the top, as a book's contents: each section's name linking to it, a dotted
+// line, and how many photos it holds (what the search leaves of them)
+function SectionContents({ sections }) {
+  return (
+    <nav aria-labelledby='credits-contents-title' className='grid content-start gap-3'>
+      <h3 id='credits-contents-title' className='text-lg font-semibold text-atlas-gold'>
+        Sections of the credits
+      </h3>
+      <ul className='grid gap-2.5'>
+        {sections.map((section) => (
+          <li key={section.id} className='grid grid-cols-[minmax(0,max-content)_minmax(1.5rem,1fr)_auto] items-end gap-2' data-credit-contents={section.id}>
+            <a href={`#credits-${section.id}`} className={LINK}>
+              {section.title}
+            </a>
+            <span aria-hidden='true' className='h-[0.35em] border-b-2 border-dotted border-atlas-gold-muted' />
+            <span className='text-sm text-atlas-muted'>{photosWords(section)}</span>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 // The credits, fetched as the page opens, and again when "Try again" is pressed
 function useCredits() {
   const [attempt, setAttempt] = useState(0);
@@ -58,7 +87,7 @@ function CreditsPage() {
   return (
     <>
       <AppPageHead route={CREDITS_PAGE_URL} />
-      <AppPageShell width='max-w-6xl' mainProps={{ 'aria-labelledby': 'credits-heading' }}>
+      <AppPageShell width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'credits-heading' }}>
         <PageTitleCard
           page='Credits'
           title='Credits'
@@ -66,41 +95,31 @@ function CreditsPage() {
           subtitle='The people whose photos are on the site, and the licences they share them under.'
         />
 
-        <PaperCard strip title='About these credits' titleId='credits-about-title'>
-          <p>
-            Most photos on {CompanyName} come from Wikimedia Commons, where photographers share them under free licences. Each one is credited
-            where it’s shown, and all of them are here in one place: who took it, linked to the photo’s own page, and its licence, linked to
-            the licence itself.
-          </p>
-          <form role='search' aria-label='Search the credits' onSubmit={(e) => e.preventDefault()} className='atlas-fields grid gap-2'>
-            <FormField id='credits-search' label='Search by place, photo or photographer' align='start'>
-              <TextInput
-                type='search'
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder='Eiffel Tower, giraffe, Japan…'
-                autoComplete='off'
-                spellCheck={false}
-                disabled={!sections}
-              />
-            </FormField>
-            <p aria-live='polite' className='text-sm text-atlas-muted' data-credit-count=''>
-              {sections ? creditCountWords(creditCount(shown), total, search) : ''}
+        <PaperCard strip title='About these credits' titleId='credits-about-title' bodyClassName='gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-12'>
+          <div className='grid content-start gap-5'>
+            <p>
+              Most photos on {CompanyName} come from Wikimedia Commons, where photographers share them under free licences. Each one is
+              credited where it’s shown, and all of them are here in one place: who took it, linked to the photo’s own page, and its licence,
+              linked to the licence itself.
             </p>
-          </form>
-          {shown?.length ? (
-            <nav aria-label='Sections of the credits'>
-              <ul className='grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-x-6 gap-y-1'>
-                {shown.map((section) => (
-                  <li key={section.id}>
-                    <a href={`#credits-${section.id}`} className={LINK}>
-                      {section.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ) : null}
+            <form role='search' aria-label='Search the credits' onSubmit={(e) => e.preventDefault()} className='atlas-fields grid gap-2'>
+              <FormField id='credits-search' label='Search by place, photo or photographer' align='start'>
+                <TextInput
+                  type='search'
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder='Eiffel Tower, giraffe, Japan…'
+                  autoComplete='off'
+                  spellCheck={false}
+                  disabled={!sections}
+                />
+              </FormField>
+              <p aria-live='polite' className='text-sm text-atlas-muted' data-credit-count=''>
+                {sections ? creditCountWords(creditCount(shown), total, search) : ''}
+              </p>
+            </form>
+          </div>
+          {shown?.length ? <SectionContents sections={shown} /> : null}
         </PaperCard>
 
         {failed ? (

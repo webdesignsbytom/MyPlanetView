@@ -594,6 +594,24 @@ function buildBaseSeed() {
     ],
     // Taking your travels with you (docs/API.md "Travel copies"): none asked for yet
     travelCopyRequests: [],
+    // A trip sent to the test user (docs/API.md "Sending a trip"): Alex sends "Spain at Easter",
+    // which Charlie went on, for their own map; its link's token is in the address as-is
+    tripOffers: [
+      {
+        id: '5e17c0de-0000-4000-8000-00000000a11e',
+        tripId: morgansTrip,
+        offeredById: ALEX_ID,
+        email: 'test@myplanetview.local',
+        name: 'Charlie',
+        token: 'demo-sent-trip-0000001',
+        status: 'PENDING',
+        expiresAt: daysFromNow(30),
+        createdAt: daysAgo(2),
+        decidedAt: null,
+        acceptedById: null,
+        copyId: null,
+      },
+    ],
     // The photo an editor picked for a stamp (none yet: each shows its earliest photo)
     landmarkCovers: [],
     // World Heritage Sites and other landmarks ticked "been here" (they stamp the passport too)

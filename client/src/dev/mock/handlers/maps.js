@@ -76,8 +76,8 @@ const UPLOAD_INVALID = 'The upload doesn’t match what was requested. Please tr
 const TYPE_INVALID = "That file type isn't supported for this photo size.";
 
 /**
- * The server's parseUploadKind: this upload takes photos only; videos go to Cloudflare
- * Stream (handlers/videos.js). -> `{ kind, durationS }`, or `{ error: [status, message] }`.
+ * The server's parseUploadKind: this upload takes photos only; videos go to Mux
+ * (handlers/videos.js). -> `{ kind, durationS }`, or `{ error: [status, message] }`.
  */
 function uploadKind(body) {
   const kind = body.kind ?? 'PHOTO';

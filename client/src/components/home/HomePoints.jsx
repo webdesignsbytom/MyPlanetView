@@ -16,7 +16,9 @@ const NOTCH = 'absolute top-1/2 z-10 size-5 -translate-y-1/2 rounded-full border
  * the site's tickets (styles/stubTicket.css: navy with a dashed line inside its edge, cream in dark
  * mode), tilted up a little on its right, with the tickets' punched half circles half way down each
  * side (21 Dec 2026, the user's wishes: "inside one of our cool looking blue containers", tried on
- * the photo album's row, then "do it on all of them").
+ * the photo album's row, then "do it on all of them"). The words 1px under the page's size at every
+ * width (25 Dec 2026, the user: "make the text in these containers on the home page 1px smaller for
+ * all page sizes").
  */
 function HomePoints({ points }) {
   return (
@@ -31,7 +33,9 @@ function HomePoints({ points }) {
             <span aria-hidden='true' className='grid size-10 place-items-center rounded-full border-2 border-atlas-gold text-atlas-gold'>
               <SvgIcon icon={POINT_ICONS[icon]} className='size-4' />
             </span>
-            <span>{text}</span>
+            <span className='text-[calc(1em-1px)]' data-home-point-words=''>
+              {text}
+            </span>
           </li>
         ))}
       </ul>

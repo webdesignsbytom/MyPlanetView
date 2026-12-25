@@ -172,12 +172,17 @@ export const CONFETTI_INKS = ['bg-poster-gold-light', 'bg-atlas-gold', 'bg-poste
  * turning `spin` (degrees) as it goes, fluttering every `flutter` (ms); `width` (rem), a round
  * one or a strip, and its ink. Worked out from `seed`, never Math.random.
  */
-export function confettiPieces(seed, count = 90) {
+// How many papers, and over how long they start falling (ms): a second longer than the 1.4 s it
+// was, with more papers so it is as thick all the way (25 Dec 2026, the user's wish: "i want the
+// confetti to go on longer, adding more confetti so it adds another second")
+export const CONFETTI_COUNT = 155;
+export const CONFETTI_SPREAD_MS = 2400;
+export function confettiPieces(seed, count = CONFETTI_COUNT) {
   const next = seededRandom(`confetti-${seed}`);
   return Array.from({ length: count }, (_, id) => ({
     id,
     left: Math.round(next() * 1000) / 10,
-    delay: Math.round(next() * 1400),
+    delay: Math.round(next() * CONFETTI_SPREAD_MS),
     duration: Math.round(2600 + next() * 1800),
     drift: Math.round((next() * 2 - 1) * 60) / 10,
     spin: Math.round((next() * 2 - 1) * 720),
@@ -192,16 +197,26 @@ export function confettiPieces(seed, count = 90) {
  * When each part of a celebration comes in, in seconds from when it opens (24 Dec 2026: the
  * landing, the user's pick from the celebration lab, for a country and a landmark; then "the
  * last 3. obviously they dont all need the plane landing, but we want the same basic style").
- * Each opens with its own move, the picture first: the plane landing (`picture`: when it lands),
- * a One Shot's camera flash and its print dropping in, a bucket list tick drawn over its picture,
+ * Each opens with its own move, the picture first: a country's plane landing (`picture`: when it
+ * lands), a landmark's pin dropping and the landmark springing up out of the ground (25 Dec 2026,
+ * the user's pick from the lab, in place of the plane),
+ * a One Shot's print dropping in and developing, a bucket list tick drawn over its picture,
  * a place completed filling with gold to the top. Then the rings go out from it (`rings`), the
- * confetti falls (`confetti`), the stars burst (`stars`), and last the stamp, or the medal,
- * comes down on the pass (`stamp`). styles/celebration.css draws each move.
+ * confetti falls (`confetti`) and the stars burst (`stars`). A One Shot has no rings: a shine
+ * runs across its photo and sparkles catch its print's corners (`glint`; 25 Dec 2026, the user's
+ * pick from the lab: "the circles that expand are terrible and dont really make sense"). The stamp, or the medal, comes down
+ * on the pass a second after the pass starts sliding in, whatever else is still coming
+ * (`stamp`; 25 Dec 2026, the user's wish: "on all celebrations the stamp needs to active its
+ * animation earlier. Like 1 second into the panel opening"). styles/celebration.css draws each
+ * move.
  */
+// When the pass starts sliding in (styles/celebration.css, .celebration-pass-in), and its stamp
+export const CELEBRATION_PASS_IN_S = 0.3;
+export const CELEBRATION_STAMP_S = CELEBRATION_PASS_IN_S + 1;
 export const CELEBRATION_TIMING = Object.freeze({
-  country: Object.freeze({ picture: 1.6, rings: 1.55, confetti: 1.6, stars: 1.65, stamp: 2.5 }),
-  landmark: Object.freeze({ picture: 1.6, rings: 1.55, confetti: 1.6, stars: 1.65, stamp: 2.5 }),
-  oneShot: Object.freeze({ picture: 0.85, rings: 0.85, confetti: 0.9, stars: 0.95, stamp: 2 }),
-  bucket: Object.freeze({ picture: 1.35, rings: 1.35, confetti: 1.4, stars: 1.45, stamp: 2.2 }),
-  complete: Object.freeze({ picture: 1.35, rings: 1.35, confetti: 1.4, stars: 1.45, stamp: 2.3 }),
+  country: Object.freeze({ picture: 1.6, rings: 1.55, confetti: 1.6, stars: 1.65, stamp: CELEBRATION_STAMP_S }),
+  landmark: Object.freeze({ picture: 0.6, rings: 0.55, confetti: 0.7, stars: 0.75, stamp: CELEBRATION_STAMP_S }),
+  oneShot: Object.freeze({ picture: 0.85, glint: 1, confetti: 0.95, stars: 1, stamp: CELEBRATION_STAMP_S }),
+  bucket: Object.freeze({ picture: 1.35, rings: 1.35, confetti: 1.4, stars: 1.45, stamp: CELEBRATION_STAMP_S }),
+  complete: Object.freeze({ picture: 1.35, rings: 1.35, confetti: 1.4, stars: 1.45, stamp: CELEBRATION_STAMP_S }),
 });

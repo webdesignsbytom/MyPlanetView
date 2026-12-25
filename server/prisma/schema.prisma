@@ -14,6 +14,15 @@ datasource db {
 // Prisma's @default(uuid()) fills it in (AuthRateLimit's too). Rows made before then keep
 // better-auth's own random ids.
 
+// An account's role (utils/userPermissions.js): DEVELOPER is the site's highest, the owner's,
+// and no admin can act on one or make one (25 Dec 2026, the user's wish: an enum, in place of
+// text with a check)
+enum Role {
+  USER
+  ADMIN
+  DEVELOPER
+}
+
 model User {
   id            String    @id @default(uuid())
   name          String
@@ -24,7 +33,7 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
-  role          String    @default("USER")
+  role          Role      @default(USER)
 
   // Admin can deactivate (blocks sign-in and sessions)
   isActive Boolean @default(true)
@@ -64,6 +73,8 @@ model User {
   // for, and the ones they approved or declined as a family map's owner or co-owner
   travelCopyRequests  TravelCopyRequest[] @relation("TravelCopyRequester")
   travelCopyDecisions TravelCopyRequest[] @relation("TravelCopyDecider")
+  tripOffersSent      TripOffer[]         @relation("TripOfferSender")
+  tripOffersAccepted  TripOffer[]         @relation("TripOfferReceiver")
 
   // Influencer codes this admin made (docs/API.md, "Promo codes")
   createdPromoCodes PromoCode[] @relation("PromoCodeCreatedBy")
@@ -762,6 +773,7 @@ model Trip {
   // most 20 (utils/moments.js parsePeopleMet, CHECK trip_companions)
   companions String[]        @default([])
   members    TripMember[]
+  offers     TripOffer[] // sent to people who were there
   stops      TripStop[]
   photos     Photo[]         @relation("TripPhotos")
   invites    ShareInvite[]
@@ -916,13 +928,14 @@ model Photo {
   kind      PhotoKind @default(PHOTO)
   durationS Int?
 
-  // A video lives in Cloudflare Stream (docs/API.md "Videos"), which converts it so every
-  // browser plays it: its Stream id, where the conversion has got to, and its size (it
-  // counts towards the storage safety net). A video has no PhotoVariants. CHECK
-  // photo_video_stream: a video has all of these, a photo none.
-  streamUid  String?     @unique
-  videoState VideoState?
-  videoBytes Int?
+  // A video lives in Mux (docs/API.md "Videos"), which converts it so every browser plays
+  // it: its Mux video (asset) id, the signed playback id its links use, where the
+  // conversion has got to, and its size (it counts towards the storage safety net). A video
+  // has no PhotoVariants. CHECK photo_video_stream: a video has all of these, a photo none.
+  streamUid        String?     @unique
+  streamPlaybackId String?
+  videoState       VideoState?
+  videoBytes       Int?
 
   // When it was taken, or when it was uploaded if the file had no date: the slideshows'
   // order and the dated goals. Always takenAt ?? createdAt (set by domain/photos.js).
@@ -987,7 +1000,7 @@ enum PhotoKind {
   VIDEO
 }
 
-// A video's conversion in Cloudflare Stream: shown to viewers only when READY
+// A video's conversion in Mux: shown to viewers only when READY
 enum VideoState {
   PROCESSING
   READY
@@ -1195,9 +1208,12 @@ model TravelCopyRequest {
   fromMap   TravelMap @relation("TravelCopyFrom", fields: [fromMapId], references: [id], onDelete: Cascade)
   toMapId   String
   toMap     TravelMap @relation("TravelCopyTo", fields: [toMapId], references: [id], onDelete: Cascade)
-  // Who they are on the family map
-  travellerId String
-  traveller   Traveller @relation(fields: [travellerId], references: [id], onDelete: Cascade)
+  // Who they are on the family map. Null for a trip sent to someone who was there (TripOffer):
+  // they needn't be one of its travellers
+  travellerId String?
+  traveller   Traveller? @relation(fields: [travellerId], references: [id], onDelete: Cascade)
+  // The sent trip it came from, when it did
+  offer       TripOffer?
 
   requestedById String
   requestedBy   User    @relation("TravelCopyRequester", fields: [requestedById], references: [id], onDelete: Cascade)
@@ -1239,6 +1255,55 @@ enum TravelCopyStatus {
   PENDING // waiting for the family map's owner or a co-owner
   APPROVED // approved, copying
   DONE
+  DECLINED
+}
+
+// A trip sent to someone who was there (docs/API.md "Sending a trip"; 25 Dec 2026, the user's
+// wish: "They just have to login and press accept and get a copy saved on their account"): the
+// trip's map's owner or a co-owner sends it to an email address; whoever signs in with that
+// address, verified, accepts it onto a map they own or co-own, and a TravelCopyRequest, approved
+// already, copies the trip, its stops, its photos and moments that aren't hidden (never videos)
+// as travel copies do. Declining, or the link expiring, shows the sender "Not accepted".
+model TripOffer {
+  id String @id @default(uuid())
+
+  tripId String
+  trip   Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  offeredById String
+  offeredBy   User   @relation("TripOfferSender", fields: [offeredById], references: [id], onDelete: Cascade)
+
+  email String // lower-cased
+  // Who they are on the trip, as the sender wrote it (one of its companions, say), for the email
+  name  String?
+
+  // The emailed link's token, stored hashed
+  tokenHash String          @unique
+  expiresAt DateTime
+  status    TripOfferStatus @default(PENDING)
+
+  acceptedById String?
+  acceptedBy   User?              @relation("TripOfferReceiver", fields: [acceptedById], references: [id], onDelete: SetNull)
+  // The copy accepting it started
+  copyId       String?            @unique
+  copy         TravelCopyRequest? @relation(fields: [copyId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime  @default(now())
+  decidedAt DateTime?
+
+  // A trip's offers (the pending ones counted for the cap)
+  @@index([tripId, status])
+  // The offers waiting for an address
+  @@index([email, status])
+  // Foreign keys: a cascade from a deleted account finds its offers
+  @@index([offeredById])
+  @@index([acceptedById])
+  @@map("trip_offer")
+}
+
+enum TripOfferStatus {
+  PENDING
+  ACCEPTED
   DECLINED
 }
 

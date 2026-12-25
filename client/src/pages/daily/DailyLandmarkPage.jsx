@@ -43,7 +43,7 @@ function DailyLandmarkPage() {
           (the same day, the user's wish: "make the gaps match other pages so we are uniform") */}
       <PublicPageLayout width='max-w-[104rem]' mainProps={{ 'aria-labelledby': 'daily-title', 'aria-describedby': 'daily-subtitle' }}>
         <DailyHero headingId='daily-title' linesId='daily-subtitle' />
-        <div className={`grid w-full max-w-6xl justify-self-center ${UNDER_HERO_GAPS}`} data-daily-content=''>
+        <div className={`grid w-full max-w-6xl justify-self-center lg:w-[calc(100%-4rem)] ${UNDER_HERO_GAPS}`} data-daily-content=''>
           <DailyLandmark unit={unit} />
           <DailyHowToPlay unit={unit} />
           <DailyCta />

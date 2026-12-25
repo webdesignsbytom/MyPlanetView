@@ -41,7 +41,7 @@ describe('PhotoThumbFace', () => {
     expect(screen.queryByTitle('Hidden from viewers')).toBeNull();
   });
 
-  it('says “Preparing…” for a video Cloudflare is still converting, with no play mark', () => {
+  it('says “Preparing…” for a video Mux is still converting, with no play mark', () => {
     const { container } = render(<PhotoThumbFace photo={{ id: 'v', kind: 'VIDEO', videoState: 'PROCESSING', durationS: 90 }} />);
     expect(screen.getByText('Preparing…')).toBeTruthy();
     expect(container.querySelector('img')).toBeNull();

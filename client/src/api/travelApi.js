@@ -230,7 +230,7 @@ export const getPhoto = (photoId, { shareCode } = {}) =>
     : data(client.get(`${PHOTOS_API}/${enc(photoId)}`));
 export const presignPhoto = (mapId, body) => data(client.post(`${MAPS_API}/${enc(mapId)}/photos/presign`, body));
 export const createPhoto = (mapId, body) => data(client.post(`${MAPS_API}/${enc(mapId)}/photos`, body));
-// Videos (First Class; docs/API.md "Videos"): start an upload to Cloudflare Stream
+// Videos (First Class; docs/API.md "Videos"): start an upload to Mux
 // ({ bytes, contentType, durationS, tripId?, countryCode? } -> { photoId, uploadUrl, ticket,
 // expiresAt }), then, once the file is there, save it ({ ticket, countryCode?, caption?, takenAt? })
 export const startVideoUpload = (mapId, body) => data(client.post(`${MAPS_API}/${enc(mapId)}/videos/upload`, body));

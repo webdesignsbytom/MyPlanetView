@@ -89,13 +89,13 @@ const photoLimits = async (planId, countryCode, kind = 'PHOTO') => ({
   countryName: countryCode ? await countryNameOf(countryCode) : null,
 });
 
-// This upload takes photos only; videos go to Cloudflare Stream (controllers/videos.js)
+// This upload takes photos only; videos go to Mux (controllers/videos.js)
 const PHOTO_KINDS = ['PHOTO'];
 
 /** -> `{ kind: 'PHOTO', durationS: null }`, or `{ status, message }` for anything else */
 function parseUploadKind(body) {
   const kind = body.kind ?? 'PHOTO';
-  // Videos upload to Cloudflare Stream instead (controllers/videos.js)
+  // Videos upload to Mux instead (controllers/videos.js)
   if (kind === 'VIDEO') return { status: 400, message: VIDEO_MESSAGES.useVideoUpload };
   if (!PHOTO_KINDS.includes(kind)) return { status: 400, message: EVENT_MESSAGES.photoUploadInvalid };
   return { kind, durationS: null };
@@ -500,7 +500,7 @@ export async function photoBucketItems(photoId, mapRole) {
 export const getPhotoHandler = handler(D, 'Get photo', async (req, res) => {
   const { photo, mapRole, role } = await loadPhoto(req, req.params.photoId);
   if (!canSeePhoto(role, photo)) return notFound(req, res, D, EVENT_MESSAGES.photoNotFound);
-  // A video still converting (only editors see one): ask Stream, in case its notice is late
+  // A video still converting (only editors see one): ask Mux, in case its notice is late
   if (photo.kind === 'VIDEO' && photo.videoState === 'PROCESSING') await refreshVideoState(photo);
   const view = await photoDetailView(await findPhotoDetail(photo.id), role);
   // The bucket list items it's a photo of
@@ -603,7 +603,7 @@ export const deletePhotoHandler = handler(D, 'Delete photo', async (req, res) =>
   if (!canEdit(role)) return forbidden(req, res, D);
 
   // Rows first: a file still referenced by a PhotoVariant can't be removed. A video's file
-  // is in Stream (a failed delete there is left for the daily clean-up).
+  // is in Mux (a failed delete there is left for the daily clean-up).
   const keys = await findPhotoFileKeys(photo.id);
   await deletePhotoInDB(photo.id);
   await deleteStoredObjects(keys);

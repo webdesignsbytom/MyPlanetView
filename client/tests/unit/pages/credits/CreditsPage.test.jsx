@@ -124,7 +124,7 @@ describe('CreditsPage', () => {
     expect(row('festival:fr-fete-de-la-musique').querySelector('a[href="/countries/france"]').textContent).toBe('France guide');
   });
 
-  it('groups each section’s photos under their country, and links to each section from the top', async () => {
+  it('groups each section’s photos under their country, and lists the sections at the top with their photos', async () => {
     open();
     await waitFor(() => expect(row('landmark:eiffel-tower')).toBeTruthy());
     const landmarks = document.querySelector('[data-credit-section="landmarks"]');
@@ -136,6 +136,18 @@ describe('CreditsPage', () => {
       ['Landmarks', '#credits-landmarks'],
       ['Festivals', '#credits-festivals'],
     ]);
+    // As a book's contents: each with how many photos it holds, what the search leaves of them
+    const counts = () => [...nav.querySelectorAll('[data-credit-contents]')].map((li) => [li.getAttribute('data-credit-contents'), li.lastElementChild.textContent]);
+    expect(counts()).toEqual([
+      ['home', '1 photo'],
+      ['landmarks', '2 photos'],
+      ['festivals', '1 photo'],
+    ]);
+    search('france');
+    await waitFor(() => expect(counts()).toEqual([
+      ['landmarks', '1 photo'],
+      ['festivals', '1 photo'],
+    ]));
   });
 
   it('searches by name, country or photographer, and says how many match', async () => {
@@ -156,12 +168,15 @@ describe('CreditsPage', () => {
     expect(document.querySelector('[data-credit-section="words"]').textContent).toContain('CC BY-SA 4.0');
   });
 
-  it('makes each photo bigger beside its credit, and a press opens it full screen with its name and credit', async () => {
+  it('shows each photo across the top of its credit’s tile, and a press opens it full screen with its name and credit', async () => {
     open();
     await waitFor(() => expect(row('landmark:eiffel-tower')).toBeTruthy());
     const button = screen.getByLabelText('Show the photo of Eiffel Tower full screen');
-    expect(button.className).toContain('w-28');
-    expect(row('landmark:eiffel-tower').className).toContain('grid-cols-[7rem_minmax(0,1fr)]');
+    expect(button.className).toContain('w-full');
+    expect(button.className).toContain('aspect-[3/2]');
+    expect(row('landmark:eiffel-tower').firstElementChild).toBe(button);
+    // As many tiles to a row as fit at 17rem or more, one on a phone
+    expect(row('landmark:eiffel-tower').parentElement.className).toContain('grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]');
     // The globe has no copy to show, so nothing to open
     expect(row('home:globe').querySelector('[data-credit-open]')).toBeNull();
 

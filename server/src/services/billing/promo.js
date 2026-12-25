@@ -2,9 +2,9 @@
 // the account (auth.js beforeHook) and recorded on the new account's profile once it
 // exists. Its offer, the follower's first two months free on the paid plan they choose (a
 // member's invite code: the first month), is a Stripe trial on the account's first paid
-// Checkout (controllers/billing.js): a card is needed and the address must be verified
-// (Checkout's own rules), so throwaway sign-ups get nothing. The webhook records when the free
-// days started (subscriptions.js).
+// Checkout (controllers/billing.js): a card is needed (Checkout's own rule; since 25 Dec 2026 no
+// verified address, so the plan page straight after sign-up can pay). The webhook records when the
+// free days started (subscriptions.js).
 import { normalisePromoCode, promoCodeUsable, promoTrialDays } from '../../utils/promoCodes.js';
 import { claimPromoCodeInDB, countPromoUses, findProfilePromo, findPromoCodeByCode, giveLifetimePlanInDB } from '../../domain/promoCodes.js';
 import { FOR_LIFE_ENDS_AT } from '../../utils/promoCodes.js';

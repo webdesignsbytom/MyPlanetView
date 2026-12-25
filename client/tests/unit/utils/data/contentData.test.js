@@ -172,7 +172,10 @@ describe('pricingData', () => {
     ]);
     expect(pricing.extraMapsFor('GBP').prices[0].month).toBe(extraMap('REGULAR', 'MONTH', 'GBP'));
     expect(pricing.extraMaps.intro).toContain(`Every account has ${FREE_MAPS} maps free`);
-    expect(pricing.extraMaps.intro).toContain(`${FREE_MAPS - INCLUDED_MAPS} more on Economy`);
+    // All on your plan (25 Dec 2026), none on Economy
+    expect(pricing.extraMaps.intro).toContain(`Every account has ${FREE_MAPS} maps free, all on your plan`);
+    expect(pricing.extraMaps.intro).not.toContain('Economy');
+    expect(INCLUDED_MAPS).toBe(FREE_MAPS);
   });
 
   it('takes the yearly prices, the storage limits, the editors and the refund days from the constants', () => {
@@ -257,9 +260,16 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.21.0');
+    expect(LEGAL_VERSION.version).toBe('1.23.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
+  });
+
+  // 1.22.0 (25 Dec 2026): First Class videos moved from Cloudflare Stream to Mux
+  it('names Mux as the videos’ provider, and Cloudflare for photo storage only', () => {
+    const sharing = text('data-sharing');
+    expect(sharing).toContain('Cloudflare (photo storage, R2), Mux (First Class videos)');
+    expect(sharing).not.toContain('Stream');
   });
 
   // 1.21.0 (21 Dec 2026): the home page promises people's photos are never in our marketing, so the terms say it
@@ -352,7 +362,8 @@ describe('termsData', () => {
     expect(text('refunds')).toContain('After a free trial or a promo code’s free months');
     expect(text('free-memberships-and-promo-codes')).toContain(`your first ${INVITE_OFFER_MONTHS} monthly payments`);
     expect(text('free-memberships-and-promo-codes')).toContain(`within ${INVITE_OFFER_DAYS} days of creating your account`);
-    expect(text('changing-plans')).toContain(`Every account has ${FREE_MAPS} maps free`);
+    expect(text('changing-plans')).toContain(`Every account has ${FREE_MAPS} maps free, all on your plan.`);
+    expect(text('changing-plans')).not.toContain('two more on Economy');
     expect(text('changing-plans')).toContain(`for ${TRANSFER_GRACE_DAYS} days`);
   });
 

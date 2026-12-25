@@ -34,6 +34,8 @@ function RouteEnd({ term, place }) {
  * The same props as TravelTicket, the poster look's pass. `widthClassName` caps its width (the
  * sign-in pages' default); pass '' to fill. `headingLevel` 2 when the page has its own h1 (the
  * bucket list's "Add to the list", 16 Dec 2026, the user's wish: its form in the site's look).
+ * `stub={false}` leaves the stub off, the pass all one column (the plan page after sign-up,
+ * 25 Dec 2026, the user's wish: "dont include the right hand ticket thing here").
  */
 export default function BoardingPass({
   kicker,
@@ -49,8 +51,9 @@ export default function BoardingPass({
   children,
 }) {
   const Heading = `h${headingLevel}`;
+  const withStub = stub !== false;
   return (
-    <article data-boarding-pass='' className={`atlas-card grid w-full overflow-hidden ${widthClassName} sm:grid-cols-[minmax(0,1fr)_9.5rem]`}>
+    <article data-boarding-pass='' className={`atlas-card grid w-full overflow-hidden ${widthClassName} ${withStub ? 'sm:grid-cols-[minmax(0,1fr)_9.5rem]' : ''}`}>
       <div className='grid min-w-0'>
         <header className='grid justify-items-center gap-3 px-7 pb-6 pt-8 text-center'>
           {/* The gold lines either side from sm: a phone has room for the words alone */}
@@ -85,7 +88,7 @@ export default function BoardingPass({
         <span aria-hidden='true' className='atlas-rule mx-7 h-px' />
         <div className='atlas-fields grid px-7 pb-8 pt-6'>{children}</div>
       </div>
-      <BoardingPassStub lines={stub} {...(stamp ? { stamp } : {})} />
+      {withStub ? <BoardingPassStub lines={stub} {...(stamp ? { stamp } : {})} /> : null}
     </article>
   );
 }

@@ -1,10 +1,11 @@
 // What a postcard is drawn from (utils/postcards/postcardArt.js): a photo covering its front (a
 // city's, the wilderness's, a landmark's or the sender's own), the place's poster when it has none
 import { describe, expect, it } from 'vitest';
-import { placeModel, placeOutline, placePoster, postcardArt, postcardPhotoGroup, postcardPhotoUrl, drawsOutline, withDetailedOutline } from '@/utils/postcards/postcardArt';
+import { placeOutline, placePoster, postcardArt, postcardPhotoGroup, postcardPhotoUrl, drawsOutline, withDetailedOutline } from '@/utils/postcards/postcardArt';
 import { keptDetailedOutline } from '@/utils/map/detailedOutlines';
 import { SHARE_CARD_COLOURS } from '@/utils/constants/brandColours';
 import { pastelNumberFor } from '@/utils/map/visitStatus';
+import { postcardStamp } from '@/utils/postcards/postcardStamp';
 
 const PHOTOS = {
   LICENCES: [['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/']],
@@ -35,20 +36,6 @@ describe('the place’s own art', () => {
     expect(placeOutline('MC')).toBeNull();
     expect(placeOutline('XN')).toBeNull();
   });
-
-  it('picks its best-known model: the country guide’s first landmark that has one, not the tallest or the first by name', () => {
-    expect(placeModel('JP')).toMatchObject({ id: 'mount-fuji', name: 'Mount Fuji' });
-    expect(placeModel('FR')).toMatchObject({ id: 'eiffel-tower' });
-    expect(placeModel('FR').url).toBeTruthy();
-    expect(placeModel('FR').aspect).toBeGreaterThan(0);
-    // A UK nation's own (Wales: Caernarfon Castle); a region's or a pole's own since each has one
-    // (24 Dec 2026, the user's wish: Bali its Bali models, the North Pole its sign); none for nowhere
-    expect(placeModel('XW').id).toMatch(/caernarfon/);
-    expect(placeModel('XB').id).toMatch(/^bali/);
-    expect(placeModel('XB')).not.toEqual(placeModel('ID'));
-    expect(placeModel('XN').id).toBe('north-pole');
-    expect(placeModel('ZZ')).toBeNull();
-  });
 });
 
 describe('the postcards’ own photos', () => {
@@ -63,12 +50,15 @@ describe('the postcards’ own photos', () => {
 });
 
 describe('postcardArt', () => {
-  it('covers a country’s card with its poster when it carries no photo, its model on the stamp', () => {
+  // 25 Dec 2026, the user: "replace any stamps on the site with these": the stamp is the
+  // decorative one picked for the place, never a landmark's model
+  it('covers a country’s card with its poster when it carries no photo, the place’s decorative stamp on the back', () => {
     const art = postcardArt({ kind: 'COUNTRY', countryCode: 'FR', landmark: null, pictureUrl: null });
-    expect(art).toMatchObject({ kind: 'COUNTRY', placeName: 'France', subtitle: null, stamp: 'model', credit: null });
+    expect(art).toMatchObject({ kind: 'COUNTRY', placeName: 'France', subtitle: null, credit: null });
+    expect(art.postage).toEqual(postcardStamp('FR'));
+    expect(art).not.toHaveProperty('stampModel');
     expect(art.poster.url).toContain('visitCountryPosters/fr-');
     expect(art.cover).toEqual({ url: art.poster.url, isPoster: true });
-    expect(art.stampModel.id).toBe('eiffel-tower');
     expect(art.outline.paths.length).toBeGreaterThan(0);
     expect(art.colour).toBe(SHARE_CARD_COLOURS.visits[pastelNumberFor('FR') - 1]);
   });
@@ -83,18 +73,17 @@ describe('postcardArt', () => {
     expect(early.credit).toBeNull();
   });
 
-  it('covers a landmark’s card with its photo, its own model on the stamp', () => {
+  it('covers a landmark’s card with its photo, its country’s decorative stamp on the back', () => {
     const art = postcardArt({ kind: 'LANDMARK', countryCode: 'FR', landmark: EIFFEL, pictureUrl: null }, PHOTOS);
-    expect(art).toMatchObject({ kind: 'LANDMARK', subtitle: 'Eiffel Tower', credit: 'Photo: A. Photographer, CC BY-SA 4.0', stamp: 'model' });
+    expect(art).toMatchObject({ kind: 'LANDMARK', subtitle: 'Eiffel Tower', credit: 'Photo: A. Photographer, CC BY-SA 4.0' });
     expect(art.cover.url).toMatch(/postcardPhotos\/eiffel-tower-1200\.webp/);
-    expect(art.stampModel.id).toBe('eiffel-tower');
+    expect(art.postage).toEqual(postcardStamp('FR'));
   });
 
-  it('falls back to the landmark list’s smaller photo, then the poster, and the place’s model on the stamp', () => {
+  it('falls back to the landmark list’s smaller photo, then the poster', () => {
     const art = postcardArt({ kind: 'LANDMARK', countryCode: 'FR', landmark: NOWHERE }, PHOTOS);
     expect(art.cover).toMatchObject({ url: expect.stringMatching(/landmarkPhotos\/nowhere-480\.webp/), isPoster: false });
     expect(art.credit).toBe('Photo: C. Snapper, CC BY-SA 4.0');
-    expect(art.stampModel.id).toBe('eiffel-tower');
     const bare = postcardArt({ kind: 'LANDMARK', countryCode: 'FR', landmark: NOWHERE }, null);
     expect(bare.cover).toMatchObject({ isPoster: true });
     expect(bare.credit).toBeNull();
@@ -128,22 +117,19 @@ describe('a card’s outline', () => {
   const card = (countryCode) => ({ kind: 'COUNTRY', countryCode, landmark: null, pictureUrl: null });
   const picture = { width: 10, height: 10 };
 
-  it('is drawn when the front has no picture, or the stamp has no model or poster', () => {
+  it('is drawn when the front has no picture (the stamp is a drawn scene, never the outline)', () => {
     const art = postcardArt(card('XB'));
-    expect(art.stampModel).not.toBeNull();
-    expect(drawsOutline(art, { cover: picture, poster: picture, stampModel: picture })).toBe(false);
-    expect(drawsOutline(art, { cover: picture, poster: picture, stampModel: null })).toBe(false);
-    expect(drawsOutline(art, { cover: picture, poster: null, stampModel: picture })).toBe(false);
-    expect(drawsOutline(art, { cover: null, poster: picture, stampModel: picture })).toBe(true);
-    expect(drawsOutline(art, { cover: picture, poster: null, stampModel: null })).toBe(true);
+    expect(drawsOutline(art, { cover: picture, postage: picture })).toBe(false);
+    expect(drawsOutline(art, { cover: picture, postage: null })).toBe(false);
+    expect(drawsOutline(art, { cover: null, postage: picture })).toBe(true);
   });
 
   it('is a small place’s detailed outline, fetched only when it’s drawn', async () => {
     const art = postcardArt(card('XB'));
-    const shown = { cover: picture, poster: picture, stampModel: picture };
+    const shown = { cover: picture, postage: picture };
     await expect(withDetailedOutline(card('XB'), art, shown)).resolves.toBe(art);
     expect(keptDetailedOutline('XB')).toBeNull();
-    const ready = await withDetailedOutline(card('XB'), art, { cover: null, poster: null, stampModel: null });
+    const ready = await withDetailedOutline(card('XB'), art, { cover: null, postage: null });
     expect(keptDetailedOutline('XB')).not.toBeNull();
     expect(ready.outline.detailed).toBe(true);
     expect(ready.outline).toEqual(placeOutline('XB'));

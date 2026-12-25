@@ -75,8 +75,8 @@ export function addMonths(date, months) {
 
 const inGrace = (map, now) => Boolean(map.graceUntil) && time(map.graceUntil) > now;
 
-// As the server's utils/mapSlots.js (19 Nov 2026: 3 free maps, the main one on the plan and
-// two on Economy; chosen upgrades take the extra maps' slots first, paid for or given)
+// As the server's utils/mapSlots.js (19 Nov 2026: 3 free maps, all on the plan since 25 Dec
+// 2026, none on Economy; chosen upgrades take the slots first, paid for or given)
 const byQueue = (a, b) =>
   Number(!a.upgradedAt) - Number(!b.upgradedAt) ||
   (a.upgradedAt && b.upgradedAt ? time(a.upgradedAt) - time(b.upgradedAt) : 0) ||

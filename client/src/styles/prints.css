@@ -19,6 +19,17 @@
     linear-gradient(black 0 0) center / calc(100% - var(--bump-depth) * 2) calc(100% - var(--bump-depth) * 2) no-repeat;
 }
 
+/* From lg to xl the edge a little thinner, so the photo is a fraction bigger in it (25 Dec 2026,
+   the user: "on lg to xl screen on all pages excluding the map page. i need a tiny bit less padding
+   on the white border around images"); the scallops as they are, their notches still clear of the
+   photo. Not the old prints, the map page's frames. Before the phone's, which wins where both match
+   (a short screen) */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .deckle-print:not(.deckle-print-aged) {
+    padding: 11px;
+  }
+}
+
 /* A page's hero prints on a phone (PrintsHero's and PageHero's HeroPrint, a country guide's top):
    the edge half as wide, the scallops smaller with it (19 Dec 2026, the user's wish: "The white
    border on the hero images on phones needs to be thinner. On all pages"). The media query is the

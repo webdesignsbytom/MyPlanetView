@@ -386,7 +386,12 @@ test.describe('Trips', () => {
     await expect(header.locator('[data-gold-swash]')).toBeVisible();
     const people = page.locator('[data-trip-people]');
     await expect(people.getByRole('group', { name: 'Who went' })).toBeVisible();
-    expect((await people.boundingBox()).y).toBeGreaterThan((await header.boundingBox()).y + (await header.boundingBox()).height - 1);
+    // Both read at once: the top's photo can load between two separate reads and push the card down
+    const { peopleTop, headerBottom } = await page.evaluate(() => ({
+      peopleTop: document.querySelector('[data-trip-people]').getBoundingClientRect().top,
+      headerBottom: document.querySelector('[data-trip-header]').getBoundingClientRect().bottom,
+    }));
+    expect(peopleTop).toBeGreaterThan(headerBottom - 1);
   });
 
   // 21 Dec 2026, the user's wish: "this page should have a image on the right in the hero taken from

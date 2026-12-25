@@ -55,9 +55,11 @@ const M = {
   trialNotAvailable: "You can't try that plan: you have it or a better one already, or you've tried it before.",
 };
 
-// Where Checkout and the portal send you in mock mode
+// Where Checkout and the portal send you in mock mode: from the plan page after sign-up
+// (`from: 'sign-up'`), on to the map's setup, as the server's utils/checkoutReturn.js
 const CHECKOUT_DONE_URL = '/account?billing=success';
 const TRIAL_DONE_URL = '/account?billing=trial';
+const doneUrl = (body, url) => (body?.from === 'sign-up' ? url.replace('/account', '/welcome') : url);
 const PORTAL_URL = '/account';
 const LEAVING_PLAN_TTL_MS = 60 * 60 * 1000;
 const DAY_MS = 86400000;
@@ -191,7 +193,7 @@ export function registerBillingRoutes() {
     subscribe(me().id, { plan: body.plan, interval: body.interval, extraMaps, currency, trialDays: trial?.days, deal });
     if (trial) me().promoTrialUsedAt = new Date().toISOString();
     if (inviteOffer) me().inviteOfferUsedAt = new Date().toISOString();
-    return ok({ url: CHECKOUT_DONE_URL });
+    return ok({ url: doneUrl(body, CHECKOUT_DONE_URL) });
   });
 
   route('POST', '/api/billing/change-plan', ({ body, query }) => {
@@ -274,7 +276,7 @@ export function registerBillingRoutes() {
     const { currency } = accountCurrency(me().id, currencyAsked({ body, query }));
     subscribe(me().id, { plan: body.plan, interval, extraMaps: 0, currency, trialDays: days, deal: runningDealOf(me().id) });
     recordTried();
-    return ok({ url: TRIAL_DONE_URL });
+    return ok({ url: doneUrl(body, TRIAL_DONE_URL) });
   });
 
   // `{ flow: 'cancel' }`: Stripe's cancel page, done at once here, as Checkout is: the subscription
@@ -329,6 +331,8 @@ export function registerBillingRoutes() {
     const user = getDb().users.find((u) => u.id === params.userId);
     if (!user) return fail(404, 'Failed to find user(s).');
     if (user.id === me().id) return fail(403, M.cannotGrantSelf);
+    // As the server: only a developer gives one to a developer (25 Dec 2026)
+    if (user.role === 'DEVELOPER' && me().role !== 'DEVELOPER') return fail(403, M.cannotActOnDeveloper);
     // As the server: months or for life, and extra maps on the plan (3 Dec 2026)
     const { plan, months, forLife = false, extraMaps = 0, reason } = body;
     const length = forLife === true ? months === undefined || months === null : forLife === false && isMonths(months);
@@ -355,6 +359,9 @@ export function registerBillingRoutes() {
     if (!isAdmin()) return notAdmin();
     const grant = getDb().planGrants.find((g) => g.id === params.grantId);
     if (!grant) return fail(404, M.grantNotFound);
+    // As the server: only a developer ends one on a developer's account (25 Dec 2026)
+    const holder = getDb().users.find((u) => u.id === grant.userId);
+    if (holder?.role === 'DEVELOPER' && me().role !== 'DEVELOPER') return fail(403, M.cannotActOnDeveloper);
     if (new Date(grant.endsAt).getTime() <= Date.now()) return fail(409, M.grantAlreadyEnded);
     grant.endsAt = new Date().toISOString();
     return ok({ grant: grantView(grant) });

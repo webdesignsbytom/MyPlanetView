@@ -14,6 +14,8 @@ import { oneShotGroups } from '@/utils/oneShots/oneShotWords';
 // groups as chapters, the user's own icons: the seven wildlife groups' first, the other ten's the
 // same day)
 
+const ALL_GROUPS = ONE_SHOT_LISTS.flatMap((list) => ONE_SHOT_GROUPS[list].map((g) => `${list}:${g}`));
+
 const ASSETS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../src/assets/oneShots/groups');
 
 describe('OneShotGroupIcon', () => {
@@ -24,16 +26,17 @@ describe('OneShotGroupIcon', () => {
         const icon = container.firstElementChild;
         expect(icon, `${list}:${group}`).not.toBeNull();
         expect(icon.getAttribute('aria-hidden')).toBe('true');
-        expect(icon.getAttribute('data-group-icon')).toBe('picture');
+        expect(icon.getAttribute('data-group-icon'), `${list}:${group}`).toBe('picture');
         unmount();
       }
     }
   });
 
   it('draws every group’s icon as a mask in the text’s colour', () => {
-    expect(Object.keys(ONE_SHOT_GROUP_ICONS).sort()).toEqual(ONE_SHOT_LISTS.flatMap((list) => ONE_SHOT_GROUPS[list].map((g) => `${list}:${g}`)).sort());
+    expect(Object.keys(ONE_SHOT_GROUP_ICONS).sort()).toEqual([...ALL_GROUPS].sort());
     for (const [list, group, file] of [
       ['WILDLIFE', 'cold', 'wildlife-cold.webp'],
+      ['WILDLIFE', 'nudibranchs', 'wildlife-nudibranchs.webp'],
       ['WONDERS', 'volcanoes', 'wonders-volcanoes.webp'],
       ['JOURNEYS', 'lines', 'journeys-lines.webp'],
     ]) {

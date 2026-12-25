@@ -79,7 +79,7 @@ describe('ChallengesPage', () => {
     );
     expect(main.textContent).not.toContain('theme photos');
     // The rest three quarters of its width from lg
-    expect(main.querySelector('[data-challenges-content]').className).toContain('lg:w-3/4');
+    expect(main.querySelector('[data-challenges-content]').className).toContain('lg:w-[calc(100%-4rem)] xl:w-3/4');
   });
 
   // 19 Dec 2026, the user's wish: "vs mode needs a bg vs mode stamp like our company stamp on the

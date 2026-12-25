@@ -10,14 +10,15 @@ import PostageStamp from '@/components/scrapbook/art/PostageStamp';
 // Utils
 import { PLAIN_COUNTRIES, SPECIAL_PLACES, UK_NATION_PLACES } from '@/utils/map/countries';
 import { STAMP_TINTS, stampModelFor, stampTextureFor, stampTintFor } from '@/utils/scrapbook/stampModel';
-import { SCENE_CAPTIONS, SCENE_NAMES } from '@/utils/scrapbook/stampScenes';
+import { SCENE_CAPTIONS, SCENE_NAMES, sceneLook } from '@/utils/scrapbook/stampScenes';
 // Styles
 import '@/styles/scrapbook.css';
 
 // Every postage stamp the scrapbook sticks on (25 Dec 2026, the user's wish: "a new dev page with
 // stamps one for every country and if we use any other add them as well"): every decorative
 // stamp's scene, a country page's (art/PostageStamp.jsx `doodle`; the user: "we need ideas for
-// more decorative stamps", then "do all 30"), each on one of the deep shades in turn; then the
+// more decorative stamps", then "do all 30", then "do all of them": 64, each in its own shape,
+// value, overprint, cancelling or gold), each on one of the deep shades in turn; then the
 // landmark pages' and the cover's, each place's own: its most famous landmark model on a deep
 // shade picked for it (the user: "replace all the stamps with posters like that"), the mountains
 // where it has none. Each with its texture (utils/scrapbook/stampModel.js stampTextureFor). The
@@ -77,12 +78,16 @@ function PostageStampLabPage() {
             <ul className={STAMP_GRID}>
               {SCENE_NAMES.map((name, i) => {
                 const tint = STAMP_TINTS[i % STAMP_TINTS.length];
+                const look = sceneLook(name);
+                const extras = [look.shape === 'upright' ? '' : look.shape, look.overprint ? `overprint ${look.overprint}` : '', look.cancelled ? 'cancelled' : '', look.gold ? 'gold' : '']
+                  .filter(Boolean)
+                  .join(', ');
                 return (
                   <StampTile
                     key={name}
                     stamp={<PostageStamp doodle={name} className='w-[5.25rem]' style={{ '--stamp-field': `var(--${tint})` }} />}
                     name={SCENE_CAPTIONS[name]}
-                    note={`${name} · ${tint} · ${stampTextureFor(name)}`}
+                    note={`${name} · ${tint} · ${stampTextureFor(name)}${extras ? ` · ${extras}` : ''}`}
                   />
                 );
               })}

@@ -383,6 +383,10 @@ test.describe('The passport', () => {
     // A photo from the map's own, placed in the box
     await charlie.getByRole('button', { name: 'Choose a photo of Charlie' }).click();
     const dialog = page.getByRole('dialog', { name: 'Charlie’s passport photo' });
+    // It opens on the two choices, not the photos (25 Dec 2026, the user's wish)
+    await expect(dialog.getByRole('button', { name: 'Upload a photo of Charlie' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'First morning in Rome' })).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Pick from the album' }).click();
     await dialog.getByRole('button', { name: 'First morning in Rome' }).click();
     await dialog.getByLabel('Zoom').fill('2');
     await dialog.getByRole('group', { name: /passport photo: drag it/ }).press('ArrowLeft');
@@ -449,7 +453,7 @@ test.describe('The passport', () => {
     const charlie = book(page).locator('[data-passport-traveller="trav-test"]');
     await charlie.getByRole('button', { name: 'Add Charlie’s passport photo' }).click();
     const dialog = page.getByRole('dialog', { name: 'Charlie’s passport photo' });
-    await expect(dialog.getByText('It’s kept for the passport alone, never added to the map’s photos.')).toBeVisible();
+    await expect(dialog.getByText('An uploaded photo is kept for the passport alone, never added to the map’s photos.')).toBeVisible();
     await dialog.locator('[data-portrait-file]').setInputFiles(await makeJpeg(page, { name: 'me.jpg' }));
     // Fitted to the passport's frame before anything is sent
     await expect(dialog.locator('[data-portrait-cropper] img')).toHaveAttribute('src', /^blob:/);

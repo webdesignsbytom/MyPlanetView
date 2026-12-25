@@ -71,7 +71,7 @@ function Sticker({ stat }) {
 function SuitcaseCard({ progress, yours, ownMap, mapHref, onAdd = null, onShowList }) {
   const { stats, done } = cardNumbers(progress, yours);
   return (
-    <div data-card-option='suitcase' data-bucket-stats='' data-bucket-progress={done} className='grid w-full gap-6 justify-self-center pt-5 lg:w-3/4'>
+    <div data-card-option='suitcase' data-bucket-stats='' data-bucket-progress={done} className='grid w-full gap-6 justify-self-center pt-5 lg:w-[calc(100%-4rem)] xl:w-3/4'>
       <div className='relative grid rounded-[1.75rem] border-2 border-(--atlas-ring-dark) bg-linear-to-br from-(--atlas-ring) to-(--atlas-ring-dark) px-4 pb-8 pt-10 shadow-[0_12px_24px_var(--atlas-shadow)] outline-2 outline-offset-[-12px] outline-atlas-gold/40 outline-dashed sm:px-10'>
         {/* The handle, and two straps round the case */}
         <span aria-hidden='true' className='absolute -top-5 left-1/2 h-7 w-28 -translate-x-1/2 rounded-t-2xl border-[6px] border-b-0 border-(--atlas-ring-dark)' />

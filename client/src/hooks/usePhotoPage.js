@@ -13,8 +13,8 @@ const placeAfter = (list, photoId, afterId) => {
   return [...rest.slice(0, at), moving, ...rest.slice(at)];
 };
 
-// Videos Cloudflare is still converting (editors only; docs/API.md "Videos"): each is
-// asked about again (the server then asks Stream) after these waits, then every last one,
+// Videos Mux is still converting (editors only; docs/API.md "Videos"): each is
+// asked about again (the server then asks Mux) after these waits, then every last one,
 // for as long as the list is open and the tab is showing, up to VIDEO_CHECK_FOR_MS.
 const VIDEO_CHECK_WAITS_MS = [5000, 10000, 20000, 30000];
 const VIDEO_CHECK_FOR_MS = 20 * 60 * 1000;

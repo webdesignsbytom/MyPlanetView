@@ -131,6 +131,16 @@ describe('CountryTicket', () => {
     expect(header.querySelector('[class*="grid-area:kicker"]')).toBeNull();
     expect(header.querySelector('[class*="grid-area:subtitle"]')).toBeNull();
   });
+
+  // 25 Dec 2026: a country's ticket (with its stub) 5% wider where the screen has room,
+  // never wider than the screen less the toolbar's room; the list's (no stub) unchanged
+  it('makes a country’s ticket 58.8rem wide where it fits, the list’s 46rem', () => {
+    const { container, unmount } = ticket({ stub: <p>Stub</p> });
+    expect(container.querySelector('section').className).toContain('nophone:w-[min(58.8rem,calc(100vw_-_12rem))]');
+    unmount();
+    const list = ticket();
+    expect(list.container.querySelector('section').className).toContain('nophone:w-[min(46rem,calc(100vw_-_12rem))]');
+  });
 });
 
 // The map page's tickets in the site's atlas look (4 Dec 2026, the user's wish): the boarding pass

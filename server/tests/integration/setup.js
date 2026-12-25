@@ -1,19 +1,18 @@
 // Mocks for the integration tests: only the private bucket's network calls, email
-// sending and Cloudflare Stream's API. Presigned URLs and Stream's playback tokens are
-// still signed for real (that's local maths).
+// sending and Mux's video API. Presigned URLs and Mux's playback tokens are still signed
+// for real (that's local maths).
 import crypto from 'node:crypto';
 import { vi } from 'vitest';
 
-// Stream's settings: placeholders, and a signing key made for this run (tokens are signed
+// Mux's settings: placeholders, and a signing key made for this run (tokens are signed
 // locally with it, as in production)
-if (!process.env.CLOUDFLARE_STREAM_SIGNING_KEY_PEM) {
+if (!process.env.MUX_SIGNING_KEY_PRIVATE) {
   const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
-  process.env.CLOUDFLARE_ACCOUNT_ID = 'it-account';
-  process.env.CLOUDFLARE_STREAM_API_TOKEN = 'it-token';
-  process.env.CLOUDFLARE_STREAM_CUSTOMER_CODE = 'itcustomer';
-  process.env.CLOUDFLARE_STREAM_SIGNING_KEY_ID = 'it-signing-key';
-  process.env.CLOUDFLARE_STREAM_SIGNING_KEY_PEM = Buffer.from(privateKey.export({ type: 'pkcs8', format: 'pem' })).toString('base64');
-  process.env.CLOUDFLARE_STREAM_WEBHOOK_SECRET = 'it-stream-webhook-secret';
+  process.env.MUX_TOKEN_ID = 'it-token-id';
+  process.env.MUX_TOKEN_SECRET = 'it-token-secret';
+  process.env.MUX_SIGNING_KEY_ID = 'it-signing-key';
+  process.env.MUX_SIGNING_KEY_PRIVATE = Buffer.from(privateKey.export({ type: 'pkcs8', format: 'pem' })).toString('base64');
+  process.env.MUX_WEBHOOK_SECRET = 'it-mux-webhook-secret';
 }
 
 // What the "browser" has put in the private bucket: key -> { bytes, contentType }
@@ -114,45 +113,64 @@ vi.mock('../../src/services/email/emailHandler.js', () => {
   };
 });
 
-// Cloudflare Stream: an in-memory account. `__fakeStream` is uid -> the video as Stream
-// describes it; a test "finishes the upload" with `__fakeStreamUploaded(uid)` and "finishes
-// converting" with `__fakeStreamReady(uid)`.
+// Mux: an in-memory environment. `__fakeMux` holds its direct uploads and its videos
+// (assets) by id, as Mux describes them; a test "finishes the upload" with
+// `__fakeMuxUploaded(uploadId)` (-> the new video's id) and "finishes converting" with
+// `__fakeMuxReady(assetId)`.
 vi.hoisted(() => {
-  globalThis.__fakeStream ??= new Map();
-  globalThis.__fakeStreamUploaded = (uid, { duration = -1 } = {}) => {
-    const video = globalThis.__fakeStream.get(uid);
-    Object.assign(video, { size: video.uploadLength, duration, status: { state: 'queued' } });
+  globalThis.__fakeMux ??= { uploads: new Map(), assets: new Map() };
+  const newId = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  globalThis.__fakeMuxMakeAsset = (settings = {}) => {
+    const id = newId();
+    const asset = {
+      id,
+      status: 'preparing',
+      passthrough: settings.passthrough,
+      playback_ids: [{ id: `pb${newId()}`, policy: 'signed' }],
+      tracks: [],
+      created_at: String(Math.floor(Date.now() / 1000)),
+      settings,
+    };
+    globalThis.__fakeMux.assets.set(id, asset);
+    return asset;
   };
-  globalThis.__fakeStreamReady = (uid, { duration = 42 } = {}) => {
-    const video = globalThis.__fakeStream.get(uid);
-    Object.assign(video, { duration, readyToStream: true, status: { state: 'ready' }, input: { width: 1920, height: 1080 } });
+  globalThis.__fakeMuxUploaded = (uploadId) => {
+    const upload = globalThis.__fakeMux.uploads.get(uploadId);
+    const asset = globalThis.__fakeMuxMakeAsset(upload.new_asset_settings);
+    Object.assign(upload, { status: 'asset_created', asset_id: asset.id });
+    return asset.id;
+  };
+  globalThis.__fakeMuxReady = (assetId, { duration = 42 } = {}) => {
+    const asset = globalThis.__fakeMux.assets.get(assetId);
+    Object.assign(asset, { status: 'ready', duration, tracks: [{ type: 'video', max_width: 1920, max_height: 1080 }] });
   };
 });
 
 vi.mock('../../src/services/stream/streamApi.js', () => {
-  const store = () => globalThis.__fakeStream;
-  const make = (fields) => {
-    const uid = crypto.randomBytes(16).toString('hex');
-    const video = { uid, readyToStream: false, status: { state: 'pendingupload' }, size: 0, duration: -1, meta: {}, created: new Date().toISOString(), input: {}, ...fields };
-    store().set(uid, video);
-    return video;
-  };
+  const mux = () => globalThis.__fakeMux;
+  const copy = (value) => (value ? structuredClone(value) : null);
   return {
-    createDirectUpload: async ({ bytes, maxDurationSeconds, name }) => {
-      const video = make({ uploadLength: bytes, maxDurationSeconds, meta: { name } });
-      return { uid: video.uid, uploadUrl: `https://upload.fake-stream.test/${video.uid}` };
+    createDirectUpload: async ({ passthrough, corsOrigin, timeoutS }) => {
+      const id = `up${Math.random().toString(36).slice(2)}`;
+      mux().uploads.set(id, {
+        id,
+        status: 'waiting',
+        cors_origin: corsOrigin,
+        timeout: timeoutS,
+        new_asset_settings: { playback_policies: ['signed'], video_quality: 'basic', max_resolution_tier: '1080p', passthrough },
+      });
+      return { uploadId: id, uploadUrl: `https://storage.googleapis.com/fake-mux-uploads/${id}` };
     },
-    getVideo: async (uid) => (store().has(uid) ? structuredClone(store().get(uid)) : null),
-    updateVideo: async (uid, { meta }) => {
-      const video = store().get(uid);
-      if (!video) return null;
-      video.meta = { ...video.meta, ...meta };
-      return structuredClone(video);
+    getUpload: async (id) => copy(mux().uploads.get(id)),
+    getAsset: async (id) => copy(mux().assets.get(id)),
+    deleteAsset: async (id) => mux().assets.delete(id) || true,
+    listAssets: async ({ cursor } = {}) => {
+      const all = [...mux().assets.values()].sort((a, b) => Number(b.created_at) - Number(a.created_at));
+      const from = cursor ? Number(cursor) : 0;
+      const next = from + 100 < all.length ? String(from + 100) : null;
+      return { assets: all.slice(from, from + 100).map(copy), nextCursor: next };
     },
-    deleteVideo: async (uid) => store().delete(uid) || true,
-    listVideos: async ({ before }) =>
-      [...store().values()].filter((v) => new Date(v.created) < before).sort((a, b) => b.created.localeCompare(a.created)),
-    uploadFile: async ({ buffer, name }) => structuredClone(make({ size: buffer.length, uploadLength: buffer.length, meta: { name }, status: { state: 'queued' } })),
+    uploadFile: async ({ passthrough }) => copy(globalThis.__fakeMuxMakeAsset({ passthrough, playback_policies: ['signed'] })),
   };
 });
 

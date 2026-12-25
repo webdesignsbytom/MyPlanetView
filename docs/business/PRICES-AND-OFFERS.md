@@ -18,7 +18,7 @@ Why (15 Dec 2026): by the month, cheaper than Polarsteps Plus (€8.99) and Visi
 
 ## 2. Maps
 
-Every account gets **3 maps free**: its main map on its own plan, and 2 more on Economy.
+Every account gets **3 maps free**, all on its own plan (25 Dec 2026, the user's decision: it was the main map only, the other 2 on Economy; not worth confusing paying customers for the little it earned). Extra maps, a 4th and on, are on the account's plan too, at that plan's extra-map price.
 
 | Plan of the account | An extra map, monthly | Yearly | What the extra map is                                                               |
 | ------------------- | --------------------- | ------ | ----------------------------------------------------------------------------------- |

@@ -1,0 +1,476 @@
+/* The postage stamps (components/scrapbook/art/PostageStamp.jsx, which imports this file): the
+   scrapbook's, and wherever else the site sticks one (25 Dec 2026, the user: "replace any stamps
+   on the site with these"; an account's postcards). Every stamp is in the postage stamps lab.
+   Real paper is the colour it is, so a stamp brings the scrapbook's paper white, ink, shades and
+   gold with it (the same as styles/scrapbook.css's, a test keeps them in step), and looks the
+   same in and out of the scrapbook, in light and dark mode. */
+.scrap-postage {
+  --note: #fffdf7;
+  --corner: #1f1c1a;
+  --rose-deep: #a94a63;
+  --leaf-deep: #4f7a4d;
+  --washi-mustard: #ecc764;
+}
+
+/* A postage stamp (25 Dec 2026, the user's redesign: the old ones were "ugly"): white paper with
+   all four edges perforated, a printed field inside it in an engraved frame (fine lines across, a
+   thin line round the inside), its value in a corner and the place's name along its foot.
+   The perforations: each hole sits at the middle of a tile, and the tiles start half a tile
+   before the stamp, so the holes' centres fall on all four edges (`round` fits a whole number of
+   tiles each way). The gap stays above the padding plus a hole, so the holes inside the stamp
+   stay under the print. */
+.scrap-postage {
+  /* The field, always a deep shade (25 Dec 2026, the user: the pale ones went, "use the colours
+     from the row above"), and the paper's white its words and drawing are printed in */
+  --stamp-field: var(--atlas-night);
+  --stamp-ink: var(--note);
+  position: relative;
+  display: block;
+  rotate: var(--turn, 0deg);
+}
+/* The shadow under the paper only, so a cancelling's ink lies flat on it */
+.scrap-postage-body {
+  display: block;
+  filter: drop-shadow(0 1.5px 2px rgb(0 0 0 / 0.35));
+}
+/* Each book's own field, on its country pages (the page's data-paper): only shades the
+   scrapbook or the site already has, and never a red line (the user's rule) */
+[data-paper='postcard'] .scrap-postage:not([data-tinted]) {
+  --stamp-field: var(--rose-deep);
+}
+[data-paper='kraft'] .scrap-postage:not([data-tinted]) {
+  --stamp-field: var(--leaf-deep);
+}
+[data-paper='chalk'] .scrap-postage:not([data-tinted]) {
+  --stamp-field: var(--atlas-night);
+}
+[data-paper='corners'] .scrap-postage:not([data-tinted]) {
+  --stamp-field: var(--atlas-red-top);
+}
+.scrap-postage-face {
+  --perf-gap: 0.55rem;
+  display: grid;
+  aspect-ratio: 4 / 5;
+  padding: 0.32rem;
+  background: var(--note);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    radial-gradient(circle, #0000 0.12rem, #000 0.14rem) calc(var(--perf-gap) / -2) calc(var(--perf-gap) / -2) /
+      var(--perf-gap) var(--perf-gap) round;
+}
+.scrap-postage-print {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  padding: 0.28rem 0.28rem 0.22rem;
+  isolation: isolate;
+  background-color: var(--stamp-field);
+  background-image: radial-gradient(
+    ellipse 70% 60% at 50% 42%,
+    color-mix(in oklab, var(--note) 22%, transparent),
+    transparent
+  );
+  box-shadow:
+    inset 0 0 0 0.13rem var(--stamp-field),
+    inset 0 0 0 calc(0.13rem + 1px) color-mix(in oklab, var(--stamp-ink) 85%, transparent);
+}
+/* The print's texture, inside its frame line: one of utils/scrapbook/stampModel.js
+   STAMP_TEXTURES, by the stamp's place or scene (25 Dec 2026, the user: "need more background
+   options for variety. cant just have these horizontal lines on everything"). Each is a mask over
+   the field's darkest tone, so it takes the stamp's own colour. */
+.scrap-postage {
+  --stamp-texture: repeating-linear-gradient(0deg, #000 0 1px, #0000 1px 3px);
+  --stamp-texture-ink: color-mix(in oklab, var(--corner) 16%, transparent);
+}
+.scrap-postage[data-texture='pinstripe'] {
+  --stamp-texture: repeating-linear-gradient(90deg, #000 0 1px, #0000 1px 3px);
+}
+.scrap-postage[data-texture='diagonal'] {
+  --stamp-texture: repeating-linear-gradient(45deg, #000 0 1px, #0000 1px 3.5px);
+}
+.scrap-postage[data-texture='crosshatch'] {
+  --stamp-texture:
+    repeating-linear-gradient(45deg, #000 0 1px, #0000 1px 5.5px),
+    repeating-linear-gradient(-45deg, #000 0 1px, #0000 1px 5.5px);
+  --stamp-texture-ink: color-mix(in oklab, var(--corner) 12%, transparent);
+}
+.scrap-postage[data-texture='grid'] {
+  --stamp-texture:
+    repeating-linear-gradient(0deg, #000 0 1px, #0000 1px 5px),
+    repeating-linear-gradient(90deg, #000 0 1px, #0000 1px 5px);
+  --stamp-texture-ink: color-mix(in oklab, var(--corner) 14%, transparent);
+}
+.scrap-postage[data-texture='dots'] {
+  --stamp-texture: radial-gradient(circle, #000 0 1px, #0000 1.35px) 0 0 / 4px 4px;
+  --stamp-texture-ink: color-mix(in oklab, var(--corner) 26%, transparent);
+}
+.scrap-postage[data-texture='ripples'] {
+  --stamp-texture: repeating-radial-gradient(circle at 50% 42%, #000 0 1px, #0000 1px 3.5px);
+}
+.scrap-postage[data-texture='rays'] {
+  --stamp-texture: repeating-conic-gradient(from 0deg at 50% 42%, #000 0 4deg, #0000 4deg 11deg);
+  --stamp-texture-ink: color-mix(in oklab, var(--corner) 13%, transparent);
+}
+.scrap-postage[data-texture='waves'] {
+  --stamp-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5'%3E%3Cpath d='M0 2.5Q2.5 .7 5 2.5T10 2.5' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E")
+    0 0 / 10px 5px;
+  --stamp-texture-ink: color-mix(in oklab, var(--corner) 24%, transparent);
+}
+.scrap-postage[data-texture='scales'] {
+  --stamp-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M0 5A5 5 0 0 1 10 5M-5 10A5 5 0 0 1 5 10M5 10A5 5 0 0 1 15 10' fill='none' stroke='%23000' stroke-width='.9'/%3E%3C/svg%3E")
+    0 0 / 10px 10px;
+  --stamp-texture-ink: color-mix(in oklab, var(--corner) 24%, transparent);
+}
+.scrap-postage[data-texture='guilloche'] {
+  --stamp-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 4Q4 0 8 4T16 4M0 4Q4 8 8 4T16 4' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E")
+    0 0 / 16px 8px;
+  --stamp-texture-ink: color-mix(in oklab, var(--corner) 24%, transparent);
+}
+.scrap-postage[data-texture='zigzag'] {
+  --stamp-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 3.8L4 1.2L8 3.8' fill='none' stroke='%23000' stroke-width='.9'/%3E%3C/svg%3E")
+    0 0 / 8px 5px;
+  --stamp-texture-ink: color-mix(in oklab, var(--corner) 22%, transparent);
+}
+.scrap-postage[data-texture='plain'] {
+  --stamp-texture: linear-gradient(#0000 0 0);
+}
+.scrap-postage-print::before {
+  content: '';
+  position: absolute;
+  inset: calc(0.13rem + 1px);
+  z-index: -1;
+  background-color: var(--stamp-texture-ink);
+  mask: var(--stamp-texture);
+  pointer-events: none;
+}
+.scrap-postage-art {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  /* A model in the middle of the field (25 Dec 2026, the user: "wasted space in a bunch of these
+     the landmark models should be centered"), as wide as the frame allows */
+  padding-block: 0.2rem;
+  color: var(--stamp-ink);
+}
+/* A scene (art/StampScene.jsx) fills the frame, printed in tones of the field, the stamp's
+   texture across it too */
+.scrap-postage-art[data-scene] {
+  position: relative;
+  place-items: stretch;
+  overflow: hidden;
+  padding: 0;
+}
+.scrap-postage-art[data-scene]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--stamp-texture-ink);
+  mask: var(--stamp-texture);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.scrap-postage-scene {
+  --s0: color-mix(in oklab, var(--stamp-field), var(--corner) 70%);
+  --s1: color-mix(in oklab, var(--stamp-field), var(--corner) 48%);
+  --s2: color-mix(in oklab, var(--stamp-field), var(--corner) 24%);
+  --s3: var(--stamp-field);
+  --s4: color-mix(in oklab, var(--stamp-field), var(--note) 30%);
+  --s5: color-mix(in oklab, var(--stamp-field), var(--note) 58%);
+  --s-hi: color-mix(in oklab, var(--stamp-field), var(--note) 86%);
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.scrap-postage-scene .s-0 { fill: var(--s0); }
+.scrap-postage-scene .s-1 { fill: var(--s1); }
+.scrap-postage-scene .s-2 { fill: var(--s2); }
+.scrap-postage-scene .s-3 { fill: var(--s3); }
+.scrap-postage-scene .s-4 { fill: var(--s4); }
+.scrap-postage-scene .s-5 { fill: var(--s5); }
+.scrap-postage-scene .s-hi { fill: var(--s-hi); }
+.scrap-postage-scene .s-ray { fill: var(--s4); fill-opacity: 0.28; }
+.scrap-postage-scene .s-gold { fill: var(--washi-mustard); }
+.scrap-postage-scene .s-gold-dark { fill: color-mix(in oklab, var(--washi-mustard), var(--corner) 30%); }
+/* Lines only ever in the darkest tone, the palest or gold, so a red stamp never has red lines
+   (the user's rule); each line's width is on the line */
+.scrap-postage-scene :is(.s-line-0, .s-line-hi, .s-line-gold) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.scrap-postage-scene .s-line-0 { stroke: var(--s0); }
+.scrap-postage-scene .s-line-hi { stroke: var(--s-hi); }
+.scrap-postage-scene .s-line-gold { stroke: var(--washi-mustard); }
+.scrap-postage-scene .s-stop-1 { stop-color: var(--s1); }
+.scrap-postage-scene .s-stop-2 { stop-color: var(--s2); }
+.scrap-postage-scene .s-stop-3 { stop-color: var(--s3); }
+.scrap-postage-scene .s-stop-4 { stop-color: var(--s4); }
+.scrap-postage-scene .s-stop-5 { stop-color: var(--s5); }
+.scrap-postage-scene .s-letter {
+  font-family: var(--font-atlas);
+  font-weight: 700;
+}
+.scrap-postage-model {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+.scrap-postage-value {
+  position: absolute;
+  top: 0.32rem;
+  inset-inline-start: 0.36rem;
+  font-family: var(--font-atlas);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--stamp-ink);
+}
+.scrap-postage-name {
+  overflow: hidden;
+  padding-block: 0.12rem 0;
+  font-family: var(--font-atlas);
+  font-size: 0.44rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--stamp-ink);
+}
+/* A long name (United States) a size smaller and closer set, so it fits whole; one longer still
+   on two lines (American Samoa), or three (Saint Vincent and the Grenadines) */
+.scrap-postage-name[data-long] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 0.38rem;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  white-space: normal;
+}
+/* The stamps' own changes (25 Dec 2026, the user: "do all of them", of the ideas; each scene's in
+   utils/scrapbook/stampScenes.js SCENE_LOOKS). Printed in gold: its value, words and frame line */
+.scrap-postage[data-gold] {
+  --stamp-ink: var(--washi-mustard);
+}
+/* Wide, for a panorama; tall; square */
+.scrap-postage[data-shape='wide'] .scrap-postage-face {
+  aspect-ratio: 5 / 4;
+}
+.scrap-postage[data-shape='tall'] .scrap-postage-face {
+  aspect-ratio: 3 / 5;
+  width: 80%;
+  margin-inline: auto;
+}
+.scrap-postage[data-shape='square'] .scrap-postage-face {
+  aspect-ratio: 1;
+}
+/* A cut shape (a triangle, a diamond, round, an oval, a hexagon or an octagon): its paper and
+   perforations drawn (art/PostageStamp.jsx Paper; utils/scrapbook/stampOutlines.js, which gives
+   its shape on the page too), its print cut to the shape inside them, an engraved line round the
+   print's inside */
+.scrap-postage[data-cut] .scrap-postage-face {
+  position: relative;
+  display: block;
+  padding: 0;
+  background: none;
+  mask: none;
+}
+.scrap-postage-paper,
+.scrap-postage-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.scrap-postage-paper .scrap-paper-keep {
+  fill: #fff;
+}
+.scrap-postage-paper .scrap-paper-hole {
+  fill: #000;
+}
+.scrap-postage-paper .scrap-paper-sheet {
+  fill: var(--note);
+}
+.scrap-postage-frame {
+  fill: none;
+  stroke: var(--stamp-ink);
+  stroke-width: 0.8;
+  opacity: 0.9;
+  pointer-events: none;
+}
+.scrap-postage[data-cut] .scrap-postage-print {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  box-shadow: none;
+}
+.scrap-postage[data-cut] .scrap-postage-print::before {
+  inset: 0;
+}
+.scrap-postage[data-cut] .scrap-postage-art {
+  position: absolute;
+  inset: 0;
+}
+/* Their value and words where the shape is wide enough, the words on a strip of the field over the
+   picture, on up to two lines */
+.scrap-postage[data-cut] .scrap-postage-value {
+  inset-inline-start: 50%;
+  translate: -50% 0;
+}
+.scrap-postage[data-cut] .scrap-postage-name {
+  position: absolute;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  padding: 0.04rem 0.08rem;
+  font-size: 0.4rem;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  white-space: normal;
+  background: color-mix(in oklab, var(--stamp-field) 88%, transparent);
+}
+.scrap-postage[data-cut] .scrap-postage-name[data-long] {
+  font-size: 0.36rem;
+  letter-spacing: 0.05em;
+}
+/* A triangle a little larger than the rest, as it holds less picture; its value at the left end
+   of its words' strip */
+.scrap-postage[data-shape='triangle'] .scrap-postage-face {
+  width: 112%;
+  margin-inline: -6%;
+}
+.scrap-postage[data-shape='triangle'] .scrap-postage-value {
+  z-index: 1;
+  top: auto;
+  bottom: 10.5%;
+  inset-inline-start: 23%;
+  translate: none;
+  font-size: 0.5rem;
+}
+.scrap-postage[data-shape='triangle'] .scrap-postage-name {
+  inset-inline: 20%;
+  bottom: 9.5%;
+  padding-inline-start: 1rem;
+}
+.scrap-postage[data-shape='triangle-down'] .scrap-postage-value {
+  top: auto;
+  bottom: 30%;
+}
+.scrap-postage[data-shape='triangle-down'] .scrap-postage-name {
+  inset-inline: 20%;
+  top: 9.5%;
+}
+.scrap-postage[data-shape='diamond'] .scrap-postage-value {
+  top: 22%;
+}
+.scrap-postage[data-shape='diamond'] .scrap-postage-name {
+  inset-inline: 25%;
+  top: 56%;
+}
+.scrap-postage[data-shape='round'] .scrap-postage-value {
+  top: 12%;
+}
+.scrap-postage[data-shape='round'] .scrap-postage-name {
+  inset-inline: 22%;
+  bottom: 15%;
+}
+.scrap-postage[data-shape='oval'] .scrap-postage-value {
+  top: 9%;
+}
+.scrap-postage[data-shape='oval'] .scrap-postage-name {
+  inset-inline: 22%;
+  bottom: 11%;
+}
+.scrap-postage[data-shape='hexagon'] .scrap-postage-value {
+  top: 13%;
+}
+.scrap-postage[data-shape='hexagon'] .scrap-postage-name {
+  inset-inline: 23%;
+  bottom: 19.5%;
+}
+.scrap-postage[data-shape='octagon'] .scrap-postage-value {
+  top: 9%;
+}
+.scrap-postage[data-shape='octagon'] .scrap-postage-name {
+  inset-inline: 20%;
+  bottom: 10%;
+}
+/* A block of four: one picture across them (art/StampScene.jsx `part`), each with its value, and
+   the words on the sheet's margin under them, in the field's ink on the paper */
+.scrap-postage-sheet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.scrap-postage[data-shape='block'] .scrap-postage-face {
+  --perf-gap: 0.4rem;
+  padding: 0.22rem;
+}
+.scrap-postage[data-shape='block'] .scrap-postage-print {
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0.18rem;
+}
+.scrap-postage[data-shape='block'] .scrap-postage-value {
+  top: 0.2rem;
+  inset-inline-start: 0.24rem;
+  font-size: 0.42rem;
+}
+.scrap-postage[data-shape='block'] .scrap-postage-name {
+  grid-column: 1 / -1;
+  padding: 0.12rem 0.2rem 0.18rem;
+  background: var(--note);
+  color: var(--stamp-field);
+}
+/* An overprint: a printed bar's words slanting across the picture */
+.scrap-postage-overprint {
+  position: absolute;
+  top: 42%;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  rotate: -18deg;
+  padding-block: 0.06rem;
+  border-block: 1px solid currentColor;
+  font-family: var(--font-atlas);
+  font-size: 0.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--stamp-ink);
+  text-shadow:
+    0 0 2px var(--stamp-field),
+    0 0 1px var(--stamp-field);
+}
+/* Cancelled: wavy lines across the stamp and a ring postmark half off its edge, in the page's ink */
+.scrap-postage-cancel {
+  position: absolute;
+  top: 24%;
+  inset-inline-start: 6%;
+  width: 125%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  color: color-mix(in oklab, var(--corner) 62%, transparent);
+  pointer-events: none;
+}
+.scrap-postage-cancel text {
+  fill: currentColor;
+  stroke: none;
+  font-family: var(--font-atlas);
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+}
+.scrap-postage-cancel .scrap-cancel-small {
+  font-size: 4.6px;
+}

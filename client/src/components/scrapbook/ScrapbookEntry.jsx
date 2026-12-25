@@ -21,6 +21,7 @@ import { articleUrl, modelFactRows } from '@/utils/map/landmarkModelInfo';
 import { stampDate } from '@/utils/passport/passportBook';
 import { artTilt, scrapArt } from '@/utils/scrapbook/scrapbook';
 import { momentNoteWords, seenWhen } from '@/utils/scrapbook/sights';
+import { sceneForPlace } from '@/utils/scrapbook/stampScenes';
 import NewTabHint from '@/components/common/NewTabHint';
 
 const tilt = (id, key, most) => ({ '--turn': `${artTilt(id, key, most).toFixed(2)}deg` });
@@ -95,7 +96,9 @@ function ScrapbookEntry({ sight, landmark, paper = 'kraft', flip = false, mapId,
       ) : null}
     </dl>
   );
-  const postage = <PostageStamp code={sight.countryCode} place={place} className='scrap-keep-postage' style={tilt(id, 'postage', 6)} />;
+  // A decorative stamp, its scene and shade picked for the country (25 Dec 2026, the user:
+  // "replace any stamps on the site with these")
+  const postage = <PostageStamp code={sight.countryCode} doodle={sceneForPlace(sight.countryCode)} place={place} className='scrap-keep-postage' style={tilt(id, 'postage', 6)} />;
   const postmark = <Postmark place={place} day={stampDate(sight.stampedOn)} className='scrap-keep-postmark' />;
 
   return (

@@ -29,7 +29,7 @@ function BoardingPassCard({ progress, yours, ownMap, mapHref, onAdd = null, onSh
       data-card-option='pass'
       data-bucket-stats=''
       data-bucket-progress={done}
-      className='atlas-card grid w-full justify-self-center p-0 text-atlas-cream sm:grid-cols-[minmax(0,1fr)_16rem] lg:w-3/4'
+      className='atlas-card grid w-full justify-self-center p-0 text-atlas-cream sm:grid-cols-[minmax(0,1fr)_16rem] lg:w-[calc(100%-4rem)] xl:w-3/4'
     >
       <div className='grid content-start'>
         <p className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-t-[17px] bg-linear-to-r from-atlas-gold-bright to-atlas-gold px-6 py-3 text-sm font-bold uppercase tracking-xl text-atlas-deep sm:rounded-tr-none'>

@@ -86,12 +86,12 @@ describe('the offer’s words', () => {
 
   it('says what a code gives on the sign-up form', () => {
     expect(promoOfferText({ code: 'SAMTRAVELS', trialDays: 60 })).toBe(
-      'SAMTRAVELS: your first two months of Business or First Class are free. Choose one on your account page once your email is verified. Stripe asks for a card, and nothing is charged for 60 days.',
+      'SAMTRAVELS: your first two months of Business or First Class are free. Choose one on the next page. Stripe asks for a card, and nothing is charged for 60 days.',
     );
     // Without the check's days, a creator's code is 60 and a friend's 30
     expect(promoOfferText({ code: 'SAMTRAVELS' })).toBe(promoOfferText({ code: 'SAMTRAVELS', trialDays: 60 }));
     expect(promoOfferText({ code: 'FRIEND1', fromFriend: 'Alex', trialDays: 30 })).toBe(
-      'Alex invited you: your first month of Business or First Class is free. Choose one on your account page once your email is verified. Stripe asks for a card, and nothing is charged for 30 days.',
+      'Alex invited you: your first month of Business or First Class is free. Choose one on the next page. Stripe asks for a card, and nothing is charged for 30 days.',
     );
     expect(promoOfferText({ code: 'FRIEND1', fromFriend: 'Alex' })).toMatch(/^Alex invited you: your first month of .* is free\..* 30 days\.$/);
     expect(promoOfferText({ code: 'MINE', freePlan: 'REGULAR' })).toBe(

@@ -53,6 +53,7 @@ import {
   SCRAPBOOK_PAGE_URL,
   TRIPS_PAGE_URL,
   WELCOME_PAGE_URL,
+  WELCOME_PLAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
   MAP_BY_ID_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
@@ -67,6 +68,7 @@ import {
   SHOW_PAGE_URL,
   POSTCARD_PAGE_URL,
   INVITE_PAGE_URL,
+  SENT_TRIP_PAGE_URL,
   CHALLENGE_JOIN_PAGE_URL,
   CHALLENGE_PAGE_URL,
   VS_JOIN_PAGE_URL,
@@ -126,6 +128,8 @@ export const ResetLostPasswordPage = lazyPage(() => import('@/users/password/Res
 export const MapPage = lazyPage(() => import('@/pages/map/MapPage'));
 export const TripPage = lazyPage(() => import('@/pages/trips/TripPage'));
 export const WelcomePage = lazyPage(() => import('@/pages/onboarding/WelcomePage'));
+// Straight after sign-up: pick a plan, then the map's setup (25 Dec 2026)
+export const WelcomePlanPage = lazyPage(() => import('@/pages/onboarding/WelcomePlanPage'));
 export const SharedPage = lazyPage(() => import('@/pages/shared/SharedPage'));
 // A map framed on someone's website (23 Nov 2026)
 export const EmbedPage = lazyPage(() => import('@/pages/embed/EmbedPage'));
@@ -134,6 +138,7 @@ export const GuessPage = lazyPage(() => import('@/pages/guess/GuessPage'));
 export const ShowPage = lazyPage(() => import('@/pages/show/ShowPage'));
 export const PostcardPage = lazyPage(() => import('@/pages/postcard/PostcardPage'));
 export const InviteAcceptPage = lazyPage(() => import('@/pages/invite/InviteAcceptPage'));
+export const SentTripPage = lazyPage(() => import('@/pages/sentTrip/SentTripPage'));
 export const ChallengesPage = lazyPage(() => import('@/pages/challenges/ChallengesPage'));
 export const ChallengePage = lazyPage(() => import('@/pages/challenges/ChallengePage'));
 export const ChallengeJoinPage = lazyPage(() => import('@/pages/challenges/ChallengeJoinPage'));
@@ -247,6 +252,7 @@ const PAGES_BY_PATH = {
   [SCRAPBOOK_PAGE_URL]: ScrapbookPage,
   [TRIPS_PAGE_URL]: MapTripsPage,
   [WELCOME_PAGE_URL]: WelcomePage,
+  [WELCOME_PLAN_PAGE_URL]: WelcomePlanPage,
   [UNSUBSCRIBE_PAGE_URL]: UnsubscribePage,
   ...(SelectLabPage ? { [DEV_SELECT_LAB_PAGE_URL]: SelectLabPage } : {}),
   ...(DesignLabPage ? { [DEV_DESIGN_LAB_PAGE_URL]: DesignLabPage } : {}),
@@ -295,6 +301,7 @@ const PAGES_BY_PATTERN = [
   [SHOW_PAGE_URL, ShowPage],
   [POSTCARD_PAGE_URL, PostcardPage],
   [INVITE_PAGE_URL, InviteAcceptPage],
+  [SENT_TRIP_PAGE_URL, SentTripPage],
   [CHALLENGE_JOIN_PAGE_URL, ChallengeJoinPage],
   [CHALLENGE_PAGE_URL, ChallengePage],
   [VS_JOIN_PAGE_URL, VsJoinPage],

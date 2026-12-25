@@ -658,12 +658,16 @@ describe('ChallengeDetail', () => {
     // Not the starter: no settings
     expect(container.querySelector('#challenge-settings-heading')).toBeNull();
     // 19 Dec 2026, the user's wish: the challenges page's top, its status over its title, the
-    // prints under them, then the cards three quarters of its width from lg
+    // prints under them, then the cards three quarters of its width from xl, all of it but 2rem a
+    // side from lg to xl (25 Dec 2026, the user: "all the other pages need to match these width
+    // changes to the main content on the home page")
     const hero = container.querySelector('[data-challenges-hero]');
     expect(hero.querySelector('h1').id).toBe('challenge-page-heading');
     expect(hero.textContent).toContain('On now');
     expect(hero.querySelectorAll('[data-challenges-print]')).toHaveLength(4);
-    expect(container.querySelector('[data-challenge-content]').className).toContain('lg:w-3/4');
+    const width = container.querySelector('[data-challenge-content]').className.split(' ');
+    expect(width).toEqual(expect.arrayContaining(['lg:w-[calc(100%-4rem)]', 'xl:w-3/4']));
+    expect(width).not.toContain('lg:w-3/4');
   });
 
   // 19 Dec 2026, the user's wish: "always capitalise the first letter of the name"

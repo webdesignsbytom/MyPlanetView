@@ -1,61 +1,94 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-// tus-js-client's Upload, standing in: it keeps its options and starts as the test says
-const uploads = [];
-vi.mock('tus-js-client', () => ({
-  Upload: class {
-    constructor(file, options) {
-      this.file = file;
-      this.options = options;
-      this.start = vi.fn(() => this.onStart?.(this));
-      uploads.push(this);
-    }
-  },
-}));
-
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STREAM_CHUNK_BYTES, STREAM_UPLOAD_FAILED, sendToStream } from '@/utils/photos/streamUpload';
 
-beforeEach(() => {
-  uploads.length = 0;
-});
+// The browser's XHR, standing in: each PUT is kept, and answered from `answers` in turn
+// (a status, optionally with a Range header; 0 is a dropped connection)
+let requests;
+let answers;
+class FakeXhr {
+  constructor() {
+    this.headers = {};
+    this.upload = {};
+    requests.push(this);
+  }
+  open(method, url) {
+    Object.assign(this, { method, url });
+  }
+  setRequestHeader(name, value) {
+    this.headers[name] = value;
+  }
+  getResponseHeader(name) {
+    return name === 'Range' ? (this.range ?? null) : null;
+  }
+  send(body) {
+    this.body = body;
+    const { status, range } = answers.shift() ?? { status: 500 };
+    queueMicrotask(() => {
+      if (status === 0) return this.onerror?.();
+      this.upload.onprogress?.({ lengthComputable: true, loaded: body.size });
+      Object.assign(this, { status, range });
+      this.onload?.();
+    });
+  }
+}
 
-const nextUpload = async () => {
-  await vi.waitFor(() => expect(uploads).toHaveLength(1));
-  return uploads[0];
-};
+const URL_ = 'https://storage.googleapis.com/uploads/abc';
+const fileOf = (bytes) => ({ size: bytes, slice: (from, to) => ({ size: to - from, from, to }) });
+const ranges = () => requests.map((r) => r.headers['Content-Range']);
+const noWait = vi.fn(async () => {});
+
+beforeEach(() => {
+  requests = [];
+  answers = [];
+  noWait.mockClear();
+  vi.stubGlobal('XMLHttpRequest', FakeXhr);
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+});
+afterEach(() => vi.unstubAllGlobals());
 
 describe('sendToStream', () => {
-  it('sends the file to the upload address in 50 MB pieces, reporting progress', async () => {
-    const blob = new Blob(['video']);
+  it('sends pieces of a multiple of 256 KiB, each naming its bytes, until the last one’s 200', async () => {
+    expect(STREAM_CHUNK_BYTES % (256 * 1024)).toBe(0);
+    const total = STREAM_CHUNK_BYTES * 2 + 5;
+    answers = [{ status: 308 }, { status: 308 }, { status: 201 }];
     const onProgress = vi.fn();
-    const done = sendToStream(blob, 'https://upload.example/tus/abc', { onProgress });
-    const upload = await nextUpload();
-    expect(upload.file).toBe(blob);
-    expect(upload.options).toMatchObject({
-      uploadUrl: 'https://upload.example/tus/abc',
-      chunkSize: STREAM_CHUNK_BYTES,
-      storeFingerprintForResuming: false,
-      removeFingerprintOnSuccess: true,
-    });
-    expect(STREAM_CHUNK_BYTES).toBe(50 * 1024 * 1024);
-    expect(upload.options.retryDelays[0]).toBe(0);
-    expect(upload.start).toHaveBeenCalled();
-    upload.options.onProgress(25, 100);
-    upload.options.onProgress(0, 0);
-    upload.options.onSuccess();
-    await expect(done).resolves.toBeUndefined();
-    expect(onProgress.mock.calls).toEqual([
-      [0.25, { sent: 25, total: 100 }],
-      [0, { sent: 0, total: 0 }],
+    await sendToStream(fileOf(total), URL_, { onProgress, wait: noWait });
+    expect(requests.map((r) => [r.method, r.url])).toEqual(Array(3).fill(['PUT', URL_]));
+    expect(ranges()).toEqual([
+      `bytes 0-${STREAM_CHUNK_BYTES - 1}/${total}`,
+      `bytes ${STREAM_CHUNK_BYTES}-${STREAM_CHUNK_BYTES * 2 - 1}/${total}`,
+      `bytes ${STREAM_CHUNK_BYTES * 2}-${total - 1}/${total}`,
     ]);
+    expect(onProgress).toHaveBeenLastCalledWith(1, { sent: total, total });
+    expect(noWait).not.toHaveBeenCalled();
   });
 
-  it('rejects with words people can read when the upload fails', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const done = sendToStream(new Blob(['v']), 'https://upload.example/tus/abc');
-    const upload = await nextUpload();
-    upload.options.onError(new Error('tus: unexpected response 500'));
-    await expect(done).rejects.toThrow(STREAM_UPLOAD_FAILED);
-    expect(warn).toHaveBeenCalledWith('[video upload]', 'tus: unexpected response 500');
+  it('carries on from where the upload says it got to', async () => {
+    const total = STREAM_CHUNK_BYTES + 10;
+    answers = [{ status: 308, range: `bytes=0-${STREAM_CHUNK_BYTES - 1001}` }, { status: 200 }];
+    await sendToStream(fileOf(total), URL_, { wait: noWait });
+    expect(ranges()[1]).toBe(`bytes ${STREAM_CHUNK_BYTES - 1000}-${total - 1}/${total}`);
+  });
+
+  it('sends a piece again after a dropped connection or a server error, waiting longer each time', async () => {
+    answers = [{ status: 0 }, { status: 503 }, { status: 200 }];
+    await sendToStream(fileOf(10), URL_, { wait: noWait });
+    expect(ranges()).toEqual(Array(3).fill('bytes 0-9/10'));
+    expect(noWait.mock.calls).toEqual([[3000], [10000]]);
+  });
+
+  it('gives up with a sentence people can read after five tries, or on a refusal', async () => {
+    answers = Array(5).fill({ status: 0 });
+    await expect(sendToStream(fileOf(10), URL_, { wait: noWait })).rejects.toThrow(STREAM_UPLOAD_FAILED);
+    expect(requests).toHaveLength(5);
+    requests = [];
+    answers = [{ status: 403 }];
+    await expect(sendToStream(fileOf(10), URL_, { wait: noWait })).rejects.toThrow(STREAM_UPLOAD_FAILED);
+    expect(requests).toHaveLength(1);
+  });
+
+  it('fails when the last piece is never said to be complete', async () => {
+    answers = [{ status: 308 }];
+    await expect(sendToStream(fileOf(10), URL_, { wait: noWait })).rejects.toThrow(STREAM_UPLOAD_FAILED);
   });
 });

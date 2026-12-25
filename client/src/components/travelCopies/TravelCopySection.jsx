@@ -87,7 +87,12 @@ function TravelCopySection({ map }) {
             {copies.incoming.map((r) => (
               <li key={r.id} className={ROW}>
                 <RequestLine
-                  title={`${r.requestedBy.name || 'Someone'}, as ${r.traveller.name}: ${copyContents(r)}`}
+                  title={
+                    // A trip sent to someone who was there has no traveller (docs/API.md "Sending a trip")
+                    r.traveller
+                      ? `${r.requestedBy.name || 'Someone'}, as ${r.traveller.name}: ${copyContents(r)}`
+                      : `Sent to ${r.requestedBy.name || 'someone'}: ${copyContents(r)}`
+                  }
                   status={copyStatusText(r)}
                 />
                 {r.canDecide ? (

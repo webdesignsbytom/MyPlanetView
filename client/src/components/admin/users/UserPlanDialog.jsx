@@ -172,7 +172,7 @@ function UserPlanDialog({ user, onClose }) {
               <FormField
                 id='grant-extra-maps'
                 label='Extra maps'
-                hint='Maps on the plan besides their main map. 0: the main map only, the other two free maps stay on Economy. 2: all three.'
+                hint='Maps on the plan beyond their 3 free maps, which are all on it already. 0: just the 3 free maps.'
               >
                 <TextInput
                   type='number'

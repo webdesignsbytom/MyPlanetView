@@ -14,7 +14,6 @@ import {
   DEFAULT_CURRENCY,
   EDITORS_PER_MAP,
   FREE_MAPS,
-  INCLUDED_MAPS,
   PLANS,
   currencyOf,
   extraMapPrice,
@@ -179,7 +178,7 @@ export const extraMapsFor = (currency = DEFAULT_CURRENCY) => ({
   title: 'Create extra maps',
   // The words in the intro drawn as a gold label, so they stand out (21 Dec 2026, the user's wish)
   highlight: `${FREE_MAPS} maps free`,
-  intro: `Every account has ${FREE_MAPS} maps free: your main map on your plan, and ${FREE_MAPS - INCLUDED_MAPS} more on Economy. Want another of them on your plan, or more maps? Each extra map you pay for is one more map with your plan’s full limits, and nothing is split between them.`,
+  intro: `Every account has ${FREE_MAPS} maps free, all on your plan: a solo map, a couple’s and a family one, say. Want more? Each extra map you pay for is one more map on your plan, with its full limits, and nothing is split between them.`,
   prices: [
     { plans: `${PLANS.FREE.name} and ${PLANS.REGULAR.name}`, month: extraPrice('REGULAR', 'MONTH', currency), year: extraPrice('REGULAR', 'YEAR', currency) },
     { plans: PLANS.PREMIUM.name, month: extraPrice('PREMIUM', 'MONTH', currency), year: extraPrice('PREMIUM', 'YEAR', currency), note: 'More, as it keeps videos' },
@@ -300,7 +299,7 @@ export const pricingQuestionsFor = (currency = DEFAULT_CURRENCY) => ({
     {
       id: 'maps',
       question: 'How many maps can I have?',
-      answer: `Every account has ${FREE_MAPS} maps free: your main map on your plan, and ${FREE_MAPS - INCLUDED_MAPS} more on Economy, for a solo map beside a family one. Want more, or another on your plan? Each extra map is ${extraPrice('REGULAR', 'MONTH', currency)} a month, or ${extraPrice('PREMIUM', 'MONTH', currency)} on ${PLANS.PREMIUM.name}.`,
+      answer: `Every account has ${FREE_MAPS} maps free, all on your plan, for a solo map beside a couple’s or a family one. Want more? Each extra map is ${extraPrice('REGULAR', 'MONTH', currency)} a month, or ${extraPrice('PREMIUM', 'MONTH', currency)} on ${PLANS.PREMIUM.name}, on your plan like the rest.`,
     },
     {
       id: 'cancel',

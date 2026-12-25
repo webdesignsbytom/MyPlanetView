@@ -8,7 +8,7 @@ describe('the hero’s prints', () => {
   // The user's wish: "3 images ... photos of the website"; a fourth, 19 Dec 2026: "4 photos with
   // another one taken from the map page"
   it('are the four pictures of the site, front first, built into the site at 480 and 960 wide', () => {
-    expect(FAQ_HERO_KEYS).toEqual(['world-map', 'passport', 'country-map', 'whole-world']);
+    expect(FAQ_HERO_KEYS).toEqual(['country-map', 'passport', 'plan', 'whole-world']);
     const pictures = faqHeroPictures();
     expect(pictures.map((p) => p.key)).toEqual(FAQ_HERO_KEYS);
     for (const { key, avif, webp, src } of pictures) {

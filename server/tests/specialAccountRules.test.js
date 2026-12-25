@@ -69,11 +69,16 @@ describe('the Business for life accounts', () => {
     }
   });
 
-  it('has no one else on Business, and Chloe, Sam and Laura on First Class', () => {
+  it('has no one else on Business, and Chloe, Sam, Laura and Gigie on First Class', () => {
     const business = SPECIAL_ACCOUNTS.filter((a) => a.membership?.plan === 'REGULAR').map((a) => a.email);
     const firstClass = SPECIAL_ACCOUNTS.filter((a) => a.membership?.plan === 'PREMIUM').map((a) => a.email);
     expect(business).toEqual(BUSINESS_FOR_LIFE.map(([email]) => email));
-    expect(firstClass).toEqual(['chloe@myplanetview.me', 'sam@myplanetview.me', 'laura44b@aol.com']);
+    expect(firstClass).toEqual([
+      'chloe@myplanetview.me',
+      'sam@myplanetview.me',
+      'laura44b@aol.com',
+      'gigie@myplanetview.me',
+    ]);
   });
 });
 
@@ -85,7 +90,7 @@ describe('special accounts as written', () => {
 
   it('has Chloe on First Class for life on her solo, couple’s and family maps', () => {
     const chloe = SPECIAL_ACCOUNTS.find((a) => a.email === 'chloe@myplanetview.me');
-    expect(chloe.membership).toMatchObject({ plan: 'PREMIUM', forLife: true, extraMaps: 2 });
+    expect(chloe.membership).toMatchObject({ plan: 'PREMIUM', forLife: true, extraMaps: 0 });
     expect(chloe.maps.map((m) => [m.groupType, m.travellers])).toEqual([
       ['SOLO', ['Chloe']],
       ['COUPLE', ['Chloe', 'Vladana']],
@@ -95,7 +100,7 @@ describe('special accounts as written', () => {
 
   it('has Sam on the same, with a solo and a couple’s map and no family map yet', () => {
     const sam = SPECIAL_ACCOUNTS.find((a) => a.email === 'sam@myplanetview.me');
-    expect(sam.membership).toMatchObject({ plan: 'PREMIUM', forLife: true, extraMaps: 2 });
+    expect(sam.membership).toMatchObject({ plan: 'PREMIUM', forLife: true, extraMaps: 0 });
     expect(sam.maps.map((m) => [m.groupType, m.travellers])).toEqual([
       ['SOLO', ['Sam']],
       ['COUPLE', ['Sam', 'Alex']],
@@ -104,8 +109,15 @@ describe('special accounts as written', () => {
 
   it('has Laura on the same, with a solo map', () => {
     const laura = SPECIAL_ACCOUNTS.find((a) => a.email === 'laura44b@aol.com');
-    expect(laura).toMatchObject({ name: 'Laura', membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2 } });
+    expect(laura).toMatchObject({ name: 'Laura', membership: { plan: 'PREMIUM', forLife: true, extraMaps: 0 } });
     expect(laura.maps.map((m) => [m.groupType, m.travellers])).toEqual([['SOLO', ['Laura']]]);
+  });
+
+  it('has Gigie on the same, with a solo map', () => {
+    const gigie = SPECIAL_ACCOUNTS.find((a) => a.email === 'gigie@myplanetview.me');
+    expect(gigie).toMatchObject({ name: 'Gigie', membership: { plan: 'PREMIUM', forLife: true, extraMaps: 0 } });
+    expect(gigie.role).toBeUndefined();
+    expect(gigie.maps).toEqual([{ name: "Gigie's travels", groupType: 'SOLO', travellers: ['Gigie'] }]);
   });
 
   it('takes a membership for life or for some months, with extra maps, or none', () => {
@@ -137,6 +149,15 @@ describe('special accounts as written', () => {
     expect(specialAccountProblem(account({ maps: [{ name: 'M', groupType: 'GROUP', travellers: ['A'] }] }))).toMatch(/SOLO, COUPLE, FAMILY/);
     expect(specialAccountProblem(account({ maps: [{ name: 'M', groupType: 'SOLO', travellers: [] }] }))).toMatch(/needs a traveller/);
     expect(specialAccountProblem(account({ maps: [{ name: 'M', groupType: 'SOLO', travellers: [{ name: 'A', birthDate: '2026-13-40' }] }] }))).toMatch(/birth date/);
+  });
+
+  it('takes an account with its maps left out: just the account, its map left to set up', () => {
+    const { maps, ...justTheAccount } = account();
+    expect(maps).not.toBeUndefined();
+    expect(specialAccountProblem(justTheAccount)).toBeNull();
+    // Written but empty is still a mistake
+    expect(specialAccountProblem({ ...justTheAccount, maps: [] })).toMatch(/at least one map/);
+    expect(specialAccountProblem({ ...justTheAccount, maps: null })).toMatch(/at least one map/);
   });
 
   it('seeds the maps as written, whatever the site’s limits', () => {

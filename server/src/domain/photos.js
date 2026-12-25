@@ -18,8 +18,9 @@ const PHOTO_LIST_SELECT = {
   countryCode: true,
   kind: true,
   durationS: true,
-  // A video's Stream id and state (views.js signs its playback links; never sent as is)
+  // A video's Mux ids and state (views.js signs its playback links; never sent as is)
   streamUid: true,
+  streamPlaybackId: true,
   videoState: true,
   caption: true,
   tags: true,
@@ -53,7 +54,7 @@ const listOrder = ({ tripId, countryCode, unplaced, landmarkId, order }) => {
   return [{ createdAt: 'desc' }, { id: 'desc' }];
 };
 
-// The slideshows' lists: the DISPLAY copy too (a video's playback link comes from Stream);
+// The slideshows' lists: the DISPLAY copy too (a video's playback link comes from Mux);
 // the year recap's highlights too (domain/recaps.js)
 export const DISPLAY_LIST_SELECT = {
   ...PHOTO_LIST_SELECT,
@@ -117,7 +118,7 @@ const photoListPlaceWhere = ({ mapId, tripId, noTrip = false, countryCode, unpla
   ...(unplaced ? {} : countryCode ? { countryCode } : {}),
   // A landmark's photos: those confirmed as it, whichever country they're in (a border photo)
   ...(landmarkId ? { landmarks: { some: { landmarkId, confirmed: true } } } : {}),
-  // Below editor: nothing hidden, and a video only once Stream has converted it
+  // Below editor: nothing hidden, and a video only once Mux has converted it
   ...(includeHidden ? {} : { hidden: false, OR: [{ kind: 'PHOTO' }, { videoState: 'READY' }] }),
 });
 
@@ -337,7 +338,7 @@ export const countPhotosByCountry = async (mapId, { kind = 'PHOTO' } = {}) => {
 export const countPhotosInCountry = (mapId, countryCode, db = prisma, kind = 'PHOTO') =>
   db.photo.count({ where: { mapId, countryCode, kind } });
 
-/** The bytes of every file of every photo on a map, and of every video (kept in Stream). */
+/** The bytes of every file of every photo on a map, and of every video (kept in Mux). */
 export const sumStoredPhotoBytes = async (mapId, db = prisma) => {
   const [row] = await db.$queryRaw`
     SELECT (
@@ -395,7 +396,7 @@ export const createPhotoInDB = ({ photo, variants, landmarkMatches, limits = nul
     const [map] = await tx.$queryRaw`SELECT "splitUk" FROM "travel_map" WHERE "id" = ${photo.mapId} FOR NO KEY UPDATE`;
     if (map && !map.splitUk && isUkNation(photo.countryCode)) photo = { ...photo, countryCode: UK, ukNation: photo.countryCode };
     if (limits) {
-      // A video has no files here (it's in Stream): its own size counts instead
+      // A video has no files here (it's in Mux): its own size counts instead
       const addingBytes = variants.reduce((sum, v) => sum + (Number(v.bytes) || 0), 0) + (Number(photo.videoBytes) || 0);
       const problem = await photoLimitProblem(tx, { mapId: photo.mapId, countryCode: photo.countryCode, addingBytes, limits });
       if (problem) return { id: null, refused: problem.message, limit: problem.details };
@@ -570,12 +571,12 @@ export const confirmPhotoLandmarkInDB = async (photoId, landmarkId) => {
 export const deletePhotoLandmarkInDB = (photoId, landmarkId) =>
   prisma.photoLandmark.deleteMany({ where: { photoId, landmarkId } });
 
-// Videos in Cloudflare Stream
+// Videos in Mux
 
-/** A video's state, length or size, from a Stream notice. -> `{ count }` */
+/** A video's state or length, from a Mux notice (`streamUid` is its Mux id). -> `{ count }` */
 export const updateVideoByStreamUid = (streamUid, data) => prisma.photo.updateMany({ where: { streamUid }, data });
 
-/** Which of these Stream ids a row points at (the daily clean-up deletes the rest). */
+/** Which of these Mux video ids a row points at (the daily clean-up deletes the rest). */
 export const findStreamUidsIn = async (uids) =>
   new Set(
     (await prisma.photo.findMany({ where: { streamUid: { in: uids } }, select: { streamUid: true } })).map((p) => p.streamUid)

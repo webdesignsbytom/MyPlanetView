@@ -52,6 +52,13 @@ describe('the currency', () => {
     expect(subscriptionOf(USER)).toMatchObject({ currency: 'aud' });
     expect((await get('/api/billing', { currency: 'GBP' })).data).toMatchObject({ currency: 'AUD', currencyFixed: true });
   });
+
+  it('from the plan page after sign-up, comes back to the map’s setup', async () => {
+    noSubscription();
+    setVerified(false);
+    expect((await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'YEAR', from: 'sign-up' })).data).toEqual({ url: '/welcome?billing=success' });
+    setVerified(true);
+  });
 });
 
 // Free trials (docs/API.md "Free trials"; 7 Dec 2026, the user's wishes, and a trial takes a
@@ -127,13 +134,17 @@ describe('free trials', () => {
     expect((await post('/api/billing/trials', { plan: 'PREMIUM' })).status).toBe(409);
   });
 
-  it('refuses a plan that isn’t a paid one, an interval that isn’t one, signed out, or unverified', async () => {
+  it('refuses a plan that isn’t a paid one, an interval that isn’t one, or signed out, but not unverified', async () => {
     setMockPlan(USER, 'FREE', 0);
     expect((await post('/api/billing/trials', { plan: 'FREE' })).status).toBe(400);
     expect((await post('/api/billing/trials', {})).message).toBe('A trial is of REGULAR (Business) or PREMIUM (First Class).');
     expect((await post('/api/billing/trials', { plan: 'REGULAR', interval: 'WEEK' })).status).toBe(400);
+    // Straight after sign-up, before the email link (25 Dec 2026, the user's decision)
     setVerified(false);
-    expect((await post('/api/billing/trials', { plan: 'REGULAR' })).status).toBe(403);
+    expect((await post('/api/billing/trials', { plan: 'REGULAR' })).status).toBe(200);
+    // Stripe's portal too, so whoever paid can always cancel; changing the plan still needs it
+    expect((await post('/api/billing/portal', {})).status).not.toBe(403);
+    expect((await post('/api/billing/change-plan', { plan: 'PREMIUM', interval: 'MONTH' })).status).toBe(403);
     setVerified(true);
     signOut();
     expect((await post('/api/billing/trials', { plan: 'REGULAR' })).status).toBe(401);
@@ -336,6 +347,19 @@ describe('admin memberships', () => {
     expect((await post(`/api/users/admin/plan-grants/${SAM}`, { plan: 'FREE', months: 1 })).status).toBe(400);
     expect((await post(`/api/users/admin/plan-grants/${SAM}`, { plan: 'REGULAR', months: 37 })).status).toBe(400);
     expect((await post('/api/users/admin/plan-grants/nope', { plan: 'REGULAR', months: 1 })).status).toBe(404);
+  });
+
+  it('a developer’s memberships only a developer gives or ends, as the server', async () => {
+    testUser().role = 'DEVELOPER';
+    const { data } = await post(`/api/users/admin/plan-grants/${SAM}`, { plan: 'PREMIUM', forLife: true });
+    db().users.find((u) => u.id === SAM).role = 'DEVELOPER';
+    asAdmin();
+    const refused = await post(`/api/users/admin/plan-grants/${SAM}`, { plan: 'REGULAR', months: 1 });
+    expect(refused).toMatchObject({ status: 403, message: 'Only a developer can manage developer accounts.' });
+    expect((await patch(`/api/users/admin/end-plan-grant/${data.grant.id}`)).status).toBe(403);
+    expect(effectivePlan(SAM)).toMatchObject({ plan: 'PREMIUM', source: 'COMPLIMENTARY' });
+    testUser().role = 'DEVELOPER';
+    expect((await patch(`/api/users/admin/end-plan-grant/${data.grant.id}`)).data.grant.active).toBe(false);
   });
 });
 

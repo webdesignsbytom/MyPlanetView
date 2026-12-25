@@ -3,10 +3,12 @@ import React, { useRef, useState } from 'react';
 import { FaDownload, FaFilm } from 'react-icons/fa';
 // Components
 import Button from '@/components/common/Button';
+import VideoControls from '@/components/photos/VideoControls';
 // Hooks
 import useVideoSource, { isHlsUrl } from '@/hooks/useVideoSource';
 // Utils
 import { spokenVideoLength } from '@/utils/photos/videoLength';
+import { togglePlay } from '@/utils/photos/playPause';
 import NewTabHint from '@/components/common/NewTabHint';
 
 // The album's full-screen viewer: on its black with no frame, as its photos are (21 Dec 2026, the
@@ -14,9 +16,13 @@ import NewTabHint from '@/components/common/NewTabHint';
 const FRAME = 'max-h-[70vh] w-full bg-photo-stage object-contain';
 // `fill` (the photo viewer's black photo area, a fixed size: 17 Dec 2026): as big as the area allows
 const FILL_FRAME = 'size-full min-h-0 object-contain';
+// The picture over its controls (VideoControls); in full screen, the whole screen on black
+const BOX = 'grid grid-rows-[minmax(0,1fr)_auto] [&:fullscreen]:bg-photo-stage';
+const FILL_BOX = `${BOX} size-full min-h-0`;
+const FULLSCREEN_PICTURE = '[:fullscreen>&]:size-full [:fullscreen>&]:max-h-none';
 const CARD = 'grid min-h-48 content-center justify-items-center gap-3 border-8 border-poster-cream bg-poster-cream p-6 text-center text-poster-ink shadow-paper';
 
-/** A video still being converted, or one Cloudflare couldn't convert (editors only see these). */
+/** A video still being converted, or one Mux couldn't convert (editors only see these). */
 function VideoStateCard({ state, checking, onRefresh }) {
   const failed = state === 'FAILED';
   return (
@@ -25,8 +31,8 @@ function VideoStateCard({ state, checking, onRefresh }) {
       <p className='font-travel text-xl'>{failed ? 'This video couldn’t be prepared' : 'Getting this video ready'}</p>
       <p className='max-w-prose text-sm'>
         {failed
-          ? 'Cloudflare couldn’t convert this file, so it can’t play. Delete it, then add the file again or another one.'
-          : 'Cloudflare is converting it so every browser can play it. This usually takes a minute or two, and this page checks again by itself.'}
+          ? 'Mux couldn’t convert this file, so it can’t play. Delete it, then add the file again or another one.'
+          : 'Mux is converting it so every browser can play it. This usually takes a minute or two, and this page checks again by itself.'}
       </p>
       {!failed && onRefresh ? (
         <Button quiet busy={checking} onClick={onRefresh}>
@@ -38,9 +44,10 @@ function VideoStateCard({ state, checking, onRefresh }) {
 }
 
 /**
- * A video in the photo viewer (docs/API.md, "Videos"). A ready one plays from Cloudflare
- * Stream's HLS link (useVideoSource: the browser's own HLS, else hls.js) over its poster
- * frame. One still converting, or that failed, shows a card saying so (`onRefresh` asks
+ * A video in the photo viewer (docs/API.md, "Videos"). A ready one plays from Mux's HLS
+ * link (useVideoSource: the browser's own HLS, else hls.js) over its poster
+ * frame, with its own controls always on show under it (VideoControls). One still converting,
+ * or that failed, shows a card saying so (`onRefresh` asks
  * again). If this browser can't play it after all, it says so; a plain file (mock mode)
  * is offered to download instead. `fill`: as big as the box it's in allows (the photo viewer's
  * photo area), on its black, with no frame.
@@ -48,6 +55,7 @@ function VideoStateCard({ state, checking, onRefresh }) {
 function VideoPlayer({ photo, checking = false, onRefresh, fill = false }) {
   const frame = fill ? FILL_FRAME : FRAME;
   const videoRef = useRef(null);
+  const boxRef = useRef(null);
   const [failedUrl, setFailedUrl] = useState(null);
   const failed = !photo.videoUrl || failedUrl === photo.videoUrl;
   const fail = () => setFailedUrl(photo.videoUrl);
@@ -84,25 +92,30 @@ function VideoPlayer({ photo, checking = false, onRefresh, fill = false }) {
   }
 
   return (
-    <video
-      key={photo.videoUrl}
-      ref={videoRef}
-      poster={photo.displayUrl || undefined}
-      // Its own shape from the start, so its box doesn't change size as its poster and first
-      // frame arrive (a video with no size is 300 by 150 until then: 21 Dec 2026)
-      width={photo.width || undefined}
-      height={photo.height || undefined}
-      controls
-      playsInline
-      preload='metadata'
-      aria-label={photo.durationS ? `Video, ${spokenVideoLength(photo.durationS)}` : 'Video'}
-      onError={fail}
-      // Sound but no picture: a video codec this browser lacks
-      onLoadedMetadata={(e) => {
-        if (!e.currentTarget.videoWidth) fail();
-      }}
-      className={frame}
-    />
+    <figure ref={boxRef} className={fill ? FILL_BOX : BOX} data-video-box=''>
+      <video
+        key={photo.videoUrl}
+        ref={videoRef}
+        poster={photo.displayUrl || undefined}
+        // Its own shape from the start, so its box doesn't change size as its poster and first
+        // frame arrive (a video with no size is 300 by 150 until then: 21 Dec 2026)
+        width={photo.width || undefined}
+        height={photo.height || undefined}
+        playsInline
+        preload='metadata'
+        aria-label={photo.durationS ? `Video, ${spokenVideoLength(photo.durationS)}` : 'Video'}
+        onError={fail}
+        // Sound but no picture: a video codec this browser lacks
+        onLoadedMetadata={(e) => {
+          if (!e.currentTarget.videoWidth) fail();
+        }}
+        // A click on the picture plays or pauses it, as the browser's own controls did
+        onClick={() => togglePlay(videoRef.current)}
+        className={`${frame} cursor-pointer ${FULLSCREEN_PICTURE}`}
+      />
+      {/* Keyed to the link as the video is, so it follows the new element when the link changes */}
+      <VideoControls key={photo.videoUrl} videoRef={videoRef} boxRef={boxRef} durationS={photo.durationS} />
+    </figure>
   );
 }
 

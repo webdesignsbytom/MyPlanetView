@@ -7,7 +7,7 @@ import { test, expect, goInApp, signOut } from './fixtures.js';
 // to verify (and the test user's Business subscription, which the badge can take away).
 
 const OFFER = (code) =>
-  `${code}: your first two months of Business or First Class are free. Choose one on your account page once your email is verified. Stripe asks for a card, and nothing is charged for 60 days.`;
+  `${code}: your first two months of Business or First Class are free. Choose one on the next page. Stripe asks for a card, and nothing is charged for 60 days.`;
 
 const PASSWORD = 'Passport#2027';
 const INVALID = "That code isn't valid. Check it, or sign up without one.";

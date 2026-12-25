@@ -25,7 +25,7 @@ const withMarks = (ui, { ticked = [], onToggle = null, splitUk = false } = {}) =
 );
 
 describe('CountryCapitals', () => {
-  it('names the capital with an editor’s "Been here" tick', () => {
+  it('names the capital with an editor’s "Been here" tick', async () => {
     const onToggle = vi.fn(async () => {});
     const { container } = render(withMarks(<CountryCapitals code='FR' />, { onToggle }));
     const row = container.querySelector(`[data-capital="${PARIS}"]`);
@@ -34,6 +34,8 @@ describe('CountryCapitals', () => {
     expect(box.checked).toBe(false);
     fireEvent.click(box);
     expect(onToggle).toHaveBeenCalledWith(PARIS, true);
+    // The first capital: 0 to 1
+    await waitFor(() => expect(container.querySelector('[data-count-up]')?.getAttribute('data-count-up')).toBe('1'));
   });
 
   it('shows a tick for anyone who can’t change it, and nothing when not ticked', () => {
@@ -72,6 +74,29 @@ describe('CountryCapitals', () => {
     rerender(withMarks(<CountryCapitals code='FR' />, { onToggle }));
     fireEvent.click(screen.getByLabelText('Been to Paris, the capital'));
     expect((await screen.findByRole('alert')).textContent).toBe('Verify your email first.');
+    // No count going up for a tick that wasn't saved
+    expect(container.querySelector('[data-count-up]')).toBeNull();
+  });
+
+  // 25 Dec 2026, the user's wish: the count of capitals rolls up by one after a tick
+  it('shows the map’s count of capitals rolling up by one once a tick is saved, and nothing for a tick taken off', async () => {
+    const onToggle = vi.fn(async () => {});
+    const { container, rerender } = render(withMarks(<CountryCapitals code='FR' />, { ticked: [LONDON, ROME], onToggle }));
+    expect(container.querySelector('[data-count-up]')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Been to Paris, the capital'));
+    await waitFor(() => expect(container.querySelector('[data-count-up]')).toBeTruthy());
+    const pill = container.querySelector(`[data-capital="${PARIS}"] [data-count-up]`);
+    expect(pill.getAttribute('data-count-up')).toBe('3');
+    expect(pill.textContent).toContain('Capitals');
+    expect(pill.querySelector('[data-rolling-digit]').textContent).toBe('23');
+
+    // Taking it off takes the pill away, with no count of its own
+    rerender(withMarks(<CountryCapitals code='FR' />, { ticked: [LONDON, ROME, PARIS], onToggle }));
+    fireEvent.click(screen.getByLabelText('Been to Paris, the capital'));
+    expect(onToggle).toHaveBeenLastCalledWith(PARIS, false);
+    expect(container.querySelector('[data-count-up]')).toBeNull();
+    await waitFor(() => expect(onToggle).toHaveBeenCalledTimes(2));
+    expect(container.querySelector('[data-count-up]')).toBeNull();
   });
 });
 

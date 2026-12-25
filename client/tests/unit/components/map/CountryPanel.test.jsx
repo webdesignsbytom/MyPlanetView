@@ -424,12 +424,49 @@ describe('CountryPanel', () => {
     expect(postcard.getAttribute('data-photos')).toBe('FR');
   });
 
+  // 25 Dec 2026, the user's wish: "a plan icon or button" on the ticket of a place a trip is planned to
+  it('puts a round suitcase to the trip planned there in the row, the soonest of several, for a viewer too', () => {
+    const soon = { id: 't1', title: 'Trip to France', status: 'PLANNED', startDate: '2027-05-01', endDate: null, canOpen: true };
+    const later = { id: 't2', title: 'France again', status: 'PLANNED', startDate: '2027-09-01', endDate: null, canOpen: true };
+    let view = open({ canEdit: true, onAddPhotos: vi.fn(), onPlanTrip: vi.fn(), plannedTrips: [soon] });
+    const row = view.ticket.querySelector('[data-ticket-buttons]');
+    let suitcase = row.querySelector('a[data-planned-trip-button]');
+    expect(suitcase.getAttribute('aria-label')).toBe('Planned trip: Trip to France');
+    expect(suitcase.getAttribute('href')).toBe('/trips/t1');
+    expect(suitcase.textContent).toBe('');
+    // Beside "Plan a trip"
+    expect([...row.querySelectorAll('button, a')].map((b) => b.getAttribute('aria-label') || b.textContent)).toEqual([
+      'Add photos',
+      'Plan a trip',
+      'Planned trip: Trip to France',
+    ]);
+    view.unmount();
+
+    view = open({ plannedTrips: [soon, later] });
+    suitcase = view.ticket.querySelector('[data-ticket-buttons] [data-planned-trip-button]');
+    expect(suitcase.getAttribute('aria-label')).toBe('Next planned trip: Trip to France');
+    expect(suitcase.getAttribute('href')).toBe('/trips/t1');
+    view.unmount();
+  });
+
+  it('has no suitcase with no trip planned there, or only a group trip the viewer can’t open', () => {
+    const theirs = { id: 'g1', title: 'Their trip', status: 'PLANNED', startDate: null, endDate: null, canOpen: false };
+    for (const plannedTrips of [[], [theirs]]) {
+      const { ticket, unmount } = open({ canEdit: true, onPlanTrip: vi.fn(), plannedTrips });
+      expect(ticket.querySelector('[data-planned-trip-button]')).toBeNull();
+      unmount();
+    }
+  });
+
   // 19 Dec 2026, the user's wish: the row under the photos a size smaller (15px), its buttons alone
   it('sets the download, slideshow, postcard and desk row’s lettering a size smaller', () => {
     photos = list([{ id: 'p1' }]);
     const { ticket } = open({ canEdit: true, visit: { status: 'VISITED' } });
     const row = ticket.querySelector('[data-ticket-more-buttons]');
     expect(row.className.split(' ')).toContain('[&>span>button]:[--btn-size:0.9375rem]');
+    // 25 Dec 2026, the user's wish: its two-line labels' lines a little closer (18px), a pixel
+    // more padding so a one-line button keeps its height
+    expect(row.className.split(' ')).toEqual(expect.arrayContaining(['[&>span>button]:[--btn-leading:1.125rem]', '[&>span>button]:[--btn-pad-y:0.4375rem]']));
     for (const part of ['[data-print-download]', '[data-share-show]', '[data-send-postcard]', '[data-travel-desk]']) {
       expect(row.contains(ticket.querySelector(part))).toBe(true);
     }

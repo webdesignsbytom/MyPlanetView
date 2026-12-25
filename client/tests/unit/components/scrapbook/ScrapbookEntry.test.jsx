@@ -10,6 +10,8 @@ import { getPhotoPage } from '@/api/travelApi';
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { modelForLandmark } from '@/utils/map/celebrationModels';
 import { SCRAPBOOK_PAPERS } from '@/utils/scrapbook/scrapbook';
+import { stampTintFor } from '@/utils/scrapbook/stampModel';
+import { sceneCaption, sceneForPlace } from '@/utils/scrapbook/stampScenes';
 import { install, reach, uninstall } from './observer';
 
 vi.mock('@/api/travelApi', () => ({ getPhotoPage: vi.fn() }));
@@ -119,6 +121,14 @@ describe('ScrapbookEntry', () => {
       const { unmount } = render(<ScrapbookEntry sight={sight()} landmark={EIFFEL} paper={paper} mapId='map-1' />);
       expect(page().querySelector('[data-map-scrap="FR"] [data-map-scrap-pin]')).toBeTruthy();
       expect(page().querySelectorAll('[data-postage-stamp]')).toHaveLength(1);
+      // A decorative stamp, its scene and shade picked for the country (25 Dec 2026, the user:
+      // "replace any stamps on the site with these"): no landmark model, no country's name
+      const stamp = page().querySelector('[data-postage-stamp]');
+      expect(stamp.getAttribute('data-postage-kind')).toBe('drawn');
+      expect(stamp.querySelector(`[data-stamp-scene="${sceneForPlace('FR')}"]`)).toBeTruthy();
+      expect(stamp.querySelector('img')).toBeNull();
+      expect(stamp.style.getPropertyValue('--stamp-field')).toBe(`var(--${stampTintFor('FR')})`);
+      expect(stamp.querySelector('.scrap-postage-name').textContent).toBe(sceneCaption(sceneForPlace('FR')));
       expect(page().querySelector('[data-postmark] textPath').textContent).toBe('FRANCE');
       for (const art of page().querySelectorAll('[data-doodle], [data-map-scrap], [data-postage-stamp], .scrap-tape, .scrap-keep-area')) {
         expect(art.closest('[aria-hidden="true"]')).toBeTruthy();

@@ -2,6 +2,7 @@
 import {
   canDeleteTrip,
   canEdit,
+  canManage,
   canSeeLocation,
   canSeeMomentPhoto,
   canSeePhoto,
@@ -41,7 +42,7 @@ const signedDownload = async (photo, key) => {
 /**
  * The best copy kept, for the download lists (`best=1`, editors only; docs/API.md
  * "Downloads"): `{ copy: 'ORIGINAL'|'PRINT', url, contentType, bytes, width, height }`,
- * or null (a video: Stream keeps no file to hand back; an old photo saved with neither).
+ * or null (a video: Mux keeps no file to hand back; an old photo saved with neither).
  */
 async function bestFile(photo) {
   if (photo.kind === 'VIDEO') return null;
@@ -93,8 +94,8 @@ export async function photoListItem(photo, role) {
 }
 
 /**
- * A video in a list (docs/API.md "Videos"): it lives in Cloudflare Stream, so its pictures
- * are Stream's thumbnails and it plays from Stream's HLS link, each signed for the hour.
+ * A video in a list (docs/API.md "Videos"): it lives in Mux, so its pictures
+ * are Mux's thumbnails and it plays from Mux's HLS link, each signed for the hour.
  * Only a READY video has them (viewers never get any other); editors also get `videoState`.
  * `displayUrl` and `videoUrl` come with the slideshow lists' DISPLAY copy, as for photos.
  */
@@ -229,6 +230,8 @@ export async function tripDetailView(trip, role, { mapRole = null, uploadRules =
     splitUk: Boolean(trip.map.splitUk),
     canOpenMap: canView(mapRole),
     canDelete: canDeleteTrip(mapRole),
+    // Its map's owner and co-owners can send a copy to someone who was there (docs/API.md "Sending a trip")
+    canSendCopy: canManage(mapRole),
     onMyMaps: myMaps?.links ?? [],
     canAddToMyMap: myMaps?.canAdd ?? false,
     title: trip.title,

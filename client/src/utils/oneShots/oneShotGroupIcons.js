@@ -7,6 +7,7 @@ export const ONE_SHOT_GROUP_ICONS = Object.freeze({
   'JOURNEYS:rail': new URL('../../assets/oneShots/groups/journeys-rail.webp', import.meta.url).href,
   'WONDERS:land': new URL('../../assets/oneShots/groups/wonders-land.webp', import.meta.url).href,
   'JOURNEYS:water': new URL('../../assets/oneShots/groups/journeys-water.webp', import.meta.url).href,
+  'WILDLIFE:nudibranchs': new URL('../../assets/oneShots/groups/wildlife-nudibranchs.webp', import.meta.url).href,
   'JOURNEYS:road': new URL('../../assets/oneShots/groups/journeys-road.webp', import.meta.url).href,
   'WONDERS:volcanoes': new URL('../../assets/oneShots/groups/wonders-volcanoes.webp', import.meta.url).href,
   'JOURNEYS:thrills': new URL('../../assets/oneShots/groups/journeys-thrills.webp', import.meta.url).href,

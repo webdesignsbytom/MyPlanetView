@@ -205,6 +205,27 @@ describe('PATCH /api/users/admin/change-user-role', () => {
   });
 });
 
+// The role is an enum in the database (25 Dec 2026, the user's wish): only the three roles
+describe('the role column', () => {
+  it('holds only USER, ADMIN or DEVELOPER, USER by default', async () => {
+    const person = await withRole('EnumRole');
+    expect(person.user.role).toBe('USER');
+    await expect(prisma.user.update({ where: { id: person.user.id }, data: { role: 'SUPERADMIN' } })).rejects.toThrow();
+    await expect(prisma.$executeRaw`UPDATE "user" SET role = 'SUPERADMIN' WHERE id = ${person.user.id}`).rejects.toThrow();
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: person.user.id } })).role).toBe('USER');
+  });
+
+  it("the admin list's role filter takes any casing, and refuses a role that isn't one", async () => {
+    const admin = await withRole('EnumFilterAdmin', 'ADMIN');
+    const developer = await withRole('EnumFilterDeveloper', 'DEVELOPER');
+    const list = (role) => admin.agent.get('/api/users/admin/get-all-users').query({ role, pageSize: 100, search: 'EnumFilter' });
+    const developers = data(await list('developer')).users;
+    expect(developers.map((u) => u.id)).toEqual([developer.user.id]);
+    expect(data(await list(' Admin ')).users.map((u) => u.id)).toEqual([admin.user.id]);
+    expect((await list('SUPERADMIN')).status).toBe(400);
+  });
+});
+
 describe('deactivating and reactivating a user', () => {
   const deactivate = (agent, id) => agent.patch(`/api/users/admin/deactivate-user/${id}`);
   const reactivate = (agent, id) => agent.patch(`/api/users/admin/reactivate-user/${id}`);

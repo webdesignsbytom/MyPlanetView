@@ -34,6 +34,9 @@ describe('usablePromoCode', () => {
     expect(usablePromoCode('TRAVELTALK')).toBeNull();
     db().users.at(-1).createdAt = new Date(Date.now() - 25 * 3600000).toISOString();
     expect(usablePromoCode('TRAVELTALK')).not.toBeNull();
+    // Its free days started (a trial before the email link, 25 Dec 2026): it counts again
+    db().users.at(-1).promoTrialUsedAt = new Date().toISOString();
+    expect(usablePromoCode('TRAVELTALK')).toBeNull();
     expect(server.promoCodeUsable({ ...code, endsAt: null }, { uses: 2 })).toBe(true);
     expect(server.promoCodeUsable({ ...code, endsAt: null }, { uses: 3 })).toBe(false);
   });

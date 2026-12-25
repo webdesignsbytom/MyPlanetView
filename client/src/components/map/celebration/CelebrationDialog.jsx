@@ -17,14 +17,12 @@ import BucketCelebrationPicture from './BucketCelebrationPicture';
 import CelebrationConfetti from './CelebrationConfetti';
 import CelebrationPass from './CelebrationPass';
 import CelebrationRings from './CelebrationRings';
+import OneShotGlint from './OneShotGlint';
 import CelebrationStars from './CelebrationStars';
 import CelebrationTick from './CelebrationTick';
 import CountryCompletePicture from './CountryCompletePicture';
 import CountryLandingPicture from './CountryLandingPicture';
-import LandingFlight from './LandingFlight';
-import LandmarkModelImage from './LandmarkModelImage';
-import LandmarkPhotoPrint from './LandmarkPhotoPrint';
-import OneShotPicture from '@/components/oneShots/OneShotPicture';
+import LandmarkPinDrop from './LandmarkPinDrop';
 import OneShotStamp from '@/components/oneShots/OneShotStamp';
 import { MedalFace } from '@/components/achievements/CollectionMedal';
 // Utils
@@ -50,9 +48,6 @@ import { ONE_SHOTS_NAME, ONE_SHOT_LIST_LABELS, ONE_SHOT_TICK_WORDS, oneShotProgr
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
 import { bucketProgressWords } from '@/utils/bucketList/bucketWords';
 
-// A One Shot's photo on the dimmed page: a print in a white frame (19 Dec 2026, the user's wish:
-// it was the atlas look's cream), dropping in after the camera's flash (24 Dec 2026)
-const PHOTO_PRINT = 'celebration-print-drop grid w-60 max-w-full bg-photo-white p-2 shadow-paper shortphone:w-52 lg:nophone:w-72';
 // The quiet button's link ("Open passport"), Button's `small` size, as "Carry on" beside it
 const SMALL_LINK =
   'btn-paper grid-flow-col justify-center gap-2 text-center [--btn-leading:1.25rem] [--btn-pad-x:0.75rem] [--btn-pad-y:0.25rem] [--btn-size:1rem] pointer-coarse:[--btn-pad-y:0.5rem]';
@@ -99,21 +94,24 @@ const STUB_STAMP = 'grid celebration-slam-late';
  * (`showCelebrations`). On a wide screen the picture and its stars stand beside the ticket,
  * never behind it, the pair in the middle of the screen (4 Dec 2026, the user's wish), and on a
  * phone held sideways (8 Dec 2026, the user's wish); on phones held upright and tablets, above it.
- * A country's and a landmark's are a landing (24 Dec 2026, the user's pick from the celebration
- * lab, /dev/celebration-lab, its 7, and "the same sort of thing for the landmark"): the plane flies
- * in on a dashed flight path and lands in the picture's middle (LandingFlight), where a country
- * waiting in the map's plain land colour takes its own colour from where it lands, its models
- * popping up one by one, bigger (CountryLandingPicture), or a landmark's model or photo pops up;
+ * A country's is a landing (24 Dec 2026, the user's pick from the celebration lab,
+ * /dev/celebration-lab): the plane flies in on a dashed flight path and lands in the picture's
+ * middle (LandingFlight), where the country, waiting in the map's plain land colour, takes its own
+ * colour from where it lands, its models popping up one by one, bigger (CountryLandingPicture);
  * then the stars, confetti falling over the screen (CelebrationConfetti), the pass sliding in and
- * its stamp coming down. A country's picture is taller on a wide screen, for its bigger models;
- * a landmark's model is already as big as its picture can be drawn sharp (320 px). The others
+ * its stamp coming down. A country's picture is taller on a wide screen, for its bigger models.
+ * A landmark's is a pin dropping (25 Dec 2026, the user's pick from the lab, in place of the
+ * plane, which on a phone hid the landmark under the pass): a gold map pin drops on the spot,
+ * rings go out and its model or photo springs up out of the ground (LandmarkPinDrop), its picture
+ * taller on a phone held upright; its model is already as big as it can be drawn sharp (320 px). The others
  * open their own way in the same style (24 Dec 2026, the user's wish: "they dont all need the
- * plane landing, but we want the same basic style"): a One Shot with a camera's flash, its print
- * dropping in and its photo developing; a bucket list tick with its picture popping up part by
- * part and a gold tick drawn over it (CelebrationTick); a place completed with its models popping
- * up as it fills with gold to the top (CountryCompletePicture). Each then has its rings
- * (CelebrationRings), confetti, stars, the pass sliding in and its stamp or medal coming down
- * last, each when CELEBRATION_TIMING says.
+ * plane landing, but we want the same basic style"): a One Shot with its print dropping in, its
+ * photo developing, then a shine across it and sparkles at its corners (OneShotGlint; 25 Dec 2026,
+ * the user's pick from the lab, with no rings); a bucket list tick with its picture popping up
+ * part by part and a gold tick drawn over it (CelebrationTick); a place completed with its models
+ * popping up as it fills with gold to the top (CountryCompletePicture). Each but the One Shot then
+ * has its rings (CelebrationRings); all have confetti, stars, the pass sliding in and the stamp or
+ * medal coming down last, each when CELEBRATION_TIMING says.
  * The photo scan (22 Dec 2026, the user's wish: a country it adds plays its celebration) gives
  * no `passportHref` (leaving would lose the scan: no passport button) and, with more queued
  * behind this one (`waiting`), `onSkipRest`: "Skip the other 4".
@@ -322,12 +320,14 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose,
             the ticket's buttons ran past the screen's foot), the picture's column 20rem */}
         {/* One cell as tall as the box (not its content), so the picture fits it. On a phone held
             upright 14rem (19 Dec 2026, the user's report: at 11rem a photo's print ran under the
-            ticket, "there is space for both"): a print (PHOTO_PRINT) is about 12.75rem tall. On a
-            short one 12rem, its prints smaller, so the boarding pass under it is whole */}
+            ticket, "there is space for both"): a print (OneShotGlint) is about 12.75rem tall. On a
+            short one 12rem, its prints smaller, so the boarding pass under it is whole. A landmark's
+            18rem on a phone held upright (25 Dec 2026, with its pin: its model bigger, still clear
+            of the pass) */}
         <div
           aria-hidden='true'
           inert
-          className={`relative grid h-56 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-52 shortphone:h-48 nophone:h-52 ${
+          className={`relative grid ${isLandmark ? 'h-72' : 'h-56'} w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-52 shortphone:h-48 nophone:h-52 ${
             isCountry || isComplete ? 'lg:nophone:h-[26rem]' : 'lg:nophone:h-72'
           }`}
           data-celebration-picture=''
@@ -347,35 +347,13 @@ function CelebrationDialog({ celebration, passportHref, onShare = null, onClose,
               <CelebrationRings at={timing.rings} />
             </div>
           ) : isOneShot ? (
-            // The camera's flash, then its print dropping in, its photo developing from white
-            <div className='relative grid h-full place-items-center' data-celebration-shot=''>
-              <span className='celebration-flash pointer-events-none absolute left-1/2 top-1/2 size-48 -translate-1/2 rounded-full bg-photo-white blur-2xl' data-celebration-flash='' />
-              <span className={`${PHOTO_PRINT} -rotate-2`} data-celebration-print=''>
-                {/* The map's own photo of it, when the tick has one; else its photo from Commons */}
-                {celebration.photoUrl ? (
-                  <img src={celebration.photoUrl} alt='' className='celebration-develop block aspect-[4/3] w-full object-cover' referrerPolicy='no-referrer' />
-                ) : (
-                  <OneShotPicture photo={shotPhoto} className='celebration-develop aspect-[4/3] w-full' />
-                )}
-              </span>
-              <CelebrationRings at={timing.rings} />
-            </div>
+            // Its print dropping in, its photo developing from white, then a shine across it and
+            // sparkles at its corners. The map's own photo of it, when the tick has one; else its
+            // photo from Commons
+            <OneShotGlint photoUrl={celebration.photoUrl || null} photo={shotPhoto} />
           ) : isLandmark ? (
-            // The plane lands where its model or photo then pops up
-            <div className='relative grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center' data-celebration-landing='landmark'>
-              {model ? (
-                <div className='celebration-pop-late relative grid h-full min-h-0 max-w-full place-items-center'>
-                  <LandmarkModelImage model={model} height={11} className='h-full! max-w-full! object-contain' />
-                </div>
-              ) : landmark ? (
-                <div className='celebration-pop-late relative grid h-full place-items-center'>
-                  {/* Smaller below lg (but a phone held upright), so the print and its credit fit
-                      the picture's box whole */}
-                  <LandmarkPhotoPrint slug={landmark.slug} photoUrl={celebration.photoUrl} pop={false} width='w-52 sideways:w-48 shortphone:w-44 nophone:w-48 lg:nophone:w-72' />
-                </div>
-              ) : null}
-              <LandingFlight />
-            </div>
+            // A gold pin drops on the spot, and its model or photo springs up out of the ground
+            <LandmarkPinDrop model={model} landmark={landmark} photoUrl={celebration.photoUrl || null} />
           ) : isCountry ? (
             <CountryLandingPicture code={celebration.code} name={name} models={countryModels} />
           ) : (

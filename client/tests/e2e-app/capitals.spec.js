@@ -27,6 +27,8 @@ test('a capital ticked on its country’s ticket counts, and the checklist takes
   await expect(stats.locator('[data-capital-count]')).toContainText('Capital cities');
   const before = await capitalCount(stats);
   await expect(stats.locator('[data-capital-count]')).toContainText(`${before} of 193`);
+  // Every capital ticked: the UN's and the rest
+  const everyOne = before + Number(await stats.locator('[data-capitals-more]').getAttribute('data-capitals-more'));
   await stats.getByRole('button', { name: 'Close Travel statistics' }).click();
 
   const france = await openCountry(page, 'France');
@@ -34,6 +36,11 @@ test('a capital ticked on its country’s ticket counts, and the checklist takes
   await expect(paris).toContainText('Capital: Paris');
   await paris.getByRole('checkbox', { name: 'Been to Paris, the capital' }).check();
   await expect(paris.getByRole('checkbox', { name: 'Been to Paris, the capital' })).toBeChecked();
+  // The count of capitals rolls up by one beside the box (25 Dec 2026), then goes
+  const pill = paris.locator('[data-count-up]');
+  await expect(pill).toHaveAttribute('data-count-up', String(everyOne + 1));
+  await expect(pill).toContainText('Capitals');
+  await expect(pill).toHaveCount(0, { timeout: 5000 });
   await france.getByRole('button', { name: /^Close/ }).first().click();
 
   stats = await openStats(page);

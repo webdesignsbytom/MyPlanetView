@@ -376,6 +376,18 @@ export const EVENT_MESSAGES = {
   copyAlreadyDecided: `That request has already been answered.`,
   copyNotWaiting: `Only a request still waiting can be withdrawn.`,
   copyRequestWithdrawn: `Request withdrawn.`,
+  // Sending a trip to someone who was there (docs/API.md "Sending a trip")
+  tripOfferInvalid: `This link to a trip is invalid, has been used or has expired.`,
+  tripOfferWrongEmail: `This trip was sent to a different email address. Sign in with that address, and verify it, to save it.`,
+  tripOfferNotFound: `That sent trip doesn't exist.`,
+  onlyManagersSendTrip: `Only the map's owner and its co-owners can send a copy of a trip.`,
+  cannotSendTripToYourself: `That's your own address: send it to someone who was there.`,
+  invalidOfferName: `Write the name they went by, or leave it out.`,
+  tripOffersFull: `This trip already has 20 copies waiting to be accepted. Wait for some, or take one back first.`,
+  tripOfferTakenBack: `Taken back.`,
+  tripOfferDeclined: `No problem: nothing was saved.`,
+  chooseMapForTripCopy: `Choose one of your maps to save the trip to.`,
+  tripCopySameMap: `That's the map the trip is on already. Choose another of your maps.`,
   // Emails people can stop (docs/API.md "Emails")
   unsubscribeInvalid: `That unsubscribe link doesn't work. Change your emails on your account page instead.`,
   invalidEmailPreferences: `Say whether you want "On this day", "Welcome home" or special offers emails (true or false).`,

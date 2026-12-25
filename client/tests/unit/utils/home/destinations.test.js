@@ -2,16 +2,22 @@
 import { describe, expect, it } from 'vitest';
 import { HOME_HERO_PHOTOS, HOME_PLACES, LICENCES } from '@/utils/home/destinations';
 
+// The twenty countries' places, by their three-digit codes, and Bangkok at Chinese New Year (25 Dec
+// 2026, beside the title: a second for Thailand, so its id is its city)
+const COUNTRY_PLACES = HOME_PLACES.filter((place) => place.id !== 'bangkok');
+
 describe('the home page’s destinations', () => {
-  it('lists twenty places, each once', () => {
-    expect(HOME_PLACES).toHaveLength(20);
-    expect(new Set(HOME_PLACES.map((place) => place.id)).size).toBe(20);
-    expect(new Set(HOME_PLACES.map((place) => place.country)).size).toBe(20);
+  it('lists twenty countries’ places, each once, and Bangkok', () => {
+    expect(COUNTRY_PLACES).toHaveLength(20);
+    expect(new Set(COUNTRY_PLACES.map((place) => place.id)).size).toBe(20);
+    expect(new Set(COUNTRY_PLACES.map((place) => place.country)).size).toBe(20);
+    expect(HOME_PLACES).toHaveLength(21);
+    expect(HOME_PLACES.find((place) => place.id === 'bangkok')).toMatchObject({ country: 'Thailand', site: 'Wat Mangkon Kamalawat' });
   });
 
   it('gives each a three-digit country code, words, a position and a photo', () => {
+    for (const place of COUNTRY_PLACES) expect(place.id).toMatch(/^\d{3}$/);
     for (const place of HOME_PLACES) {
-      expect(place.id).toMatch(/^\d{3}$/);
       expect(place.site.length, place.id).toBeGreaterThan(0);
       expect(place.detail, place.id).toMatch(/\.$/);
       const [lon, lat] = place.point;

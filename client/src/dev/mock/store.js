@@ -161,6 +161,8 @@ export function loadStore() {
   if (!Array.isArray(db.pinVisits)) db.pinVisits = buildSeed().pinVisits;
   // ...and before travel copies (19 Nov 2026): none asked for
   if (!Array.isArray(db.travelCopyRequests)) db.travelCopyRequests = [];
+  // ...and before sending a trip (25 Dec 2026): the seed's one for the test user
+  if (!Array.isArray(db.tripOffers)) db.tripOffers = buildSeed().tripOffers;
   // ...and before feedback (25 Nov 2026): the seed's examples
   if (!Array.isArray(db.feedback)) db.feedback = buildSeed().feedback;
   // ...and before postcards (26 Nov 2026): the seed's two

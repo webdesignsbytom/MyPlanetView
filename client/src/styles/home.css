@@ -30,10 +30,56 @@
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
 }
+/* Bigger on phones and tablets, its middle kept and its sides cut (25 Dec 2026, the user: "The map
+   just gets bunched up at the top of the page. I want it to come down further"): at the screen's
+   width it was a strip at the very top; 2.5 times on a phone, so it comes down behind the words to
+   the tickets, 1.6 times on a tablet. The words and the edges' widths stay as they are */
+@media (width < 64rem) {
+  [data-home-page] .home-world {
+    inset: 0 auto auto 50%;
+    width: 160%;
+    translate: -50% 0;
+  }
+}
+@media (width < 40rem) {
+  [data-home-page] .home-world {
+    width: 250%;
+  }
+}
 [data-home-page] .home-world-land {
   mask-image: url('../assets/home/world-land.svg');
   background-color: var(--atlas-deep);
   opacity: 0.4;
+}
+/* A few countries coloured in (25 Dec 2026, the user's wish: "try colouring in a few countries"):
+   the page's own and a few the user named, in six groups (scripts/generate-home-world.mjs HOME_VISITED), in the map's
+   visited colours but lavender, faint enough that the words over them still read */
+[data-home-page] .home-world-visit {
+  opacity: 0.45;
+}
+[data-home-page] .home-world-visit-1 {
+  mask-image: url('../assets/home/world-visit-1.svg');
+  background-color: var(--map-visit-1);
+}
+[data-home-page] .home-world-visit-2 {
+  mask-image: url('../assets/home/world-visit-2.svg');
+  background-color: var(--map-visit-2);
+}
+[data-home-page] .home-world-visit-3 {
+  mask-image: url('../assets/home/world-visit-3.svg');
+  background-color: var(--map-visit-3);
+}
+[data-home-page] .home-world-visit-4 {
+  mask-image: url('../assets/home/world-visit-4.svg');
+  background-color: var(--map-visit-4);
+}
+[data-home-page] .home-world-visit-5 {
+  mask-image: url('../assets/home/world-visit-5.svg');
+  background-color: var(--map-visit-5);
+}
+[data-home-page] .home-world-visit-7 {
+  mask-image: url('../assets/home/world-visit-7.svg');
+  background-color: var(--map-visit-7);
 }
 [data-home-page] .home-world-edges {
   mask-image: url('../assets/home/world-edges.svg');

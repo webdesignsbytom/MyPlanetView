@@ -29,12 +29,14 @@ export const PROMO_MESSAGES = {
 
 const codes = () => getDb().promoCodes || [];
 
-// The server's uses: accounts that signed up with it and verified, or were made in the last
-// day and still may (PROMO_UNVERIFIED_HOLD_MS)
+// The server's uses: accounts that signed up with it and verified, were made in the last day
+// and still may (PROMO_UNVERIFIED_HOLD_MS), or whose free days have started, verified or not
 const HOLD_MS = 24 * 60 * 60 * 1000;
 const usesOf = (promoId, now = Date.now()) =>
   getDb().users.filter(
-    (u) => u.promoCodeId === promoId && (u.emailVerified !== false || !u.createdAt || new Date(u.createdAt).getTime() > now - HOLD_MS),
+    (u) =>
+      u.promoCodeId === promoId &&
+      (Boolean(u.promoTrialUsedAt) || u.emailVerified !== false || !u.createdAt || new Date(u.createdAt).getTime() > now - HOLD_MS),
   ).length;
 
 /** A code a new account may sign up with now (as typed), or null. */

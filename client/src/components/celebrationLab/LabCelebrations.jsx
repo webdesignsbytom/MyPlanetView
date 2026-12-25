@@ -1,6 +1,5 @@
 import React, { useId, useMemo } from 'react';
 // Icons
-import { FaPencilAlt } from 'react-icons/fa';
 // Styles: the lab's animations
 import '@/styles/celebrationLab.css';
 // Hooks
@@ -8,20 +7,17 @@ import useModalA11y from '@/hooks/useModalA11y';
 import useCountryOutline from '@/hooks/useCountryOutline';
 // Components
 import Button from '@/components/common/Button';
-import CountryStamp from '@/components/common/CountryStamp';
-import PlaneArrow, { PLANE_ARROW_PATH } from '@/components/common/PlaneArrow';
+import { PLANE_ARROW_PATH } from '@/components/common/PlaneArrow';
 import EntryStamp from '@/components/passport/EntryStamp';
 import CelebrationPass from '@/components/map/celebration/CelebrationPass';
-import CelebrationStars from '@/components/map/celebration/CelebrationStars';
-import CountryCelebrationPicture from '@/components/map/celebration/CountryCelebrationPicture';
 import LandmarkModelImage from '@/components/map/celebration/LandmarkModelImage';
+import { SiteLabCelebration } from './LabSiteCelebrations';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { burstStars, confettiPieces, countryCelebrationTitle, countryPassWords, destinationWords, passLabel } from '@/utils/map/celebrations';
 import { modelsForPlace } from '@/utils/map/celebrationModels';
 import { pastelFill, pastelNumberFor } from '@/utils/map/visitStatus';
-import { cityStampsFor } from '@/utils/countries/cityStamps';
-import { FIREWORKS, boardRows } from '@/utils/celebrationLab/celebrationLabOptions';
+import { ONE_SHOT_LAB_TRIES, SITE_LAB_KINDS } from '@/utils/celebrationLab/celebrationLabOptions';
 
 const NOTHING = () => {};
 
@@ -31,29 +27,26 @@ const DIALOG_BOX =
   'relative grid max-h-full w-full max-w-sm grid-rows-[auto_minmax(0,1fr)] justify-items-center lg:nophone:w-auto lg:nophone:max-w-none lg:nophone:grid-cols-[30rem_24rem] lg:nophone:grid-rows-[minmax(0,1fr)] lg:nophone:items-center lg:nophone:gap-x-4 min-[70rem]:nophone:[zoom:1.2] sideways:w-auto sideways:max-w-full sideways:grid-cols-[minmax(0,20rem)_minmax(0,24rem)] sideways:grid-rows-[minmax(0,1fr)] sideways:items-center sideways:gap-x-4';
 const PICTURE_BOX =
   'relative grid h-56 w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center sideways:h-52 shortphone:h-48 nophone:h-52 lg:nophone:h-72';
-// 7's picture: taller on a wide screen, where the pass beside it is taller still, so the models
+// 1's picture: taller on a wide screen, where the pass beside it is taller still, so the models
 // can be bigger
 const PICTURE_BOX_TALL = PICTURE_BOX.replace('lg:nophone:h-72', 'lg:nophone:h-[26rem]');
-// A picture's country over its landmarks, as today's (CountryCelebrationPicture)
+// A picture's country over its landmarks, as the map's (CountryLandingPicture)
 const PICTURE_STACK = 'relative grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] gap-1 lg:nophone:max-w-80';
 const PICTURE_STACK_WIDE = PICTURE_STACK.replace('lg:nophone:max-w-80', 'lg:nophone:max-w-[27rem]');
-// The big models' height for each unit of their size: a little bigger than today's 4 on a phone,
+// The big models' height for each unit of their size: a little bigger than the old 4 on a phone,
 // half as big again on a wide screen
 const BIG_MODELS = '[--cl-model:4.6] sideways:[--cl-model:4.2] shortphone:[--cl-model:4.2] lg:nophone:[--cl-model:6.6]';
 // One cell, its layers on top of each other
 const LAYERS = 'relative grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center';
 const LAYER = 'col-start-1 row-start-1 grid h-full w-full min-h-0';
 
-// The outline's looks: its own colour (as the map's), the map's plain land before it's visited, a
-// cream edge alone (being drawn), and a faint print on a passport's page
+// The outline's looks: its own colour (as the map's), and the map's plain land before it's visited
 const TONES = {
   pale: 'fill-map-land stroke-map-land-edge',
-  edge: 'fill-none stroke-atlas-cream',
-  watermark: 'fill-poster-ink/10 stroke-none',
 };
 
-/** The country's outline, filling its box; `draw` draws its edge as it comes (pathLength 1) */
-function OutlineSvg({ outline, code, tone = 'colour', draw = false, className = '' }) {
+/** The country's outline, filling its box */
+function OutlineSvg({ outline, code, tone = 'colour', className = '' }) {
   if (!outline) return null;
   const [, , width, height] = outline.viewBox.split(' ').map(Number);
   const look = tone === 'colour' ? `${pastelFill(pastelNumberFor(code))} stroke-map-land-edge` : TONES[tone];
@@ -61,19 +54,19 @@ function OutlineSvg({ outline, code, tone = 'colour', draw = false, className = 
     <svg viewBox={outline.viewBox} preserveAspectRatio='xMidYMid meet' className={`h-full w-full min-h-0 overflow-visible ${className}`}>
       <g
         data-code={tone === 'colour' ? code : undefined}
-        className={`${look} ${draw ? 'cl-draw-edges' : ''}`}
+        className={look}
         strokeWidth={Math.max(width, height) / 200}
         strokeLinejoin='round'
       >
         {outline.paths.map((d, i) => (
-          <path key={i} d={d} pathLength={draw ? 1 : undefined} />
+          <path key={i} d={d} />
         ))}
       </g>
     </svg>
   );
 }
 
-// Today's stars (CelebrationStars), coming out `start` seconds in
+// The stars (as the map's CelebrationStars), coming out `start` seconds in
 const STAR = 'M12 1.5l3.1 6.9 7.4.8-5.6 5 1.6 7.3L12 17.8l-6.5 3.7 1.6-7.3-5.6-5 7.4-.8z';
 const RAYS = Array.from({ length: 16 }, (_, index) => {
   const at = (index / 16) * Math.PI * 2;
@@ -152,20 +145,7 @@ function ModelRow({ models, start, step = 0.15, scale = 4, big = false, classNam
   );
 }
 
-/* ---------- Today's, to compare ---------- */
-
-function TodayPicture({ code, name, models }) {
-  return (
-    <>
-      <CelebrationStars seed={code} />
-      <div className='relative grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] lg:nophone:max-w-80'>
-        <CountryCelebrationPicture code={code} name={name} models={models} />
-      </div>
-    </>
-  );
-}
-
-/* ---------- 1 Touchdown ---------- */
+/* ---------- 1 Country visited: the landing ---------- */
 
 // The flight: an arc of a circle 300 across round (-150, 259.8), from off the picture's left to
 // its middle, (0, 0), where the country is. The plane's group turns about that middle from -20°
@@ -212,29 +192,7 @@ function TouchdownPicture({ code, outline, models, big = false }) {
   );
 }
 
-/* ---------- 2 Coloured in ---------- */
-
-function ColourInPicture({ code, outline, models }) {
-  return (
-    <div className={PICTURE_STACK}>
-      <div className={LAYERS}>
-        <div className={LAYER}>
-          <OutlineSvg outline={outline} code={code} tone='edge' draw />
-        </div>
-        <div className={`${LAYER} cl-colour-in`}>
-          <OutlineSvg outline={outline} code={code} />
-        </div>
-        {/* The pencil, its point on the colour's front, scribbling up and down as it goes */}
-        <div className='cl-pencil-sweep pointer-events-none absolute inset-0 grid place-items-center'>
-          <span className='cl-pencil grid'>
-            <FaPencilAlt className='size-8 translate-x-1/2 -translate-y-1/2 text-poster-gold-light drop-shadow' />
-          </span>
-        </div>
-      </div>
-      <ModelRow models={models} start={2.35} />
-    </div>
-  );
-}
+/* ---------- 1's confetti ---------- */
 
 // Paper confetti falling over the whole screen, from `start` seconds in
 function ConfettiStage({ code, start = 2.2 }) {
@@ -264,150 +222,10 @@ function ConfettiStage({ code, start = 2.2 }) {
   );
 }
 
-/* ---------- 4 Arrivals board ---------- */
+/* ---------- 1, as the map plays it ---------- */
 
-// Each of a row's letters flaps over this long after the one before it (the map's "can't be
-// opened" board's own step, FlightDelayed)
-const FLAP_STEP = 0.07;
-const STATUS = 'LANDED';
-
-// When the board's rows flap over, when the country comes up under it, and when the stamp comes
-// down, by the name's length
-function boardTimes(name) {
-  const rows = boardRows(name);
-  const width = Math.max(8, ...rows.map((row) => row.length));
-  const status = 0.3 + (rows.length - 1) * 0.2 + width * FLAP_STEP - 0.1;
-  const outline = status + STATUS.length * FLAP_STEP + 0.2;
-  return { rows, width, status, outline, slam: outline + 0.8 };
-}
-
-function Flaps({ text, width, delay, className = '' }) {
-  const letters = text.padEnd(width, ' ').split('');
-  return (
-    <span className={`grid grid-flow-col justify-start gap-0.5 ${className}`}>
-      {letters.map((letter, i) => (
-        <span
-          // The tiles are places on the board, so their place is their key
-          key={i}
-          className='flap-tile grid h-5 w-3.5 place-items-center text-[0.7rem] sm:h-6 sm:w-4 sm:text-xs motion-safe:animate-flap-in'
-          style={{ '--flap-delay': `${Math.round((delay + i * FLAP_STEP) * 1000)}ms` }}
-        >
-          {letter === ' ' ? '\u00A0' : letter}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-function BoardPicture({ code, name, outline, models }) {
-  const times = boardTimes(name);
-  return (
-    <>
-      <LabStars seed={code} start={times.outline + 0.15} />
-      <div className='relative grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] justify-items-center gap-1.5 lg:nophone:max-w-80'>
-        <div className='relative grid w-fit max-w-full gap-1 rounded-lg border border-atlas-gold-muted bg-atlas-deep p-2 font-mono text-atlas-cream shadow-paper sm:p-2.5'>
-          <p className='grid grid-flow-col items-center justify-between gap-4 text-2xs uppercase tracking-xl text-atlas-gold-muted max-sm:hidden'>
-            <span>Arrivals</span>
-            <PlaneArrow className='rotate-[20deg] text-poster-gold-light' />
-          </p>
-          {times.rows.map((row, i) => (
-            <Flaps key={row} text={row} width={times.width} delay={0.3 + i * 0.2} />
-          ))}
-          <Flaps text={STATUS} width={times.width} delay={times.status} className='text-poster-gold-light' />
-        </div>
-        <div className='cl-pop grid h-full w-full min-h-0' style={{ '--pop-delay': `${times.outline}s` }}>
-          <OutlineSvg outline={outline} code={code} />
-        </div>
-        <ModelRow models={models} start={times.outline + 0.3} scale={3.2} />
-      </div>
-    </>
-  );
-}
-
-/* ---------- 5 Stamped in ---------- */
-
-function PassportPicture({ code, outline, models }) {
-  const stampId = useId();
-  const [first, second] = cityStampsFor(code);
-  return (
-    <div className='relative grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] justify-items-center'>
-      {/* The open passport, in the passport book's own look (poster-look): its two pages, the fold between them, its page numbers */}
-      <div className='cl-jolt poster-look relative grid aspect-[3/2] h-full min-h-0 max-w-full -rotate-2 grid-cols-2 overflow-hidden rounded-md bg-paper-cream shadow-paper'>
-        <span aria-hidden='true' className='pointer-events-none absolute inset-y-0 left-1/2 w-10 -translate-x-1/2 bg-linear-to-r from-transparent via-poster-ink/15 to-transparent' />
-        <div className='relative grid place-items-center p-[10%]'>
-          <div className='absolute inset-[14%] grid'>
-            <OutlineSvg outline={outline} code={code} tone='watermark' />
-          </div>
-          <div className='cl-slam relative grid w-[82%]' style={{ '--slam-delay': '0.5s' }}>
-            {/* In navy: the passport look's own ink is red (no red lines, the user's rule) */}
-            <EntryStamp countryCode={code} status='VISITED' enteredOn={null} inkClass='text-poster-ink' />
-          </div>
-          <span className='absolute bottom-1.5 left-3 font-atlas text-[0.6rem] text-poster-ink/50'>12</span>
-        </div>
-        <div className='relative grid grid-rows-2 place-items-center p-[6%]'>
-          {first ? (
-            <span className='cl-slam grid w-[78%] -translate-x-2' style={{ '--slam-delay': '1s' }}>
-              <CountryStamp id={`${stampId}-a`} stamp={first} ink='green' rotate={-8} className='w-full' />
-            </span>
-          ) : null}
-          {second ? (
-            <span className='cl-slam grid w-[72%] translate-x-3' style={{ '--slam-delay': '1.5s' }}>
-              <CountryStamp id={`${stampId}-b`} stamp={second} ink='yellow' rotate={10} className='w-full' />
-            </span>
-          ) : null}
-          <span className='absolute bottom-1.5 right-3 font-atlas text-[0.6rem] text-poster-ink/50'>13</span>
-        </div>
-      </div>
-      {/* Standing in front of the book's foot */}
-      <ModelRow models={models} start={2.0} scale={3.4} className='-translate-y-5' />
-    </div>
-  );
-}
-
-/* ---------- 6 Fireworks ---------- */
-
-const BURST = Array.from({ length: 14 }, (_, i) => (i * 360) / 14);
-
-// Fireworks going up all round the screen, one after another, again and again
-function FireworksStage() {
-  return (
-    <div aria-hidden='true' className='pointer-events-none absolute inset-0 overflow-hidden'>
-      {FIREWORKS.map((firework) => (
-        <span key={firework.id} className='absolute' style={{ left: `${firework.x}%`, top: `${firework.y}%`, '--fw-delay': `${firework.delay}ms` }}>
-          <span className='cl-rocket absolute left-0 top-0 h-5 w-0.5 -translate-x-1/2 rounded-full bg-poster-gold-light' />
-          <svg viewBox='-50 -50 100 100' className={`cl-firework absolute left-0 top-0 size-40 max-w-none -translate-1/2 overflow-visible ${firework.ink}`} fill='none' strokeLinecap='round'>
-            {BURST.map((angle) => (
-              <g key={angle} transform={`rotate(${angle})`}>
-                <line x1='0' y1='-12' x2='0' y2='-34' strokeWidth='2.4' />
-                <circle cx='0' cy='-42' r='0.6' strokeWidth='3' />
-                <line x1='0' y1='-8' x2='0' y2='-18' strokeWidth='1.6' transform={`rotate(${180 / BURST.length})`} />
-              </g>
-            ))}
-          </svg>
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function FireworksPicture({ code, outline, models }) {
-  return (
-    <div className={PICTURE_STACK}>
-      <span aria-hidden='true' className='cl-fade-in absolute inset-0 bg-radial from-poster-gold-light/25 to-transparent to-70%' />
-      <div className='cl-pop grid min-h-0' style={{ '--pop-delay': '0.2s' }}>
-        <div className='cl-float grid h-full min-h-0'>
-          <OutlineSvg outline={outline} code={code} />
-        </div>
-      </div>
-      <ModelRow models={models} start={0.6} step={0.25} />
-    </div>
-  );
-}
-
-/* ---------- 7 Touchdown with confetti ---------- */
-
-// 1's landing with 2's confetti, falling as the plane lands, and the models bigger (24 Dec 2026,
-// the user's pick: "the animation from number 1, adding the confetti from number 2. and making the
+// The landing with confetti falling as the plane lands, and the models bigger (24 Dec 2026, the
+// user's pick from the first designs, since deleted: "the animation from number 1, adding the confetti from number 2. and making the
 // models bigger where possible")
 function TouchdownBigPicture(props) {
   return <TouchdownPicture {...props} big />;
@@ -420,17 +238,12 @@ function LandingConfetti({ code }) {
 /* ---------- The screen ---------- */
 
 const DESIGNS = {
-  today: { Picture: TodayPicture },
-  touchdown: { Picture: TouchdownPicture, slam: 2.5, pass: 'cl-pass-slide', passDelay: 0.3 },
-  touchdownConfetti: { Picture: TouchdownBigPicture, Stage: LandingConfetti, tall: true, slam: 2.5, pass: 'cl-pass-slide', passDelay: 0.3 },
-  colourIn: { Picture: ColourInPicture, Stage: ConfettiStage, slam: 2.6, pass: 'cl-pass-rise' },
-  board: { Picture: BoardPicture, slam: (name) => boardTimes(name).slam, pass: 'cl-pass-slide' },
-  passport: { Picture: PassportPicture, slam: 2.1, pass: 'cl-pass-slide' },
-  fireworks: { Picture: FireworksPicture, Stage: FireworksStage, slam: 1.2, pass: 'cl-pass-rise' },
+  // Its stamp as the map's now, a second after the pass slides in (25 Dec 2026)
+  country: { Picture: TouchdownBigPicture, Stage: LandingConfetti, tall: true, slam: 1.3, pass: 'cl-pass-slide', passDelay: 0.3 },
 };
 
 // The boarding pass, as the map's (CelebrationPass), its entry stamp coming down after `slam`
-// seconds (today's: its own time)
+// seconds
 function LabPass({ code, name, titleId, textId, slam, onClose }) {
   const facts = [
     { key: 'destination', label: 'Destination', value: destinationWords(code, name) },
@@ -440,8 +253,8 @@ function LabPass({ code, name, titleId, textId, slam, onClose }) {
   const stamp = (
     <div
       aria-hidden='true'
-      className={`grid ${slam === undefined ? 'motion-safe:animate-stamp-slam' : 'cl-slam'}`}
-      style={slam === undefined ? undefined : { '--slam-delay': `${slam}s` }}
+      className='grid cl-slam'
+      style={{ '--slam-delay': `${slam}s` }}
     >
       <EntryStamp countryCode={code} status='VISITED' enteredOn={null} />
     </div>
@@ -473,14 +286,33 @@ function LabPass({ code, name, titleId, textId, slam, onClose }) {
 
 /** One celebration, `design` (utils/celebrationLab/celebrationLabOptions.js) for `code` */
 function LabCelebration({ design, code, screen = false, dialogRef = undefined, onClose = NOTHING }) {
-  const spec = DESIGNS[design] || DESIGNS.today;
+  const spec = DESIGNS[design] || DESIGNS.country;
   const name = countryName(code);
   const outline = useCountryOutline(code);
   const models = useMemo(() => modelsForPlace(code), [code]);
   const titleId = useId();
   const textId = useId();
   const { Picture, Stage } = spec;
-  const slam = typeof spec.slam === 'function' ? spec.slam(name) : spec.slam;
+  const { slam } = spec;
+  // 2 to 5: the others the map plays, as it plays them (LabSiteCelebrations); 6 to 9, new tries
+  // for the One Shot's
+  if (SITE_LAB_KINDS[design] || ONE_SHOT_LAB_TRIES[design]) {
+    return (
+      <SiteLabCelebration
+        kind={SITE_LAB_KINDS[design] || SITE_LAB_KINDS.oneShot}
+        tryOut={ONE_SHOT_LAB_TRIES[design] || null}
+        code={code}
+        box={DIALOG_BOX}
+        pictureBox={PICTURE_BOX}
+        pictureBoxTall={PICTURE_BOX_TALL}
+        screen={screen}
+        dialogRef={dialogRef}
+        titleId={titleId}
+        textId={textId}
+        onClose={onClose}
+      />
+    );
+  }
   return (
     <>
       {Stage ? <Stage code={code} /> : null}

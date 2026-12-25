@@ -6,6 +6,10 @@ import { Lighthouse, Liner, RowingBoat, TallShip, Turtle, Whale } from './stampS
 import { Aurora, Campfire, Desert, PalmIsland, Rainbow, Volcano, Waterfall } from './stampScenes/NatureScenes';
 import { Autumn, Spring, Summer, Winter } from './stampScenes/SeasonScenes';
 import { Compass, Globe, Passport, PostHorn, Suitcase, TreasureMap } from './stampScenes/ClassicScenes';
+import { CamperVan, DogSled, Gondola, PaddleSteamer, Pigeon, Regatta, Rocket, Tram } from './stampScenes/JourneyScenes';
+import { DeepSea, Flamingos, Giraffe, Hummingbird, Owl, Penguins, Stork } from './stampScenes/AnimalScenes';
+import { Bridge, Castle, Fireworks, Harbour, Iceberg, Lanterns, Observatory, Terraces, Vineyard, Windmill } from './stampScenes/PlaceScenes';
+import { LetterBox, Quill, Sealed, ShipInBottle, Telescope } from './stampScenes/KeepsakeScenes';
 
 /**
  * The picture printed on a book's postage stamp (25 Dec 2026, the user: the line icons were "the
@@ -15,8 +19,11 @@ import { Compass, Globe, Passport, PostHorn, Suitcase, TreasureMap } from './sta
  * gold, so a red stamp never has red lines (the user's rule). The four books' drawings
  * (utils/scrapbook/scrapbookDesigns.js `postage`: mountains, a balloon, a star, a camera) and the
  * 30 more (the user: "do all 30"), by land and air, by sea, nature, the seasons and classic stamp
- * pictures (art/stampScenes/); their stamp words in utils/scrapbook/stampScenes.js. The mountains
- * for any other name. Decorative: the stamp is aria-hidden.
+ * pictures, and 30 more again (the user: "do all of them"), by land, sea and air, animals, places
+ * and classic things (art/stampScenes/); their stamp words and looks in
+ * utils/scrapbook/stampScenes.js. The mountains for any other name. `part` (0 to 3) draws one
+ * quarter of it, for a block of four with one picture across it (top left, top right, bottom
+ * left, bottom right). Decorative: the stamp is aria-hidden.
  */
 
 // The star's five points, each split in a light and a shaded facet
@@ -160,14 +167,54 @@ const SCENES = {
   passport: Passport,
   'post-horn': PostHorn,
   'treasure-map': TreasureMap,
+  'paddle-steamer': PaddleSteamer,
+  tram: Tram,
+  'camper-van': CamperVan,
+  gondola: Gondola,
+  'dog-sled': DogSled,
+  rocket: Rocket,
+  regatta: Regatta,
+  pigeon: Pigeon,
+  penguins: Penguins,
+  flamingos: Flamingos,
+  hummingbird: Hummingbird,
+  owl: Owl,
+  giraffe: Giraffe,
+  'deep-sea': DeepSea,
+  stork: Stork,
+  windmill: Windmill,
+  terraces: Terraces,
+  lanterns: Lanterns,
+  fireworks: Fireworks,
+  castle: Castle,
+  bridge: Bridge,
+  harbour: Harbour,
+  vineyard: Vineyard,
+  iceberg: Iceberg,
+  observatory: Observatory,
+  'letter-box': LetterBox,
+  sealed: Sealed,
+  quill: Quill,
+  telescope: Telescope,
+  'ship-in-bottle': ShipInBottle,
 };
 
-function StampScene({ name }) {
+// A quarter of the scene's canvas, for one stamp of a block of four
+const quarter = (part) => `${(part % 2) * (W / 2)} ${Math.floor(part / 2) * (H / 2)} ${W / 2} ${H / 2}`;
+
+function StampScene({ name, part = null }) {
   const id = `ss${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const scene = SCENES[name] ? name : 'mountains';
   const Scene = SCENES[scene];
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio='xMidYMid slice' className='scrap-postage-scene' data-stamp-scene={scene} focusable='false'>
+    <svg
+      viewBox={part === null ? `0 0 ${W} ${H}` : quarter(part)}
+      preserveAspectRatio='xMidYMid slice'
+      className='scrap-postage-scene'
+      data-stamp-scene={scene}
+      data-part={part === null ? undefined : part}
+      focusable='false'
+    >
       <Scene id={id} />
     </svg>
   );

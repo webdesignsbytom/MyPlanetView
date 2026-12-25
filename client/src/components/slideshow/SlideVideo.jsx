@@ -13,7 +13,7 @@ import useVideoSource from '@/hooks/useVideoSource';
  * calls `onEnded(id)` when it has played through, which moves the show on instead of
  * its timer. A video this browser can't play (an error, or sound with no picture, as
  * with HEVC where the device can't decode it) shows its poster frame as a photo for the
- * usual time instead: `onFailed(id)`. It plays from Cloudflare Stream's HLS link
+ * usual time instead: `onFailed(id)`. It plays from Mux's HLS link
  * (useVideoSource). Keyed by the photo by its parent.
  */
 function SlideVideo({ photo, alt, playing, muted, onMutedChange, reducedMotion, onReady, onEnded, onFailed }) {

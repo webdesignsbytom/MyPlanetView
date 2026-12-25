@@ -1,10 +1,11 @@
 // The seed's owner account (prisma/seed/owner.js): a verified developer, First Class for life,
-// with a couple's map for Tom and Gigie and a solo map; skipped without SEED_OWNER_PASSWORD.
+// just the account, its one map a new sign-up's; skipped without SEED_OWNER_PASSWORD.
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import app from '../../src/server.js';
 import { PASSWORD, cleanUp, data, prisma, trackUser } from './helpers.js';
 import { OWNER_ACCOUNT, seedOwnerAccount } from '../../prisma/seed/owner.js';
+import { DEFAULT_MAP_NAME } from '../../src/services/travel/maps.js';
 
 afterAll(cleanUp);
 
@@ -15,7 +16,7 @@ describe("the seed's owner account", () => {
     expect(await prisma.user.findUnique({ where: { email: OWNER_ACCOUNT.email } })).toBeNull();
   });
 
-  it('is a verified developer, First Class for life on its couple’s map for Tom and Gigie and its solo map', async () => {
+  it('is a verified developer, First Class for life, with just the map a new sign-up gets', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     process.env.SEED_OWNER_PASSWORD = PASSWORD;
     try {
@@ -29,10 +30,11 @@ describe("the seed's owner account", () => {
     trackUser(user.id);
     // Its own password, never printed
     expect(printed.some((line) => line.includes(PASSWORD))).toBe(false);
+    expect(printed.some((line) => line.includes('a new map to set up'))).toBe(true);
     expect(user).toMatchObject({ name: 'Tom', emailVerified: true, role: 'DEVELOPER' });
 
     const grants = await prisma.planGrant.findMany({ where: { userId: user.id } });
-    expect(grants).toEqual([expect.objectContaining({ plan: 'PREMIUM', extraMaps: 2 })]);
+    expect(grants).toEqual([expect.objectContaining({ plan: 'PREMIUM', extraMaps: 0 })]);
     expect(grants[0].endsAt.toISOString()).toBe('9999-12-31T00:00:00.000Z');
 
     const maps = await prisma.travelMap.findMany({
@@ -40,19 +42,19 @@ describe("the seed's owner account", () => {
       orderBy: { createdAt: 'asc' },
       include: { travellers: { orderBy: { position: 'asc' } } },
     });
+    // Just the one map every sign-up gets, nothing set up on it
     expect(maps.map((m) => [m.name, m.groupType, m.isDefault, m.travellers.map((t) => [t.name, t.userId])])).toEqual([
-      ["Tom & Gigie's travels", 'COUPLE', true, [['Tom', user.id], ['Gigie', null]]],
-      ["Tom's travels", 'SOLO', false, [['Tom', user.id]]],
+      [DEFAULT_MAP_NAME, 'SOLO', true, [['Tom', user.id]]],
     ]);
 
-    // Signing in with that password shows First Class, free for life, on both maps
+    // Signing in with that password shows First Class, free for life, on its map
     const agent = request.agent(app);
     expect((await agent.post('/api/auth/sign-in/email').send({ email: OWNER_ACCOUNT.email, password: PASSWORD })).status).toBe(200);
     expect(data(await agent.get('/api/billing'))).toMatchObject({
       plan: 'PREMIUM',
       source: 'COMPLIMENTARY',
       grant: { plan: 'PREMIUM', endsAt: '9999-12-31T00:00:00.000Z' },
-      extraMapsGiven: 2,
+      extraMapsGiven: 0,
       economyMapIds: [],
       lockedMapIds: [],
     });

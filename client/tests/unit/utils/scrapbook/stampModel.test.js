@@ -10,7 +10,7 @@ import { modelPictures } from '@/utils/scrapbook/modelPictures';
 import { STAMP_TEXTURES, STAMP_TINTS, stampModelFor, stampTextureFor, stampTintFor } from '@/utils/scrapbook/stampModel';
 import { SCENE_NAMES } from '@/utils/scrapbook/stampScenes';
 
-const STYLES = readFileSync(path.resolve(import.meta.dirname, '../../../../src/styles/scrapbook.css'), 'utf8');
+const STYLES = readFileSync(path.resolve(import.meta.dirname, '../../../../src/styles/postageStamp.css'), 'utf8');
 
 describe('stampModelFor', () => {
   it('is the place’s most famous model, its 320 px picture with no shadow', () => {

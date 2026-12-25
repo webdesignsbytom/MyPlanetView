@@ -1,7 +1,7 @@
 // Mock mode only. Presigned uploads as the bucket treats them: each URL is "signed" for
 // one Content-Type and one byte size (docs/API.md), and a PUT that differs gets a 403,
 // so mock mode catches a client that sends something other than what it declared.
-// Videos go to the mock Stream instead (stream.js), which refuses a file that still holds
+// Videos go to the mock Mux instead (stream.js), which refuses a file that still holds
 // a location with videoStillHasLocation below, so the e2e tests prove the browser cleaned it.
 import { MOCK_UPLOAD_ORIGIN, storeUpload } from './mockAdapter';
 

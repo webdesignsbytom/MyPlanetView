@@ -7,10 +7,10 @@
 // code.
 // The site's own pictures: crops of mock mode with the menus put away, 2:1, made by
 // images/src/tools/faq-pictures.mjs (3 Dec 2026)
-import worldMapAvif480 from '@/assets/faq/world-map-480.avif';
-import worldMapAvif960 from '@/assets/faq/world-map-960.avif';
-import worldMapWebp480 from '@/assets/faq/world-map-480.webp';
-import worldMapWebp960 from '@/assets/faq/world-map-960.webp';
+import planAvif480 from '@/assets/faq/plan-480.avif';
+import planAvif960 from '@/assets/faq/plan-960.avif';
+import planWebp480 from '@/assets/faq/plan-480.webp';
+import planWebp960 from '@/assets/faq/plan-960.webp';
 import passportAvif480 from '@/assets/faq/passport-480.avif';
 import passportAvif960 from '@/assets/faq/passport-960.avif';
 import passportWebp480 from '@/assets/faq/passport-480.webp';
@@ -26,14 +26,16 @@ import wholeWorldWebp960 from '@/assets/faq/whole-world-960.webp';
 import { printPicture } from '@/utils/layout/heroPrints';
 
 /**
- * The hero's four prints, the first in front: Europe on the world map, the passport open at
- * France, the United States on its own map and the whole world as the map page opens (a stand-in
- * for now, the user's word). Changing one: put its files in src/assets/faq/, then change the keys and imports.
+ * The hero's four prints, the first in front (bottom right): the United States on its own map, the
+ * passport open at France, Settings open at Plan (top right; Europe on the world map until 25 Dec
+ * 2026, the user's choice, then swapped with the United States the same day, the user's wish) and
+ * the whole world as the map page opens (a stand-in for now, the user's word). Changing one: put
+ * its files in src/assets/faq/, then change the keys and imports.
  */
-export const FAQ_HERO_KEYS = Object.freeze(['world-map', 'passport', 'country-map', 'whole-world']);
+export const FAQ_HERO_KEYS = Object.freeze(['country-map', 'passport', 'plan', 'whole-world']);
 
 const FILES = {
-  'world-map': { 480: [worldMapAvif480, worldMapWebp480], 960: [worldMapAvif960, worldMapWebp960] },
+  plan: { 480: [planAvif480, planWebp480], 960: [planAvif960, planWebp960] },
   passport: { 480: [passportAvif480, passportWebp480], 960: [passportAvif960, passportWebp960] },
   'country-map': { 480: [countryMapAvif480, countryMapWebp480], 960: [countryMapAvif960, countryMapWebp960] },
   'whole-world': { 480: [wholeWorldAvif480, wholeWorldWebp480], 960: [wholeWorldAvif960, wholeWorldWebp960] },

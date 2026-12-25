@@ -23,7 +23,7 @@ import { photoCaption } from '@/utils/photos/photoCaption';
 // One photo, large. Editors can change it, confirm landmark matches, download the best
 // copy kept (the original, which keeps its location, or on an Economy map the print copy:
 // `bestCopy`) and delete it. Link visitors pass `shareCode`.
-// A video (First Class; docs/API.md, "Videos") plays from Cloudflare Stream (VideoPlayer);
+// A video (First Class; docs/API.md, "Videos") plays from Mux (VideoPlayer);
 // one still converting says so and is checked again every few seconds. It has no
 // landmark tools (landmark stamps come from photos) and no download: Stream keeps no
 // original file to hand back.
@@ -136,7 +136,7 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
     onChanged?.(updated);
   };
 
-  // A video Cloudflare is still converting (editors only): opening it again asks Stream on
+  // A video Mux is still converting (editors only): opening it again asks Mux on
   // the server, so ask now and then while it's open, and when "Check now" is pressed. A
   // change (ready, or failed) also goes to the gallery.
   const [checking, setChecking] = useState(false);

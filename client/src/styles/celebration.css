@@ -3,24 +3,30 @@
    confetti from number 2. and making the models bigger where possible"; for a landmark too: "use
    the same sort of thing for the landmark seen animation"). A plane flies in along a dashed flight
    path and lands at the picture's middle at 1.6 s: a country waits there in the map's plain land
-   colour and its own colour spreads out from where it lands; a landmark's model or photo pops up
-   there. Gold rings go out, the stars burst, confetti falls over the screen, the landmarks pop up
-   one by one, and the stamp comes down at 2.5 s. Each runs only when the device allows motion;
+   colour and its own colour spreads out from where it lands. Gold rings go out, the stars burst,
+   confetti falls over the screen, the landmarks pop up one by one; the stamp comes down a second
+   after the pass starts sliding in. A landmark's is a pin dropping (25 Dec 2026, the user's pick
+   from the lab, "Pinned", in place of the plane): a gold map pin drops onto the spot and bounces,
+   rings go out, and the landmark springs up out of the ground from its foot (LandmarkPinDrop). Each runs only when the device allows motion;
    with reduced motion everything stands where it ends up, and what only shows while moving (the
-   plane, the rings, the confetti) stays hidden. Colours come from the classes in the components.
+   plane, the pin, the rings, the shine, the sparkles, the confetti) stays hidden. Colours come from the classes in the components.
    The other celebrations open their own way in the same style (24 Dec 2026, the user's wish: "they
    dont all need the plane landing, but we want the same basic style"; when each part comes in:
-   utils/map/celebrations.js CELEBRATION_TIMING): a One Shot with a camera flash, its print
-   dropping in and its photo developing; a bucket list tick with its picture popping up part by
+   utils/map/celebrations.js CELEBRATION_TIMING): a One Shot with its print dropping in, its photo
+   developing, then a shine running across it and gold sparkles at its corners (25 Dec 2026, the
+   user's pick from the lab, its 9, "Glint", in place of a camera flash and rings: "the circles
+   that expand are terrible"; OneShotGlint); a bucket list tick with its picture popping up part by
    part and a gold tick drawn over it; a place completed with its models popping up as the
    country fills with gold to the top. */
 
 .celebration-plane,
 .celebration-ring,
 .celebration-confetti,
-.celebration-flash,
+.celebration-glint,
+.celebration-sparkle,
 .celebration-tick,
-.celebration-gold-rise {
+.celebration-gold-rise,
+.celebration-pin {
   opacity: 0;
 }
 
@@ -72,27 +78,43 @@
     animation: celebration-pop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) var(--pop-delay, 1.6s) both;
   }
   /* The pass sliding in, at its own size (no tilt or scale, so it never opens bigger or
-     smaller: 25 Nov 2026, the user's wish), and its stamp coming down after the landing */
+     smaller: 25 Nov 2026, the user's wish), and its stamp coming down a second after it starts
+     (25 Dec 2026, the user's wish; CELEBRATION_STAMP_S, utils/map/celebrations.js) */
   .celebration-pass-in {
     animation: celebration-pass-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) 0.3s both;
   }
   .celebration-slam-late {
-    animation: celebration-slam 0.42s cubic-bezier(0.55, 0, 0.7, 1.35) var(--slam-delay, 2.5s) both;
+    animation: celebration-slam 0.42s cubic-bezier(0.55, 0, 0.7, 1.35) var(--slam-delay, 1.3s) both;
   }
 
-  /* A One Shot: the camera's flash, the print dropping in, its photo developing from white */
-  .celebration-flash {
-    animation: celebration-flash 0.65s ease-out 0.1s both;
-  }
+  /* A One Shot: the print dropping in, its photo developing from white, then the shine across it
+     and the sparkles at its corners, each after its own delay (CELEBRATION_TIMING.oneShot.glint) */
   .celebration-print-drop {
     animation: celebration-print-drop 0.65s cubic-bezier(0.25, 1.35, 0.5, 1) 0.2s both;
   }
   .celebration-develop {
     animation: celebration-develop 1.3s ease-out 0.85s both;
   }
+  .celebration-glint {
+    animation: celebration-glint 0.8s ease-in-out var(--glint-delay, 1s) both;
+  }
+  .celebration-sparkle {
+    animation: celebration-sparkle 0.9s ease-out var(--sparkle-delay, 1s) both;
+  }
 
   /* A bucket list tick: the tick drawn over its picture, held a moment as the rings go out,
      then going as the stamp comes down */
+  /* A landmark: the pin dropping onto the spot and bouncing, its point down, gone as the
+     landmark springs up out of the ground from its foot (CELEBRATION_TIMING.landmark) */
+  .celebration-pin {
+    transform-origin: 50% 100%;
+    animation: celebration-pin 0.85s linear 0.15s both;
+  }
+  .celebration-rise {
+    transform-origin: 50% 100%;
+    animation: celebration-rise 0.75s cubic-bezier(0.25, 1.45, 0.5, 1) var(--rise-delay, 0.6s) both;
+  }
+
   .celebration-tick {
     animation: celebration-tick 1.6s ease-out 0.8s both;
   }
@@ -109,7 +131,7 @@
     animation: celebration-confetti var(--confetti-duration, 3s) cubic-bezier(0.25, 0.4, 0.5, 1) var(--confetti-delay, 1.6s) both;
   }
   .celebration-flutter {
-    animation: celebration-flutter var(--confetti-flutter, 0.5s) ease-in-out 16 alternate;
+    animation: celebration-flutter var(--confetti-flutter, 0.5s) ease-in-out 24 alternate;
   }
 }
 
@@ -265,17 +287,35 @@
   }
 }
 
-@keyframes celebration-flash {
-  from {
+@keyframes celebration-glint {
+  0% {
     opacity: 0;
-    transform: scale(0.3);
+    transform: translateX(0) skewX(-14deg);
   }
-  20% {
-    opacity: 0.95;
+  8% {
+    opacity: 1;
   }
-  to {
+  90% {
+    opacity: 1;
+  }
+  100% {
     opacity: 0;
-    transform: scale(2.4);
+    transform: translateX(480%) skewX(-14deg);
+  }
+}
+
+@keyframes celebration-sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(-45deg);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.2) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6) rotate(20deg);
   }
 }
 
@@ -293,12 +333,55 @@
   }
 }
 
+/* In its colours all the way, never black and white (25 Dec 2026, the user's wish: "i dont like
+   having the image in black and white on the one shot animation") */
 @keyframes celebration-develop {
   from {
-    filter: brightness(2.4) saturate(0) contrast(0.5);
+    filter: brightness(2.4) contrast(0.5);
   }
   to {
     filter: none;
+  }
+}
+
+@keyframes celebration-pin {
+  0% {
+    opacity: 0;
+    transform: translateY(-12rem);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6);
+  }
+  8% {
+    opacity: 1;
+  }
+  47% {
+    transform: translateY(0) scale(1.18, 0.78);
+    animation-timing-function: ease-out;
+  }
+  60% {
+    transform: translateY(-1.25rem) scale(0.94, 1.06);
+    animation-timing-function: ease-in;
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1.5);
+  }
+}
+
+@keyframes celebration-rise {
+  from {
+    opacity: 0;
+    transform: scale(0.55, 0.05);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 

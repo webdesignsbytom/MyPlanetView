@@ -204,9 +204,18 @@ describe('MapUpgradeSection', () => {
     expect(cancelMapUpgrade).toHaveBeenCalledWith('map-1');
   });
 
-  it('has no button for an extra map paid for', () => {
+  // 25 Dec 2026, the user's wish: every free map is on the account's plan
+  it('says a map is on the plan as all of them are, with no button on a paid account', () => {
     const { container } = draw({ tier: 'PLAN', accountPlan: { id: 'REGULAR' } });
-    expect(screen.getByText(/using one of your extra maps/)).toBeTruthy();
+    expect(screen.getByText('“Our trips” runs on your Business plan, as all your maps do.')).toBeTruthy();
+    expect(container.querySelector('button')).toBeNull();
+    expect(container.querySelector('a')).toBeNull();
+  });
+
+  it('on an Economy account, says every map moves up with a plan, and links to choose one', () => {
+    const { container } = draw({ tier: 'PLAN', accountPlan: { id: 'FREE' } });
+    expect(screen.getByText(/runs on Economy, as all your maps do. Choose Business or First Class for your account, and every map moves up with it./)).toBeTruthy();
+    expect(container.querySelector('a').getAttribute('href')).toBe('/account#account-plan-heading');
     expect(container.querySelector('button')).toBeNull();
   });
 

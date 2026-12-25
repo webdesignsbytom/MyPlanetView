@@ -9,9 +9,10 @@ const FREE = {
   interval: null,
   paymentsEnabled: true,
   ownedMaps: 2,
-  includedMaps: 1,
-  freeEconomyMaps: 2,
-  economyMapIds: ['m2'],
+  // All 3 free maps on the plan (25 Dec 2026), none on Economy
+  includedMaps: 3,
+  freeEconomyMaps: 0,
+  economyMapIds: [],
   lockedMapIds: [],
   extraMapsPaid: 0,
 };
@@ -31,48 +32,48 @@ describe('ExtraMapsSummary', () => {
     const { section } = open({});
     expect(section.getAttribute('aria-labelledby')).toBe('extra-maps-heading');
     expect(section.textContent).toContain(
-      'You own 2 maps. You have 3 free maps: your main one on your plan, and 2 more on Economy (1 in use). You pay for 0 extra maps, each one more map on your plan.',
+      'You own 2 maps. Your 3 free maps are all on your plan. You pay for 0 extra maps, each one more map on your plan.',
     );
     expect(section.textContent).toContain('An extra map is £3.99 a month or £39 a year. Maps other people share with you are always free.');
   });
 
   it('says how many extra maps are in use', () => {
-    const { section } = open({ ownedMaps: 5, economyMapIds: ['a', 'b'], extraMapsPaid: 3 });
-    // 5 owned − 1 main − 2 Economy = 2 extra in use
+    const { section } = open({ ownedMaps: 5, extraMapsPaid: 3 });
+    // 5 owned − 3 free = 2 extra in use
     expect(section.textContent).toContain('You pay for 3 extra maps (2 in use)');
   });
 
   // 3 Dec 2026: a membership's extra maps, free
   it('counts the extra maps a membership gives, and those paid for beside them', () => {
-    const { section, rerender } = open({ plan: 'PREMIUM', ownedMaps: 3, economyMapIds: [], extraMapsGiven: 2 });
+    const { section, rerender } = open({ plan: 'PREMIUM', ownedMaps: 5, economyMapIds: [], extraMapsGiven: 2 });
     expect(section.textContent).toContain(
-      'on Economy (0 in use). Your membership gives you 2 extra maps, each one more map on your plan (2 in use).',
+      'all on your plan. Your membership gives you 2 extra maps, each one more map on your plan (2 in use).',
     );
     rerender(
-      <ExtraMapsSummary billing={{ ...FREE, plan: 'PREMIUM', ownedMaps: 4, economyMapIds: [], extraMapsGiven: 2, extraMapsPaid: 1 }} interval='MONTH' onAdd={vi.fn()} onRemoveUnused={vi.fn()} />,
+      <ExtraMapsSummary billing={{ ...FREE, plan: 'PREMIUM', ownedMaps: 6, economyMapIds: [], extraMapsGiven: 2, extraMapsPaid: 1 }} interval='MONTH' onAdd={vi.fn()} onRemoveUnused={vi.fn()} />,
     );
     expect(section.textContent).toContain('Your membership gives you 2 extra maps and you pay for 1 more, each one more map on your plan (3 in use).');
   });
 
   it('counts the given extra maps as in use before the paid ones', () => {
     // 2 given, 1 paid, 2 in use: the paid one stands unused
-    const { section } = open({ plan: 'REGULAR', status: 'active', interval: 'MONTH', ownedMaps: 3, economyMapIds: [], extraMapsGiven: 2, extraMapsPaid: 1 });
+    const { section } = open({ plan: 'REGULAR', status: 'active', interval: 'MONTH', ownedMaps: 5, economyMapIds: [], extraMapsGiven: 2, extraMapsPaid: 1 });
     expect(section.textContent).toContain('You pay for 1 extra map you aren’t using.');
     expect(screen.getByText('Drop an unused one')).toBeTruthy();
   });
 
   it('offers nothing to drop when the given ones aren’t all in use', () => {
-    open({ plan: 'REGULAR', status: 'active', interval: 'MONTH', ownedMaps: 2, economyMapIds: [], extraMapsGiven: 2, extraMapsPaid: 0 });
+    open({ plan: 'REGULAR', status: 'active', interval: 'MONTH', ownedMaps: 4, economyMapIds: [], extraMapsGiven: 2, extraMapsPaid: 0 });
     expect(screen.queryByText('Drop an unused one')).toBeNull();
   });
 
   it('names a locked map, and keeps its photos', () => {
-    const { section } = open({ ownedMaps: 4, economyMapIds: ['a', 'b'], lockedMapIds: ['c'] }, { lockedNames: ['Old trips'] });
+    const { section } = open({ ownedMaps: 4, lockedMapIds: ['c'] }, { lockedNames: ['Old trips'] });
     expect(section.textContent).toContain('One of your maps isn’t paid for, so it can’t take new photos: “Old trips”. Nothing on it is deleted.');
   });
 
   it('counts several locked maps', () => {
-    const { section } = open({ ownedMaps: 5, economyMapIds: ['a', 'b'], lockedMapIds: ['c', 'd'] });
+    const { section } = open({ ownedMaps: 5, lockedMapIds: ['c', 'd'] });
     expect(section.textContent).toContain('2 of your maps aren’t paid for, so they can’t take new photos. Nothing on them is deleted.');
   });
 

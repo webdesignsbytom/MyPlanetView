@@ -32,6 +32,7 @@ import { registerAchievementRoutes } from './handlers/achievements';
 import { registerChallengeRoutes } from './handlers/challenges';
 import { registerVsRoutes } from './handlers/vs';
 import { registerTravelCopyRoutes } from './handlers/travelCopies';
+import { registerTripOfferRoutes } from './handlers/tripOffers';
 import { registerMapDesignRoutes } from './handlers/mapDesigns';
 import { registerFeedbackRoutes } from './handlers/feedback';
 import { registerGiftRoutes } from './handlers/gifts';
@@ -76,6 +77,7 @@ export function installMock() {
   registerChallengeRoutes();
   registerVsRoutes();
   registerTravelCopyRoutes();
+  registerTripOfferRoutes();
   registerMapDesignRoutes();
   registerFeedbackRoutes();
   registerGiftRoutes();

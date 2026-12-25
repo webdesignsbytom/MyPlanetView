@@ -10,10 +10,12 @@ import { render } from '@testing-library/react';
 import PostageStamp from '@/components/scrapbook/art/PostageStamp';
 import StampScene from '@/components/scrapbook/art/StampScene';
 import { SCRAPBOOK_DESIGNS } from '@/utils/scrapbook/scrapbookDesigns';
-import { STAMP_TEXTURES, stampModelFor, stampTextureFor, stampTintFor } from '@/utils/scrapbook/stampModel';
-import { SCENE_CAPTIONS, SCENE_NAMES } from '@/utils/scrapbook/stampScenes';
+import { STAMP_TEXTURES, stampModelFor, stampTextureFor, stampTintFor, stampValueFor } from '@/utils/scrapbook/stampModel';
+import { SCENE_CAPTIONS, SCENE_LOOKS, SCENE_NAMES, STAMP_SHAPES, sceneLook } from '@/utils/scrapbook/stampScenes';
+import { stampOutline } from '@/utils/scrapbook/stampOutlines';
 
-const STYLES = readFileSync(path.resolve(import.meta.dirname, '../../../../../src/styles/scrapbook.css'), 'utf8');
+const STYLES = readFileSync(path.resolve(import.meta.dirname, '../../../../../src/styles/postageStamp.css'), 'utf8');
+const BOOK_STYLES = readFileSync(path.resolve(import.meta.dirname, '../../../../../src/styles/scrapbook.css'), 'utf8');
 
 describe('PostageStamp', () => {
   it('prints a place’s most famous model on its own deep shade, never a travel poster', () => {
@@ -48,8 +50,20 @@ describe('PostageStamp', () => {
     expect(stamp.querySelector('img').getAttribute('loading')).toBe('eager');
   });
 
-  it('draws the book’s drawing with its value, on the book’s field (no shade of its own)', () => {
+  it('prints a place’s scene on the place’s deep shade where it’s given the place', () => {
+    // 25 Dec 2026, the user: "replace any stamps on the site with these": the landmark pages' and
+    // the cover's stamps are the scenes now, each on its place's shade
     const { container } = render(<PostageStamp doodle='balloon' code='JP' place='Japan' />);
+    const stamp = container.querySelector('[data-postage-stamp]');
+    expect(stamp.getAttribute('data-postage-kind')).toBe('drawn');
+    expect(stamp.hasAttribute('data-tinted')).toBe(true);
+    expect(stamp.style.getPropertyValue('--stamp-field')).toBe(`var(--${stampTintFor('JP')})`);
+    expect(stamp.querySelector('img')).toBeNull();
+    expect(stamp.querySelector('.scrap-postage-name').textContent).toBe(SCENE_CAPTIONS.balloon);
+  });
+
+  it('draws the book’s drawing with its value, on the book’s field (no shade of its own)', () => {
+    const { container } = render(<PostageStamp doodle='balloon' place='Japan' />);
     const stamp = container.querySelector('[data-postage-stamp]');
     expect(stamp.getAttribute('data-postage-kind')).toBe('drawn');
     expect(stamp.hasAttribute('data-tinted')).toBe(false);
@@ -57,7 +71,7 @@ describe('PostageStamp', () => {
     expect(stamp.querySelector('img')).toBeNull();
     expect(stamp.querySelector('[data-stamp-scene="balloon"]')).toBeTruthy();
     expect(stamp.querySelector('.scrap-postage-art').hasAttribute('data-scene')).toBe(true);
-    expect(stamp.querySelector('.scrap-postage-value').textContent).toBe('25');
+    expect(stamp.querySelector('.scrap-postage-value').textContent).toBe(sceneLook('balloon').value);
   });
 
   it('is a stamp, not a country’s: a stamp’s words along the book’s stamp’s foot, never the place', () => {
@@ -109,8 +123,8 @@ describe('PostageStamp', () => {
     expect(SCENE_NAMES.length).toBeGreaterThanOrEqual(34);
     for (const name of SCENE_NAMES) {
       const { container, unmount } = render(<PostageStamp doodle={name} place='Italy' />);
-      expect(container.querySelector('svg').getAttribute('data-stamp-scene'), name).toBe(name);
-      expect(container.querySelector('svg').children.length, name).toBeGreaterThan(2);
+      expect(container.querySelector('[data-stamp-scene]').getAttribute('data-stamp-scene'), name).toBe(name);
+      expect(container.querySelector('[data-stamp-scene]').children.length, name).toBeGreaterThan(2);
       expect(container.querySelector('.scrap-postage-name').textContent, name).toBe(SCENE_CAPTIONS[name]);
       expect(SCENE_CAPTIONS[name], name).not.toBe('');
       unmount();
@@ -167,6 +181,90 @@ describe('PostageStamp', () => {
     }
     expect(STYLES).toMatch(/\.scrap-postage-print::before \{[^}]*mask: var\(--stamp-texture\)/);
     expect(STYLES).toMatch(/\.scrap-postage-art\[data-scene\]::after \{[^}]*mask: var\(--stamp-texture\)/);
+  });
+
+  // 25 Dec 2026, the user: "do all of them", then "do more of the different shape ones"
+  it('prints each scene’s stamp in its own shape, value, overprint, cancelling and gold', () => {
+    for (const name of SCENE_NAMES) {
+      const look = sceneLook(name);
+      const { container, unmount } = render(<PostageStamp doodle={name} place='Italy' />);
+      const stamp = container.querySelector('.scrap-postage');
+      expect(stamp.getAttribute('data-shape'), name).toBe(look.shape);
+      expect(STAMP_SHAPES, name).toContain(look.shape);
+      expect(stamp.hasAttribute('data-cut'), name).toBe(Boolean(stampOutline(look.shape)));
+      expect(stamp.hasAttribute('data-gold'), name).toBe(look.gold);
+      expect(stamp.hasAttribute('data-cancelled'), name).toBe(look.cancelled);
+      expect(Boolean(container.querySelector('.scrap-postage-cancel')), name).toBe(look.cancelled);
+      expect(container.querySelector('.scrap-postage-overprint')?.textContent ?? null, name).toBe(look.overprint);
+      for (const value of container.querySelectorAll('.scrap-postage-value')) expect(value.textContent, name).toBe(look.value);
+      expect(container.querySelectorAll('.scrap-postage-name'), name).toHaveLength(1);
+      unmount();
+    }
+  });
+
+  it('comes in a dozen shapes, most of the scenes in one other than the usual upright one', () => {
+    const shapes = SCENE_NAMES.map((name) => sceneLook(name).shape);
+    expect(new Set(shapes)).toEqual(new Set(STAMP_SHAPES));
+    expect(shapes.filter((shape) => shape !== 'upright').length).toBeGreaterThanOrEqual(55);
+    // Only scenes there are have a look, and only values a stamp could bear
+    for (const [name, look] of Object.entries(SCENE_LOOKS)) {
+      expect(SCENE_NAMES, name).toContain(name);
+      if (look.value) expect(['5', '10', '15', '25', '50', '1½'], name).toContain(look.value);
+    }
+  });
+
+  it('cuts a shaped stamp’s paper out with its perforations, its print clipped to the shape', () => {
+    const { container } = render(<PostageStamp doodle='hummingbird' place='Italy' />);
+    const outline = stampOutline('diamond');
+    const paper = container.querySelector('.scrap-postage-paper');
+    expect(paper.querySelectorAll('mask circle')).toHaveLength(outline.holes.length);
+    const mask = paper.querySelector('mask').id;
+    expect(paper.querySelector('.scrap-paper-sheet').getAttribute('mask')).toBe(`url(#${mask})`);
+    expect(container.querySelector('.scrap-postage-print').style.clipPath).toBe(outline.print);
+    expect(container.querySelector('.scrap-postage-face').style.aspectRatio).toBe('100 / 100');
+    expect(container.querySelector('.scrap-postage-frame polygon')).toBeTruthy();
+    // An oval's frame is an ellipse
+    const oval = render(<PostageStamp doodle='giraffe' place='Italy' />);
+    expect(oval.container.querySelector('.scrap-postage-frame ellipse')).toBeTruthy();
+  });
+
+  it('prints a block of four with one picture across them, the words once on the sheet’s margin', () => {
+    const { container } = render(<PostageStamp doodle='castle' place='Italy' />);
+    const quarters = [...container.querySelectorAll('[data-stamp-scene]')];
+    expect(quarters.map((svg) => svg.getAttribute('data-part'))).toEqual(['0', '1', '2', '3']);
+    expect(quarters.map((svg) => svg.getAttribute('viewBox'))).toEqual(['0 0 26 30', '26 0 26 30', '0 30 26 30', '26 30 26 30']);
+    expect(container.querySelectorAll('.scrap-postage-face')).toHaveLength(4);
+    expect(container.querySelectorAll('.scrap-postage-value')).toHaveLength(4);
+    expect(container.querySelector('.scrap-postage-sheet > .scrap-postage-name').textContent).toBe('Castle post');
+  });
+
+  it('gives a place’s own stamp a value picked for the place, upright', () => {
+    const { container } = render(<PostageStamp code='JP' place='Japan' />);
+    expect(container.querySelector('.scrap-postage-value').textContent).toBe(stampValueFor('JP'));
+    expect(container.querySelector('.scrap-postage').getAttribute('data-shape')).toBe('upright');
+  });
+
+  // 25 Dec 2026, the user: "replace any stamps on the site with these": a stamp brings its own
+  // styles, the scrapbook's paper white, ink, shades and gold with it, so it looks the same outside
+  it('brings the scrapbook’s paper, ink and shades with it, the same as the scrapbook’s', () => {
+    const own = STYLES.slice(STYLES.indexOf('.scrap-postage {'), STYLES.indexOf('}', STYLES.indexOf('.scrap-postage {')));
+    for (const name of ['note', 'corner', 'rose-deep', 'leaf-deep', 'washi-mustard']) {
+      const mine = own.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))?.[1];
+      expect(mine, name).toBeTruthy();
+      expect(BOOK_STYLES, name).toContain(`--${name}: ${mine};`);
+    }
+    expect(BOOK_STYLES).not.toContain('.scrap-postage-face {');
+  });
+
+  it('styles every shape, and a cut shape’s value and words', () => {
+    for (const shape of ['wide', 'tall', 'square']) expect(STYLES, shape).toContain(`.scrap-postage[data-shape='${shape}'] .scrap-postage-face {`);
+    for (const shape of STAMP_SHAPES.filter((one) => stampOutline(one))) {
+      expect(STYLES, shape).toContain(`.scrap-postage[data-shape='${shape}'] .scrap-postage-value {`);
+      expect(STYLES, shape).toContain(`.scrap-postage[data-shape='${shape}'] .scrap-postage-name {`);
+    }
+    expect(STYLES).toContain('.scrap-postage[data-gold] {');
+    expect(STYLES).toContain('.scrap-postage-overprint {');
+    expect(STYLES).toContain('.scrap-postage-cancel {');
   });
 
   it('gives every book’s paper a field of its own', () => {

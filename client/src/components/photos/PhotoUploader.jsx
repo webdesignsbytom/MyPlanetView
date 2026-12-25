@@ -42,7 +42,7 @@ function placeNote(photo, { video, hadLocation, chosen }) {
     const where = photo.countryCode
       ? `Videos keep no location, so it went in ${countryName(photo.countryCode)}.`
       : 'Videos keep no location, so it’s under Unplaced photos until you choose a country.';
-    // Cloudflare Stream converts it first (docs/API.md "Videos")
+    // Mux converts it first (docs/API.md "Videos")
     return photo.videoState === 'PROCESSING' ? `${where} It plays once it’s been prepared, usually within a few minutes.` : where;
   }
   // A location in no country (at sea) falls back on the chosen country, like no location

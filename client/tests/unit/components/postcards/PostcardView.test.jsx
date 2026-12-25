@@ -17,7 +17,7 @@ vi.mock('@/utils/postcards/postcardArt', () => ({
 }));
 vi.mock('@/utils/postcards/drawPostcard', () => ({
   drawPostcard: vi.fn(async () => ({ front: { side: 'front' }, back: { side: 'back' } })),
-  loadPostcardImages: vi.fn(async () => ({ cover: { src: 'cover' }, poster: null, stampModel: null })),
+  loadPostcardImages: vi.fn(async () => ({ cover: { src: 'cover' }, postage: null })),
   canvasPng: vi.fn(async (canvas) => new Blob([canvas.side], { type: 'image/png' })),
 }));
 
@@ -38,8 +38,8 @@ describe('PostcardView', () => {
     await waitFor(() => expect(view().getAttribute('data-postcard-drawn')).toBe('true'));
     expect(postcardArt).toHaveBeenCalledWith(CARD, null);
     // Its outline made detailed first, should the card draw it (17 Dec 2026)
-    expect(withDetailedOutline).toHaveBeenCalledWith(CARD, { kind: 'COUNTRY' }, { cover: { src: 'cover' }, poster: null, stampModel: null });
-    expect(drawPostcard).toHaveBeenCalledWith(CARD, { kind: 'COUNTRY' }, { cover: { src: 'cover' }, poster: null, stampModel: null });
+    expect(withDetailedOutline).toHaveBeenCalledWith(CARD, { kind: 'COUNTRY' }, { cover: { src: 'cover' }, postage: null });
+    expect(drawPostcard).toHaveBeenCalledWith(CARD, { kind: 'COUNTRY' }, { cover: { src: 'cover' }, postage: null });
     const front = document.querySelector('[data-postcard-face="front"]');
     const back = document.querySelector('[data-postcard-face="back"]');
     expect(front.getAttribute('alt')).toBe('The front of the postcard: “Greetings from France”.');

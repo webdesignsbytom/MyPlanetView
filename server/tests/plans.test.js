@@ -43,7 +43,8 @@ describe('plan constants', () => {
   });
 
   it('has the shared numbers', () => {
-    expect(INCLUDED_MAPS).toBe(1);
+    // All 3 free maps on the account's plan (25 Dec 2026)
+    expect(INCLUDED_MAPS).toBe(3);
     expect(EDITORS_PER_MAP).toBe(5);
     expect(PEOPLE_PER_TRIP).toBe(20);
     expect(TRANSFER_GRACE_DAYS).toBe(60);
@@ -282,99 +283,91 @@ describe('addMonths', () => {
 });
 
 describe('mapSlots', () => {
-  // 3 free maps (19 Nov 2026): the main one on the plan, two more on Economy; each paid extra
-  // map is one more on the plan
+  // 3 free maps (19 Nov 2026), all on the account's plan (25 Dec 2026, the user's wish: it was
+  // the main one only, two more on Economy); each extra map, paid for or given, one more on it
   const map = (id, createdAt, extra = {}) => ({ id, isDefault: false, createdAt: new Date(createdAt), graceUntil: null, upgradedAt: null, ...extra });
   const home = map('home', '2026-01-01', { isDefault: true });
 
-  it('keeps the default map on the plan, always, with room for two free maps', () => {
+  it('keeps the default map on the plan, always, with room for two more', () => {
     const slots = mapSlots({ maps: [home], extraMapsPaid: 0, now: NOW });
-    expect(slots).toMatchObject({ planIds: ['home'], economyIds: [], lockedIds: [], activeIds: ['home'], slots: 1, used: 1, canCreate: true });
+    expect(slots).toMatchObject({ planIds: ['home'], economyIds: [], lockedIds: [], activeIds: ['home'], slots: 3, used: 1, canCreate: true });
     expect(slots.tiers).toEqual({ home: 'PLAN' });
   });
 
-  it('gives an account three maps for free: the main one on the plan, two on Economy', () => {
+  it('gives an account three maps for free, all on its plan, none on Economy', () => {
     const maps = [home, map('a', '2026-02-01'), map('b', '2026-03-01')];
     const slots = mapSlots({ maps, extraMapsPaid: 0, now: NOW });
-    expect(slots.planIds).toEqual(['home']);
-    expect(slots.economyIds).toEqual(['a', 'b']);
+    expect(slots.planIds).toEqual(['home', 'a', 'b']);
+    expect(slots.economyIds).toEqual([]);
     expect(slots.lockedIds).toEqual([]);
-    expect(slots.canCreate).toBe(false);
-    // An extra map paid for: the oldest free one moves onto the plan, and there's room again
-    const paid = mapSlots({ maps, extraMapsPaid: 1, now: NOW });
-    expect(paid.planIds.sort()).toEqual(['a', 'home']);
-    expect(paid.economyIds).toEqual(['b']);
-    expect(paid.canCreate).toBe(true);
+    expect(slots.tiers).toEqual({ home: 'PLAN', a: 'PLAN', b: 'PLAN' });
+    expect(slots).toMatchObject({ slots: 3, used: 3, freeEconomyMaps: 0, canCreate: false });
+    // An extra map paid for: room for a 4th, on the plan too
+    expect(mapSlots({ maps, extraMapsPaid: 1, now: NOW })).toMatchObject({ slots: 4, canCreate: true });
   });
 
   it('puts the extra maps a membership gives on the plan, as paid ones, and both add up', () => {
     const maps = [home, map('a', '2026-02-01'), map('b', '2026-03-01'), map('c', '2026-04-01')];
-    // First Class for life with 2 extra maps: three maps on the plan, the next on Economy
-    const given = mapSlots({ maps, extraMapsPaid: 0, extraMapsGiven: 2, now: NOW });
-    expect(given.planIds.sort()).toEqual(['a', 'b', 'home']);
-    expect(given.economyIds).toEqual(['c']);
-    expect(given).toMatchObject({ slots: 3, used: 3, canCreate: true });
-    // With one paid for as well, four
-    const both = mapSlots({ maps, extraMapsPaid: 1, extraMapsGiven: 2, now: NOW });
-    expect(both.planIds.sort()).toEqual(['a', 'b', 'c', 'home']);
-    expect(both.slots).toBe(4);
-    // None given: the usual three free maps
-    expect(mapSlots({ maps: maps.slice(0, 3), extraMapsGiven: 0, now: NOW }).economyIds).toEqual(['a', 'b']);
+    // None given: the 4th map is locked
+    expect(mapSlots({ maps, extraMapsGiven: 0, now: NOW }).lockedIds).toEqual(['c']);
+    const given = mapSlots({ maps, extraMapsPaid: 0, extraMapsGiven: 1, now: NOW });
+    expect(given.planIds).toEqual(['home', 'a', 'b', 'c']);
+    expect(given).toMatchObject({ slots: 4, used: 4, canCreate: false });
+    // With one paid for as well, five
+    expect(mapSlots({ maps, extraMapsPaid: 1, extraMapsGiven: 1, now: NOW })).toMatchObject({ slots: 5, canCreate: true });
   });
 
   it('puts the maps the owner chose to upgrade on the plan first, in the order chosen', () => {
     const maps = [home, map('a', '2026-02-01'), map('b', '2026-03-01', { upgradedAt: new Date('2026-06-01') }), map('c', '2026-04-01', { upgradedAt: new Date('2026-05-01') })];
-    const one = mapSlots({ maps, extraMapsPaid: 1, now: NOW });
-    expect(one.planIds.sort()).toEqual(['c', 'home']);
-    // The rest are free maps, oldest first, whatever was chosen
-    expect(one.economyIds).toEqual(['a', 'b']);
-    expect(mapSlots({ maps, extraMapsPaid: 2, now: NOW }).planIds.sort()).toEqual(['b', 'c', 'home']);
+    const none = mapSlots({ maps, extraMapsPaid: 0, now: NOW });
+    expect(none.planIds.sort()).toEqual(['b', 'c', 'home']);
+    expect(none.lockedIds).toEqual(['a']);
+    expect(mapSlots({ maps, extraMapsPaid: 1, now: NOW }).lockedIds).toEqual([]);
   });
 
   it('locks maps beyond the free ones and those paid for (nothing is deleted)', () => {
     const maps = [map('c', '2026-03-01'), home, map('a', '2026-02-01'), map('b', '2026-02-15'), map('d', '2026-04-01')];
     const slots = mapSlots({ maps, extraMapsPaid: 1, now: NOW });
-    expect(slots.planIds.sort()).toEqual(['a', 'home']);
-    expect(slots.economyIds.sort()).toEqual(['b', 'c']);
+    expect(slots.planIds.sort()).toEqual(['a', 'b', 'c', 'home']);
+    expect(slots.economyIds).toEqual([]);
     expect(slots.lockedIds).toEqual(['d']);
-    expect(slots).toMatchObject({ slots: 2, used: 2, canCreate: false });
+    expect(slots).toMatchObject({ slots: 4, used: 4, canCreate: false });
     expect(mapSlots({ maps, extraMapsPaid: 0, now: NOW }).lockedIds.sort()).toEqual(['c', 'd']);
   });
 
-  it('keeps a map in its grace period on the plan without using a paid slot', () => {
+  it('keeps a map in its grace period on the plan without using a slot', () => {
     const graced = map('given', '2020-01-01', { graceUntil: days(10) });
-    const own = map('own', '2026-05-01');
-    const slots = mapSlots({ maps: [home, graced, own], extraMapsPaid: 1, now: NOW });
-    expect(slots.planIds.sort()).toEqual(['given', 'home', 'own']);
-    expect(slots).toMatchObject({ used: 3, slots: 2 });
+    const maps = [home, graced, map('own', '2026-05-01'), map('own2', '2026-06-01')];
+    const slots = mapSlots({ maps, extraMapsPaid: 0, now: NOW });
+    expect(slots.planIds.sort()).toEqual(['given', 'home', 'own', 'own2']);
+    expect(slots).toMatchObject({ used: 4, slots: 3, lockedIds: [], canCreate: false });
     expect(inGrace(graced, NOW)).toBe(true);
   });
 
   it('after its grace, a handed-over map queues behind the owner’s own maps', () => {
     const handed = map('given', '2020-01-01', { graceUntil: days(-1) });
-    const own = map('own', '2026-05-01');
-    const maps = [home, handed, own, map('own2', '2026-06-01'), map('own3', '2026-07-01')];
-    const slots = mapSlots({ maps, extraMapsPaid: 1, now: NOW });
-    expect(slots.planIds.sort()).toEqual(['home', 'own']);
-    expect(slots.economyIds).toEqual(['own2', 'own3']);
+    const maps = [home, handed, map('own', '2026-05-01'), map('own2', '2026-06-01')];
+    const slots = mapSlots({ maps, extraMapsPaid: 0, now: NOW });
+    expect(slots.planIds.sort()).toEqual(['home', 'own', 'own2']);
     expect(slots.lockedIds).toEqual(['given']);
     // Paying for another brings it back
-    expect(mapSlots({ maps, extraMapsPaid: 2, now: NOW }).lockedIds).toEqual([]);
+    expect(mapSlots({ maps, extraMapsPaid: 1, now: NOW }).lockedIds).toEqual([]);
   });
 
-  it('gives the included slot to the oldest map when there is no default', () => {
-    const slots = mapSlots({ maps: [map('b', '2026-03-01'), map('a', '2026-02-01')], extraMapsPaid: 0, now: NOW });
-    expect(slots.planIds).toEqual(['a']);
-    expect(slots.economyIds).toEqual(['b']);
+  it('gives the included slots to the oldest maps when there is no default', () => {
+    const maps = [map('b', '2026-03-01'), map('a', '2026-02-01'), map('d', '2026-05-01'), map('c', '2026-04-01')];
+    const slots = mapSlots({ maps, extraMapsPaid: 0, now: NOW });
+    expect(slots.planIds.sort()).toEqual(['a', 'b', 'c']);
+    expect(slots.lockedIds).toEqual(['d']);
   });
 
   it('has room for the first map of an account with none', () => {
-    expect(mapSlots({ maps: [], now: NOW })).toMatchObject({ used: 0, slots: 1, canCreate: true });
+    expect(mapSlots({ maps: [], now: NOW })).toMatchObject({ used: 0, slots: 3, canCreate: true });
   });
 
   it('breaks createdAt ties by id, so the answer never flips', () => {
-    const maps = [home, map('y', '2026-02-01'), map('x', '2026-02-01')];
-    expect(mapSlots({ maps, extraMapsPaid: 1, now: NOW }).planIds.sort()).toEqual(['home', 'x']);
-    expect(mapSlots({ maps, extraMapsPaid: 1, now: NOW }).economyIds).toEqual(['y']);
+    const maps = [home, map('y', '2026-02-01'), map('z', '2026-02-01'), map('x', '2026-02-01')];
+    expect(mapSlots({ maps, extraMapsPaid: 0, now: NOW }).planIds.sort()).toEqual(['home', 'x', 'y']);
+    expect(mapSlots({ maps, extraMapsPaid: 0, now: NOW }).lockedIds).toEqual(['z']);
   });
 });

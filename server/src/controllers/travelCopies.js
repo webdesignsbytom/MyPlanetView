@@ -37,13 +37,15 @@ const day = (date) => (date ? date.toISOString().slice(0, 10) : null);
 
 // Views
 
-function copyView(r, userId, { canDecide = false } = {}) {
+// Also a sent trip's copy (controllers/tripOffers.js), which has no traveller
+export function copyView(r, userId, { canDecide = false } = {}) {
   return {
     id: r.id,
     status: r.status,
     fromMap: { id: r.fromMap.id, name: r.fromMap.name },
     toMap: { id: r.toMap.id, name: r.toMap.name },
-    traveller: { id: r.traveller.id, name: r.traveller.name },
+    traveller: r.traveller ? { id: r.traveller.id, name: r.traveller.name } : null,
+    sent: !r.travellerId,
     requestedBy: { id: r.requestedBy.id, name: r.requestedBy.name },
     trips: r.tripIds.length,
     moments: r.momentIds.length,

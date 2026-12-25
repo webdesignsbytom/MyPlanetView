@@ -42,6 +42,8 @@ import {
 } from './services/travel/accounts.js';
 // Signing up from an invite's link verifies the address (the link only went to that inbox)
 import { findUsableInviteByHash } from './domain/sharing.js';
+import { findOfferByHash } from './domain/tripOffers.js';
+import { isOfferOpen } from './utils/tripOffers.js';
 import { hashInviteToken } from './utils/shareCodes.js';
 // Promo codes: checked before sign-up, recorded after (a code for life gives its membership then)
 import { giveLifetimePlan, recordSignUpPromoCode, usablePromoCode } from './services/billing/promo.js';
@@ -145,17 +147,24 @@ const AUDITED_PATHS = {
 // fields it doesn't know). 19 Nov 2026, the user's wish: the link was emailed to that address
 // alone, which is what a verification email proves, so an account made with the invite's own
 // address starts verified, and its invites are accepted at once (create.after). Any other
-// address, or a used or expired token, signs up as usual.
-const inviteTokenIn = (body) =>
-  body && typeof body === 'object' && typeof body.inviteToken === 'string' && body.inviteToken.length >= 20 && body.inviteToken.length <= 200
-    ? body.inviteToken
-    : null;
+// address, or a used or expired token, signs up as usual. A sent trip's link (`tripOfferToken`;
+// docs/API.md "Sending a trip", 25 Dec 2026) proves its address the same way, so the person it
+// was sent to can save it straight after signing up.
+const tokenIn = (body, field) =>
+  body && typeof body === 'object' && typeof body[field] === 'string' && body[field].length >= 20 && body[field].length <= 200 ? body[field] : null;
 
 async function verifiedByInvite(user, context) {
-  const token = context?.path === '/sign-up/email' ? inviteTokenIn(context.body) : null;
-  if (!token || !user?.email) return false;
-  const invite = await findUsableInviteByHash(hashInviteToken(token));
-  return Boolean(invite) && invite.email === String(user.email).toLowerCase();
+  if (context?.path !== '/sign-up/email' || !user?.email) return false;
+  const email = String(user.email).toLowerCase();
+  const inviteToken = tokenIn(context.body, 'inviteToken');
+  if (inviteToken) {
+    const invite = await findUsableInviteByHash(hashInviteToken(inviteToken));
+    if (invite?.email === email) return true;
+  }
+  const offerToken = tokenIn(context.body, 'tripOfferToken');
+  if (!offerToken) return false;
+  const offer = await findOfferByHash(hashInviteToken(offerToken));
+  return Boolean(offer) && isOfferOpen(offer) && offer.email === email;
 }
 
 // A sign-up's promo code (optional; better-auth ignores fields it doesn't know)

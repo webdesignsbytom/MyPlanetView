@@ -1,11 +1,11 @@
 // Sample videos for the First Class seed account (docs/API.md, "Videos"): the clips listed
 // in the repo's assets/seed-videos/videos.json, each a `video.mp4` downloaded by hand into its
-// folder (assets/seed-videos/README.md; the files aren't in git). Each is uploaded to Cloudflare
-// Stream from here (a whole-file upload, up to 200 MB), then saved as a video on the
-// account's default map, PROCESSING until Stream has converted it (its notice, or the
-// first time an editor opens it, makes it READY). Clips that are missing, unreadable, too
-// long, too big or still holding a location are skipped with a message; without Stream's
-// settings the step is skipped.
+// folder (assets/seed-videos/README.md; the files aren't in git). Each is uploaded to Mux
+// from here (a whole-file upload, up to 200 MB), then saved as a video on the account's
+// default map, PROCESSING until Mux has converted it (its notice, or the first time an
+// editor opens it, makes it READY). Clips that are missing, unreadable, too long, too big
+// or still holding a location are skipped with a message; without Mux's settings the step
+// is skipped.
 import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -15,14 +15,14 @@ import { prisma } from '../../src/prisma.js';
 import { seedAccountOnPlan } from './users.js';
 import { createPhotoInDB } from '../../src/domain/photos.js';
 import { readMp4Info } from '../../src/utils/mp4Info.js';
-import { videoStateFrom } from '../../src/utils/streamTokens.js';
+import { signedPlaybackIdOf, videoStateFrom } from '../../src/utils/streamTokens.js';
 import { VIDEO_MAX_SECONDS } from '../../src/utils/constants/plans.js';
 import { streamEnabled } from '../../src/services/stream/streamConfig.js';
-import { updateVideo, uploadFile } from '../../src/services/stream/streamApi.js';
+import { uploadFile } from '../../src/services/stream/streamApi.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const SEED_VIDEOS_DIR = path.resolve(here, '../../../assets/seed-videos');
-// Stream's whole-file upload takes up to 200 MB (the app's own uploads go up to 500 MB, resumably)
+// The seed sends a whole file in one go: up to 200 MB (the app's own uploads go up to 500 MB, in pieces)
 const SEED_MAX_BYTES = 200 * 1024 * 1024;
 
 /** Why a clip can't be seeded, or null. */
@@ -40,7 +40,7 @@ function problemWith(info, bytes) {
  */
 export async function seedDemoVideos({ dir = SEED_VIDEOS_DIR, ownerEmail = seedAccountOnPlan('PREMIUM').email } = {}) {
   if (!streamEnabled()) {
-    console.log('⏭️  Demo videos skipped: Cloudflare Stream isn’t set up (the CLOUDFLARE_* keys in .env.example)');
+    console.log('⏭️  Demo videos skipped: Mux isn’t set up (the MUX_* keys in .env.example)');
     return { skipped: true };
   }
   const manifest = JSON.parse(await fs.readFile(path.join(dir, 'videos.json'), 'utf8'));
@@ -64,8 +64,7 @@ export async function seedDemoVideos({ dir = SEED_VIDEOS_DIR, ownerEmail = seedA
     }
 
     const photoId = crypto.randomUUID();
-    const video = await uploadFile({ buffer, name: photoId });
-    await updateVideo(video.uid, { meta: { photoId, mapId: map.id, seed: entry.slug } });
+    const video = await uploadFile({ buffer, passthrough: photoId });
     await createPhotoInDB({
       photo: {
         id: photoId,
@@ -74,7 +73,8 @@ export async function seedDemoVideos({ dir = SEED_VIDEOS_DIR, ownerEmail = seedA
         tripId: null,
         kind: 'VIDEO',
         durationS: info.durationS,
-        streamUid: video.uid,
+        streamUid: video.id,
+        streamPlaybackId: signedPlaybackIdOf(video),
         videoState: videoStateFrom(video),
         videoBytes: buffer.length,
         countryCode: entry.countryCode,
@@ -90,6 +90,6 @@ export async function seedDemoVideos({ dir = SEED_VIDEOS_DIR, ownerEmail = seedA
     });
     made += 1;
   }
-  console.log(`✅ Seeded ${made} of ${manifest.length} demo videos on ${ownerEmail}'s map (in Cloudflare Stream)`);
+  console.log(`✅ Seeded ${made} of ${manifest.length} demo videos on ${ownerEmail}'s map (in Mux)`);
   return { videos: made };
 }

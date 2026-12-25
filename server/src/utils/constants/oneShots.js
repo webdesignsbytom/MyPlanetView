@@ -13,7 +13,7 @@ export const ONE_SHOT_LISTS = Object.freeze(['WILDLIFE', 'WONDERS', 'JOURNEYS'])
 
 // Each list's groups, in the order shown
 export const ONE_SHOT_GROUPS = Object.freeze({
-  WILDLIFE: Object.freeze(['safari', 'asia', 'americas', 'oceania', 'cold', 'ocean', 'birds']),
+  WILDLIFE: Object.freeze(['safari', 'asia', 'americas', 'oceania', 'cold', 'ocean', 'nudibranchs', 'birds']),
   WONDERS: Object.freeze(['sky', 'volcanoes', 'water', 'land']),
   JOURNEYS: Object.freeze(['rail', 'foot', 'road', 'water', 'lines', 'thrills']),
 });
@@ -104,6 +104,32 @@ export const ONE_SHOTS = Object.freeze([
   W('ocean', 'seal', 'Seals', 'Grey seal', ['GB', 'IE', 'IS', 'NO', 'NL']),
   W('ocean', 'sea-otter', 'Sea otter', 'Sea otter', ['US', 'CA']),
   W('ocean', 'sea-lion', 'Sea lions', 'Sea lion', ['EC', 'US', 'AU', 'AR', 'PE']),
+  // Nudibranchs (25 Dec 2026, the user's wish: "a special category for nudibranch", 25 of them)
+  W('nudibranchs', 'spanish-dancer', 'Spanish dancer', 'Hexabranchus sanguineus', ['EG', 'ID', 'PH', 'MV', 'AU', 'TH', 'MU']),
+  W('nudibranchs', 'blue-dragon', 'Blue dragon', 'Glaucus atlanticus', ['AU', 'ZA', 'MZ', 'NZ']),
+  W('nudibranchs', 'sea-bunny', 'Sea bunny', 'Jorunna parva', ['JP', 'PH', 'ID']),
+  W('nudibranchs', 'annas-chromodoris', 'Anna’s chromodoris', 'Chromodoris annae', ['ID', 'PH', 'PG', 'MY', 'AU']),
+  W('nudibranchs', 'magnificent-chromodoris', 'Magnificent chromodoris', 'Chromodoris magnifica', ['ID', 'PH', 'PG', 'MY', 'AU']),
+  W('nudibranchs', 'willans-chromodoris', 'Willan’s chromodoris', 'Chromodoris willani', ['ID', 'PH', 'PG', 'MY']),
+  W('nudibranchs', 'neon-slug', 'Variable neon slug', 'Nembrotha kubaryana', ['ID', 'PH', 'PG', 'MY', 'AU']),
+  W('nudibranchs', 'crested-nembrotha', 'Crested nembrotha', 'Nembrotha cristata', ['ID', 'PH', 'PG', 'MY']),
+  W('nudibranchs', 'gas-flame-nudibranch', 'Gas flame nudibranch', 'Bornella anguilla', ['ID', 'PH', 'PG', 'MV']),
+  W('nudibranchs', 'tryons-hypselodoris', 'Tryon’s hypselodoris', 'Hypselodoris tryoni', ['ID', 'PH', 'PG', 'AU']),
+  W('nudibranchs', 'varicose-wart-slug', 'Varicose wart slug', 'Phyllidia varicosa', ['EG', 'MV', 'ID', 'PH', 'TH', 'AU']),
+  W('nudibranchs', 'black-margined-nudibranch', 'Black-margined nudibranch', 'Doriprismatica atromarginata', ['EG', 'MV', 'ID', 'PH', 'TH', 'AU']),
+  W('nudibranchs', 'pyjama-nudibranch', 'Pyjama nudibranch', 'Chromodoris quadricolor', ['EG', 'JO', 'SA', 'SD']),
+  W('nudibranchs', 'vercos-nudibranch', 'Verco’s nudibranch', 'Tambja verconis', ['AU', 'NZ']),
+  W('nudibranchs', 'purple-flabellina', 'Purple flabellina', 'Flabellina affinis', ['ES', 'IT', 'HR', 'GR', 'FR', 'MT']),
+  W('nudibranchs', 'cratena', 'Cratena', 'Cratena peregrina', ['ES', 'IT', 'HR', 'GR', 'FR', 'MT', 'PT']),
+  W('nudibranchs', 'regal-sea-goddess', 'Regal sea goddess', 'Felimare picta', ['ES', 'PT', 'IT', 'IC', 'HR']),
+  W('nudibranchs', 'sea-lemon', 'Sea lemon', 'Doris pseudoargus', ['GB', 'IE', 'FR', 'NO']),
+  W('nudibranchs', 'orange-clubbed-sea-slug', 'Orange-clubbed sea slug', 'Limacia clavigera', ['GB', 'IE', 'NO', 'FR']),
+  W('nudibranchs', 'spanish-shawl', 'Spanish shawl', 'Flabellinopsis iodinea', ['US', 'MX']),
+  W('nudibranchs', 'opalescent-nudibranch', 'Opalescent nudibranch', 'Hermissenda opalescens', ['US', 'MX']),
+  W('nudibranchs', 'hopkins-rose', 'Hopkins’ rose', 'Okenia rosacea', ['US', 'MX']),
+  W('nudibranchs', 'clown-nudibranch', 'Clown nudibranch', 'Triopha catalinae', ['US', 'CA']),
+  W('nudibranchs', 'hooded-nudibranch', 'Hooded nudibranch', 'Melibe leonina', ['US', 'CA']),
+  W('nudibranchs', 'rainbow-dendronotus', 'Rainbow dendronotus', 'Dendronotus iris', ['US', 'CA']),
   // Birds
   W('birds', 'puffin', 'Atlantic puffin', 'Atlantic puffin', ['IS', 'NO', 'GB', 'FO', 'IE']),
   W('birds', 'bald-eagle', 'Bald eagle', 'Bald eagle', ['US', 'CA']),

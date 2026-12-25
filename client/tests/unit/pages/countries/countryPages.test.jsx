@@ -38,7 +38,7 @@ describe('CountriesIndexPage', { timeout: 20000 }, () => {
     const firsts = order.map((name) => main.querySelector(`[${name}]`));
     firsts.forEach((element, index) => expect(element, order[index]).toBeTruthy());
     firsts.slice(1).forEach((element, index) => expect(firsts[index].compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
-    expect(main.querySelector('[data-countries-content]').className).toContain('lg:w-3/4');
+    expect(main.querySelector('[data-countries-content]').className).toContain('lg:w-[calc(100%-4rem)] xl:w-3/4');
     expect(main.querySelectorAll('[data-countries-print] img')).toHaveLength(3);
     // The banner back to the map, a compass on an old map (Nahanni until 20 Dec 2026)
     expect(main.querySelector('[data-call-to-action-photo="world-map"]')).toBeTruthy();
@@ -102,7 +102,7 @@ describe('CountryPage', { timeout: 20000 }, () => {
     expect(main.className).toContain('max-w-[104rem]');
     expect(main.querySelector('header[data-guide-hero] #country-title')).toBeTruthy();
     const content = main.querySelector('[data-guide-content]');
-    expect(content.className).toContain('lg:w-3/4');
+    expect(content.className).toContain('lg:w-[calc(100%-4rem)] xl:w-3/4');
     // Each part after the overview, to the facts, after a compass star (the user's report: the
     // parts ran together), but none under the phrases' table, before the landmarks (the user's wish)
     const parts = [...content.children].map((part) => part.getAttribute('aria-labelledby') ?? (part.hasAttribute('data-guide-divider') ? 'divider' : null));

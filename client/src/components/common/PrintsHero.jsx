@@ -7,10 +7,15 @@ import { HERO_TITLE_SIZE_CLASS, heroTitleSizes } from '@/utils/layout/heroTitle'
 // Styles
 import '@/styles/prints.css';
 
-// How wide what's under the hero is: as wide as it on phones, three quarters of it from lg, in
+// How wide what's under the hero is: as wide as it on phones, three quarters of it from xl, in
 // the middle (the bucket list's, 16 Dec 2026, the user's wish; the FAQ's, 17 Dec 2026: "the hero is
-// one size, the main content is a little smaller")
-export const UNDER_HERO_WIDTH = 'w-full justify-self-center lg:w-3/4';
+// one size, the main content is a little smaller"); from lg to xl all of it but 2rem a side (25 Dec
+// 2026, the home page's first, the user: "on lg to xl screen sizes we need the home page content to
+// take up all the space available", "just a little more x padding", then "all the other pages need
+// to match these width changes"; a width, not padding, so a card's own padding stays). The home
+// page, the account's (ACCOUNT_WIDTH), the bucket list's cards, the Pricing page's and the daily
+// landmark's do the same from lg to xl
+export const UNDER_HERO_WIDTH = 'w-full justify-self-center lg:w-[calc(100%-4rem)] xl:w-3/4';
 
 // The room between the parts under the hero, and above the first: About's (21 Dec 2026, the
 // user's wish: the daily landmark's parts were closer together than About's, "make the gaps match

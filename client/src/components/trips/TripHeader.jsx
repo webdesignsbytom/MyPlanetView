@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 // Icons
 import { FaPen, FaPlus, FaShareAlt, FaTrashAlt } from 'react-icons/fa';
-import { FiCalendar, FiCheck, FiClock, FiGlobe, FiList, FiMapPin, FiNavigation, FiUsers } from 'react-icons/fi';
+import { FiCalendar, FiCheck, FiClock, FiGlobe, FiList, FiMapPin, FiNavigation, FiSend, FiUsers } from 'react-icons/fi';
 import { IoClose } from 'react-icons/io5';
 // Api
 import { putTripTravellers, updateTrip } from '@/api/travelApi';
@@ -69,7 +69,7 @@ const STATUS_ICONS = { PLANNED: FiClock, ACTIVE: FiNavigation, COMPLETED: FiChec
 // `picture`: one of the trip's photos (hooks/useTripHeroPhoto.js), on a print beside the title from
 // lg, under it before (21 Dec 2026, the user's wish: "a image on the right in the hero taken from the
 // trips photo list, a random one each time"); none while it's editing or there's none.
-function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged, onShare, onDelete, tripsHref = null, travelDesk = null, myMaps = null, picture = null }) {
+function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged, onShare, onSendCopy = null, onDelete, tripsHref = null, travelDesk = null, myMaps = null, picture = null }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(null);
   const [savingTravellers, setSavingTravellers] = useState(false);
@@ -292,6 +292,14 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
               </TripTravellerChips>
               {canEdit && addingCompanion ? (
                 <TripCompanionField id={companionFieldId} names={companions} onChange={changeCompanions} saving={savingTravellers} />
+              ) : null}
+              {/* A copy for someone who was there, for the map's owner and co-owners (docs/API.md
+                  "Sending a trip"; 25 Dec 2026, the user's wish) */}
+              {onSendCopy ? (
+                <Button small quiet onClick={onSendCopy} className='justify-self-start'>
+                  <FiSend aria-hidden='true' />
+                  Send a copy
+                </Button>
               ) : null}
               <InlineAlert>{error}</InlineAlert>
               {locked ? <VerifyFirstNote action='change this trip, its stops, moments or photos' /> : null}

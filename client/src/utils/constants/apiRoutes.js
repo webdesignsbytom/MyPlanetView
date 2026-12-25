@@ -91,6 +91,8 @@ export const VS_API = '/api/vs';
 export const FLIGHTS_API = '/api/flights';
 export const OFFER_CLICK_PATH = '/go'; // /:offerId?p=&dest=&country=&from=&to= on the API's host (a card's link)
 export const ACCEPT_INVITE_API = '/api/invites/accept'; // POST { token }
+// A trip sent to someone who was there (docs/API.md "Sending a trip"): GET (yours), /accept, /decline, /:key
+export const TRIP_OFFERS_API = '/api/trip-offers';
 export const inviteApi = (token) => `/api/invites/${encodeURIComponent(token)}`; // GET: what an invite is for, signed out too
 export const MAP_SETTINGS_API = '/api/users/map-settings'; // GET, PUT { mapSettings }
 

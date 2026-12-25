@@ -11,7 +11,6 @@ import PromoCodeField from '@/components/forms/PromoCodeField';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 // Constants
 import {
-  WELCOME_PAGE_URL,
   LOGIN_PAGE_URL,
   LEGAL_AGREEMENTS_PAGE_URL,
   mapPath,
@@ -33,6 +32,7 @@ import {
   rememberedPromoCode,
 } from '@/utils/plans/promoCodes';
 import { OFFER_EMAILS_SIGN_UP_LABEL } from '@/utils/account/offerEmails';
+import { afterSignUpPath } from '@/utils/plans/signUpPlan';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
 
@@ -46,12 +46,16 @@ function RegisterForm() {
   const location = useLocation();
   const returnTo = location.state?.from || null;
   const invite = location.state?.invite?.token ? location.state.invite : null;
+  // A sent trip's link (`{ token, email, name }`, SentTripPage; docs/API.md "Sending a trip"): the
+  // same, its address kept and verified by signing up, then back to the trip to save it
+  const tripOffer = location.state?.tripOffer?.token ? location.state.tripOffer : null;
+  const keptEmail = invite?.email || tripOffer?.email || '';
 
   const [registerFormData, setRegisterFormData] = useState({
-    email: invite?.email || '',
+    email: keptEmail,
     password: '',
     confirmPassword: '',
-    username: invite?.name || '',
+    username: invite?.name || tripOffer?.name || '',
     country: 'United Kingdom',
     // Unticked: it's the age confirmation as well as the terms (docs/FEATURE-PLAN.md,
     // "Children and editors"), so the person has to tick it themselves
@@ -156,6 +160,7 @@ function RegisterForm() {
       ...registerFormData,
       promoCode: typedCode ? normalisePromoCode(typedCode) || typedCode : '',
       inviteToken: invite?.token || '',
+      tripOfferToken: tripOffer?.token || '',
     });
 
     setRegistrationInProgress(false);
@@ -167,15 +172,18 @@ function RegisterForm() {
     }
 
     // Signed in: from an invite, straight to what they were invited to (its own set-up page
-    // waits until they open their own map); else back to where they came from, or set up
-    // their map
+    // waits until they open their own map); else back to a page they came to for something (a
+    // gift, the shop, a sent trip, a join link), or on to pick a plan (25 Dec 2026, the user's
+    // wish), naming one picked on the Pricing page, then set up their map. A sign-in guard's
+    // return to the site's own pages (the map, the account…) waits for those
+    // (utils/plans/signUpPlan.js afterSignUpPath).
     forgetPromoCode();
     if (invite?.id) {
       forgetMapLists();
       navigateToPage(invite.kind === 'trip' ? tripPath(invite.id) : mapPath(invite.id), { joinedByInvite: true });
       return;
     }
-    navigateToPage(returnTo || WELCOME_PAGE_URL);
+    navigateToPage(afterSignUpPath(returnTo, search));
   };
 
   const handleChange = (event) => {
@@ -234,7 +242,7 @@ function RegisterForm() {
       <FormField
         id='email'
         label='Email'
-        hint={invite ? 'The address your invite was sent to.' : 'Enter a valid email address.'}
+        hint={invite ? 'The address your invite was sent to.' : tripOffer ? 'The address the trip was sent to.' : 'Enter a valid email address.'}
         error={Boolean(registerError)}
       >
         <TextInput
@@ -243,7 +251,7 @@ function RegisterForm() {
           id='email'
           name='email'
           value={registerFormData.email}
-          readOnly={Boolean(invite)}
+          readOnly={Boolean(keptEmail)}
           onChange={handleChange}
           placeholder='name@email.com'
           required

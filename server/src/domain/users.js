@@ -28,7 +28,8 @@ const buildUserWhere = ({ search, role, isActive } = {}) => {
       { email: { contains: search, mode: 'insensitive' } },
     ];
   }
-  if (role) where.role = { equals: role, mode: 'insensitive' };
+  // An enum: the controller checks it's one (isValidRole) and upper-cases it first
+  if (role) where.role = role;
   if (typeof isActive === 'boolean') where.isActive = isActive;
   return where;
 };

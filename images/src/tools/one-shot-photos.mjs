@@ -49,6 +49,8 @@ const OVERRIDES = {
   // A line on the map, so no search found a picture (26 Nov 2026): an iceberg just north of it,
   // by Detaille Island, from a ship crossing it
   'antarctic-circle': 'Antarctic Circle Icberg.JPG',
+  // The article's photo is 320 px across and no search found another (25 Dec 2026)
+  'sea-bunny': 'Jorunna parva 1.jpg',
 };
 
 // Files never to pick (found wrong on the contact sheet, 24 Nov 2026): maps, a painting, a

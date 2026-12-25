@@ -50,12 +50,14 @@ import {
   MAP_PAGE_URL,
   TRIP_PAGE_URL,
   WELCOME_PAGE_URL,
+  WELCOME_PLAN_PAGE_URL,
   SHARED_PAGE_URL,
   EMBED_PAGE_URL,
   GUESS_PAGE_URL,
   SHOW_PAGE_URL,
   POSTCARD_PAGE_URL,
   INVITE_PAGE_URL,
+  SENT_TRIP_PAGE_URL,
   CHALLENGES_PAGE_URL,
   CHALLENGE_PAGE_URL,
   CHALLENGE_JOIN_PAGE_URL,
@@ -194,6 +196,12 @@ export const helmetData = {
     indexing: 'noindex,nofollow',
   },
 
+  [WELCOME_PLAN_PAGE_URL]: {
+    pageName: 'Choose Your Plan',
+    desc: `Choose your ${CompanyName} plan: Economy free, or try Business or First Class.`,
+    indexing: 'noindex,nofollow',
+  },
+
   [SHARED_PAGE_URL]: {
     pageName: 'Shared With You',
     desc: `A travel map or trip shared with you on ${CompanyName}.`,
@@ -227,6 +235,11 @@ export const helmetData = {
   [INVITE_PAGE_URL]: {
     pageName: 'Invitation',
     desc: `Accept an invitation to a ${CompanyName} travel map or trip.`,
+    indexing: 'noindex,nofollow',
+  },
+  [SENT_TRIP_PAGE_URL]: {
+    pageName: 'A trip for your map',
+    desc: `Save a copy of a trip someone sent you to your own ${CompanyName} travel map.`,
     indexing: 'noindex,nofollow',
   },
 

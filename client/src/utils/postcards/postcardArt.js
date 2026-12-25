@@ -4,19 +4,19 @@
 // whole card: the sender's own; else the chosen landmark's photo (a city, the wilderness or a
 // landmark), its full-size copy where there is one (postcardPhotos.js), its small one otherwise;
 // else the place's travel poster; else its outline on the sea. Under the big letters, the
-// landmark's name. The stamp on the back is a 3D model (the landmark's, else the place's), else
-// the poster, else the outline. Only the postcard's own code imports this, so the models' list
-// stays out of the map's first load.
+// landmark's name. The stamp on the back is the decorative postage stamp picked for the place
+// (postcardStamp.js; 25 Dec 2026, the user: "replace any stamps on the site with these"; it was
+// a 3D model). Only the postcard's own code imports this, so its lists stay out of the map's
+// first load.
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { postersFor, posterUrl } from '@/utils/map/posterData';
 import { landmarkPhotoInfo } from '@/utils/map/landmarkPhotoInfo';
 import { mediaUrlFrom } from '@/utils/media/mediaUrl';
-import { modelForLandmark } from '@/utils/map/celebrationModels';
-import { famousModel } from '@/utils/map/famousModel';
 import { bestCountryOutline, countryOutline, preloadOutlineDetail } from '@/utils/map/countryOutline';
 import { countryOf } from '@/utils/map/ukNations';
 import { pastelNumberFor } from '@/utils/map/visitStatus';
 import { SHARE_CARD_COLOURS } from '@/utils/constants/brandColours';
+import { postcardStamp } from './postcardStamp';
 import { shownKind } from './postcardRules';
 import { POSTCARD_PHOTOS } from './postcardPhotos';
 
@@ -40,11 +40,6 @@ const outlinePlace = (code) => (countryOutline(code) ? code : countryOf(code));
  */
 export const placeOutline = (code) => bestCountryOutline(outlinePlace(code));
 
-/** A model's picture to draw: its 320 px image, its shape and name. */
-const modelArt = (model) => (model ? { id: model.id, name: model.name, url: model.images[320], aspect: model.aspect } : null);
-
-/** The place's most famous model's picture to draw (utils/map/famousModel.js), or null. */
-export const placeModel = (code) => modelArt(famousModel(code));
 
 /** A landmark's full-size postcard photo (1200 × 800, the public bucket's postcardPhotos/), or null. */
 export const postcardPhotoUrl = (slug) => (POSTCARD_PHOTOS[slug] ? forCanvas(mediaUrlFrom({ objectKey: `postcardPhotos/${slug}-1200.webp` })) : null);
@@ -56,7 +51,7 @@ export const postcardPhotoGroup = (slug) => POSTCARD_PHOTOS[slug] ?? null;
  * The art a card is drawn from. `card` is the server's view (`kind`, `countryCode`, `landmark`,
  * `pictureUrl`); `photos` the landmark photos' credits (useLandmarkPhotos), or null before they
  * arrive. -> `{ kind, placeName, subtitle, cover: { url, isPoster } | null, poster, outline,
- * colour, stamp, stampModel, credit }`
+ * colour, postage, credit }` (`postage` the stamp, postcardStamp.js's)
  */
 export function postcardArt(card, photos = null) {
   const code = card.countryCode;
@@ -70,7 +65,6 @@ export function postcardArt(card, photos = null) {
   else if (big) cover = { url: big, isPoster: false };
   else if (info) cover = { url: forCanvas(info.webp), isPoster: false };
   else if (poster) cover = { url: poster.url, isPoster: true };
-  const stampModel = (landmark ? modelArt(modelForLandmark(landmark)) : null) ?? placeModel(code);
   return {
     kind,
     placeName: COUNTRY_BY_CODE[code]?.name ?? code,
@@ -80,8 +74,7 @@ export function postcardArt(card, photos = null) {
     outline: placeOutline(code),
     // The place's pastel on the map (its country's for a nation without its own)
     colour: SHARE_CARD_COLOURS.visits[pastelNumberFor(code) - 1] ?? SHARE_CARD_COLOURS.visits[0],
-    stamp: stampModel ? 'model' : poster ? 'poster' : 'outline',
-    stampModel,
+    postage: postcardStamp(code),
     // The landmark's photographer, when their photo is on the front
     credit: landmark && info && (big || cover?.url === forCanvas(info.webp)) ? `Photo: ${info.author}, ${info.licence}` : null,
   };
@@ -89,11 +82,11 @@ export function postcardArt(card, photos = null) {
 
 /**
  * Whether a card with this art and its loaded pictures (drawPostcard.js loadPostcardImages) draws
- * its place's outline: its front with no picture, or its stamp with no model or poster. Every
- * place has a photo or poster and a model, so only when they couldn't be fetched (offline, or a
+ * its place's outline: its front with no picture (its stamp is a drawn scene, never the
+ * outline). Every place has a photo or poster, so only when it couldn't be fetched (offline, or a
  * bucket a network blocks).
  */
-export const drawsOutline = (art, images) => !images?.cover || (!(images.stampModel && art.stampModel) && !images.poster);
+export const drawsOutline = (art, images) => !images?.cover;
 
 /**
  * The art, with a small place's detailed outline fetched first when the card draws its outline

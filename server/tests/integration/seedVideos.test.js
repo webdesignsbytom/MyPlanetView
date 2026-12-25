@@ -1,5 +1,5 @@
 // The seed's sample videos (prisma/seed/videos.js): the First Class account's clips, uploaded
-// to (the fake) Cloudflare Stream and saved as videos. The real clips aren't in git, so this
+// to (the fake) Mux and saved as videos. The real clips aren't in git, so this
 // builds small MP4s in a temp folder: one good, one still holding a location, one too long,
 // and one missing.
 import fs from 'node:fs';
@@ -58,11 +58,13 @@ describe('the seed’s sample videos', () => {
     expect(await seedDemoVideos({ dir, ownerEmail: owner.email })).toEqual({ videos: 1 });
   });
 
-  it('uploads each good clip to Stream and saves it as a video, converting', async () => {
+  it('uploads each good clip to Mux and saves it as a video, converting', async () => {
     const videos = await prisma.photo.findMany({ where: { mapId: map.id } });
     expect(videos).toHaveLength(1);
     expect(videos[0]).toMatchObject({ kind: 'VIDEO', durationS: 42, countryCode: 'IT', latitude: null, width: 1280, height: 720, videoState: 'PROCESSING' });
-    expect(globalThis.__fakeStream.get(videos[0].streamUid)).toMatchObject({ meta: { photoId: videos[0].id, seed: 'good' } });
+    const asset = globalThis.__fakeMux.assets.get(videos[0].streamUid);
+    expect(asset).toMatchObject({ passthrough: videos[0].id });
+    expect(videos[0].streamPlaybackId).toBe(asset.playback_ids[0].id);
   });
 
   it('skips clips with a location, too long or missing', async () => {

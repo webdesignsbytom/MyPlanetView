@@ -32,18 +32,19 @@ Claude replaces them and sets `temporary` to false in `FOUNDING_CARD_PICTURE` (`
 
 These are screenshots of the test site in its development mode. They work, but should show the finished site and the demo map.
 
-### 2. The FAQ's three prints
+### 2. The FAQ's four prints
 
-**Where they show:** the top of the FAQ page, three tilted prints.
+**Where they show:** the top of the FAQ page, four tilted prints.
 
 **Pictures:**
-1. the United States on its own country map;
-2. the passport open at France;
-3. Europe on the world map.
+1. the whole world as the map page opens;
+2. the United States on its own country map;
+3. the passport open at France;
+4. Settings open at Plan (`plan`, in place of Europe on the world map since 25 Dec 2026, the user's choice). It's the showcase account's shot cut to the panel, and its invite link shows a `localhost` address: retake it on the finished site.
 
 **Size to take:** 1280 × 640 each, menus put away.
 
-**Made by:** `node images/src/tools/faq-pictures.mjs "<folder of the three PNGs>"`, from the repo root.
+**Made by:** `node images/src/tools/faq-pictures.mjs "<folder of the four PNGs>"`, from the repo root.
 
 ### 3. The map style pictures in Settings
 

@@ -31,6 +31,7 @@ const GROUP_LABELS = Object.freeze({
   'WILDLIFE:oceania': 'Australia and New Zealand',
   'WILDLIFE:cold': 'The cold north and south',
   'WILDLIFE:ocean': 'In the ocean',
+  'WILDLIFE:nudibranchs': 'Nudibranchs',
   'WILDLIFE:birds': 'Birds',
   'WONDERS:sky': 'In the sky',
   'WONDERS:volcanoes': 'Volcanoes',

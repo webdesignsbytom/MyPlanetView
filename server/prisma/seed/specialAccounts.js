@@ -17,7 +17,7 @@ const membershipWords = (m) =>
 
 /** "First Class for life, 2 extra maps, 2 maps", for the seed's messages. */
 export const accountWords = ({ membership, maps }) =>
-  `${membershipWords(membership)}, ${maps.length} map${maps.length === 1 ? '' : 's'}`;
+  `${membershipWords(membership)}, ${maps ? `${maps.length} map${maps.length === 1 ? '' : 's'}` : 'a new map to set up'}`;
 
 /**
  * The main map, set up as the first map written. The sign-up hook makes it, but a failure there
@@ -70,6 +70,11 @@ export async function createSpecialAccount(account, password) {
     });
   }
 
+  // No maps written: just the account, its main map as a new sign-up's, left for them to set up
+  if (!maps) {
+    await ensureDefaultMap({ id: user.id, name });
+    return;
+  }
   const [main, ...more] = maps;
   await setUpMainMap({ id: user.id, name }, main);
   // One after another, so they keep the order written (map slots go oldest first)

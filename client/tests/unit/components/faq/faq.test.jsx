@@ -365,7 +365,13 @@ describe('FaqPageHeader', () => {
     const mark = (which) => prints.querySelector(`svg[data-faq-postmark="${which}"]`);
     expect(mark('guide').textContent).toContain('TRAVEL');
     expect(mark('guide').textContent).toContain('GUIDE');
-    expect(mark('guide').getAttribute('class')).toContain('postmark-red');
+    // Each its own ink, one red (25 Dec 2026, the user's wish: "too many red badges on the faq
+    // page, switch up the colours to unique ones")
+    expect(mark('guide').getAttribute('class')).toContain('postmark-brown');
+    expect(usa.querySelector('.stroke-poster-orange')).not.toBeNull();
+    expect(usa.querySelector('.stroke-poster-red-deep')).toBeNull();
+    expect(france.querySelector('.stroke-poster-red-deep')).not.toBeNull();
+    expect(prints.querySelectorAll('svg[data-faq-postmark].postmark-red')).toHaveLength(0);
     expect(mark('air').textContent).toContain('MAIL');
     expect(mark('air').getAttribute('class')).toContain('left-[1%] top-[4%]');
     expect(mark('passport').textContent).toContain('PASSPORT');

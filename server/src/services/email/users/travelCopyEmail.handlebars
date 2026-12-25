@@ -48,7 +48,7 @@
           <p>Your travels from "{{fromMapName}}" have been copied to "{{toMapName}}": {{summary}}.</p>
           {{#if skipped}}
             <p>{{skipped}} {{#if oneSkipped}}photo didn't{{else}}photos didn't{{/if}} fit within your plan's photos
-              per country, so {{#if oneSkipped}}it stayed{{else}}they stayed{{/if}} on the family map.</p>
+              per country, so {{#if oneSkipped}}it stayed{{else}}they stayed{{/if}} on {{#if isSent}}the map it came from{{else}}the family map{{/if}}.</p>
           {{/if}}
           <p>They're yours now: remove any photos you aren't in.</p>
         {{else}}

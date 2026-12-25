@@ -51,16 +51,17 @@ export async function endTrialInDB({ id, endedAt, outcome }) {
 
 /**
  * The trials that may be due a reminder (utils/trials.js trialNoticeDue): ending in the next 7
- * days, the last reminder not sent, on a verified, active account; with the account's address,
- * name and subscription (whether the trial is still running is the caller's check), soonest
- * first.
+ * days, the last reminder not sent, on an active account, verified or not (25 Dec 2026: a trial
+ * may start straight after sign-up, before the email link is clicked, and whoever gave a card is
+ * told before it's charged); with the account's address, name and subscription (whether the trial
+ * is still running is the caller's check), soonest first.
  */
 export const findTrialNoticeCandidates = (now = new Date()) =>
   prisma.planTrial.findMany({
     where: {
       dayNoticeAt: null,
       endsAt: { gt: now, lte: new Date(now.getTime() + TRIAL_NOTICE_DAYS.week * DAY_MS) },
-      user: { emailVerified: true, isActive: true },
+      user: { isActive: true },
     },
     select: {
       ...TRIAL_SELECT,

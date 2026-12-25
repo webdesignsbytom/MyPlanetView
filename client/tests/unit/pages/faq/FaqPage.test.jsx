@@ -23,9 +23,9 @@ describe('FaqPage', () => {
     const main = document.querySelector('main');
     expect(main.className).toContain('max-w-[104rem]');
     // The hero as wide as the page, what's under it three quarters of that from lg, as the bucket list's
-    expect(main.querySelector('[data-faq-hero]').className).not.toContain('lg:w-3/4');
-    expect(main.querySelector('[data-faq-topics]').parentElement.className).toContain('lg:w-3/4');
-    expect(main.querySelector('[data-faq-cta]').className).toContain('lg:w-3/4');
+    expect(main.querySelector('[data-faq-hero]').className).not.toContain('lg:w-[calc(100%-4rem)] xl:w-3/4');
+    expect(main.querySelector('[data-faq-topics]').parentElement.className).toContain('lg:w-[calc(100%-4rem)] xl:w-3/4');
+    expect(main.querySelector('[data-faq-cta]').className).toContain('lg:w-[calc(100%-4rem)] xl:w-3/4');
   });
 
   it('shows every question', () => {

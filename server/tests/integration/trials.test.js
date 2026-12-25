@@ -187,6 +187,17 @@ describe('starting a free trial', () => {
     expect(await prisma.planTrial.count({ where: { userId: user.id } })).toBe(1);
   });
 
+  // 25 Dec 2026, the user's decision: the plan page straight after sign-up goes on to Stripe
+  // before the email link is clicked, and comes back to the map's setup
+  it('starts from the sign-up plan page with no verified address, back to the map setup', async () => {
+    const { agent } = await signUp('Trial straight away', { verified: false });
+    const started = await agent.post('/api/billing/trials').send({ plan: 'PREMIUM', interval: 'MONTH', from: 'sign-up' });
+    expect(started.status).toBe(200);
+    const [params] = callsTo('checkout.sessions.create').at(-1).args;
+    expect(params.success_url).toMatch(/\/welcome\?billing=trial$/);
+    expect(params.cancel_url).toMatch(/\/welcome\/plan\?billing=cancelled$/);
+  });
+
   // 9 Dec 2026, the user's decision: a creator's code gives 60 days, a member's invite code 30;
   // the trial a code-holder starts is the code's free days, marked used with it
   it('with a creator’s code, the trial is the code’s 60 days; with a member’s invite code, 30', async () => {
@@ -265,7 +276,7 @@ describe('starting a free trial', () => {
     expect(await prisma.planTrial.count({ where: { userId: user.id, plan: 'PREMIUM' } })).toBe(1);
   });
 
-  it('none for First Class, for a plan once paid for, with payments off, or without a verified address', async () => {
+  it('none for First Class, for a plan once paid for, or with payments off; signed out, refused', async () => {
     const top = await signUp('Trial first');
     await givePlan(top.user.id, { plan: 'PREMIUM' });
     expect((await billingOf(top.agent)).trials).toEqual([]);
@@ -286,16 +297,18 @@ describe('starting a free trial', () => {
       process.env.STRIPE_SECRET_KEY = key;
     }
 
+    // An unverified address may start one (25 Dec 2026, the user's decision: straight after
+    // sign-up); signed out may not
     const unverified = await signUp('Trial unverified', { verified: false });
-    expect((await unverified.agent.post('/api/billing/trials').send({ plan: 'REGULAR' })).status).toBe(403);
+    expect((await unverified.agent.post('/api/billing/trials').send({ plan: 'REGULAR' })).status).toBe(200);
     expect((await anon().post('/api/billing/trials').send({ plan: 'REGULAR' })).status).toBe(401);
   });
 });
 
 describe('the reminders before the first payment', () => {
   /** An account in a trial of `plan` whose first payment is `days` from now. */
-  async function inTrial(name, plan, days, subscription = {}) {
-    const account = await signUp(name);
+  async function inTrial(name, plan, days, subscription = {}, signUpOptions = {}) {
+    const account = await signUp(name, signUpOptions);
     const endsAt = new Date(Date.now() + days * DAY);
     await givePlan(account.user.id, { plan, status: 'trialing' });
     await prisma.subscription.update({ where: { userId: account.user.id }, data: { currentPeriodEnd: endsAt, ...subscription } });
@@ -330,6 +343,15 @@ describe('the reminders before the first payment', () => {
     await runEmails();
     await runEmails();
     expect(trialEmailsTo(user.email).map((e) => e.subject)).toEqual(['Your First Class trial ends in 7 days', 'Your First Class trial ends tomorrow']);
+  });
+
+  // 25 Dec 2026: a trial may start straight after sign-up, before the email link is clicked, and
+  // whoever gave a card is told before it's charged
+  it('reaches an address not yet verified too', async () => {
+    process.env.CRON_SECRET = CRON;
+    const { user } = await inTrial('Trial not verified', 'REGULAR', 6.9, {}, { verified: false });
+    await runEmails();
+    expect(trialEmailsTo(user.email).map((e) => e.subject)).toEqual(['Your Business trial ends in 7 days']);
   });
 
   it('none once cancelled (nothing will be charged), or once paying', async () => {

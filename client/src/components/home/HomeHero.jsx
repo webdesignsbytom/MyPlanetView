@@ -14,12 +14,12 @@ import { CompanyName } from '@/utils/constants/constants';
 import { ABOUT_PAGE_URL, MAP_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
 import { cityStampsFor } from '@/utils/countries/cityStamps';
 import { homeHero, homeHeroTickets } from '@/utils/data/homeData';
-import { HOME_HERO_PHOTOS, HOME_PLACES } from '@/utils/home/destinations';
+import { HOME_HERO_PHOTOS, HOME_PLACES, HOME_TITLE_PHOTOS } from '@/utils/home/destinations';
 import { homeShot } from '@/utils/home/homeShots';
 
 // The three travel photos on the collage (the credits page credits each): Mount Fuji over the
 // map's top corner, Machu Picchu and Railay Beach along its foot
-const PHOTO = Object.fromEntries(HOME_PLACES.filter((place) => HOME_HERO_PHOTOS.includes(place.id)).map((place) => [place.id, place]));
+const PHOTO = Object.fromEntries(HOME_PLACES.filter((place) => [...HOME_HERO_PHOTOS, ...HOME_TITLE_PHOTOS].includes(place.id)).map((place) => [place.id, place]));
 
 // ---- The words ------------------------------------------------------------------------------------
 
@@ -61,18 +61,72 @@ function HeroTicket({ ticket, tilt }) {
  * have coloured in that were under the old top's button aren't in the lab's design (24 Dec 2026, the
  * user's word: "this text wasnt in the mock up"); the quotes are in their section below (HomeQuotes).
  */
+// The two buttons' insides: on a phone the words' column takes the room and the plane's sits at
+// the end, with one padding for the two (btn-paper's own is narrower than btn-atlas's); the same
+// from lg to xl, where they stack again (the two don't fit side by side beside the collage: 25 Dec
+// 2026, the user's report, "on this size screen there are no plane icons on hte buttons they seem
+// to grow bigger as i widen the page": squeezed, the plane's column gave way first)
+const HERO_BUTTON =
+  'grid grid-flow-col grid-cols-[minmax(0,1fr)_auto] items-center justify-center gap-2 whitespace-nowrap [--btn-pad-x:1.75rem] [--btn-size:1.15rem] sm:grid-cols-none sm:[--btn-pad-x:initial] lg:grid-cols-[minmax(0,1fr)_auto] lg:[--btn-pad-x:1.75rem] xl:grid-cols-none xl:[--btn-pad-x:initial]';
+const HERO_BUTTON_WORDS = 'justify-self-start sm:justify-self-auto lg:justify-self-start xl:justify-self-auto';
+// The plane never narrower than its own size, however tight the row
+const HERO_PLANE = 'min-w-[1.3em]';
+
+// Bangkok's city stamp, in a shape none of the collage's stamps has, made from Thailand's plain city
+// stamp (the second: the first is the loading screen's, which names an airport)
+const BANGKOK = { ...cityStampsFor('TH')[1], place: 'BANGKOK', shape: 'diamond' };
+// Each print's place on a phone, then a tablet (sm:), in rem as the title's lines are (2.75rem
+// below desktops), and its stamp if it has one. Bangkok at Chinese New Year first, the Iguaçu Falls
+// over its lower corner (the user's picks, 25 Dec 2026, for Giza and Mont-Saint-Michel); on a phone
+// under 390px the falls would be all but off the screen, so Bangkok is alone there, with its stamp,
+// which the falls cover where both show. The falls without one (the user, the same day: "remove the
+// stamp over the image")
+const TITLE_PRINTS = [
+  { id: 'bangkok', place: 'left-[15.5rem] top-12 w-44 rotate-6 sm:left-[28rem] sm:top-10 sm:w-60', stamp: { name: 'bangkok', city: BANGKOK, place: 'min-[24.375rem]:hidden' } },
+  { id: '076', place: 'left-[18rem] top-[8.5rem] w-44 -rotate-5 max-[24.375rem]:hidden sm:left-[33rem] sm:w-60' },
+];
+
+/**
+ * On phones and tablets, two travel photos beside the title (25 Dec 2026, the user's pick of
+ * Claude's ideas: "A photo beside the title"; then "its covering the text … i think we need it on
+ * tablets as well", and "i want the two images you just mocked up"): the collage is below the
+ * first screen there, and the title's set lines (a word a line on a phone, two lines on a tablet)
+ * leave navy on their right, so two tilted prints sit just past their longest line, cut by the
+ * screen's edge on a phone, Bangkok's city stamp across its corner where it's alone, in the orange
+ * that shows on the navy and a photo both. Not on a screen under 360px, where too little of them would show, nor on desktops,
+ * which have the collage beside the words. Lazy, as a hidden one isn't fetched. Decorative.
+ */
+function TitlePrints() {
+  return TITLE_PRINTS.map(({ id, place, stamp }) => (
+    <div key={id} aria-hidden='true' className={`absolute max-[22.5rem]:hidden lg:hidden ${place}`} data-home-title-print={id}>
+      <div className='deckle-shadow'>
+        <div className='deckle-print deckle-print-hero'>
+          <div className='aspect-[3/2] overflow-hidden bg-atlas-deep'>
+            <img src={PHOTO[id].image} alt='' loading='lazy' decoding='async' className='block size-full object-cover' />
+          </div>
+        </div>
+      </div>
+      {stamp && <CountryStamp id={`home-stamp-${stamp.name}`} stamp={stamp.city} ink='orange' rotate={-10} className={`absolute -bottom-[16%] left-[0%] block h-auto w-[50%] ${stamp.place}`} data-home-title-stamp={stamp.name} />}
+    </div>
+  ));
+}
+
 function HeroWords() {
   const { user } = useAuth();
   return (
     <div className='relative grid justify-items-start gap-6 lg:gap-[min(1.5rem,2.6svh)]'>
+      <TitlePrints />
       <div className='ground-inset grid justify-items-start gap-5 lg:gap-[min(1.25rem,2.2svh)]'>
         <p className='grid grid-cols-[auto_minmax(2rem,4rem)] items-center gap-3 text-sm uppercase tracking-xl text-ground-muted'>
           <span>{CompanyName}</span>
           <span aria-hidden='true' className='h-0.5 bg-ground-gold' />
         </p>
         <h1 id='home-heading' className='grid max-w-full gap-[0.2em] text-[clamp(2.75rem,min(4.4vw,7.4svh),5rem)] font-bold leading-none text-ground-title'>
-          <span className='text-balance uppercase tracking-wide'>
-            {homeHero.titleTop} {homeHero.titleMain}
+          {/* Below desktops its lines are set, so the prints beside it (TitlePrints) always clear
+              them: on a phone a word a line, on a tablet "Your travel" over "Photo album" */}
+          <span className='text-balance uppercase tracking-wide max-sm:w-min' data-home-title-words=''>
+            {homeHero.titleTop}
+            <br className='lg:hidden' /> {homeHero.titleMain}
           </span>{' '}
           <span className='text-[0.42em] italic leading-tight'>{homeHero.titleBottom}</span>
         </h1>
@@ -86,15 +140,22 @@ function HeroWords() {
           <HeroTicket key={ticket.id} ticket={ticket} tilt={TICKET_TILTS[i]} />
         ))}
       </ul>
-      {/* One size of lettering for the two (--btn-size) */}
-      <div className='ground-inset grid gap-3 sm:grid-flow-col sm:justify-start'>
-        <Link to={user ? MAP_PAGE_URL : SIGN_UP_PAGE_URL} className='btn-atlas grid grid-flow-col items-center justify-center gap-2 whitespace-nowrap [--btn-size:1.15rem]'>
-          {user ? homeHero.ctaSignedIn : homeHero.cta}
-          <PlaneArrow />
+      {/* One size of lettering for the two (--btn-size). On a phone, one above the other, as wide
+          as each other and centred under the tickets, their words starting at one place and their
+          planes at the other end in line (25 Dec 2026, the user's wish: "these buttons should be
+          centered on phones and the plane needs to be in the same place on both and the text
+          start from the same position"): one padding for the two, the words at the start, the
+          plane in a column of its own at the end. Side by side on tablets; stacked so again from lg
+          to xl, at the words' start, where the two don't fit beside the collage; side by side from
+          xl. */}
+      <div className='ground-inset grid w-full max-w-md justify-center gap-3 sm:w-auto sm:max-w-none sm:grid-flow-col sm:justify-start lg:grid-flow-row xl:grid-flow-col' data-home-buttons=''>
+        <Link to={user ? MAP_PAGE_URL : SIGN_UP_PAGE_URL} className={`btn-atlas ${HERO_BUTTON}`}>
+          <span className={HERO_BUTTON_WORDS}>{user ? homeHero.ctaSignedIn : homeHero.cta}</span>
+          <PlaneArrow className={HERO_PLANE} />
         </Link>
-        <Link to={ABOUT_PAGE_URL} className='btn-paper grid grid-flow-col items-center justify-center gap-2 whitespace-nowrap [--btn-size:1.15rem]'>
-          {homeHero.second}
-          <PlaneArrow />
+        <Link to={ABOUT_PAGE_URL} className={`btn-paper ${HERO_BUTTON}`}>
+          <span className={HERO_BUTTON_WORDS}>{homeHero.second}</span>
+          <PlaneArrow className={HERO_PLANE} />
         </Link>
       </div>
     </div>
@@ -181,6 +242,10 @@ export default function HomeHero() {
   return (
     <div className='atlas-band relative grid overflow-hidden' data-home-hero=''>
       <span aria-hidden='true' className='home-world home-world-land' data-home-world='' />
+      {/* A few countries coloured in, under the edges (styles/home.css .home-world-visit) */}
+      {[1, 2, 3, 4, 5, 7].map((group) => (
+        <span key={group} aria-hidden='true' className={`home-world home-world-visit home-world-visit-${group}`} data-home-world-visit={group} />
+      ))}
       <span aria-hidden='true' className='home-world home-world-edges' />
       {/* The screen's whole width, as the lab drew it (24 Dec 2026, the user's words: "you dont
           have to use max width on it"); on a wide screen one screen tall below the bar, its words

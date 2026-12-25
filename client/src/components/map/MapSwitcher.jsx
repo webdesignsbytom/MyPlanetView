@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FaPlus } from 'react-icons/fa';
 import { IoMap } from 'react-icons/io5';
 // Api
 import { createMap } from '@/api/travelApi';
+import { getMyTripOffers } from '@/api/tripOffersApi';
 // Constants
-import { mapPath } from '@/utils/constants/routes';
+import { mapPath, sentTripPath } from '@/utils/constants/routes';
 // Components
 import MapPanel from './MapPanel';
 import MapSwitcherItem from './MapSwitcherItem';
@@ -18,8 +19,8 @@ import PanelEmptyState from './PanelEmptyState';
 // Utils
 import { forgetMapLists, myMaps, sharedTrips as sharedTripList } from '@/utils/map/mapListCache';
 
-// Every map you can open (yours, then ones shared with you), group trips (trips you were
-// added to on their own), a new map, and the maps deleted lately (MapBinSection: restore or keep). The lists from earlier in the session show at once, and are
+// Every map you can open (yours, then ones shared with you), trips people sent you to save (their
+// page, SentTripPage), group trips (trips you were added to on their own), a new map, and the maps deleted lately (MapBinSection: restore or keep). The lists from earlier in the session show at once, and are
 // asked for again behind them (utils/map/mapListCache.js).
 // A new map needs a free map slot: when every one is used (402), the extra-map dialog
 // offers to pay for another, then makes the map (or, after Stripe's checkout, the
@@ -31,6 +32,8 @@ function MapSwitcher({ currentMapId, userId, userName, locked = false, onClose }
   const [maps, setMaps] = useState(() => myMaps.peek(userId));
   const [sharedTrips, setSharedTrips] = useState(() => sharedTripList.peek(userId) || []);
   const [error, setError] = useState(null);
+  // Trips people sent you, waiting to be saved (docs/API.md "Sending a trip")
+  const [sentToYou, setSentToYou] = useState([]);
   const [creating, setCreating] = useState(false);
   // The new map's body while its extra map is being paid for
   const [paying, setPaying] = useState(null);
@@ -49,6 +52,16 @@ function MapSwitcher({ currentMapId, userId, userName, locked = false, onClose }
       });
     return () => {
       cancelled = true;
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    let live = true;
+    getMyTripOffers()
+      .then(({ offers }) => live && setSentToYou(offers || []))
+      .catch(() => {});
+    return () => {
+      live = false;
     };
   }, [userId]);
 
@@ -101,6 +114,24 @@ function MapSwitcher({ currentMapId, userId, userName, locked = false, onClose }
           <FaPlus aria-hidden='true' className='size-4' />
           New map
         </button>
+      ) : null}
+
+      {sentToYou.length ? (
+        <section className='grid gap-2' aria-labelledby='trips-sent-heading' data-sent-to-you=''>
+          <h3 id='trips-sent-heading' className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
+            Sent to you
+          </h3>
+          <ul className='grid gap-2'>
+            {sentToYou.map((offer) => (
+              <li key={offer.id} className='grid'>
+                <Link to={sentTripPath(offer.id)} onClick={onClose} className='btn-paper grid justify-items-start gap-0.5 text-left' data-sent-to-you-trip=''>
+                  <span className='font-semibold'>{offer.trip.title}</span>
+                  <span className='text-sm'>From {offer.from}: save it to your map</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       {shared.length ? (

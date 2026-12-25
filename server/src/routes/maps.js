@@ -212,7 +212,7 @@ router.get('/:mapId/photo-search', searchMapPhotosHandler);
 // Every country ticket's first pages of photos and moments, in one reply (the map's loading screen)
 router.get('/:mapId/country-lists', getCountryListsHandler);
 
-// First Class videos (Cloudflare Stream; docs/API.md "Videos"): start the upload, then save it
+// First Class videos (Mux; docs/API.md "Videos"): start the upload, then save it
 router.post('/:mapId/videos/upload', verified, photoPresignLimiter, startVideoUploadHandler);
 router.post('/:mapId/videos', verified, saveVideoHandler);
 

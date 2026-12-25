@@ -23,9 +23,11 @@ import useAccountCurrency from '@/hooks/useAccountCurrency';
 // Styles: the page's own, on the cream paper
 import '@/styles/pricing.css';
 
-// How wide what's under the top is: the whole page before xl, then a little narrower, in the
-// middle (the FAQ's and About's are three quarters from lg; the three plans need more room)
-export const PRICING_CONTENT_WIDTH = 'w-full justify-self-center xl:w-[88%] 2xl:w-4/5';
+// How wide what's under the top is: from lg to xl all the page but 2rem a side, as every page's
+// content (common/PrintsHero UNDER_HERO_WIDTH; 25 Dec 2026, the user: "all the other pages need to match these width changes to the main content on the home page"), then a
+// little narrower, in the middle (the others are three quarters from xl; the three plans need more
+// room)
+export const PRICING_CONTENT_WIDTH = 'w-full justify-self-center lg:w-[calc(100%-4rem)] xl:w-[88%] 2xl:w-4/5';
 
 /**
  * The Pricing page (19 Dec 2026, the user's design "using our colour themes like we do on faq and

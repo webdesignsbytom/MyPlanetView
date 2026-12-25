@@ -6,8 +6,9 @@
 // photo, or a wilderness photo, or a famous landmark photo", after an old "Greetings from" card):
 // the photo across the whole card, "Greetings from" on a ribbon, and the place's name in big 3D
 // letters with the photo showing through them (postcardArt.js picks the photo). The back as a
-// real postcard's: the message in a handwriting face on the left, a perforated stamp of the
-// place with a round postmark (the place and the day) and wavy cancellation lines on the right,
+// real postcard's: the message in a handwriting face on the left, the decorative postage stamp
+// picked for the place (postcardStamp.js; 25 Dec 2026, the user: "replace any stamps on the site
+// with these") with a round postmark (the place and the day) and wavy cancellation lines on the right,
 // and "To:" over decorative address lines (a name only: never an address, the user's decision).
 // The colours are the style's (brandColours.js POSTCARD_COLOURS): a canvas can't read the tokens.
 import { POSTCARD_COLOURS, SHARE_CARD_COLOURS } from '@/utils/constants/brandColours';
@@ -15,6 +16,7 @@ import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 import { fittedText, font, loadFonts as loadCardFonts, textLines } from '@/utils/shareCard/drawShareCard';
 import '@/styles/handwriting-fonts.css';
 import { POSTCARD_DEFAULT_FRONT_FONT, POSTCARD_DEFAULT_MESSAGE_FONT, POSTCARD_DEFAULT_STYLE, isTicketStyle } from './postcardRules';
+import { drawPostageStamp, postcardStampUrl } from './postcardStamp';
 
 export const POSTCARD_WIDTH = 1200;
 export const POSTCARD_HEIGHT = 800;
@@ -88,13 +90,11 @@ export function loadImage(src) {
   });
 }
 
-/** Every picture a card's art names, loaded side by side: `{ cover, poster, stampModel }` (one load for one address). */
+/** Every picture a card's art names, loaded side by side: `{ cover, postage }`, its front's and its stamp's scene (postcardStamp.js). */
 export async function loadPostcardImages(art, load = loadImage) {
-  const urls = [art.cover?.url, art.poster?.url, art.stampModel?.url];
-  const loaded = await Promise.all([...new Set(urls.filter(Boolean))].map(async (url) => [url, await load(url)]));
-  const byUrl = new Map(loaded);
-  const of = (url) => (url ? byUrl.get(url) ?? null : null);
-  return { cover: of(urls[0]), poster: of(urls[1]), stampModel: of(urls[2]) };
+  const urls = [art.cover?.url, postcardStampUrl(art.postage)];
+  const [cover, postage] = await Promise.all(urls.map((url) => (url ? load(url) : null)));
+  return { cover, postage };
 }
 
 const sizeOf = (img) => ({ w: img?.naturalWidth || img?.width || 1, h: img?.naturalHeight || img?.height || 1 });
@@ -106,14 +106,6 @@ export function drawCover(ctx, img, { x, y, w, h }, { focusY = 0.5 } = {}) {
   const sw = w / scale;
   const sh = h / scale;
   ctx.drawImage(img, (iw - sw) / 2, (ih - sh) * focusY, sw, sh, x, y, w, h);
-}
-
-/** A model's picture standing on `bottom` at `cx`, `height` tall but never wider than `maxWidth`. -> the box it took */
-export function drawModel(ctx, img, aspect, { cx, bottom, height, maxWidth }) {
-  const h = Math.min(height, maxWidth / (aspect || 1));
-  const w = h * (aspect || 1);
-  ctx.drawImage(img, cx - w / 2, bottom - h, w, h);
-  return { x: cx - w / 2, y: bottom - h, w, h };
 }
 
 /** The place's outline (countryOutline's `{ paths, viewBox }`) fitted in `box`, in `fill` with a dark edge. */
@@ -482,56 +474,6 @@ export function drawFront(ctx, card, art, images) {
   }
 }
 
-// The stamp: a perforated paper stamp with the place's picture and name
-function drawStamp(ctx, art, images, box, p) {
-  ctx.fillStyle = p.stamp;
-  ctx.fillRect(box.x, box.y, box.w, box.h);
-  // A faint edge, so a white stamp shows on a white card; the holes then cut it into perforations
-  ctx.save();
-  ctx.globalAlpha = 0.6;
-  ctx.strokeStyle = p.rule;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(box.x, box.y, box.w, box.h);
-  ctx.restore();
-  // Its perforated edge: half-holes of the card's paper all round
-  ctx.fillStyle = p.paper;
-  const hole = 6;
-  for (let x = box.x + 10; x <= box.x + box.w - 6; x += 16) {
-    for (const y of [box.y, box.y + box.h]) {
-      ctx.beginPath();
-      ctx.arc(x, y, hole, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  for (let y = box.y + 10; y <= box.y + box.h - 6; y += 16) {
-    for (const x of [box.x, box.x + box.w]) {
-      ctx.beginPath();
-      ctx.arc(x, y, hole, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  const pic = { x: box.x + 16, y: box.y + 16, w: box.w - 32, h: box.h - 62 };
-  const model = images.stampModel;
-  if (model && art.stampModel) {
-    ctx.fillStyle = p.sky;
-    ctx.fillRect(pic.x, pic.y, pic.w, pic.h);
-    drawModel(ctx, model, art.stampModel.aspect, { cx: pic.x + pic.w / 2, bottom: pic.y + pic.h - 6, height: pic.h - 16, maxWidth: pic.w - 12 });
-  } else if (images.poster) {
-    drawCover(ctx, images.poster, pic, { focusY: 0.3 });
-  } else {
-    ctx.fillStyle = SHARE_CARD_COLOURS.sea;
-    ctx.fillRect(pic.x, pic.y, pic.w, pic.h);
-    drawOutline(ctx, art.outline, { x: pic.x + 10, y: pic.y + 10, w: pic.w - 20, h: pic.h - 20 }, { fill: art.colour, edge: SHARE_CARD_COLOURS.ink, edgeWidth: 1.5 });
-  }
-  ctx.strokeStyle = p.shadow;
-  ctx.lineWidth = 1;
-  ctx.strokeRect(pic.x, pic.y, pic.w, pic.h);
-  ctx.fillStyle = p.shadow;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
-  fittedText(ctx, art.placeName.toUpperCase(), { x: box.x + box.w / 2, y: box.y + box.h - 22, width: box.w - 32, max: 16, min: 10, family: 'Poppins', weight: '600' });
-}
-
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
 // The postmark: two rings, the place round the top, the day in the middle, and wavy lines across
@@ -622,9 +564,10 @@ export function drawBack(ctx, card, art, images) {
     fittedText(ctx, card.fromName, { x: middle - 40, y: H - inset - 96, width: box.w - 60, max: 44, min: 26, family: hand.family, weight: hand.weight });
   }
 
-  // The stamp and postmark
+  // The stamp (the decorative one picked for the place, in its own shape, at the box's top right)
+  // and the postmark
   const stamp = { x: W - inset - 46 - 168, y: inset + 30, w: 168, h: 208 };
-  drawStamp(ctx, art, images, stamp, p);
+  drawPostageStamp(ctx, stamp, art.postage, images.postage, { shade: p.shadow });
   drawPostmark(ctx, art, card.sentAt, { cx: stamp.x - 26, cy: stamp.y + 150, r: 76, linesTo: stamp.x + stamp.w - 10 }, p);
 
   // "To:" and the address lines (a name only)

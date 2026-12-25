@@ -127,6 +127,8 @@ export function AuthProvider({ children }) {
           ...(registerFormData.promoCode ? { promoCode: registerFormData.promoCode } : {}),
           // From an invite's link: the server makes the account verified and accepts the invite
           ...(registerFormData.inviteToken ? { inviteToken: registerFormData.inviteToken } : {}),
+          // From a sent trip's link: the server makes the account verified, so it can be saved at once
+          ...(registerFormData.tripOfferToken ? { tripOfferToken: registerFormData.tripOfferToken } : {}),
           // Where the visit started, kept on the account (docs/API.md "Where sign-ups come from")
           ...(signupSource ? { signupSource } : {}),
           // The "special offers" box, sent only when ticked (docs/API.md "Emails")

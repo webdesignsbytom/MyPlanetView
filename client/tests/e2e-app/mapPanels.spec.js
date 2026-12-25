@@ -191,7 +191,18 @@ test('a country ticket’s row of four buttons has lettering a size smaller, and
     const button = row.getByRole('button', { name });
     await expect(button).toBeVisible();
     expect(await size(button)).toBeCloseTo(13.5, 1);
+    // 25 Dec 2026, the user's wish: the row's lines a little closer, 18px
+    expect(await button.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))).toBeCloseTo(18, 1);
   }
+});
+
+// 25 Dec 2026, the user's wish: a country's ticket 5% wider (58.8rem) where the screen has room
+test('a country ticket is 58.8rem wide on a wide screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openMap(page);
+  const france = await openFrance(page);
+  const width = await france.evaluate((el) => el.closest('section').getBoundingClientRect().width);
+  expect(width).toBeCloseTo(58.8 * 16, 0);
 });
 
 // 19 Dec 2026, the user's wish: the lighter paper of the phone's header at every size

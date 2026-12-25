@@ -22,7 +22,7 @@ const TAG_BUTTON =
 function LuggageTagsCard({ progress, yours, ownMap, mapHref, onAdd = null, onShowList }) {
   const { stats, done } = cardNumbers(progress, yours);
   return (
-    <div data-card-option='tags' data-bucket-stats='' data-bucket-progress={done} className='grid w-full gap-8 justify-self-center lg:w-3/4'>
+    <div data-card-option='tags' data-bucket-stats='' data-bucket-progress={done} className='grid w-full gap-8 justify-self-center lg:w-[calc(100%-4rem)] xl:w-3/4'>
       <div className='relative grid'>
         {/* The rail the tags hang from */}
         <span aria-hidden='true' className='absolute inset-x-0 top-0 h-1.5 rounded-full bg-linear-to-r from-atlas-gold-muted via-atlas-gold to-atlas-gold-muted shadow-[0_2px_4px_var(--atlas-shadow)]' />

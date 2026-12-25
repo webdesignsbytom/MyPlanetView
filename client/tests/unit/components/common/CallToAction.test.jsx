@@ -109,9 +109,27 @@ describe('CallToAction', () => {
     ]);
     expect(links[0].className).toContain('btn-atlas');
     expect(links[1].className).toContain('btn-paper');
-    // The two share one cell beside the barcode
+    // The two share one cell
     expect(links[0].parentElement).toBe(links[1].parentElement);
     expect(links[0].parentElement.hasAttribute('data-cta-buttons')).toBe(true);
+  });
+
+  // 25 Dec 2026, the user: "i need these buttons to fit on one line, start by moving the barcode
+  // into the top part", then "the buttons might have to be in two rows"
+  it('puts its barcode at the top beside the title, and keeps each button’s words to one line', () => {
+    const { container } = show({ secondLink: { to: '/pricing', label: 'Compare plans' } });
+    const barcode = container.querySelector('[data-barcode]');
+    // In the top part with the kicker and title, at its right, none on a phone
+    expect(barcode.parentElement.contains(container.querySelector('#cta-heading'))).toBe(true);
+    expect(barcode.previousElementSibling.contains(container.querySelector('[data-cta-kicker]'))).toBe(true);
+    expect(barcode.parentElement.className.split(' ')).toEqual(expect.arrayContaining(['grid-cols-[minmax(0,1fr)_auto]', 'items-start']));
+    expect(barcode.className.split(' ')).toEqual(expect.arrayContaining(['hidden', 'sm:block']));
+    // Nothing beside the buttons now
+    const buttons = container.querySelector('[data-cta-buttons]');
+    expect(buttons.parentElement.querySelector('[data-barcode]')).toBeNull();
+    // Side by side where two fit, else stacked; the words on one line from sm
+    expect(buttons.className.split(' ')).toEqual(expect.arrayContaining(['sm:w-full', 'sm:grid-cols-[repeat(auto-fit,minmax(15.25rem,max-content))]']));
+    for (const link of buttons.querySelectorAll('a')) expect(link.className).toContain('sm:whitespace-nowrap');
   });
 
   it('starts both buttons’ words at one point, their arrows at the right, with one padding', () => {

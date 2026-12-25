@@ -1,6 +1,6 @@
-// First Class videos, kept in Cloudflare Stream (docs/API.md "Videos"): starting an upload
-// (the browser sends the file straight to Stream, resumably), saving it as a video on the
-// map, and Stream's notices. Stream converts every video, so every browser plays it.
+// First Class videos, kept in Mux (docs/API.md "Videos"): starting an upload (the browser
+// sends the file straight to Mux, resumably), saving it as a video on the map, and Mux's
+// notices. Mux converts every video, so every browser plays it.
 import crypto from 'node:crypto';
 import { DOMAINS, EVENT_MESSAGES, sendDataResponse, sendMessageResponse } from '../utils/responses/responses.js';
 import { logEvent } from '../utils/events/logEvent.js';
@@ -19,9 +19,18 @@ import {
   countryCapDetails,
   limitDetails,
 } from '../utils/planLimits.js';
-import { readUploadTicket, signUploadTicket, verifyStreamWebhook, videoStateFrom } from '../utils/streamTokens.js';
+import {
+  readUploadTicket,
+  signUploadTicket,
+  signedPlaybackIdOf,
+  verifyStreamWebhook,
+  videoSizeOf,
+  videoStateFrom,
+  videoTooLong,
+} from '../utils/streamTokens.js';
 import { STREAM_NOT_SET_UP, streamConfig, streamEnabled } from '../services/stream/streamConfig.js';
-import { createDirectUpload, deleteVideo, getVideo, updateVideo } from '../services/stream/streamApi.js';
+import { createDirectUpload, deleteAsset, getAsset, getUpload } from '../services/stream/streamApi.js';
+import { FRONTEND_ORIGINS } from '../utils/config.js';
 import { VIDEO_UPLOAD_HOURS, applyStreamNotice } from '../services/stream/videos.js';
 import { loadMapPlan } from '../services/travel/plans.js';
 import { countPhotosInCountry, createPhotoInDB, findPhotoById, findPhotoDetail } from '../domain/photos.js';
@@ -37,11 +46,16 @@ export const VIDEO_UPLOAD_MESSAGES = Object.freeze({
   invalid: 'Send the video’s size in bytes (up to 500 MB), its type (MP4 or MOV) and its length in seconds (up to 3 minutes).',
   ticket: 'That upload has expired or wasn’t started here. Start it again.',
   notArrived: 'The video hasn’t finished uploading yet.',
-  failed: 'Cloudflare couldn’t read that video. Try another file.',
+  failed: 'That video couldn’t be read. Try another file.',
 });
 
 const ticketSecret = () => process.env.BETTER_AUTH_SECRET || '';
 const isDuration = (value) => Number.isInteger(value) && value >= 1 && value <= VIDEO_MAX_SECONDS;
+// Mux takes the upload from one origin only: the page's own, when it's one of the site's
+const uploadOrigin = (req) => {
+  const origin = req.get('Origin');
+  return origin && FRONTEND_ORIGINS.includes(origin) ? origin : (FRONTEND_ORIGINS[0] ?? '*');
+};
 
 /** The map (or trip) and the owner's plan, as a photo upload checks them; null when a reply was sent. */
 async function videoTarget(req, res, mapId, tripId) {
@@ -68,6 +82,23 @@ async function videoTarget(req, res, mapId, tripId) {
   return { map, mapPlan };
 }
 
+// Mux makes the video a moment after the file's last piece arrives, and the browser saves
+// at once: a save asks again a few times before saying the upload hasn't finished
+const UPLOAD_CHECKS = 5;
+const UPLOAD_CHECK_MS = 750;
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The upload, once it's no longer waiting for its file (or after the last check); null when Mux has none. */
+async function finishedUpload(uploadId) {
+  let upload = null;
+  for (let check = 1; check <= UPLOAD_CHECKS; check += 1) {
+    upload = await getUpload(uploadId);
+    if (!upload || upload.status !== 'waiting' || check === UPLOAD_CHECKS) return upload;
+    await pause(UPLOAD_CHECK_MS);
+  }
+  return upload;
+}
+
 const videoLimits = async (planId, countryCode) => ({
   planId,
   kind: 'VIDEO',
@@ -76,7 +107,7 @@ const videoLimits = async (planId, countryCode) => ({
 
 // POST /maps/:mapId/videos/upload { bytes, contentType, durationS, tripId?, countryCode? }
 // -> { photoId, uploadUrl, ticket, expiresAt }: the browser sends the file to `uploadUrl`
-// (tus, resumable, no credentials), then saves it with the ticket
+// (in pieces, resumable, no credentials), then saves it with the ticket
 export const startVideoUploadHandler = handler(D, 'Start video upload', async (req, res) => {
   if (!streamEnabled()) return sendMessageResponse(res, 503, STREAM_NOT_SET_UP);
   const body = req.body || {};
@@ -108,22 +139,21 @@ export const startVideoUploadHandler = handler(D, 'Start video upload', async (r
 
   const photoId = crypto.randomUUID();
   const expiresAt = new Date(Date.now() + VIDEO_UPLOAD_HOURS * HOUR_MS);
-  const { uid, uploadUrl } = await createDirectUpload({
-    bytes: body.bytes,
-    // Stream refuses a longer one itself (the browser's reading of the length is trusted otherwise)
-    maxDurationSeconds: VIDEO_MAX_SECONDS + 1,
-    name: photoId,
-    expiresAt,
+  // Mux's video carries the photo id, for anyone looking at the account
+  const { uploadId, uploadUrl } = await createDirectUpload({
+    passthrough: photoId,
+    corsOrigin: uploadOrigin(req),
+    timeoutS: VIDEO_UPLOAD_HOURS * 60 * 60,
   });
   const ticket = signUploadTicket(
-    { photoId, uid, mapId: target.map.id, tripId, userId: req.user.id, bytes: body.bytes, durationS: body.durationS },
+    { photoId, uploadId, mapId: target.map.id, tripId, userId: req.user.id, bytes: body.bytes, durationS: body.durationS },
     { secret: ticketSecret(), expiresAt }
   );
   return sendDataResponse(res, 200, { photoId, uploadUrl, ticket, expiresAt });
 });
 
 // POST /maps/:mapId/videos { ticket, countryCode?, caption?, takenAt? } -> 201 { photo, newPlace }:
-// the upload, checked with Stream, saved as a video (PROCESSING until Stream has converted it)
+// the upload, checked with Mux, saved as a video (PROCESSING until Mux has converted it)
 export const saveVideoHandler = handler(D, 'Save video', async (req, res) => {
   if (!streamEnabled()) return sendMessageResponse(res, 503, STREAM_NOT_SET_UP);
   const body = req.body || {};
@@ -140,16 +170,20 @@ export const saveVideoHandler = handler(D, 'Save video', async (req, res) => {
   const takenAt = parseDateTime(body.takenAt);
   if (!takenAt.ok) return badRequest(req, res, D, EVENT_MESSAGES.invalidDate);
 
-  const video = await getVideo(ticket.uid);
-  if (!video || video.status?.state === 'pendingupload') return badRequest(req, res, D, VIDEO_UPLOAD_MESSAGES.notArrived);
-  if (videoStateFrom(video) === 'FAILED') {
-    await deleteVideo(ticket.uid).catch(() => {});
-    return badRequest(req, res, D, VIDEO_UPLOAD_MESSAGES.failed);
+  const upload = await finishedUpload(ticket.uploadId);
+  if (!upload || upload.status === 'waiting') return badRequest(req, res, D, VIDEO_UPLOAD_MESSAGES.notArrived);
+  // An upload that failed, was cancelled or timed out has no video
+  const video = upload.asset_id ? await getAsset(upload.asset_id) : null;
+  if (!video) return badRequest(req, res, D, VIDEO_UPLOAD_MESSAGES.failed);
+  const playbackId = signedPlaybackIdOf(video);
+  if (videoTooLong(video) || videoStateFrom(video) === 'FAILED' || !playbackId) {
+    await deleteAsset(video.id).catch(() => {});
+    return badRequest(req, res, D, videoTooLong(video) ? VIDEO_MESSAGES.duration : VIDEO_UPLOAD_MESSAGES.failed);
   }
 
   // As the map keeps places: a UK nation is the UK on a map that doesn't split it
   const countryCode = country.value ? placeOnMap(country.value, target.map.splitUk) : null;
-  const videoBytes = Number.isSafeInteger(video.size) && video.size > 0 ? video.size : ticket.bytes;
+  const size = videoSizeOf(video);
   const saved = await createPhotoInDB({
     photo: {
       id: ticket.photoId,
@@ -158,16 +192,18 @@ export const saveVideoHandler = handler(D, 'Save video', async (req, res) => {
       tripId: ticket.tripId ?? null,
       kind: 'VIDEO',
       durationS: Number(video.duration) > 0 ? Math.min(600, Math.ceil(Number(video.duration))) : ticket.durationS,
-      streamUid: ticket.uid,
+      streamUid: video.id,
+      streamPlaybackId: playbackId,
       videoState: videoStateFrom(video),
-      videoBytes,
+      // Mux says nothing of a video's size: the upload's counts
+      videoBytes: ticket.bytes,
       countryCode,
       caption: sanitizeText(body.caption, { maxLength: CAPTION_MAX }),
       takenAt: takenAt.value ?? null,
       latitude: null,
       longitude: null,
-      width: Number(video.input?.width) > 0 ? video.input.width : 1920,
-      height: Number(video.input?.height) > 0 ? video.input.height : 1080,
+      width: size?.width ?? 1920,
+      height: size?.height ?? 1080,
     },
     variants: [],
     landmarkMatches: [],
@@ -179,24 +215,20 @@ export const saveVideoHandler = handler(D, 'Save video', async (req, res) => {
   if (saved.refused) {
     // Unless the same ticket, saved twice at once, was saved by the other request (which
     // filled the cap this one was refused at): that video is in use
-    if (!(await findPhotoById(ticket.photoId))) await deleteVideo(ticket.uid).catch(() => {});
+    if (!(await findPhotoById(ticket.photoId))) await deleteAsset(video.id).catch(() => {});
     return conflict(req, res, D, saved.refused, saved.limit);
   }
-  // Stream's own record names the row, for anyone looking at the account
-  await updateVideo(ticket.uid, { meta: { photoId: ticket.photoId, mapId: target.map.id } }).catch((err) =>
-    console.error('[stream] meta not set:', err.message)
-  );
   logEvent(createPhotoEvent({ user: req.user, action: 'Create Success', id: ticket.photoId, detail: `map=${target.map.id} kind=VIDEO`, statusCode: 201 }));
   return sendDataResponse(res, 201, { photo: await photoDetailView(await findPhotoDetail(ticket.photoId), 'OWNER'), newPlace: saved.newPlace ?? null });
 });
 
-// POST /api/videos/stream-webhook (raw body, mounted before the JSON parser): Stream's
-// notice that a video is ready, or failed. Checked with the webhook secret.
+// POST /api/videos/stream-webhook (raw body, mounted before the JSON parser): Mux's notice
+// that a video is ready, or failed. Checked with the webhook's signing secret.
 export const streamWebhookHandler = async (req, res) => {
   const { webhookSecret } = streamConfig();
   if (!webhookSecret) return res.status(503).json({ status: 'error', message: STREAM_NOT_SET_UP });
   const raw = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : '';
-  if (!verifyStreamWebhook({ header: req.get('Webhook-Signature'), body: raw, secret: webhookSecret })) {
+  if (!verifyStreamWebhook({ header: req.get('Mux-Signature'), body: raw, secret: webhookSecret })) {
     return res.status(400).json({ status: 'fail', message: 'Bad signature.' });
   }
   try {

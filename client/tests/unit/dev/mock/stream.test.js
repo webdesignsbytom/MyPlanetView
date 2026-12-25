@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   MOCK_CONVERT_MS,
   MOCK_STREAM_ORIGIN,
-  answerTus,
+  answerUpload,
   convertMockVideo,
   createMockStreamUpload,
   deleteMockStreamVideo,
@@ -16,7 +16,8 @@ polyfillBlobReads();
 // A browser can't decode these made-up files: the thumbnails are the stand-in's
 vi.mock('@/dev/mock/videoThumbnail', () => ({ makeMockThumbnails: vi.fn(async () => ({ thumb: 'blob:thumb', display: 'blob:display' })) }));
 
-const PATCH_HEADERS = (offset) => ({ 'content-type': 'application/offset+octet-stream', 'upload-offset': String(offset) });
+// A piece's Content-Range: its first and last byte, of the whole file's `total`
+const RANGE = (from, size, total) => ({ 'content-range': `bytes ${from}-${from + size - 1}/${total}` });
 const clean = () => videoBlob(box('ftyp', 'isom'), box('moov', box('mvhd', new Uint8Array(8))));
 const withLocation = () => videoBlob(box('ftyp', 'isom'), box('moov', new Uint8Array([0xa9, 0x78, 0x79, 0x7a])));
 
@@ -25,44 +26,38 @@ beforeEach(() => {
   objectUrls = stubObjectUrls();
 });
 
-describe('a tus upload', () => {
+describe('an upload in pieces, as Mux’s', () => {
   it('makes an upload with its own address', () => {
     const { uid, uploadUrl } = createMockStreamUpload({ bytes: 10 });
-    expect(uid).toMatch(/^[0-9a-f]{32}$/);
-    expect(uploadUrl).toBe(`${MOCK_STREAM_ORIGIN}/tus/${uid}`);
-    expect(MOCK_CONVERT_MS).toBe(4000);
+    expect(uploadUrl).toBe(`${MOCK_STREAM_ORIGIN}/upload/${uid}`);
     expect(mockStreamVideo(uid)).toEqual({ arrived: false, size: 0 });
   });
 
-  it('answers 404 for an upload it doesn’t have, and 405 for a method tus doesn’t use', async () => {
-    expect((await answerTus('HEAD', `${MOCK_STREAM_ORIGIN}/tus/nope`, {})).status).toBe(404);
+  it('answers 404 for an upload it doesn’t have, and 405 for anything but a PUT', async () => {
+    expect((await answerUpload('PUT', `${MOCK_STREAM_ORIGIN}/upload/nope`, {})).status).toBe(404);
     const { uploadUrl } = createMockStreamUpload({ bytes: 5 });
-    expect((await answerTus('POST', uploadUrl, {})).status).toBe(405);
+    expect((await answerUpload('POST', uploadUrl, {})).status).toBe(405);
   });
 
-  it('says how much has arrived on a HEAD', async () => {
-    const { uploadUrl } = createMockStreamUpload({ bytes: 5 });
-    const { status, headers } = await answerTus('HEAD', uploadUrl, {});
-    expect(status).toBe(200);
-    expect(headers).toMatchObject({ 'Tus-Resumable': '1.0.0', 'Upload-Offset': '0', 'Upload-Length': '5' });
-  });
-
-  it('refuses a piece of the wrong type, at the wrong offset or past the end', async () => {
+  it('refuses a piece without its range, of another size, past a gap or of another file', async () => {
     const { uploadUrl } = createMockStreamUpload({ bytes: 4 });
-    expect((await answerTus('PATCH', uploadUrl, { 'content-type': 'video/mp4', 'upload-offset': '0' }, new Blob(['ab']))).status).toBe(415);
-    expect((await answerTus('PATCH', uploadUrl, PATCH_HEADERS(0), 'ab')).status).toBe(415);
-    expect((await answerTus('PATCH', uploadUrl, PATCH_HEADERS(2), new Blob(['ab']))).status).toBe(409);
-    expect((await answerTus('PATCH', uploadUrl, PATCH_HEADERS(0), new Blob(['abcde']))).status).toBe(413);
+    expect((await answerUpload('PUT', uploadUrl, {}, new Blob(['ab']))).status).toBe(400);
+    expect((await answerUpload('PUT', uploadUrl, RANGE(0, 2, 4), 'ab')).status).toBe(400);
+    expect((await answerUpload('PUT', uploadUrl, RANGE(0, 3, 4), new Blob(['ab']))).status).toBe(400);
+    expect((await answerUpload('PUT', uploadUrl, RANGE(2, 2, 4), new Blob(['ab']))).status).toBe(400);
+    expect((await answerUpload('PUT', uploadUrl, RANGE(0, 2, 9), new Blob(['ab']))).status).toBe(400);
   });
 
-  it('takes a clean video in pieces, and has it once the last one is in', async () => {
+  it('takes a clean video in pieces, saying how far it’s got, and has it once the last one is in', async () => {
     const file = clean();
     const { uid, uploadUrl } = createMockStreamUpload({ bytes: file.size });
-    const first = await answerTus('PATCH', uploadUrl, PATCH_HEADERS(0), file.slice(0, 10));
-    expect(first).toEqual({ status: 204, headers: { 'Tus-Resumable': '1.0.0', 'Upload-Offset': '10' } });
+    const first = await answerUpload('PUT', uploadUrl, RANGE(0, 10, file.size), file.slice(0, 10));
+    expect(first).toEqual({ status: 308, headers: { Range: 'bytes=0-9' } });
     expect(mockStreamVideo(uid).arrived).toBe(false);
-    const last = await answerTus('PATCH', uploadUrl, PATCH_HEADERS(10), file.slice(10));
-    expect(last.status).toBe(204);
+    // The same piece again (its answer lost) changes nothing
+    expect(await answerUpload('PUT', uploadUrl, RANGE(0, 10, file.size), file.slice(0, 10))).toEqual(first);
+    const last = await answerUpload('PUT', uploadUrl, RANGE(10, file.size - 10, file.size), file.slice(10));
+    expect(last.status).toBe(200);
     expect(mockStreamVideo(uid)).toEqual({ arrived: true, size: file.size });
   });
 
@@ -70,9 +65,9 @@ describe('a tus upload', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const file = withLocation();
     const { uid, uploadUrl } = createMockStreamUpload({ bytes: file.size });
-    expect((await answerTus('PATCH', uploadUrl, PATCH_HEADERS(0), file)).status).toBe(403);
+    expect((await answerUpload('PUT', uploadUrl, RANGE(0, file.size, file.size), file)).status).toBe(403);
     expect(mockStreamVideo(uid).arrived).toBe(false);
-    expect((await answerTus('HEAD', uploadUrl, {})).headers['Upload-Offset']).toBe('0');
+    expect((await answerUpload('PUT', uploadUrl, RANGE(0, 2, file.size), file.slice(0, 2))).headers).toEqual({ Range: 'bytes=0-1' });
   });
 
   it('forgets a deleted upload', () => {
@@ -85,7 +80,7 @@ describe('a tus upload', () => {
 describe('converting', () => {
   async function arrived(file) {
     const { uid, uploadUrl } = createMockStreamUpload({ bytes: file.size });
-    await answerTus('PATCH', uploadUrl, PATCH_HEADERS(0), file);
+    await answerUpload('PUT', uploadUrl, RANGE(0, file.size, file.size), file);
     return uid;
   }
 

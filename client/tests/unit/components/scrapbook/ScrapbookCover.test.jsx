@@ -7,6 +7,7 @@ import { render } from '@testing-library/react';
 import ScrapbookCover from '@/components/scrapbook/ScrapbookCover';
 import { modelForLandmark } from '@/utils/map/celebrationModels';
 import { modelPictures } from '@/utils/scrapbook/modelPictures';
+import { sceneForPlace } from '@/utils/scrapbook/stampScenes';
 
 const LANDMARKS = [
   { id: 'lm-eiffel', name: 'Eiffel Tower', wikidataId: 'Q243', countryCode: 'FR' },
@@ -46,10 +47,13 @@ describe('ScrapbookCover', () => {
     for (const model of models) expect(model.getAttribute('alt')).toBe('');
   });
 
-  it('franks the first sight’s country, its stamp loaded at once as it’s at the top', () => {
+  // 25 Dec 2026, the user: "replace any stamps on the site with these": a decorative stamp, its
+  // scene picked for the country, no landmark model
+  it('franks the first sight’s country with the decorative stamp picked for it', () => {
     render(<ScrapbookCover headingId='h' seen={seen('lm-colosseum', 'lm-eiffel')} landmarkById={byId} />);
     expect(cover().querySelector('[data-postmark] textPath').textContent).toBe('ITALY');
-    expect(cover().querySelector('[data-postage-stamp] img').getAttribute('loading')).toBe('eager');
+    expect(cover().querySelector(`[data-postage-stamp] [data-stamp-scene="${sceneForPlace('IT')}"]`)).toBeTruthy();
+    expect(cover().querySelector('[data-postage-stamp] img')).toBeNull();
   });
 
   it('keeps its art from screen readers, and the ribbon’s words too, as the h1 says it', () => {

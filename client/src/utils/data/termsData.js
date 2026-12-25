@@ -37,9 +37,11 @@ const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[co
 // as proof to the others in them, and keep each person's final place (JOBS.md job 23)
 // 1.21.0 (21 Dec 2026): your content is never used in our own marketing, said plainly (the user's
 // wish, for the home page's promise; docs/business/SELLING-POINTS.md "Your photos are yours")
+// 1.22.0 (25 Dec 2026): First Class videos are kept by Mux, no longer Cloudflare Stream
+// 1.23.0 (25 Dec 2026): all 3 free maps are on the account's plan, none on Economy (the user's wish)
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-21',
-  version: '1.21.0',
+  lastUpdated: '2026-12-25',
+  version: '1.23.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -205,7 +207,7 @@ export const TermsSectionsArray = [
     content: [
       'A change of plan takes effect straight away. Moving up, you pay the difference for the rest of the period; moving down, the difference comes off your next payment.',
       `Nothing is deleted when you move down or a plan ends. Your photos, the originals already kept and your videos all stay. A country already over the new plan’s limit keeps its photos but takes no more; on ${PLANS.FREE.name}, new uploads keep a print-quality copy instead of the original; and videos stay viewable, but no new ones can be added.`,
-      'Every account has 3 maps free: your main map, on your plan, and two more on Economy. Each extra map you pay for puts one more map on your plan. Maps you stop paying for are never deleted either: they go back to Economy while one of your free maps is spare, and otherwise stay viewable and shareable but take no new photos until they are paid for again. Your main map always stays on your plan, and you choose which of the others do.',
+      'Every account has 3 maps free, all on your plan. Each extra map you pay for puts one more map on your plan. Maps you stop paying for are never deleted either: they carry on as one of your free maps while one is spare, and otherwise stay viewable and shareable but take no new photos until they are paid for again. Your main map always stays on your plan, and you choose which of the others do.',
       `A map someone hands over to you keeps working fully for ${TRANSFER_GRACE_DAYS} days, so you have time to add an extra map for it if you need one.`,
     ],
   },
@@ -411,7 +413,7 @@ export const PrivacySectionsArray = [
     title: 'Who else handles it',
     group: 'policies',
     content: [
-      'We use a small number of providers to run the site, each bound to use your data only on our instructions: Cloudflare (photo storage, R2, and First Class videos, Stream), Vercel (the server), InMotion Hosting (the website), Stripe (payments), Printful (making and posting print shop orders), our database host and our email provider.',
+      'We use a small number of providers to run the site, each bound to use your data only on our instructions: Cloudflare (photo storage, R2), Mux (First Class videos), Vercel (the server), InMotion Hosting (the website), Stripe (payments), Printful (making and posting print shop orders), our database host and our email provider.',
       `Google Analytics runs only if you accept analytics cookies. Besides the pages viewed (and, when you arrive from a link marked with where it was posted, such as a creator’s link on TikTok, that place), it then counts a few things done on the site, so we can see where people get stuck: ${listWords(ANALYTICS_EVENT_WORDS.map((item) => item.words))}. Never your name, email address, map, photos, places, or any link or code.`,
       'We never sell your data or share it with advertisers. We would only disclose it if the law required us to.',
       'Some providers may process data outside the UK. Where they do, they use approved safeguards such as standard contractual clauses.',

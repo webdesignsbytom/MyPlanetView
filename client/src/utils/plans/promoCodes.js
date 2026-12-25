@@ -69,7 +69,7 @@ export const promoOfferWords = (promo) => (promo?.freePlan ? `${planOf(promo.fre
 export const promoOfferText = ({ code, freePlan, fromFriend = null, trialDays }) => {
   if (freePlan) return `${code}: ${planOf(freePlan).name} is yours, free for life. It starts once you’ve verified your email address.`;
   const days = trialDays || (fromFriend ? FRIEND_TRIAL_DAYS : CREATOR_TRIAL_DAYS);
-  return `${fromFriend ? `${fromFriend} invited you` : code}: your ${firstFreeWords(days)} of ${PAID_PLAN_NAMES} ${days === 30 ? 'is' : 'are'} free. Choose one on your account page once your email is verified. Stripe asks for a card, and nothing is charged for ${days} days.`;
+  return `${fromFriend ? `${fromFriend} invited you` : code}: your ${firstFreeWords(days)} of ${PAID_PLAN_NAMES} ${days === 30 ? 'is' : 'are'} free. Choose one on the next page. Stripe asks for a card, and nothing is charged for ${days} days.`;
 };
 
 /** A member's invite link: the sign-up page on this site, with their code filled in. */

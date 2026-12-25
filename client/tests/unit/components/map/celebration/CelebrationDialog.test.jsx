@@ -482,7 +482,7 @@ describe('CelebrationDialog', () => {
       expect(medal.getAttribute('aria-hidden')).toBe('true');
       // Coming down last, after the gold has filled the country (24 Dec 2026)
       expect(medal.getAttribute('class')).toContain('celebration-slam-late');
-      expect(medal.style.getPropertyValue('--slam-delay')).toBe('2.3s');
+      expect(medal.style.getPropertyValue('--slam-delay')).toBe('1.3s');
       // The site's gold medal on its ribbon (19 Dec 2026)
       expect(medal.querySelector('img[data-medal-art="gold"]').getAttribute('src')).toBe(medalUrl('gold', { ribbon: true }));
       // On the pass's stub, beside its words, with no passport stamp
@@ -690,29 +690,42 @@ describe('CelebrationDialog', () => {
       expect(dialog.querySelector('[data-celebration-picture]').className).toContain('lg:nophone:h-[26rem]');
     });
 
-    it('lands a plane where a landmark’s model pops up, in its picture as tall as before', () => {
+    // 25 Dec 2026, the user's pick from the lab, in place of the plane ("on phones ... the
+    // landmark is hidden"): a pin drops and the model springs up, held to its picture
+    it('drops a pin where a landmark’s model springs up out of the ground, no plane, the model held to its taller picture', () => {
       const { dialog } = open(tick('lm-eiffel'));
       const landing = dialog.querySelector('[data-celebration-landing="landmark"]');
-      expect(landing.querySelector('[data-celebration-plane]')).not.toBeNull();
+      expect(landing.querySelector('[data-celebration-pin]').getAttribute('class')).toContain('celebration-pin');
+      expect(landing.querySelector('[data-celebration-plane]')).toBeNull();
+      expect(landing.querySelector('[data-celebration-rings]').style.getPropertyValue('--ring-delay')).toBe('0.55s');
       const model = landing.querySelector('[data-celebration-model="eiffel-tower"]');
-      expect(model.parentElement.className).toContain('celebration-pop-late');
+      // Springing up from its foot, in a row a set height, so it can't run under the pass
+      expect(model.parentElement.className).toContain('celebration-rise');
+      expect(model.parentElement.className).toContain('grid-rows-[minmax(0,1fr)]');
+      expect(model.className).toContain('max-h-full');
       expect(model.className).not.toContain('animate-model-pop');
-      expect(dialog.querySelector('[data-celebration-picture]').className).toContain('lg:nophone:h-72');
+      const picture = dialog.querySelector('[data-celebration-picture]').className;
+      expect(picture).toMatch(/(^| )h-72( |$)/);
+      expect(picture).not.toMatch(/(^| )h-56( |$)/);
+      expect(picture).toContain('lg:nophone:h-72');
     });
 
-    it('pops a landmark’s photo up where it lands, the print not popping up on its own', () => {
+    it('springs a landmark’s photo up where the pin drops, the print not popping up on its own', () => {
       const { dialog } = open(tick('lm-louvre', { photoUrl: 'https://photos.example/p1.webp' }));
       const print = dialog.querySelector('[data-celebration-landing="landmark"] figure');
       expect(print.className).not.toContain('animate-model-pop');
-      expect(print.parentElement.className).toContain('celebration-pop-late');
+      expect(print.parentElement.className).toContain('celebration-rise');
+      expect(dialog.querySelector('[data-celebration-pin]')).not.toBeNull();
     });
 
-    it('has the stars wait for the plane, each after its own delay; confetti falls; the pass slides in; the stamp comes down after', () => {
+    it('has the stars wait for the plane or the pin, each after its own delay; confetti falls; the pass slides in; the stamp comes down after', () => {
       for (const celebration of [visit, tick('lm-eiffel')]) {
         const { dialog, unmount } = open(celebration);
-        const own = burstStars(celebration.kind === 'country' ? 'FR' : 'lm-eiffel').map((star) => star.delay + 1650);
+        // The plane lands at 1.6 s; the pin drops sooner, its stars from 0.75 s
+        const after = celebration.kind === 'country' ? 1650 : 750;
+        const own = burstStars(celebration.kind === 'country' ? 'FR' : 'lm-eiffel').map((star) => star.delay + after);
         expect(starDelays(dialog)).toEqual(own);
-        expect(dialog.parentElement.querySelector('[data-celebration-confetti]').children).toHaveLength(90);
+        expect(dialog.parentElement.querySelector('[data-celebration-confetti]').children).toHaveLength(155);
         expect(dialog.querySelector('[data-celebration-ticket]').className).toContain('celebration-pass-in');
         expect(dialog.querySelector('[data-celebration-stamp]').className).toContain('celebration-slam-late');
         unmount();
@@ -732,28 +745,40 @@ describe('CelebrationDialog', () => {
         const timing = CELEBRATION_TIMING[celebration.kind];
         expect(starDelays(dialog)).toEqual(burstStars(seeds[celebration.kind]).map((star) => star.delay + Math.round(timing.stars * 1000)));
         const confetti = [...dialog.parentElement.querySelector('[data-celebration-confetti]').children];
-        expect(confetti).toHaveLength(90);
+        expect(confetti).toHaveLength(155);
         expect(Math.min(...confetti.map((piece) => parseInt(piece.style.getPropertyValue('--confetti-delay'), 10)))).toBeGreaterThanOrEqual(Math.round(timing.confetti * 1000));
-        expect(dialog.querySelector('[data-celebration-rings]').style.getPropertyValue('--ring-delay')).toBe(`${timing.rings}s`);
+        // A One Shot has a shine across its photo instead of the rings (25 Dec 2026)
+        if (celebration.kind === 'oneShot') {
+          expect(dialog.querySelector('[data-celebration-rings]')).toBeNull();
+          expect(dialog.querySelector('[data-celebration-glint]').style.getPropertyValue('--glint-delay')).toBe(`${timing.glint}s`);
+        } else {
+          expect(dialog.querySelector('[data-celebration-rings]').style.getPropertyValue('--ring-delay')).toBe(`${timing.rings}s`);
+        }
         expect(dialog.querySelector('[data-celebration-ticket]').className).toContain('celebration-pass-in');
         const stamp = dialog.querySelector('[data-celebration-stub] [aria-hidden="true"][style]');
         expect(stamp.className).toContain('celebration-slam-late');
         expect(stamp.style.getPropertyValue('--slam-delay')).toBe(`${timing.stamp}s`);
-        // The stamp after everything else has come in
-        expect(timing.stamp).toBeGreaterThan(timing.stars);
+        // The stamp a second after the pass starts sliding in (at 0.3 s)
+        expect(timing.stamp).toBe(1.3);
         unmount();
       }
     });
 
-    it('opens a One Shot with the camera’s flash, its print dropping in and its photo developing, no plane', () => {
+    // 25 Dec 2026, the user's pick from the lab (its 9, Glint), in place of the camera's flash and
+    // the rings: "the circles that expand are terrible and dont really make sense"
+    it('opens a One Shot with its print dropping in and its photo developing, then a shine across it and sparkles at its corners: no flash, no rings, no plane', () => {
       const { dialog } = open(seen);
       const shot = dialog.querySelector('[data-celebration-shot]');
-      expect(shot.querySelector('[data-celebration-flash]').className).toContain('celebration-flash');
+      expect(shot.querySelector('[data-celebration-flash]')).toBeNull();
       const print = shot.querySelector('[data-celebration-print]');
       expect(print.className).toContain('celebration-print-drop');
       expect(print.className).not.toContain('animate-model-pop');
+      // The map's own photo of it, developing
+      expect(print.querySelector('img').getAttribute('src')).toBe('https://photos.example/p1.webp');
       expect(print.querySelector('img').className).toContain('celebration-develop');
-      expect(shot.querySelector('[data-celebration-rings]')).not.toBeNull();
+      expect(print.querySelector('[data-celebration-glint]').className).toContain('celebration-glint');
+      expect(print.querySelectorAll('[data-celebration-sparkle]')).toHaveLength(3);
+      expect(shot.querySelector('[data-celebration-rings]')).toBeNull();
       expect(dialog.querySelector('[data-celebration-plane]')).toBeNull();
       expect(dialog.querySelector('[data-celebration-one-shot-stamp]').className).toContain('celebration-slam-late');
     });

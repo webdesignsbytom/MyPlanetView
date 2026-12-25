@@ -13,7 +13,7 @@ import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import { PICTURE_LOADING_CLASS } from '@/components/common/AppImage';
 import PictureLoading from '@/components/common/PictureLoading';
 // Pictures
-import worldMap from '@/assets/faq/world-map-480.webp';
+import worldMap from '@/assets/faq/whole-world-480.webp';
 
 const SPINNER_SIZES = [
   { key: 'xs', props: { xs: true }, name: 'Extra small' },

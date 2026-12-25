@@ -17,12 +17,13 @@ The detail docs:
 
 Last updated: 20 Dec 2026.
 
-1. Special category of seen animals? nudibranch?  
+1. Add a pet to passport?
 
 ## 1. Going live, in order
 
 ### The test site, now
 1. Finish setting up the test site, then try every payment with a test card: see [launch/TEST-SITE.md](launch/TEST-SITE.md).
+   - Before sending trips (25 Dec 2026) goes into `master`, add its migration (`20261225120000_trip_offers`) to the test site's database. In `server/`, run `DOTENV_CONFIG_PATH=<live env file> npx prisma migrate deploy`. Run `npx prisma migrate deploy` for your local database too.
 
 ### The domain and the name
 2. Point myplanetview.me at InMotion (bought on 20 Dec 2026; already the domain in `constants.js` and `siteConstants.js`), with `www.` redirecting to it, and upload the coming-soon page there until launch, then verify the domain in Search Console and Bing: see [../coming-soon/README.md](../coming-soon/README.md).
@@ -48,7 +49,7 @@ Last updated: 20 Dec 2026.
 16. Vercel: the API on `api.myplanetview.me`, and every production key set (LAUNCH-CHECKLIST section 3).
 17. Resend: the domain verified and the sending address set (LAUNCH-CHECKLIST section 3).
 18. Stripe, live: the products and prices (founding and other currencies included), the webhook and its events, the customer portal (with cancelling turned on: the account page's Economy ticket opens Stripe's cancel page), renewal reminders, failed payments ending in a cancel (LAUNCH-CHECKLIST section 3).
-19. Cloudflare Stream: turned on, with its keys, signing key and webhook (LAUNCH-CHECKLIST section 3).
+19. Mux (videos): both environments are made and the dev one's token and signing key are set (25 Dec 2026). Left: the production environment's access token and signing key, in the live env file and Vercel; then, once the Mux code is live on Vercel, the production webhook (Settings, Webhooks, to `<live API>/api/videos/stream-webhook`) and its signing secret as `MUX_WEBHOOK_SECRET`; a card on the Mux account before launch (LAUNCH-CHECKLIST section 3).
 20. Cut the client's env example files down to `VITE_API_URL`, `VITE_MEDIA_CDN` and `VITE_ANALYTICS_ID` (Claude may not edit them).
 
 ### Code changes once the services exist

@@ -34,6 +34,9 @@ describe('redactUrl', () => {
     );
     expect(redactUrl('/api/invites/abcDEF123_-xyz')).toBe('/api/invites/:token');
     expect(redactUrl('/api/invites/accept')).toBe('/api/invites/accept');
+    expect(redactUrl('/api/trip-offers/abcDEF123_-xyz')).toBe('/api/trip-offers/:token');
+    expect(redactUrl('/api/trip-offers/accept')).toBe('/api/trip-offers/accept');
+    expect(redactUrl('/api/trip-offers/decline')).toBe('/api/trip-offers/decline');
     expect(redactUrl('/api/auth/reset-password/Tok3n?callbackURL=https%3A%2F%2Fsite%2Freset')).toBe(
       '/api/auth/reset-password/:token?callbackURL=:redacted'
     );

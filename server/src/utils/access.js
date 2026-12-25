@@ -67,7 +67,7 @@ export const isOwner = (role) => role === ROLES.OWNER;
 export const canDeleteTrip = (mapRole) => canEdit(mapRole);
 
 /** Viewers never see hidden photos. */
-// A video shows below editor only once Stream has converted it (videoState READY)
+// A video shows below editor only once Mux has converted it (videoState READY)
 export const canSeePhoto = (role, photo) =>
   canView(role) &&
   (!photo?.hidden || canEdit(role)) &&

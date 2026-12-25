@@ -98,6 +98,8 @@ describe('PricingPlanCard', () => {
     expect(container.querySelector('[data-ticket-yearly]').textContent).toBe(`Billed ${price('REGULAR', 'YEAR')} a year: about four months free`);
     expect(container.querySelector('[data-ticket-monthly]').textContent).toBe(`or ${price('REGULAR', 'MONTH')} paid monthly`);
     expect(linkText(container)).toBe(`Start with ${PLANS.REGULAR.name}`);
+    // Carried through sign-up to the plan page after it (25 Dec 2026)
+    expect(container.querySelector('a').getAttribute('href')).toBe('/sign-up?plan=business');
   });
 
   // 29 Nov 2026, the user's wish

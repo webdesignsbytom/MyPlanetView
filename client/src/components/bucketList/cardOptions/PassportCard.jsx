@@ -44,7 +44,7 @@ const OUTLINE =
 function PassportCard({ progress, yours, ownMap, mapHref, onAdd = null, onShowList }) {
   const { stats, done, items } = cardNumbers(progress, yours);
   return (
-    <div data-card-option='passport' data-bucket-stats='' data-bucket-progress={done} className='grid w-full gap-6 justify-self-center lg:w-3/4'>
+    <div data-card-option='passport' data-bucket-stats='' data-bucket-progress={done} className='grid w-full gap-6 justify-self-center lg:w-[calc(100%-4rem)] xl:w-3/4'>
       {/* The passport: its leather round the page */}
       <div className='rounded-2xl bg-linear-to-br from-atlas-raised to-atlas-deep p-3 shadow-[0_10px_24px_var(--atlas-shadow)] sm:p-4'>
         <div className='bucket-visa-page grid gap-5 rounded-lg px-5 py-5 text-atlas-deep sm:px-8 sm:py-6'>

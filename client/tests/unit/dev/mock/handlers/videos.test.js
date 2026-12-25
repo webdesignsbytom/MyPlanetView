@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { answerTus } from '@/dev/mock/stream';
+import { answerUpload } from '@/dev/mock/stream';
 import { setMockPlan } from '@/dev/mock/plans';
 import { FRAN_MAP, HOME_MAP, SAM_MAP, USER, box, db, freshStore, get, polyfillBlobReads, post, registerAllRoutes, signOut, stubObjectUrls, videoBlob } from '../mockApi';
 
@@ -15,13 +15,13 @@ beforeEach(() => {
 
 const file = (location = false) => videoBlob(box('ftyp', 'isom'), box('moov', location ? new Uint8Array([0xa9, 0x78, 0x79, 0x7a]) : box('mvhd', new Uint8Array(8))));
 const start = (body = {}) => post(`/api/maps/${HOME_MAP}/videos/upload`, { bytes: file().size, contentType: 'video/mp4', durationS: 12, ...body });
-const send = (url, blob) => answerTus('PATCH', url, { 'content-type': 'application/offset+octet-stream', 'upload-offset': '0' }, blob);
+const send = (url, blob) => answerUpload('PUT', url, { 'content-range': `bytes 0-${blob.size - 1}/${blob.size}` }, blob);
 
 describe('starting a video upload', () => {
-  it('gives a Stream upload address and a ticket on First Class', async () => {
+  it('gives a Mux upload address and a ticket on First Class', async () => {
     const { status, data } = await start({ countryCode: 'fr' });
     expect(status).toBe(200);
-    expect(data.uploadUrl).toMatch(/^https:\/\/mock-stream\.myplanetview\.local\/tus\/[0-9a-f]{32}$/);
+    expect(data.uploadUrl).toMatch(/^https:\/\/mock-stream\.myplanetview\.local\/upload\/[0-9a-f]{32}$/);
     expect(data.ticket).toMatch(/^mock-ticket-/);
     expect(Date.parse(data.expiresAt) - Date.now()).toBeGreaterThan(5 * 3600000);
   });
@@ -55,7 +55,7 @@ describe('starting a video upload', () => {
 describe('saving a video', () => {
   it('saves it PROCESSING, hidden from viewers until it’s READY', { timeout: 20000 }, async () => {
     const { data } = await start();
-    expect((await send(data.uploadUrl, file())).status).toBe(204);
+    expect((await send(data.uploadUrl, file())).status).toBe(200);
     const saved = await post(`/api/maps/${HOME_MAP}/videos`, { ticket: data.ticket, countryCode: 'FR', caption: ' Sunset ' });
     expect(saved.status).toBe(201);
     expect(saved.data.photo).toMatchObject({ kind: 'VIDEO', videoState: 'PROCESSING', countryCode: 'FR', caption: 'Sunset', durationS: 12, thumbUrl: null });

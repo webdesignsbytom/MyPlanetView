@@ -56,6 +56,9 @@ export const MAP_PAGE_URL = '/map'; // your default map
 export const MAP_BY_ID_PAGE_URL = '/maps/:mapId';
 export const TRIP_PAGE_URL = '/trips/:tripId';
 export const WELCOME_PAGE_URL = '/welcome'; // onboarding after sign-up
+// Straight after sign-up, before the map's setup (25 Dec 2026, the user's wish): pick a plan and
+// go on to pay, or carry on with Economy. Under /welcome, so browser-only with it.
+export const WELCOME_PLAN_PAGE_URL = '/welcome/plan';
 export const SHARED_PAGE_URL = '/shared/:code'; // a share link, no sign-in
 // A map with link access on, framed on someone's own website (23 Nov 2026): the map alone
 export const EMBED_PAGE_URL = '/embed/:code';
@@ -72,6 +75,9 @@ export const postcardPath = (code) => `/postcard/${encodeURIComponent(code)}`;
 /** Is this address a framed map? (App shows no cookie pop-up there: it's someone else's page.) */
 export const isEmbedPath = (pathname) => String(pathname).toLowerCase().startsWith(`${EMBED_PAGE_URL.split('/:')[0]}/`);
 export const INVITE_PAGE_URL = '/invite/:token'; // accept an emailed invite
+// A trip sent to someone who was there (docs/API.md "Sending a trip"): its emailed token, or its id
+// from "Sent to you" in Your maps
+export const SENT_TRIP_PAGE_URL = '/sent-trip/:key';
 
 export const mapPath = (mapId) => `/maps/${encodeURIComponent(mapId)}`;
 // The passport (landmark book) of a map, and of a map opened from its share link
@@ -99,6 +105,7 @@ export const mapTripsPath = (mapId) => `${mapPath(mapId)}/trips`;
 export const sharedPath = (code) => `/shared/${encodeURIComponent(code)}`;
 export const sharedPassportPath = (code) => `/shared/${encodeURIComponent(code)}/passport`;
 export const tripPath = (tripId) => `/trips/${encodeURIComponent(tripId)}`;
+export const sentTripPath = (key) => `/sent-trip/${encodeURIComponent(key)}`;
 // Friends challenges (signed in), and a challenge's join link (anyone; the code is a secret)
 export const CHALLENGES_PAGE_URL = '/challenges';
 export const CHALLENGE_PAGE_URL = '/challenges/:challengeId';
@@ -236,6 +243,7 @@ export const CLIENT_ONLY_ROUTE_PREFIXES = [
   SHOW_PAGE_URL.split('/:')[0],
   POSTCARD_PAGE_URL.split('/:')[0],
   INVITE_PAGE_URL.split('/:')[0],
+  SENT_TRIP_PAGE_URL.split('/:')[0],
   CHALLENGES_PAGE_URL,
   VS_PAGE_URL,
   GIFTS_PAGE_URL,
@@ -289,6 +297,8 @@ export const ANALYTICS_EXCLUDED_PREFIXES = [
   // Its query is a signed link to someone's account
   UNSUBSCRIBE_PAGE_URL,
   INVITE_PAGE_URL.split('/:')[0],
+  // A sent trip's token
+  SENT_TRIP_PAGE_URL.split('/:')[0],
   RESET_PASS_PAGE_URL.split('/:')[0],
   VERIFY_EMAIL_PAGE_URL.split('/:')[0],
 ];
@@ -315,6 +325,7 @@ export const ANALYTICS_REDACTED_ROUTES = [
   SHOW_PAGE_URL,
   POSTCARD_PAGE_URL,
   INVITE_PAGE_URL,
+  SENT_TRIP_PAGE_URL,
   RESET_PASS_PAGE_URL,
   VERIFY_EMAIL_PAGE_URL,
   MAP_BY_ID_PAGE_URL,
@@ -329,9 +340,9 @@ export const ROUTE_SITEMAP_META = {
   [HOME_PAGE_URL]: { lastmod: '2026-12-24' },
   [ABOUT_PAGE_URL]: { lastmod: '2026-12-19' },
   [FAQ_PAGE_URL]: { lastmod: '2026-12-19' },
-  [PRICING_PAGE_URL]: { lastmod: '2026-12-19' },
+  [PRICING_PAGE_URL]: { lastmod: '2026-12-25' },
   [DAILY_LANDMARK_PAGE_URL]: { lastmod: '2026-12-19' },
   [CONTACT_PAGE_URL]: { lastmod: '2026-11-16' },
-  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2026-12-21' },
+  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2026-12-25' },
   [COUNTRIES_PAGE_URL]: { lastmod: '2026-12-19' },
 };

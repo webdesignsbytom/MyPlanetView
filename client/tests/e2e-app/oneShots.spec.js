@@ -79,6 +79,11 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   const seal = card(panel, 'puffin').locator('[data-one-shot-seal]');
   await expect(seal).toHaveCSS('background-color', 'rgb(76, 11, 9)'); // --atlas-red
   await expect(seal).toHaveCSS('color', 'rgb(255, 218, 132)'); // --atlas-gold-bright
+  // The burgundy buttons' one thin line of muted gold, no thick edge or rings inside it (25 Dec
+  // 2026, the user's report)
+  await expect(seal).toHaveCSS('border-top-width', '1px');
+  await expect(seal).toHaveCSS('border-top-color', 'rgb(185, 148, 79)'); // --atlas-gold-muted
+  expect(await seal.evaluate((el) => getComputedStyle(el).boxShadow)).not.toContain('inset');
   await expect(card(panel, 'bald-eagle').locator('[data-one-shot-seal]')).toHaveCount(0);
   // Each photo a print in the landmark cards' white frame, never at an angle (19 Dec 2026, the user's wish)
   for (const key of ['puffin', 'bald-eagle']) {
@@ -238,7 +243,7 @@ test('a list’s chapters: beside the chapter on a wide screen, in its place on 
   const index = panel.getByRole('navigation', { name: 'Chapters' });
   const rows = index.getByRole('button');
   // Each named by its chapter alone, in order
-  const names = ['On safari', 'Asia', 'The Americas', 'Australia and New Zealand', 'The cold north and south', 'In the ocean', 'Birds'];
+  const names = ['On safari', 'Asia', 'The Americas', 'Australia and New Zealand', 'The cold north and south', 'In the ocean', 'Nudibranchs', 'Birds'];
   await expect(rows).toHaveCount(names.length);
   for (const [i, name] of names.entries()) await expect(rows.nth(i)).toHaveAccessibleName(name);
   // 22 Dec 2026, the user's pick from the design lab: each a slim ticket, its icon on a stub
@@ -258,7 +263,7 @@ test('a list’s chapters: beside the chapter on a wide screen, in its place on 
   expect(Math.abs(punch.middle - punch.line)).toBeLessThan(1.5);
   expect(Math.abs(punch.top - punch.edge)).toBeLessThan(2);
   // The user's own icons in the look's gold
-  await expect(index.locator('[data-group-icon="picture"]')).toHaveCount(7);
+  await expect(index.locator('[data-group-icon="picture"]')).toHaveCount(8);
   await expect(index.locator('[data-group-icon="stand-in"]')).toHaveCount(0);
   await expect(index.locator('[data-group-icon]').first()).toHaveCSS('background-color', 'rgb(237, 189, 100)'); // --atlas-gold
 
@@ -332,7 +337,7 @@ test('its lists: a button each where they fit, else the site’s dropdown, each 
   const panel = await oneShots(page);
   const header = panel.locator('header');
   await expect(header.getByRole('button', { name: /Share/ })).toHaveCount(0);
-  const lists = ['Wildlife 5/80', 'Nature’s wonders 0/32', 'Journeys and feats 0/43'];
+  const lists = ['Wildlife 5/105', 'Nature’s wonders 0/32', 'Journeys and feats 0/43'];
   const theDropdown = async () => {
     const picker = listPicker(panel);
     await expect(picker).toHaveCSS('background-color', 'rgb(12, 55, 98)'); // --atlas-field
@@ -620,7 +625,7 @@ test('a tick shares a picture of itself from its dialog', { tag: '@phone' }, asy
   const share = page.getByRole('dialog', { name: 'Share your One Shot' });
   await expect(share).toBeVisible();
   await expect(share.locator('[data-share-frame] img')).toBeVisible({ timeout: 20_000 });
-  await expect(share.getByRole('textbox')).toHaveValue('Seen it: Atlantic puffin, in Ireland! 5 of 80 animals on my Life’s One Shots.');
+  await expect(share.getByRole('textbox')).toHaveValue('Seen it: Atlantic puffin, in Ireland! 5 of 105 animals on my Life’s One Shots.');
   // Closing it goes back to the One Shot
   await share.getByRole('button', { name: /^Close/ }).click();
   await expect(share).toBeHidden();
@@ -705,7 +710,7 @@ test('a tick is changed, and taken off', async ({ page }) => {
   await expect(card(panel, 'puffin').locator('[data-one-shot-seen]')).toHaveCount(0);
   await expect(card(panel, 'puffin').locator('[data-one-shot-seal]')).toHaveCount(0);
   // The safari's four are still ticked
-  await expect(listChoice(panel, 'WILDLIFE')).toHaveText('Wildlife 4/80');
+  await expect(listChoice(panel, 'WILDLIFE')).toHaveText('Wildlife 4/105');
 });
 
 test('a flight across the equator offers to tick it, with the flight’s day', async ({ page }) => {
@@ -763,7 +768,7 @@ test.describe('with the celebration on', () => {
     if (page.viewportSize().width < 1024 && page.viewportSize().height >= 500) expect(printBox.y + printBox.height).toBeLessThanOrEqual(ticket.y + 1);
     else expect(printBox.x + printBox.width <= ticket.x + 1 || printBox.y + printBox.height <= ticket.y + 1).toBe(true);
     await expect(party).toHaveAccessibleDescription('Ticked in Life’s One Shots.');
-    await expect(party.locator('[data-celebration-progress]')).toHaveText('6 of 80 animals ticked');
+    await expect(party.locator('[data-celebration-progress]')).toHaveText('6 of 105 animals ticked');
     // Nothing of the passport's (24 Nov 2026, the user: not yet)
     await expect(party.getByRole('link', { name: 'Open passport' })).toHaveCount(0);
     await party.getByRole('button', { name: 'Carry on' }).click();
@@ -771,12 +776,14 @@ test.describe('with the celebration on', () => {
   });
 
   // 24 Dec 2026, the user's wish: "they dont all need the plane landing, but we want the same
-  // basic style" as the landing: a camera's flash, its print dropping in and its photo
-  // developing, then the confetti and the stars, and its stamp last
+  // basic style" as the landing. Since 25 Dec 2026 (the user's pick from the lab, its 9, Glint, in
+  // place of a camera's flash and rings: "the circles that expand are terrible"): its print
+  // dropping in and its photo developing, then a shine across it and sparkles at its corners, the
+  // confetti and the stars, and its stamp last
   test.describe('with motion', () => {
     test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
-    test('a first tick opens with a camera’s flash, its print dropping in and its photo developing, its stamp last', { tag: '@phone' }, async ({ page }) => {
+    test('a first tick opens with its print dropping in and its photo developing, then a shine across it and sparkles, its stamp last', { tag: '@phone' }, async ({ page }) => {
       await openMap(page);
       const panel = await oneShots(page);
       await openChapter(panel, 'On safari');
@@ -785,29 +792,45 @@ test.describe('with the celebration on', () => {
       const party = page.getByRole('dialog', { name: 'Leopard' }).and(page.locator('[data-celebration]'));
       const print = party.locator('[data-celebration-print]');
       await expect(print).toBeVisible();
-      const flash = party.locator('[data-celebration-flash]');
-      const photo = print.locator(':scope > *').first();
+      const photo = print.locator('.celebration-develop');
+      const glint = print.locator('[data-celebration-glint]');
+      const sparkles = print.locator('[data-celebration-sparkle]');
       const stamp = party.locator('[data-celebration-one-shot-stamp]');
+      // No plane, no flash, no rings
       await expect(party.locator('[data-celebration-plane]')).toHaveCount(0);
-      await expect(page.locator('[data-celebration-confetti] > *')).toHaveCount(90);
+      await expect(party.locator('[data-celebration-flash]')).toHaveCount(0);
+      await expect(party.locator('[data-celebration-rings]')).toHaveCount(0);
+      await expect(sparkles).toHaveCount(3);
+      await expect(page.locator('[data-celebration-confetti] > *')).toHaveCount(155);
       const filter = () => photo.evaluate((el) => getComputedStyle(el).filter);
+      const sparkleMost = async () => Math.max(...(await Promise.all([0, 1, 2].map((i) => opacityOf(sparkles.nth(i))))));
 
-      // The flash, the print on its way
+      // The print on its way, no shine yet
       await stopCelebrationAt(page, 250);
-      expect(await opacityOf(flash)).toBeGreaterThan(0.3);
       expect(await opacityOf(print)).toBeLessThan(1);
+      expect(await opacityOf(glint)).toBe(0);
 
-      // Landed, its photo still developing, no stamp yet
+      // Landed, its photo still developing, the shine running across it, no stamp yet (it comes
+      // a second after the pass slides in, at 1.3 s)
       await stopCelebrationAt(page, 1100);
-      expect(await opacityOf(flash)).toBe(0);
       expect(await opacityOf(print)).toBe(1);
+      expect(await opacityOf(glint)).toBeGreaterThan(0.5);
       expect(parseFloat(/brightness\(([\d.]+)\)/.exec(await filter())[1])).toBeGreaterThan(1.05);
+      // In its colours all the way, never black and white (25 Dec 2026, the user's wish)
+      expect(await filter()).not.toContain('saturate');
+      expect(await filter()).not.toContain('grayscale');
       expect(await opacityOf(stamp)).toBe(0);
 
-      // Developed, and the stamp down
+      // The sparkles at its corners
+      await stopCelebrationAt(page, 1450);
+      expect(await sparkleMost()).toBeGreaterThan(0.5);
+
+      // Developed, the shine and the sparkles gone, and the stamp down
       await stopCelebrationAt(page, 2700);
       // No filter left (the browser may give it as each part at its plain value)
-      expect(await filter()).toMatch(/^(none|brightness\(1\) saturate\(1\) contrast\(1\))$/);
+      expect(await filter()).toMatch(/^(none|brightness\(1\) contrast\(1\))$/);
+      expect(await opacityOf(glint)).toBe(0);
+      expect(await sparkleMost()).toBe(0);
       expect(await opacityOf(stamp)).toBe(1);
     });
   });

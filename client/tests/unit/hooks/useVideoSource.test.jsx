@@ -28,7 +28,7 @@ vi.mock('hls.js/light', () => {
   return { default: FakeHls };
 });
 
-const PLAYLIST = 'https://customer.cloudflarestream.com/abc/manifest/video.m3u8?token=t';
+const PLAYLIST = 'https://stream.mux.com/abc.m3u8?token=t';
 let video;
 
 beforeEach(() => {

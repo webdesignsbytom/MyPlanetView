@@ -186,3 +186,14 @@
     color: color-mix(in srgb, var(--atlas-red-top), var(--atlas-cream) 40%);
   }
 }
+
+/* The hero's prints from lg up: a thinner white edge, so each picture is a little bigger in its
+   print (25 Dec 2026, the user's wish: "on lg and bigger screen sizes make the images a little
+   bigger so we have less of the white border displayed"). The FAQ's alone (the other heroes keep
+   styles/prints.css's 11px to xl, then 14px); the scallops as they are, their notches still clear
+   of the picture. Not on a short screen, where the phone's thinner edge wins */
+@media (min-width: 64rem) and (min-height: 500px) {
+  [data-faq-print] > .deckle-print.deckle-print-hero {
+    padding: 10px;
+  }
+}

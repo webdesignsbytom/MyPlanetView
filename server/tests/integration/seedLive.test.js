@@ -7,24 +7,18 @@ import app from '../../src/server.js';
 import { PASSWORD, cleanUp, data, prisma, sentEmails, signUp, testEmail, trackUser } from './helpers.js';
 import { addMissingAccounts } from '../../prisma/seed/liveAccounts.js';
 import { SPECIAL_ACCOUNTS } from '../../prisma/seed/data/specialAccounts.js';
+import { OWNER_ACCOUNT } from '../../prisma/seed/owner.js';
+import { DEFAULT_MAP_NAME } from '../../src/services/travel/maps.js';
 
 afterAll(cleanUp);
 
-const ownerAt = (email) => ({
-  email,
-  name: 'Tom',
-  role: 'DEVELOPER',
-  membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2, reason: 'Owner account, free for life' },
-  maps: [
-    { name: "Tom & Gigie's travels", groupType: 'COUPLE', travellers: ['Tom', 'Gigie'] },
-    { name: "Tom's travels", groupType: 'SOLO', travellers: ['Tom'] },
-  ],
-});
+// The owner's account as the seed has it, at a test address
+const ownerAt = (email) => ({ ...OWNER_ACCOUNT, email });
 
 const friendAt = (email, name = 'Chloe') => ({
   email,
   name,
-  membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2, reason: 'Family' },
+  membership: { plan: 'PREMIUM', forLife: true, extraMaps: 0, reason: 'Family' },
   maps: [
     { name: `${name}'s travels`, groupType: 'SOLO', travellers: [name] },
     { name: `${name} & Vladana's travels`, groupType: 'COUPLE', travellers: [name, 'Vladana'] },
@@ -75,9 +69,9 @@ describe('adding your accounts to the live site', () => {
 
     expect(owner).toMatchObject({ name: 'Tom', role: 'DEVELOPER', emailVerified: true });
     expect(friend).toMatchObject({ name: 'Chloe', role: 'USER', emailVerified: true });
+    // The owner's is just the account: the one map a new sign-up gets, left to set up
     expect((await mapsOf(owner.id)).map((m) => [m.name, m.groupType, m.isDefault, m.travellers.map((t) => [t.name, t.userId])])).toEqual([
-      ["Tom & Gigie's travels", 'COUPLE', true, [['Tom', owner.id], ['Gigie', null]]],
-      ["Tom's travels", 'SOLO', false, [['Tom', owner.id]]],
+      [DEFAULT_MAP_NAME, 'SOLO', true, [['Tom', owner.id]]],
     ]);
 
     // Nobody is emailed
@@ -94,7 +88,7 @@ describe('adding your accounts to the live site', () => {
         plan: 'PREMIUM',
         source: 'COMPLIMENTARY',
         grant: { plan: 'PREMIUM', endsAt: '9999-12-31T00:00:00.000Z' },
-        extraMapsGiven: 2,
+        extraMapsGiven: 0,
         lockedMapIds: [],
       });
       for (const map of await mapsOf(user.id)) {
@@ -174,5 +168,31 @@ describe('adding your accounts to the live site', () => {
       ["Mandy's travels", 'SOLO', true, [['Mandy', user.id]]],
     ]);
     expect(data(await agent.get(`/api/maps/${maps[0].id}`)).map).toMatchObject({ plan: { id: 'REGULAR' }, tier: 'PLAN' });
+  });
+
+  it('adds Gigie First Class for life on every map, as written', async () => {
+    // Gigie's entry as the seed has it, at a test address
+    const email = testEmail('LiveGigie');
+    const written = { ...SPECIAL_ACCOUNTS.find((a) => a.email === 'gigie@myplanetview.me'), email };
+    const result = await addMissingAccounts({ owner: ownerAt(testEmail('LiveGigieOwner')), ownerPassword: null, accounts: [written] });
+    const user = await track(email);
+
+    const [{ password }] = result.created;
+    expect(user).toMatchObject({ name: 'Gigie', role: 'USER', emailVerified: true });
+
+    const { agent, status } = await signIn(email, password);
+    expect(status).toBe(200);
+    expect(data(await agent.get('/api/billing'))).toMatchObject({
+      plan: 'PREMIUM',
+      source: 'COMPLIMENTARY',
+      grant: { plan: 'PREMIUM', endsAt: '9999-12-31T00:00:00.000Z' },
+      extraMapsGiven: 0,
+      lockedMapIds: [],
+    });
+    const maps = await mapsOf(user.id);
+    expect(maps.map((m) => [m.name, m.groupType, m.isDefault, m.travellers.map((t) => [t.name, t.userId])])).toEqual([
+      ["Gigie's travels", 'SOLO', true, [['Gigie', user.id]]],
+    ]);
+    expect(data(await agent.get(`/api/maps/${maps[0].id}`)).map).toMatchObject({ plan: { id: 'PREMIUM' }, tier: 'PLAN' });
   });
 });

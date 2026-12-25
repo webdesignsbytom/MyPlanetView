@@ -4,10 +4,14 @@
 // land filled, one every country's edge. Made from the map's country shapes (utils/map/
 // countryShapes.js, the same Robinson map) without Antarctica, simplified for a background: each
 // outline thinned to what shows at a screen's width, the points whole map units, islets too small
-// to see left out. The shapes are 700 KB of code; these two are a few dozen.
+// to see left out. The shapes are 700 KB of code; these two are a few dozen. Then a few countries
+// coloured in (25 Dec 2026, the user's wish: "try colouring in a few countries", so the map reads as
+// someone's own and the top is less blue): the page's own, those of its photos and its stamps, and
+// a few more the user named, in seven groups, one picture each, which the page fills with the map's
+// visited colours (--map-visit-1 to 7), no two neighbours alike.
 //
-//   node scripts/generate-home-world.mjs          writes src/assets/home/world-land.svg and world-edges.svg
-//   node scripts/generate-home-world.mjs --check  fails if either is out of date
+//   node scripts/generate-home-world.mjs          writes src/assets/home/world-land.svg, world-edges.svg and world-visit-1.svg to 7
+//   node scripts/generate-home-world.mjs --check  fails if any is out of date
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { COUNTRY_SHAPES } from '../src/utils/map/countryShapes.js';
@@ -78,10 +82,31 @@ function drawRing(points) {
   return `M${whole[0][0]} ${whole[0][1]}l${joined}z`;
 }
 
-function landPath() {
+// The coloured countries, by the colour each group takes (yellow, teal, orange, coral, green,
+// lavender, pink): Egypt, Australia and Peru; France and India; Morocco, Japan and Suriname; Italy,
+// Chile, Burma, the Dominican Republic and Nicaragua; Thailand, Ghana and Costa Rica; none in lavender now; Angola. Angola and
+// Suriname since 25 Dec 2026 (the user's wish: "colour in angola and suriname"), then Burma and the
+// Dominican Republic, and Burma, Suriname and Angola never green or teal (the user: "need burma,
+// suriname and angola not in greens. and colour in dominican republic"), then the Dominican
+// Republic in Italy's coral (the user: "make dominican republic the same colour as italy"), and
+// Ghana in yellow (the user: "add ghana in yellow"), then green ("change the new one to green"),
+// and Nicaragua in the red (coral) and Costa Rica in green (the user: "colour in nicuragua in red
+// and costa rica in green"). A
+// group's place is its colour (world-visit-N.svg takes --map-visit-N); an empty one gets no file
+export const HOME_VISITED = [
+  ['EG', 'AU', 'PE'],
+  ['FR', 'IN'],
+  ['MA', 'JP', 'SR'],
+  ['IT', 'CL', 'MM', 'DO', 'NI'],
+  ['TH', 'GH', 'CR'],
+  [],
+  ['AO'],
+];
+
+function landPath(only = null) {
   const rings = [];
   for (const [code, pieces] of Object.entries(COUNTRY_SHAPES)) {
-    if (code === 'AQ') continue;
+    if (code === 'AQ' || (only && !only.includes(code))) continue;
     for (const piece of pieces) {
       for (const points of ringsOf(piece)) {
         const xs = points.map(([x]) => x);
@@ -101,6 +126,7 @@ const files = {
   'world-land.svg': svg(`<path d="${d}"/>`),
   // The edges a fine line at any size (the page draws it 1.25 pixels wide)
   'world-edges.svg': svg(`<path d="${d}" fill="none" stroke="black" stroke-width="1.25" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`),
+  ...Object.fromEntries(HOME_VISITED.flatMap((codes, i) => (codes.length ? [[`world-visit-${i + 1}.svg`, svg(`<path d="${landPath(codes)}"/>`)]] : []))),
 };
 
 if (process.argv.includes('--check')) {

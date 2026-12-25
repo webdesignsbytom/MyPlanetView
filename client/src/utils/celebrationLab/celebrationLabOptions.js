@@ -1,6 +1,6 @@
-// Dev only (the celebration lab, pages/dev/CelebrationLabPage.jsx): the celebration that plays
-// when a country is marked visited, drawn other ways (24 Dec 2026, the user's wish: "a dev page
-// made where we try a few versions of improved celebration animation when you visit a country").
+// Dev only (the celebration lab, pages/dev/CelebrationLabPage.jsx): the celebrations the map plays,
+// to play again and try new ways (24 Dec 2026, the user's wish: "a dev page made where we try a
+// few versions of improved celebration animation when you visit a country").
 // No tests (the user's rule for the labs).
 
 // The countries to try each one with: big and small, long and short, with models of all heights
@@ -14,75 +14,90 @@ export const CELEBRATION_LAB_PLACES = Object.freeze([
   { code: 'GL', label: 'Greenland' },
 ]);
 
-// Today's first, to compare with, then the new ones, numbered to be picked by number. Each keeps
-// its number when one is deleted (3, "Zoom from the world", went the same day: the user didn't
-// like it)
+// The celebrations the map plays, as it plays them, numbered to be picked by number (25 Dec 2026,
+// the user's word: the designs tried before, all but the two picked, deleted, and the rest
+// renumbered). The country's is drawn here (LabCelebrations); the others with the map's own parts
+// (LabSiteCelebrations)
 export const CELEBRATION_LAB_DESIGNS = Object.freeze([
   {
-    id: 'today',
-    number: 0,
-    name: 'Today’s, to compare',
-    about: 'As the map plays it now: the gold rays turning, stars bursting out, the outline and its landmarks popping up, and the entry stamp coming down on the boarding pass.',
-  },
-  {
-    id: 'touchdown',
+    id: 'country',
     number: 1,
-    name: 'Touchdown',
+    name: 'Country visited',
     about:
-      'A plane flies in along a dashed flight path and lands on the country, which waits in the map’s plain land colour. Its own colour spreads out from where it lands, with gold rings, then come the stars, its landmarks one by one, and the entry stamp.',
+      'On the map since 24 Dec 2026: a plane flies in along a dashed flight path and lands on the country, waiting in the map’s plain land colour. Its own colour spreads out from where it lands, with gold rings, confetti falling over the screen and its landmarks popping up one by one, big. The stamp comes down a second after the pass slides in.',
   },
   {
-    id: 'colourIn',
+    id: 'landmark',
     number: 2,
-    name: 'Coloured in',
+    name: 'Landmark stamped',
     about:
-      'The country’s edge draws itself and a gold pencil scribbles its colour in, as you colour in the map. Then paper confetti falls over the screen and its landmarks pop up.',
+      'On the map since 25 Dec 2026, in place of the plane landing: a gold map pin drops onto the spot and bounces, gold rings go out from it, and the landmark springs up out of the ground, then the confetti, the stars and its stamp. On a phone held upright its picture is taller and the model always fits it, clear of the pass. Here with the country’s biggest landmark.',
   },
   {
-    id: 'board',
+    id: 'oneShot',
+    number: 3,
+    name: 'One Shot ticked',
+    about:
+      'On the map since 25 Dec 2026 (9, picked in place of a camera’s flash and gold rings): the photo’s print drops in and develops from white, in its colours all the way, a shine runs across it and gold sparkles catch its corners, then confetti, stars and the One Shot’s gold stamp. Here with one of the country’s own.',
+  },
+  {
+    id: 'bucket',
     number: 4,
-    name: 'Arrivals board',
-    about: 'An airport’s arrivals board flaps over, letter by letter, to the country’s name and “Landed”, then the country and its landmarks pop up under it.',
-  },
-  {
-    id: 'passport',
-    number: 5,
-    name: 'Stamped in',
-    about: 'An open passport: the entry stamp thumps down on its left page, then two of the country’s city stamps on its right, the book jolting at each. Its landmarks stand in front.',
-  },
-  {
-    id: 'fireworks',
-    number: 6,
-    name: 'Fireworks',
-    about: 'Gold and coloured fireworks go up all round the screen, again and again while it’s open. The country floats gently and its landmarks pop up.',
-  },
-  {
-    id: 'touchdownConfetti',
-    number: 7,
-    name: 'Touchdown with confetti',
+    name: 'Bucket list ticked off',
     about:
-      '1’s plane landing, with 2’s confetti falling over the screen as it lands, and the landmarks bigger: half as big again on a wide screen, where the picture is taller too, and a little bigger on a phone. On the map since 24 Dec 2026, for a landmark too.',
+      'On the map since 24 Dec 2026: the country’s outline, the landmark’s model and its photo pop up in turn, a gold tick draws itself over them with rings, then confetti, stars and the gold “Done” stamp.',
+  },
+  {
+    id: 'complete',
+    number: 5,
+    name: 'Country completed',
+    about:
+      'On the map since 24 Dec 2026, after the last landmark’s own: the outline with its models popping up one by one, gold rising through it to the top and fading, rings, confetti, stars and the gold medal on the stub.',
+  },
+  // New tries for 3, with no rings or round flash (25 Dec 2026, the user's wish: "the circles
+  // that expand are terrible and dont really make sense. try some new versions on the dev page")
+  {
+    id: 'oneShotViewfinder',
+    number: 6,
+    name: 'One Shot: viewfinder',
+    about:
+      'A try for 3, with no rings: a camera’s gold viewfinder closes in on the photo as it comes into focus, the shutter flashes white over it and it’s a print, tilting as it’s taken. Then confetti, stars and the One Shot’s stamp.',
+  },
+  {
+    id: 'oneShotTaped',
+    number: 7,
+    name: 'One Shot: taped in',
+    about:
+      'A try for 3, with no rings: the print drops in and develops, then two strips of tape press it into the album, one corner then the other. Then confetti, stars and the stamp.',
+  },
+  {
+    id: 'oneShotInstant',
+    number: 8,
+    name: 'One Shot: instant print',
+    about:
+      'A try for 3, with no rings: the print comes up out of a camera’s slot, pale, and is shaken as it develops in its colours. Then confetti, stars and the stamp.',
+  },
+  {
+    id: 'oneShotGlint',
+    number: 9,
+    name: 'One Shot: glint',
+    about:
+      'Picked for 3 (25 Dec 2026), and on the map now: the print drops in and develops, a shine runs across the photo and gold sparkles catch its corners. Then confetti, stars and the stamp.',
   },
 ]);
 
-/** "Fireworks": where each goes off, as a share of the screen, when, and in what colour */
-export const FIREWORKS = Object.freeze([
-  { id: 1, x: 14, y: 22, delay: 0, ink: 'stroke-poster-gold-light' },
-  { id: 2, x: 34, y: 12, delay: 450, ink: 'stroke-map-visit-3' },
-  { id: 3, x: 86, y: 16, delay: 800, ink: 'stroke-poster-cream' },
-  { id: 4, x: 22, y: 64, delay: 1250, ink: 'stroke-map-visit-6' },
-  { id: 5, x: 66, y: 10, delay: 1650, ink: 'stroke-poster-gold-light' },
-  { id: 6, x: 90, y: 70, delay: 2050, ink: 'stroke-map-visit-1' },
-  { id: 7, x: 46, y: 30, delay: 2500, ink: 'stroke-poster-orange' },
-]);
+/** 6 to 9: the One Shot's opening each tries (LabOneShotPictures), and when its confetti and stars come */
+export const ONE_SHOT_LAB_TRIES = Object.freeze({
+  oneShotViewfinder: Object.freeze({ look: 'viewfinder', confetti: 0.85, stars: 0.9 }),
+  oneShotTaped: Object.freeze({ look: 'taped', confetti: 1.05, stars: 1.1 }),
+  oneShotInstant: Object.freeze({ look: 'instant', confetti: 1.1, stars: 1.15 }),
+  oneShotGlint: Object.freeze({ look: 'glint', confetti: 0.95, stars: 1 }),
+});
 
-/** "Arrivals board": a name as rows of at most `width` letters, broken between words */
-export function boardRows(name, width = 14) {
-  const rows = [];
-  for (const word of name.toUpperCase().split(/\s+/)) {
-    const last = rows[rows.length - 1];
-    if (last !== undefined && last.length + 1 + word.length <= width) rows[rows.length - 1] = `${last} ${word}`;
-    else rows.push(word.slice(0, width));
-  }
-  return rows;
-}
+/** 2 to 5: the kind of the map's celebration each plays (CelebrationDialog), by its id */
+export const SITE_LAB_KINDS = Object.freeze({
+  landmark: 'landmark',
+  oneShot: 'oneShot',
+  bucket: 'bucket',
+  complete: 'complete',
+});

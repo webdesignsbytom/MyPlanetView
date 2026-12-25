@@ -8,9 +8,10 @@ import VerifyFirstNote from './VerifyFirstNote';
 import { forgetMapLists } from '@/utils/map/mapListCache';
 import { SETTINGS_HEADING } from '@/components/map/settings/settingsLook';
 
-// The owner's choice of main map (POST /maps/:mapId/main): the main map always runs on the
-// account's plan; the others are free maps on Economy, or extra maps paid for (19 Nov 2026).
-// Making this one the main map puts it on the plan, and the old main map takes its place. Shown for a map that isn't the main one.
+// The owner's choice of main map (POST /maps/:mapId/main): the one that opens first, and that
+// always stays on the account's plan (every free map is on it too since 25 Dec 2026; the main
+// map is the one kept if maps are ever locked). The old main map takes its place. Shown for a
+// map that isn't the main one.
 // `locked`: the email address isn't verified yet, so it says that instead.
 function MainMapSection({ map, locked = false, onChanged }) {
   const [busy, setBusy] = useState(false);
@@ -36,8 +37,8 @@ function MainMapSection({ map, locked = false, onChanged }) {
         Main map
       </h3>
       <p className='text-sm opacity-80'>
-        Your main map always runs on your plan; the others are free maps on Economy, or extra maps on your plan. Make
-        “{map.name}” your main map, and your current main map takes its place.
+        Your main map is the one that opens first, and it always stays on your plan. Make “{map.name}” your main
+        map, and your current main map takes its place.
       </p>
       {locked ? (
         <VerifyFirstNote action='choose your main map' />

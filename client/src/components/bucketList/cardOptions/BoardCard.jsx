@@ -24,7 +24,7 @@ const GATE =
 function BoardCard({ progress, yours, ownMap, mapHref, onAdd = null, onShowList }) {
   const { stats, percent } = cardNumbers(progress, yours);
   return (
-    <div data-card-option='board' className='atlas-card grid w-full gap-6 justify-self-center px-5 py-6 text-atlas-cream sm:px-8 lg:w-3/4'>
+    <div data-card-option='board' className='atlas-card grid w-full gap-6 justify-self-center px-5 py-6 text-atlas-cream sm:px-8 lg:w-[calc(100%-4rem)] xl:w-3/4'>
       <div className='grid gap-3 rounded-lg border border-atlas-gold-muted bg-atlas-deep p-4 font-mono sm:p-5'>
         <p className='grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 text-2xs font-bold uppercase tracking-xl text-atlas-gold sm:text-xs'>
           <FaPlane aria-hidden='true' className='size-4' />

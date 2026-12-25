@@ -1,19 +1,24 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import WelcomePage from '@/pages/onboarding/WelcomePage';
 import { createMap, getMap, getMyMaps, updateMap } from '@/api/travelApi';
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
-import { trackMapSetUp } from '@/utils/analytics/siteActions';
+import { trackCheckoutPaid, trackMapSetUp, trackTrialReturned } from '@/utils/analytics/siteActions';
 import { WELCOME_PAGE_URL } from '@/utils/constants/routes';
 import { elsewhere, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 vi.mock('@/api/travelApi', () => ({ createMap: vi.fn(), getMap: vi.fn(), getMyMaps: vi.fn(), updateMap: vi.fn() }));
 vi.mock('@/utils/map/saveMapSetup', async (importOriginal) => ({ ...(await importOriginal()), saveMapSetup: vi.fn() }));
-vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackMapSetUp: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({
+  ...(await importOriginal()),
+  trackMapSetUp: vi.fn(),
+  trackCheckoutPaid: vi.fn(),
+  trackTrialReturned: vi.fn(),
+}));
 
 const DEFAULT = { id: 'map-1', name: 'My map', groupType: 'SOLO', splitUk: true, travellers: [{ id: 't1', name: 'Charlie' }] };
-const open = (user = {}) => renderPage(<WelcomePage />, { path: WELCOME_PAGE_URL, auth: signedIn(user) });
+const open = (user = {}, at = WELCOME_PAGE_URL) => renderPage(<WelcomePage />, { path: WELCOME_PAGE_URL, at, auth: signedIn(user) });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -92,7 +97,33 @@ describe('WelcomePage', { timeout: 20000 }, () => {
   it('tells an unverified user what waits for the link', async () => {
     getMyMaps.mockResolvedValue({ maps: [] });
     open({ emailVerified: false, email: 'sam@example.com' });
-    expect(await screen.findByText(/We’ve emailed a link to sam@example\.com/)).toBeTruthy();
+    const note = await screen.findByText(/We’ve emailed a link to sam@example\.com/);
+    // Rounded as the trial's note above it (25 Dec 2026)
+    expect(note.className.split(' ')).toEqual(expect.arrayContaining(['tone-info', 'rounded-lg', 'border']));
+  });
+
+  // Back from the plan page's Checkout (25 Dec 2026): says so, and counts it once
+  it('back from a free trial’s Checkout, says it has started and counts it', async () => {
+    getMyMaps.mockResolvedValue({ maps: [] });
+    open({}, '/welcome?billing=trial');
+    expect(await screen.findByText(/Your free trial has started: nothing is charged until it ends/)).toBeTruthy();
+    expect(trackTrialReturned).toHaveBeenCalledTimes(1);
+    expect(trackCheckoutPaid).not.toHaveBeenCalled();
+  });
+
+  it('back from a paid Checkout, thanks them and counts it; with no return, says neither', async () => {
+    getMyMaps.mockResolvedValue({ maps: [] });
+    open({}, '/welcome?billing=success');
+    expect(await screen.findByText(/Thank you: your payment went through/)).toBeTruthy();
+    expect(trackCheckoutPaid).toHaveBeenCalledWith('plan');
+    cleanup();
+    vi.clearAllMocks();
+    open();
+    await waitFor(() => expect(document.getElementById('traveller-0-name')).toBeTruthy());
+    expect(screen.queryByText(/Your free trial has started/)).toBeNull();
+    expect(screen.queryByText(/Thank you: your payment went through/)).toBeNull();
+    expect(trackCheckoutPaid).not.toHaveBeenCalled();
+    expect(trackTrialReturned).not.toHaveBeenCalled();
   });
 
   it('shows why the map couldn’t be loaded, without the form', async () => {

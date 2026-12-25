@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 // Api
 import { createMap, getMap, getMyMaps, updateMap } from '@/api/travelApi';
 // Constants
@@ -18,14 +18,23 @@ import CheckboxInput from '@/components/ui/CheckboxInput';
 import PanelEmptyState from '@/components/map/PanelEmptyState';
 // Utils
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
-import { trackMapSetUp } from '@/utils/analytics/siteActions';
+import { trackCheckoutPaid, trackMapSetUp, trackTrialReturned } from '@/utils/analytics/siteActions';
 
 // After sign-up: who your map is for (solo, couple or family) and who travels. It sets up
 // the map the server made for you; if there isn't one, it makes it. "Then scan a folder of my
 // photos" (job 17) goes on to the photo scan for that map instead of the map itself.
+// Back from the plan page's Checkout (`?billing=trial|success`; 25 Dec 2026) it says so, and counts
+// it once, as the account page does.
 function WelcomePage() {
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const billingReturn = new URLSearchParams(search).get('billing');
   const { user } = useAuth();
+
+  useEffect(() => {
+    if (billingReturn === 'success') trackCheckoutPaid('plan');
+    if (billingReturn === 'trial') trackTrialReturned();
+  }, [billingReturn]);
   const [map, setMap] = useState(undefined); // undefined: loading; null: no map yet
   const [error, setError] = useState(null);
   const [thenScan, setThenScan] = useState(false);
@@ -75,7 +84,8 @@ function WelcomePage() {
   return (
     <>
       <AppPageHead route={WELCOME_PAGE_URL} />
-      <AppPageShell width='max-w-3xl' mainProps={{ 'aria-labelledby': 'welcome-heading', 'aria-describedby': 'welcome-intro' }}>
+      {/* A bit wider than the sign-in pages (25 Dec 2026, the user's wish) */}
+      <AppPageShell width='max-w-4xl' mainProps={{ 'aria-labelledby': 'welcome-heading', 'aria-describedby': 'welcome-intro' }}>
         {/* Check-in after the sign-up page's boarding pass: the same ticket, with the map's
             set-up (the settings panel's form, so its paper fields too) on the cream */}
         <TravelTicket
@@ -89,8 +99,18 @@ function WelcomePage() {
           widthClassName=''
         >
           <div className='grid gap-5'>
+            {billingReturn === 'trial' ? (
+              <InlineAlert tone='good'>
+                Your free trial has started: nothing is charged until it ends, and we email you a week before.
+              </InlineAlert>
+            ) : billingReturn === 'success' ? (
+              <InlineAlert tone='good'>
+                Thank you: your payment went through. Your plan shows on your account page as soon as Stripe confirms it.
+              </InlineAlert>
+            ) : null}
             {user?.emailVerified === false ? (
-              <p className='tone-info border px-3 py-2 text-sm leading-relaxed'>
+              // Rounded as the notes beside it (InlineAlert; 25 Dec 2026, the user's wish)
+              <p className='tone-info rounded-lg border px-3 py-2 text-sm leading-relaxed'>
                 We’ve emailed a link to {user.email}. Setting up your map works now; once you’ve verified your address,
                 you can add countries, trips and photos.
               </p>

@@ -7,7 +7,7 @@ import { plural } from '@/utils/functions/plural';
 import { INTERVAL_NAMES, billingCurrency, extraMapPrice, extraMapSentence, hasSubscription, priceText } from '@/utils/plans/billing';
 
 // The maps the account owns against its slots (docs/API.md, "Map limits"; 19 Nov 2026): 3 free
-// maps, the main one on the plan and two more on Economy, and the extra maps a membership gives
+// maps, all on the plan (25 Dec 2026; it was the main one only), and the extra maps a membership gives
 // (3 Dec 2026) and those paid for, each one more on the plan. A map beyond them is locked
 // (named, from the map list); one more extra map unlocks it. Extra maps paid for and not in use
 // can be dropped: the given ones count as in use first.
@@ -35,8 +35,7 @@ function ExtraMapsSummary({ billing, lockedNames = [], interval, busy, onAdd, on
         Your maps
       </h3>
       <p className='text-sm'>
-        You own {plural(billing.ownedMaps, 'map')}. You have 3 free maps: your main one on your plan, and{' '}
-        {billing.freeEconomyMaps ?? 2} more on Economy ({economy} in use). {extraWords}
+        You own {plural(billing.ownedMaps, 'map')}. Your 3 free maps are all on your plan. {extraWords}
       </p>
       {locked ? (
         <p className='text-sm text-status-critical'>

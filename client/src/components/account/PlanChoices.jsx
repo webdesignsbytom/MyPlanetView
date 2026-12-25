@@ -68,6 +68,9 @@ const ROW_GAP = 'gap-2 min-[350px]:gap-3';
 // paid for, else Stripe's page cancels it at the end of the time paid for). Every move to a lower
 // plan asks first (ConfirmModal): when it happens, that nothing is deleted, and what the lower
 // plan's limits mean for content already over them.
+// The plan page straight after sign-up (25 Dec 2026, the user's wish) passes `onStayFree`: Economy
+// is then a ticket of its own, first, as plain a choice as the others ("Carry on with Economy"),
+// `listClassName` lays the three out and `checkoutNote` says where Checkout comes back to.
 function PlanTicket({ plan, fare, children }) {
   const fareClass = FARE_CLASSES[plan.id];
   return (
@@ -118,7 +121,9 @@ function PlanTicket({ plan, fare, children }) {
   );
 }
 
-function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy }) {
+const CHECKOUT_NOTE = 'You pay on Stripe’s secure checkout, then come back here.';
+
+function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy, onStayFree = null, listClassName = 'sm:grid-cols-2', checkoutNote = CHECKOUT_NOTE }) {
   // The lower plan being asked about before the move
   const [asking, setAsking] = useState(null);
   const current = planOf(billing.plan);
@@ -136,6 +141,8 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy }) {
 
   // Economy, for a paying member whose subscription isn't already stopping
   const economy = paying && current.id !== 'FREE' && !billing.cancelAtPeriodEnd;
+  // Economy kept, on the plan page after sign-up
+  const stayFree = Boolean(onStayFree) && !paying && current.id === 'FREE';
   const choose = (planId) => (isDowngrade(current.id, planId) ? setAsking(planId) : onChoose(planId));
   const asked = asking ? planOf(asking) : null;
   const limitLines = asked ? downgradeLimitLines(current.id, asked.id) : [];
@@ -176,7 +183,21 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy }) {
           {inviteOfferText(offer, currency)}
         </p>
       ) : null}
-      <ul className='grid gap-4 sm:grid-cols-2'>
+      <ul className={`grid gap-4 ${listClassName}`}>
+        {stayFree ? (
+          <PlanTicket
+            plan={planOf('FREE')}
+            fare={
+              <>
+                <strong className='font-semibold'>Free</strong>, for as long as you like.
+              </>
+            }
+          >
+            <Button small busy={busy} onClick={onStayFree}>
+              Carry on with Economy
+            </Button>
+          </PlanTicket>
+        ) : null}
         {choices.map((plan) => {
           const price = choicePrice(billing, plan.id, interval);
           const usual = planPrice(billing, plan.id, interval);
@@ -273,9 +294,7 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy }) {
       ) : null}
       {tries.length ? <p className='text-xs opacity-80'>{TRIAL_PROMISE}</p> : null}
       <p className='text-xs opacity-80'>
-        {paying
-          ? 'Stripe adjusts your next payment for the time left on this one.'
-          : 'You pay on Stripe’s secure checkout, then come back here.'}{' '}
+        {paying ? 'Stripe adjusts your next payment for the time left on this one.' : checkoutNote}{' '}
         <AppLink to={PRICING_PAGE_URL} label='Compare the plans' className='font-semibold underline' />
       </p>
     </div>

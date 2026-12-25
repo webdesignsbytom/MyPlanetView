@@ -37,9 +37,9 @@ describe('the lists and groups', () => {
 describe('progress', () => {
   it('counts each list from the ticks, in words', () => {
     const progress = oneShotProgress([{ itemKey: 'lion' }, { itemKey: 'northern-lights' }, { itemKey: 'lion' }]);
-    expect(progress.WILDLIFE).toEqual({ have: 1, total: 80 });
+    expect(progress.WILDLIFE).toEqual({ have: 1, total: 105 });
     expect(progress.JOURNEYS).toEqual({ have: 0, total: 43 });
-    expect(progressWords('WILDLIFE', progress.WILDLIFE)).toBe('1 of 80 animals');
+    expect(progressWords('WILDLIFE', progress.WILDLIFE)).toBe('1 of 105 animals');
     expect(progressWords('JOURNEYS', progress.JOURNEYS)).toBe('0 of 43 journeys and feats');
   });
 });

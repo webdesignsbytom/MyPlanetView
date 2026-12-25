@@ -151,7 +151,8 @@ describe('writes that need a verified email', () => {
     ['PATCH', '/api/maps/no-such-map/sharing', {}],
     ['PATCH', '/api/trips/no-such-trip/sharing', {}],
     ['POST', '/api/trips/no-such-trip/members', {}],
-    ['POST', '/api/billing/checkout', {}],
+    ['POST', '/api/billing/change-plan', {}],
+    ['POST', '/api/billing/gift-checkout', {}],
     ['POST', '/api/gifts/redeem', {}],
     ['POST', '/api/users/referral', {}],
     ['PUT', '/api/maps/no-such-map/landmarks/lm-x/been', {}],
@@ -169,6 +170,10 @@ describe('writes that need a verified email', () => {
 
   it('leaves reads, setting a map up and quick-fill open', async () => {
     setVerified(false);
+    // Paying for a plan and Stripe's portal (25 Dec 2026, the user's decision: straight after sign-up)
+    for (const url of ['/api/billing/checkout', '/api/billing/trials', '/api/billing/portal']) {
+      expect((await post(url, {})).message).not.toBe(VERIFY_EMAIL_FIRST);
+    }
     expect((await get(`/api/maps/${HOME_MAP}`)).status).toBe(200);
     expect((await patch(`/api/maps/${HOME_MAP}`, { name: 'Ours' })).status).toBe(200);
     expect((await post(`/api/maps/${HOME_MAP}/visits/quick-fill`, { countryCodes: ['DE'] })).status).toBe(200);

@@ -37,7 +37,7 @@ function FlightMapCard({ progress, yours, ownMap, mapHref, onAdd = null, onShowL
   const { stats, items, done, share, percent } = cardNumbers(progress, yours);
   const plane = along(share);
   return (
-    <div data-card-option='flight-map' data-bucket-stats='' data-bucket-progress={done} className='atlas-card grid w-full gap-6 justify-self-center px-5 py-6 text-atlas-cream sm:px-8 lg:w-3/4'>
+    <div data-card-option='flight-map' data-bucket-stats='' data-bucket-progress={done} className='atlas-card grid w-full gap-6 justify-self-center px-5 py-6 text-atlas-cream sm:px-8 lg:w-[calc(100%-4rem)] xl:w-3/4'>
       <p className='grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 text-2xs font-bold uppercase tracking-xl text-atlas-gold sm:text-xs'>
         <FaPlane aria-hidden='true' className='size-4' />
         Your flight to Done

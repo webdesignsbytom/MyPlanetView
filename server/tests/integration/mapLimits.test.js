@@ -70,33 +70,41 @@ describe('map slots', () => {
     await givePlan(user.id, { extraMaps: 1, status: 'canceled' });
     const maps = data(await agent.get('/api/maps')).maps;
     expect(maps.find((m) => m.id === extra.id)).toMatchObject({ locked: true, tier: 'LOCKED', graceUntil: null });
-    expect(maps.find((m) => m.id === first.id)).toMatchObject({ locked: false, tier: 'ECONOMY' });
+    // A free map stays on the account's plan, Economy now (25 Dec 2026: no ECONOMY tier apart)
+    expect(maps.find((m) => m.id === first.id)).toMatchObject({ locked: false, tier: 'PLAN' });
     expect(maps.find((m) => m.isDefault)).toMatchObject({ locked: false, tier: 'PLAN', graceUntil: null });
     expect(await prisma.travelMap.count({ where: { ownerId: user.id } })).toBe(4);
   });
 
-  it('a free map runs on Economy until the owner upgrades it with a paid extra map', async () => {
+  // 25 Dec 2026, the user's wish: every free map on the account's plan, none on Economy
+  it('every free map runs on the account’s plan; a map the owner chose keeps it when slots run out', async () => {
     const owner = await signUp('Upgrader');
     await givePlan(owner.user.id, { plan: 'PREMIUM' });
     const older = data(await owner.agent.post('/api/maps').send(NEW_MAP)).map;
     const solo = data(await owner.agent.post('/api/maps').send(NEW_MAP)).map;
+    // Made a minute apart, so the order never rests on two maps sharing a millisecond
+    await prisma.travelMap.update({ where: { id: older.id }, data: { createdAt: new Date(Date.now() - 60_000) } });
     const view = async (id) => data(await owner.agent.get(`/api/maps/${id}`)).map;
-    expect(await view(solo.id)).toMatchObject({ tier: 'ECONOMY', plan: { id: 'FREE' }, accountPlan: { id: 'PREMIUM' }, upgraded: false });
-    expect((await view(solo.id)).uploadRules).toMatchObject({ keepsOriginals: false, photosPerCountry: 30, videos: null });
-
-    // Chosen, but no extra map paid for yet: it waits
-    const chosen = await owner.agent.post(`/api/maps/${solo.id}/upgrade`);
-    expect(chosen.status).toBe(200);
-    expect(data(chosen).map).toMatchObject({ tier: 'ECONOMY', upgraded: true });
-    // Paid for: the chosen map takes the slot, not the older one
-    await givePlan(owner.user.id, { plan: 'PREMIUM', extraMaps: 1 });
-    expect(await view(solo.id)).toMatchObject({ tier: 'PLAN', plan: { id: 'PREMIUM' } });
+    expect(await view(solo.id)).toMatchObject({ tier: 'PLAN', plan: { id: 'PREMIUM' }, accountPlan: { id: 'PREMIUM' }, upgraded: false });
     expect((await view(solo.id)).uploadRules).toMatchObject({ keepsOriginals: true, photosPerCountry: 1000 });
-    expect(await view(older.id)).toMatchObject({ tier: 'ECONOMY' });
-    // Moving the upgrade: the choice taken back, the older map has the slot again
-    expect((await owner.agent.delete(`/api/maps/${solo.id}/upgrade`)).status).toBe(200);
+    expect(data(await owner.agent.get('/api/billing'))).toMatchObject({ includedMaps: 3, freeEconomyMaps: 0, economyMapIds: [] });
+
+    // A 4th map is an extra one, on First Class too, at First Class's extra-map price
+    expect((await owner.agent.post('/api/maps').send(NEW_MAP)).body.message).toMatch(/An extra map costs £5\.99 a month or £59 a year\.$/);
+    await givePlan(owner.user.id, { plan: 'PREMIUM', extraMaps: 1 });
+    const fourth = data(await owner.agent.post('/api/maps').send(NEW_MAP)).map;
+    expect(await view(fourth.id)).toMatchObject({ tier: 'PLAN', plan: { id: 'PREMIUM' } });
+
+    // The extra map no longer paid for: the newest is locked, unless the owner chose it
+    expect(data(await owner.agent.post(`/api/maps/${fourth.id}/upgrade`)).map).toMatchObject({ tier: 'PLAN', upgraded: true });
+    await givePlan(owner.user.id, { plan: 'PREMIUM', extraMaps: 0 });
+    expect(await view(fourth.id)).toMatchObject({ tier: 'PLAN', upgraded: true });
     expect(await view(older.id)).toMatchObject({ tier: 'PLAN' });
-    expect(await view(solo.id)).toMatchObject({ tier: 'ECONOMY', upgraded: false });
+    expect(await view(solo.id)).toMatchObject({ tier: 'LOCKED' });
+    // The choice taken back: the newest is the one locked again
+    expect((await owner.agent.delete(`/api/maps/${fourth.id}/upgrade`)).status).toBe(200);
+    expect(await view(fourth.id)).toMatchObject({ tier: 'LOCKED', upgraded: false });
+    expect(await view(solo.id)).toMatchObject({ tier: 'PLAN' });
     // The owner's alone
     const stranger = await signUp('NotYours');
     expect((await stranger.agent.post(`/api/maps/${solo.id}/upgrade`)).status).toBe(404);

@@ -75,7 +75,7 @@ describe('photos', () => {
     });
     const video = exportPhotoView({ ...photo, kind: 'VIDEO', durationS: 42, videoState: 'READY', variants: [] }, { userId: 'you' });
     expect(video).toMatchObject({ file: null, lengthSeconds: 42, uploadedByYou: false });
-    expect(video.fileNote).toMatch(/Cloudflare Stream/);
+    expect(video.fileNote).toMatch(/Mux/);
   });
 });
 

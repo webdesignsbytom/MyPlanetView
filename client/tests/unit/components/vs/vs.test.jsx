@@ -375,7 +375,9 @@ describe('VsDetail', () => {
     expect(hero.querySelectorAll('[data-vs-side]')).toHaveLength(2);
     expect(hero.querySelector('#vs-page-standing').textContent).toBe('You’re 1st of 2: 10 gold.');
     const content = document.querySelector('[data-vs-detail-content]');
-    expect(content.className).toContain('lg:w-3/4');
+    // As wide as every page's content: all but 2rem a side from lg to xl, then three quarters (25
+    // Dec 2026, the user: "all the other pages need to match these width changes")
+    expect(content.className.split(' ')).toEqual(expect.arrayContaining(['lg:w-[calc(100%-4rem)]', 'xl:w-3/4']));
     // Each part headed on the page's ground, a compass star between
     expect([...content.querySelectorAll('section.guide-paper > header h2')].map((h2) => h2.textContent)).toEqual(['Medal table', 'Head to head', 'Badges']);
     expect(content.querySelectorAll('[data-guide-divider]')).toHaveLength(2);

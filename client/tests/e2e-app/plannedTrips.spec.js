@@ -20,7 +20,7 @@ test('a planned trip’s places are outlined, listed on their tickets, and a tri
   await pressCountry(page, 'JP');
   const japan = page.getByRole('dialog', { name: 'Japan', exact: true });
   await expect(japan.getByRole('heading', { name: 'Planned trip' })).toBeVisible();
-  await expect(japan.getByRole('link', { name: 'Japan in spring' })).toHaveAttribute('href', /\/trips\//);
+  await expect(japan.getByRole('link', { name: 'Japan in spring', exact: true })).toHaveAttribute('href', /\/trips\//);
   await japan.getByRole('button', { name: /^Close/ }).click();
 
   // Germany: "Plan a trip" opens the planning panel titled for it, and the trip starts there
@@ -47,6 +47,45 @@ test('a planned trip’s places are outlined, listed on their tickets, and a tri
   await page.getByRole('link', { name: `Back to ${HOME_MAP}` }).click();
   await mapReady(page);
   await expect(outlined(page, 'DE')).toHaveCount(1);
+});
+
+// 25 Dec 2026, the user's wish: "a plan icon or button should appear on the country panel" of a
+// place a planned trip goes to: a round suitcase in the ticket's row, opening the trip
+test('a place a trip is planned to has a round suitcase on its ticket that opens the trip', { tag: '@phone' }, async ({ page }) => {
+  // From the country list, as Japan is off a phone's screen
+  const openPlace = async (name) => {
+    const list = await openTool(page, 'Country list', 'Countries');
+    await list.getByRole('button', { name, exact: true }).click();
+    return page.getByRole('dialog', { name, exact: true });
+  };
+  await openMap(page);
+  const japan = await openPlace('Japan');
+  const row = japan.locator('[data-ticket-buttons]');
+  const suitcase = row.getByRole('link', { name: 'Planned trip: Japan in spring' });
+  await expect(suitcase).toBeVisible();
+  // The row fits the ticket, "Plan a trip" still on one line beside it
+  const fits = await row.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const plan = [...el.querySelectorAll('button')].find((b) => b.textContent === 'Plan a trip');
+    const words = document.createRange();
+    words.selectNodeContents(plan);
+    return {
+      inside: [...el.querySelectorAll('button, a')].every((b) => b.getBoundingClientRect().right <= box.right + 0.5),
+      lines: words.getClientRects().length,
+    };
+  });
+  expect(fits).toEqual({ inside: true, lines: 1 });
+
+  await suitcase.click();
+  await expect(page).toHaveURL(/\/trips\/[^/]+$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Japan in spring' })).toBeVisible();
+
+  // A place with no trip planned there has none
+  await page.getByRole('link', { name: `Back to ${HOME_MAP}` }).click();
+  await mapReady(page);
+  const germany = await openPlace('Germany');
+  await expect(germany.locator('[data-ticket-buttons]')).toBeVisible();
+  await expect(germany.locator('[data-planned-trip-button]')).toHaveCount(0);
 });
 
 // 15 Dec 2026, the user's report: "the gap between these 3 things isnt even" (the trip planned

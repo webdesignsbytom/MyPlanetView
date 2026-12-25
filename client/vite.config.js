@@ -307,8 +307,8 @@ export default defineConfig({
           // What every landmark's own card says (15 Dec 2026, about 200 KB gzip; hooks/useLandmarkFacts.js):
           // read only when a landmark's card opens, so kept off the installed app's list with them
           if (chunk.facadeModuleId && /[\\/]utils[\\/]map[\\/]landmarkFacts\.js$/.test(chunk.facadeModuleId)) return 'assets/countrymap-[hash].js';
-          // Code that only works online (hls.js plays Stream's videos, tus-js-client sends
-          // them) or that only the build's pre-render loads (React DOM's server renderer):
+          // Code that only works online (hls.js plays Mux's videos) or that only the build's
+          // pre-render loads (React DOM's server renderer):
           // named so the installed app doesn't keep it (19 Nov 2026, the audit: 190 KB gzip)
           // (the renderer comes through CommonJS, so it's known by its chunk's name)
           // The flight log's airports (about 300 KB) and the barcode reader (23 Nov 2026): loaded
@@ -316,7 +316,7 @@ export default defineConfig({
           if (chunk.facadeModuleId && /[\\/]utils[\\/]flights[\\/]airportData|node_modules[\\/]@zxing[\\/]/.test(chunk.facadeModuleId)) {
             return 'assets/flights-[hash].js';
           }
-          if ((chunk.facadeModuleId && /node_modules[\\/](hls\.js|tus-js-client)[\\/]/.test(chunk.facadeModuleId)) || chunk.name === 'server.browser') {
+          if ((chunk.facadeModuleId && /node_modules[\\/]hls\.js[\\/]/.test(chunk.facadeModuleId)) || chunk.name === 'server.browser') {
             return 'assets/online-[hash].js';
           }
           return 'assets/c-[hash].js';

@@ -26,7 +26,9 @@ export function deny(role, needed, notFoundMessage = 'Not found.') {
 // As the server's requireVerifiedEmail (docs/API.md, "Access"): these writes need a
 // verified email address, checked before anything is looked up, so the 403 is the same
 // for every id. Not on the list: reads, setting a map up (PATCH /maps/:mapId and its
-// travellers), map settings, the account (the leaving plan too) and the contact form. The generic presign
+// travellers), map settings, the account (the leaving plan too), the contact form, and starting a
+// trial, paying for a plan or Stripe's portal (25 Dec 2026, the user's decision: straight after
+// sign-up; whoever paid can always cancel). The generic presign
 // checks it itself (anything but a contact image), in handlers/account.js.
 export const VERIFY_EMAIL_FIRST =
   'Verify your email address to add to your map or share it. Use the link we emailed you, or send a new one from your account page.';
@@ -63,11 +65,8 @@ const NEEDS_VERIFIED_EMAIL = new Set([
   'POST /api/maps/:mapId/transfer',
   'POST /api/maps/:mapId/restore',
   'POST /api/maps/:mapId/keep',
-  'POST /api/billing/checkout',
   'POST /api/billing/change-plan',
   'POST /api/billing/extra-maps',
-  'POST /api/billing/portal',
-  'POST /api/billing/trials',
   'PUT /api/maps/:mapId/visits/:countryCode',
   'DELETE /api/maps/:mapId/visits/:countryCode',
   'POST /api/maps/:mapId/trips',
@@ -159,6 +158,9 @@ const NEEDS_VERIFIED_EMAIL = new Set([
   'POST /api/travel-copies/:id/decline',
   'POST /api/travel-copies/:id/continue',
   'DELETE /api/travel-copies/:id',
+  // Sending a trip (docs/API.md "Sending a trip"): accepting checks the address itself
+  'POST /api/trips/:id/offers',
+  'DELETE /api/trips/:id/offers/:offerId',
   ...kinds('PATCH /api/{kind}/:id/sharing'),
   ...kinds('POST /api/{kind}/:id/sharing/reset-link'),
   ...kinds('POST /api/{kind}/:id/members'),

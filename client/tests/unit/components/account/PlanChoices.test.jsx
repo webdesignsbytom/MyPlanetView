@@ -34,6 +34,25 @@ describe('PlanChoices', () => {
     expect(onChoose).toHaveBeenCalledWith('PREMIUM');
   });
 
+  // The plan page straight after sign-up (25 Dec 2026, the user's wish): Economy as a choice of its own
+  it('with onStayFree, puts Economy first as a ticket of its own, laid out and noted as asked', () => {
+    const onStayFree = vi.fn();
+    const { cards, container } = open(FREE, { onStayFree, listClassName: 'sm:grid-cols-2 xl:grid-cols-3', checkoutNote: 'Then set up your map.' });
+    expect(cards()[0]).toBe(
+      'Boarding passFare class YEconomyFree, for as long as you like.ClassYPhotos per country30Photos kept asPrint copiesVideos per countryNoneCarry on with EconomyAdmit one',
+    );
+    expect(cards()).toHaveLength(3);
+    expect(container.querySelector('ul').className).toContain('xl:grid-cols-3');
+    expect(screen.getByText(/Then set up your map\./)).toBeTruthy();
+    fireEvent.click(screen.getByText('Carry on with Economy'));
+    expect(onStayFree).toHaveBeenCalledTimes(1);
+  });
+
+  it('never offers to carry on with Economy to a paying member', () => {
+    open(PAYING, { onStayFree: vi.fn() });
+    expect(screen.queryByText('Carry on with Economy')).toBeNull();
+  });
+
   // 21 Dec 2026, the user's wish: "give this section for upgrading our ticket style"
   it('draws each plan as the site’s ticket: a slim ticket, its rows, and a stub punched at both ends', () => {
     const { container } = open(FREE);

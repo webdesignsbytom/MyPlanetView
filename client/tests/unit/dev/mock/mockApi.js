@@ -24,6 +24,7 @@ import { registerAchievementRoutes } from '@/dev/mock/handlers/achievements';
 import { registerChallengeRoutes } from '@/dev/mock/handlers/challenges';
 import { registerVsRoutes } from '@/dev/mock/handlers/vs';
 import { registerTravelCopyRoutes } from '@/dev/mock/handlers/travelCopies';
+import { registerTripOfferRoutes } from '@/dev/mock/handlers/tripOffers';
 import { registerMapDesignRoutes } from '@/dev/mock/handlers/mapDesigns';
 import { registerFeedbackRoutes } from '@/dev/mock/handlers/feedback';
 import { registerGiftRoutes } from '@/dev/mock/handlers/gifts';
@@ -84,6 +85,7 @@ export function registerAllRoutes() {
   registerChallengeRoutes();
   registerVsRoutes();
   registerTravelCopyRoutes();
+  registerTripOfferRoutes();
   registerMapDesignRoutes();
   registerFeedbackRoutes();
   registerGiftRoutes();

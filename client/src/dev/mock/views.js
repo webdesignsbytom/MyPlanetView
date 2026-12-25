@@ -98,7 +98,7 @@ export function photoUrls(photo) {
     const poster = posterUrl(photo.image.poster, 'avif');
     return { thumb: poster, display: poster, video: `/seed-videos/${photo.image.slug}/video.mp4` };
   }
-  // A video uploaded this session, in the mock Stream (./stream.js): its thumbnails and
+  // A video uploaded this session, in the mock Mux (./stream.js): its thumbnails and
   // playback link once "converted"
   if (photo.image?.kind === 'stream') {
     const links = mockPlayback(photo.image.uid);
@@ -121,7 +121,7 @@ export const photoThumbUrl = (photo) => photoUrls(photo).thumb;
 
 // The best copy a photo keeps, as the server's bestCopySize: its original (Business and
 // First Class maps; the demo photos have one), else its print copy (Economy), else none.
-// A video has none: Stream keeps no original to hand back.
+// A video has none: Mux keeps no original to hand back.
 function bestCopy(photo) {
   if (photo.kind === 'VIDEO') return null;
   if (['seed', 'asset'].includes(photo.image?.kind) || photo.image?.originalKey) return 'ORIGINAL';
@@ -134,9 +134,9 @@ const photoLandmarks = (photo, role) =>
     .map((pl) => ({ pl, lm: landmarkById(pl.landmarkId) }))
     .filter(({ lm }) => lm);
 
-// Videos (docs/API.md, "Videos"): Stream converts each one first. A saved video is
+// Videos (docs/API.md, "Videos"): Mux converts each one first. A saved video is
 // PROCESSING until its readyAt (the mock's MOCK_CONVERT_MS after saving), then READY, as
-// Stream's notice would make it; the seeded ones have no state, and are ready. A FAILED
+// Mux's notice would make it; the seeded ones have no state, and are ready. A FAILED
 // one stays so.
 const isVideo = (photo) => photo.kind === 'VIDEO';
 export function videoStateOf(photo) {
@@ -177,7 +177,7 @@ export function photoListItem(photo, role) {
     tripId: photo.tripId,
     width: photo.width,
     height: photo.height,
-    // A video has its pictures only once it's ready (Stream's thumbnails)
+    // A video has its pictures only once it's ready (Mux's thumbnails)
     thumbUrl: isVideo(photo) && !videoReady(photo) ? null : photoUrls(photo).thumb,
     landmarks: photoLandmarks(photo, role).map(({ pl, lm }) => ({ id: lm.id, name: lm.name, confirmed: pl.confirmed })),
   };
@@ -661,6 +661,8 @@ export function tripView(trip, role, { viaShareLink = false } = {}) {
     splitUk: Boolean(map?.splitUk),
     canOpenMap: !viaShareLink && Boolean(mapRole(map)),
     canDelete: !viaShareLink && atLeast(mapRole(map), 'EDITOR'),
+    // Its map's owner and co-owners can send a copy (docs/API.md "Sending a trip")
+    canSendCopy: !viaShareLink && atLeast(mapRole(map), 'CO_OWNER'),
     onMyMaps: myMaps.links,
     canAddToMyMap: myMaps.canAdd,
     title: trip.title,

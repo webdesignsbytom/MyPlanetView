@@ -3,9 +3,9 @@ import { hasLocationMarker, readVideoInfo, stripVideoLocation, VIDEO_CHECK_FAILE
 
 // First Class videos (docs/API.md, "Videos"). The seeded test user is on Business, so
 // their map refuses videos until the mock badge makes them First Class. A video goes to
-// (the mock) Cloudflare Stream as tus sends it, and is "being prepared" for a few seconds
+// (the mock) Mux in pieces, as the app sends it, and is "being prepared" for a few seconds
 // (src/dev/mock/stream.js) before it plays; a browser's own recording plays as HLS through
-// hls.js, as Stream serves every video. Fran's First Class map ("Fran's views from orbit",
+// hls.js, as Mux serves every video. Fran's First Class map ("Fran's views from orbit",
 // src/dev/mock/seedFirstClass.js) is shared with them and holds four videos (the NASA clips
 // of assets/seed-videos/, whose files aren't in git, so they show the "can't play" fallback
 // unless downloaded).
@@ -133,7 +133,7 @@ test.describe('Videos', () => {
     await mapReady(page);
     const panel = await openUploader(page, 'Italy');
     await expect(panel.getByText('0 of 20 videos of Italy on this map.')).toBeVisible();
-    // A file holding a location both ways a phone writes it. The mock Stream refuses (403)
+    // A file holding a location both ways a phone writes it. The mock Mux refuses (403)
     // a video file still holding either, so "Added" means the browser took them out.
     const original = mp4(42, xyz(), appleMeta());
     await fileInput(panel).setInputFiles(videoUpload('colosseum.mp4', original));
@@ -203,6 +203,24 @@ test.describe('Videos', () => {
     await expect(player).toHaveAttribute('data-playback', 'hls');
     await expect.poll(() => player.evaluate((v) => v.videoWidth)).toBe(320);
     await expect(viewer.getByText('This browser can’t play this video.')).toHaveCount(0);
+    // Its own controls, always on show (25 Dec 2026, the user's wish: the browser's faded away
+    // while it played): play plays it, pause stops it, and played to its end (2 s) it shows play
+    // again with the whole time counted
+    await expect(player).not.toHaveAttribute('controls');
+    const bar = viewer.locator('[data-video-controls]');
+    const state = bar.locator('[data-video-play]');
+    await expect(bar).toBeVisible();
+    await expect(bar.locator('[data-video-time]')).toHaveText(/^0:00 \/ 0:0[23]$/);
+    await expect(bar.getByRole('slider', { name: 'Where in the video' })).toBeEnabled();
+    await bar.getByRole('button', { name: 'Play the video' }).click();
+    await expect(state).toHaveAttribute('data-video-play', 'playing');
+    await bar.getByRole('button', { name: 'Pause the video' }).click();
+    await expect(state).toHaveAttribute('data-video-play', 'paused');
+    await bar.getByRole('button', { name: 'Play the video' }).click();
+    await expect(state).not.toHaveAttribute('data-video-play', 'paused');
+    await expect.poll(() => player.evaluate((v) => v.ended)).toBe(true);
+    await expect(state).toHaveAttribute('data-video-play', 'paused');
+    await expect(bar.locator('[data-video-time]')).toHaveText(/^0:0([23]) \/ 0:0\1$/);
     await viewer.getByRole('button', { name: 'Close' }).click();
 
     // The country's slideshow, at 8 seconds a photo: the video starts muted, can be
