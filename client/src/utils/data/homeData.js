@@ -27,7 +27,10 @@ const inWords = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'sev
 // the site's tag line under it (24 Dec 2026, the user's pick from the hero lab, design 32)
 export const homeHero = {
   titleTop: 'Your travel',
-  titleMain: 'Photo Album',
+  // Typed in one style of capitals (26 Dec 2026, the SEO review's section 5, at the user's word):
+  // the screen shows "YOUR TRAVEL PHOTO ALBUM" either way (`uppercase`), but search engines read
+  // the letters as typed, and Google sometimes shows an h1 as a result's title
+  titleMain: 'photo album',
   titleBottom: 'on your own world map',
   tagline: CompanyTagLine,
   cta: 'Start Your Free Map',

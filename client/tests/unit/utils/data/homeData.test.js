@@ -94,7 +94,11 @@ describe('the home page’s words', () => {
 
   // The h1 says what the site is, for search (the user's agreement, 21 Dec 2026)
   it('says what the site is in its h1, and stresses the free map on the hero’s button', () => {
-    expect(`${homeHero.titleTop} ${homeHero.titleMain} ${homeHero.titleBottom}`).toBe('Your travel Photo Album on your own world map');
+    const h1 = `${homeHero.titleTop} ${homeHero.titleMain} ${homeHero.titleBottom}`;
+    expect(h1).toBe('Your travel photo album on your own world map');
+    // In one style of capitals, as search engines read it (the screen sets its capitals; the SEO
+    // review of 26 Dec 2026, section 5)
+    expect(h1).toBe(h1[0] + h1.slice(1).toLowerCase());
     expect(homeHero.cta).toBe('Start Your Free Map');
     expect(homeIntroduction.paragraphs[0]).toContain(CompanyName);
   });

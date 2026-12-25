@@ -29,7 +29,7 @@ describe('HomePage', () => {
     expect(main.getAttribute('tabindex')).toBe('-1');
     expect(main.getAttribute('aria-labelledby')).toBe('home-heading');
     // Since 21 Dec 2026 (the user's message): what the site is, for search, in three lines
-    expect(headings()).toEqual(['Your travel Photo Album on your own world map']);
+    expect(headings()).toEqual(['Your travel photo album on your own world map']);
     expect(main.textContent).toContain('Picture your travel.');
     expect(main.textContent).toContain('Every photo on its country and trip');
   });

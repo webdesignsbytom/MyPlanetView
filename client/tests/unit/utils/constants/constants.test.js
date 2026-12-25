@@ -126,8 +126,16 @@ describe('constants', () => {
   });
 
   it('lists the address without empty lines', () => {
-    expect(constants.ADDRESS_LINES).toEqual(['Byte Toast Studio', '70 Monksmead', 'Tavistock', 'Devon', 'PL19 8ER', 'United Kingdom']);
+    expect(constants.ADDRESS_LINES).toEqual(['Tom Brockington, trading as My Planet View', '70 Monksmead', 'Tavistock', 'Devon', 'PL19 8ER', 'United Kingdom']);
     expect(constants.ADDRESS_LINES.every(Boolean)).toBe(true);
+  });
+
+  // 26 Dec 2026, the user: a sole trader trading as the site's name; Byte Toast Studio is the developer only
+  it('names the sole trader as who runs the site, and Byte Toast Studio only as the developer', () => {
+    expect(constants.OwnerName).toBe('Tom Brockington');
+    expect(constants.OperatorName).toBe('Tom Brockington, trading as My Planet View');
+    expect(constants.DEVELOPER_NAME).toBe('Byte Toast Studio');
+    expect(constants.DirectorName).toBeUndefined();
   });
 
   it('builds the structured data ids and share images on the site’s host', () => {

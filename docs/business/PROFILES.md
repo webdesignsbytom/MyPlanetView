@@ -1,0 +1,181 @@
+# Profiles on other sites
+
+What we fill in on outside sites (review sites, payments, search engines, social media), so every profile says the same thing. When one is set up or changed, update its section here.
+
+Pictures: the logo and icons are in `Design Files/MyPlanetView/Logos and Icons/`, the share pictures in `Design Files/MyPlanetView/Share Pictures/`. The originals are in the repo (`client/public/brand/`, `client/public/favicon/`).
+
+## The standard values
+
+```
+name: 'My Planet View'
+url: 'https://myplanetview.me'
+tagline: 'Picture your travel.'
+one line: 'Your travel photo album, on your own world map.'
+short bio: 'Share every photo with the people you choose, not the whole internet.'
+logo (square): 'web-app-manifest-512x512.png' (the stamp, gold on navy, 512 × 512)
+logo (smaller): 'logo.png' (the same stamp, 480 × 480)
+share picture: 'default-every-other-page.jpg' (1200 × 630)
+colours: navy '#04295b', gold '#edbd64'
+contact email: 'hello@myplanetview.me'
+support email: 'support@myplanetview.me'
+contact page: 'https://myplanetview.me/contact'
+terms: 'https://myplanetview.me/user-agreements#terms-and-conditions'
+privacy: 'https://myplanetview.me/user-agreements#privacy-policy'
+run by: 'Byte Toast Studio', UK
+```
+
+Never say "app" (it's a website), never "all your photos" about the free plan, never name a rival ([SELLING-POINTS.md](SELLING-POINTS.md), "What we never say").
+
+### The long description (about 200 words)
+
+> My Planet View is a travel photo album for everyone, organised on your own map of the world. Every photo finds its country and its trip, so your travels are always sorted and ready to look back on.
+>
+> Share the whole album privately with the people you choose, by a link they open straight away. Family and friends see the whole trip, not one perfect shot posted for strangers. There's nothing to install, and they don't need an account to look. Couples and families can keep one map together, with every traveller's countries counted.
+>
+> Your photos are yours. You keep ownership of everything you upload, and your album is private until you share it: no feed, no followers, no public profile. We never sell your photos or use them for advertising.
+>
+> Plan your next adventure on the same map with trips, a bucket list and country guides. Tick off the moments you only get once, fill a passport with stamps as you go, and collect landmarks with their little 3D models.
+>
+> Economy is free for good. Business and First Class keep every photo at full quality.
+>
+> My Planet View is run by Byte Toast Studio in the UK.
+
+## Trustpilot
+
+`businessapp.b2b.trustpilot.com`, Settings, Profile page.
+
+All saved 26 Dec 2026:
+
+```
+title: 'My Planet View'
+domain: 'https://myplanetview.me'
+logo: 'web-app-manifest-512x512.png'
+description: the long description above (198 words)
+category: 'Cloud Storage Service'  (Trustpilot has no photo album category; others close: Photo Printing Service, Software Company)
+email: 'hello@myplanetview.me'
+phone: none
+address: none  (the legal page has it)
+country: 'United Kingdom'
+proof of identity: not done yet; you, in Trustpilot (Confirm company details)
+```
+
+## Stripe (the new company account)
+
+Settings, Business, Public details; and Settings, Branding.
+
+```
+public business name: 'My Planet View'
+statement descriptor: 'MYPLANETVIEW.ME'  (5 to 22 characters, on bank statements)
+shortened descriptor: 'MPV'
+support email: 'support@myplanetview.me'
+support url: 'https://myplanetview.me/contact'
+website: 'https://myplanetview.me'
+terms: 'https://myplanetview.me/user-agreements#terms-and-conditions'
+privacy: 'https://myplanetview.me/user-agreements#privacy-policy'
+icon: 'web-app-manifest-512x512.png'
+logo: 'logo.png'
+brand colour: '#04295b'
+accent colour: '#edbd64'
+```
+
+## Google Search Console
+
+```
+property: 'myplanetview.me' (Domain property)
+verified: 26 Dec 2026, TXT record on the root in Cloudflare (keep it)
+sitemap: 'https://myplanetview.me/sitemap.xml'  (submit once the site is up)
+```
+
+## Bing Webmaster Tools
+
+```
+site: 'https://myplanetview.me/'
+verified: 26 Dec 2026, CNAME 'd4c850b70a76e6924a0f24a0af8f585d' to 'verify.bing.com' in Cloudflare (keep it)
+sitemap: 'https://myplanetview.me/sitemap.xml'  (submit once the site is up)
+```
+
+## Google Analytics
+
+```
+property: 'My Planet View'
+measurement id: 'G-HVKPNH59BC'
+stream url: 'https://myplanetview.me'
+```
+
+## Resend
+
+```
+sending domain: 'myplanetview.me'
+from: 'support@myplanetview.me'
+```
+
+## Launch listings
+
+Product Hunt, Hacker News, Indie Hackers, BetaList and AlternativeTo are planned in [launch/GO-LIVE.md](../launch/GO-LIVE.md). Add each one's section here once it's made.
+
+### Product Hunt
+
+```
+account: '@webdesignsbytom' (Tom Brockington, your own; signed in with GitHub)
+profile: skipped for now (26 Dec 2026); headline, about and links still empty
+left: verify your email (Settings); request verification (work email, LinkedIn) before launch day
+product page: made with the launch post in launch week (GO-LIVE.md section 4)
+```
+
+### Hacker News
+
+```
+account: none yet (skipped 26 Dec 2026)
+left: make a personal account (your name or handle, not the brand) at least two weeks before the Show HN, so it isn't green on the day
+```
+
+### Indie Hackers
+
+`indiehackers.com/myplanetview`, Edit.
+
+Saved 26 Dec 2026:
+
+```
+username: 'myplanetview'
+name: 'My Planet View'
+bio: 'Your travel photo album, on your own world map. Share every photo with the people you choose, not the whole internet.'
+country: 'United Kingdom'
+photo: 'web-app-manifest-512x512.png'
+city, region, twitter: empty  (twitter once the handle is reserved)
+left: the product page ('Add a product', from the url) and a Products section on the profile; the post about building it (launch week)
+```
+
+### BetaList
+
+```
+account: none yet (skipped 26 Dec 2026)
+left: sign up and submit the startup weeks before launch, as the free queue is slow (GO-LIVE.md section 3)
+```
+
+## Not for us
+
+- **Google Business Profile, Bing Places, Apple Business Connect:** these are for businesses that meet customers in person (a shop, an office, a service area). An online-only business can't have one, so skip them. Trustpilot's "Sync with Google My Business" button doesn't apply either.
+- **Other review sites** (Feefo, Reviews.io, Sitejabber; G2 and Capterra are for business software): Trustpilot is enough, and most of these charge.
+- **App stores:** it's a website, not an app.
+
+## Social media
+
+The handles aren't reserved yet ([launch/GO-LIVE.md](../launch/GO-LIVE.md) section 1). Every profile:
+
+```
+name: 'My Planet View'
+handle: (to reserve, the same everywhere if possible)
+link: 'https://myplanetview.me'
+profile picture: 'web-app-manifest-512x512.png'
+email: 'hello@myplanetview.me'
+```
+
+Bios, by each site's limit:
+
+```
+Instagram (150): 'Your travel photo album, on your own world map. Share every photo with the people you choose, not the whole internet.'
+TikTok (80): 'Your travel photo album, on your own world map.'
+X (160): 'Your travel photo album, on your own world map. Share every photo with the people you choose, not the whole internet.'
+Facebook intro (101): 'Your travel photo album, on your own world map.'
+Pinterest, YouTube, LinkedIn: the long description above.
+```

@@ -9,7 +9,7 @@ export const monthSharePicture = (slug) => `${FULL_BUSINESS_URL}/brand/months/${
 
 // The picture every page shares unless it has its own, and what it shows
 export const DEFAULT_SHARE_PICTURE = `${FULL_BUSINESS_URL}/brand/og-default.jpg`;
-export const DEFAULT_SHARE_PICTURE_ALT = `The ${CompanyName} logo: a traveller with a camera beside a globe, a plane and photos of places`;
+export const DEFAULT_SHARE_PICTURE_ALT = `The ${CompanyName} logo: a round gold passport office stamp with a globe, on navy`;
 
 // What the guides' and month pages' pictures show (the generator's own description of them)
 export const countrySharePictureAlt = (name) => `Travel poster of ${name}`;

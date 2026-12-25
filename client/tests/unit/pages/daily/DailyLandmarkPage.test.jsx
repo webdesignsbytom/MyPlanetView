@@ -9,6 +9,8 @@ import { AuthContext } from '@/auth/AuthContext';
 import { DAILY_LANDMARK_PAGE_URL } from '@/utils/constants/routes';
 import { UNDER_HERO_GAPS } from '@/components/common/PrintsHero';
 import { MAP_SETTINGS_STORAGE_KEY } from '@/utils/map/mapSettings';
+import { COUNTRY_PAGES } from '@/utils/countries/countryPages';
+import { DAILY_ORDER } from '@/utils/daily/dailyOrder';
 import { authValue, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 // The day's model loads after the first render: none here, so the page stays on "Opening…"
@@ -98,6 +100,35 @@ describe('DailyLandmarkPage', () => {
     expect(html).toContain('Under 1,000 km away');
     expect(html).toContain('Start your map');
     expect(html).not.toContain('Landmark #');
+    // The page's own words on where the landmarks come from (the SEO review of 26 Dec 2026, 3)
+    expect(html).toContain('Where they come from');
+    expect(html).toContain(`draws from ${DAILY_ORDER.length.toLocaleString('en-GB')} landmarks`);
+  });
+
+  // The SEO review of 26 Dec 2026, section 3: words of the page's own, as the game draws in the
+  // browser, drawn as "How to play" is, with the published guides to read up in
+  it('says where the landmarks come from under the rules, on the page, linking the published guides', () => {
+    renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL });
+    const part = document.querySelector('[data-daily-landmarks]');
+    expect(part.tagName).toBe('SECTION');
+    expect(part.classList.contains('guide-paper')).toBe(true);
+    expect(part.closest('[data-atlas-card]')).toBeNull();
+    expect(part.previousElementSibling.hasAttribute('data-daily-how')).toBe(true);
+    expect(part.nextElementSibling.textContent).toContain('Start your map');
+    expect(part.getAttribute('aria-labelledby')).toBe('daily-landmarks-title');
+    expect(part.querySelector('h2#daily-landmarks-title').textContent).toBe('Where they come from');
+    expect(part.textContent).toContain('The landmarks');
+    // Every published guide, by name, and never a draft (the dev server has those too)
+    const links = [...part.querySelectorAll('[data-daily-guides] li a')];
+    const published = COUNTRY_PAGES.filter((page) => page.status === 'checked');
+    expect(published.length).toBeGreaterThan(0);
+    expect(links.map((link) => link.getAttribute('href')).sort()).toEqual(published.map((page) => `/countries/${page.slug}`).sort());
+    const names = links.map((link) => link.textContent);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')));
+    expect(names).toContain('Japan');
+    const all = [...part.querySelectorAll('a')].at(-1);
+    expect(all.textContent).toBe('All the country guides');
+    expect(all.getAttribute('href')).toBe('/countries');
   });
 
   it('closes with “Open your map” once signed in', () => {

@@ -201,7 +201,9 @@ describe('FooterLogoSection', () => {
     const heading = document.getElementById('footer-brand');
     expect(heading.textContent).toBe(CompanyName);
     expect(heading.className).toContain('sr-only');
-    expect(document.querySelector('img').getAttribute('alt')).toBe('');
+    // The logo is the stamp (26 Dec 2026), drawn and hidden from screen readers; no picture
+    expect(document.querySelector('[data-brand-logo] [data-passport-office-stamp]').getAttribute('aria-hidden')).toBe('true');
+    expect(document.querySelector('img')).toBeNull();
     expect(screen.getByText(CompanyTagLine)).toBeTruthy();
   });
 });

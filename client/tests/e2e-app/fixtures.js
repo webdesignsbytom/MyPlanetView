@@ -19,7 +19,7 @@ export { expect };
 
 export const HOME_MAP = "Charlie & Alex's travels";
 // The home page's h1 (21 Dec 2026, the user's message: utils/data/homeData.js homeHero), read as one line
-export const HOME_TITLE = 'Your travel Photo Album on your own world map';
+export const HOME_TITLE = 'Your travel photo album on your own world map';
 // Seeded maps and codes (seed.js): Sam's map is shared with anyone who has the link
 export const SAM_MAP = "Sam's gap year";
 export const SAM_SHARE_CODE = 'SAMG-4PYE-AR22';
@@ -259,8 +259,13 @@ export async function watchForWords(page, words) {
 export const toolbar = (page) => page.getByRole('navigation', { name: 'Map tools' });
 
 
-/** The map that's open, by the page's h1. */
-export const expectMapOpen = (page, name) => expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeAttached();
+/**
+ * The map that's open, by the page's h1. A map just made or switched to is a whole map load, so
+ * it gets mapReady's time: under load 10 s ran out with the new map's request still out (26 Dec
+ * 2026, plans.spec.js "a map beyond the free and paid ones…").
+ */
+export const expectMapOpen = (page, name) =>
+  expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeAttached({ timeout: MAP_READY_MS });
 
 /** Opens "Your maps", a tool like the others (openTool), on every screen. */
 export const openSwitcher = (page) => openTool(page, 'Your maps', 'Your maps');

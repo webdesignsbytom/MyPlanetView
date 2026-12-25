@@ -14,7 +14,7 @@ import AboutWhoRuns from '@/components/about/AboutWhoRuns';
 import { aboutCta, aboutFeatures, aboutGroups, aboutHero, aboutPlans, aboutPrivacy, aboutSteps, aboutStory, aboutWhoRuns } from '@/utils/data/aboutData';
 import { ABOUT_HERO_PHOTOS } from '@/utils/about/aboutPictures';
 import { HAS_CHECKED_COUNTRY_PAGES } from '@/utils/countries/countryPages';
-import { CompanyName, OperatorName } from '@/utils/constants/constants';
+import { CompanyName, GUIDE_AUTHOR } from '@/utils/constants/constants';
 import { renderPage, signedIn } from '../../pages/renderPage';
 
 const texts = (container, selector) => [...container.querySelectorAll(selector)].map((el) => el.textContent.trim());
@@ -372,7 +372,7 @@ describe('AboutWhoRuns', () => {
   it('names who runs the site and links to the contact page', () => {
     const { container } = renderPage(<AboutWhoRuns />);
     expect(container.querySelector('h2#about-who').textContent).toBe(aboutWhoRuns.title);
-    expect(container.textContent).toContain(OperatorName);
+    expect(container.textContent).toContain(`${CompanyName} is built and run by ${GUIDE_AUTHOR}.`);
     expect(linkNamed(container, 'Send us a message').getAttribute('href')).toBe('/contact');
   });
 
@@ -382,7 +382,7 @@ describe('AboutWhoRuns', () => {
     const writer = container.querySelector('#guide-writer');
     expect(writer.tagName).toBe('P');
     expect(writer.textContent).toBe(
-      "Tom Harrison writes the country guides for My Planet View, not copied from other guide books or websites, and checks each one line by line before it's published. The day of its last check is at the top of each guide.",
+      "Tom Harrison writes and checks the country guides for My Planet View: when to go, what to eat, the customs worth knowing, the places to see and the practical facts for each country. Every guide is written from scratch, not copied from other guide books or websites, and checked line by line before it's published. The day of its last check is at the top of each guide.",
     );
     expect(linkNamed(container, 'country guides').getAttribute('href')).toBe('/countries');
     // Clear of the page's top when a byline's link scrolls to it

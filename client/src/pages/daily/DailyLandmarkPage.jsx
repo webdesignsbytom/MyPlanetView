@@ -13,13 +13,16 @@ import { UNDER_HERO_GAPS } from '@/components/common/PrintsHero';
 import DailyHero from '@/components/daily/DailyHero';
 import DailyLandmark from '@/components/daily/DailyLandmark';
 import DailyHowToPlay from '@/components/daily/DailyHowToPlay';
+import DailyWhereFrom from '@/components/daily/DailyWhereFrom';
 import DailyCta from '@/components/daily/DailyCta';
-// The guides' look for the parts drawn on the page's ground (the landmark's About, How to play)
+// The guides' look for the parts drawn on the page's ground (the landmark's About, How to play,
+// where the landmarks come from)
 import '@/styles/countryGuide.css';
 
 // The daily landmark (public, pre-rendered and indexed, no sign-up): a game of one landmark model
 // a day, its country guessed in six tries. The first render (the one the build saves) has the
-// title, the rules and the closing card; the day's game fills in once the page runs, as it
+// title, the rules, where the landmarks come from (the SEO review of 26 Dec 2026, section 3: the
+// page's own words) and the closing card; the day's game fills in once the page runs, as it
 // depends on the date and what this browser has kept. Distances are in the unit the viewer chose
 // in the map's Settings (km in the first render).
 function DailyLandmarkPage() {
@@ -46,6 +49,7 @@ function DailyLandmarkPage() {
         <div className={`grid w-full max-w-6xl justify-self-center lg:w-[calc(100%-4rem)] ${UNDER_HERO_GAPS}`} data-daily-content=''>
           <DailyLandmark unit={unit} />
           <DailyHowToPlay unit={unit} />
+          <DailyWhereFrom />
           <DailyCta />
         </div>
       </PublicPageLayout>

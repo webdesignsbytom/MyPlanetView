@@ -26,8 +26,9 @@ Last updated: 20 Dec 2026.
    - Before sending trips (25 Dec 2026) goes into `master`, add its migration (`20261225120000_trip_offers`) to the test site's database. In `server/`, run `DOTENV_CONFIG_PATH=<live env file> npx prisma migrate deploy`. Run `npx prisma migrate deploy` for your local database too.
 
 ### The domain and the name
-2. The domain is set up (26 Dec 2026: DNS on Cloudflare; the site and the mailboxes on InMotion; `api.` on Vercel; `media.` on the public bucket). No coming-soon page: the real site goes straight up (the user, 26 Dec 2026). Left: before the first upload, check Cloudflare's settings: AI training not blocked by category (that blocks Googlebot too), email obfuscation and Rocket Loader off, SSL "Full (strict)" ([seo/reports/2026-12-26.md](seo/reports/2026-12-26.md) section 1); once it's up, disable the public bucket's `r2.dev` address.
+2. The domain is set up (26 Dec 2026: DNS on Cloudflare; the site and the mailboxes on InMotion; `api.` on Vercel; `media.` on the public bucket). No coming-soon page: the real site goes straight up (the user, 26 Dec 2026). Cloudflare's settings checked (26 Dec 2026): SSL "Full (strict)", email obfuscation off, Rocket Loader off, every crawler category allowed. Left: before the first upload, the launch build's addresses on `api.` and `media.` ([seo/NEXT-STEPS.md](seo/NEXT-STEPS.md) section 1); once it's up, disable the public bucket's `r2.dev` address.
 3. Reserve every social handle for My Planet View, the same everywhere if possible ([launch/GO-LIVE.md](launch/GO-LIVE.md) section 1).
+21. Trustpilot's proof of identity: in Trustpilot Business, Settings, Profile page, "Confirm company details". The rest of the profile is done (26 Dec 2026, [business/PROFILES.md](business/PROFILES.md)).
 4. Decide whether to register "My Planet View" as a UK trade mark (classes 42 and 9, £220): see [business/TRADE-MARK.md](business/TRADE-MARK.md).
 
 ### Legal, rights and content
@@ -45,7 +46,7 @@ Last updated: 20 Dec 2026.
 
 ### The services on the domain
 17. Resend's webhook (mailboxes, Resend account, domain and `EMAIL_FROM` done 26 Dec 2026): once the webhook code is live on Vercel, add a webhook in Resend to `https://api.myplanetview.me/api/emails/resend-webhook` with the `email.bounced` and `email.complained` events, and its signing secret as `RESEND_WEBHOOK_SECRET` in Vercel and the live env file (docs/API.md "Bounces").
-18. Stripe, live: the products and prices (founding and other currencies included), the webhook and its events, the customer portal (with cancelling turned on: the account page's Economy ticket opens Stripe's cancel page), renewal reminders, failed payments ending in a cancel (LAUNCH-CHECKLIST section 3).
+18. Stripe, live: a new Stripe account for the company (the user, 26 Dec 2026), then its products and prices (founding and other currencies included), the webhook and its events, the customer portal (with cancelling turned on: the account page's Economy ticket opens Stripe's cancel page), renewal reminders, failed payments ending in a cancel (LAUNCH-CHECKLIST section 3).
 19. Mux (videos): both environments are made and the dev one's token and signing key are set (25 Dec 2026). Left: the production environment's access token and signing key, in the live env file and Vercel; then, once the Mux code is live on Vercel, the production webhook (Settings, Webhooks, to `<live API>/api/videos/stream-webhook`) and its signing secret as `MUX_WEBHOOK_SECRET`; a card on the Mux account before launch (LAUNCH-CHECKLIST section 3).
 20. Cut the client's env example files down to `VITE_API_URL`, `VITE_MEDIA_CDN` and `VITE_ANALYTICS_ID` (Claude may not edit them).
 
@@ -54,7 +55,7 @@ Last updated: 20 Dec 2026.
 
 ### Filling production
 24. Update the database, load the countries and landmarks, then add your account and the special accounts (LAUNCH-CHECKLIST section 3).
-25. Upload the posters and photos to the public bucket (`npm run media:upload`), and set CORS on both buckets (LAUNCH-CHECKLIST section 2).
+25. Upload the posters and photos to the public bucket (`npm run media:upload`; LAUNCH-CHECKLIST section 2). Both buckets' CORS is done (26 Dec 2026).
 26. Check your own admin account is verified and active, so the daily jobs' failure emails reach you.
 
 ### Build and host
@@ -78,9 +79,9 @@ Last updated: 20 Dec 2026.
    - Do the Realtime check, then set the Internal Traffic filter to Active.
    - Mark `sign_up`, `start_trial` and `purchase` as key events once each has happened.
    - Link Search Console under Product links (it's verified).
-39. Once the site is uploaded, submit `https://myplanetview.me/sitemap.xml` in Google Search Console and Bing Webmaster Tools. Both are verified (26 Dec 2026) by DNS records in Cloudflare: Google's TXT on the root and Bing's CNAME `d4c850b7…` to `verify.bing.com`. Keep both records.
+39. Once the site is uploaded, submit `https://myplanetview.me/sitemap.xml` in Google Search Console and Bing Webmaster Tools. Both are verified (26 Dec 2026) by DNS records in Cloudflare: Google's TXT on the root and Bing's CNAME `d4c850b7…` to `verify.bing.com`. Keep both records. The day's other checks (crawlers let in, the live pages' SEO check) are in [seo/NEXT-STEPS.md](seo/NEXT-STEPS.md) section 2, and the first weeks' in section 3.
 40. Once live, send every page to IndexNow once: `npm run indexnow -- --all`.
-41. Record a launch-day baseline: indexed pages, Lighthouse scores, brand searches.
+41. Record a launch-day baseline: indexed pages, Lighthouse scores, brand searches. If the launch falls inside Google's January 2027 core update, take it once the update ends.
 
 ### Promo material and the weeks before launch
 42. Make the promo material: see [launch/PROMO-MATERIAL.md](launch/PROMO-MATERIAL.md). In the same session, take the pictures of the site that the site itself shows (the founding members' card's is a stand-in until then): see [design/SITE-PICTURES.md](design/SITE-PICTURES.md).
@@ -108,6 +109,7 @@ None of these holds the launch up: each has a default in the code.
 - **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
 - **Pressing through the landmark models on a country's map:** a press on a model's see-through parts goes to the state under it (the model itself still opens its card), or every press goes through and the card opens only from the list (WAITING-ON-YOU.md section 7). Until then, the whole picture opens the model's card.
 - **Models for the 99 places with only one** ([images/src/models-hq/THIN-PLACES.md](../images/src/models-hq/THIN-PLACES.md), 24 Dec 2026): say which of the suggestions to build. (The 12 places with none, the poles, Antarctica and the 7 regions, are being built as models only, without landmark rows, as agreed on 24 Dec.)
+- **Tom Harrison's bio, and the other words only you can write** ([seo/NEXT-STEPS.md](seo/NEXT-STEPS.md) section 5): About has a simple bio of Tom Harrison (what the guides cover and how they're checked), and each guide's byline links there. A line on their travels (and a profile to link) would make it stronger. The daily landmark game page's own words are there too, now on the page for you to read. Until then, as built.
 - **Audit 2's defaults:** a 30-day life for the "On this day" photo links, the guides' poster share pictures, the security policy's new subdomains and the rest (WAITING-ON-YOU.md section 8). Until then, as built.
 
 ## 3. Your proofreading

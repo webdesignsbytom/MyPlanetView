@@ -260,9 +260,18 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.24.0');
+    expect(LEGAL_VERSION.version).toBe('1.25.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
+  });
+
+  // 1.25.0 (26 Dec 2026): a sole trader, trading as the site's own name; Byte Toast Studio is only
+  // the developer credit, never who runs the site
+  it('names the sole trader who runs the site, as the data controller and in the address', () => {
+    expect(text('terms-overview')).toContain('My Planet View is the trading name of Tom Brockington, a sole trader in the United Kingdom.');
+    expect(text('imprint')).toBe('Tom Brockington, trading as My Planet View, 70 Monksmead, Tavistock, Devon, PL19 8ER, United Kingdom');
+    expect(text('data-controller')).toMatch(/^The data controller is Tom Brockington, trading as My Planet View\. Contact: hello@myplanetview\.me, or by post to Tom Brockington/);
+    expect(sections.map((section) => section.content.join(' ')).join(' ')).not.toContain('Byte Toast');
   });
 
   // 1.22.0 (25 Dec 2026): First Class videos moved from Cloudflare Stream to Mux

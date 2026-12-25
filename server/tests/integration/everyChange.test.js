@@ -10,7 +10,13 @@ import { anon, cleanUp, data, defaultMapOf, prisma, signUp, uploadPhoto } from '
 const { default: app } = await import('../../src/server.js');
 const { routesOf } = await import('../routeList.js');
 
-afterAll(cleanUp);
+// The promo code and the offer are the admins', not the account's: they go by hand (other
+// files count the live offers)
+afterAll(async () => {
+  await prisma.affiliateOffer.deleteMany({ where: { key: { startsWith: 'it-every-' } } });
+  await prisma.promoCode.deleteMany({ where: { code: { startsWith: 'it-every-', mode: 'insensitive' } } });
+  await cleanUp();
+});
 
 // Changes the address says all of, with nothing to read from the body: junk there is no change
 // to refuse. Each with its reason; these aren't sent junk (some would end the account's grant).
@@ -109,6 +115,8 @@ describe('every change route', () => {
         countryCode: 'PE',
         placements: ['TRAVEL_DESK'],
         url: 'https://www.example.com/peru',
+        // Never live, so no list of live offers counts it
+        active: false,
       }),
     );
     real.eventId = (await prisma.appEvent.findFirst({ select: { id: true } }))?.id;

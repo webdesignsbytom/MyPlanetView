@@ -6,7 +6,9 @@
 import {
   CompanyEmailAddress,
   CompanyName,
+  LocationCountry,
   OperatorName,
+  OwnerName,
   ADDRESS_LINES,
 } from '../constants/constants.js';
 import { CURRENCIES, CURRENCY_NAMES, FOUNDING_PLACES, PLANS, TRANSFER_GRACE_DAYS, formatPrice, planPrice } from '../constants/plans.js';
@@ -41,9 +43,11 @@ const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[co
 // 1.23.0 (25 Dec 2026): all 3 free maps are on the account's plan, none on Economy (the user's wish)
 // 1.24.0 (26 Dec 2026): one free trial per card, and the scrambled code of the card kept for it (the
 // user's wish; docs/API.md "Free trials")
+// 1.25.0 (26 Dec 2026): run by a sole trader, trading as the site's own name, who is the data controller
+// (the user: not a limited company; Byte Toast Studio is only the developer credit)
 export const LEGAL_VERSION = {
   lastUpdated: '2026-12-26',
-  version: '1.24.0',
+  version: '1.25.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -88,7 +92,7 @@ export const TermsSectionsArray = [
     title: 'Overview',
     group: 'agreements',
     content: [
-      `These terms cover your use of ${CompanyName}, a website for keeping a private map of your travels, your travel photos and your trip plans. ${CompanyName} is run by ${OperatorName}.`,
+      `These terms cover your use of ${CompanyName}, a website for keeping a private map of your travels, your travel photos and your trip plans. ${CompanyName} is the trading name of ${OwnerName}, a sole trader in the ${LocationCountry}.`,
       'By creating an account or using the site you agree to these terms and to the privacy policy below.',
     ],
   },
@@ -351,7 +355,7 @@ export const PrivacySectionsArray = [
     title: 'Who is responsible',
     group: 'policies',
     content: [
-      `${OperatorName} is the data controller for ${CompanyName}. Contact: ${CompanyEmailAddress}, or ${ADDRESS_LINES.join(', ')}.`,
+      `The data controller is ${OperatorName}. Contact: ${CompanyEmailAddress}, or by post to ${ADDRESS_LINES.join(', ')}.`,
     ],
   },
   {

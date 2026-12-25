@@ -316,6 +316,8 @@ test.describe('Public pages', () => {
   test('the FAQ: its top, topics that show their group, links and a call to action', { tag: '@phone' }, async ({ page }) => {
     await page.goto('/faq');
     await expect(page.getByRole('heading', { level: 1, name: 'My Planet View FAQ', exact: true })).toBeVisible();
+    // Its title says what the answers cover (the SEO review of 26 Dec 2026, section 5)
+    await expect(page).toHaveTitle('FAQ: privacy, sharing, photos and plans | My Planet View');
 
     // On the bucket list's cream paper, three prints of the site under a postmark that stays
     // inside the hero (the user's report: over the top print it ran out over the bar)
@@ -520,7 +522,8 @@ test.describe('Public pages', () => {
     const schema = await page.locator('script[type="application/ld+json"]').allTextContents();
     // With the About page's words on them as their address (the SEO review of 26 Dec 2026, 2.4)
     const writer = 'https://myplanetview.me/about#guide-writer';
-    expect(schema.map((text) => JSON.parse(text)).find((data) => data['@type'] === 'WebPage').author).toEqual({ '@type': 'Person', '@id': writer, name: 'Tom Harrison', url: writer });
+    const nodes = schema.map((text) => JSON.parse(text)).flatMap((data) => data['@graph'] ?? [data]);
+    expect(nodes.find((data) => data['@type'] === 'WebPage').author).toEqual({ '@type': 'Person', '@id': writer, name: 'Tom Harrison', url: writer });
     // The practical facts link the UK's and Canada's official travel advice (20 Dec 2026, the SEO review)
     await expect(page.locator('[data-guide-facts] [data-guide-advice] a').first()).toHaveAttribute('href', 'https://www.gov.uk/foreign-travel-advice/cambodia');
     await expect(page.locator('[data-guide-advice] a').nth(1)).toHaveAttribute('href', 'https://travel.gc.ca/destinations/cambodia');
@@ -617,7 +620,7 @@ test.describe('Public pages', () => {
     await page.locator('[data-guide-byline] a').click();
     await expect(page).toHaveURL(/\/about#guide-writer$/);
     const words = page.locator('#guide-writer');
-    await expect(words).toContainText('Tom Harrison writes the country guides');
+    await expect(words).toContainText('Tom Harrison writes and checks the country guides');
     await expect(words).toBeInViewport();
     await words.getByRole('link', { name: 'country guides' }).click();
     await expect(page).toHaveURL(/\/countries$/);

@@ -195,6 +195,8 @@ test.describe('Plans', () => {
   });
 
   test('a map beyond the free and paid ones asks to pay for an extra map, then is made', async ({ page }) => {
+    // Five map loads in one test: 60 s ran out under load (26 Dec 2026)
+    test.slow();
     await openMap(page);
     // Two free maps, and the seed's extra map makes room for one more
     await newMap(page, HOME_MAP, 'Road trips');

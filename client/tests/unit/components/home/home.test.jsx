@@ -21,8 +21,8 @@ describe('HomeHero', () => {
     const { container } = renderPage(<HomeHero />);
     const h1 = container.querySelector('h1');
     expect(h1.id).toBe('home-heading');
-    expect(h1.textContent).toBe('Your travel Photo Album on your own world map');
-    expect([...h1.children].map((part) => part.textContent)).toEqual(['Your travel Photo Album', 'on your own world map']);
+    expect(h1.textContent).toBe('Your travel photo album on your own world map');
+    expect([...h1.children].map((part) => part.textContent)).toEqual(['Your travel photo album', 'on your own world map']);
     expect(container.querySelector('[data-home-tagline]').textContent).toBe('Picture your travel.');
     expect(homeHero.tagline).toBe('Picture your travel.');
     // On the navy leather in both modes

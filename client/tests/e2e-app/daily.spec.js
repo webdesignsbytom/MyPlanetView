@@ -516,3 +516,16 @@ test('the page is in the footer, with the rules and the squares’ key', async (
   const aboutGaps = await gaps('[data-about-content]');
   expect(new Set(dailyGaps)).toEqual(new Set([aboutGaps[0]]));
 });
+
+// The SEO review of 26 Dec 2026, section 3: the page's own words under the rules, and the
+// published guides to read up in
+test('under the rules, where the landmarks come from, and the guides to read up in', async ({ page }) => {
+  await page.goto('/daily-landmark-game');
+  const part = page.locator('[data-daily-landmarks]');
+  await expect(part.getByRole('heading', { name: 'Where they come from' })).toBeVisible(LOADS);
+  await expect(part).toContainText('most of them UNESCO World Heritage Sites');
+  expect(await part.evaluate((el) => el.previousElementSibling?.hasAttribute('data-daily-how'))).toBe(true);
+  await part.getByRole('link', { name: 'Japan', exact: true }).click();
+  await expect(page).toHaveURL(/\/countries\/japan$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Japan');
+});

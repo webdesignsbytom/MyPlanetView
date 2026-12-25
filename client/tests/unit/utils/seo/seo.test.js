@@ -32,7 +32,7 @@ describe('breadcrumbs', () => {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
-        { '@type': 'ListItem', position: 2, name: 'FAQ', item: `${SITE}/faq` },
+        { '@type': 'ListItem', position: 2, name: 'FAQ: privacy, sharing, photos and plans', item: `${SITE}/faq` },
       ],
     });
   });

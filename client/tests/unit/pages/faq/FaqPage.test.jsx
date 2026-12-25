@@ -52,7 +52,8 @@ describe('FaqPage', () => {
 
   it('marks the questions up as an FAQPage, the same ones as on the page', async () => {
     renderPage(<FaqPage />, { path: FAQ_PAGE_URL });
-    await waitFor(() => expect(document.title).toMatch(/FAQ/));
+    // Its title says what the answers cover, not "FAQ" alone (the SEO review of 26 Dec 2026, 5)
+    await waitFor(() => expect(document.title).toBe('FAQ: privacy, sharing, photos and plans | My Planet View'));
     const schemas = [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent));
     const faq = schemas.find((s) => s['@type'] === 'FAQPage');
     expect(faq.mainEntity).toHaveLength(faqsArray.length);

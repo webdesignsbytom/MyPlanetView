@@ -232,7 +232,7 @@ describe('HelmetItem', () => {
       ['twitter:image:alt', DEFAULT_SHARE_PICTURE_ALT],
     ]);
     expect(DEFAULT_SHARE_PICTURE).toBe(`${FULL_BUSINESS_URL}/brand/og-default.jpg`);
-    expect(DEFAULT_SHARE_PICTURE_ALT).toBe(`The ${CompanyName} logo: a traveller with a camera beside a globe, a plane and photos of places`);
+    expect(DEFAULT_SHARE_PICTURE_ALT).toBe(`The ${CompanyName} logo: a round gold passport office stamp with a globe, on navy`);
   });
 
   it('gives a page’s own picture its own words, and keeps a picture set in its tags in its place', () => {

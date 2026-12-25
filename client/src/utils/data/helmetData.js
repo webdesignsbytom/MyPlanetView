@@ -102,7 +102,9 @@ export const helmetData = {
   },
 
   [FAQ_PAGE_URL]: {
-    pageName: 'FAQ',
+    // What its answers cover, not "FAQ" alone (26 Dec 2026, the SEO review's section 5, at the
+    // user's word); its h1 stays "My Planet View FAQ"
+    pageName: 'FAQ: privacy, sharing, photos and plans',
     desc: `Answers about ${CompanyName}: who can see your map, how sharing links work, what happens to photo location data, and how couples and families share.`,
     indexing: 'index,follow',
   },
