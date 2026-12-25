@@ -1,14 +1,24 @@
 import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// The spy returns what the drawing gives, or an Error for a picture that fails to load (the
+// wrapper makes the promise, so the spy never holds a rejected one)
 const productPicture = vi.fn();
-vi.mock('@/utils/shop/shopDrawing', () => ({ productPicture: (...args) => productPicture(...args) }));
+vi.mock('@/utils/shop/shopDrawing', () => ({
+  productPicture: (...args) => {
+    const out = productPicture(...args);
+    return out instanceof Error ? Promise.reject(out) : Promise.resolve(out);
+  },
+}));
 
 import useShopSample from '@/hooks/useShopSample';
 
-// From the client folder, as the files sit in the repo
-const has = (rel) => existsSync(new URL(`../../../${rel}`, import.meta.url));
+// From the client folder, as the files sit in the repo (a plain path: jsdom's URL isn't Node's)
+const CLIENT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
+const has = (rel) => existsSync(join(CLIENT, rel));
 
 // 26 Dec 2026, the user's wish: the products wear the Louvre's fountain (CC0), and the old home
 // pictures and the tools that made them are gone
@@ -17,7 +27,7 @@ describe('useShopSample', () => {
 
   it('loads the Louvre picture once and hands it back', async () => {
     const image = { width: 1600, height: 1038 };
-    productPicture.mockResolvedValue(image);
+    productPicture.mockReturnValue(image);
     const { result } = renderHook(() => useShopSample());
     expect(result.current).toBeNull();
     await waitFor(() => expect(result.current).toBe(image));
@@ -26,10 +36,8 @@ describe('useShopSample', () => {
   });
 
   it('stays empty if the picture can’t load', async () => {
-    let fail;
-    productPicture.mockReturnValue(new Promise((_resolve, reject) => (fail = reject)));
+    productPicture.mockReturnValue(new Error('no picture'));
     const { result } = renderHook(() => useShopSample());
-    fail(new Error('no picture'));
     await waitFor(() => expect(productPicture).toHaveBeenCalledTimes(1));
     expect(result.current).toBeNull();
   });
