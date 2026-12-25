@@ -34,10 +34,10 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
 - **The home page's top on a phone, less blue** (25 Dec 2026, the user: "its all a bit blue heavy and boring on phones", as a phone's first screen shows only the words and tickets, the photos further down; Claude's ideas, none picked yet):
   - **built** (25 Dec 2026, the user's pick: components/home/HomeHero.jsx `TitlePrints`): two tilted travel prints beside the title on phones and tablets (at first the Pyramids of Giza and Mont-Saint-Michel; now, the user's picks, Bangkok's Wat Mangkon Kamalawat at Chinese New Year and the Iguaçu Falls, Bangkok's stamp only where it's alone), cut by the screen's edge on a phone, Bangkok alone under 390px, none under 360px;
   - **built** (25 Dec 2026, the user's wish: "try colouring in a few countries", then the user's additions and changes): seventeen countries, the page's own and a few the user named, faintly filled in on the background map in the map's visited colours (scripts/generate-home-world.mjs `HOME_VISITED`); still open: filling them in one by one (the animated world map idea below);
-  - two of the coloured city stamps pressed on the navy beside the title or the tickets, as the collage has;
+  - two of the coloured city stamps pressed on the navy beside the title or the tickets, as the photo spread has;
   - cream tickets with navy words on a phone, so they stand out from the navy;
-  - the collage moved up between the words and the tickets (the photos on the first screen, but the buttons pushed below it);
-  - the three tickets as three small round stamps in a row, so the buttons and the top of the collage fit on the first screen.
+  - the photo spread moved up between the words and the tickets (the photos on the first screen, but the buttons pushed below it);
+  - the three tickets as three small round stamps in a row, so the buttons and the top of the photo spread fit on the first screen.
 - **Quick colour options for the map's countries** (23 Dec 2026, the user's wish: "store 11 and 14 as potential quick colour options for users to switch to. dont install that now"): a few ready-made sets of the seven country colours (`--map-visit-1` to `-7`) and their edge (`--map-land-edge`) that a member picks in one press, beside the World style's own. The first two, from the country colour tests, with pictures in `Design Files/MyPlanetView/Quick map colours/`:
   - Scandi soft: `#ffe8a3`, `#a8e6cf`, `#ffc3a0`, `#ffb7c5`, `#d4f0b0`, `#cdb4db`, `#fde2b8`, white edges;
   - Sunset: `#ffcf70`, `#ff9a76`, `#f67280`, `#c06c84`, `#f8b195`, `#ffd3b6`, `#e9a6a6`, slate blue edges (`#355c7d`).
