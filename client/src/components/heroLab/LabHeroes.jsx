@@ -13,8 +13,6 @@ import Postmark from '@/components/common/Postmark';
 import StubTicket from '@/components/common/StubTicket';
 import PassportOfficeStamp from '@/components/passport/PassportOfficeStamp';
 import { HERO_POSTMARK_LEFT, HERO_POSTMARK_RIGHT } from '@/components/common/PageHero';
-// The leather's grain, for the navy half of "Navy and paper" (the lab's frame lays it on the others)
-import leatherTile from '@/assets/site/dark-leather.png';
 // Utils
 import { ABOUT_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
 import { cityStampsFor } from '@/utils/countries/cityStamps';
@@ -675,8 +673,6 @@ function StripHero({ headingId, navy = false }) {
 }
 
 // ---- 18. Navy and paper, side by side -----------------------------------------------------------
-
-const LEATHER = { backgroundImage: `url(${leatherTile})` };
 
 /** Edge to edge (the lab draws it with no room round it): the navy half, then the paper half. */
 function HalvesHero({ headingId }) {

@@ -55,11 +55,11 @@ const PHOTOS = {
 // The three on the home page's top (components/home/HomeHero.jsx; 24 Dec 2026, the user's pick from
 // the hero lab): Mount Fuji, Machu Picchu and Railay Beach, round your world map
 export const HOME_HERO_PHOTOS = Object.freeze(['392', '604', '764']);
-// The two beside the title on phones and tablets, where the collage is still below the screen (25
+// The two beside the title on phones and tablets, where the photo spread is still below the screen (25
 // Dec 2026, the user's pick of Claude's ideas: "A photo beside the title", then "i want the two
 // images you just mocked up"): Bangkok at Chinese New Year and the Iguaçu Falls (the user, the same
 // day: "replace the two images you just added with these two", for Giza and Mont-Saint-Michel, then
-// "replace the first image with this one", for Shark Bay), none of the collage's
+// "replace the first image with this one", for Shark Bay), none of the photo spread's
 export const HOME_TITLE_PHOTOS = Object.freeze(['bangkok', '076']);
 // The four in the row between the members' words and the questions (components/home/HomeTravelRow.jsx;
 // the same day, the user's wish: "a row of 4 images just like this from the challenges page"):

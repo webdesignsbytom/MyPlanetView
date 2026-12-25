@@ -54,7 +54,9 @@ describe('getImageSets', () => {
     expect(strip.byFormat.webp.map((item) => item.width)).toEqual([320, 640]);
   });
 
-  it('never lists the home hero’s sets', () => {
+  // The old home pictures were deleted (26 Dec 2026, the user's wish), so nothing lists them
+  it('has no old home pictures left to list', () => {
     expect(getImageSets('home-hero-desktop').avifSet).toBeUndefined();
+    expect(getImageSets('home-hero-v3-phone').webpSet).toBeUndefined();
   });
 });

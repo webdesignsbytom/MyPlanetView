@@ -2,7 +2,7 @@ import { test, expect, signOut, HOME_MAP, HOME_TITLE } from './fixtures.js';
 
 // The home page (components/home/). Its top since 24 Dec 2026 is the hero lab's design 32 (the
 // user's pick: "thats perfect lets use it on the home page"): the title, the tag line, three slim
-// navy tickets and two buttons, beside a collage of the world map's screenshot and three travel
+// navy tickets and two buttons, beside a photo spread of the world map's screenshot and three travel
 // photos with stamps round them, over a faint world map on the navy; the screen's height under
 // the bar on a desktop, no more. The globe that turned there before is gone (the user's answer, the
 // same day). Mock mode is signed in as the test user.
@@ -16,9 +16,9 @@ async function openHome(page) {
 // The top of the page's one main (since 21 Dec 2026 everything else is under it)
 const hero = (page) => page.locator('[data-home-hero]');
 
-// Every picture in the collage loaded
-const collageLoaded = (page) =>
-  page.locator('[data-home-collage] img').evaluateAll((imgs) => imgs.length === 4 && imgs.every((img) => img.complete && img.naturalWidth > 0));
+// Every picture in the photo spread loaded
+const spreadLoaded = (page) =>
+  page.locator('[data-home-spread] img').evaluateAll((imgs) => imgs.length === 4 && imgs.every((img) => img.complete && img.naturalWidth > 0));
 
 // How many lines the title's big words take
 const titleLines = (page) =>
@@ -29,7 +29,7 @@ const titleLines = (page) =>
   });
 
 test.describe('The home page', () => {
-  test('shows the title, its three tickets and the collage of the map and three photos on one screen, indexed', async ({ page }) => {
+  test('shows the title, its three tickets and the photo spread of the map and three photos on one screen, indexed', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(String(error)));
     await openHome(page);
@@ -45,21 +45,21 @@ test.describe('The home page', () => {
     // The world map's screenshot and three photos, loaded, and nine stamps round them (Hakone's
     // since 24 Dec 2026)
     await expect(hero(page).locator('[data-home-photo]')).toHaveCount(4);
-    await expect.poll(() => collageLoaded(page)).toBe(true);
+    await expect.poll(() => spreadLoaded(page)).toBe(true);
     await expect(hero(page).locator('[data-home-stamp]')).toHaveCount(9);
     // No globe, destination cards, photo dialog or picture behind
     await expect(page.locator('[data-home-page] canvas, [data-destination], [data-hero-picture], [role="dialog"]')).toHaveCount(0);
     // A desktop: the screen's height under the bar exactly, "YOUR TRAVEL PHOTO ALBUM" on two
-    // lines, the collage beside the words, and nothing past the screen's edge
+    // lines, the photo spread beside the words, and nothing past the screen's edge
     await page.evaluate(() => document.fonts.ready);
     const heroBox = await hero(page).boundingBox();
     expect(Math.round(heroBox.y + heroBox.height)).toBe(page.viewportSize().height);
     expect(await titleLines(page)).toBe(2);
-    const [title, collage] = [await page.locator('#home-heading').boundingBox(), await hero(page).locator('[data-home-collage]').boundingBox()];
-    expect(collage.x).toBeGreaterThan(title.x + title.width);
-    expect(collage.y + collage.height).toBeLessThanOrEqual(heroBox.y + heroBox.height);
+    const [title, spread] = [await page.locator('#home-heading').boundingBox(), await hero(page).locator('[data-home-spread]').boundingBox()];
+    expect(spread.x).toBeGreaterThan(title.x + title.width);
+    expect(spread.y + spread.height).toBeLessThanOrEqual(heroBox.y + heroBox.height);
     for (const box of await tickets.evaluateAll((all) => all.map((ticket) => ticket.getBoundingClientRect().toJSON()))) {
-      expect(box.right).toBeLessThanOrEqual(collage.x);
+      expect(box.right).toBeLessThanOrEqual(spread.x);
     }
     expect(errors).toEqual([]);
   });
@@ -385,13 +385,13 @@ test.describe('The home page', () => {
     });
   });
 
-  test('puts the links behind a menu and the collage under the words on a phone', { tag: '@phone' }, async ({ page }) => {
+  test('puts the links behind a menu and the photo spread under the words on a phone', { tag: '@phone' }, async ({ page }) => {
     test.skip(page.viewportSize().width > 760, 'phone only');
     await openHome(page);
     const button = await hero(page).getByRole('link', { name: /Open Your Travel Map/ }).boundingBox();
-    const collage = await hero(page).locator('[data-home-collage]').boundingBox();
-    expect(collage.y).toBeGreaterThanOrEqual(button.y + button.height);
-    await expect.poll(() => collageLoaded(page)).toBe(true);
+    const spread = await hero(page).locator('[data-home-spread]').boundingBox();
+    expect(spread.y).toBeGreaterThanOrEqual(button.y + button.height);
+    await expect.poll(() => spreadLoaded(page)).toBe(true);
     // The title, the tickets and the buttons inside the screen
     const width = page.viewportSize().width;
     const boxes = await hero(page)
@@ -649,11 +649,11 @@ test.describe('The home page', () => {
   test('the hero’s Kyoto stamp lies across the map and the beach photo’s corner', async ({ page }) => {
     await page.setViewportSize({ width: 1400, height: 900 });
     await openHome(page);
-    const collage = page.locator('[data-home-collage]');
+    const spread = page.locator('[data-home-spread]');
     const [kyoto, map, beach] = await Promise.all([
-      collage.locator('[data-home-stamp="kyoto"]').boundingBox(),
-      collage.locator('[data-home-photo="world"]').boundingBox(),
-      collage.locator('[data-home-photo="764"]').boundingBox(),
+      spread.locator('[data-home-stamp="kyoto"]').boundingBox(),
+      spread.locator('[data-home-photo="world"]').boundingBox(),
+      spread.locator('[data-home-photo="764"]').boundingBox(),
     ]);
     const overlap = (a, b) => Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
     const area = kyoto.width * kyoto.height;

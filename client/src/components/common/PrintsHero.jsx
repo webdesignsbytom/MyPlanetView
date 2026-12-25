@@ -175,7 +175,7 @@ const PRINT_SIZES = '(min-width: 1024px) 560px, 60vw';
  * or '2/1'), under the page's `postmark` (the bucket list's placed with POSTMARK_PLACE). It
  * stands on the page's ground, so its colours are the ground's (17 Dec 2026, light and dark
  * mode): navy words and the darker gold on the paper, cream words, a gold-cream h1 and gold on
- * the leather. `wordsAt` puts the words level with the prints' 'middle' (the bucket list's), their
+ * the navy. `wordsAt` puts the words level with the prints' 'middle' (the bucket list's), their
  * 'top', or a 'third' of the way down beside them (the FAQ's, 19 Dec 2026, the user's wish). `printsAt` 'sides' (Vs mode's, 19 Dec
  * 2026, the user's wish: "like the bucket list page, but with text in the center and a image
  * either side") puts the words in the middle, centred, and the first two prints either side of

@@ -17,7 +17,7 @@ import { homeHero, homeHeroTickets } from '@/utils/data/homeData';
 import { HOME_HERO_PHOTOS, HOME_PLACES, HOME_TITLE_PHOTOS } from '@/utils/home/destinations';
 import { homeShot } from '@/utils/home/homeShots';
 
-// The three travel photos on the collage (the credits page credits each): Mount Fuji over the
+// The three travel photos on the photo spread (the credits page credits each): Mount Fuji over the
 // map's top corner, Machu Picchu and Railay Beach along its foot
 const PHOTO = Object.fromEntries(HOME_PLACES.filter((place) => [...HOME_HERO_PHOTOS, ...HOME_TITLE_PHOTOS].includes(place.id)).map((place) => [place.id, place]));
 
@@ -63,7 +63,7 @@ function HeroTicket({ ticket, tilt }) {
  */
 // The two buttons' insides: on a phone the words' column takes the room and the plane's sits at
 // the end, with one padding for the two (btn-paper's own is narrower than btn-atlas's); the same
-// from lg to xl, where they stack again (the two don't fit side by side beside the collage: 25 Dec
+// from lg to xl, where they stack again (the two don't fit side by side beside the photo spread: 25 Dec
 // 2026, the user's report, "on this size screen there are no plane icons on hte buttons they seem
 // to grow bigger as i widen the page": squeezed, the plane's column gave way first)
 const HERO_BUTTON =
@@ -72,7 +72,7 @@ const HERO_BUTTON_WORDS = 'justify-self-start sm:justify-self-auto lg:justify-se
 // The plane never narrower than its own size, however tight the row
 const HERO_PLANE = 'min-w-[1.3em]';
 
-// Bangkok's city stamp, in a shape none of the collage's stamps has, made from Thailand's plain city
+// Bangkok's city stamp, in a shape none of the photo spread's stamps has, made from Thailand's plain city
 // stamp (the second: the first is the loading screen's, which names an airport)
 const BANGKOK = { ...cityStampsFor('TH')[1], place: 'BANGKOK', shape: 'diamond' };
 // Each print's place on a phone, then a tablet (sm:), in rem as the title's lines are (2.75rem
@@ -89,12 +89,12 @@ const TITLE_PRINTS = [
 /**
  * On phones and tablets, two travel photos beside the title (25 Dec 2026, the user's pick of
  * Claude's ideas: "A photo beside the title"; then "its covering the text … i think we need it on
- * tablets as well", and "i want the two images you just mocked up"): the collage is below the
+ * tablets as well", and "i want the two images you just mocked up"): the photo spread is below the
  * first screen there, and the title's set lines (a word a line on a phone, two lines on a tablet)
  * leave navy on their right, so two tilted prints sit just past their longest line, cut by the
  * screen's edge on a phone, Bangkok's city stamp across its corner where it's alone, in the orange
  * that shows on the navy and a photo both. Not on a screen under 360px, where too little of them would show, nor on desktops,
- * which have the collage beside the words. Lazy, as a hidden one isn't fetched. Decorative.
+ * which have the photo spread beside the words. Lazy, as a hidden one isn't fetched. Decorative.
  */
 function TitlePrints() {
   return TITLE_PRINTS.map(({ id, place, stamp }) => (
@@ -146,7 +146,7 @@ function HeroWords() {
           centered on phones and the plane needs to be in the same place on both and the text
           start from the same position"): one padding for the two, the words at the start, the
           plane in a column of its own at the end. Side by side on tablets; stacked so again from lg
-          to xl, at the words' start, where the two don't fit beside the collage; side by side from
+          to xl, at the words' start, where the two don't fit beside the photo spread; side by side from
           xl. */}
       <div className='ground-inset grid w-full max-w-md justify-center gap-3 sm:w-auto sm:max-w-none sm:grid-flow-col sm:justify-start lg:grid-flow-row xl:grid-flow-col' data-home-buttons=''>
         <Link to={user ? MAP_PAGE_URL : SIGN_UP_PAGE_URL} className={`btn-atlas ${HERO_BUTTON}`}>
@@ -162,7 +162,7 @@ function HeroWords() {
   );
 }
 
-// ---- The collage --------------------------------------------------------------------------------
+// ---- The photo spread --------------------------------------------------------------------------------
 
 /** A travel photo on a deckle-edged print (styles/prints.css, About's), placed by `className`. */
 function Print({ id, className }) {
@@ -231,8 +231,7 @@ function HeroStamps() {
 
 /**
  * The home page's top (24 Dec 2026, the user's pick from the hero lab, /dev/hero-lab design 32:
- * "thats perfect lets use it on the home page"; the travel collage behind the title and the
- * turning globe before): on the navy in both modes (atlas-band), a faint world map across
+ * "thats perfect lets use it on the home page"): on the navy in both modes (atlas-band), a faint world map across
  * it from its very top, its countries a shade darker than the navy and edged in a faded cream line
  * (styles/home.css, from scripts/generate-home-world.mjs). The words on the left (on a phone,
  * first), and on the right your world map on a print with three travel photos over its corners,
@@ -249,11 +248,11 @@ export default function HomeHero() {
       <span aria-hidden='true' className='home-world home-world-edges' />
       {/* The screen's whole width, as the lab drew it (24 Dec 2026, the user's words: "you dont
           have to use max width on it"); on a wide screen one screen tall below the bar, its words
-          and collage sized by the screen's height so they fit ("should only be the screen height
+          and photo spread sized by the screen's height so they fit ("should only be the screen height
           max on desktops"), taller only if a very short screen can't hold them */}
       <div className='relative grid w-full grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 pb-24 pt-20 sm:px-8 lg:h-[calc(100svh-var(--site-bar-height))] lg:min-h-fit lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:px-12 lg:py-[2.5svh] xl:px-16'>
         <HeroWords />
-        <div aria-hidden='true' className='relative aspect-[5/4] w-full lg:w-[min(100%,calc((100svh-var(--site-bar-height)-10svh)*1.2))] lg:justify-self-center' data-home-collage=''>
+        <div aria-hidden='true' className='relative aspect-[5/4] w-full lg:w-[min(100%,calc((100svh-var(--site-bar-height)-10svh)*1.2))] lg:justify-self-center' data-home-spread=''>
           <MapPrint />
           <Print id='392' className='right-0 top-0 w-[40%] rotate-6' />
           <Print id='604' className='bottom-[3%] left-0 w-[40%] rotate-3' />

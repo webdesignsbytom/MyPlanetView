@@ -64,7 +64,7 @@ describe('HomeHero', () => {
       expect(link.firstElementChild.className).toBe('justify-self-start sm:justify-self-auto lg:justify-self-start xl:justify-self-auto');
     }
     // 25 Dec 2026, the user's report, "on this size screen there are no plane icons on hte buttons":
-    // from lg to xl stacked again as on a phone (side by side they didn't fit beside the collage),
+    // from lg to xl stacked again as on a phone (side by side they didn't fit beside the photo spread),
     // side by side from xl; and the plane never squeezed narrower than its own size
     expect(group.className.split(' ')).toEqual(expect.arrayContaining(['lg:grid-flow-row', 'xl:grid-flow-col']));
     for (const link of container.querySelectorAll('a')) {
@@ -81,21 +81,21 @@ describe('HomeHero', () => {
 
   it('lays your world map and three travel photos on prints, decorative, the map fetched first', () => {
     const { container } = renderPage(<HomeHero />);
-    const collage = container.querySelector('[data-home-collage]');
-    expect(collage.getAttribute('aria-hidden')).toBe('true');
-    expect([...collage.querySelectorAll('[data-home-photo]')].map((print) => print.getAttribute('data-home-photo'))).toEqual(['world', '392', '604', '764']);
-    for (const img of collage.querySelectorAll('img')) expect(img.getAttribute('alt')).toBe('');
-    const map = collage.querySelector('[data-home-photo="world"] img');
+    const spread = container.querySelector('[data-home-spread]');
+    expect(spread.getAttribute('aria-hidden')).toBe('true');
+    expect([...spread.querySelectorAll('[data-home-photo]')].map((print) => print.getAttribute('data-home-photo'))).toEqual(['world', '392', '604', '764']);
+    for (const img of spread.querySelectorAll('img')) expect(img.getAttribute('alt')).toBe('');
+    const map = spread.querySelector('[data-home-photo="world"] img');
     expect(map.getAttribute('fetchpriority')).toBe('high');
-    expect(collage.querySelector('[data-home-photo="world"] source').getAttribute('type')).toBe('image/avif');
-    expect(collage.querySelector('[data-home-photo="392"] img').getAttribute('src')).toMatch(/392\.jpg/);
+    expect(spread.querySelector('[data-home-photo="world"] source').getAttribute('type')).toBe('image/avif');
+    expect(spread.querySelector('[data-home-photo="392"] img').getAttribute('src')).toMatch(/392\.jpg/);
   });
 
   it('stamps the photos with four postmarks and five city stamps, each of a place in or by them', () => {
     const { container } = renderPage(<HomeHero />);
     const stamps = [...container.querySelectorAll('[data-home-stamp]')].map((stamp) => stamp.getAttribute('data-home-stamp'));
     expect(stamps).toEqual(['wish', 'name', 'tokyo', 'chiang-mai', 'picture', 'stories', 'cusco', 'hakone', 'kyoto']);
-    const text = container.querySelector('[data-home-collage]').textContent;
+    const text = container.querySelector('[data-home-spread]').textContent;
     for (const city of ['TOKYO', 'KYOTO', 'CUSCO', 'CHIANG MAI', 'HAKONE']) expect(text).toContain(city);
     // 24 Dec 2026, the user's wishes: Hakone's green, Chiang Mai's yellow, the site's name's
     // postmark green; the greens the site's one green, as every other green stamp's (the user: "we
@@ -104,14 +104,14 @@ describe('HomeHero', () => {
     expect(stamp('hakone').querySelector('[class*="fill-poster-green"]')).not.toBeNull();
     expect(stamp('chiang-mai').querySelector('[class*="fill-poster-gold-bright"]')).not.toBeNull();
     expect(stamp('name').getAttribute('class').split(' ')).toContain('text-poster-green');
-    expect(container.querySelector('[data-home-collage] [class*="sage"]')).toBeNull();
+    expect(container.querySelector('[data-home-spread] [class*="sage"]')).toBeNull();
     // Each stamp's words on an arc of its own: no two share an id
-    const ids = [...container.querySelectorAll('[data-home-collage] [id]')].map((node) => node.id);
+    const ids = [...container.querySelectorAll('[data-home-spread] [id]')].map((node) => node.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
   // 25 Dec 2026, the user's pick of Claude's ideas: "A photo beside the title", on a phone, where
-  // the collage is below the first screen
+  // the photo spread is below the first screen
   it('puts two travel prints beside the title on phones and tablets, each with its city’s stamp', () => {
     const { container } = renderPage(<HomeHero />);
     const prints = [...container.querySelectorAll('[data-home-title-print]')];
@@ -124,8 +124,8 @@ describe('HomeHero', () => {
       expect(print.getAttribute('aria-hidden')).toBe('true');
       // None on desktops nor on a screen under 360px
       expect(classes(print)).toEqual(expect.arrayContaining(['absolute', 'lg:hidden', 'max-[22.5rem]:hidden']));
-      // Not one of the collage's, nor counted with its prints and stamps
-      expect(print.closest('[data-home-collage]')).toBeNull();
+      // Not one of the photo spread's, nor counted with its prints and stamps
+      expect(print.closest('[data-home-spread]')).toBeNull();
       expect(print.querySelector('[data-home-photo], [data-home-stamp]')).toBeNull();
       const img = print.querySelector('img');
       expect(img.getAttribute('src')).toMatch(new RegExp(`${print.getAttribute('data-home-title-print')}\\.jpg`));

@@ -1558,15 +1558,12 @@ textarea:-webkit-autofill {
 /* ── The atlas look (the home page's style, for the site's pages; 3 Dec 2026, the login page
    first: components/site/SitePage.jsx, components/auth/BoardingPass.jsx) ── */
 
-/* A page in the atlas look: navy (the user's design, 3 Dec 2026),
-   cream lettering in the book serif and a pale ring for the keyboard (its round corners and
-   the rest are atlas-paperwork's, below). The leather is the user's own tile (dark-leather.png,
-   398 × 484: a dark grey grain, partly see-through, so the navy is the token's), repeated over
-   the whole page; atlas-navy alone for what shows the page through it (the boarding pass's
-   punched notches). Not on the home page, whose picture and globe cover its ground */
+/* A page in the atlas look: navy (the user's design, 3 Dec 2026), cream lettering in the book
+   serif and a pale ring for the keyboard (its round corners and the rest are atlas-paperwork's,
+   below): dark mode's page, and alone what shows the page through it (the boarding pass's
+   punched notches) */
 @utility atlas-navy {
   background-color: var(--atlas-night);
-  background-image: url('../assets/site/dark-leather.png');
 }
 /* The navy in both modes, with what's drawn straight on it in dark mode's colours (the
    --ground-* tokens as atlas-page sets them in dark mode): the home page's top (components/home/
@@ -1580,7 +1577,6 @@ textarea:-webkit-autofill {
   --ground-title-shadow: 0 2px 8px var(--atlas-shadow);
   --focus-ring: var(--ground-focus);
   background-color: var(--atlas-night);
-  background-image: url('../assets/site/dark-leather.png');
   color: var(--ground-ink);
 }
 /* Light mode and dark mode (17 Dec 2026, the user's design: "the navy version is how we will
@@ -1607,7 +1603,6 @@ textarea:-webkit-autofill {
   /* What shows the page through it (a boarding pass's punched notches) shows the page's ground */
   & .atlas-navy {
     background-color: var(--atlas-ground);
-    background-image: none;
   }
   @media (prefers-color-scheme: dark) {
     --ground-ink: var(--atlas-cream);

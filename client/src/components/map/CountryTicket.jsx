@@ -10,7 +10,7 @@ import { useAtlasLook } from '@/components/site/siteLook';
 // pages' TravelTicket notches are), whatever the map style. Their left edge sits on the
 // stub's width (6.5rem on phones, 15rem from md up) less half a punch.
 const PUNCH = 'pointer-events-none absolute h-5 w-5 rounded-full left-[5.875rem] nophone:left-[14.375rem]';
-// In the atlas look, the boarding pass's punches (BoardingPassStub): the page's leather with a
+// In the atlas look, the boarding pass's punches (BoardingPassStub): the page's ground with a
 // gold rim
 const PUNCH_LOOK = { atlas: 'border border-atlas-gold atlas-navy', poster: 'border-2 border-poster-brown bg-poster-red' };
 

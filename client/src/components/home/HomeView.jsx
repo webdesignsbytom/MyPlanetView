@@ -11,8 +11,7 @@ import '@/styles/home.css';
 /**
  * The home page: the site's bar, then one <main> with the top (HomeHero; 24 Dec 2026, the user's
  * pick from the hero lab, design 32: the words beside your world map and travel photos, stamped,
- * on the navy with a faint world map behind; the travel collage and the turning globe
- * before) and everything under it (HomeSections, since 21 Dec 2026, the user's wish: the home
+ * on the navy with a faint world map behind) and everything under it (HomeSections, since 21 Dec 2026, the user's wish: the home
  * page "made for perfect seo", showing off the site's features with lots of pictures, on the
  * site's own ground in light and dark mode), then the footer.
  */

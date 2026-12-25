@@ -1,4 +1,4 @@
-The home page's pictures: its travel photos (the home page's top and the hero lab, dev only), the user's travel collage hero-1683 (the home page's top until 24 Dec 2026, now the shop's sample) and the faint world map (world-land.svg, world-edges.svg: drawn from Natural Earth (public domain) by scripts/generate-home-world.mjs).
+The home page's pictures: its travel photos (the home page's top and the hero lab, dev only) and the faint world map (world-land.svg, world-edges.svg: drawn from Natural Earth (public domain) by scripts/generate-home-world.mjs).
 
 Destination photographs, resized for this demo. Original files and licensing details follow.
 
