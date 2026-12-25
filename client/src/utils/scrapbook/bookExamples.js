@@ -64,6 +64,12 @@ export const BOOK_EXAMPLES = Object.freeze({
   },
 });
 
+// A landmark's Commons photo as a stamp shows it (LandmarkStamp's `photo.thumbUrl`), or none
+function thumbFor(photoData, landmark) {
+  const info = landmarkPhotoInfo(photoData, landmark.slug);
+  return info ? { thumbUrl: info.webp } : null;
+}
+
 /**
  * A book's example, ready to draw: `page` (a country page, as utils/scrapbook/countryPages.js makes
  * them, its sights the landmarks found in `landmarks`, the landmarks reply), `photos` (their Commons
@@ -74,6 +80,8 @@ export function bookExample(designId, landmarks, photoData) {
   const example = BOOK_EXAMPLES[designId] || BOOK_EXAMPLES.collage;
   const byWikidata = new Map((landmarks || []).map((landmark) => [landmark.wikidataId, landmark]));
   const found = example.landmarks.map(([wikidataId, day]) => [byWikidata.get(wikidataId), day]).filter(([landmark]) => landmark);
+  // Each stamp with its landmark's photo in its middle, as the passport's (25 Dec 2026, the user's
+  // wish: "dont the landmark stamps have a photo in the center like they do on the passport page")
   const sights = found.map(([landmark, day]) => ({
     kind: 'sight',
     id: landmark.id,
@@ -83,6 +91,7 @@ export function bookExample(designId, landmarks, photoData) {
     isUnesco: Boolean(landmark.isUnesco),
     stampedOn: day,
     photoCount: 1,
+    photo: thumbFor(photoData, landmark),
     moments: [],
   }));
   const photos = found

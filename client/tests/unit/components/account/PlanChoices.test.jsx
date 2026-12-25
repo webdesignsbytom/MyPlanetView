@@ -50,11 +50,15 @@ describe('PlanChoices', () => {
       ['Videos per country', 'None'],
     ]);
     expect(rows(container.querySelector('li[data-plan-choice="PREMIUM"]'))[2]).toEqual(['Videos per country', '20']);
-    // A size smaller below 340px, their own sizes from there (24 Dec 2026, the user's wish: at 320
-    // "Photos per country" ran into its value)
+    // A size smaller below 350px, their own sizes from there (24 Dec 2026, the user's wish: at 320
+    // "Photos per country" ran into its value; 25 Dec 2026: "Photos kept as" beside "Print copies"
+    // fits at its own from 345), the labels spaced a little less and the gap smaller below it too
     const row = ticket.querySelector('dl[data-plan-fields] > div');
-    expect(row.querySelector('dt').className.split(' ')).toEqual(expect.arrayContaining(['text-[0.625rem]', 'min-[340px]:text-2xs']));
-    expect(row.querySelector('dd').className.split(' ')).toEqual(expect.arrayContaining(['text-xs', 'min-[340px]:text-sm']));
+    expect(row.className.split(' ')).toEqual(expect.arrayContaining(['gap-2', 'min-[350px]:gap-3']));
+    expect(row.querySelector('dt').className.split(' ')).toEqual(
+      expect.arrayContaining(['text-[0.625rem]', 'tracking-wide', 'min-[350px]:text-2xs', 'min-[350px]:tracking-wider']),
+    );
+    expect(row.querySelector('dd').className.split(' ')).toEqual(expect.arrayContaining(['text-xs', 'min-[350px]:text-sm']));
     // The stub: behind a dashed perforation, a notch at each end, its button across it, then
     // "Admit one" and a barcode for the eye
     const stub = ticket.querySelector('[data-plan-stub]');

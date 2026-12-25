@@ -7,6 +7,7 @@ import LandmarkStamp from '@/components/passport/LandmarkStamp';
 import LandmarkPhotoPrint from '@/components/map/celebration/LandmarkPhotoPrint';
 import BinderRings from './art/BinderRings';
 import Doodle from './art/Doodle';
+import PageFluff from './art/PageFluff';
 import MapScrap from './art/MapScrap';
 import PostageStamp from './art/PostageStamp';
 import Postmark from './art/Postmark';
@@ -16,7 +17,7 @@ import ScrapbookPrints from './ScrapbookPrints';
 import { countryName } from '@/utils/map/countries';
 import { modelForLandmark } from '@/utils/map/celebrationModels';
 import { modelPictures } from '@/utils/scrapbook/modelPictures';
-import { articleUrl, modelFactRows, wikipediaUrlFor } from '@/utils/map/landmarkModelInfo';
+import { articleUrl, modelFactRows } from '@/utils/map/landmarkModelInfo';
 import { stampDate } from '@/utils/passport/passportBook';
 import { artTilt, scrapArt } from '@/utils/scrapbook/scrapbook';
 import { momentNoteWords, seenWhen } from '@/utils/scrapbook/sights';
@@ -41,9 +42,10 @@ const tilt = (id, key, most) => ({ '--turn': `${artTilt(id, key, most).toFixed(2
  * page nears the screen) and its passport stamp; the doodles, stickers, tape, the map scrap and
  * the postage stamp are drawn round them, the same each visit (scrapArt). `sight` is the
  * passport's stamp with its page's place (utils/scrapbook/sights.js seenSights); `landmark` the
- * landmarks reply's row, once loaded.
+ * landmarks reply's row, once loaded. `examplePhotos` stick in ready-made pictures instead of the
+ * map's (the scrapbook lab's made-up pages; ScrapbookPrints `examples`).
  */
-function ScrapbookEntry({ sight, landmark, paper = 'kraft', flip = false, mapId }) {
+function ScrapbookEntry({ sight, landmark, paper = 'kraft', flip = false, mapId, examplePhotos = null }) {
   const titleId = useId();
   const [ref, near] = useNearScreen();
   const id = sight.landmarkId;
@@ -61,7 +63,10 @@ function ScrapbookEntry({ sight, landmark, paper = 'kraft', flip = false, mapId 
   });
   const where = rows.find(([label]) => label === 'Where')?.[1] || place;
   const factRows = rows.filter(([label]) => label !== 'Where');
-  const readMore = facts ? articleUrl(facts.article) : wikipediaUrlFor(landmark?.wikidataId);
+  // The article its words come from, linked in their credit (the licence asks for it); no "Read more
+  // on Wikipedia" on a page (25 Dec 2026, the user: "remove read more on wikipedia from anything on
+  // the pages")
+  const article = facts ? articleUrl(facts.article) : null;
   const when = seenWhen(sight);
   const moments = sight.moments || [];
   const latitude = landmark?.latitude ?? model?.latitude;
@@ -104,6 +109,7 @@ function ScrapbookEntry({ sight, landmark, paper = 'kraft', flip = false, mapId 
       data-sight-paper={paper}
     >
       <BinderRings />
+      <PageFluff id={id} paper={paper} skip={[art.corner, art.model, art.sticker]} />
       {postcard ? <PostcardCollage text={facts?.text || sight.name} /> : <Doodle name={art.corner} className='scrap-corner-doodle' pen={chalk ? 1.6 : 1.5} />}
 
       <div className='scrap-grid'>
@@ -185,7 +191,7 @@ function ScrapbookEntry({ sight, landmark, paper = 'kraft', flip = false, mapId 
               {facts && textLicence ? (
                 <p className='scrap-credit'>
                   Text from Wikipedia’s article{' '}
-                  <a href={readMore} target='_blank' rel='noopener noreferrer'>
+                  <a href={article} target='_blank' rel='noopener noreferrer'>
                     {facts.article}
                     <NewTabHint />
                   </a>
@@ -195,12 +201,6 @@ function ScrapbookEntry({ sight, landmark, paper = 'kraft', flip = false, mapId 
                     <NewTabHint />
                   </a>
                 </p>
-              ) : null}
-              {readMore ? (
-                <a href={readMore} target='_blank' rel='noopener noreferrer' className='scrap-read-more'>
-                  Read more on Wikipedia
-                  <span className='sr-only'> (opens in a new tab)</span>
-                </a>
               ) : null}
             </div>
             {postcard ? (
@@ -247,7 +247,7 @@ function ScrapbookEntry({ sight, landmark, paper = 'kraft', flip = false, mapId 
         ) : null}
 
         <div className='scrap-photos-area'>
-          <ScrapbookPrints mapId={mapId} sight={sight} near={near} look={paper} tapes={[art.tape, art.tape2]} />
+          <ScrapbookPrints mapId={mapId} sight={sight} near={near} look={paper} tapes={[art.tape, art.tape2]} examples={examplePhotos} />
           <div className='scrap-stamp' data-sight-stamp=''>
             <LandmarkStamp stamp={sight} countryCode={sight.countryCode} />
           </div>

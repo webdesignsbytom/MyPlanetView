@@ -82,6 +82,9 @@ describe('ScrapbookEntry', () => {
     expect(page().querySelector('[aria-label="About Eiffel Tower"]').textContent).toContain('A lattice tower on the Champ de Mars.');
     expect(factLabels()).toEqual(['Dates from', 'Height']);
     expect(page().textContent).toContain('Text from Wikipedia’s article Eiffel Tower (opens in a new tab), CC BY-SA 4.0 (opens in a new tab)');
+    // Only the credit links to the article: no "Read more on Wikipedia" on a page (the user's wish)
+    expect(page().textContent).not.toContain('Read more');
+    expect(page().querySelectorAll('a')).toHaveLength(2);
     expect(page().querySelector('[data-sight-moments]').textContent).toContain('Got engaged, 12 Apr 2019');
     expect(page().querySelector('[data-sight-stamp] svg')).toBeTruthy();
   });
@@ -98,6 +101,16 @@ describe('ScrapbookEntry', () => {
         expect(order).toEqual(paper === 'postcard' ? ['name', 'picture', 'about', 'seen', 'moments', 'photos', 'stamp'] : ['name', 'seen', 'picture', 'about', 'moments', 'photos', 'stamp']);
         unmount();
       }
+    }
+  });
+
+  it('says how many prints it holds, so one or two are drawn big (the user: “loads of wasted space”)', () => {
+    const photo = (id) => ({ id, avif: `${id}.avif`, webp: `${id}.webp` });
+    for (const photos of [[photo('a')], [photo('a'), photo('b'), photo('c')]]) {
+      const { unmount } = render(<ScrapbookEntry sight={sight()} landmark={EIFFEL} paper='kraft' mapId='map-1' examplePhotos={photos} />);
+      expect(page().querySelector('.scrap-print-list').getAttribute('data-count')).toBe(String(photos.length));
+      expect(page().querySelectorAll('.scrap-print-list > li')).toHaveLength(photos.length);
+      unmount();
     }
   });
 
@@ -125,6 +138,18 @@ describe('ScrapbookEntry', () => {
       const { unmount } = render(<ScrapbookEntry sight={sight()} landmark={EIFFEL} paper={paper} mapId='map-1' />);
       for (const piece of pieces[paper]) expect(page().querySelector(piece), `${paper} ${piece}`).toBeTruthy();
       expect(page().querySelector('.scrap-about-heading').textContent).toBe(paper === 'postcard' ? 'Wish you were here' : 'Good to know');
+      unmount();
+    }
+  });
+
+  it('has little things drawn and stuck round its edges, behind everything, none its own doodles', () => {
+    for (const paper of SCRAPBOOK_PAPERS) {
+      const { unmount } = render(<ScrapbookEntry sight={sight()} landmark={EIFFEL} paper={paper} mapId='map-1' />);
+      const fluff = page().querySelector('[data-page-fluff]');
+      expect(fluff.compareDocumentPosition(page().querySelector('.scrap-grid')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const names = [...fluff.querySelectorAll('[data-spot]')].map((bit) => bit.getAttribute('data-doodle'));
+      expect(names).toHaveLength(8);
+      for (const own of [page().querySelector('.scrap-corner-doodle'), page().querySelector('.scrap-model-doodle')]) if (own) expect(names).not.toContain(own.getAttribute('data-doodle'));
       unmount();
     }
   });

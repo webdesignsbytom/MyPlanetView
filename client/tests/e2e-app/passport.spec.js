@@ -72,6 +72,18 @@ test.describe('The passport', () => {
     // (a pixel's room: the print is tilted, and CI's fonts left it 0.25 px into the title's box)
     else expect(printBox.x).toBeGreaterThan(titleBox.x + titleBox.width - 1);
     expect(bookBox.y).toBeGreaterThan(pickerBox.y + pickerBox.height);
+    // The two links one over the other from lg, where the words' column is narrower than the pair
+    // (25 Dec 2026: side by side, "Scrapbook: every landmark seen" pushed the title's box over the
+    // prints), side by side again from 2xl
+    if (test.info().project.name !== 'phone') {
+      const links = hero.locator('[data-passport-links] a');
+      for (const width of [1024, 1536]) {
+        await page.setViewportSize({ width, height: 900 });
+        const [titleAt, printAt, first, second] = await Promise.all([title.boundingBox(), prints.first().boundingBox(), links.first().boundingBox(), links.nth(1).boundingBox()]);
+        expect(printAt.x, `${width}px`).toBeGreaterThan(titleAt.x + titleAt.width - 1);
+        expect(second.y > first.y + first.height / 2, `${width}px`).toBe(width < 1536);
+      }
+    }
     // Switching from the top: the h1 follows
     await picker.selectOption('map-sam');
     await expect(hero.getByRole('heading', { level: 1, name: SAM_MAP })).toBeVisible();
@@ -845,13 +857,19 @@ test.describe('The passport', () => {
     await expect(back.locator('svg')).toHaveCount(1);
     await expect(scrapbook.locator('svg')).toHaveCount(1);
     const [backBox, scrapbookBox, rowBox] = await Promise.all([back.boundingBox(), scrapbook.boundingBox(), page.locator('[data-passport-links]').boundingBox()]);
-    if (page.viewportSize().width < 640) {
+    const width = page.viewportSize().width;
+    if (width < 640) {
       // One under the other, each the row's whole width
       expect(Math.abs(backBox.width - rowBox.width)).toBeLessThanOrEqual(1);
       expect(scrapbookBox.y).toBeGreaterThan(backBox.y + backBox.height - 1);
-    } else {
+    } else if ((width >= 704 && width < 1024) || width >= 1536) {
       expect(Math.abs(backBox.y - scrapbookBox.y)).toBeLessThanOrEqual(1);
       expect(scrapbookBox.x).toBeGreaterThan(backBox.x + backBox.width - 1);
+    } else {
+      // One over the other, as wide as each other: below 44rem, and beside the prints from lg until
+      // 2xl, where the words' column is narrower than the pair (25 Dec 2026)
+      expect(Math.abs(backBox.width - scrapbookBox.width)).toBeLessThanOrEqual(1);
+      expect(scrapbookBox.y).toBeGreaterThan(backBox.y + backBox.height - 1);
     }
 
     const labels = await pageList(page).locator('option').allTextContents();

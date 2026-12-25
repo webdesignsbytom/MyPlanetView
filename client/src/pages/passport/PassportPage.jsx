@@ -221,8 +221,14 @@ function PassportPage() {
           {shareCode ? null : <PassportMapPicker maps={maps} mapId={mapId} onChoose={chooseMap} />}
           {/* The bucket list's navy pills (19 Dec 2026, the user's wish: "replace these buttons
               with buttons like on the bucketlist page"): the whole width on a phone, side by side
-              from sm */}
-          <div className='grid w-full gap-3 sm:w-auto sm:grid-flow-col sm:auto-cols-max' data-passport-links=''>
+              where the two fit across the words (44rem), one over the other beside the prints from
+              lg, where the words' column is narrower than the pair, and side by side again from 2xl
+              (25 Dec 2026: "Scrapbook: every landmark seen" pushed the pair, and the title's box
+              with it, over the prints) */}
+          <div
+            className='grid w-full gap-3 sm:w-auto min-[44rem]:grid-flow-col min-[44rem]:auto-cols-max lg:grid-flow-row 2xl:grid-flow-col'
+            data-passport-links=''
+          >
             <Link to={backTo} data-back-to-map='' className={NAVY_PILL}>
               <MapIcon className={NAVY_PILL_ICON} />
               Back to the map

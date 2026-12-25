@@ -160,6 +160,11 @@
   z-index: 3;
   width: 3.25rem;
   color: var(--corner);
+  /* Clipped on: its long outer leg goes behind the poster from the poster's top edge down (25 Dec
+     2026, the user: "the paper clip should have part of it hidden behind the poster"), the inner
+     loop over the front. The edge is 1.9rem down the 9rem clip (21%); the outer leg is the
+     drawing's left 42% (doodleArt.js clip: x 12 of 36, the inner loop from x 18) */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 42% 100%, 42% 22%, 0 22%);
 }
 
 /* ── The photos ──────────────────────────────────────────────────────────────────────────── */
@@ -309,12 +314,29 @@
 .cpage[data-design='journal'] .cpage-swoosh {
   color: var(--note);
 }
+/* The journal's ticket and the keepsake's luggage tag are stuck on, so they cast a shadow. Their
+   shapes are cut (a mask, a clip-path), which would cut the shadow off too, so the paper is drawn
+   by ::after under the words and the shadow comes from the uncut list round it */
+.cpage:is([data-design='journal'], [data-design='keepsake']) .cpage-dates {
+  position: relative;
+  isolation: isolate;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3)) drop-shadow(0 6px 8px rgb(0 0 0 / 0.2));
+}
+.cpage:is([data-design='journal'], [data-design='keepsake']) .cpage-dates::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
 .cpage[data-design='journal'] .cpage-dates {
   padding: 0.6rem 1.5rem 0.55rem;
-  background: var(--ticket);
   color: var(--corner);
-  box-shadow: 0 4px 8px -4px rgb(0 0 0 / 0.5);
   rotate: var(--turn, 0deg);
+}
+.cpage[data-design='journal'] .cpage-dates::after {
+  background:
+    linear-gradient(172deg, rgb(255 255 255 / 0.24), transparent 40% 72%, rgb(0 0 0 / 0.08)),
+    var(--ticket);
   mask:
     radial-gradient(circle at 0 50%, #0000 0.7rem, #000 0.75rem) left / 51% 100% no-repeat,
     radial-gradient(circle at 100% 50%, #0000 0.7rem, #000 0.75rem) right / 51% 100% no-repeat;
@@ -371,12 +393,6 @@
 .cpage[data-design='night'] .cpage-notes-heading {
   color: var(--accent);
 }
-.cpage[data-design='night'] .cpage-landmark-stamp {
-  padding: 0.45rem;
-  border-radius: 50%;
-  background: var(--note);
-  box-shadow: 0 3px 6px rgb(0 0 0 / 0.5);
-}
 .cpage[data-design='night'] .cpage-art-sparkles {
   top: 1.75rem;
   inset-inline-start: 40%;
@@ -406,12 +422,15 @@
 }
 /* The tag: corners cut at its eyelet's end, the eyelet reinforced */
 .cpage[data-design='keepsake'] .cpage-dates {
-  position: relative;
   padding: 0.75rem 1.4rem 0.7rem 2.75rem;
-  background: var(--manila) var(--grain-dark);
   color: var(--corner);
-  clip-path: polygon(1rem 0, 100% 0, 100% 100%, 1rem 100%, 0 calc(100% - 1rem), 0 1rem);
   rotate: -1.5deg;
+}
+.cpage[data-design='keepsake'] .cpage-dates::after {
+  background:
+    linear-gradient(172deg, rgb(255 255 255 / 0.24), transparent 40% 72%, rgb(0 0 0 / 0.08)),
+    var(--manila) var(--grain-dark);
+  clip-path: polygon(1rem 0, 100% 0, 100% 100%, 1rem 100%, 0 calc(100% - 1rem), 0 1rem);
 }
 .cpage[data-design='keepsake'] .cpage-dates::before {
   content: '';
@@ -446,10 +465,18 @@
 
 @media (width >= 64rem) {
   .cpage.scrap-page {
-    padding: 3.5rem 3.5rem 3.5rem 5.5rem;
+    padding: 3.5rem 3.5rem 3.5rem 4rem;
   }
   .cpage-photos-area .scrap-print-list {
     grid-template-columns: repeat(var(--photo-cols, 3), minmax(0, 1fr));
+  }
+  /* One photo or two shown big, not one small print in a row of three (25 Dec 2026, the user:
+     "loads of wasted space") */
+  .cpage-photos-area .scrap-print-list[data-count='1'] {
+    grid-template-columns: minmax(0, 22rem);
+  }
+  .cpage-photos-area .scrap-print-list[data-count='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .cpage-title-area {
     grid-area: title;

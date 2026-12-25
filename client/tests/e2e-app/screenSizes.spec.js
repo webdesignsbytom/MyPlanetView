@@ -37,7 +37,7 @@ test.describe('Screen sizes', () => {
     expect(await sideways(page)).toBe(0);
   });
 
-  test('the plan cards’ rows fit on a 320px phone, at their own sizes from 340px', async ({ page }) => {
+  test('the plan cards’ rows fit on a 320px phone, at their own sizes from 350px', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/account');
     const rows = page.locator('[data-plan-fields] > div');
@@ -51,8 +51,12 @@ test.describe('Screen sizes', () => {
         }).map((row) => row.textContent),
       );
     expect(await clear()).toEqual([]);
-    await page.setViewportSize({ width: 340, height: 640 });
-    expect(await clear()).toEqual([]);
+    // A size smaller to 349px ("Photos kept as" beside Economy's "Print copies" fits at its own from
+    // 345, 25 Dec 2026), then its own
+    for (const width of [340, 345, 350]) {
+      await page.setViewportSize({ width, height: 640 });
+      expect(await clear(), `${width}px`).toEqual([]);
+    }
     const sizes = await rows.first().evaluate((row) => [row.querySelector('dt'), row.querySelector('dd')].map((el) => getComputedStyle(el).fontSize));
     expect(sizes).toEqual(['11px', '14px']);
   });

@@ -11,10 +11,10 @@ import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { postersFor, posterUrl } from '@/utils/map/posterData';
 import { landmarkPhotoInfo } from '@/utils/map/landmarkPhotoInfo';
 import { mediaUrlFrom } from '@/utils/media/mediaUrl';
-import { modelForLandmark, modelsForPlace } from '@/utils/map/celebrationModels';
+import { modelForLandmark } from '@/utils/map/celebrationModels';
+import { famousModel } from '@/utils/map/famousModel';
 import { bestCountryOutline, countryOutline, preloadOutlineDetail } from '@/utils/map/countryOutline';
 import { countryOf } from '@/utils/map/ukNations';
-import { COUNTRY_LANDMARKS } from '@/content/countries/landmarks.generated';
 import { pastelNumberFor } from '@/utils/map/visitStatus';
 import { SHARE_CARD_COLOURS } from '@/utils/constants/brandColours';
 import { shownKind } from './postcardRules';
@@ -43,21 +43,8 @@ export const placeOutline = (code) => bestCountryOutline(outlinePlace(code));
 /** A model's picture to draw: its 320 px image, its shape and name. */
 const modelArt = (model) => (model ? { id: model.id, name: model.name, url: model.images[320], aspect: model.aspect } : null);
 
-/**
- * The place's most famous model (a UK nation's, region's or pole's own, else its country's), or null: its landmark
- * first in the country's well-known landmarks, as its guide lists them (Mount Fuji for Japan,
- * where every model is drawn at the same smallest size), then the tallest, then by name.
- */
-export function placeModel(code) {
-  for (const place of [code, countryOf(code)]) {
-    const models = modelsForPlace(place, Infinity);
-    if (!models.length) continue;
-    const fame = new Map((COUNTRY_LANDMARKS[countryOf(place)] || []).map((landmark, i) => [landmark.wikidataId, i]));
-    const rank = (model) => fame.get(model.landmark) ?? Infinity;
-    return modelArt([...models].sort((a, b) => rank(a) - rank(b) || b.size - a.size || a.name.localeCompare(b.name))[0]);
-  }
-  return null;
-}
+/** The place's most famous model's picture to draw (utils/map/famousModel.js), or null. */
+export const placeModel = (code) => modelArt(famousModel(code));
 
 /** A landmark's full-size postcard photo (1200 × 800, the public bucket's postcardPhotos/), or null. */
 export const postcardPhotoUrl = (slug) => (POSTCARD_PHOTOS[slug] ? forCanvas(mediaUrlFrom({ objectKey: `postcardPhotos/${slug}-1200.webp` })) : null);

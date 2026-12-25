@@ -199,6 +199,8 @@ export const DEV_STAMP_LAB_PAGE_URL = '/dev/stamps';
 // The scrapbook's cover and pages, to design with: one look, its pages laid out several ways (24 Dec
 // 2026, the user's wish)
 export const DEV_SCRAPBOOK_LAB_PAGE_URL = '/dev/scrapbook-lab';
+// Every postage stamp the scrapbook sticks on, one for every country (25 Dec 2026, the user's wish)
+export const DEV_POSTAGE_STAMP_LAB_PAGE_URL = '/dev/postage-stamps';
 // For site map
 export const PUBLIC_STATIC_ROUTES = [
   HOME_PAGE_URL,

@@ -53,6 +53,7 @@ import {
   DEV_PICTURE_LAB_PAGE_URL,
   DEV_STAMP_LAB_PAGE_URL,
   DEV_SCRAPBOOK_LAB_PAGE_URL,
+  DEV_POSTAGE_STAMP_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -143,6 +144,7 @@ import {
   PictureLabPage,
   StampLabPage,
   ScrapbookLabPage,
+  PostageStampLabPage,
   MapErrorDraftPage,
   ButtonColourLabPage,
   MapPage,
@@ -683,6 +685,7 @@ function App() {
             {PictureLabPage ? <Route path={DEV_PICTURE_LAB_PAGE_URL} element={<PictureLabPage />} /> : null}
             {StampLabPage ? <Route path={DEV_STAMP_LAB_PAGE_URL} element={<StampLabPage />} /> : null}
             {ScrapbookLabPage ? <Route path={DEV_SCRAPBOOK_LAB_PAGE_URL} element={<ScrapbookLabPage />} /> : null}
+            {PostageStampLabPage ? <Route path={DEV_POSTAGE_STAMP_LAB_PAGE_URL} element={<PostageStampLabPage />} /> : null}
             {ButtonColourLabPage ? <Route path={DEV_BUTTON_COLOUR_LAB_PAGE_URL} element={<ButtonColourLabPage />} /> : null}
             {MapErrorDraftPage ? (
               <>

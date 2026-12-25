@@ -10,7 +10,9 @@
 // buttons take its look too (the user: "these parts will always need to match the scrapbook design
 // the person selects"). The scrapbook lab shows each (pages/dev/ScrapbookLabPage.jsx).
 // `paper` is the pages' card (styles/scrapbook.css .scrap-page[data-paper]), `look` how its photos
-// are held (.scrap-print[data-look]), `tapes` the washi tapes it sticks things on with. `value` is
+// are held (.scrap-print[data-look]), `tapes` the washi tapes it sticks things on with, `postage`
+// the drawing on its country pages' postage stamp (art/Doodle.jsx; never the travel poster: the
+// user, "dont use this as the stamp"; every stamp is in the postage stamps lab). `value` is
 // the map's `scrapbookDesign` (docs/API.md "Maps"), the same list as the server's
 // utils/scrapbookDesigns.js.
 export const SCRAPBOOK_DESIGNS = Object.freeze([
@@ -23,6 +25,7 @@ export const SCRAPBOOK_DESIGNS = Object.freeze([
     about: 'Vintage postcard card with roses: posters and photos taped on, notes on a postcard’s back.',
     ribbon: 'Postcards from',
     notesHeading: 'Wish you were here',
+    postage: 'mountains',
     tapes: [
       { tone: 'blush', pattern: 'dots' },
       { tone: 'mint', pattern: 'stripes' },
@@ -37,6 +40,7 @@ export const SCRAPBOOK_DESIGNS = Object.freeze([
     about: 'A travel journal on brown card: polaroids, a ticket for the dates, the poster clipped on, sticky notes.',
     ribbon: null,
     notesHeading: 'Notes',
+    postage: 'balloon',
     tapes: [
       { tone: 'mustard', pattern: 'plain' },
       { tone: 'sky', pattern: 'grid' },
@@ -51,6 +55,7 @@ export const SCRAPBOOK_DESIGNS = Object.freeze([
     about: 'A black album written on in white pen: white-edged prints, the poster in white photo corners.',
     ribbon: null,
     notesHeading: 'Notes',
+    postage: 'star',
     tapes: [
       { tone: 'lilac', pattern: 'plain' },
       { tone: 'blush', pattern: 'gingham' },
@@ -65,6 +70,7 @@ export const SCRAPBOOK_DESIGNS = Object.freeze([
     about: 'Ivory card with black photo corners, a manila luggage tag for the dates and typed labels.',
     ribbon: null,
     notesHeading: 'Notes',
+    postage: 'camera',
     tapes: [
       { tone: 'sky', pattern: 'plain' },
       { tone: 'mustard', pattern: 'stripes' },

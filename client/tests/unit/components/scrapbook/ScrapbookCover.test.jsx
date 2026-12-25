@@ -59,6 +59,14 @@ describe('ScrapbookCover', () => {
     }
   });
 
+  it('draws its ribbon as a band in front of two folded-back tails (the user: “look more 3d”)', () => {
+    render(<ScrapbookCover headingId='h' seen={seen('lm-eiffel')} landmarkById={byId} />);
+    const ribbon = cover().querySelector('.scrap-cover-ribbon');
+    expect(ribbon.querySelector('.scrap-cover-ribbon-band').textContent).toBe('Travel memories');
+    expect([...ribbon.querySelectorAll('.scrap-cover-ribbon-tail')].map((tail) => tail.getAttribute('data-end'))).toEqual(['start', 'end']);
+    expect(ribbon.textContent).toBe('Travel memories');
+  });
+
   // The book's cover design (24 Dec 2026, the user's wish: "4 cover designs and 4 page designs")
   it('is the rose collage, roses and all, unless given another book', () => {
     render(<ScrapbookCover headingId='h' seen={seen('lm-eiffel')} landmarkById={byId} />);

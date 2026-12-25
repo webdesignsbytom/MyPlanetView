@@ -5,6 +5,10 @@ import React, { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import ScrapbookViewer from '@/components/scrapbook/ScrapbookViewer';
+import { downloadPageImage } from '@/utils/scrapbook/pageImage';
+
+// The picture's drawing is the library's (tests/unit/utils/scrapbook/pageImage.test.js has its rules)
+vi.mock('@/utils/scrapbook/pageImage', () => ({ downloadPageImage: vi.fn(async () => {}) }));
 
 const SIGHTS = [
   { id: 'a', name: 'Alhambra' },
@@ -30,9 +34,30 @@ function device({ reduced = false, phone = false } = {}) {
 afterEach(() => {
   delete window.matchMedia;
   vi.useRealTimers();
+  downloadPageImage.mockReset();
 });
 
 describe('ScrapbookViewer', () => {
+  it('downloads the page open as a picture, named after it', async () => {
+    render(<Viewer />);
+    await act(async () => fireEvent.click(screen.getByText('Download page')));
+    await vi.waitFor(() => expect(downloadPageImage).toHaveBeenCalledTimes(1));
+    const [sheet, name] = downloadPageImage.mock.calls[0];
+    expect(sheet.getAttribute('data-page')).toBe('b');
+    expect(name).toBe('Big Ben');
+    await vi.waitFor(() => expect(screen.getByText('Download page').closest('button').disabled).toBe(false));
+    expect(document.querySelector('[data-scrapbook-viewer] [role="alert"]')).toBeNull();
+  });
+
+  it('says when the picture couldn’t be made, till the page is turned', async () => {
+    downloadPageImage.mockRejectedValueOnce(new Error('No picture'));
+    render(<Viewer />);
+    await act(async () => fireEvent.click(screen.getByText('Download page')));
+    await vi.waitFor(() => expect(screen.getByText('The picture of this page couldn’t be made. Try again.')).toBeTruthy());
+    fireEvent.click(screen.getAllByText('Next page')[0]);
+    expect(screen.queryByText('The picture of this page couldn’t be made. Try again.')).toBeNull();
+  });
+
   it('shows the page open, where it is in the list, and is focused as it opens', () => {
     render(<Viewer />);
     expect(pages()).toEqual(['b']);

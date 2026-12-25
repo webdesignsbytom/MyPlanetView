@@ -10,6 +10,7 @@ import { getPhotoPage } from '@/api/travelApi';
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { postersFor } from '@/utils/map/posterData';
 import { SCRAPBOOK_DESIGNS, scrapbookDesign } from '@/utils/scrapbook/scrapbookDesigns';
+import { SCENE_CAPTIONS, sceneForPlace } from '@/utils/scrapbook/stampScenes';
 import { install, reach, uninstall } from './observer';
 
 vi.mock('@/api/travelApi', () => ({ getPhotoPage: vi.fn() }));
@@ -58,6 +59,20 @@ describe('ScrapbookCountryPage', () => {
     expect(page().hasAttribute('data-blank')).toBe(false);
     expect(page().classList.contains('poster-look')).toBe(true);
     expect(page().querySelector('.cpage-ribbon').textContent).toBe('Postcards from');
+  });
+
+  it('has little things drawn and stuck round its edges in every book, behind everything, none its design’s own drawings', () => {
+    for (const design of SCRAPBOOK_DESIGNS) {
+      const { unmount } = render(<ScrapbookCountryPage design={design} page={countryPage()} mapId='map-1' />);
+      const fluff = page().querySelector('[data-page-fluff]');
+      expect(fluff.compareDocumentPosition(page().querySelector('.cpage-grid')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const names = [...fluff.querySelectorAll('[data-spot]')].map((bit) => bit.getAttribute('data-doodle'));
+      expect(names).toHaveLength(8);
+      // (a favourite print's hearts mark the photo, not the page)
+      const own = [...page().querySelectorAll('[data-doodle]')].filter((el) => !fluff.contains(el) && !el.closest('.scrap-print')).map((el) => el.getAttribute('data-doodle'));
+      for (const name of own) expect(names).not.toContain(name);
+      unmount();
+    }
   });
 
   it('lays out the other way round when told to flip', () => {
@@ -117,7 +132,11 @@ describe('ScrapbookCountryPage', () => {
     render(<ScrapbookCountryPage design={COLLAGE} page={countryPage({ sights: five })} mapId='map-1' />);
     expect(page().querySelector('[data-postmark] textPath').textContent).toBe('FRANCE');
     expect(page().querySelectorAll('.cpage-landmark-stamp')).toHaveLength(4);
-    expect(page().querySelector('.scrap-postage-name').textContent).toBe('France');
+    // Its postage stamp's scene is picked for the country (25 Dec 2026, the user: "yes pick a
+    // random one per country"), with a stamp's words, not the country's name
+    expect(page().querySelector('.cpage-postage [data-stamp-scene]').getAttribute('data-stamp-scene')).toBe(sceneForPlace('FR'));
+    expect(page().querySelector('.scrap-postage-name').textContent).toBe(SCENE_CAPTIONS[sceneForPlace('FR')]);
+    expect(page().querySelector('.scrap-postage-name').textContent).not.toBe('France');
     expect(page().querySelector('.cpage-stamps-area').getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -177,9 +196,26 @@ describe('ScrapbookCountryPage', () => {
     expect(page().querySelectorAll('.cpage-photos-area .scrap-print-caption')).toHaveLength(6);
   });
 
+  it('gives each country’s page a postage stamp scene of its own', () => {
+    const places = [
+      ['FR', 'France'],
+      ['JP', 'Japan'],
+      ['BR', 'Brazil'],
+      ['KE', 'Kenya'],
+      ['PE', 'Peru'],
+    ];
+    const scenes = places.map(([code, name]) => {
+      const { unmount } = render(<ScrapbookCountryPage design={COLLAGE} page={countryPage({ id: `country:${code}`, countryCode: code, name, sights: [] })} mapId='map-1' />);
+      const scene = page().querySelector('.cpage-postage [data-stamp-scene]').getAttribute('data-stamp-scene');
+      unmount();
+      return scene;
+    });
+    expect(scenes).toEqual(places.map(([code]) => sceneForPlace(code)));
+    expect(new Set(scenes).size).toBeGreaterThan(1);
+  });
+
   it('takes each book’s card, its holder for the poster and its own drawings', () => {
     const holders = { collage: '.cpage-poster-tape-end', journal: '.cpage-clip', night: '.cpage-poster .scrap-corners', keepsake: '.cpage-poster .scrap-corners' };
-    const postage = { collage: 'mountains', journal: 'balloon', night: 'star', keepsake: 'camera' };
     for (const design of SCRAPBOOK_DESIGNS) {
       for (const flip of [false, true]) {
         const { unmount } = render(<ScrapbookCountryPage design={design} page={countryPage()} mapId='map-1' flip={flip} />);
@@ -187,7 +223,8 @@ describe('ScrapbookCountryPage', () => {
         expect(page().getAttribute('data-paper'), design.id).toBe(design.paper);
         expect(page().hasAttribute('data-flip'), design.id).toBe(flip);
         expect(page().querySelector(holders[design.id]), design.id).toBeTruthy();
-        expect(page().querySelector('.cpage-postage [data-doodle]').getAttribute('data-doodle'), design.id).toBe(postage[design.id]);
+        // The country's own scene in every book
+        expect(page().querySelector('.cpage-postage [data-stamp-scene]').getAttribute('data-stamp-scene'), design.id).toBe(sceneForPlace('FR'));
         // The ribbon only where the book has one; a swoosh under the name on the journal and the black album
         expect(Boolean(page().querySelector('.cpage-ribbon')), design.id).toBe(Boolean(design.ribbon));
         expect(Boolean(page().querySelector('.cpage-swoosh')), design.id).toBe(design.id === 'journal' || design.id === 'night');

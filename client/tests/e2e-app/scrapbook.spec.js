@@ -1,3 +1,4 @@
+import fs from 'node:fs/promises';
 import { test, expect, HOME_MAP } from './fixtures.js';
 
 // The scrapbook page (15 Dec 2026, the user's wishes: "a page with a list of the wonders you have
@@ -103,6 +104,20 @@ test.describe('The scrapbook page', () => {
       expect(pieceBox.x + pieceBox.width).toBeLessThanOrEqual(box.x + box.width + 1);
       expect(pieceBox.x).toBeGreaterThanOrEqual(box.x - 1);
     }
+    // The page takes the whole width, as wide as the page bar, the binder's holes punched in it
+    // with no metal rings, the page's ground showing through them, on every screen (25 Dec 2026,
+    // the user's wishes)
+    const bar = await page.locator('.scrap-viewer-bar').first().boundingBox();
+    expect(Math.abs(box.x - bar.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.x + box.width - (bar.x + bar.width))).toBeLessThanOrEqual(1);
+    await expect(first.locator('.scrap-ring-hole')).toHaveCount(3);
+    await expect(first.locator('.scrap-ring-hole').first()).toBeVisible();
+    await expect(first.locator('.scrap-rings svg')).toHaveCount(0);
+    const [hole, ground] = await first.evaluate((el) => [
+      getComputedStyle(el.querySelector('.scrap-ring-hole')).backgroundColor,
+      getComputedStyle(el.closest('.atlas-page')).backgroundColor,
+    ]);
+    expect(hole).toBe(ground);
 
     // Turning through: every page in the book's paper, laid out one way then the other in turn;
     // the United States' own page before its Statue of Liberty
@@ -186,6 +201,8 @@ test.describe('The scrapbook page', () => {
     await expect(eiffel.locator('[data-sight-seen]')).toContainText('First seen');
     await expect(eiffel.locator('[data-sight-seen]')).toContainText('12 Apr 2019');
     await expect(eiffel).toContainText('The Eiffel Tower is a lattice tower');
+    // Only the words' credit links to Wikipedia: no "Read more on Wikipedia" (the user's wish)
+    await expect(eiffel.getByText('Read more', { exact: false })).toHaveCount(0);
     await expect(eiffel.locator('[data-sight-moments]')).toContainText('Got engaged at the Eiffel Tower, 12 Apr 2019');
     await expect(eiffel.locator('[data-sight-stamp] svg')).toBeVisible();
     await expect(eiffel.locator('.scrap-ring')).toHaveCount(3);
@@ -207,6 +224,110 @@ test.describe('The scrapbook page', () => {
     await page.keyboard.press('Escape');
     await expect(viewer).toBeHidden();
     await expect(at(page)).toHaveText(pageAt);
+  });
+
+  test('a wide page wastes no room: the map scrap with its stamp under it and the photos side by side, a country’s photos big', async ({ page }) => {
+    // The user: "loads of wasted space" (25 Dec 2026). Desktop only: on a phone it's one column
+    await openScrapbook(page, '/maps/map-home/scrapbook');
+    await card(page, 'Eiffel Tower').click();
+    const eiffel = opened(page);
+    await expect(eiffel.locator('[data-sight-print]').first()).toBeVisible();
+    const box = (selector) => eiffel.locator(selector).first().boundingBox();
+    const [keep, photos, stamp, about] = await Promise.all(['.scrap-keep-area', '.scrap-prints', '.scrap-stamp', '.scrap-about'].map(box));
+    // The map scrap and the photos in one row, side by side, the stamp under the map scrap
+    expect(Math.abs(photos.y - keep.y)).toBeLessThan(80);
+    expect(photos.x >= keep.x + keep.width - 1 || photos.x + photos.width <= keep.x + 1).toBe(true);
+    expect(stamp.y).toBeGreaterThan(keep.y + keep.height / 2);
+    expect(stamp.x + stamp.width / 2).toBeGreaterThan(keep.x);
+    expect(stamp.x + stamp.width / 2).toBeLessThan(keep.x + keep.width);
+    // A print a good size, not a little one in a row of empty room
+    const print = await eiffel.locator('.scrap-print').first().boundingBox();
+    expect(print.width).toBeGreaterThan(90);
+    expect(about.width).toBeGreaterThan(300);
+
+    // A country's page: its photos big, three across at most (a rule for the landmark pages' narrow
+    // column once drew them six in a row)
+    await page.getByRole('button', { name: 'Back to all pages' }).first().click();
+    await countryCards(page).first().click();
+    const prints = page.locator('[data-country-page] .scrap-print');
+    await expect(prints.first()).toBeVisible();
+    const boxes = await prints.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map(({ top, width }) => ({ top: Math.round(top / 40), width })));
+    for (const { width } of boxes) expect(width).toBeGreaterThan(100);
+    // (rows by height on the page, each print being tilted a little)
+    const rows = new Map();
+    for (const { top } of boxes) rows.set(top, (rows.get(top) || 0) + 1);
+    for (const inRow of rows.values()) expect(inRow).toBeLessThanOrEqual(3);
+  });
+
+  test('a page has little things drawn and stuck round it and in its empty places, behind everything, over nothing on it', { tag: '@phone' }, async ({ page }) => {
+    // The user: "all the pages need more of this fluff. not moving anything just adding more
+    // little things that look pretty around the pages" (25 Dec 2026). A phone's page has room
+    // along its top and bottom only
+    const wide = page.viewportSize().width >= 1000;
+    await openScrapbook(page, '/maps/map-home/scrapbook');
+    for (const open of [() => card(page, 'Eiffel Tower').click(), () => countryCards(page).first().click()]) {
+      await open();
+      const sheet = openPage(page);
+      await expect(sheet.locator('.scrap-print').first()).toBeVisible();
+      if (wide) await expect(sheet.locator('[data-page-fluff] [data-filler]').first()).toBeAttached();
+      const look = await sheet.evaluate((el) => {
+        const fluff = el.querySelector('[data-page-fluff]');
+        const box = el.getBoundingClientRect();
+        const shown = [...fluff.querySelectorAll('.scrap-fluff-bit')].filter((bit) => getComputedStyle(bit).display !== 'none');
+        const content = [...el.querySelectorAll('h3, .scrap-about, .scrap-print, .scrap-seen, .scrap-stamp, .scrap-map, .scrap-postage, .scrap-model, .cpage-notes, .cpage-dates, .cpage-poster')].map((part) => part.getBoundingClientRect());
+        const overlaps = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        const names = shown.map((bit) => bit.getAttribute('data-doodle'));
+        return {
+          edges: shown.filter((bit) => bit.hasAttribute('data-spot')).length,
+          behind: Boolean(fluff.compareDocumentPosition(el.querySelector('.scrap-grid, .cpage-grid')) & Node.DOCUMENT_POSITION_FOLLOWING),
+          twice: names.length - new Set(names).size,
+          outside: shown
+            .map((bit) => bit.getBoundingClientRect())
+            .filter((r) => r.left + r.width / 2 < box.left || r.left + r.width / 2 > box.right || r.top + r.height / 2 < box.top || r.top + r.height / 2 > box.bottom).length,
+          over: shown
+            .filter((bit) => bit.hasAttribute('data-filler'))
+            .filter((bit) => content.some((rect) => overlaps(bit.getBoundingClientRect(), rect)))
+            .map((bit) => bit.getAttribute('data-doodle')),
+        };
+      });
+      expect(look.edges).toBe(wide ? 8 : 5);
+      expect(look.behind).toBe(true);
+      expect(look.twice).toBe(0);
+      expect(look.outside).toBe(0);
+      expect(look.over).toEqual([]);
+      await page.getByRole('button', { name: 'Back to all pages' }).first().click();
+    }
+  });
+
+  test('the page open downloads as a picture, named after it, drawn on the book’s card', { tag: '@phone' }, async ({ page }) => {
+    // Drawing the page (its styles, fonts and pictures copied in) took up to 22 s on a busy machine
+    test.setTimeout(120_000);
+    await openScrapbook(page, '/maps/map-home/scrapbook');
+    await card(page, 'Eiffel Tower').click();
+    await expect(opened(page).locator('[data-sight-model]')).toBeVisible();
+    const downloading = page.waitForEvent('download', { timeout: 90_000 });
+    await page.getByRole('button', { name: 'Download page' }).click();
+    const file = await downloading;
+    expect(file.suggestedFilename()).toBe('scrapbook-eiffel-tower.png');
+    const bytes = await fs.readFile(await file.path());
+    expect(bytes.subarray(1, 4).toString()).toBe('PNG');
+    // The card's own colour, not black (its grain, an SVG with a noise filter, once drew black)
+    const middle = await page.evaluate(async (data) => {
+      const picture = new Image();
+      picture.src = `data:image/png;base64,${data}`;
+      await picture.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = picture.naturalWidth;
+      canvas.height = picture.naturalHeight;
+      const context = canvas.getContext('2d');
+      context.drawImage(picture, 0, 0);
+      // Down the page's left margin, by its title: card, not tape or photos
+      const [r, g, b] = context.getImageData(Math.round(canvas.width * 0.03), Math.round(canvas.height * 0.06), 1, 1).data;
+      return { width: canvas.width, light: r + g + b };
+    }, bytes.toString('base64'));
+    expect(middle.width).toBeGreaterThanOrEqual(1000);
+    expect(middle.light).toBeGreaterThan(300);
+    await expect(page.getByRole('button', { name: 'Download page' })).toBeEnabled();
   });
 
   test('sorts the cards by name or by country, a country’s landmarks after its own card', async ({ page }) => {
@@ -268,6 +389,27 @@ test.describe('The scrapbook page', () => {
     await page.locator('[data-scrapbook-cover]').getByRole('combobox', { name: 'Switch scrapbook' }).selectOption('map-morgans');
     await expect(page).toHaveURL(/\/maps\/map-morgans\/scrapbook$/);
     await expect(page.getByText('Every country and landmark seen on The Morgans, a page each with its photos.')).toBeVisible();
+  });
+
+  // 25 Dec 2026, the user's wishes: "hate the white backgorund to these. not needed at all. also dont
+  // the landmark stamps have a photo in the center like they do on the passport page"
+  test('the night book’s sample stamps sit straight on its board, no paper disc, each with its landmark’s photo in its middle', async ({ page }) => {
+    await page.goto('/maps/map-home/scrapbook');
+    const picker = page.locator('[data-scrap-book-picker]');
+    await expect(picker.getByRole('heading', { level: 2, name: 'Pick your scrapbook' })).toBeVisible(OPENED);
+    const stamps = picker.locator('[data-scrap-picker-book="night"] .cpage-landmark-stamp');
+    await expect(stamps.first()).toBeAttached();
+    // Its photos come with their credits
+    await expect(stamps.first().locator('image')).toBeAttached(OPENED);
+    for (const stamp of await stamps.all()) {
+      const look = await stamp.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { background: style.backgroundColor, shadow: style.boxShadow, padding: style.paddingTop };
+      });
+      expect(look).toEqual({ background: 'rgba(0, 0, 0, 0)', shadow: 'none', padding: '0px' });
+    }
+    const photos = await stamps.evaluateAll((all) => all.map((el) => el.querySelector('image')?.getAttribute('href') || ''));
+    expect(photos.filter((href) => /landmarkPhotos\//.test(href)).length).toBeGreaterThan(0);
   });
 
   // 24 Dec 2026, the user's wish: "on a users first visit to the scrapbook page we need to have a

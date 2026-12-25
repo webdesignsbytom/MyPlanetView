@@ -42,6 +42,7 @@ import {
   DEV_PICTURE_LAB_PAGE_URL,
   DEV_STAMP_LAB_PAGE_URL,
   DEV_SCRAPBOOK_LAB_PAGE_URL,
+  DEV_POSTAGE_STAMP_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -517,6 +518,11 @@ export const helmetData = {
     pageName: 'Scrapbook Lab (Dev)',
     indexing: 'noindex,nofollow',
     desc: 'The scrapbook’s cover and pages, its pages laid out several ways, to design with.',
+  },
+  [DEV_POSTAGE_STAMP_LAB_PAGE_URL]: {
+    pageName: 'Postage Stamps (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'Every postage stamp the scrapbook sticks on: each book’s, and one for every country.',
   },
   [DEV_STAMP_LAB_PAGE_URL]: {
     pageName: 'Stamps (Dev)',

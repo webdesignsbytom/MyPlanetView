@@ -30,10 +30,13 @@ const NOTCH = 'stub-ticket-notch absolute -top-2 size-4 rounded-full';
 // The ticket's printed labels: the account's spaced capitals, spaced less, so they keep to one
 // line on a ticket half the card wide
 const LABEL = 'whitespace-nowrap text-2xs uppercase tracking-wider text-atlas-gold-muted';
-// The rows' labels and values a size smaller below 340px (24 Dec 2026, the user's wish: at 320
+// The rows' labels and values a size smaller below 350px (24 Dec 2026, the user's wish: at 320
 // "Photos per country" ran into its value), their own sizes as soon as the widest pair fits
-const ROW_LABEL = 'whitespace-nowrap text-[0.625rem] uppercase tracking-wider text-atlas-gold-muted min-[340px]:text-2xs';
-const ROW_VALUE = 'text-right text-xs font-semibold min-[340px]:text-sm';
+// ("Photos kept as" beside Economy's "Print copies", from 345px); below 350 the labels' letters
+// spaced a little less and the row's gap (ROW_GAP) 0.5rem, so that pair fits at 320 too
+const ROW_LABEL = 'whitespace-nowrap text-[0.625rem] uppercase tracking-wide text-atlas-gold-muted min-[350px]:text-2xs min-[350px]:tracking-wider';
+const ROW_VALUE = 'text-right text-xs font-semibold min-[350px]:text-sm';
+const ROW_GAP = 'gap-2 min-[350px]:gap-3';
 
 // The plans the account can move to, on the `interval` chosen above. With a subscription
 // the plan line changes in place (change-plan, prorated by Stripe; the same plan on the
@@ -93,7 +96,7 @@ function PlanTicket({ plan, fare, children }) {
           data-plan-fields=''
         >
           {ticketFields(plan.id).map((field) => (
-            <div key={field.label} className='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-1.5'>
+            <div key={field.label} className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline ${ROW_GAP} py-1.5`}>
               <dt className={ROW_LABEL}>{field.label}</dt>
               <dd className={ROW_VALUE}>{field.value}</dd>
             </div>
