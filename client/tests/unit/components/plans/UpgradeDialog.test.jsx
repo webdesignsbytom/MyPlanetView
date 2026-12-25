@@ -70,7 +70,9 @@ beforeEach(() => {
 describe('an owner at a limit', () => {
   it('Economy at France’s 30 photos: what was hit, then Business and First Class, each to try or choose', async () => {
     open('photosPerCountry', { used: 30, max: 30, place: 'FR' });
-    await waitFor(() => expect(plansShown()).toEqual(['REGULAR', 'PREMIUM']));
+    // The plans come after the billing reply and the dialog's first load: 5 s, as a full run on a
+    // busy machine took past the default 1 (25 Dec 2026)
+    await waitFor(() => expect(plansShown()).toEqual(['REGULAR', 'PREMIUM']), { timeout: 5000 });
     expect(dialog().querySelector('h2, [id]').textContent).toBeTruthy();
     expect(dialog().textContent).toContain('France is full');
     expect(dialog().textContent).toContain('30 of 30 photos of France on this map.');

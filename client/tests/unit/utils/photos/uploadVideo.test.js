@@ -25,7 +25,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   readVideoInfo.mockResolvedValue({ seconds: 41.2, durationS: 42, recordedAt: '2025-06-14T09:00:00.000Z' });
   stripVideoLocation.mockResolvedValue(cleaned);
-  startVideoUpload.mockResolvedValue({ uploadUrl: 'https://upload.example/tus/1', ticket: 'ticket-1' });
+  startVideoUpload.mockResolvedValue({ uploadUrl: 'https://storage.googleapis.com/video-storage/upload-1', ticket: 'ticket-1' });
   sendToStream.mockResolvedValue();
   saveVideo.mockResolvedValue({ photo: { id: 'v1', videoState: 'PROCESSING' } });
 });
@@ -84,7 +84,7 @@ describe('uploadVideo refuses before anything is sent', () => {
 });
 
 describe('uploadVideo', () => {
-  it('cleans the file, starts the upload, sends it to Stream and saves it', async () => {
+  it('cleans the file, starts the upload, sends it to Mux and saves it', async () => {
     const stages = [];
     const onProgress = vi.fn();
     const file = video({ type: '', name: 'clip.MOV' });
@@ -94,7 +94,7 @@ describe('uploadVideo', () => {
     expect(stages).toEqual(['reading', 'cleaning', 'uploading', 'saving']);
     expect(stripVideoLocation).toHaveBeenCalledWith(file, { type: 'video/quicktime' });
     expect(startVideoUpload).toHaveBeenCalledWith('m', { bytes: 4000, contentType: 'video/quicktime', durationS: 42, tripId: 't', countryCode: 'IT' });
-    expect(sendToStream).toHaveBeenCalledWith(cleaned, 'https://upload.example/tus/1', { onProgress });
+    expect(sendToStream).toHaveBeenCalledWith(cleaned, 'https://storage.googleapis.com/video-storage/upload-1', { onProgress });
     expect(saveVideo).toHaveBeenCalledWith('m', { ticket: 'ticket-1', countryCode: 'IT', takenAt: '2025-06-14T09:00:00.000Z' });
     expect(readVideoElementLength).not.toHaveBeenCalled();
   });

@@ -22,6 +22,8 @@ const CASES = [
   ['getBilling', () => api.getBilling(), 'get', ['/api/billing', true, ASK]],
   ['startCheckout', () => api.startCheckout({ plan: 'REGULAR', interval: 'month' }), 'post', ['/api/billing/checkout', { plan: 'REGULAR', interval: 'month', extraMaps: 0, ...SAY }]],
   ['startCheckout', () => api.startCheckout({ plan: 'FREE', interval: 'year', extraMaps: 2 }), 'post', ['/api/billing/checkout', { plan: 'FREE', interval: 'year', extraMaps: 2, ...SAY }]],
+  // From the plan page after sign-up: Stripe comes back to the map's setup (server utils/checkoutReturn.js)
+  ['startCheckout', () => api.startCheckout({ plan: 'REGULAR', interval: 'month', from: api.CHECKOUT_FROM_SIGN_UP }), 'post', ['/api/billing/checkout', { plan: 'REGULAR', interval: 'month', extraMaps: 0, from: 'sign-up', ...SAY }]],
   ['changePlan', () => api.changePlan({ plan: 'PREMIUM', interval: 'year', extra: 'dropped' }), 'post', ['/api/billing/change-plan', { plan: 'PREMIUM', interval: 'year', ...SAY }]],
   ['setExtraMaps', () => api.setExtraMaps({ quantity: 3 }), 'post', ['/api/billing/extra-maps', { quantity: 3, ...SAY }]],
   ['setExtraMaps', () => api.setExtraMaps({ quantity: 1, interval: 'month' }), 'post', ['/api/billing/extra-maps', { quantity: 1, interval: 'month', ...SAY }]],
@@ -33,6 +35,7 @@ const CASES = [
   ['startTrial', () => api.startTrial('PREMIUM'), 'post', ['/api/billing/trials', { plan: 'PREMIUM', interval: 'MONTH', ...SAY }]],
   // Paid yearly once the trial ends
   ['startTrial', () => api.startTrial('REGULAR', 'YEAR'), 'post', ['/api/billing/trials', { plan: 'REGULAR', interval: 'YEAR', ...SAY }]],
+  ['startTrial', () => api.startTrial('PREMIUM', 'MONTH', { from: api.CHECKOUT_FROM_SIGN_UP }), 'post', ['/api/billing/trials', { plan: 'PREMIUM', interval: 'MONTH', from: 'sign-up', ...SAY }]],
   ['getTrial', () => api.getTrial(), 'get', ['/api/billing/trial', true, ASK]],
   // A special offer running (JOBS.md job 22)
   ['getDeal', () => api.getDeal(), 'get', ['/api/billing/deal', true, ASK]],
@@ -61,7 +64,12 @@ describe('plansApi', () => {
     expect(client[method]).toHaveBeenCalledWith(...args);
   });
 
-  it('covers every export', () => {
-    expect(Object.keys(api).sort()).toEqual([...new Set(CASES.map(([name]) => name))].sort());
+  it('covers every function it exports', () => {
+    const calls = Object.keys(api).filter((name) => typeof api[name] === 'function');
+    expect(calls.sort()).toEqual([...new Set(CASES.map(([name]) => name))].sort());
+  });
+
+  it('names the sign-up plan page as where a checkout or trial starts from, as the server reads it', () => {
+    expect(api.CHECKOUT_FROM_SIGN_UP).toBe('sign-up');
   });
 });

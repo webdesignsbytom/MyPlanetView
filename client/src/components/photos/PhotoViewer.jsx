@@ -25,7 +25,7 @@ import { photoCaption } from '@/utils/photos/photoCaption';
 // `bestCopy`) and delete it. Link visitors pass `shareCode`.
 // A video (First Class; docs/API.md, "Videos") plays from Mux (VideoPlayer);
 // one still converting says so and is checked again every few seconds. It has no
-// landmark tools (landmark stamps come from photos) and no download: Stream keeps no
+// landmark tools (landmark stamps come from photos) and no download: Mux keeps no
 // original file to hand back.
 // `locked`: an editor whose email address isn't verified yet sees the photo (and can
 // download the original) but can't change it, and is told why.

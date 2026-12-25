@@ -175,15 +175,9 @@ test.describe('Videos', () => {
   });
 
   test('a playable video plays in the viewer through hls.js, and plays through in the slideshow before it moves on', async ({ page }) => {
-    // This Chromium plays HLS itself; Firefox and older Chrome don't, and use hls.js. Answer
-    // as they do, so hls.js is what plays it here.
-    await page.addInitScript(() => {
-      const canPlayType = HTMLMediaElement.prototype.canPlayType;
-      window.realCanPlayType = canPlayType;
-      HTMLMediaElement.prototype.canPlayType = function (type) {
-        return /mpegurl/i.test(type) ? '' : canPlayType.call(this, type);
-      };
-    });
+    // This Chromium says it plays HLS itself, but every browser but Apple's uses hls.js (Chrome's
+    // own refused a Mux video that hls.js plays: 25 Dec 2026)
+    expect(await page.evaluate(() => document.createElement('video').canPlayType('application/vnd.apple.mpegurl'))).not.toBe('');
     await openMap(page);
     await chooseInBadge(page, 'Plan', 'First Class');
     await mapReady(page);
@@ -199,7 +193,7 @@ test.describe('Videos', () => {
     const viewer = page.getByRole('dialog', { name: /^Video/ });
     const player = viewer.locator('video');
     await expect(player).toBeVisible();
-    // Stream's kind of link (HLS), which this browser plays through hls.js
+    // Mux's kind of link (HLS), which this browser plays through hls.js
     await expect(player).toHaveAttribute('data-playback', 'hls');
     await expect.poll(() => player.evaluate((v) => v.videoWidth)).toBe(320);
     await expect(viewer.getByText('This browser can’t play this video.')).toHaveCount(0);
@@ -238,9 +232,10 @@ test.describe('Videos', () => {
     await expect(show.locator('[data-slide-end]')).toBeVisible({ timeout: 6000 });
     await show.getByRole('button', { name: 'Close the slideshow' }).click();
 
-    // A browser that plays HLS itself (Safari, and this Chromium unpatched) is given the link
+    // Apple's browsers (Safari, an iPhone's) play HLS themselves, so they're given the link: this
+    // Chromium, answering as Apple's do
     await page.evaluate(() => {
-      HTMLMediaElement.prototype.canPlayType = window.realCanPlayType;
+      Object.defineProperty(Navigator.prototype, 'vendor', { get: () => 'Apple Computer, Inc.', configurable: true });
     });
     const icelandAgain = await openCountry(page, 'Iceland');
     await icelandAgain.getByRole('button', { name: /^Open Video, [23] seconds(, from|$)/ }).click();

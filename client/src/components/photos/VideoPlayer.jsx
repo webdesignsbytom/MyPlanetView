@@ -49,7 +49,7 @@ function VideoStateCard({ state, checking, onRefresh }) {
 
 /**
  * A video in the photo viewer (docs/API.md, "Videos"). A ready one plays from Mux's HLS
- * link (useVideoSource: the browser's own HLS, else hls.js) over its poster
+ * link (useVideoSource: Apple's own HLS on Safari and iPhones, hls.js elsewhere) over its poster
  * frame, with its own controls always on show under it (VideoControls). One still converting,
  * or that failed, shows a card saying so (`onRefresh` asks
  * again). If this browser can't play it after all, it says so; a plain file (mock mode)

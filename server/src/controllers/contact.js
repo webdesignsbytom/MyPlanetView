@@ -35,6 +35,7 @@ import {
 // Email
 import { sendContactEmail } from '../services/email/emailHandler.js';
 import { runAfterResponse } from '../utils/background.js';
+import { contactReceiver } from '../utils/emailAddresses.js';
 import { BusinessName, BusinessSiteUrl, BusinessUrl } from '../utils/constants/siteConstants.js';
 // Media
 import { isUsableContactImage, hardDeleteObject } from '../services/s3/mediaService.js';
@@ -111,8 +112,9 @@ export const createNewContactFormHandler = async (req, res) => {
     sendDataResponse(res, 201, { contactForm: created });
 
     // Notify admin after response (best-effort)
+    // To CONTACT_ADMIN_RECIEVER_EMAIL when set, else support@ (utils/emailAddresses.js)
     runAfterResponse(sendContactEmail(
-      process.env.CONTACT_ADMIN_RECIEVER_EMAIL,
+      contactReceiver(process.env.CONTACT_ADMIN_RECIEVER_EMAIL),
       'New Contact Form Received',
       'contactFormNotification',
       {

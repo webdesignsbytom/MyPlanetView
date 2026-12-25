@@ -73,7 +73,7 @@ export async function relistPage(scope, pageInfo) {
  * The zip's entries: every photo with a best copy, named `<day> <caption>.<ext>` (or
  * `Photo` without either), numbered when two would share a name. `byCountry` (the whole
  * map) puts each in a folder named after its country ("No country" for unplaced ones).
- * Videos and photos with no file are counted, not listed: Stream keeps no original.
+ * Videos and photos with no file are counted, not listed: Mux keeps no original.
  * -> `{ files: [{ id, copy, name, url, bytes, lastModified, page }], videos, missing, totalBytes, unknownSizes }`
  */
 export function zipEntries(photos, { byCountry = false } = {}) {

@@ -35,7 +35,7 @@ function problemWith(info, bytes) {
 }
 
 /**
- * -> `{ videos }` (how many were made), or `{ skipped: true }` without Stream's settings.
+ * -> `{ videos }` (how many were made), or `{ skipped: true }` without Mux's settings.
  * `ownerEmail` owns the map they go on (its default map): the First Class account.
  */
 export async function seedDemoVideos({ dir = SEED_VIDEOS_DIR, ownerEmail = seedAccountOnPlan('PREMIUM').email } = {}) {
