@@ -12,7 +12,7 @@ import { useAtlasLook } from '@/components/site/siteLook';
 const PUNCH = 'pointer-events-none absolute h-5 w-5 rounded-full left-[5.875rem] nophone:left-[14.375rem]';
 // In the atlas look, the boarding pass's punches (BoardingPassStub): the page's leather with a
 // gold rim
-const PUNCH_LOOK = { atlas: 'border border-atlas-gold atlas-leather', poster: 'border-2 border-poster-brown bg-poster-red' };
+const PUNCH_LOOK = { atlas: 'border border-atlas-gold atlas-navy', poster: 'border-2 border-poster-brown bg-poster-red' };
 
 // The header's layout. On phones and tablets the action and the close stamp share the
 // kicker's row, and the name has the whole width under them (23 Nov 2026, the user's wish:

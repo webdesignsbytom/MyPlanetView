@@ -105,7 +105,7 @@ describe('CountryTravelOffers', () => {
     expect(fields.map((field) => field.querySelector('dd').textContent)).toEqual(['France', 'May–Jun, Sep', 'Stays, tours, flights, insurance']);
     const stub = container.querySelector('[data-guide-plan-stub]');
     expect(stub.className).toContain('border-dashed');
-    expect(stub.querySelectorAll('.atlas-leather')).toHaveLength(2);
+    expect(stub.querySelectorAll('.atlas-navy')).toHaveLength(2);
     expect(stub.querySelector('[data-guide-plan-code]').textContent).toBe('DestinationFR');
     expect(stub.querySelector('[data-guide-plan-code]').getAttribute('aria-hidden')).toBe('true');
     expect(stub.querySelector('[data-barcode]').getAttribute('aria-hidden')).toBe('true');

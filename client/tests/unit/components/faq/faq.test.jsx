@@ -323,7 +323,7 @@ describe('FaqPageHeader', () => {
     expect(h1s[0].textContent).toBe('My Planet View FAQ');
     expect(hero.textContent).toContain('Frequently asked questions');
     expect(container.querySelector('#faq-subtitle').textContent).toBe('Answers about your private travel map: privacy, photos, plans and your account.');
-    // The ground's own lettering: navy on light mode's cream, cream on dark mode's leather
+    // The ground's own lettering: navy on light mode's cream, cream on dark mode's navy
     expect(hero.className).toContain('text-ground-ink');
     // A third of the way down beside the prints from lg (19 Dec 2026, the user's wish)
     const words = hero.querySelector('[data-words-at="third"]');

@@ -50,7 +50,7 @@ describe('CallToAction', () => {
     expect(down.className).toContain('lg:border-l-2');
     // On a phone the photo comes first, across the top
     expect(down.className).toContain('order-first');
-    expect(down.querySelectorAll('.atlas-leather')).toHaveLength(2);
+    expect(down.querySelectorAll('.atlas-navy')).toHaveLength(2);
     expect(section.querySelector('[data-barcode]').getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -63,7 +63,7 @@ describe('CallToAction', () => {
     expect(line.getAttribute('aria-hidden')).toBe('true');
     // After the photo's part, so painted over it
     expect(line.previousElementSibling.matches('[data-call-to-action-line="down"]')).toBe(true);
-    for (const notch of section.querySelectorAll('[data-call-to-action-line="down"] .atlas-leather')) expect(notch.className).toContain('z-[2]');
+    for (const notch of section.querySelectorAll('[data-call-to-action-line="down"] .atlas-navy')) expect(notch.className).toContain('z-[2]');
   });
 
   it('has the site’s own world map on its right unless given another photo, only decoration', () => {

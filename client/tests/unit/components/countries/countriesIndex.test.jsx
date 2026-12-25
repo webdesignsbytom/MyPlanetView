@@ -97,7 +97,7 @@ describe('the guides’ index', () => {
     for (const child of list.children) expect(child.tagName).toBe('DIV');
     const part = list.parentElement;
     expect(part.className).toContain('border-dashed');
-    expect(part.querySelectorAll(':scope > .atlas-leather')).toHaveLength(2);
+    expect(part.querySelectorAll(':scope > .atlas-navy')).toHaveLength(2);
     // Each rating a column with its large tile, the second and third parted by dashed lines
     const columns = [...list.children];
     expect(columns.map((column) => column.dataset.monthKeyRating)).toEqual(['best', 'good', 'avoid']);

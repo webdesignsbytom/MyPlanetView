@@ -24,7 +24,7 @@ const CREDIT_LINK = 'underline underline-offset-2';
 // cream paper would hide)
 const GROUND_LINK = 'text-ground-ink underline underline-offset-2 hover:brightness-75';
 // An error on the page's ground: the delete button's red on the cream paper, the cards' light red
-// on dark mode's leather
+// on dark mode's navy
 const GROUND_ALERT = 'font-medium text-(--danger-red) dark:text-(--atlas-alert)';
 // "Mark it on your map"'s button (and the link in its place when signed out): the banner back to
 // the map's lettering, 16px, with the site's usual button padding (21 Dec 2026, the user's wish:

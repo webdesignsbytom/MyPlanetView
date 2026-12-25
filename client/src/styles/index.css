@@ -201,7 +201,7 @@
      of the login page). Fixed, the same in light and dark mode, like the poster's. The home
      page's own stylesheet (styles/home.css) and its bar (styles/siteBar.css) read these too.
      Cream on the panel is 14:1, the gold 9:1, the muted gold 5.6:1 (4.9:1 on the page). ── */
-  --atlas-night: #04295b; /* the page: a royal navy, under atlas-page's leather */
+  --atlas-night: #04295b; /* the page: a royal navy (atlas-navy) */
   --atlas-panel: #05233f; /* cards, panels, dialogs, the open menu */
   --atlas-deep: #031d37; /* the darkest end of a panel's gradient */
   --atlas-bar: #031e37; /* the top bar's gradient, from it to the deep */
@@ -696,7 +696,7 @@
   --color-map-ice-edge: var(--map-ice-edge);
   /* What's drawn straight on a site page, not on a card (17 Dec 2026, light mode and dark mode:
      atlas-page sets them): its words, headings, gold lines and quieter words. Navy and the darker
-     gold on the light mode's paper, cream and gold on the dark mode's leather */
+     gold on the light mode's paper, cream and gold on the dark mode's navy */
   --color-ground-ink: var(--ground-ink, var(--atlas-cream));
   --color-ground-title: var(--ground-title, var(--atlas-title));
   --color-ground-gold: var(--ground-gold, var(--atlas-gold));
@@ -1558,17 +1558,17 @@ textarea:-webkit-autofill {
 /* ── The atlas look (the home page's style, for the site's pages; 3 Dec 2026, the login page
    first: components/site/SitePage.jsx, components/auth/BoardingPass.jsx) ── */
 
-/* A page in the atlas look: the navy as dark leather (the user's design, 3 Dec 2026),
+/* A page in the atlas look: navy (the user's design, 3 Dec 2026),
    cream lettering in the book serif and a pale ring for the keyboard (its round corners and
    the rest are atlas-paperwork's, below). The leather is the user's own tile (dark-leather.png,
    398 × 484: a dark grey grain, partly see-through, so the navy is the token's), repeated over
-   the whole page; atlas-leather alone for what shows the page through it (the boarding pass's
+   the whole page; atlas-navy alone for what shows the page through it (the boarding pass's
    punched notches). Not on the home page, whose picture and globe cover its ground */
-@utility atlas-leather {
+@utility atlas-navy {
   background-color: var(--atlas-night);
   background-image: url('../assets/site/dark-leather.png');
 }
-/* The navy leather in both modes, with what's drawn straight on it in the leather's colours (the
+/* The navy in both modes, with what's drawn straight on it in dark mode's colours (the
    --ground-* tokens as atlas-page sets them in dark mode): the home page's top (components/home/
    HomeHero.jsx; 24 Dec 2026, the user's pick from the hero lab, design 32) */
 @utility atlas-band {
@@ -1587,10 +1587,10 @@ textarea:-webkit-autofill {
    design pages in dark mode, and the /bucket-list normal page is how we will design light mode
    pages"; every page but the map and the home page), by the device's own setting:
    - light: the cream paper (the bucket list's), its cards navy with cream words;
-   - dark: the navy leather, its cards cream with navy words (the bucket list's navy copy).
+   - dark: the navy, its cards cream with navy words (the bucket list's navy copy).
    What's drawn straight on the page (a page's title, a hero's words, a heading between cards)
    reads the --ground-* tokens (the ground-* colour utilities): navy and the darker gold on the
-   paper, cream, the headings' gold-cream and gold on the leather. The cards' colours are the
+   paper, cream, the headings' gold-cream and gold on the navy. The cards' colours are the
    paperwork's sets (atlas-tokens-navy and atlas-tokens-cream, below). The site's bar and footer
    are navy bands in both. */
 @utility atlas-page {
@@ -1605,7 +1605,7 @@ textarea:-webkit-autofill {
   color: var(--ground-ink);
   font-family: var(--font-atlas);
   /* What shows the page through it (a boarding pass's punched notches) shows the page's ground */
-  & .atlas-leather {
+  & .atlas-navy {
     background-color: var(--atlas-ground);
     background-image: none;
   }
@@ -1616,9 +1616,9 @@ textarea:-webkit-autofill {
     --ground-muted: var(--atlas-muted);
     --ground-focus: var(--atlas-focus);
     --ground-title-shadow: 0 2px 8px var(--atlas-shadow);
-    @apply atlas-leather;
-    & .atlas-leather {
-      @apply atlas-leather;
+    @apply atlas-navy;
+    & .atlas-navy {
+      @apply atlas-navy;
     }
   }
   & :where(a, button, summary):focus-visible {

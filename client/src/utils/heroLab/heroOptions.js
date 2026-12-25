@@ -115,7 +115,7 @@ export const HERO_DESIGNS = Object.freeze([
     id: 'halves',
     bleed: true,
     name: 'Navy and paper, side by side',
-    about: 'The top split down the middle: the words on the navy leather on the left, the prints on the paper on the right, the map print reaching across onto the navy.',
+    about: 'The top split down the middle: the words on the navy on the left, the prints on the paper on the right, the map print reaching across onto the navy.',
   },
   {
     id: 'bigmap',
@@ -209,9 +209,9 @@ export const HERO_DESIGNS = Object.freeze([
   },
 ]);
 
-// The navy the blue designs stand on, in light and dark mode alike (the hero lab's frame draws it,
-// with the leather's grain): the ground's colours set to the leather's, as dark mode sets them on a
-// page (styles/index.css atlas-page), so the words drawn on it are gold and cream
+// The navy the blue designs stand on, in light and dark mode alike (the hero lab's frame draws it):
+// the ground's colours set as dark mode sets them on a page (styles/index.css atlas-page), so the
+// words drawn on it are gold and cream
 export const NAVY_BAND =
   'bg-(--atlas-night) [--ground-ink:var(--atlas-cream)] [--ground-title:var(--atlas-title)] [--ground-gold:var(--atlas-gold)] [--ground-muted:var(--atlas-muted)] text-ground-ink';
 

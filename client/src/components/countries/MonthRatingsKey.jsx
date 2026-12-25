@@ -6,7 +6,7 @@ import { RATINGS, RATING_LABELS, RATING_MEANINGS } from '@/utils/countries/count
 import { MONTH_TONES } from '@/utils/countries/monthTones';
 
 // Half circles punched where the perforation meets the ticket's edge, showing the page's ground
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-navy';
 
 // A rating's tile, drawn as a guide's strip draws a month but larger: best with its star, avoid with
 // a line through it. Decorative: its word under it says the rating

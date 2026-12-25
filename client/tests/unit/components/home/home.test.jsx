@@ -25,7 +25,7 @@ describe('HomeHero', () => {
     expect([...h1.children].map((part) => part.textContent)).toEqual(['Your travel photo album', 'on your own world map']);
     expect(container.querySelector('[data-home-tagline]').textContent).toBe('Picture your travel.');
     expect(homeHero.tagline).toBe('Picture your travel.');
-    // On the navy leather in both modes
+    // On the navy in both modes
     expect(container.querySelector('[data-home-hero]').className).toMatch(/\batlas-band\b/);
   });
 

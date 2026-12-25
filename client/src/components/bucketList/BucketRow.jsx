@@ -78,7 +78,7 @@ function BucketRow({ item, editable = false, canMove = false, first = false, las
 
 // A punched notch where a perforation meets the row's edge, showing the page's ground (the
 // tickets', common/StubTicket.jsx): half of it cut off by the row
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold-muted atlas-leather';
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold-muted atlas-navy';
 
 // Its tick on a stub (19 Dec 2026, the user's wish: "just a tiny bit more style"): the tick (a
 // gold disc with a tick once done, else an empty ring), then a dashed perforation running the

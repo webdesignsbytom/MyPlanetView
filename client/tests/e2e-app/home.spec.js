@@ -3,7 +3,7 @@ import { test, expect, signOut, HOME_MAP, HOME_TITLE } from './fixtures.js';
 // The home page (components/home/). Its top since 24 Dec 2026 is the hero lab's design 32 (the
 // user's pick: "thats perfect lets use it on the home page"): the title, the tag line, three slim
 // navy tickets and two buttons, beside a collage of the world map's screenshot and three travel
-// photos with stamps round them, over a faint world map on the leather; the screen's height under
+// photos with stamps round them, over a faint world map on the navy; the screen's height under
 // the bar on a desktop, no more. The globe that turned there before is gone (the user's answer, the
 // same day). Mock mode is signed in as the test user.
 const HOME = '/';
@@ -299,7 +299,7 @@ test.describe('The home page', () => {
       }
     });
 
-    test('is the cream paper with navy tickets in light mode, the leather with cream tickets in dark', async ({ page }) => {
+    test('is the cream paper with navy tickets in light mode, the navy with cream tickets in dark', async ({ page }) => {
       const fill = (locator) =>
         locator.evaluate((element) => {
           const context = document.createElement('canvas').getContext('2d');

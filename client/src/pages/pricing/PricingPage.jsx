@@ -32,7 +32,7 @@ export const PRICING_CONTENT_WIDTH = 'w-full justify-self-center lg:w-[calc(100%
 /**
  * The Pricing page (19 Dec 2026, the user's design "using our colour themes like we do on faq and
  * about page", and "we need some more explaining it so we have perfect seo"): on the cream paper in
- * light mode and the navy leather in dark, as wide as the FAQ's and About's pages: its top across the
+ * light mode and the navy in dark, as wide as the FAQ's and About's pages: its top across the
  * whole width (PricingHero), then the plans and their comparison, which plan suits whom, what members
  * say, extra maps and gifts as stamped banners one under the other, three photos on prints (20 Dec
  * 2026, the user's wish), what every plan includes, the

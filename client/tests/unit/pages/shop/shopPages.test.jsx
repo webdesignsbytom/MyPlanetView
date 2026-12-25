@@ -101,7 +101,7 @@ describe('ShopPage', () => {
       expect(notches).toHaveLength(2);
       for (const notch of notches) {
         expect(notch.getAttribute('aria-hidden')).toBe('true');
-        expect(notch.className).toContain('atlas-leather');
+        expect(notch.className).toContain('atlas-navy');
       }
       expect(stub.querySelector('[data-barcode]').getAttribute('aria-hidden')).toBe('true');
       // "From" in gold over the price, read as one: "From £11.99"

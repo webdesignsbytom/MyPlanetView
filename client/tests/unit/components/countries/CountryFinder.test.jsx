@@ -218,7 +218,7 @@ describe('CountryFinder', () => {
     expect(months.className).toContain('border-dashed');
     expect(months.querySelector('h3#countries-months-heading').textContent).toBe('Month by month');
     expect(months.querySelector('[data-months]')).toBeTruthy();
-    const notches = [...months.querySelectorAll('.atlas-leather')];
+    const notches = [...months.querySelectorAll('.atlas-navy')];
     expect(notches).toHaveLength(2);
     for (const notch of notches) expect(notch.getAttribute('aria-hidden')).toBe('true');
   });

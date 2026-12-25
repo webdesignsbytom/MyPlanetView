@@ -9,7 +9,7 @@ import CountryFlag from '@/components/countryMap/CountryFlag';
 import '@/styles/stubTicket.css';
 
 // A punched notch where the stub's perforation meets the ticket's edge, showing the page's ground
-const NOTCH = 'absolute size-4 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute size-4 rounded-full border border-atlas-gold atlas-navy';
 
 /**
  * The month's second list, in short (21 Dec 2026, the user's wish: "all the containers need a

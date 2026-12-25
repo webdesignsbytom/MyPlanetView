@@ -21,7 +21,7 @@ const feature = (id) => homeFeatures.find((item) => item.id === id);
 /**
  * Everything under the home page's hero (21 Dec 2026, the user's plan: docs/business/SELLING-POINTS.md
  * "The home page"), on the site's own ground, as the other pages: the cream paper with navy cards in
- * light mode, the leather with cream cards in dark (styles/index.css atlas-page). What the site is,
+ * light mode, the navy with cream cards in dark (styles/index.css atlas-page). What the site is,
  * then the photo album and sharing it privately, the free map, planning and the moments you only
  * get once, collecting the world, keepsakes, the plans, members' quotes (only real ones), a few
  * questions and the way to start. Pictures of the site beside each feature. As wide as the public

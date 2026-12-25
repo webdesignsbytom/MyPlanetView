@@ -23,7 +23,7 @@ import TextInput from '@/components/ui/TextInput';
 // components/moments/MomentCard.jsx draws it; 21 Dec 2026), for the button colour lab. India, as a
 // sample: nothing saves, nothing opens, and its sections fold.
 
-const PUNCH = 'pointer-events-none absolute h-5 w-5 rounded-full left-[5.875rem] nophone:left-[14.375rem] border border-atlas-gold atlas-leather';
+const PUNCH = 'pointer-events-none absolute h-5 w-5 rounded-full left-[5.875rem] nophone:left-[14.375rem] border border-atlas-gold atlas-navy';
 const HEADER_AREAS =
   "[grid-template-areas:'kicker_actions'_'title_title'_'subtitle_subtitle'] lg:[grid-template-areas:'kicker_actions'_'title_actions'_'subtitle_actions'] sideways:[grid-template-areas:'title_actions'_'subtitle_actions']";
 const OPEN_COUNTRY_CLASS = `${STAMP_PILL} ${STAMP_INK} h-7 border-[3px] px-2.5 text-xs lg:h-10 lg:border-4 lg:px-3.5 lg:text-sm phone:aspect-square phone:px-0 phone:text-sm`;

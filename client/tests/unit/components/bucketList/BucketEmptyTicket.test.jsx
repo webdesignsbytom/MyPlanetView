@@ -30,7 +30,7 @@ describe('BucketEmptyTicket', () => {
     expect(print.className).toContain('aspect-[4/1]');
     const tear = ticket.querySelector('[data-bucket-print-stub] [data-bucket-tear]');
     expect(tear.className).toBe('contents sm:hidden');
-    expect(tear.querySelectorAll('.atlas-leather')).toHaveLength(2);
+    expect(tear.querySelectorAll('.atlas-navy')).toHaveLength(2);
   });
 
   // Beside the button the stamp goes under 360px; alone, it stays

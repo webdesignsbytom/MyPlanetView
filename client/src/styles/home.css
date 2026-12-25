@@ -1,7 +1,7 @@
 /* The home page (components/home/HomeView.jsx): the rules its components can't say with
    utilities, every one scoped to [data-home-page] so it touches nothing else. Its top since 24 Dec
    2026 (the user's pick from the hero lab, design 32: components/home/HomeHero.jsx) is drawn with
-   the site's utilities on the navy leather (atlas-band); its sections and the footer are the
+   the site's utilities on the navy (atlas-band); its sections and the footer are the
    site's, styled as every other page. */
 
 [data-home-page] {

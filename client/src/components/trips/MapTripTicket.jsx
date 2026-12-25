@@ -22,7 +22,7 @@ const STATUS_LOOK = {
 // A punched notch where the stub's perforation meets the ticket's edge, showing the page's ground,
 // over the dashed line drawn again across the photo (stub-ticket-line, z 1): at the perforation's
 // two ends, left and right under the strip on a phone, top and bottom beside the column from sm
-const NOTCH = 'absolute z-[2] size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute z-[2] size-5 rounded-full border border-atlas-gold atlas-navy';
 
 /**
  * A trip on the map's trips page (21 Dec 2026, the user's wish: "a new page for all trips"), as a

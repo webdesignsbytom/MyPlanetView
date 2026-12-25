@@ -12,5 +12,5 @@ export const MONTH_TONES = Object.freeze({
 
 // The colours a strip drawn straight on a page's ground takes (a guide's regions): those of a
 // card in the other colour, so its tiles show on the ground (cream tiles on light mode's cream
-// paper, navy ones on dark mode's navy leather)
+// paper, navy ones on dark mode's navy)
 export const GROUND_MONTH_TONES = 'atlas-tokens-cream dark:atlas-tokens-navy';

@@ -107,7 +107,7 @@ const TITLE_SIZES = {
  * the places above), and `printsBox`, the prints' box (the country guides' index scatters its three,
  * 19 Dec 2026, the user's wish: "dont use this shape have them random layout").
  * It stands on the page's ground, so its words are the ground's (navy on light mode's paper,
- * cream on dark mode's leather). `name` names its data-* attributes (data-<name>-hero, -prints,
+ * cream on dark mode's navy). `name` names its data-* attributes (data-<name>-hero, -prints,
  * -print), so each page's tests find their own; `className` adds to the header's.
  */
 function PageHero({ name, headingId, kicker, title, titleSize = 'large', tagline, intro, introId, pictures = [], postmarks = null, printPlaces = null, printsBox = null, className = '' }) {

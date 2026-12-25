@@ -5,7 +5,7 @@ import GoldSwash from '@/components/common/GoldSwash';
 /**
  * A home page section's heading, drawn straight on the page as About's parts are: its `kicker` in
  * spaced capitals with a gold line after it, the h2 (`id`, `title`) in large capitals and the gold
- * swash under it, in the ground's colours (navy on the cream paper, cream on the leather).
+ * swash under it, in the ground's colours (navy on the cream paper, cream on the navy).
  * `centred` puts it in the middle (the gallery's and the questions' headings).
  */
 function HomeHeading({ id, kicker, title, centred = false }) {

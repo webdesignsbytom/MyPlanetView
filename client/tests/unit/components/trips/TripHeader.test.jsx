@@ -267,7 +267,7 @@ describe('TripHeader', () => {
     expect(maps.className).toContain('lg:border-l-2');
     const notches = maps.querySelectorAll('[data-ticket-notch]');
     expect(notches).toHaveLength(2);
-    for (const notch of notches) expect(notch.className).toContain('atlas-leather');
+    for (const notch of notches) expect(notch.className).toContain('atlas-navy');
   });
 
   it('has no perforation with one half alone, and keeps the maps half while the trip is edited', async () => {

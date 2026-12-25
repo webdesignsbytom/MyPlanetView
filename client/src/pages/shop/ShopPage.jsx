@@ -23,7 +23,7 @@ import { SHOP_WIDTH } from '@/utils/shop/shopProductPage';
 // A punched half-circle where the stub's tear line meets the card's edge, showing the page's
 // ground with a gold rim, as the pricing tickets' (components/pricing/PricingPlanCard.jsx); the
 // card clips it
-const NOTCH = 'absolute -top-2.5 z-10 size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute -top-2.5 z-10 size-5 rounded-full border border-atlas-gold atlas-navy';
 
 // Each card's ticket number over its name, "No. 01", as the site's tickets have (StubTicket)
 const ticketNumber = (index) => `No. ${String(index + 1).padStart(2, '0')}`;

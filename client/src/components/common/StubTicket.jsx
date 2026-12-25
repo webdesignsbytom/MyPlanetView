@@ -4,7 +4,7 @@ import '@/styles/stubTicket.css';
 
 // A punched notch where the stub's perforation meets the ticket's edge, showing the page's ground
 // (the boarding pass's, components/auth/BoardingPassStub.jsx)
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-navy';
 
 /**
  * A card drawn as a ticket (About's "What you can keep", 19 Dec 2026, the user's wish: "a bit of a

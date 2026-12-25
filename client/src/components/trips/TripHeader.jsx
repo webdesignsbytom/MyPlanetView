@@ -41,7 +41,7 @@ const TOP_LINK = `${NAVY_PILL} px-4! py-2! text-sm!`;
 const TOP_ICON = `${NAVY_PILL_ICON} h-4!`;
 
 // A notch punched in the people ticket's edge where its perforation meets it
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold-muted atlas-leather';
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold-muted atlas-navy';
 
 // The status's tag above the title, each with its mark
 const STATUS_ICONS = { PLANNED: FiClock, ACTIVE: FiNavigation, COMPLETED: FiCheck };
@@ -54,7 +54,7 @@ const STATUS_ICONS = { PLANNED: FiClock, ACTIVE: FiNavigation, COMPLETED: FiChec
 // far right; the status between gold lines (LinedKicker); the title (the page's h1) large in bold
 // capitals; the gold swash; the dates with a calendar; the notes; then, beside the title from sm
 // (under it on a phone), the Travel Desk and Share. Its words are the ground's: navy on light
-// mode's paper, cream on dark mode's leather. Under it, a ticket (`data-trip-people`; 20 Dec 2026,
+// mode's paper, cream on dark mode's navy. Under it, a ticket (`data-trip-people`; 20 Dec 2026,
 // the user's wish: "merge these two and style them better"): who's on it, in the trip's tense
 // ("Who went"), then beside it from lg (under it before), behind a dashed perforation punched at
 // both ends, `myMaps` (TripMyMaps: the trip on your own maps), each half headed by its icon on a

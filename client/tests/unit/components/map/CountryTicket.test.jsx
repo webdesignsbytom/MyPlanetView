@@ -154,7 +154,7 @@ describe('CountryTicket in the atlas look', () => {
       </SiteLookContext.Provider>,
     );
 
-  it('is the atlas card, the name in gold capitals over a gold rule, the punches the page’s leather', () => {
+  it('is the atlas card, the name in gold capitals over a gold rule, the punches showing the page', () => {
     const { container } = atlasTicket();
     const section = container.querySelector('section');
     expect(section.hasAttribute('data-atlas-card')).toBe(true);
@@ -171,7 +171,7 @@ describe('CountryTicket in the atlas look', () => {
     expect(name.className.split(' ')).toEqual(expect.arrayContaining(['text-2xl', 'md:text-3xl', 'lg:text-4xl']));
     expect(screen.getByText('Asia').className).toContain('text-atlas-gold');
     expect(container.querySelector('.atlas-rule')).toBeTruthy();
-    const punches = container.querySelectorAll('.atlas-leather');
+    const punches = container.querySelectorAll('.atlas-navy');
     expect(punches).toHaveLength(2);
   });
 

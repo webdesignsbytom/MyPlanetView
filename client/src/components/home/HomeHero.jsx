@@ -232,7 +232,7 @@ function HeroStamps() {
 /**
  * The home page's top (24 Dec 2026, the user's pick from the hero lab, /dev/hero-lab design 32:
  * "thats perfect lets use it on the home page"; the travel collage behind the title and the
- * turning globe before): on the navy leather in both modes (atlas-band), a faint world map across
+ * turning globe before): on the navy in both modes (atlas-band), a faint world map across
  * it from its very top, its countries a shade darker than the navy and edged in a faded cream line
  * (styles/home.css, from scripts/generate-home-world.mjs). The words on the left (on a phone,
  * first), and on the right your world map on a print with three travel photos over its corners,

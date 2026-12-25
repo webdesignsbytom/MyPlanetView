@@ -32,7 +32,7 @@ describe('StubTicket', () => {
     expect(stub.querySelector('.border-double svg')).toBeTruthy();
     expect(stub.textContent).toBe('No. 03');
     expect(stub.querySelector('[data-barcode]')).toBeTruthy();
-    expect(stub.querySelectorAll('.atlas-leather')).toHaveLength(2);
+    expect(stub.querySelectorAll('.atlas-navy')).toHaveLength(2);
   });
 
   it('puts its children in the body, after the stub', () => {

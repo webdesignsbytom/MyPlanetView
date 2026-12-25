@@ -32,7 +32,7 @@ import { vsCardOptions } from '@/utils/shareCard/cardOptions';
 import { vsGroupHeroPictures } from '@/utils/vs/vsHeroPictures';
 
 // Punched where the ticket's perforation meets its edge, showing the page's ground
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold-muted atlas-leather';
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold-muted atlas-navy';
 
 /**
  * One comparison's page (26 Nov 2026, the user's wish: "Vs mode. Connect to another account and

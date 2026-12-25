@@ -11,7 +11,7 @@ import TextAreaInput from '@/components/ui/TextAreaInput';
 // BoardingPassStub.jsx and components/forms/ContactForm.jsx, 21 Dec 2026), for the button colour
 // lab. Nothing is sent.
 
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-navy';
 const HEADING_ID = 'lab-contact-heading';
 const STUB_LINES = ['Air mail', 'Priority', 'Reply by email'];
 const STAMP = ['Air', 'mail'];

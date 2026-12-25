@@ -20,7 +20,7 @@ import GateSign from '@/components/error/GateSign';
  * "can't be opened" screens, components/map/cantOpen/; it was a paper card with a lost cat):
  * one card, "Error 404" over the heading "Wrong gate" and its gold swash, the words, then an
  * airport's gate sign for gate 404 stamped "No such gate" (GateSign) and the three ways back.
- * The card is navy on the cream paper in light mode, cream on the navy leather in dark mode;
+ * The card is navy on the cream paper in light mode, cream on the navy in dark mode;
  * the sign stays navy in both. Pre-rendered as dist/404.html (noindex).
  */
 function Error404() {

@@ -19,8 +19,8 @@ export const AFTER_TEAR = 'relative border-t border-dashed border-atlas-gold-mut
 export function TearLine() {
   return (
     <>
-      <span aria-hidden='true' data-ticket-notch='' className='absolute -left-2.5 -top-2.5 z-10 size-5 rounded-full border border-atlas-gold atlas-leather' />
-      <span aria-hidden='true' data-ticket-notch='' className='absolute -right-2.5 -top-2.5 z-10 size-5 rounded-full border border-atlas-gold atlas-leather' />
+      <span aria-hidden='true' data-ticket-notch='' className='absolute -left-2.5 -top-2.5 z-10 size-5 rounded-full border border-atlas-gold atlas-navy' />
+      <span aria-hidden='true' data-ticket-notch='' className='absolute -right-2.5 -top-2.5 z-10 size-5 rounded-full border border-atlas-gold atlas-navy' />
     </>
   );
 }

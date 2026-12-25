@@ -159,7 +159,7 @@ describe('BinderRings', () => {
     expect(container.querySelectorAll('.scrap-ring')).toHaveLength(3);
     const holes = container.querySelectorAll('.scrap-ring > .scrap-ring-hole');
     expect(holes).toHaveLength(3);
-    for (const hole of holes) expect(hole.classList.contains('atlas-leather')).toBe(true);
+    for (const hole of holes) expect(hole.classList.contains('atlas-navy')).toBe(true);
     expect(container.querySelector('svg, path')).toBeNull();
   });
 });

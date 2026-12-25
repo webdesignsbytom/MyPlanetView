@@ -19,7 +19,7 @@ const SLOTS = 2;
 // Half circles punched where the perforation meets the pass's edge, showing the page's ground with
 // a gold rim (the pass clips them to halves): left and right of the phone's strip, top and bottom
 // of the column from md, as the boarding pass's stub (components/auth/BoardingPassStub.jsx)
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-navy';
 
 /**
  * A country guide's travel offers (docs/FEATURE-PLAN.md, "Ads: travel affiliate cards"

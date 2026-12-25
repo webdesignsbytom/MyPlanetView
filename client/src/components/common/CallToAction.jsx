@@ -13,7 +13,7 @@ const PHOTO_SIZES = '(min-width: 1024px) 40vw, 100vw';
 // A punched notch where the perforation meets the ticket's edge, showing the page's ground (as
 // common/StubTicket's): one at the perforation's left or top end, one at its right or bottom end;
 // over the dashed line drawn across the photo (stub-ticket-line, z 1)
-const NOTCH = 'absolute z-[2] size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute z-[2] size-5 rounded-full border border-atlas-gold atlas-navy';
 
 // A button's words with the plane arrow after them, as components/common/ButtonLink draws it. On a phone
 // the two buttons stack at one width: the words start at the left and the arrow sits at the right,

@@ -23,7 +23,7 @@ export const YEAR_LAYOUTS = Object.freeze([
 ]);
 export const YEAR_LOOKS = Object.freeze([
   { suffix: '', look: 'navy', name: 'navy' },
-  { suffix: 'Cream', look: 'cream', name: 'cream', note: 'The same in the cream ticket with navy words, laid on navy leather: the small tickets navy, the shapes navy (a new country gold), the months travelled in gold-brown.' },
+  { suffix: 'Cream', look: 'cream', name: 'cream', note: 'The same in the cream ticket with navy words, laid on navy: the small tickets navy, the shapes navy (a new country gold), the months travelled in gold-brown.' },
   { suffix: 'Window', look: 'window', name: 'admit one', note: 'The same navy ticket with an ADMIT ONE band, on burgundy.' },
 ]);
 
@@ -1396,7 +1396,7 @@ function ticketLook(look) {
   return { L, cream, window: look === 'window', strip: cream ? TICKET_INK.navy : L.sub, shape: cream ? { fill: TICKET_INK.navyLand, edge: TICKET_INK.navy } : { fill: L.land, edge: L.sub } };
 }
 
-// The paper behind a ticket: the look's leather or cream, its grain and the world faint across it
+// The paper behind a ticket: the look's navy or cream, its grain and the world faint across it
 function ticketBackdrop(ctx, w, h, L) {
   paper(ctx, w, h, L.bg);
   grain(ctx, w, h, TICKET_INK.black, Math.round((w * h) / 9000), 31);

@@ -23,7 +23,7 @@ import HomeHeading from './HomeHeading';
 import '@/styles/stubTicket.css';
 
 // A punched notch where the tear line meets the ticket's edge, showing the page's ground
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-navy';
 
 /**
  * The plans, as three tickets (21 Dec 2026, the user's plan: "Start free. Keep everything when

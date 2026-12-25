@@ -25,7 +25,7 @@ const PHOTO_SIZES = '(min-width: 768px) 30vw, 100vw';
 
 // A punched notch where the perforation meets the ticket's edge, showing the page's ground (as
 // common/StubTicket's)
-const NOTCH = 'absolute -top-2.5 size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute -top-2.5 size-5 rounded-full border border-atlas-gold atlas-navy';
 
 /**
  * "Who it is for" (17 Dec 2026, the user's design): its heading on the paper, then a ticket for

@@ -23,7 +23,7 @@ const LAYOUTS = {
  * useAtlasDocument).
  * Its ground follows the device's light or dark mode (17 Dec 2026, the user's design: the bucket
  * list page for light mode, its navy copy for dark): the cream paper with navy cards, or the
- * navy leather with cream cards (styles/index.css atlas-page, atlas-tokens-cream). What's drawn
+ * navy with cream cards (styles/index.css atlas-page, atlas-tokens-cream). What's drawn
  * straight on the ground reads the ground-* colours.
  * `layout` is 'centred' (one card), 'middle' (one card in the middle of the room on every
  * screen) or 'column' (a column of cards `width` wide at most).

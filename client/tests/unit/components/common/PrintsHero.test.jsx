@@ -40,7 +40,7 @@ describe('PrintsHero', () => {
     const lines = hero.querySelector('#test-lines');
     expect(lines.textContent).toBe('First line. Second line.');
     expect([...lines.querySelectorAll('span.block')].map((s) => s.textContent)).toEqual(['First line.', 'Second line.']);
-    // In the ground's colours (navy on the paper in light mode, cream on the leather in dark),
+    // In the ground's colours (navy on the paper in light mode, cream on the navy in dark),
     // the words level with the prints' middle
     expect(hero.className).toContain('text-ground-ink');
     expect(hero.className).toContain('items-center');

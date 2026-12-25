@@ -97,7 +97,7 @@
   mix-blend-mode: multiply;
 }
 
-/* Dark mode (the device's own setting): on the navy leather the brown ink, multiplied, all but
+/* Dark mode (the device's own setting): on the navy the brown ink, multiplied, all but
    vanished where the postmark runs off its print (About's), so there it's the gold, laid on; the
    green a lighter sage, laid on, as the deep green would vanish there too */
 @media (prefers-color-scheme: dark) {
@@ -115,7 +115,7 @@
     opacity: 0.9;
     mix-blend-mode: normal;
   }
-  /* a middle blue, seen on the navy leather and on a print's white edge alike */
+  /* a middle blue, seen on the navy and on a print's white edge alike */
   .atlas-page .postmark-blue {
     color: color-mix(in srgb, var(--cover-blue) 30%, var(--atlas-info));
     opacity: 0.9;
@@ -125,7 +125,7 @@
 
 /* A country stamp half on a print and half on the page (components/common/CountryStamp.jsx, the
    passport page's top; 19 Dec 2026, the user's wish: "on the photo and the background"): its red
-   or green ink, fine on light mode's cream paper, all but vanished on dark mode's navy leather, so
+   or green ink, fine on light mode's cream paper, all but vanished on dark mode's navy, so
    there it takes the loading screen's cream ink, which shows on the navy and on a photo */
 @media (prefers-color-scheme: dark) {
   .atlas-page .stamp-cream-in-dark [class*='stroke-poster'] {

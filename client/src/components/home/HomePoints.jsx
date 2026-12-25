@@ -8,7 +8,7 @@ import '@/styles/stubTicket.css';
 
 // A half circle punched out of the ticket's side, showing the page's ground with a gold rim, as the
 // tickets' tear lines have (components/pricing/TicketParts.jsx TearLine); the ticket clips it
-const NOTCH = 'absolute top-1/2 z-10 size-5 -translate-y-1/2 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute top-1/2 z-10 size-5 -translate-y-1/2 rounded-full border border-atlas-gold atlas-navy';
 
 /**
  * A home page feature's short lines, each with its icon in a gold ring, two to a row from sm, one

@@ -11,7 +11,7 @@
 }
 
 /* The bar drawn as a long ticket (21 Dec 2026, the user's wish: "styling the navbar more like our
-   theme"): the navy lit along its top under the dark leather's grain, a fine gold edge along its
+   theme"): the navy lit along its top, a fine gold edge along its
    foot and a dashed line inside it top and bottom, as the site's tickets (styles/stubTicket.css);
    the name stamp on a stub behind a dashed perforation punched top and bottom, the punched holes
    showing whatever is behind the bar (the page's ground). All of it on ::before, under the bar's
@@ -65,8 +65,7 @@
     repeating-linear-gradient(to right, var(--bar-dash) 0 4px, transparent 4px 8px),
     /* The edge along the foot */
     linear-gradient(var(--atlas-gold-muted), var(--atlas-gold-muted)),
-    /* The leather's grain over the navy, lit along the top */
-    url('../assets/site/dark-leather.png'),
+    /* The navy, lit along the top */
     linear-gradient(to bottom, var(--atlas-raised), var(--atlas-bar) 55%, var(--atlas-deep));
   background-size:
     auto,
@@ -75,7 +74,6 @@
     100% 1px,
     100% 1px,
     100% 1px,
-    auto,
     auto;
   background-position:
     0 0,
@@ -84,9 +82,8 @@
     0 6px,
     0 calc(100% - 7px),
     0 100%,
-    0 0,
     0 0;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
   mask-image:
     radial-gradient(circle at var(--perforation) 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
     radial-gradient(circle at var(--perforation) 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px));

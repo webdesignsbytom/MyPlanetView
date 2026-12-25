@@ -52,7 +52,7 @@ test.describe('Accessibility', () => {
   }
 
   // The 404 (19 Dec 2026, its wrong-gate card): in light mode (a navy card on the cream paper)
-  // and dark (a cream card on the navy leather), its gate sign navy in both
+  // and dark (a cream card on the navy), its gate sign navy in both
   for (const colorScheme of ['light', 'dark']) {
     test(`the 404 page in ${colorScheme} mode has no WCAG AA problems`, { tag: '@phone' }, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
@@ -63,7 +63,7 @@ test.describe('Accessibility', () => {
     });
   }
 
-  // A print shop product (19 Dec 2026, its redesign) in dark mode too: cream cards on the leather
+  // A print shop product (19 Dec 2026, its redesign) in dark mode too: cream cards on the navy
   test('a print shop product in dark mode has no WCAG AA problems', { tag: '@phone' }, async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto('/shop/framed-poster');
@@ -83,7 +83,7 @@ test.describe('Accessibility', () => {
   });
 
   // The account page (19 Dec 2026, its redesign): its top on the page's paper, the index down the
-  // side (navy on light mode's cream, cream on dark mode's leather; a dropdown on a phone) and the
+  // side (navy on light mode's cream, cream on dark mode's navy; a dropdown on a phone) and the
   // cards, in both modes
   for (const colorScheme of ['light', 'dark']) {
     test(`the account page in ${colorScheme} mode has no WCAG AA problems`, { tag: '@phone' }, async ({ page }) => {
@@ -189,7 +189,7 @@ test.describe('Accessibility', () => {
     });
   }
 
-  // A map's trips page (21 Dec 2026, the user's wish): its tickets on the cream paper and on the leather
+  // A map's trips page (21 Dec 2026, the user's wish): its tickets on the cream paper and on the navy
   for (const colorScheme of ['light', 'dark']) {
     test(`a map’s trips page in ${colorScheme} mode has no WCAG AA problems`, { tag: '@phone' }, async ({ page }) => {
       await page.emulateMedia({ colorScheme });

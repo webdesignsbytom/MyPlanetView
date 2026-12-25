@@ -159,7 +159,7 @@ describe('SitePage', () => {
   });
 
   // 17 Dec 2026, the user's wish: one look for light mode (the cream paper, navy cards) and one
-  // for dark (the navy leather, cream cards), by the device's setting in the stylesheet, so a
+  // for dark (the navy, cream cards), by the device's setting in the stylesheet, so a
   // page has no ground of its own to choose; <html> is marked while one shows, for its dialogs
   it('has no ground of its own, and marks <html> as a site page while it’s open', () => {
     const { unmount } = renderPage(

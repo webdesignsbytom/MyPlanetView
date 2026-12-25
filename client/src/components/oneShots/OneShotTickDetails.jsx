@@ -11,8 +11,8 @@ import { oneShotTicket } from '@/utils/oneShots/oneShotTicket';
 
 const LABEL = 'text-[0.7rem] font-semibold uppercase tracking-[0.15em] text-atlas-gold';
 // A punch where the perforation meets the dialog's edge: the map's tickets' (CountryTicket), the
-// leather with a gold rim
-const PUNCH = 'absolute top-0 size-6 rounded-full border border-atlas-gold atlas-leather';
+// page's ground with a gold rim
+const PUNCH = 'absolute top-0 size-6 rounded-full border border-atlas-gold atlas-navy';
 
 /**
  * A tick of Life's One Shots written out, in its dialog, as a ticket (22 Dec 2026, the user's pick

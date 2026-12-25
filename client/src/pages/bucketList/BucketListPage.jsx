@@ -40,7 +40,7 @@ const CARDS_WIDTH = UNDER_HERO_WIDTH;
  * and since 20 Dec 2026 (the user's wish) here too: a row's ring opens the same dialog.
  * Its top is the user's design (16 Dec 2026): BucketHero, then the numbers card (TicketsCard, the
  * design lab's Option 4: the numbers and the buttons), the form and the list under them, on the
- * cream paper of their picture in light mode, and the navy leather with the tickets, the add form
+ * cream paper of their picture in light mode, and the navy with the tickets, the add form
  * and the rows cream in dark mode (17 Dec 2026, the user's wish: its navy copy became dark mode,
  * and the way every page is drawn in it; styles/bucketList.css).
  */

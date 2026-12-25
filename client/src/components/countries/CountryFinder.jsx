@@ -11,7 +11,7 @@ import CountryIndexList from './CountryIndexList';
 import FinderHeading from './StampHeading';
 
 // Half circles punched where the perforation meets the card's edge, showing the page's ground
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-navy';
 
 const never = () => () => {};
 const thisMonth = () => new Date().getMonth();

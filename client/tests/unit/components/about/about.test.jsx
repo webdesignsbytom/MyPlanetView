@@ -129,7 +129,7 @@ describe('AboutFeatures', () => {
       expect(stub.querySelector('.border-double svg')).toBeTruthy();
       expect(stub.textContent).toBe(`No. ${String(index + 1).padStart(2, '0')}`);
       expect(stub.querySelector('[data-barcode]')).toBeTruthy();
-      expect(stub.querySelectorAll('.atlas-leather')).toHaveLength(2);
+      expect(stub.querySelectorAll('.atlas-navy')).toHaveLength(2);
     });
   });
 
@@ -173,7 +173,7 @@ describe('AboutGroups', () => {
       const perforation = card.querySelector('[data-about-group-perforation]');
       expect(perforation.getAttribute('aria-hidden')).toBe('true');
       expect(perforation.className).toContain('border-dashed');
-      expect(perforation.querySelectorAll('.atlas-leather')).toHaveLength(2);
+      expect(perforation.querySelectorAll('.atlas-navy')).toHaveLength(2);
       // The photo above the perforation, the words below it; the photo straight in the ticket, no
       // padding round it, so the ticket's rounded corners cut it (20 Dec 2026, the user's wish)
       expect(perforation.previousElementSibling.matches('[data-about-group-photo]')).toBe(true);
@@ -249,7 +249,7 @@ describe('AboutPlansBanner', () => {
     expect(across.nextElementSibling.textContent).toContain(aboutPlans.text);
     const down = banner.querySelector('[data-about-plans-line="down"]');
     expect(down.className).toContain('lg:border-l-2');
-    expect(down.querySelectorAll('.atlas-leather')).toHaveLength(2);
+    expect(down.querySelectorAll('.atlas-navy')).toHaveLength(2);
     expect(down.querySelector('[data-about-plans-photo]')).not.toBeNull();
     // No padding round the photo, so the ticket's rounded corners cut it (20 Dec 2026, the user's
     // wish: set inside the dashed line, its corners missed the line's)

@@ -16,7 +16,7 @@ import '@/styles/countryGuide.css';
 
 // A punched notch where the stub's perforation meets the ticket's edge, showing the page's ground
 // (components/common/StubTicket.jsx's)
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-navy';
 
 // The travel poster on the stub, in a fine gold edge with square corners, tilted one way then the
 // other down the list (the guides' index's cards): loaded as it nears the screen, and hidden from

@@ -62,7 +62,7 @@ test.describe('Public pages', () => {
       const drawn = await line.boundingBox();
       expect(Math.abs(drawn.width - edge.width)).toBeLessThanOrEqual(2.5);
       expect(Math.abs(drawn.height - edge.height)).toBeLessThanOrEqual(2.5);
-      await expect(banner.locator('[data-call-to-action-line="down"] .atlas-leather').first()).toHaveCSS('z-index', '2');
+      await expect(banner.locator('[data-call-to-action-line="down"] .atlas-navy').first()).toHaveCSS('z-index', '2');
       if (wide) expect(shown.x).toBeGreaterThan(title.x + title.width);
       else expect(shown.y + shown.height).toBeLessThan(title.y);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -1155,8 +1155,8 @@ test.describe('The atlas look', () => {
   });
 
   // 17 Dec 2026, the user's wish: the bucket list page is how every page but the map looks in
-  // light mode (the cream paper, navy cards), its navy copy how they look in dark mode (the dark
-  // leather, 3 Dec 2026, and cream cards), by the device's setting; the bar and footer navy in
+  // light mode (the cream paper, navy cards), its navy copy how they look in dark mode (the
+  // navy, 3 Dec 2026, and cream cards), by the device's setting; the bar and footer navy in
   // both, and what's drawn outside the page (the cookie pop-up, a dialog) follows the cards
   // 19 Dec 2026, the user's design and wishes: About's top with two framed prints, the plans as
   // boarding passes side by side (none recommended), the plans compared, who each suits, the extra
@@ -1297,7 +1297,7 @@ test.describe('The atlas look', () => {
     await expect(page.locator('[data-plan-card]').nth(1)).toContainText('€');
   });
 
-  test('Pricing: its top, the plans and their comparison, who each suits, the questions, on cream or leather', async ({ page }) => {
+  test('Pricing: its top, the plans and their comparison, who each suits, the questions, on cream or navy', async ({ page }) => {
     const colourOf = (locator, property) =>
       locator.evaluate((element, name) => {
         const context = document.createElement('canvas').getContext('2d');
@@ -1445,7 +1445,7 @@ test.describe('The atlas look', () => {
     await expect(banner.getByRole('heading', { name: 'Start mapping your world today' })).toBeVisible();
     await expect(banner.locator('[data-call-to-action-photo="ha-long-bay"] img')).toBeVisible();
 
-    // Navy cards on the cream paper in light mode; cream cards on the leather in dark
+    // Navy cards on the cream paper in light mode; cream cards on the navy in dark
     const plan = page.locator('[data-plan-card="FREE"]');
     expect(isNavy(await colourOf(questions, 'backgroundColor'))).toBe(true);
     expect(isCream(await colourOf(plan, 'color'))).toBe(true);
@@ -1455,7 +1455,7 @@ test.describe('The atlas look', () => {
     expect(isNavy(await colourOf(plan, 'color'))).toBe(true);
   });
 
-  test('light mode is the cream paper and navy cards, dark mode the dark leather and cream cards', async ({ page }) => {
+  test('light mode is the cream paper and navy cards, dark mode the navy and cream cards', async ({ page }) => {
     // A fill as red, green and blue, painted on a canvas: a colour mix comes back as color(srgb …)
     // (the site bar's colour is on its ::before since 22 Dec 2026, so `pseudo` reads that)
     const fill = (locator, pseudo = null) =>
@@ -1490,8 +1490,7 @@ test.describe('The atlas look', () => {
       await expect(sitePage).toHaveCSS('background-color', 'rgb(4, 41, 91)'); // --atlas-night
       const dark = await groundOf();
       expect(dark.colour, address).toBe('rgb(4, 41, 91)'); // --atlas-night
-      expect(dark.image, address).toMatch(/^url\(".*dark-leather[^"]*\.png[^"]*"\)$/);
-      expect(dark.repeat, address).toBe('repeat');
+      expect(dark.image, address).toBe('none');
       expect(isNavy(await fill(page.locator('[data-site-bar]'), '::before')), address).toBe(true);
       expect(isNavy(await fill(page.locator('footer[data-atlas-footer]'))), address).toBe(true);
       const tile = await page.evaluate(async (url) => {
@@ -1748,11 +1747,11 @@ test.describe('The site bar as a ticket', () => {
     await page.goto('/about');
     await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' })).toBeVisible();
     const look = await barLook(page);
-    // Two holes punched out of the bar (a mask), the perforation and the dashed lines drawn, the
-    // leather's grain over the navy
+    // Two holes punched out of the bar (a mask), the perforation and the dashed lines drawn over
+    // the navy, and no picture
     expect(look.mask.match(/radial-gradient/g)).toHaveLength(2);
     expect(look.image).toContain('repeating-linear-gradient');
-    expect(look.image).toContain('dark-leather');
+    expect(look.image).not.toContain('url(');
     // The perforation 20px after the name, the route 20px after it, ending before the links
     expect(look.perforation - look.nameRight).toBeCloseTo(20, 0);
     expect(look.route).not.toBeNull();

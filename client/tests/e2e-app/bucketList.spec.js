@@ -179,7 +179,7 @@ test.describe('The bucket list', () => {
     expect(stamp.x).toBeGreaterThanOrEqual(box.x);
     expect(actions.x + actions.width).toBeLessThanOrEqual(box.x + box.width);
     // Punched where it meets the row's sides: each notch's middle on an edge, level with the line
-    const notches = kiss.locator('[data-bucket-tear] .atlas-leather');
+    const notches = kiss.locator('[data-bucket-tear] .atlas-navy');
     await expect(notches).toHaveCount(2);
     const lineMiddle = line.y + line.height / 2;
     const middles = [];
@@ -738,8 +738,8 @@ test.describe('The bucket list', () => {
   // 17 Dec 2026, the user's wish: "the navy version is how we will design pages in dark mode, and
   // the normal page is how we will design light mode pages", by the device's setting; the navy
   // copy (/bucket-list-navy) went. Light: the cream paper, navy rows, tickets and boarding pass;
-  // dark: the navy leather, the same in cream with navy words; the site bar navy in both
-  test('light mode is the cream paper with navy cards, dark mode the navy leather with cream ones', async ({ page }) => {
+  // dark: the navy, the same in cream with navy words; the site bar navy in both
+  test('light mode is the cream paper with navy cards, dark mode the navy with cream ones', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const looks = () =>
       page.evaluate(() => {
@@ -791,7 +791,7 @@ test.describe('The bucket list', () => {
     await expect(page.locator('[data-site-page]')).toHaveCSS('background-color', 'rgb(4, 41, 91)'); // --atlas-night
     const dark = await looks();
     expect(dark.ground.back).toBe(dark.night);
-    expect(dark.ground.image).toMatch(/dark-leather/);
+    expect(dark.ground.image).toBe('none');
     expect(dark.title).not.toBe(dark.navy);
     expect(dark.row.back).toBe(dark.paper);
     expect(dark.row.words).toBe(dark.navy);

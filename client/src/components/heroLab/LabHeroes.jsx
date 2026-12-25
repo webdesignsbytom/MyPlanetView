@@ -61,7 +61,7 @@ const TITLE_SIZES = {
  * gold lines in the middle, a gold line after it on the left, as the home page's sections'), the
  * title in big capitals, the gold swash, the line in bold italics, the words under it in italics,
  * then `children` (if any) and the buttons. On the page's ground in its colours (navy on the cream
- * paper, cream on the leather), the words' block and the buttons in from the page's edge as a
+ * paper, cream on the navy), the words' block and the buttons in from the page's edge as a
  * card's words are below lg (ground-inset), never a card among them; `onCard` inside a ticket, in
  * the ticket's (its gold and cream).
  */
@@ -141,7 +141,7 @@ function Mark({ navy = false, ink = 'red', className = '', ...rest }) {
 }
 
 // A punched notch on a ticket lying on the page: it shows the page's ground (StubTicket's)
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-navy';
 
 // ---- 1. Camera roll to map (kept) ---------------------------------------------------------------
 
@@ -526,7 +526,7 @@ function FaintWorld({ top = false, edge = null, fill = 'faint' }) {
 
 // A slim ticket, the site's (styles/stubTicket.css stub-ticket-slim): a short word in capitals on its
 // stub behind a punched perforation, then its words. In the site's navy (`look` 'navy'), or the cream
-// its cards take on the leather in dark mode ('cream'); never a burgundy stub (24 Dec 2026, the
+// its cards take on the navy in dark mode ('cream'); never a burgundy stub (24 Dec 2026, the
 // user's word: "dont like the red"). Built from the tokens here, so it keeps its colour in both modes,
 // as the navy it stands on does. Its notches show the navy
 const TICKET_LOOKS = {
@@ -682,7 +682,7 @@ const LEATHER = { backgroundImage: `url(${leatherTile})` };
 function HalvesHero({ headingId }) {
   return (
     <section aria-labelledby={headingId} className='grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2'>
-      <div className={`grid content-center px-4 py-12 sm:px-8 lg:py-20 lg:pl-12 lg:pr-24 ${NAVY_BAND}`} style={LEATHER}>
+      <div className={`grid content-center px-4 py-12 sm:px-8 lg:py-20 lg:pl-12 lg:pr-24 ${NAVY_BAND}`}>
         <Words headingId={headingId} size='side' />
       </div>
       {/* The prints on the paper, the map print's left edge reaching across onto the navy */}
@@ -864,9 +864,9 @@ function SealHero({ headingId }) {
         <Print id='604' className='bottom-[6%] left-[3%] w-[24%] rotate-3' />
         <Print id='764' className='bottom-[4%] right-[2%] w-[24%] -rotate-3' />
       </div>
-      {/* The frame on the page's own ground (atlas-leather: the paper, or the leather in dark mode) */}
-      <div className='atlas-leather relative w-full max-w-4xl rounded-2xl border-4 border-double border-ground-gold px-6 pb-12 pt-24 shadow-paper sm:px-12'>
-        <span aria-hidden='true' className='atlas-leather absolute left-1/2 top-0 grid -translate-x-1/2 -translate-y-1/2 rounded-full p-2'>
+      {/* The frame on the page's own ground (atlas-navy: the paper, or the navy in dark mode) */}
+      <div className='atlas-navy relative w-full max-w-4xl rounded-2xl border-4 border-double border-ground-gold px-6 pb-12 pt-24 shadow-paper sm:px-12'>
+        <span aria-hidden='true' className='atlas-navy absolute left-1/2 top-0 grid -translate-x-1/2 -translate-y-1/2 rounded-full p-2'>
           <PassportOfficeStamp ink='text-ground-gold' className='w-32 sm:w-40' />
         </span>
         <Words headingId={headingId} centred size='side' />

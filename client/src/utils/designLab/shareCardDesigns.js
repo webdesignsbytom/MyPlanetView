@@ -84,13 +84,13 @@ const NOT_BADGE = EXTRA_KINDS.map((kind) => kind.id).filter((id) => id !== 'badg
 
 export const DESIGNS = Object.freeze([
   { id: 'ticketNavy', name: 'Site ticket: navy', note: 'The site’s navy ticket: side punches, dashed gold line inside a fine gold edge, barcode, a stub for the numbers.', group: 'ticket', kinds: ['map'] },
-  { id: 'ticketCream', name: 'Site ticket: cream', note: 'The same ticket in cream with navy words, laid on navy leather.', group: 'ticket', kinds: ['map'] },
+  { id: 'ticketCream', name: 'Site ticket: cream', note: 'The same ticket in cream with navy words, laid on navy.', group: 'ticket', kinds: ['map'] },
   { id: 'ticketWindowMap', name: 'Map ticket: admit one', note: 'The admit one ticket with the world in gold outline across its face, with the medal straight on the navy. Medal card only.', group: 'ticket', kinds: ['medal'] },
   { id: 'ticketCreamMap', name: 'Map ticket: cream', note: 'The cream site ticket with the world in navy outline across its face. Medal card only.', group: 'ticket', kinds: ['medal'] },
   { id: 'ticketNavyMap', name: 'Map ticket: navy', note: 'The navy site ticket with the world in gold outline across its face, under the medal and words. Medal card only: the map and year cards already have a map.', group: 'ticket', kinds: ['medal'] },
   { id: 'ticketWindow', name: 'Site ticket: admit one', note: 'Navy ticket with an ADMIT ONE band, the picture straight on the navy.', group: 'ticket', kinds: ['map'] },
   { id: 'tripRouteNavy', name: 'Trip route: navy', note: 'A close-up map of the trip’s places with a dotted route, the stops listed like boarding-pass legs with their dates and nights, and a strip of the trip’s days with the arrival days stamped.', section: 'tripJourney', kinds: ['trip', 'tripLong'] },
-  { id: 'tripRouteCream', name: 'Trip route: cream', note: 'The same trip layout as a cream ticket with navy words, laid on navy leather, the map in navy and gold.', section: 'tripJourney', kinds: ['trip', 'tripLong'] },
+  { id: 'tripRouteCream', name: 'Trip route: cream', note: 'The same trip layout as a cream ticket with navy words, laid on navy, the map in navy and gold.', section: 'tripJourney', kinds: ['trip', 'tripLong'] },
   { id: 'tripRouteBurgundy', name: 'Trip route: burgundy', note: 'The same trip layout as a burgundy ticket on navy, the map in cream.', section: 'tripJourney', kinds: ['trip', 'tripLong'] },
   { id: 'ticketNavyOpen', name: 'Site ticket: navy', note: 'The navy ticket with the bigger map: no box, the world across the ticket’s width on the ticket’s own navy, cream land with navy borders, the places in gold and burgundy, a gold pin on the small ones.', section: 'mapOpen', kinds: ['map'] },
   { id: 'ticketCreamOpen', name: 'Site ticket: cream', note: 'The cream ticket with the bigger map: white land outlined in navy on the cream, the places in gold and burgundy, gold pins on the small ones.', section: 'mapOpen', kinds: ['map'] },
@@ -99,11 +99,11 @@ export const DESIGNS = Object.freeze([
     YEAR_LOOKS.map((look) => ({ id: `${layout.id}${look.suffix}`, name: `${layout.name}: ${look.name}`, note: look.note ?? layout.note, section: 'yearLayouts', kinds: ['yearTrips'] })),
   ),
   { id: 'extraNavy', name: 'Site ticket: navy', note: 'The navy site ticket: the picture on the navy, the lines under it, the numbers on the stub. A photo is a white-edged print, slightly turned; a place is a close-up map on the Navy atlas sea.', section: 'extra', kinds: NOT_BADGE },
-  { id: 'extraCream', name: 'Site ticket: cream', note: 'The same ticket in cream with navy words, laid on navy leather.', section: 'extra', kinds: NOT_BADGE },
+  { id: 'extraCream', name: 'Site ticket: cream', note: 'The same ticket in cream with navy words, laid on navy.', section: 'extra', kinds: NOT_BADGE },
   { id: 'extraWindow', name: 'Site ticket: admit one', note: 'The same navy ticket with an ADMIT ONE band, on burgundy.', section: 'extra', kinds: NOT_BADGE },
   ...[
     ['Navy', 'navy', 'The badge as little round badges, one for each country it counts, the country’s outline inside: navy with a gold rim, the tenth (the one that earned it) gold. Navy, cream and gold only.'],
-    ['Cream', 'cream', 'The same little badges on the cream ticket, laid on navy leather.'],
+    ['Cream', 'cream', 'The same little badges on the cream ticket, laid on navy.'],
     ['Window', 'admit one', 'The same little badges on the navy ticket with an ADMIT ONE band, on burgundy.'],
   ].map(([suffix, look, note]) => ({ id: `extra${suffix}Circles`, name: `Country badges: ${look}`, note, section: 'extra', kinds: ['badge'] })),
 ]);
