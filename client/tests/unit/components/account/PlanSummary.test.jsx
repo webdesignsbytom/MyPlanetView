@@ -47,7 +47,7 @@ describe('PlanSummary', () => {
       interval: 'YEAR',
       prices: { plans: { PREMIUM: { MONTH: 999, YEAR: 9500 } } },
     });
-    expect(lines[1]).toBe('Paid yearly, £95 a year');
+    expect(lines[1]).toBe('Paid yearly, £95.00 a year');
     expect(lines.at(-1)).toContain('1,000 photos of each country');
   });
 

@@ -1,11 +1,14 @@
 // "On this day" emails and email preferences (docs/API.md "Emails"): thin queries.
 import { prisma } from '../prisma.js';
 import { LIVE_MAP } from './maps.js';
+import { findBounceState } from './emailBounces.js';
+import { addressBounced } from '../utils/emailBounces.js';
 
 /**
  * Photos taken on this day in an earlier year, on maps their owners own, for owners who want
  * the email (an account with no profile row yet does: on by default), can get it (verified,
- * active) and haven't had one since `sentBefore`: one row a
+ * active, its address not bouncing: docs/API.md "Bounces") and haven't had one since
+ * `sentBefore`: one row a
  * photo, with its map, country name and a confirmed landmark's name. `days` is the day of the
  * month (28 and 29 on a 28 February in a year without a 29th).
  */
@@ -23,6 +26,7 @@ export const findOnThisDayCandidates = ({ month, days, before, sentBefore, limit
     WHERE p."kind" = 'PHOTO' AND p."hidden" = false AND p."takenAt" IS NOT NULL AND p."takenAt" < ${before}
       AND EXTRACT(MONTH FROM p."takenAt") = ${month} AND EXTRACT(DAY FROM p."takenAt") = ANY(${days}::int[])
       AND m."deletedAt" IS NULL AND u."emailVerified" = true AND u."isActive" = true
+      AND (u."bouncedEmail" IS NULL OR lower(u."bouncedEmail") <> lower(u."email"))
       AND (pr."id" IS NULL OR (pr."onThisDayEmails" = true AND (pr."lastOnThisDayAt" IS NULL OR pr."lastOnThisDayAt" < ${sentBefore})))
     ORDER BY u."id"
     LIMIT ${limit}`;
@@ -47,6 +51,7 @@ export const findOnThisDayMomentCandidates = ({ month, days, before, sentBefore,
     WHERE mo."datePrecision" = 'DAY' AND mo."hidden" = false AND mo."happenedOn" < ${before}
       AND EXTRACT(MONTH FROM mo."happenedOn") = ${month} AND EXTRACT(DAY FROM mo."happenedOn") = ANY(${days}::int[])
       AND m."deletedAt" IS NULL AND u."emailVerified" = true AND u."isActive" = true
+      AND (u."bouncedEmail" IS NULL OR lower(u."bouncedEmail") <> lower(u."email"))
       AND (pr."id" IS NULL OR (pr."onThisDayEmails" = true AND (pr."lastOnThisDayAt" IS NULL OR pr."lastOnThisDayAt" < ${sentBefore})))
     ORDER BY u."id"
     LIMIT ${limit}`;
@@ -83,13 +88,22 @@ export const findMemoryPhotoKey = async (photoId) =>
   )?.media?.key ?? null;
 
 /** An account's email preferences: "On this day", "Welcome home" (`tripShare`) and special
- * offers (`offers`, off unless they said yes: utils/offerEmails.js). */
+ * offers (`offers`, off unless they said yes: utils/offerEmails.js), and whether its address
+ * is bouncing (`addressBounced`, docs/API.md "Bounces": none of them go until it's changed). */
 export const findEmailPreferences = async (userId) => {
-  const profile = await prisma.profile.findUnique({
-    where: { userId },
-    select: { onThisDayEmails: true, tripShareEmails: true, offerEmails: true },
-  });
-  return { onThisDay: profile?.onThisDayEmails ?? true, tripShare: profile?.tripShareEmails ?? true, offers: profile?.offerEmails ?? false };
+  const [profile, user] = await Promise.all([
+    prisma.profile.findUnique({
+      where: { userId },
+      select: { onThisDayEmails: true, tripShareEmails: true, offerEmails: true },
+    }),
+    findBounceState(userId),
+  ]);
+  return {
+    onThisDay: profile?.onThisDayEmails ?? true,
+    tripShare: profile?.tripShareEmails ?? true,
+    offers: profile?.offerEmails ?? false,
+    addressBounced: addressBounced(user),
+  };
 };
 
 /** Set the ones given (the profile made if it's missing); an answer on special offers is kept

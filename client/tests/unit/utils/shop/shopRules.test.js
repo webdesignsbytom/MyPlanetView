@@ -204,7 +204,9 @@ describe('money and names', () => {
   it('writes a price in pounds, or another currency', () => {
     expect(formatPence(1299)).toBe('£12.99');
     expect(formatPence(100000, 'GBP')).toBe('£1,000.00');
-    expect(formatPence(1299, 'usd')).toMatch(/\$12\.99/);
+    expect(formatPence(1299, 'usd')).toBe('$12.99');
+    expect(formatPence(1600, 'USD')).toBe('$16.00');
+    expect(formatPence(1600, 'cad')).toBe('C$16.00');
     expect(formatPence(1299, 'zz')).toBe('12.99 ZZ');
   });
 

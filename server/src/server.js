@@ -45,6 +45,7 @@ import tripOfferRouter from './routes/tripOffers.js';
 import billingRouter from './routes/billing.js';
 import { stripeWebhookHandler } from './controllers/billing.js';
 import { streamWebhookHandler } from './controllers/videos.js';
+import { resendWebhookHandler } from './controllers/emailWebhook.js';
 import {
   EVENT_MESSAGES,
   RESPONSE_MESSAGES,
@@ -127,6 +128,14 @@ app.post(
   globalRateLimiter,
   express.raw({ type: 'application/json', limit: '1mb' }),
   streamWebhookHandler,
+);
+// Resend's notices (an email bounced for good, or was reported as spam): raw body for the
+// signature (docs/API.md "Bounces")
+app.post(
+  '/api/emails/resend-webhook',
+  globalRateLimiter,
+  express.raw({ type: 'application/json', limit: '1mb' }),
+  resendWebhookHandler,
 );
 
 // JSON only, and no urlencoded parser: every client sends JSON, while a plain HTML

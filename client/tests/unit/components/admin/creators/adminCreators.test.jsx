@@ -77,15 +77,15 @@ describe('CreatorPayoutItem', () => {
     const card = document.querySelector('[data-creator-payout="SAMTRAVELS"]');
     expect(byId('creator-p1-heading').textContent).toBe('SAMTRAVELS');
     expect(card.querySelector('[data-creator-account]').textContent).toBe('Sam Rivers (sam@example.test)');
-    expect(card.querySelector('[data-creator-total="Payable now"]').textContent).toBe('$15');
-    expect(card.querySelector('[data-creator-total="Paid so far"]').textContent).toBe('$5');
+    expect(card.querySelector('[data-creator-total="Payable now"]').textContent).toBe('$15.00');
+    expect(card.querySelector('[data-creator-total="Paid so far"]').textContent).toBe('$5.00');
     const rows = [...card.querySelectorAll('[data-bounty-status]')];
     expect(rows.map((row) => row.getAttribute('data-bounty-status'))).toEqual(['HELD', 'PAYABLE', 'PAYABLE', 'EARNING', 'PAID']);
-    expect(rows[1].textContent).toContain('Riley Shaw · First Class, $10');
+    expect(rows[1].textContent).toContain('Riley Shaw · First Class, $10.00');
     expect(rows[3].textContent).toContain('An account since deleted');
     expect(rows[3].textContent).toContain('1 of 2 monthly payments so far');
     expect(rows[4].textContent).toContain('PayPal 5HT8');
-    expect(screen.getByLabelText('Mark $15 paid to SAMTRAVELS')).toBeTruthy();
+    expect(screen.getByLabelText('Mark $15.00 paid to SAMTRAVELS')).toBeTruthy();
   });
 
   it('has nothing to pay, and says so, for a code with no paying follower', () => {
@@ -110,7 +110,7 @@ describe('AdminCreatorsMainContainer', () => {
     getCreatorPayouts.mockResolvedValue({ creators: [SAM, TALK], rules: RULES });
     await renderPage();
     expect(screen.getByText(/A creator earns \$5 for each follower who pays for Business and \$10 for First Class/)).toBeTruthy();
-    expect(document.querySelector('[data-creators-due]').textContent).toBe('$15 payable now, to one creator.');
+    expect(document.querySelector('[data-creators-due]').textContent).toBe('$15.00 payable now, to one creator.');
     expect(screen.getByRole('link', { name: 'promo codes page' }).getAttribute('href')).toBe('/admin/promo-codes');
     await press(screen.getByText('Download what’s due (.csv)'));
     expect(downloadCsv).toHaveBeenCalledTimes(1);
@@ -132,10 +132,10 @@ describe('AdminCreatorsMainContainer', () => {
     getCreatorPayouts.mockResolvedValue({ creators: [SAM, TALK], rules: RULES });
     markBountiesPaid.mockResolvedValue({ paid: { count: 2, cents: 1500 } });
     await renderPage();
-    await press(screen.getByLabelText('Mark $15 paid to SAMTRAVELS'));
+    await press(screen.getByLabelText('Mark $15.00 paid to SAMTRAVELS'));
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText('Mark $15 paid to SAMTRAVELS')).toBeTruthy();
-    expect(dialog.textContent).toContain('Send Sam Rivers $15 by PayPal or Wise first, for 2 followers.');
+    expect(within(dialog).getByText('Mark $15.00 paid to SAMTRAVELS')).toBeTruthy();
+    expect(dialog.textContent).toContain('Send Sam Rivers $15.00 by PayPal or Wise first, for 2 followers.');
     await press(within(dialog).getByText('Mark paid'));
     expect(byId('mark-paid-note-error').textContent).toBe('Add the payment’s reference, so it can be found later.');
     expect(markBountiesPaid).not.toHaveBeenCalled();
@@ -143,7 +143,7 @@ describe('AdminCreatorsMainContainer', () => {
     await press(within(dialog).getByText('Mark paid'));
     expect(markBountiesPaid).toHaveBeenCalledWith(['b-riley', 'b-noor'], 'PayPal 7XK2');
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByText('$15 marked paid to SAMTRAVELS.')).toBeTruthy();
+    expect(screen.getByText('$15.00 marked paid to SAMTRAVELS.')).toBeTruthy();
     expect(getCreatorPayouts).toHaveBeenCalledTimes(2);
   });
 
@@ -151,7 +151,7 @@ describe('AdminCreatorsMainContainer', () => {
     getCreatorPayouts.mockResolvedValue({ creators: [SAM], rules: RULES });
     markBountiesPaid.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Some of these aren’t payable any more.' }));
     await renderPage();
-    await press(screen.getByLabelText('Mark $15 paid to SAMTRAVELS'));
+    await press(screen.getByLabelText('Mark $15.00 paid to SAMTRAVELS'));
     fireEvent.change(byId('mark-paid-note'), { target: { value: 'Wise 1' } });
     await press(screen.getByText('Mark paid'));
     expect(within(screen.getByRole('dialog')).getByText('Some of these aren’t payable any more.')).toBeTruthy();
@@ -168,7 +168,7 @@ describe('AdminCreatorsMainContainer', () => {
 
     await press(screen.getByLabelText('Cancel SAMTRAVELS’s bounty for Ben Silva'));
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText('Cancel $5 for Ben Silva?')).toBeTruthy();
+    expect(within(dialog).getByText('Cancel $5.00 for Ben Silva?')).toBeTruthy();
     await press(within(dialog).getByText('Keep it held'));
     expect(cancelBounty).not.toHaveBeenCalled();
     await press(screen.getByLabelText('Cancel SAMTRAVELS’s bounty for Ben Silva'));

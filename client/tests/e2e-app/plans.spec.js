@@ -205,7 +205,7 @@ test.describe('Plans', () => {
     // The next is refused (402): the dialog offers the plan's price, then makes it
     const switcher = await newMap(page, 'City breaks', 'Family');
     const dialog = page.getByRole('dialog', { name: 'Pay for another map' });
-    await expect(dialog.getByText('An extra map is £3.99 a month or £39 a year.')).toBeVisible();
+    await expect(dialog.getByText('An extra map is £3.99 a month or £39.00 a year.')).toBeVisible();
     await dialog.getByRole('button', { name: 'Pay £3.99 a month' }).click();
     await expect(dialog).toBeHidden();
     await expect(switcher).toBeHidden();

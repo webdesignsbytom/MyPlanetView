@@ -34,7 +34,7 @@ describe('ExtraMapsSummary', () => {
     expect(section.textContent).toContain(
       'You own 2 maps. Your 3 free maps are all on your plan. You pay for 0 extra maps, each one more map on your plan.',
     );
-    expect(section.textContent).toContain('An extra map is £3.99 a month or £39 a year. Maps other people share with you are always free.');
+    expect(section.textContent).toContain('An extra map is £3.99 a month or £39.00 a year. Maps other people share with you are always free.');
   });
 
   it('says how many extra maps are in use', () => {
@@ -81,18 +81,18 @@ describe('ExtraMapsSummary', () => {
     const { section, rerender } = open({});
     expect(section.textContent).toContain('£3.99 a month, paid monthly (chosen above) on Stripe’s secure checkout.');
     rerender(<ExtraMapsSummary billing={FREE} interval='YEAR' onAdd={vi.fn()} onRemoveUnused={vi.fn()} />);
-    expect(section.textContent).toContain('£39 a year, paid yearly (chosen above) on Stripe’s secure checkout.');
+    expect(section.textContent).toContain('£39.00 a year, paid yearly (chosen above) on Stripe’s secure checkout.');
   });
 
   it('with a subscription, prices it on the plan and the subscription’s interval', () => {
     const { section } = open({ plan: 'PREMIUM', status: 'active', interval: 'YEAR' }, { interval: 'MONTH' });
-    expect(section.textContent).toContain('£59 a year, on your yearly payment and adjusted for the time left.');
-    expect(section.textContent).toContain('An extra map is £5.99 a month or £59 a year.');
+    expect(section.textContent).toContain('£59.00 a year, on your yearly payment and adjusted for the time left.');
+    expect(section.textContent).toContain('An extra map is £5.99 a month or £59.00 a year.');
   });
 
   it('uses the server’s prices when it sends them', () => {
     const { section } = open({ prices: { extraMap: { FREE: { MONTH: 450, YEAR: 4500 } } } });
-    expect(section.textContent).toContain('An extra map is £4.50 a month or £45 a year.');
+    expect(section.textContent).toContain('An extra map is £4.50 a month or £45.00 a year.');
   });
 
   it('adds an extra map', () => {

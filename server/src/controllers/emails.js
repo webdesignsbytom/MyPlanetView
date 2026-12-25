@@ -148,7 +148,8 @@ export const unsubscribeHandler = handler(D, 'Unsubscribe', async (req, res) => 
   return sendDataResponse(res, 200, { onThisDay: false });
 });
 
-// GET /api/users/email-preferences -> { onThisDay, tripShare, offers }
+// GET /api/users/email-preferences -> { onThisDay, tripShare, offers, addressBounced }
+// (`addressBounced`: Resend said the account's address bounces for good; docs/API.md "Bounces")
 export const getEmailPreferencesHandler = handler(D, 'Get email preferences', async (req, res) =>
   sendDataResponse(res, 200, await findEmailPreferences(req.user.id)),
 );

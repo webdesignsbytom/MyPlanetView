@@ -36,7 +36,7 @@ describe('hasSubscription', () => {
 describe('prices', () => {
   it('words a price and its interval', () => {
     expect(priceText(499, 'MONTH', 'GBP')).toBe('£4.99 a month');
-    expect(priceText(4900, 'YEAR', 'GBP')).toBe('£49 a year');
+    expect(priceText(4900, 'YEAR', 'GBP')).toBe('£49.00 a year');
     expect(priceText(399, undefined, 'GBP')).toBe('£3.99');
     expect(priceText(1049, 'MONTH', 'CAD')).toBe('C$10.49 a month');
     expect(REFUND_DAYS).toBe(14);
@@ -88,8 +88,8 @@ describe('prices', () => {
   });
 
   it('says what an extra map costs on the account’s plan', () => {
-    expect(extraMapSentence({ plan: 'FREE' })).toBe('An extra map is £3.99 a month or £39 a year.');
-    expect(extraMapSentence({ plan: 'PREMIUM' })).toBe('An extra map is £5.99 a month or £59 a year.');
+    expect(extraMapSentence({ plan: 'FREE' })).toBe('An extra map is £3.99 a month or £39.00 a year.');
+    expect(extraMapSentence({ plan: 'PREMIUM' })).toBe('An extra map is £5.99 a month or £59.00 a year.');
   });
 
   it('takes the new billing from an answer, else null', () => {

@@ -22,6 +22,7 @@ export const findTripShareCandidates = ({ from, to, limit = 5000 }) =>
     LEFT JOIN "profile" pr ON pr."userId" = u."id"
     WHERE t."endDate" >= ${toDateOnly(from)}::date AND t."endDate" <= ${toDateOnly(to)}::date AND t."shareReminderSentAt" IS NULL
       AND m."deletedAt" IS NULL AND u."emailVerified" = true AND u."isActive" = true
+      AND (u."bouncedEmail" IS NULL OR lower(u."bouncedEmail") <> lower(u."email"))
       AND (pr."id" IS NULL OR pr."tripShareEmails" = true)
     ORDER BY u."id", t."endDate" DESC, t."id"
     LIMIT ${limit}`;

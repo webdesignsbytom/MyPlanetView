@@ -38,6 +38,12 @@ model User {
   // Admin can deactivate (blocks sign-in and sessions)
   isActive Boolean @default(true)
 
+  // The address Resend last reported as bouncing for good, and when (docs/API.md "Bounces";
+  // 26 Dec 2026). It counts only while it's still `email` (utils/emailBounces.js
+  // addressBounced): a new address starts clean, so nothing has to clear it.
+  bouncedEmail   String?
+  bouncedEmailAt DateTime?
+
   profile         Profile?
   avatarMediaItem AvatarMediaItem?
   mediaItems      MediaItem[]

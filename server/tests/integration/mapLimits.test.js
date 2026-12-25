@@ -47,7 +47,7 @@ describe('map slots', () => {
     expect(refused.status).toBe(402);
     expect(refused.body).toEqual({
       status: 'fail',
-      message: "You have your 3 free maps, and every extra map you've paid for is in use. An extra map costs £3.99 a month or £39 a year.",
+      message: "You have your 3 free maps, and every extra map you've paid for is in use. An extra map costs £3.99 a month or £39.00 a year.",
       // Which limit, for the site's dialog (7 Dec 2026): 3 maps in use of the 3 there's room for
       limit: 'extraMap',
       used: 3,
@@ -64,7 +64,7 @@ describe('map slots', () => {
 
     // First Class's price for an extra map
     await givePlan(user.id, { plan: 'PREMIUM', extraMaps: 1 });
-    expect((await agent.post('/api/maps').send(NEW_MAP)).body.message).toMatch(/An extra map costs £5\.99 a month or £59 a year\.$/);
+    expect((await agent.post('/api/maps').send(NEW_MAP)).body.message).toMatch(/An extra map costs £5\.99 a month or £59\.00 a year\.$/);
 
     // A subscription that has ended pays for nothing: the newest map is locked, not deleted
     await givePlan(user.id, { extraMaps: 1, status: 'canceled' });
@@ -90,7 +90,7 @@ describe('map slots', () => {
     expect(data(await owner.agent.get('/api/billing'))).toMatchObject({ includedMaps: 3, freeEconomyMaps: 0, economyMapIds: [] });
 
     // A 4th map is an extra one, on First Class too, at First Class's extra-map price
-    expect((await owner.agent.post('/api/maps').send(NEW_MAP)).body.message).toMatch(/An extra map costs £5\.99 a month or £59 a year\.$/);
+    expect((await owner.agent.post('/api/maps').send(NEW_MAP)).body.message).toMatch(/An extra map costs £5\.99 a month or £59\.00 a year\.$/);
     await givePlan(owner.user.id, { plan: 'PREMIUM', extraMaps: 1 });
     const fourth = data(await owner.agent.post('/api/maps').send(NEW_MAP)).map;
     expect(await view(fourth.id)).toMatchObject({ tier: 'PLAN', plan: { id: 'PREMIUM' } });

@@ -16,15 +16,15 @@ const bounty = (status, fields = {}) => ({ id: `b-${status}`, status, plan: 'REG
 
 describe('creator payouts’ words', () => {
   it('says amounts in dollars, cents only when there are some', () => {
-    expect(money(500)).toBe('$5');
+    expect(money(500)).toBe('$5.00');
     expect(money(1250)).toBe('$12.50');
-    expect(money(123400)).toBe('$1,234');
-    expect(money(0)).toBe('$0');
+    expect(money(123400)).toBe('$1,234.00');
+    expect(money(0)).toBe('$0.00');
   });
 
   it('states the rule from the server’s numbers', () => {
     expect(payoutRuleWords(RULES)).toBe(
-      'A creator earns $5 for each follower who pays for Business and $10 for First Class, once the follower has made 2 monthly payments or 1 yearly one. It’s payable 14 days after that payment, unless the payment is refunded first. One per follower, ever.',
+      'A creator earns $5.00 for each follower who pays for Business and $10.00 for First Class, once the follower has made 2 monthly payments or 1 yearly one. It’s payable 14 days after that payment, unless the payment is refunded first. One per follower, ever.',
     );
   });
 
@@ -40,7 +40,7 @@ describe('creator payouts’ words', () => {
       'Cancelled 4 Dec 2026: a payment was refunded',
     );
     expect(bountyStatusWords(bounty('CANCELLED', { cancelledAt: '2026-12-04T10:00:00Z', cancelReason: 'ADMIN' }), RULES)).toBe('Cancelled 4 Dec 2026 by an admin');
-    expect(bountyPlanWords(bounty('PAID', { plan: 'PREMIUM', amountCents: 1000 }))).toBe('First Class, $10');
+    expect(bountyPlanWords(bounty('PAID', { plan: 'PREMIUM', amountCents: 1000 }))).toBe('First Class, $10.00');
   });
 
   it('names the creator’s account, or says none is linked', () => {

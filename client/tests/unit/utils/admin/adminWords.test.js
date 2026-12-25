@@ -28,7 +28,7 @@ describe('adminWords', () => {
   });
 
   it('says what a gift is and how it stands', () => {
-    expect(giftWords({ months: 12, plan: 'REGULAR', planName: 'Business', amountPence: 4900 })).toBe('A year of Business, £49');
+    expect(giftWords({ months: 12, plan: 'REGULAR', planName: 'Business', amountPence: 4900 })).toBe('A year of Business, £49.00');
     expect(giftWords({ months: 6, plan: 'PREMIUM', amountPence: 4950 })).toBe('6 months of First Class, £49.50');
     expect(giftStatusWords('READY')).toBe('Paid, not redeemed yet');
     expect(giftStatusWords('REFUNDED')).toBe('Refunded: it no longer works');

@@ -14,6 +14,7 @@ export const findDealCandidates = ({ now, signedUpBefore, gapStart, limit = 500 
     FROM "user" u
     JOIN "profile" pr ON pr."userId" = u."id" AND pr."offerEmails" = true
     WHERE u."emailVerified" = true AND u."isActive" = true AND u."createdAt" <= ${signedUpBefore}
+      AND (u."bouncedEmail" IS NULL OR lower(u."bouncedEmail") <> lower(u."email"))
       AND NOT EXISTS (SELECT 1 FROM "subscription" s WHERE s."userId" = u."id" AND s."stripeSubscriptionId" IS NOT NULL)
       AND NOT EXISTS (SELECT 1 FROM "plan_grant" g WHERE g."userId" = u."id" AND g."startsAt" <= ${now} AND g."endsAt" > ${now})
       AND NOT EXISTS (SELECT 1 FROM "deal_offer" d WHERE d."userId" = u."id" AND d."sentAt" > ${gapStart})

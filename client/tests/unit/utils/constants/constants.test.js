@@ -202,11 +202,14 @@ describe('plans', () => {
   // 19 Dec 2026, job 5 (docs/API.md "Prices in your currency")
   it('writes an amount in its currency, whole amounts without the cents', () => {
     expect(clientPlans.formatPrice(399, 'GBP')).toBe('£3.99');
-    expect(clientPlans.formatPrice(3900, 'GBP')).toBe('£39');
-    expect(clientPlans.formatPrice(0, 'GBP')).toBe('£0');
+    expect(clientPlans.formatPrice(3900, 'GBP')).toBe('£39.00');
+    expect(clientPlans.formatPrice(0, 'GBP')).toBe('£0.00');
     expect(clientPlans.formatPrice(450, 'GBP')).toBe('£4.50');
     expect(clientPlans.formatPrice(799, 'usd')).toBe('$7.99');
-    expect(clientPlans.formatPrice(4900, 'EUR')).toBe('€49');
+    expect(clientPlans.formatPrice(4900, 'EUR')).toBe('€49.00');
+    expect(clientPlans.formatPrice(129900, 'GBP')).toBe('£1,299.00');
+    expect(clientPlans.formatPrice(-500, 'AUD')).toBe('-A$5.00');
+    expect(clientPlans.formatPrice(1250, 'nope')).toBe('$12.50');
     expect(clientPlans.formatPrice(1049, 'CAD')).toBe('C$10.49');
     expect(clientPlans.formatPrice(11999, 'AUD')).toBe('A$119.99');
     // An unknown currency: US dollars, the default
@@ -224,8 +227,8 @@ describe('plans', () => {
     expect(clientPlans.isPlanId('regular')).toBe(false);
     expect(clientPlans.isBillingInterval('YEAR')).toBe(true);
     expect(clientPlans.isBillingInterval(12)).toBe(false);
-    expect(clientPlans.extraMapPriceText('PREMIUM', 'GBP')).toBe('An extra map costs £5.99 a month or £59 a year.');
-    expect(clientPlans.extraMapPriceText('PREMIUM')).toBe('An extra map costs $7.99 a month or $79 a year.');
+    expect(clientPlans.extraMapPriceText('PREMIUM', 'GBP')).toBe('An extra map costs £5.99 a month or £59.00 a year.');
+    expect(clientPlans.extraMapPriceText('PREMIUM')).toBe('An extra map costs $7.99 a month or $79.00 a year.');
     expect(clientPlans.planView('REGULAR')).toMatchObject({ id: 'REGULAR', name: 'Business', photosPerCountry: 200, keepsOriginals: true });
   });
 

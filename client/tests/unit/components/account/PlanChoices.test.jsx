@@ -129,8 +129,8 @@ describe('PlanChoices', () => {
   it('gives a First Class invite offer on both plans, and a year’s saving yearly', () => {
     const { cards, container } = open({ ...FREE, inviteOffer: { plan: 'PREMIUM', endsAt: '2026-11-29' } }, { interval: 'YEAR' });
     expect(container.querySelector('[data-testid="invite-offer"]').textContent).toContain('First Class or Business at half price');
-    expect(cards()[0]).toContain('£39 for your first year, then £4.00 a month, paid yearly (£47.99 a year).');
-    expect(cards()[1]).toContain('£52 for your first year, then £5.34 a month, paid yearly (£63.99 a year).');
+    expect(cards()[0]).toContain('£39.00 for your first year, then £4.00 a month, paid yearly (£47.99 a year).');
+    expect(cards()[1]).toContain('£52.00 for your first year, then £5.34 a month, paid yearly (£63.99 a year).');
   });
 
   it('prefers the promo code’s free month to the invite offer', () => {

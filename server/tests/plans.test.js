@@ -79,19 +79,21 @@ describe('plan constants', () => {
 
   it('words prices in each currency', () => {
     expect(formatPrice(399, 'GBP')).toBe('£3.99');
-    expect(formatPrice(3900, 'GBP')).toBe('£39');
-    expect(formatPrice(0, 'GBP')).toBe('£0');
+    expect(formatPrice(3900, 'GBP')).toBe('£39.00');
+    expect(formatPrice(0, 'GBP')).toBe('£0.00');
     expect(formatPrice(450, 'GBP')).toBe('£4.50');
-    expect(formatPrice(4900, 'USD')).toBe('$49');
+    expect(formatPrice(4900, 'USD')).toBe('$49.00');
+    expect(formatPrice(129900, 'GBP')).toBe('£1,299.00');
+    expect(formatPrice(-500, 'AUD')).toBe('-A$5.00');
     expect(formatPrice(699, 'eur')).toBe('€6.99');
     expect(formatPrice(1049, 'CAD')).toBe('C$10.49');
     expect(formatPrice(11999, 'AUD')).toBe('A$119.99');
     // Anything else is the default currency's
     expect(formatPrice(799, 'JPY')).toBe('$7.99');
-    expect(extraMapPriceText('FREE', 'GBP')).toBe('An extra map costs £3.99 a month or £39 a year.');
-    expect(extraMapPriceText('REGULAR', 'GBP')).toBe('An extra map costs £3.99 a month or £39 a year.');
-    expect(extraMapPriceText('PREMIUM', 'GBP')).toBe('An extra map costs £5.99 a month or £59 a year.');
-    expect(extraMapPriceText('REGULAR', 'USD')).toBe('An extra map costs $4.99 a month or $49 a year.');
+    expect(extraMapPriceText('FREE', 'GBP')).toBe('An extra map costs £3.99 a month or £39.00 a year.');
+    expect(extraMapPriceText('REGULAR', 'GBP')).toBe('An extra map costs £3.99 a month or £39.00 a year.');
+    expect(extraMapPriceText('PREMIUM', 'GBP')).toBe('An extra map costs £5.99 a month or £59.00 a year.');
+    expect(extraMapPriceText('REGULAR', 'USD')).toBe('An extra map costs $4.99 a month or $49.00 a year.');
   });
 
   it('lists every price in a currency for GET /billing', () => {
