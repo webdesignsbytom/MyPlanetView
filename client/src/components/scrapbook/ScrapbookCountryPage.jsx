@@ -5,6 +5,8 @@ import useNearScreen from '@/hooks/useNearScreen';
 import LandmarkStamp from '@/components/passport/LandmarkStamp';
 import BinderRings from './art/BinderRings';
 import Doodle from './art/Doodle';
+import PageFluff from './art/PageFluff';
+import PostageStamp from './art/PostageStamp';
 import MapScrap from './art/MapScrap';
 import Postmark from './art/Postmark';
 import Tape from './art/Tape';
@@ -15,12 +17,10 @@ import { formatDay } from '@/utils/functions/dates';
 import { stampDate } from '@/utils/passport/passportBook';
 import { artTilt } from '@/utils/scrapbook/scrapbook';
 import { seenWhen, SCRAPBOOK_PRINTS } from '@/utils/scrapbook/sights';
+import { sceneForPlace } from '@/utils/scrapbook/stampScenes';
 
 // The passport stamps stuck on a page
 const STAMPS = 4;
-// What's drawn on each design's postage stamp (never the travel poster: the user, "dont use this
-// as the stamp")
-const POSTAGE_DOODLES = { collage: 'mountains', journal: 'balloon', night: 'star', keepsake: 'camera' };
 
 const tilt = (id, key, most) => ({ '--turn': `${artTilt(id, key, most).toFixed(2)}deg` });
 
@@ -32,8 +32,9 @@ const tilt = (id, key, most) => ({ '--turn': `${artTilt(id, key, most).toFixed(2
  * and when it was first visited, its travel poster big enough to see (the user: "the poster
  * should be somewhere on the scrapbook page so you can see it"), the map's photos of it (fetched
  * once the page nears the screen; ScrapbookPrints), the notes (`note`; while there are none, the
- * landmarks seen there, as a postcard's lines), its passport stamps with a drawn postage stamp and
- * a postmark, and a scrap of the map. `page` is the scrapbook's page for the country
+ * landmarks seen there, as a postcard's lines), its passport stamps with a drawn postage stamp
+ * (its scene picked for the country, utils/scrapbook/stampScenes.js sceneForPlace) and a
+ * postmark, and a scrap of the map. `page` is the scrapbook's page for the country
  * (utils/scrapbook/countryPages.js scrapbookPages). `blank` draws the design with the pictures and
  * names left out, as a new country's page starts (the scrapbook lab's). `flip` lays it out the
  * other way round (scrapbookDesigns.js pageArrangements). `titleAs` the name's heading ("h3"; the
@@ -68,6 +69,7 @@ function ScrapbookCountryPage({ design, page, mapId, note = '', blank = false, f
       data-country-page={code}
     >
       <BinderRings />
+      <PageFluff id={id} paper={design.paper} skip={DESIGN_ART[design.id]} />
       <DesignArt design={design.id} words={blank ? '' : sights.map((sight) => sight.name).join(' · ') || place} />
 
       <div className='cpage-grid'>
@@ -170,14 +172,7 @@ function ScrapbookCountryPage({ design, page, mapId, note = '', blank = false, f
         </div>
 
         <div className='cpage-stamps-area' aria-hidden='true'>
-          <span className='scrap-postage cpage-postage' style={tilt(id, 'postage', 6)}>
-            <span className='scrap-postage-face'>
-              <span className='scrap-postage-blank'>
-                <Doodle name={POSTAGE_DOODLES[design.id] || 'mountains'} className='w-4/5' pen={1.4} />
-              </span>
-              <span className='scrap-postage-name'>{blank ? '' : place}</span>
-            </span>
-          </span>
+          <PostageStamp doodle={sceneForPlace(code, design.postage)} place={blank ? '' : place} className='cpage-postage' style={tilt(id, 'postage', 6)} />
           {blank ? (
             <>
               <span className='cpage-stamp-blank' />
@@ -251,6 +246,14 @@ function PhotoCorners() {
     </span>
   );
 }
+
+// What each design has drawn round its page already (DesignArt), left out of its fluff
+const DESIGN_ART = Object.freeze({
+  collage: ['rose', 'compass'],
+  journal: ['plane', 'sun', 'sparkles', 'swoosh', 'clip'],
+  night: ['sparkles', 'star', 'butterfly', 'swoosh'],
+  keepsake: ['compass', 'camera', 'mountains'],
+});
 
 // Each design's drawings round the page, behind everything
 function DesignArt({ design, words }) {

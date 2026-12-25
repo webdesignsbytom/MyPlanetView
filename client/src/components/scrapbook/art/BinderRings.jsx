@@ -1,27 +1,20 @@
-import React, { useId } from 'react';
+import React from 'react';
 
 /**
- * The ring binder down a page's left: three holes punched through the card, each with a
- * metal ring through it, curving out past the page's edge. Decorative.
+ * The ring binder's holes down a page's left: three punched through the card, each with a paper
+ * reinforcement round it, the page's ground showing through (atlas-leather: the cream in light
+ * mode, the leather in dark). The metal rings through them were taken out (25 Dec 2026, the
+ * user: "the ring binder design takes up space the page needs ... have the metal parts taken out
+ * and just leave the holes", "i wanted the rings removed all all screen sizes", and of the
+ * holes, "they should be the pagess background colour"). Decorative.
  */
 function BinderRings() {
-  const id = useId();
   return (
     <span className='scrap-rings' aria-hidden='true'>
       {[0, 1, 2].map((i) => (
-        <svg key={i} viewBox='0 0 64 40' className='scrap-ring' focusable='false'>
-          <defs>
-            <linearGradient id={`${id}-metal-${i}`} x1='0' y1='0' x2='0' y2='1'>
-              <stop offset='0' className='scrap-ring-light' />
-              <stop offset='0.45' className='scrap-ring-mid' />
-              <stop offset='1' className='scrap-ring-dark' />
-            </linearGradient>
-          </defs>
-          <circle cx='44' cy='22' r='7.5' className='scrap-ring-washer' />
-          <circle cx='44' cy='22' r='5' className='scrap-ring-hole' />
-          <path d='M44 23 C42 6 14 2 2 12' fill='none' strokeWidth='6' strokeLinecap='round' className='scrap-ring-shadow' />
-          <path d='M44 21 C42 4 14 0 2 10' fill='none' stroke={`url(#${id}-metal-${i})`} strokeWidth='5' strokeLinecap='round' />
-        </svg>
+        <span key={i} className='scrap-ring'>
+          <span className='scrap-ring-hole atlas-leather' />
+        </span>
       ))}
     </span>
   );

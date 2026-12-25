@@ -47,7 +47,9 @@ function ScrapbookCover({ headingId, subtitle, seen = [], landmarkById, children
 
         <div className='scrap-cover-words'>
           <p className='scrap-cover-ribbon' aria-hidden='true'>
-            Travel memories
+            <span className='scrap-cover-ribbon-tail' data-end='start' />
+            <span className='scrap-cover-ribbon-tail' data-end='end' />
+            <span className='scrap-cover-ribbon-band'>Travel memories</span>
           </p>
           {React.createElement(titleAs, { id: headingId, className: 'scrap-cover-title' }, 'Scrapbook')}
           {subtitle ? <p className='scrap-cover-subtitle'>{subtitle}</p> : null}

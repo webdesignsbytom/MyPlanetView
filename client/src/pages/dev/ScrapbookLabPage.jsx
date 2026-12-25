@@ -8,6 +8,7 @@ import { helmetData } from '@/utils/data/helmetData';
 // Hooks
 import useDefaultMap from '@/hooks/useDefaultMap';
 import useLandmarks from '@/hooks/useLandmarks';
+import useLandmarkPhotos from '@/hooks/useLandmarkPhotos';
 // Icons
 import { FaLandmark } from 'react-icons/fa';
 // Components
@@ -27,6 +28,7 @@ import ScrapbookEntry from '@/components/scrapbook/ScrapbookEntry';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { postersFor } from '@/utils/map/posterData';
+import { bookExample } from '@/utils/scrapbook/bookExamples';
 import { scrapbookPages } from '@/utils/scrapbook/countryPages';
 import { SCRAPBOOK_DESIGNS } from '@/utils/scrapbook/scrapbookDesigns';
 import { momentNoteWords, seenCountWords, seenSights, sortSeen } from '@/utils/scrapbook/sights';
@@ -59,7 +61,9 @@ function sampleNote(page) {
  * each its cover, one country's page (chosen at the top, with its notes typed there; filled or
  * blank) and a landmark's page from that country, each page in both its arrangements, and the
  * picker the scrapbook shows before a book is chosen. Filled from your own map, as /scrapbook finds
- * it (signed in, or mock mode). No tests, as the design lab (the user's word).
+ * it (signed in, or mock mode); signed out or with no map, each book shows the picker's made-up
+ * page (utils/scrapbook/bookExamples.js; 25 Dec 2026, the user: "labs not wokring", as it stopped
+ * at "No valid session found."). No tests, as the design lab (the user's word).
  */
 function ScrapbookLabPage() {
   const pageHelmet = helmetData[DEV_SCRAPBOOK_LAB_PAGE_URL];
@@ -79,6 +83,7 @@ function ScrapbookLabPage() {
   const [notes, setNotes] = useState({});
   const [picked, setPicked] = useState(null);
   const { landmarks } = useLandmarks(null);
+  const photoData = useLandmarkPhotos();
 
   useEffect(() => {
     if (!mapId) return undefined;
@@ -116,7 +121,29 @@ function ScrapbookLabPage() {
   const sight = countryPage?.sights[0] || bookPages.find((p) => p.kind === 'sight') || null;
 
   const map = passport?.map || null;
-  const shownError = defaultMap.noMap ? 'Sign in with a map (or use mock mode) to fill the lab.' : defaultMap.error || error;
+  const shownError = defaultMap.noMap ? 'You have no map yet.' : defaultMap.error || error;
+  // No map to fill it from (signed out, no map, or it couldn't be opened): the made-up pages
+  const examples = Boolean(shownError) && !passport;
+
+  // What each book shows: your map's country and its first landmark, or the book's made-up page
+  const bookOf = (design) => {
+    if (!examples) {
+      return { countryPage, sight, note, photos: null, sightPhotos: null, seen, code, subtitle: `Every country and landmark seen on ${map.name}, a page each with its photos.` };
+    }
+    const example = bookExample(design.id, landmarks, photoData);
+    const first = example.page.sights[0] || null;
+    const exampleCode = example.page.countryCode;
+    return {
+      countryPage: example.page,
+      sight: first,
+      note: exampleCode in notes ? notes[exampleCode] : example.note,
+      photos: example.photos,
+      sightPhotos: first ? example.photos.filter((photo) => photo.id === first.id) : null,
+      seen: example.page.sights,
+      code: exampleCode,
+      subtitle: 'Every country and landmark seen, a page each with its photos.',
+    };
+  };
 
   return (
     <>
@@ -132,11 +159,7 @@ function ScrapbookLabPage() {
           </p>
         </div>
 
-        {shownError ? (
-          <PaperCard>
-            <InlineAlert>{shownError}</InlineAlert>
-          </PaperCard>
-        ) : !passport ? (
+        {!passport && !examples ? (
           <PageLoading icon={<FaLandmark />} title='Opening the scrapbook…' />
         ) : (
           <>
@@ -144,23 +167,34 @@ function ScrapbookLabPage() {
               <h2 id={pagesId} className={SECTION_HEADING}>
                 Books
               </h2>
-              {countryPage ? (
+              {examples ? (
+                <PaperCard>
+                  <InlineAlert>{shownError}</InlineAlert>
+                  <p>So each book shows its made-up page, as the book picker does. Sign in with a map (or use mock mode) to fill them from yours.</p>
+                  <SwitchInput id={blankId} checked={blank} onChange={(e) => setBlank(e.target.checked)} label='Blank page' />
+                </PaperCard>
+              ) : null}
+              {examples || countryPage ? (
                 <>
-                  <PaperCard>
-                    <div className='grid gap-6 md:grid-cols-[18rem_minmax(0,1fr)]'>
-                      <div className='grid content-start gap-5'>
-                        <FormField id={pickId} label='Country' align='start'>
-                          <PlainOptionSelect value={code} onChange={(e) => setChosen(e.target.value)} options={options} />
+                  {examples ? null : (
+                    <PaperCard>
+                      <div className='grid gap-6 md:grid-cols-[18rem_minmax(0,1fr)]'>
+                        <div className='grid content-start gap-5'>
+                          <FormField id={pickId} label='Country' align='start'>
+                            <PlainOptionSelect value={code} onChange={(e) => setChosen(e.target.value)} options={options} />
+                          </FormField>
+                          <SwitchInput id={blankId} checked={blank} onChange={(e) => setBlank(e.target.checked)} label='Blank page' />
+                        </div>
+                        <FormField id={noteId} label='Notes' align='start'>
+                          <TextAreaInput value={note} onChange={(e) => setNotes((was) => ({ ...was, [code]: e.target.value }))} rows={4} />
                         </FormField>
-                        <SwitchInput id={blankId} checked={blank} onChange={(e) => setBlank(e.target.checked)} label='Blank page' />
                       </div>
-                      <FormField id={noteId} label='Notes' align='start'>
-                        <TextAreaInput value={note} onChange={(e) => setNotes((was) => ({ ...was, [code]: e.target.value }))} rows={4} />
-                      </FormField>
-                    </div>
-                  </PaperCard>
+                    </PaperCard>
+                  )}
                   <ol className='grid gap-24'>
-                    {SCRAPBOOK_DESIGNS.map((design, i) => (
+                    {SCRAPBOOK_DESIGNS.map((design, i) => {
+                      const book = bookOf(design);
+                      return (
                       <li key={design.id} className='scrap-book grid gap-10' data-scrap-design={design.id} data-lab-design={design.id}>
                         <div className='grid gap-1'>
                           <h3 className='ground-inset font-atlas text-2xl text-ground-title'>
@@ -172,34 +206,51 @@ function ScrapbookLabPage() {
                           headingId={`${coverTitleId}-${design.id}`}
                           titleAs='h4'
                           design={design.id}
-                          seen={seen}
+                          seen={book.seen}
                           landmarkById={landmarkById}
-                          subtitle={`Every country and landmark seen on ${map.name}, a page each with its photos.`}
+                          subtitle={book.subtitle}
                         >
                           <p className='scrap-cover-count'>
-                            {landmarks.length ? seenCountWords(seen.length, landmarks.length) : `${seen.length.toLocaleString('en-GB')} seen`}
+                            {landmarks.length ? seenCountWords(book.seen.length, landmarks.length) : `${book.seen.length.toLocaleString('en-GB')} seen`}
                           </p>
                         </ScrapbookCover>
                         {ARRANGEMENTS.map(([flip, words]) => (
-                          <div key={`country-${code}-${words}`} className='grid gap-3'>
+                          <div key={`country-${book.code}-${words}`} className='grid gap-3'>
                             <p className='ground-inset text-sm font-semibold uppercase tracking-wide'>
-                              {countryName(code)}’s page: {words.toLowerCase()}
+                              {countryName(book.code)}’s page: {words.toLowerCase()}
                             </p>
-                            <ScrapbookCountryPage design={design} page={countryPage} mapId={mapId} note={note} blank={blank} flip={flip} titleAs='h4' />
+                            <ScrapbookCountryPage
+                              design={design}
+                              page={book.countryPage}
+                              mapId={mapId}
+                              note={book.note}
+                              blank={blank}
+                              flip={flip}
+                              titleAs='h4'
+                              examplePhotos={book.photos}
+                            />
                           </div>
                         ))}
-                        {sight
+                        {book.sight
                           ? ARRANGEMENTS.map(([flip, words]) => (
-                              <div key={`sight-${sight.landmarkId}-${words}`} className='grid gap-3'>
+                              <div key={`sight-${book.sight.landmarkId}-${words}`} className='grid gap-3'>
                                 <p className='ground-inset text-sm font-semibold uppercase tracking-wide'>
-                                  {sight.name}’s page: {words.toLowerCase()}
+                                  {book.sight.name}’s page: {words.toLowerCase()}
                                 </p>
-                                <ScrapbookEntry sight={sight} landmark={landmarkById.get(sight.landmarkId) || null} paper={design.paper} flip={flip} mapId={mapId} />
+                                <ScrapbookEntry
+                                  sight={book.sight}
+                                  landmark={landmarkById.get(book.sight.landmarkId) || null}
+                                  paper={design.paper}
+                                  flip={flip}
+                                  mapId={mapId}
+                                  examplePhotos={book.sightPhotos}
+                                />
                               </div>
                             ))
                           : null}
                       </li>
-                    ))}
+                      );
+                    })}
                   </ol>
                 </>
               ) : (
