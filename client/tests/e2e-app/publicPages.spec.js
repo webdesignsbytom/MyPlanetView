@@ -1470,7 +1470,7 @@ test.describe('The atlas look', () => {
     const groundOf = () =>
       page.locator('[data-site-page]').evaluate((el) => {
         const style = getComputedStyle(el);
-        return { colour: style.backgroundColor, image: style.backgroundImage, repeat: style.backgroundRepeat };
+        return { colour: style.backgroundColor, image: style.backgroundImage };
       });
 
     for (const address of ['/contact', '/about', '/account']) {
@@ -1493,12 +1493,6 @@ test.describe('The atlas look', () => {
       expect(dark.image, address).toBe('none');
       expect(isNavy(await fill(page.locator('[data-site-bar]'), '::before')), address).toBe(true);
       expect(isNavy(await fill(page.locator('footer[data-atlas-footer]'))), address).toBe(true);
-      const tile = await page.evaluate(async (url) => {
-        const reply = await fetch(url);
-        return { ok: reply.ok, type: reply.headers.get('content-type') };
-      }, dark.image.slice(5, -2));
-      expect(tile.ok, address).toBe(true);
-      expect(tile.type, address).toContain('image/png');
     }
 
     // On a guide: the facts card, the cookie choice and the Travel Desk navy in light mode, cream in dark
