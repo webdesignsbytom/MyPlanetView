@@ -2,7 +2,7 @@
 
 > **Agreed 16 Nov 2026, with payment for paying followers added 9 Dec 2026; not yet checked by a lawyer.** For each creator, fill in the [square brackets], then delete this box before sending.
 
-This agreement is between **Byte Toast Studio**, which runs My Planet View (myplanetview.me), 70 Monksmead, Tavistock, Devon PL19 8ER, United Kingdom ("we"), and **[creator's name]**, who posts as **[channel or handle]** ("you").
+This agreement is between **Tom Brockington, trading as My Planet View** (myplanetview.me), 70 Monksmead, Tavistock, Devon PL19 8ER, United Kingdom ("we"), and **[creator's name]**, who posts as **[channel or handle]** ("you").
 
 ## 1. What you get
 

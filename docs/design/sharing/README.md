@@ -163,4 +163,4 @@ These hand over a link, not a file:
 
 - **The compare picture can't be saved or shared** (see 8), although it's the kind of picture people might want to post.
 - **The trip picture is only reachable from the Welcome home tag** (see 4): for 14 days after a trip, or from the email's link.
-- **Every picture prints `myplanetview.me`,** which isn't registered yet (the pictures in this folder were made with `myplanetview.com`, the domain before 19 Dec 2026).
+- **Every picture prints `myplanetview.me`,** the site's domain (set up 26 Dec 2026; the pictures in this folder were made with `myplanetview.com`, the domain before 19 Dec 2026).

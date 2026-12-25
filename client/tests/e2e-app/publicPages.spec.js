@@ -162,6 +162,9 @@ test.describe('Public pages', () => {
     }
     // Who runs it: "Send us a message" in the middle on a phone, at the words' left wider (the same day)
     const whoRuns = page.locator('[data-about-who]');
+    // The stage name, never the real one the legal pages give (26 Dec 2026, the user's choice)
+    await expect(whoRuns).toContainText('My Planet View is built and run by Tom Harrison.');
+    await expect(whoRuns).not.toContainText(/Brockington|Byte Toast/);
     const messageButton = whoRuns.locator('a.btn-poster', { hasText: 'Send us a message' });
     const whoWords = await whoRuns.locator('p').last().boundingBox();
     const messageBox = await messageButton.boundingBox();
@@ -821,6 +824,11 @@ test.describe('Public pages', () => {
     const privacy = page.getByRole('region', { name: 'Privacy & Data' });
     await expect(terms).toContainText('Plans and prices');
     await expect(privacy).toContainText('Location data in your photos');
+    // Run by a sole trader under the site's own name (26 Dec 2026); the developer's studio isn't named
+    await expect(terms).toContainText('My Planet View is the trading name of Tom Brockington, a sole trader in the United Kingdom.');
+    await expect(terms).toContainText('Tom Brockington, trading as My Planet View, 70 Monksmead');
+    await expect(privacy).toContainText('The data controller is Tom Brockington, trading as My Planet View.');
+    await expect(page.locator('main')).not.toContainText('Byte Toast');
 
     const contents = page.getByRole('navigation', { name: 'Contents' });
     const toPrivacy = contents.getByRole('link', { name: 'Privacy & Data', exact: true }).first();

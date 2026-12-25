@@ -5,14 +5,14 @@ Guidance for Claude Code working in this repository.
 **Keep this file short (under about 30 KB).** It is loaded into every session and every turn, so every line here is paid for again and again; at 690 KB it used up the user's credits in minutes (22 Dec 2026). Add here only a rule every session must follow.
 
 - **Feature details** (what was built, its files, rules, tests, the user's decisions and dates) are in `docs/reference/CODEBASE-NOTES.md`, the old CLAUDE.md. **Never read it whole**: Grep it for the feature, file or component name with a few lines of context, then read only that part.
-- **New write-ups go in the docs, never here:** `docs/HISTORY.md` (what was built: a line or two each, the details elsewhere), `docs/API.md` (the client–server contract), `docs/design/site-design.md` (design decisions and their reasons), or beside the feature's paragraph in CODEBASE-NOTES.md. Keep API.md and site-design.md in step with the code.
+- **New write-ups go in the docs, never here:** `docs/history/HISTORY.md` (what was built: a line or two each, the details elsewhere), `docs/API.md` (the client–server contract), `docs/design/site-design.md` (design decisions and their reasons), or beside the feature's paragraph in CODEBASE-NOTES.md. Keep API.md and site-design.md in step with the code.
 - Other docs: `docs/todo.md` (the one list of everything left), `docs/FEATURE-PLAN.md` (ideas not built yet), `docs/JOBS.md`, `docs/WAITING-ON-YOU.md` (decisions parked for the user), `docs/reference/seed-logins.md`, `docs/seo/SEO-PLAYBOOK.md` (read sections 1, 3 and 6.22 before SEO work). `docs/notes/` is the user's own: never open it unasked.
 
 ## Spend as few tokens as you can
 
 Everything read or printed stays in the context and is paid for again on every later turn.
 - **Read only what the user asked for or what the task needs.** No reading round a feature "for context", no surveys of the codebase, no opening docs on the chance they help.
-- **Never read a big file whole:** Grep it for what you need, then read only those lines (`offset`/`limit`). That means `docs/API.md`, `docs/HISTORY.md`, `docs/design/site-design.md`, `docs/seo/SEO-PLAYBOOK.md`, `docs/reference/CODEBASE-NOTES.md`, generated data files, and any source file over a few hundred lines.
+- **Never read a big file whole:** Grep it for what you need, then read only those lines (`offset`/`limit`). That means `docs/API.md`, `docs/history/HISTORY.md`, `docs/design/site-design.md`, `docs/seo/SEO-PLAYBOOK.md`, `docs/reference/CODEBASE-NOTES.md`, generated data files, and any source file over a few hundred lines.
 - **Keep command output short:** test runs with `--reporter=dot` (Vitest and Playwright), so only failures and the totals print; never a bare `git status --ignored`, a recursive listing or a whole log; cut long output with `head`, `tail` or `grep`.
 - No subagents or forks unless the user asks; screenshots and contact sheets only when the task needs one.
 
@@ -55,7 +55,7 @@ My Planet View (`myplanetview.me`, not live yet): a private travel photo album o
 | `client/` | Vite 7 + React 19 SPA, Tailwind 4, React Router 7. Public pages pre-rendered at build. Hosted on InMotion (cPanel): built locally, `dist/` uploaded. |
 | `server/` | Express 5 API, Prisma 7 (Postgres), better-auth 1.7.20 (pinned), Cloudflare R2 storage, Mux videos, Resend email, Stripe, Printful. Hosted on Vercel. |
 | `docs/` | Every document (above). |
-| `coming-soon/` | What `myplanetview.me` shows until launch; its `README.md` says how. |
+| `coming-soon/` | Not used: no coming-soon page, the real site goes straight up (26 Dec 2026). |
 | `images/` | The image toolchain (`npm run img:gen`), the tools in `images/src/tools/`, the landmark models (`images/src/models-hq/`; the old toon ones are in `WorkTop/Design Files/MyPlanetView/models-old/toon/`). Searches from the repo root skip it (`.ignore`): search it by its path only when the work is about it. What the site doesn't need but is worth a copy goes in `WorkTop/Design Files/MyPlanetView/` (the user's wish, 22 Dec 2026), never back in the repo: the models' Blender `.blend` working copies are there (`model-blend-files/hq`, `toon`), and `images/.gitignore` keeps new ones out of git. |
 | `assets/` | Files the code reads: `media/` (the public bucket's copy), `seed-photos/`, `seed-videos/`. |
 

@@ -5,25 +5,20 @@ Everything still to do on My Planet View, in one list. Section 1 is going live, 
 Tasks marked **(Claude)** are Claude's; the rest need you (your accounts, money, a legal answer or a real phone).
 
 The detail docs:
-- the test site: [launch/TEST-SITE.md](launch/TEST-SITE.md);
 - the legal review: [launch/LEGAL-REVIEW.md](launch/LEGAL-REVIEW.md);
 - every launch step in full: [launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md);
 - the launch and the year after: [launch/GO-LIVE.md](launch/GO-LIVE.md);
 - the promo material: [launch/PROMO-MATERIAL.md](launch/PROMO-MATERIAL.md), and the first 30 videos: [launch/LAUNCH-VIDEOS.md](launch/LAUNCH-VIDEOS.md);
 - each job's plan and tests: [JOBS.md](JOBS.md), by job number;
-- each idea's background: [feature-plan.md](feature-plan.md), "Ideas not built yet" and "Left from features already built";
+- each idea's background: [FEATURE-PLAN.md](FEATURE-PLAN.md), "Ideas not built yet" and "Left from features already built";
 - the guides' doubtful facts: [WAITING-ON-YOU.md](WAITING-ON-YOU.md);
-- what's been built: [HISTORY.md](HISTORY.md).
+- what's been built: [history/HISTORY.md](history/HISTORY.md).
 
-Last updated: 20 Dec 2026.
+Last updated: 26 Dec 2026.
 
 1. Add a pet to passport?
 
 ## 1. Going live, in order
-
-### The test site, now
-1. Finish setting up the test site, then try every payment with a test card: see [launch/TEST-SITE.md](launch/TEST-SITE.md).
-   - Before sending trips (25 Dec 2026) goes into `master`, add its migration (`20261225120000_trip_offers`) to the test site's database. In `server/`, run `DOTENV_CONFIG_PATH=<live env file> npx prisma migrate deploy`. Run `npx prisma migrate deploy` for your local database too.
 
 ### The domain and the name
 2. The domain is set up (26 Dec 2026: DNS on Cloudflare; the site and the mailboxes on InMotion; `api.` on Vercel; `media.` on the public bucket). No coming-soon page: the real site goes straight up (the user, 26 Dec 2026). Cloudflare's settings checked (26 Dec 2026): SSL "Full (strict)", email obfuscation off, Rocket Loader off, every crawler category allowed. Left: before the first upload, the launch build's addresses on `api.` and `media.` ([seo/NEXT-STEPS.md](seo/NEXT-STEPS.md) section 1); once it's up, disable the public bucket's `r2.dev` address.
@@ -37,12 +32,10 @@ Last updated: 20 Dec 2026.
 7. Get a web licence for the travel font (SF Comic Script), or choose another face ([launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md) section 1).
 8. Confirm the posters, map style pictures and logo are yours to publish.
 9. Replace the home page's AI collage (also the print shop's sample picture): give Claude the new picture (LAUNCH-CHECKLIST section 1). Then build the rest of the home page, with words under the hero saying what the site is: the h1, sections and wording agreed on 21 Dec 2026 are in [business/SELLING-POINTS.md](business/SELLING-POINTS.md) "The home page" (the footer back, light and dark modes, the screenshots from the showcase account); see also [seo/reports/2026-12-19.md](seo/reports/2026-12-19.md) section 2.1.
-10. Check the operator details the legal page prints (`constants.js`).
 11. Check every claim on the Home, About, FAQ and Pricing pages is true, each page's description says what it answers, and `links.js` has your real profile links (or none).
 
 ### The database and prices in every currency
-12. Done for the test site on 19 Dec 2026 (its database's migrations, and its Stripe prices made again at today's amounts in every currency). At launch, when the live Stripe account is set up: `DOTENV_CONFIG_PATH=.env.production npm run stripe:currencies -- --create` in `server/` with the live keys in that file (`--create --check` first), then the new `STRIPE_PRICE_*` ids it prints in Vercel and that file. The production database needs nothing extra: `npx prisma migrate deploy` runs every migration.
-13. Merge the 19 Dec 2026 changes into `master` so the test site runs the code these migrations and prices are for.
+12. Once the new Stripe account is set up (item 18): `DOTENV_CONFIG_PATH=.env.production npm run stripe:currencies -- --create` in `server/` with the live keys in that file (`--create --check` first), then the new `STRIPE_PRICE_*` ids it prints in Vercel and that file. The production database needs nothing extra: `npx prisma migrate deploy` runs every migration.
 
 ### The services on the domain
 17. Resend's webhook (mailboxes, Resend account, domain and `EMAIL_FROM` done 26 Dec 2026): once the webhook code is live on Vercel, add a webhook in Resend to `https://api.myplanetview.me/api/emails/resend-webhook` with the `email.bounced` and `email.complained` events, and its signing secret as `RESEND_WEBHOOK_SECRET` in Vercel and the live env file (docs/API.md "Bounces").

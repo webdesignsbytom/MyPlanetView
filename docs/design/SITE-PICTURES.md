@@ -30,7 +30,7 @@ Claude replaces them and sets `temporary` to false in `FOUNDING_CARD_PICTURE` (`
 
 ## Already pictures of the site: retake once it's finished
 
-These are screenshots of the test site in its development mode. They work, but should show the finished site and the demo map.
+These are screenshots of the site in development mode. They work, but should show the finished site and the demo map.
 
 ### 2. The FAQ's four prints
 

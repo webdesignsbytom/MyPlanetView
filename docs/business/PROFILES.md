@@ -21,8 +21,11 @@ support email: 'support@myplanetview.me'
 contact page: 'https://myplanetview.me/contact'
 terms: 'https://myplanetview.me/user-agreements#terms-and-conditions'
 privacy: 'https://myplanetview.me/user-agreements#privacy-policy'
-run by: 'Byte Toast Studio', UK
+legal name: 'Tom Brockington, trading as My Planet View'  (a sole trader in the UK, not a limited company; only where a form asks who legally runs it)
+public name: 'Tom Harrison'  (the stage name, as on the About page; anywhere a profile asks for a person)
 ```
+
+Byte Toast Studio is only the site's developer (the footer credit), never who runs My Planet View (the user, 26 Dec 2026).
 
 Never say "app" (it's a website), never "all your photos" about the free plan, never name a rival ([SELLING-POINTS.md](SELLING-POINTS.md), "What we never say").
 
@@ -38,7 +41,7 @@ Never say "app" (it's a website), never "all your photos" about the free plan, n
 >
 > Economy is free for good. Business and First Class keep every photo at full quality.
 >
-> My Planet View is run by Byte Toast Studio in the UK.
+> My Planet View is built and run by Tom Harrison in the UK.
 
 ## Trustpilot
 
@@ -50,7 +53,7 @@ All saved 26 Dec 2026:
 title: 'My Planet View'
 domain: 'https://myplanetview.me'
 logo: 'web-app-manifest-512x512.png'
-description: the long description above (198 words)
+description: the long description above (198 words), saved with its old last line, "run by Byte Toast Studio in the UK", and left so (the user, 26 Dec 2026: no need)
 category: 'Cloud Storage Service'  (Trustpilot has no photo album category; others close: Photo Printing Service, Software Company)
 email: 'hello@myplanetview.me'
 phone: none
@@ -64,6 +67,7 @@ proof of identity: not done yet; you, in Trustpilot (Confirm company details)
 Settings, Business, Public details; and Settings, Branding.
 
 ```
+business type: 'Sole trader'  (Individual; Tom Brockington, trading as My Planet View)
 public business name: 'My Planet View'
 statement descriptor: 'MYPLANETVIEW.ME'  (5 to 22 characters, on bank statements)
 shortened descriptor: 'MPV'

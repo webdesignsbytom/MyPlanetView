@@ -23,7 +23,7 @@ Written 29 Nov 2026 for My Planet View's paid plans, gifts and extra maps, sold 
 
 ### The EU
 
-- **EU VAT is due from the very first sale** to someone in the EU. The EU's €10,000 threshold only covers businesses based in the EU, not a UK company.
+- **EU VAT is due from the very first sale** to someone in the EU. The EU's €10,000 threshold only covers businesses based in the EU, not a UK sole trader.
 - **You charge the rate of the customer's country,** never the rate of the country you register in. For example, France is 20%, Ireland 23% and Germany 19%. The lowest is Luxembourg at 17%, the highest Hungary at 27%.
 - **The non-Union OSS scheme** saves registering in 27 countries:
   - you register once, in any EU country you choose;
@@ -58,7 +58,7 @@ More and more countries tax online services bought from abroad. Most have a thre
 | **Who** | Stripe's own Managed Payments, or Paddle or Lemon Squeezy | Stripe, as now, with Stripe Tax switched on |
 | **Roughly what it costs** | Managed Payments: about 3.5% on top of Stripe's usual fees. Paddle: 5% + 50¢ a sale, card fees included. | Stripe Tax: about 0.5% a sale, on top of Stripe's card and billing fees |
 | **Your work** | None, beyond their review when you apply | An OSS registration, a return every quarter (even with no sales), the records, and watching other countries' thresholds |
-| **The site's code** | Managed Payments may need only small changes, if it's open to a UK company selling subscriptions. Paddle means redoing the billing: Checkout, the webhook, gifts, extra maps, the free month and the referral credits (which use Stripe's customer balance). | A small change (below) |
+| **The site's code** | Managed Payments may need only small changes, if it's open to a UK sole trader selling subscriptions. Paddle means redoing the billing: Checkout, the webhook, gifts, extra maps, the free month and the referral credits (which use Stripe's customer balance). | A small change (below) |
 
 **Suggested:** about two months before the first paid sale, ask Stripe whether Managed Payments is open to the company. If it is, it's the least work for a one-person company: no returns anywhere, and the billing already built stays. If not, Stripe Tax and OSS is cheaper than Paddle, and far less work than rewriting the billing for it.
 
@@ -76,7 +76,7 @@ More and more countries tax online services bought from abroad. Most have a thre
 
 ### Before the first paid sale, if you handle it yourself
 
-- [ ] **Register for non-Union OSS** in one EU country, through that country's tax website. Ireland is the usual choice for a UK company, as its forms are in English; Malta's are too.
+- [ ] **Register for non-Union OSS** in one EU country, through that country's tax website. Ireland is the usual choice for a UK business, as its forms are in English; Malta's are too.
   - Register before the quarter you start selling in.
   - If you sell before you've registered, register by the 10th of the month after that first EU sale, and it counts from that sale.
 - [ ] **In Stripe's dashboard:**
@@ -110,7 +110,7 @@ More and more countries tax online services bought from abroad. Most have a thre
 
 ## Questions for the accountant
 
-1. Merchant of record or OSS, for a one-person UK company selling subscriptions worldwide, starting small?
+1. Merchant of record or OSS, for a UK sole trader selling subscriptions worldwide, starting small?
 2. Which EU country to register in for OSS? Ireland?
 3. Do sales to customers abroad stay out of the £90,000? Do the services the company buys from abroad (Vercel, Cloudflare) count towards it?
 4. **Gift codes.** A year of Business is bought as a gift and redeemed later, possibly by someone in another country. Is the VAT due when it's bought, at the buyer's country's rate, or when it's redeemed, at the redeemer's (the voucher rules)? Stripe Tax charges it at the buyer's checkout.
