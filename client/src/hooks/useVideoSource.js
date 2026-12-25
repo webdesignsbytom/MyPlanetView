@@ -8,8 +8,9 @@ export const isHlsUrl = (url) => /\.m3u8(?:[?#]|$)/i.test(String(url || ''));
 const canPlayHlsNatively = (video) => Boolean(video.canPlayType('application/vnd.apple.mpegurl'));
 
 /**
- * Attach `url` to the <video> in `videoRef`. `onFail()` runs when it can't be played (hls.js
- * missing or unsupported, or a fatal error it couldn't recover from); the element's own
+ * Attach `url` to the <video> in `videoRef`. `onFail(why)` runs when it can't be played (hls.js
+ * missing or unsupported, or a fatal error it couldn't recover from: `why` says which, for the
+ * console); the element's own
  * error and "no picture" cases stay with the component. How it's playing ('native' or
  * 'hls') is set as the element's `data-playback`, for the tests.
  */
@@ -24,8 +25,8 @@ export default function useVideoSource(videoRef, url, onFail) {
     if (!video || !url) return undefined;
     let cancelled = false;
     let hls = null;
-    const fail = () => {
-      if (!cancelled) onFailRef.current?.();
+    const fail = (why) => {
+      if (!cancelled) onFailRef.current?.(why);
     };
     const use = (mode) => {
       video.dataset.playback = mode;
@@ -39,7 +40,7 @@ export default function useVideoSource(videoRef, url, onFail) {
         ({ default: Hls }) => {
           if (cancelled) return;
           if (!Hls.isSupported()) {
-            fail();
+            fail('hls.js isn’t supported in this browser');
             return;
           }
           hls = new Hls({ capLevelToPlayerSize: true });
@@ -52,13 +53,13 @@ export default function useVideoSource(videoRef, url, onFail) {
               hls.recoverMediaError();
               return;
             }
-            fail();
+            fail(`hls.js: ${data.type} ${data.details}${data.response?.code ? ` (HTTP ${data.response.code})` : ''}`);
           });
           use('hls');
           hls.loadSource(url);
           hls.attachMedia(video);
         },
-        () => fail(),
+        () => fail('hls.js didn’t load'),
       );
     }
 

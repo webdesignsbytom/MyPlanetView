@@ -13,12 +13,16 @@ import NewTabHint from '@/components/common/NewTabHint';
 
 // The album's full-screen viewer: on its black with no frame, as its photos are (21 Dec 2026, the
 // user's wish: no cream frame round a photo; it had one)
-const FRAME = 'max-h-[70vh] w-full bg-photo-stage object-contain';
+const FRAME = 'max-h-[70vh] w-full min-w-0 bg-photo-stage object-contain';
 // `fill` (the photo viewer's black photo area, a fixed size: 17 Dec 2026): as big as the area allows
-const FILL_FRAME = 'size-full min-h-0 object-contain';
-// The picture over its controls (VideoControls); in full screen, the whole screen on black
-const BOX = 'grid grid-rows-[minmax(0,1fr)_auto] [&:fullscreen]:bg-photo-stage';
-const FILL_BOX = `${BOX} size-full min-h-0`;
+const FILL_FRAME = 'size-full min-h-0 min-w-0 object-contain';
+// The picture over its controls (VideoControls); in full screen, the whole screen on black. Never
+// wider or taller than its place, whatever the size of the video or its still (min-w-0, min-h-0)
+const BOX = 'grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] [&:fullscreen]:bg-photo-stage';
+const FILL_BOX = `${BOX} size-full min-h-0 min-w-0`;
+// Can't play: its still over the words saying so, the words always in sight (25 Dec 2026: a big
+// still pushed them out of the photo viewer's area)
+const FAILED_FILL_BOX = 'grid size-full min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] gap-2 p-3';
 const FULLSCREEN_PICTURE = '[:fullscreen>&]:size-full [:fullscreen>&]:max-h-none';
 const CARD = 'grid min-h-48 content-center justify-items-center gap-3 border-8 border-poster-cream bg-poster-cream p-6 text-center text-poster-ink shadow-paper';
 
@@ -58,7 +62,12 @@ function VideoPlayer({ photo, checking = false, onRefresh, fill = false }) {
   const boxRef = useRef(null);
   const [failedUrl, setFailedUrl] = useState(null);
   const failed = !photo.videoUrl || failedUrl === photo.videoUrl;
-  const fail = () => setFailedUrl(photo.videoUrl);
+  const fail = (why) => {
+    // Why, for whoever looks at the console (the page says only that it can't play)
+    const error = videoRef.current?.error;
+    console.warn('[VideoPlayer] This video can’t play:', typeof why === 'string' ? why : error ? `media error ${error.code} ${error.message}` : 'no picture');
+    setFailedUrl(photo.videoUrl);
+  };
   useVideoSource(videoRef, failed ? null : photo.videoUrl, fail);
 
   if (photo.videoState === 'PROCESSING' || photo.videoState === 'FAILED') {
@@ -67,7 +76,7 @@ function VideoPlayer({ photo, checking = false, onRefresh, fill = false }) {
 
   if (failed) {
     return (
-      <figure className={fill ? 'grid size-full grid-rows-[minmax(0,1fr)_auto] gap-2 p-3' : 'grid gap-2'}>
+      <figure className={fill ? FAILED_FILL_BOX : 'grid gap-2'} data-video-failed=''>
         {photo.displayUrl ? <img src={photo.displayUrl} alt='' className={frame} /> : null}
         <figcaption role='status' className='grid justify-items-start gap-2 text-sm'>
           <span className='font-medium'>This browser can’t play this video.</span>
@@ -107,7 +116,7 @@ function VideoPlayer({ photo, checking = false, onRefresh, fill = false }) {
         onError={fail}
         // Sound but no picture: a video codec this browser lacks
         onLoadedMetadata={(e) => {
-          if (!e.currentTarget.videoWidth) fail();
+          if (!e.currentTarget.videoWidth) fail('sound but no picture (a video codec this browser lacks)');
         }}
         // A click on the picture plays or pauses it, as the browser's own controls did
         onClick={() => togglePlay(videoRef.current)}

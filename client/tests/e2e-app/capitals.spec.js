@@ -38,12 +38,17 @@ test('a capital ticked on its country’s ticket counts, and the checklist takes
   const boxAt = await paris.getByRole('checkbox', { name: 'Been to Paris, the capital' }).boundingBox();
   const wordsAt = await paris.locator('label', { hasText: 'Been here' }).boundingBox();
   expect(Math.abs(boxAt.y + boxAt.height / 2 - (wordsAt.y + wordsAt.height / 2))).toBeLessThanOrEqual(0.5);
+  const lineHeight = (await paris.boundingBox()).height;
   await paris.getByRole('checkbox', { name: 'Been to Paris, the capital' }).check();
   await expect(paris.getByRole('checkbox', { name: 'Been to Paris, the capital' })).toBeChecked();
   // The count of capitals rolls up by one beside the box (25 Dec 2026), then goes
   const pill = paris.locator('[data-count-up]');
   await expect(pill).toHaveAttribute('data-count-up', String(everyOne + 1));
   await expect(pill).toContainText('Capitals');
+  // Floating beside the box: the line keeps its height while it plays (26 Dec 2026)
+  expect((await paris.boundingBox()).height).toBe(lineHeight);
+  const pillAt = await pill.boundingBox();
+  expect(pillAt.x + pillAt.width).toBeLessThanOrEqual(boxAt.x);
   await expect(pill).toHaveCount(0, { timeout: 5000 });
   await france.getByRole('button', { name: /^Close/ }).first().click();
 

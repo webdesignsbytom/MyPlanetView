@@ -52,9 +52,19 @@ function CountryCapitals({ code }) {
                 <span className='font-semibold'>Capital:</span> {capital.name}
               </span>
               {onToggle ? (
-                <span className='grid grid-flow-col items-center gap-2'>
+                <span className='relative grid items-center'>
+                  {/* Floating left of the box, taking no room: the line keeps its height while
+                      it plays (26 Dec 2026, the user's wish), on the ticket's own navy where it
+                      meets a long name */}
                   {rolled?.key === capital.key ? (
-                    <CountUpPill key={rolled.n} label='Capitals' from={rolled.from} to={rolled.to} onDone={rolledAway} />
+                    <CountUpPill
+                      key={rolled.n}
+                      label='Capitals'
+                      from={rolled.from}
+                      to={rolled.to}
+                      onDone={rolledAway}
+                      className='absolute right-full top-1/2 mr-2 w-max -translate-y-1/2 bg-atlas-deep'
+                    />
                   ) : null}
                   <CheckboxInput
                     id={`capital-been-${capital.key}`}

@@ -8,9 +8,10 @@ export const SHOWN_MS = 2600;
 /**
  * A count going up after a tick (25 Dec 2026, the user's wish): a small pill, "Capitals 12",
  * whose number rolls up to the new one, then fades away; `onDone` once it has gone. Said once to
- * a screen reader as the label and the new number.
+ * a screen reader as the label and the new number. `className` places it (the ticket floats it
+ * beside its box, taking no room, so the line never grows and shrinks: 26 Dec 2026).
  */
-function CountUpPill({ label, from, to, onDone }) {
+function CountUpPill({ label, from, to, onDone, className = '' }) {
   useEffect(() => {
     const timer = setTimeout(() => onDone?.(), SHOWN_MS);
     return () => clearTimeout(timer);
@@ -19,7 +20,7 @@ function CountUpPill({ label, from, to, onDone }) {
   return (
     <span
       role='status'
-      className='inline-grid animate-count-pill grid-flow-col items-baseline gap-1.5 rounded-full border border-atlas-gold-muted px-2 py-0.5'
+      className={`${className} inline-grid animate-count-pill grid-flow-col items-baseline gap-1.5 rounded-full border border-atlas-gold-muted px-2 py-0.5`}
       data-count-up={to}
     >
       <span className='text-2xs font-semibold uppercase tracking-wide'>{label}</span>
