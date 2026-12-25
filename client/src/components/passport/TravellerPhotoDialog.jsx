@@ -17,12 +17,12 @@ import { PORTRAIT_ZOOM_MAX, PORTRAIT_ZOOM_MIN, dragFocus } from '@/utils/passpor
 import { NOT_A_PICTURE, preparePortrait, uploadPortrait } from '@/utils/passport/uploadPortrait';
 import { photoLabel } from '@/utils/photos/photoLabel';
 import { PHOTO_FRAME } from '@/utils/photos/photoTile';
+import { clamp } from '@/utils/functions/numbers';
 
 // Each of the map's photos in the site's white photo frame (21 Dec 2026, the user's wish: every
 // photo's frame white), a white ring round it under the pointer
 const TILE = `relative grid aspect-square w-full overflow-hidden border-4 ${PHOTO_FRAME} shadow-paper`;
 const STEP = 0.02;
-const clamp = (n) => Math.min(1, Math.max(0, n));
 // A new photo starts in the middle, not zoomed
 const START = { focusX: 0.5, focusY: 0.5, zoom: 1 };
 
@@ -53,7 +53,7 @@ function PortraitCropper({ name, url, crop, onChange }) {
     if (!moves[e.key]) return;
     e.preventDefault();
     const [x, y] = moves[e.key];
-    onChange({ ...crop, focusX: clamp(crop.focusX + x), focusY: clamp(crop.focusY + y) });
+    onChange({ ...crop, focusX: clamp(crop.focusX + x, 0, 1), focusY: clamp(crop.focusY + y, 0, 1) });
   };
 
   return (

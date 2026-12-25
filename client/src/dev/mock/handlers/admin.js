@@ -6,6 +6,7 @@ import { CONTACT_IMAGE_MAX_AGE_MS, UPLOAD_IMAGE_EXTENSIONS, mockUpload } from '.
 import { mockGiftView, mockOverview, mockReferralView } from '../adminOverview';
 import { signupFunnelRows, signupSourcesView } from '../signupSources';
 import { mockPriceNumbers } from '../priceNumbers';
+import { clamp } from '../../../utils/functions/numbers.js';
 
 // As the server's normalizeEmail (utils/sanitize.js): one plain address, at most 254
 const EMAIL_ADDRESS = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:".]+$/;
@@ -34,7 +35,7 @@ const eventView = (e) => ({ ...e, actor: person(e.actorId), target: person(e.tar
 
 function page(list, query) {
   const pageNo = Math.max(Number(query.page) || 1, 1);
-  const pageSize = Math.min(Math.max(Number(query.pageSize) || 20, 1), 100);
+  const pageSize = clamp(Number(query.pageSize) || 20, 1, 100);
   return { items: list.slice((pageNo - 1) * pageSize, pageNo * pageSize), total: list.length, page: pageNo, pageSize };
 }
 

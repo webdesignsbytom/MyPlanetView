@@ -4,6 +4,7 @@
 // that, so the tape, masks and shadows come out as on screen; it's fetched only when a page is
 // downloaded. A picture from another address needs that address to allow it (CORS), as the photos'
 // buckets do for their downloads.
+import { clamp } from '../functions/numbers.js';
 
 // The file's name: the page's, in plain letters (scrapbook-historic-centre-of-lima.png)
 export const pageImageName = (name) => {
@@ -18,7 +19,7 @@ export const pageImageName = (name) => {
 
 // Sharp enough to print: at least twice the page's size on screen, up to three times for a phone's
 // narrow page, aiming at 1,600 pixels across
-export const pageImageScale = (width) => Math.min(3, Math.max(2, 1600 / Math.max(width, 1)));
+export const pageImageScale = (width) => clamp(1600 / Math.max(width, 1), 2, 3);
 
 // The card's grain and fibres are little SVGs drawn with a noise filter (styles/scrapbook.css
 // --grain-dark, --grain-light, --fibres), which comes out solid black inside the page's SVG. While

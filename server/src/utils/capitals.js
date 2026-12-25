@@ -4,9 +4,9 @@
 // (the client's copy, client/src/utils/map/capitals.js, is compared by a test). Pure, so it's
 // unit-tested; the client keeps a copy of the rules (utils/map/capitalRules.js).
 import CAPITAL_LIST from '../data/capitals.json' with { type: 'json' };
-import { haversineMeters } from './landmarkMatch.js';
 import { UN_MEMBER_CODES, UN_MEMBER_TOTAL } from './unMembers.js';
 import { placeOnMap } from './ukNations.js';
+import { distanceMeters } from './distance.js';
 
 /** Every capital: `{ key, countryCode, nation, name, lat, lng, main }`. */
 export const CAPITALS = Object.freeze(CAPITAL_LIST.map((capital) => Object.freeze({ ...capital })));
@@ -59,7 +59,7 @@ export function capitalSuggestions(squares = [], tickedKeys = []) {
     const place = square.countryCode ? placeOnMap(square.countryCode, false) : null;
     for (const capital of CAPITALS) {
       if (ticked.has(capital.key) || (place && capital.countryCode !== place)) continue;
-      const km = haversineMeters(lat, lng, capital.lat, capital.lng) / 1000;
+      const km = distanceMeters(lat, lng, capital.lat, capital.lng) / 1000;
       if (km > CAPITAL_SUGGESTION_KM) continue;
       const kept = found.get(capital.key) ?? { key: capital.key, photos: 0, km };
       kept.photos += Number(square.photos) || 0;

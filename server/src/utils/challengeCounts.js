@@ -15,8 +15,8 @@ import { inWindow, proofPhotoCounts } from './challenges.js';
 import { CAPITAL_SUGGESTION_KM, capitalByKey, capitalPlace } from './capitals.js';
 import { ONE_SHOT_BY_KEY } from './constants/oneShots.js';
 import { homeOf, tripDays, tripDistanceKm, untrippedKm } from './travelStats.js';
-import { haversineMeters } from './landmarkMatch.js';
 import { DAY_MS } from './time.js';
+import { distanceMeters } from './distance.js';
 
 const time = (value) => (value == null ? null : new Date(value).getTime());
 const earliest = (values) => {
@@ -77,7 +77,7 @@ function landmarkItems(measure, rows, window, unesco) {
 function capitalItems(rows, window) {
   const squares = rows.photoSquares ?? [];
   const near = (capital) =>
-    squares.some((square) => haversineMeters(Number(square.lat), Number(square.lng), capital.lat, capital.lng) / 1000 <= CAPITAL_SUGGESTION_KM);
+    squares.some((square) => distanceMeters(Number(square.lat), Number(square.lng), capital.lat, capital.lng) / 1000 <= CAPITAL_SUGGESTION_KM);
   return (rows.capitalTicks ?? []).flatMap((tick) => {
     const capital = capitalByKey(tick.capitalKey);
     if (!capital || !inWindow(tick.createdAt, window)) return [];

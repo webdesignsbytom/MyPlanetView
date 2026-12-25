@@ -1,18 +1,19 @@
 import { describe, it, expect } from 'vitest';
-import { haversineMeters, matchLandmarks, boundingBox } from '../src/utils/landmarkMatch.js';
+import { matchLandmarks, boundingBox } from '../src/utils/landmarkMatch.js';
+import { distanceMeters } from '../src/utils/distance.js';
 
 const eiffel = { id: 'eiffel', latitude: 48.8584, longitude: 2.2945, matchRadiusM: 500 };
 const louvre = { id: 'louvre', latitude: 48.8606, longitude: 2.3376, matchRadiusM: 600 };
 
-describe('haversineMeters', () => {
+describe('distanceMeters', () => {
   it('measures a known distance (Eiffel Tower to the Louvre, ~3.2 km)', () => {
-    const d = haversineMeters(eiffel.latitude, eiffel.longitude, louvre.latitude, louvre.longitude);
+    const d = distanceMeters(eiffel.latitude, eiffel.longitude, louvre.latitude, louvre.longitude);
     expect(d).toBeGreaterThan(3100);
     expect(d).toBeLessThan(3300);
   });
 
   it('is zero for the same point', () => {
-    expect(haversineMeters(10, 20, 10, 20)).toBe(0);
+    expect(distanceMeters(10, 20, 10, 20)).toBe(0);
   });
 });
 

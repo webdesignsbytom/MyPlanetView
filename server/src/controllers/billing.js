@@ -37,6 +37,8 @@ import { FOUNDING_COUNT_KEPT_SECONDS, checkoutExpiresAt } from '../utils/foundin
 import { checkoutReturnUrls } from '../utils/checkoutReturn.js';
 import { promoTrialFor } from '../services/billing/promo.js';
 import { loadTrials } from '../services/billing/trials.js';
+import { trialRefusalFor } from '../services/billing/trialCards.js';
+import { FREE_DAYS_METADATA } from '../utils/trialCards.js';
 import { TRIAL_DAYS, trialEndsAt } from '../utils/trials.js';
 import { inviteOfferCouponId, inviteOfferFor } from '../services/billing/inviteOffer.js';
 import { dealCouponId, dealFor, dealViewFor, keptDealView } from '../services/billing/dealOffers.js';
@@ -79,7 +81,7 @@ const trialView = (running, founding = false, currency = null) =>
  * currency the account sees (docs/API.md "Prices in your currency").
  */
 async function billingView(userId, ask = {}) {
-  const [{ state, trials }, offer] = await Promise.all([loadTrials(userId), accountFoundingView(userId)]);
+  const [{ state, trials }, offer, trialRefused] = await Promise.all([loadTrials(userId), accountFoundingView(userId), trialRefusalFor(userId)]);
   const sub = state.subscription;
   const { currency, fixed, saved } = await accountCurrency(userId, { ...ask, subscription: sub });
   const founding = offer && { ...offer, prices: foundingPricesView(currency) };
@@ -97,6 +99,9 @@ async function billingView(userId, ask = {}) {
     // a trial takes a card), and the one running
     trials: paymentsEnabled() ? trials.choices : [],
     trial: trialView(trials.running, foundingPrice, sub?.currency),
+    // `{ at }` when the latest Checkout's free days were refused today, as the card had a free trial
+    // on another account (services/billing/trialCards.js); null otherwise
+    trialRefused,
     // The founding members' price (docs/API.md "Founding members' price"): `{ places, left,
     // standing, since, applies, prices }`, or null while the offer's off. `prices.plans` below
     // stay the usual prices; a member pays `founding.prices`, and so does the next plan chosen
@@ -199,6 +204,8 @@ async function createCheckout(user, { plan, interval, extraMaps, customerId, cur
         ...(inviteCoupon ? { inviteOffer: inviteOffer.plan } : {}),
         ...(dealTaken ? { deal: dealTaken.id } : {}),
         ...(founding ? { founding: '1' } : {}),
+        // Free days: its card is checked, one free trial per card (services/billing/trialCards.js)
+        ...(trial ? { [FREE_DAYS_METADATA]: '1' } : {}),
       },
       ...(trial ? { trial_period_days: trial.days } : {}),
     },
@@ -246,12 +253,13 @@ export const setCurrencyHandler = handler(D, 'Set currency', async (req, res) =>
   return sendDataResponse(res, 200, { currency, fixed });
 });
 
-// GET /billing/trial -> `{ trial }`: the account's running trial, or null (the map's note of
-// the days left reads this alone, not the whole of GET /billing)
+// GET /billing/trial -> `{ trial, trialRefused }`: the account's running trial, or null (the map's
+// note of the days left reads this alone, not the whole of GET /billing), and `{ at }` when its
+// latest Checkout's free days were refused today (the welcome page, back from Checkout)
 export const getTrialHandler = handler(D, 'Get trial', async (req, res) => {
-  const { state, trials } = await loadTrials(req.user.id);
+  const [{ state, trials }, trialRefused] = await Promise.all([loadTrials(req.user.id), trialRefusalFor(req.user.id)]);
   const founding = trials.running ? await hasFoundingPrice(req.user.id) : false;
-  return sendDataResponse(res, 200, { trial: trialView(trials.running, founding, state.subscription?.currency) });
+  return sendDataResponse(res, 200, { trial: trialView(trials.running, founding, state.subscription?.currency), trialRefused });
 });
 
 // GET /billing/deal -> `{ deal }`: the account's running special offer (JOBS.md job 22), or null
@@ -503,6 +511,15 @@ async function handleStripeEvent(event) {
     // Stripe's subscription as it is now, not as this (perhaps late) event saw it
     const current = await latestSubscription(object);
     const applied = await applyStripeSubscription(current, { deleted: event.type === 'customer.subscription.deleted' });
+    if (applied?.trialRefused) {
+      const place = applied.founding?.action ? ` founding=${applied.founding.action}` : '';
+      logEvent(createBillingEvent({
+        user: { id: applied.userId },
+        action: 'Trial Refused',
+        detail: `${event.type} subscription=${applied.trialRefused} card had a trial${place}`,
+      }));
+      return;
+    }
     if (applied?.duplicate) {
       logEvent(createBillingEvent({
         user: { id: applied.userId },

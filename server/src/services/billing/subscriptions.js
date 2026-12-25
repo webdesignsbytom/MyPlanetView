@@ -23,6 +23,7 @@ import { rewardReferrerFor } from './referrals.js';
 import { closeTrialsFromStripe, recordTrialFromStripe } from './trials.js';
 import { endSubscriptionRun, recordSubscriptionRun } from './subscriptionRuns.js';
 import { syncFoundingPlaceFromStripe } from './founding.js';
+import { refuseRepeatTrial } from './trialCards.js';
 
 /**
  * Deleting an account ends its subscription at once, before anything is deleted (auth.js
@@ -145,6 +146,10 @@ export async function linkCheckoutSession(session) {
  * A subscription in its trial records the plan as tried (recordTrialFromStripe).
  * A second live one for an account that has a live subscription already is cancelled
  * instead, its payment refunded (`{ userId, duplicate: id, refunded }`).
+ * A Checkout's free days on a card that had them on another account are refused (trialCards.js:
+ * one free trial per card): the subscription is ended at once, before anything is charged, and
+ * nothing else on the account changes; no plan tried, no promo month used (`{ userId,
+ * trialRefused: id, founding }`).
  * Its founding members' place follows it (founding.js syncFoundingPlaceFromStripe): held while
  * a founding price isn't paid yet, counted for good once paid, given back when it ends unpaid,
  * and its price gone for good when it ends after paying (`founding`: what changed).
@@ -169,6 +174,15 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
   if (isDuplicateSubscription(row, sub, { deleted })) {
     const { refunded } = await cancelDuplicate(sub);
     return { userId: row.userId, duplicate: sub.id, refunded };
+  }
+  const refused = await refuseRepeatTrial(row.userId, sub, { deleted });
+  if (refused) {
+    const ended = refused.subscription;
+    const state = subscriptionStateFrom(ended, priceKind, { deleted: true });
+    if (shouldApplySubscriptionEvent(row, ended, { deleted: true })) await saveSubscriptionState(row.userId, state);
+    // A founding members' place it held is given back
+    const founding = await syncFoundingPlaceFromStripe(row.userId, ended, state, { deleted: true });
+    return { userId: row.userId, trialRefused: sub.id, founding };
   }
   if (sub.trial_end && sub.metadata?.promoCode) await markPromoTrialUsedInDB(row.userId);
   // A Checkout with the invite offer (its coupon): used, once

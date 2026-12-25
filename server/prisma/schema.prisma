@@ -105,6 +105,8 @@ model User {
   planGrants   PlanGrant[]   @relation("PlanGrantUser")
   grantedPlans PlanGrant[]   @relation("PlanGrantGrantedBy")
   planTrials   PlanTrial[]
+  // The cards its free days were started on (one free trial per card): kept when the account goes
+  trialCards   TrialCard[]
   // Each subscription's start and end (docs/JOBS.md job 21): kept when the account goes
   subscriptionRuns SubscriptionRun[]
   // Special offers sent (docs/API.md "Special offers"; JOBS.md job 22)
@@ -2180,6 +2182,30 @@ model PlanTrial {
   // The daily reminders: trials ending in the next week
   @@index([endsAt])
   @@map("plan_trial")
+}
+
+// The card a Checkout's free days were started on (docs/API.md "Free trials"; 26 Dec 2026, the
+// user's wish: one free trial per card, so a new email with the same card gets none): one row per
+// Stripe subscription that began with free days (a trial or a promo code's free months), written by
+// its webhook (services/billing/trialCards.js). `cardHash` is a SHA-256 of Stripe's fingerprint for
+// the card, never the card or the fingerprint itself. A card that already had free days on another
+// account (or on one since deleted) has its new subscription cancelled before anything is charged:
+// `refusedAt`, and the account is told by email and on the page it comes back to. Kept when the
+// account goes (SET NULL), so deleting an account never frees its card for another trial.
+model TrialCard {
+  stripeSubscriptionId String  @id
+  userId               String?
+  user                 User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  cardHash  String    @db.VarChar(64)
+  createdAt DateTime  @default(now())
+  refusedAt DateTime?
+
+  // Whether a card had free days before
+  @@index([cardHash])
+  // The account's latest one, for the page's notice; and the foreign key's SET NULL
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("trial_card")
 }
 
 // A subscription's own record (docs/JOBS.md job 21; 19 Dec 2026, the user's wish: "cancellations

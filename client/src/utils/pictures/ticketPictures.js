@@ -16,6 +16,7 @@ import { landmarkIconKind } from '@/utils/map/landmarkIconKinds';
 import { formatDay } from '@/utils/functions/dates';
 import { usesUsDates } from '@/utils/functions/usDates';
 import { plural, pluralCount, pluralWord } from '@/utils/functions/plural';
+import { clamp } from '@/utils/functions/numbers';
 
 /** The three tickets, as the share cards have them. */
 export const TICKET_LOOK_NAMES = Object.freeze([
@@ -800,7 +801,7 @@ export const passportPageStamps = (area, c, { stamps, icons = [], seed = 3 }) =>
  */
 export function placeStamps(ctx, laid, landed = () => 1) {
   laid.forEach((stamp, i) => {
-    const p = Math.max(0, Math.min(1, landed(i)));
+    const p = clamp(landed(i), 0, 1);
     if (p <= 0) return;
     placeStamp(ctx, stamp.sheet, { ...stamp, scale: 1 + 0.35 * (1 - p), alpha: p });
   });

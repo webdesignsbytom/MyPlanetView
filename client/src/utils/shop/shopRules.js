@@ -4,6 +4,7 @@
 import { currencyOf, formatPrice } from '../constants/plans';
 import { SHOP_ADDRESS_LIMITS } from './shopAddresses';
 import { SHOP_PRODUCTS } from './shopProducts';
+import { clamp } from '../functions/numbers.js';
 
 const MB = 1024 * 1024;
 
@@ -30,8 +31,6 @@ export const MUG_SIDE_SHARE = 0.42;
 // million pixels)
 export const PRINT_FILE_MAX_PIXELS = 16_000_000;
 export const PRINT_FILE_QUALITY = 0.92;
-
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 /** A picture's own way round: landscape when wider than tall, else portrait */
 export const pictureOrientation = (picture) => (picture && picture.width > picture.height ? 'landscape' : 'portrait');

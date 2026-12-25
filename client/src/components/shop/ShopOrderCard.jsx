@@ -16,6 +16,7 @@ import { goToUrl } from '@/utils/plans/billing';
 import { EMPTY_ADDRESS, FIELD_WORDS, addressProblems } from '@/utils/shop/shopAddressForm';
 import { GIFT_NOTE_MAX, SHOP_QUANTITY_MAX, formatPence } from '@/utils/shop/shopRules';
 import { itemName } from '@/utils/shop/shopWords';
+import { clamp } from '@/utils/functions/numbers';
 
 const STAGE_WORDS = {
   making: 'Making your print file…',
@@ -24,7 +25,7 @@ const STAGE_WORDS = {
   paying: 'Opening the payment page…',
 };
 
-const cleanQuantity = (value) => Math.min(SHOP_QUANTITY_MAX, Math.max(1, Math.round(Number(value)) || 1));
+const cleanQuantity = (value) => clamp(Math.round(Number(value)) || 1, 1, SHOP_QUANTITY_MAX);
 
 /**
  * Who it goes to, how many, a gift note, then the printer's own price for that order to that

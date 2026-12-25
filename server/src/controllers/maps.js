@@ -8,6 +8,7 @@ import { DOMAINS, EVENT_MESSAGES, sendDataResponse } from '../utils/responses/re
 import { logEvent } from '../utils/events/logEvent.js';
 import { createMapEvent } from '../event/travelUtils.js';
 import { sanitizeText } from '../utils/sanitize.js';
+import { namesAnyField } from '../utils/changeBody.js';
 import { MAP_STYLES, mapStyleOf } from '../utils/mapSettings.js';
 import { isPassportColour, isPassportLettering } from '../utils/passportCovers.js';
 import { isScrapbookDesign } from '../utils/scrapbookDesigns.js';
@@ -316,11 +317,19 @@ export const getMapHandler = handler(D, 'Get map', async (req, res) => {
   return sendDataResponse(res, 200, { map: { ...view, ads } });
 });
 
+// Every field PATCH /maps/:mapId reads, utils/seasonStyles.js and utils/mapDesigns.js parsing
+// some of them: a change naming none of them is refused (utils/changeBody.js)
+const MAP_CHANGE_FIELDS = [
+  'name', 'groupType', 'homeCountryCode', 'style', 'seasonStyle', 'christmasSwapped', 'passportColour',
+  'passportLettering', 'scrapbookDesign', 'visitedLook', 'visitedColour', 'visitedFinish', 'splitUk',
+];
+
 export const updateMapHandler = handler(D, 'Update map', async (req, res) => {
   const { map, role } = await loadMap(req, req.params.mapId);
   if (denyUnless(req, res, D, role, canManage, EVENT_MESSAGES.mapNotFound)) return undefined;
 
-  const body = req.body || {};
+  if (!namesAnyField(req.body, MAP_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
+  const body = req.body;
   const data = {};
   if (body.name !== undefined) {
     const name = cleanName(body.name);

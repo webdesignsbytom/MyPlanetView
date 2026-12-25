@@ -28,6 +28,7 @@ import {
 } from '../../utils/media/uploadRules.js';
 import { DELETE_BATCH_MAX, chunk, deleteResult, distinctKeys, settleWithLimit } from '../../utils/media/batches.js';
 import { HOUR_MS, MINUTE_MS } from '../../utils/time.js';
+import { clamp } from '../../utils/numbers.js';
 
 // The AWS SDK and the two bucket clients (s3public.js, s3private.js) load on first use,
 // not at start-up: most requests (sign-in, maps, trips without photos) never touch a
@@ -442,7 +443,7 @@ export async function signDownloadUrl({ key, ttl = 300, user }) {
     }
   }
 
-  const expiresIn = Math.max(1, Math.min(ttl, 7 * 24 * 60 * 60));
+  const expiresIn = clamp(ttl, 1, 7 * 24 * 60 * 60);
   const { pub, priv } = await storage();
 
   if (isPrivateKey(key)) {

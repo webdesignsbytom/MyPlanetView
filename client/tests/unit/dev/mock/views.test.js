@@ -5,7 +5,6 @@ import {
   byTripOrder,
   canSeePhoto,
   countryExists,
-  distanceM,
   higherRole,
   landmarkById,
   linkedTrips,
@@ -55,12 +54,6 @@ describe('small helpers', () => {
     expect(landmarkById('lm-tower-of-london').nation).toBe('XE');
     expect('nation' in landmarkById('lm-eiffel-tower')).toBe(false);
     expect(landmarkById('nope')).toBeNull();
-  });
-
-  it('measures great-circle distances', () => {
-    expect(distanceM(51.5074, -0.1278, 48.8566, 2.3522)).toBeGreaterThan(340000);
-    expect(distanceM(51.5074, -0.1278, 48.8566, 2.3522)).toBeLessThan(345000);
-    expect(distanceM(1, 1, 1, 1)).toBe(0);
   });
 
   it('names people, "Someone" for an unknown one', () => {

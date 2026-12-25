@@ -58,6 +58,7 @@ import {
   SHOWCASE_VS_GROUPS,
 } from './data/showcase.js';
 import { DAY_MS, HOUR_MS, MINUTE_MS } from '../../src/utils/time.js';
+import { clamp } from '../../src/utils/numbers.js';
 
 const PORTRAIT_TYPE = 'image/webp';
 
@@ -130,7 +131,7 @@ export async function showcaseProblems({ photosFolder = DEFAULT_SHOWCASE_PHOTOS,
  */
 export function signatureFor(name) {
   const random = seededRandom([...name].reduce((sum, c) => sum * 31 + c.charCodeAt(0), 7));
-  const letters = Math.max(4, Math.min(9, name.length + 2));
+  const letters = clamp(name.length + 2, 4, 9);
   const points = [];
   const steps = letters * 9;
   for (let i = 0; i <= steps; i += 1) {
@@ -140,7 +141,7 @@ export function signatureFor(name) {
     const y = 54 - 26 * loop * (0.55 + 0.45 * Math.sin(t * Math.PI)) + (random() - 0.5) * 3 - t * 8;
     points.push([x, y]);
   }
-  const clamp = (v, max) => Math.min(max - 1, Math.max(1, v));
+  const clamp = (v, max) => clamp(v, 1, max - 1);
   const stroke = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${clamp(x, 300).toFixed(1)} ${clamp(y, 100).toFixed(1)}`).join('');
   const underline = [
     [30, 84],

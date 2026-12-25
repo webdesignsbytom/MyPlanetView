@@ -4,7 +4,8 @@
 import { poleAt } from './specialPlaces.js';
 import COUNTRY_SHAPES from '../data/countryShapes.json' with { type: 'json' };
 import { projectToMap } from './projection.js';
-import { haversineMeters } from './landmarkMatch.js';
+import { distanceMeters } from './distance.js';
+import { clamp } from './numbers.js';
 
 // A photo taken on a beach or a pier can land just outside a coastline drawn at
 // this resolution; within this many map units the nearest country wins.
@@ -45,7 +46,7 @@ const DECIDED_PLACES = [{ code: 'PS', name: 'Old City of Jerusalem', latitude: 3
 
 const smallCountryAt = (latitude, longitude) =>
   [...DECIDED_PLACES, ...SMALL_COUNTRIES, ...UNDRAWN_ISLANDS].find(
-    (c) => haversineMeters(latitude, longitude, c.latitude, c.longitude) <= c.radiusM
+    (c) => distanceMeters(latitude, longitude, c.latitude, c.longitude) <= c.radiusM
   )?.code ?? null;
 
 const polygonArea = (poly) => {
@@ -90,7 +91,7 @@ const distanceToSegment = (px, py, [ax, ay], [bx, by]) => {
   const dx = bx - ax;
   const dy = by - ay;
   const lengthSq = dx * dx + dy * dy;
-  const t = lengthSq ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSq)) : 0;
+  const t = lengthSq ? clamp(((px - ax) * dx + (py - ay) * dy) / lengthSq, 0, 1) : 0;
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 };
 

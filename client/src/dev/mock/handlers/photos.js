@@ -1,5 +1,5 @@
 // Mock mode only: one photo (open, edit, delete) and its landmark matches.
-import { deny, fail, ok, route } from '../mockAdapter';
+import { deny, fail, notText, nothingToChange, ok, route } from '../mockAdapter';
 import { placeOnMap } from '@/utils/map/ukNations';
 import { getDb } from '../store';
 import { atLeast, canSeePhoto, countryExists, datePhotoPlace, landmarkById, mapRole, markPhotoPlace, photoDetail, photoRole } from '../views';
@@ -49,6 +49,11 @@ export function registerPhotoRoutes() {
     const db = getDb();
     const { photo, role, reply } = loadPhoto(params.photoId, 'EDITOR');
     if (reply) return reply;
+    // As the server's PHOTO_CHANGE_FIELDS
+    const empty = nothingToChange(body, ['caption', 'tags', 'countryCode', 'takenAt', 'hidden', 'tripId']);
+    if (empty) return empty;
+    const badText = notText(body.caption);
+    if (badText) return badText;
     // As the map keeps places: a UK nation is the UK on a map that doesn't split it
     const splitUk = Boolean(db.maps.find((m) => m.id === photo.mapId)?.splitUk);
     // Every check before anything changes, as the server (a refused edit changes nothing)

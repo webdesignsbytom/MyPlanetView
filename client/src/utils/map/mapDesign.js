@@ -11,6 +11,7 @@ import { pastelNumberFor } from './visitStatus';
 import foilBronze from '@/assets/map/foil-bronze.webp';
 import foilGold from '@/assets/map/foil-gold.webp';
 import foilSilver from '@/assets/map/foil-silver.webp';
+import { clamp } from '@/utils/functions/numbers';
 
 const MB = 1024 * 1024;
 
@@ -21,7 +22,7 @@ export const DESIGN_COLOUR_ALPHA = /^#[0-9a-f]{6}([0-9a-f]{2})?$/;
 const PLACE_CODE = /^[A-Z]{2}$/;
 
 /** "#rrggbb" from three channel values (0 to 255). */
-const toHex = (channels) => `#${channels.map((n) => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, '0')).join('')}`;
+const toHex = (channels) => `#${channels.map((n) => Math.round(clamp(n, 0, 255)).toString(16).padStart(2, '0')).join('')}`;
 
 /**
  * A colour as a picker shows it: `{ hex: "#rrggbb", opacity }`, the opacity a whole percent
@@ -37,7 +38,7 @@ export function splitOpacity(colour) {
 
 /** "#rrggbb" with an opacity (a percent): "#rrggbbaa", or "#rrggbb" when it's fully opaque. */
 export function withOpacity(hex, opacity) {
-  const percent = Math.min(100, Math.max(0, Math.round(opacity)));
+  const percent = clamp(Math.round(opacity), 0, 100);
   if (percent === 100) return hex;
   return `${hex}${Math.round((percent * 255) / 100).toString(16).padStart(2, '0')}`;
 }

@@ -6,6 +6,7 @@ import { BIG_FIVE, ONE_SHOTS, ONE_SHOT_BY_KEY } from './constants/oneShots.js';
 import { parseMomentDate } from './moments.js';
 import { isCountryCode, isUuid, toDateOnly } from './travelValidation.js';
 import { sanitizeText } from './sanitize.js';
+import { clamp } from './numbers.js';
 
 export const ONE_SHOT_NOTES_MAX = 500;
 export const ONE_SHOT_TRAVELLERS_MAX = 20;
@@ -92,7 +93,7 @@ const toPoint = ([x, y, z]) => ({
 export function greatCirclePoints(from, to, steps = 96) {
   const a = toVector(from);
   const b = toVector(to);
-  const dot = Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+  const dot = clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1);
   const angle = Math.acos(dot);
   // The same place (a few metres apart at most): no path to follow
   if (angle < 1e-6) return [toPoint(a), toPoint(b)];

@@ -62,6 +62,8 @@ export const EVENT_MESSAGES = {
   missingUserIdentifier: `The request didn't say which one it's for.`,
   missingFields: `Some required details are missing. Please fill them in and try again.`,
   malformedData: `Some details weren't in the right format. Please check them and try again.`,
+  // A change naming none of the fields its route changes (utils/changeBody.js)
+  nothingToChange: `There was nothing to change. Please check the details and try again.`,
   // Audits
   auditTag: `Audit database.`,
   auditNotFound: `Failed to find audit(s).`,

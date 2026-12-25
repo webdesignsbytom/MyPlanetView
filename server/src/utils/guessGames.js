@@ -2,9 +2,9 @@
 // they think it was taken; they share their score, and the link brings new people in;
 // docs/API.md "Guess where I was"). Pure, so tested on its own (tests/guessGames.test.js). The
 // client's copy of the scoring is client/src/utils/guess/guessScoring.js (the mock's).
-import { distanceKm } from './travelStats.js';
 import { regionParent } from './regionPlaces.js';
 import { UK, isUkNation } from './ukNations.js';
+import { distanceKm } from './distance.js';
 
 export const GUESS_ROUNDS_MIN = 3;
 export const GUESS_ROUNDS_MAX = 10;

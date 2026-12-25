@@ -9,7 +9,6 @@ import {
   daysAway,
   daysByPlace,
   daysByYear,
-  distanceKm,
   furthestFromHome,
   homeOf,
   longestTrip,
@@ -20,6 +19,7 @@ import {
 } from '@/dev/mock/travelStats';
 import { COUNTRIES } from '@/utils/map/countries';
 import * as server from '../../../../../server/src/utils/travelStats.js';
+import { distanceKm } from '@/utils/functions/distance';
 
 const LONDON = { latitude: 51.5074, longitude: -0.1278 };
 const PARIS = { latitude: 48.8566, longitude: 2.3522 };
@@ -265,7 +265,8 @@ describe('the same answers as the server', () => {
     }
   });
 
-  it('for distances', () => {
-    expect(distanceKm(LONDON, PARIS)).toBe(server.distanceKm(LONDON, PARIS));
+  it('for distances', async () => {
+    const serverDistance = await import('../../../../../server/src/utils/distance.js');
+    expect(distanceKm(LONDON, PARIS)).toBe(serverDistance.distanceKm(LONDON, PARIS));
   });
 });

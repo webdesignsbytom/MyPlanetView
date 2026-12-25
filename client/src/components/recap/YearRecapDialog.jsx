@@ -12,6 +12,7 @@ import RecapSlide from './RecapSlide';
 // Utils
 import { loadRangeRecap, loadYearRecap, recapCardOptions, recapSlides } from '@/utils/recap/recap';
 import { cardMapView } from '@/utils/shareCard/cardMapView';
+import { clamp } from '@/utils/functions/numbers';
 
 const BIRTHDAY_KEY = 'birthday';
 // A wide screen, as Tailwind's md: (the stage keeps still there)
@@ -111,7 +112,7 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
 
   const go = (step) => {
     movedRef.current = true;
-    setIndex(Math.min(Math.max(0, at + step), slides.length - 1));
+    setIndex(clamp(at + step, 0, slides.length - 1));
   };
   const onKeyDown = (e) => {
     // Never from a field: the share slide's words move their caret with the arrows

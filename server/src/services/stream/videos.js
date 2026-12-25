@@ -6,6 +6,7 @@ import { signStreamToken, streamUrls, videoStateFrom, videoTooLong } from '../..
 import { findStreamUidsIn, updateVideoByStreamUid } from '../../domain/photos.js';
 import { PHOTO_URL_TTL_SECONDS } from '../../utils/constants/mediaConstants.js';
 import { HOUR_MS } from '../../utils/time.js';
+import { clamp } from '../../utils/numbers.js';
 
 // An upload link lasts this long; a Mux video with no row is only an orphan after it
 export const VIDEO_UPLOAD_HOURS = 6;
@@ -40,7 +41,7 @@ export function videoPlayback(photo, now = new Date()) {
   return streamUrls({ playbackId, sign });
 }
 
-const durationFrom = (video) => (Number(video?.duration) > 0 ? Math.min(600, Math.max(1, Math.ceil(Number(video.duration)))) : null);
+const durationFrom = (video) => (Number(video?.duration) > 0 ? clamp(Math.ceil(Number(video.duration)), 1, 600) : null);
 
 /** What a Mux video's details change on its row (Mux says nothing of its size: the upload's stays). */
 const rowUpdateFrom = (video) => ({

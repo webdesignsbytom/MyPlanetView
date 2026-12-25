@@ -2,6 +2,7 @@
 // avatars and info"; docs/API.md "Passport"): their photo's crop, their drawn signature, the
 // made-up passport number, and the server's rules copied (server/src/utils/travellerPassport.js;
 // a test compares them), for the mock and the dialogs.
+import { clamp } from '../functions/numbers.js';
 
 export const SIGNATURE_WIDTH = 300;
 export const SIGNATURE_HEIGHT = 100;
@@ -12,7 +13,6 @@ export const PORTRAIT_ZOOM_MAX = 4;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isNumber = (n) => typeof n === 'number' && Number.isFinite(n);
 const round = (n, places) => Number(n.toFixed(places));
-const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 
 /**
  * How a passport photo sits in its box: covering it, its focus (0 to 1 across and down) at the

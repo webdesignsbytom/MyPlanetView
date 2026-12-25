@@ -1,21 +1,11 @@
 // Suggest landmarks for a photo from its GPS position.
 import { isValidLatLng } from './projection.js';
+import { EARTH_RADIUS_M, distanceMeters } from './distance.js';
 
-const EARTH_RADIUS_M = 6371008.8;
 const toRadians = (degrees) => (degrees * Math.PI) / 180;
 
 // The largest match radius any landmark may have (national parks, archipelagos)
 export const MAX_MATCH_RADIUS_M = 60000;
-
-/** Great-circle distance in metres. */
-export function haversineMeters(lat1, lng1, lat2, lng2) {
-  const dLat = toRadians(lat2 - lat1);
-  const dLng = toRadians(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(a)));
-}
 
 /**
  * A latitude/longitude box around a point, for narrowing the database query
@@ -45,7 +35,7 @@ export function matchLandmarks(position, landmarks) {
   return landmarks
     .map((landmark) => ({
       landmarkId: landmark.id,
-      distanceM: Math.round(haversineMeters(latitude, longitude, landmark.latitude, landmark.longitude)),
+      distanceM: Math.round(distanceMeters(latitude, longitude, landmark.latitude, landmark.longitude)),
       radius: landmark.matchRadiusM,
     }))
     .filter((match) => match.distanceM <= match.radius)

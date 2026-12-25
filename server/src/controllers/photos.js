@@ -8,6 +8,7 @@ import { DOMAINS, EVENT_MESSAGES, sendDataResponse, sendMessageResponse } from '
 import { logEvent } from '../utils/events/logEvent.js';
 import { createPhotoEvent } from '../event/travelUtils.js';
 import { clampInt, sanitizeText } from '../utils/sanitize.js';
+import { isTextValue, namesAnyField } from '../utils/changeBody.js';
 import { canEdit, canSeePhoto, canView } from '../utils/access.js';
 import {
   CAPTION_MAX,
@@ -509,13 +510,19 @@ export const getPhotoHandler = handler(D, 'Get photo', async (req, res) => {
   return sendDataResponse(res, 200, { photo: view });
 });
 
+// Every field PATCH /photos/:photoId reads (`takenOn` only goes with `countryCode` or `takenAt`):
+// a change naming none of them is refused (utils/changeBody.js)
+const PHOTO_CHANGE_FIELDS = ['caption', 'tags', 'countryCode', 'takenAt', 'hidden', 'tripId'];
+
 export const updatePhotoHandler = handler(D, 'Update photo', async (req, res) => {
   const { photo, mapRole, role } = await loadPhoto(req, req.params.photoId);
   if (!canSeePhoto(role, photo)) return notFound(req, res, D, EVENT_MESSAGES.photoNotFound);
   if (!canEdit(role)) return forbidden(req, res, D);
 
-  const body = req.body || {};
+  if (!namesAnyField(req.body, PHOTO_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
+  const body = req.body;
   const data = {};
+  if (!isTextValue(body.caption)) return badRequest(req, res, D, EVENT_MESSAGES.malformedData);
   if (body.caption !== undefined) data.caption = sanitizeText(body.caption, { maxLength: CAPTION_MAX });
   // Its tags, the whole list (utils/photoTags.js; 15 Dec 2026)
   if (body.tags !== undefined) {

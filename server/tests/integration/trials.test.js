@@ -7,7 +7,8 @@ import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // A fake Stripe: records each call and keeps subscriptions in memory
-const fake = vi.hoisted(() => ({ calls: [], subscriptions: new Map(), next: 1 }));
+// (and the cards given, for one free trial per card)
+const fake = vi.hoisted(() => ({ calls: [], subscriptions: new Map(), paymentMethods: new Map(), customerCards: new Map(), next: 1 }));
 
 vi.mock('stripe', async (importOriginal) => {
   const actual = await importOriginal();
@@ -33,7 +34,11 @@ vi.mock('stripe', async (importOriginal) => {
   };
   class FakeStripe {
     constructor() {
-      this.customers = { create: record('customers.create', (params) => ({ id: `cus_fake_${fake.next++}`, ...params })) };
+      this.customers = {
+        create: record('customers.create', (params) => ({ id: `cus_fake_${fake.next++}`, ...params })),
+        listPaymentMethods: record('customers.listPaymentMethods', (customer) => ({ data: fake.customerCards.has(customer) ? [fake.customerCards.get(customer)] : [] })),
+      };
+      this.paymentMethods = { retrieve: record('paymentMethods.retrieve', (id) => fake.paymentMethods.get(id)) };
       this.checkout = {
         sessions: {
           create: record('checkout.sessions.create', () => ({ id: `cs_fake_${fake.next++}`, url: 'https://checkout.stripe.test/c/pay/cs_trial' })),
@@ -45,6 +50,13 @@ vi.mock('stripe', async (importOriginal) => {
         retrieve: record('subscriptions.retrieve', (id) => fake.subscriptions.get(id)),
         list: record('subscriptions.list', (params) => ({ data: [...fake.subscriptions.values()].filter((sub) => sub.customer === params.customer) })),
         update: record('subscriptions.update', update),
+        cancel: record('subscriptions.cancel', (id) => {
+          const sub = fake.subscriptions.get(id);
+          if (!sub) throw Object.assign(new Error('No such subscription'), { code: 'resource_missing' });
+          const ended = { ...sub, status: 'canceled', ended_at: Math.floor(Date.now() / 1000) };
+          fake.subscriptions.set(id, ended);
+          return ended;
+        }),
       };
     }
   }
@@ -80,6 +92,8 @@ let eventCounter = 0;
 const promoIds = [];
 afterAll(async () => {
   await prisma.stripeEvent.deleteMany({ where: { id: { in: eventIds } } });
+  // A card's rows outlive their account (SET NULL): these tests' own go
+  await prisma.trialCard.deleteMany({ where: { stripeSubscriptionId: { startsWith: `sub_tc_${RUN}` } } });
   await cleanUp();
   await prisma.promoCode.deleteMany({ where: { id: { in: promoIds } } });
 });
@@ -364,5 +378,131 @@ describe('the reminders before the first payment', () => {
     expect(trialEmailsTo(paying.user.email)).toHaveLength(0);
     // The paying member has no trial to show either
     expect(data(await paying.agent.get('/api/billing/trial')).trial).toBeNull();
+  });
+});
+
+// 26 Dec 2026, the user's wish: one free trial per card. Stripe's fingerprint for a card is the
+// same whatever account gives it, so a new email with the same card gets no second free trial:
+// its subscription is cancelled while nothing has been charged, and the account is told.
+describe('one free trial per card', () => {
+  /** A card Stripe has, by its fingerprint (`type` another kind than a card, for one with none). */
+  function card(label, fingerprint, { type = 'card' } = {}) {
+    const id = `pm_tc_${RUN}_${label}`;
+    const pm = { id, object: 'payment_method', type, ...(type === 'card' ? { card: { brand: 'visa', last4: '4242', fingerprint } } : { [type]: {} }) };
+    fake.paymentMethods.set(id, pm);
+    return pm;
+  }
+
+  /** A Checkout's subscription in its free days, on `pm` (its own default, or else the customer's first card). */
+  function freeDays(label, user, pm, { onCustomer = false, plan = 'price_tr_premium_month' } = {}) {
+    const sub = subscription({ id: `sub_tc_${RUN}_${label}`, customer: `cus_tc_${RUN}_${label}`, userId: user.id, status: 'trialing', lines: [[plan, 1]], trialDays: 30 });
+    const withCard = { ...sub, metadata: { userId: user.id, freeDays: '1' }, default_payment_method: onCustomer ? null : pm.id };
+    if (onCustomer) fake.customerCards.set(sub.customer, pm);
+    fake.subscriptions.set(sub.id, withCard);
+    return withCard;
+  }
+
+  const refusalEmailsTo = (email) => trialEmailsTo(email).filter((e) => e.template === 'trialRefusedEmail');
+
+  it('the Checkout marks its free days, so the webhook checks the card', async () => {
+    const { agent, user } = await signUp('Card marked');
+    expect((await agent.post('/api/billing/trials').send({ plan: 'PREMIUM' })).status).toBe(200);
+    const [params] = callsTo('checkout.sessions.create').at(-1).args;
+    expect(params.subscription_data.metadata).toEqual({ userId: user.id, freeDays: '1' });
+  });
+
+  it('a second account with the same card has its trial cancelled before anything is charged, and is told once', async () => {
+    const fingerprint = `fp_${RUN}_shared`;
+    const first = await signUp('Card first');
+    const firstSub = freeDays('first', first.user, card('first', fingerprint));
+    expect((await sendEvent('customer.subscription.created', firstSub)).status).toBe(200);
+    expect(await billingOf(first.agent)).toMatchObject({ plan: 'PREMIUM', status: 'trialing', trialRefused: null });
+    // Kept as a hash of the fingerprint, never the fingerprint itself
+    const kept = await prisma.trialCard.findUnique({ where: { stripeSubscriptionId: firstSub.id } });
+    expect(kept).toMatchObject({ userId: first.user.id, refusedAt: null });
+    expect(kept.cardHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(kept.cardHash).not.toContain(fingerprint);
+    expect(callsTo('subscriptions.cancel')).toHaveLength(0);
+
+    // A new email, the same card (not verified yet: a trial needs no verified address)
+    const second = await signUp('Card second', { verified: false });
+    const secondSub = freeDays('second', second.user, card('second', fingerprint));
+    expect((await sendEvent('customer.subscription.created', secondSub)).status).toBe(200);
+    expect(callsTo('subscriptions.cancel').map((c) => c.args[0])).toEqual([secondSub.id]);
+    expect(fake.subscriptions.get(secondSub.id).status).toBe('canceled');
+    const billing = await billingOf(second.agent);
+    // Nothing given and nothing used: no plan tried, so another card may still start one
+    expect(billing).toMatchObject({ plan: 'FREE', status: 'canceled', trial: null, trials: ['REGULAR', 'PREMIUM'] });
+    expect(billing.trialRefused).toEqual({ at: expect.any(String) });
+    expect(data(await second.agent.get('/api/billing/trial'))).toMatchObject({ trial: null, trialRefused: { at: billing.trialRefused.at } });
+    expect(await prisma.planTrial.count({ where: { userId: second.user.id } })).toBe(0);
+    await vi.waitFor(() => expect(refusalEmailsTo(second.email)).toHaveLength(1));
+    expect(refusalEmailsTo(second.email)[0]).toMatchObject({
+      subject: 'Your free trial wasn’t started',
+      context: expect.objectContaining({ greeting: 'Hello Card second,', paidPlans: 'Business or First Class' }),
+    });
+
+    // Stripe's later news about it changes nothing more: no second cancel, no second email
+    fake.calls.length = 0;
+    expect((await sendEvent('customer.subscription.updated', secondSub)).status).toBe(200);
+    expect((await sendEvent('customer.subscription.deleted', fake.subscriptions.get(secondSub.id))).status).toBe(200);
+    expect(callsTo('subscriptions.cancel')).toHaveLength(0);
+    expect(callsTo('paymentMethods.retrieve')).toHaveLength(0);
+    expect(await billingOf(second.agent)).toMatchObject({ plan: 'FREE', trials: ['REGULAR', 'PREMIUM'], trialRefused: { at: billing.trialRefused.at } });
+    expect(refusalEmailsTo(second.email)).toHaveLength(1);
+    // The first account's trial goes on
+    expect(await billingOf(first.agent)).toMatchObject({ plan: 'PREMIUM', status: 'trialing' });
+
+    // Another card goes through, and the notice goes with it
+    const other = freeDays('second-other', second.user, card('second-other', `fp_${RUN}_other`));
+    expect((await sendEvent('customer.subscription.created', other)).status).toBe(200);
+    expect(await billingOf(second.agent)).toMatchObject({ plan: 'PREMIUM', status: 'trialing', trialRefused: null });
+  });
+
+  it('the same account may use its card again; a deleted account’s card stays used; a card with no fingerprint goes through', async () => {
+    const fingerprint = `fp_${RUN}_kept`;
+    const owner = await signUp('Card owner');
+    const firstSub = freeDays('owner', owner.user, card('owner', fingerprint), { plan: 'price_tr_regular_month' });
+    await sendEvent('customer.subscription.created', firstSub);
+    // Its own card again, on a later subscription: the account's own rules decide, not the card
+    fake.subscriptions.set(firstSub.id, { ...firstSub, status: 'canceled' });
+    await sendEvent('customer.subscription.deleted', fake.subscriptions.get(firstSub.id));
+    const again = freeDays('owner-again', owner.user, card('owner-again', fingerprint));
+    expect((await sendEvent('customer.subscription.created', again)).status).toBe(200);
+    expect(await billingOf(owner.agent)).toMatchObject({ plan: 'PREMIUM', status: 'trialing', trialRefused: null });
+
+    // The account goes; its card is still one that had a free trial
+    await prisma.user.delete({ where: { id: owner.user.id } });
+    expect(await prisma.trialCard.findUnique({ where: { stripeSubscriptionId: again.id } })).toMatchObject({ userId: null, refusedAt: null });
+    const after = await signUp('Card after');
+    // The card found on the customer, when the subscription has no default of its own
+    const afterSub = freeDays('after', after.user, card('after', fingerprint), { onCustomer: true });
+    expect((await sendEvent('customer.subscription.created', afterSub)).status).toBe(200);
+    expect(callsTo('customers.listPaymentMethods').at(-1).args[0]).toBe(afterSub.customer);
+    expect(await billingOf(after.agent)).toMatchObject({ plan: 'FREE', trialRefused: { at: expect.any(String) } });
+
+    // Stripe gives no fingerprint (Link keeps the card to itself): nothing to tell it by
+    const linked = await signUp('Card linked');
+    const linkedSub = freeDays('linked', linked.user, card('linked', null, { type: 'link' }));
+    expect((await sendEvent('customer.subscription.created', linkedSub)).status).toBe(200);
+    expect(await billingOf(linked.agent)).toMatchObject({ plan: 'PREMIUM', status: 'trialing', trialRefused: null });
+    expect(await prisma.trialCard.count({ where: { userId: linked.user.id } })).toBe(0);
+  });
+
+  it('a paying member’s own move to First Class in a trial is never checked', async () => {
+    const fingerprint = `fp_${RUN}_member`;
+    const someone = await signUp('Card someone');
+    await sendEvent('customer.subscription.created', freeDays('someone', someone.user, card('someone', fingerprint)));
+    // A Business member's subscription, no free days from a Checkout: its trial of First Class
+    // is a change to it (POST /billing/trials), so its card is never looked at
+    const member = await signUp('Card member');
+    const paid = subscription({ id: `sub_tc_${RUN}_member`, customer: `cus_tc_${RUN}_member`, userId: member.user.id, lines: [['price_tr_regular_month', 1]] });
+    fake.subscriptions.set(paid.id, { ...paid, default_payment_method: card('member', fingerprint).id });
+    await sendEvent('customer.subscription.created', fake.subscriptions.get(paid.id));
+    fake.calls.length = 0;
+    expect((await member.agent.post('/api/billing/trials').send({ plan: 'PREMIUM' })).status).toBe(200);
+    expect(callsTo('paymentMethods.retrieve')).toHaveLength(0);
+    expect(callsTo('subscriptions.cancel')).toHaveLength(0);
+    expect(await billingOf(member.agent)).toMatchObject({ plan: 'PREMIUM', status: 'trialing', trialRefused: null });
   });
 });

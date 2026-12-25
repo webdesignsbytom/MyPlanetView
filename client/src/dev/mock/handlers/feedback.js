@@ -17,6 +17,7 @@ import {
   parseFeedbackInput,
   parseFeedbackUpdate,
 } from '../feedback';
+import { clamp } from '../../../utils/functions/numbers.js';
 
 const PAGE_DEFAULT = 30;
 const signedOut = () => fail(401, 'No valid session. Please sign in.');
@@ -76,7 +77,7 @@ export function registerFeedbackRoutes() {
     const kind = !query?.kind || query.kind === 'ALL' ? null : query.kind;
     if (status && !FEEDBACK_STATUSES.includes(status)) return fail(400, M.feedbackStatusInvalid);
     if (kind && !FEEDBACK_KINDS.includes(kind)) return fail(400, M.feedbackKindInvalid);
-    const take = Math.min(100, Math.max(1, Number(query?.limit) || PAGE_DEFAULT));
+    const take = clamp(Number(query?.limit) || PAGE_DEFAULT, 1, 100);
     const all = reports()
       .filter((r) => (!status || r.status === status) && (!kind || r.kind === kind))
       .sort(newestFirst);

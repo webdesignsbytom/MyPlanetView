@@ -1,6 +1,7 @@
 // "Guess where I was": the client's copy of the server's scoring (utils/guess/guessScoring.js).
 import { describe, expect, it } from 'vitest';
-import { distanceKm, guessMatches, leaderboardView, roundPoints, scoreGuess } from '@/utils/guess/guessScoring';
+import { guessMatches, leaderboardView, roundPoints, scoreGuess } from '@/utils/guess/guessScoring';
+import { distanceKm } from '@/utils/functions/distance';
 
 const PARIS = { latitude: 48.86, longitude: 2.35 };
 const ROME = { latitude: 41.9, longitude: 12.5 };

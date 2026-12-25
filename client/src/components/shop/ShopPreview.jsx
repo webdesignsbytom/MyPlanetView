@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 // Utils
 import { drawProductPreview, productPicture, seenPrint, shopPictureFor } from '@/utils/shop/shopDrawing';
 import { FULL_CROP, MAX_ZOOM, MUG_SIDE_SHARE, cropBox, moveCrop, printTarget } from '@/utils/shop/shopRules';
+import { clamp } from '@/utils/functions/numbers';
 
 // A share of the window an arrow key moves it
 const KEY_STEP = 0.04;
@@ -90,7 +91,7 @@ function ShopPreview({ source, product, variant, printFile, orientation, layout,
       move(...moves[e.key]);
     } else if (e.key === '+' || e.key === '=' || e.key === '-') {
       e.preventDefault();
-      const zoom = Math.min(MAX_ZOOM, Math.max(1, (crop.zoom ?? 1) + (e.key === '-' ? -0.25 : 0.25)));
+      const zoom = clamp((crop.zoom ?? 1) + (e.key === '-' ? -0.25 : 0.25), 1, MAX_ZOOM);
       onCropChange({ ...crop, zoom });
     }
   };

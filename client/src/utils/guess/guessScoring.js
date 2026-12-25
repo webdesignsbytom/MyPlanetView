@@ -2,6 +2,7 @@
 // (dev/mock/handlers/guessGames.js), and its limits for the forms. Change both together. Pure.
 import { REGION_PARENT } from '@/utils/map/regionPlaces';
 import { UK, isUkNation } from '@/utils/map/ukNations';
+import { distanceKm } from '@/utils/functions/distance';
 
 export const GUESS_ROUNDS_MIN = 3;
 export const GUESS_ROUNDS_MAX = 10;
@@ -11,17 +12,6 @@ export const GUESS_NAME_MAX = 30;
 export const GUESS_LEADERBOARD_SIZE = 20;
 export const GUESS_DEFAULT_TITLE = 'Guess where I was';
 export const ROUND_MAX_POINTS = 1000;
-
-const EARTH_RADIUS_KM = 6371.0088;
-const rad = (deg) => (deg * Math.PI) / 180;
-
-/** The great-circle distance between two `{ latitude, longitude }`, in km. */
-export function distanceKm(a, b) {
-  const dLat = rad(b.latitude - a.latitude);
-  const dLng = rad(b.longitude - a.longitude);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLng / 2) ** 2;
-  return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
-}
 
 /** 1,000 for the right place, else up to 800, fewer the further the guess was. */
 export function roundPoints({ correct, distanceKm: km }) {

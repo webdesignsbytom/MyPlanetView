@@ -4,6 +4,7 @@
 // between 40 and 150 px (times its size).
 import { placeOnCountryMap } from './countryMapGeo';
 import { REFERENCE_PX_PER_UNIT } from './projection';
+import { clamp } from '../functions/numbers.js';
 
 export const MODEL_PX = 64;
 export const MODEL_MIN_PX = 40;
@@ -30,7 +31,7 @@ export function modelsInDrawOrder(geo, models) {
 }
 
 /** The model's height on screen, in CSS pixels, at a zoom. */
-export const modelPx = (model, zoom) => Math.min(MODEL_MAX_PX, Math.max(MODEL_MIN_PX, MODEL_PX * Math.sqrt(zoom))) * model.size;
+export const modelPx = (model, zoom) => clamp(MODEL_PX * Math.sqrt(zoom), MODEL_MIN_PX, MODEL_MAX_PX) * model.size;
 
 /**
  * The model's picture on the canvas at a zoom, standing with its tile's middle (`anchor`) on

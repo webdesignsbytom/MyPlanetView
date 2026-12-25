@@ -19,6 +19,7 @@ import {
   showsAllowed,
   showsFullMessage,
 } from '@/utils/shows/showRules';
+import { clamp } from '@/utils/functions/numbers';
 
 const NOT_FOUND = 'That slideshow isn’t there any more. Ask whoever sent it for a new link.';
 const MAP_NOT_FOUND = 'This map could not be found.';
@@ -163,7 +164,7 @@ export function registerPhotoShowRoutes() {
     if (order !== 'show' && order !== 'shuffle') return fail(400, BAD);
     const seed = order === 'shuffle' ? parseShuffleSeed(query.seed) : null;
     if (order === 'shuffle' && seed === null) return fail(400, BAD);
-    const size = Math.min(Math.max(Number(query.limit) || 30, 1), 60);
+    const size = clamp(Number(query.limit) || 30, 1, 60);
     const byId = new Map(playable(show).map((p) => [p.id, p]));
     const ids = [...byId.keys()];
     const slice = pageAfter(order === 'shuffle' ? shuffled(ids, seed) : ids, query.cursor, size);

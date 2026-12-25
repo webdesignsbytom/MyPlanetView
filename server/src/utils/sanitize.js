@@ -1,4 +1,5 @@
 // Input sanitization (normalize, strip tags, cap length)
+import { clamp } from './numbers.js';
 
 const HTML_TAG_PATTERN = new RegExp('<[^>]*>', 'g');
 const CONTROL_CHAR_CODES = [
@@ -54,7 +55,7 @@ export function normalizeEmail(value) {
 export function clampInt(value, { min, max, fallback }) {
   const n = Number.parseInt(value, 10);
   if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, n));
+  return clamp(n, min, max);
 }
 
 export function coerceBoolean(value, fallback = true) {

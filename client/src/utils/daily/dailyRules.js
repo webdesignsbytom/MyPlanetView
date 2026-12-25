@@ -4,11 +4,11 @@
 import { DAILY_ORDER } from './dailyOrder';
 import { COUNTRY_BY_CODE, PLAIN_COUNTRIES } from '@/utils/map/countries';
 import { positionFromMap } from '@/utils/map/projection';
-import { distanceKm } from '@/utils/guess/guessScoring';
 import { UK, isUkNation } from '@/utils/map/ukNations';
 import { COUNTRY_ALIASES, plainWords } from '@/utils/map/placeSearch';
 import { DAY_MS } from '@/utils/functions/time';
 import { parseDay, toDateOnly } from '@/utils/functions/dates';
+import { distanceKm } from '@/utils/functions/distance';
 
 /**
  * The first landmark's day (UTC): the order starts there. Its place in the order (`number` below)

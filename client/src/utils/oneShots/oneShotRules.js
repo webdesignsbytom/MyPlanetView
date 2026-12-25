@@ -4,6 +4,7 @@
 import { BIG_FIVE, ONE_SHOTS, ONE_SHOT_BY_KEY } from './oneShotItems';
 import { parseMomentDate } from '@/utils/moments/momentDates';
 import { serverText } from '@/utils/regex/regex';
+import { clamp } from '@/utils/functions/numbers';
 
 export const ONE_SHOT_NOTES_MAX = 500;
 export const ONE_SHOT_TRAVELLERS_MAX = 20;
@@ -79,7 +80,7 @@ const toPoint = ([x, y, z]) => ({
 export function greatCirclePoints(from, to, steps = 96) {
   const a = toVector(from);
   const b = toVector(to);
-  const dot = Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
+  const dot = clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1);
   const angle = Math.acos(dot);
   if (angle < 1e-6) return [toPoint(a), toPoint(b)];
   const sin = Math.sin(angle);

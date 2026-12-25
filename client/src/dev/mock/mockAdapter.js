@@ -168,6 +168,24 @@ const NEEDS_VERIFIED_EMAIL = new Set([
 /** The 403 for a signed-in user whose email address isn't verified, else null. */
 export const verifyFirst = () => (session.signedIn && me().emailVerified !== true ? fail(403, VERIFY_EMAIL_FIRST) : null);
 
+// As the server (utils/changeBody.js, EVENT_MESSAGES.nothingToChange; 26 Dec 2026): a change
+// naming none of the fields its route changes is a 400, not "done" with nothing changed
+export const NOTHING_TO_CHANGE = 'There was nothing to change. Please check the details and try again.';
+/** The 400 for a change whose body names none of `fields`, else null. */
+export const nothingToChange = (body, fields) =>
+  body !== null && typeof body === 'object' && !Array.isArray(body) && fields.some((f) => Object.hasOwn(body, f) && body[f] !== undefined)
+    ? null
+    : fail(400, NOTHING_TO_CHANGE);
+
+// As the server's isTextValue: a text field's value is left out, null, text or a number; an
+// object, a list or true/false is refused rather than read as no text (which wipes it)
+export const NOT_TEXT = "Some details weren't in the right format. Please check them and try again.";
+/** The 400 for a text field's value that isn't text, else null. */
+export const notText = (value) =>
+  value === undefined || value === null || typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value))
+    ? null
+    : fail(400, NOT_TEXT);
+
 // Routes
 const routes = [];
 export function route(method, pattern, handler) {

@@ -11,9 +11,10 @@
 import { projectToMap } from '@/utils/map/projection';
 import { poleAt } from '@/utils/map/specialPlaces';
 import { regionParent } from '@/utils/map/regionPlaces';
+import { distanceMeters } from '@/utils/functions/distance';
+import { clamp } from '@/utils/functions/numbers';
 
 export const COASTLINE_TOLERANCE = 6;
-const EARTH_RADIUS_M = 6371000;
 
 // Countries too small to have a shape, and islands the map doesn't draw (Bioko, and Greek
 // islands off Turkey too small for Natural Earth's 1:50m data)
@@ -37,14 +38,6 @@ const UNDRAWN_ISLANDS = [
   { code: 'GR', latitude: 37.46, longitude: 26.97, radiusM: 3500 },
   { code: 'GR', latitude: 37.293, longitude: 27.088, radiusM: 1500 },
 ];
-
-const toRadians = (d) => (d * Math.PI) / 180;
-function haversineMeters(lat1, lng1, lat2, lng2) {
-  const dLat = toRadians(lat2 - lat1);
-  const dLng = toRadians(lng2 - lng1);
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(a)));
-}
 
 // SVG path data (M, L, H, V and Z, absolute or relative) -> polygons, points to 0.1
 function parsePath(d) {
@@ -147,7 +140,7 @@ const distanceToSegment = (px, py, [ax, ay], [bx, by]) => {
   const dx = bx - ax;
   const dy = by - ay;
   const lengthSq = dx * dx + dy * dy;
-  const t = lengthSq ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSq)) : 0;
+  const t = lengthSq ? clamp(((px - ax) * dx + (py - ay) * dy) / lengthSq, 0, 1) : 0;
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 };
 
@@ -229,7 +222,7 @@ export async function countryAtPosition(latitude, longitude) {
   const countries = await loadIndex();
   const shaped = new Set(countries.map((c) => c.code));
   const small = [...DECIDED_PLACES, ...SMALL_COUNTRIES.filter((c) => !shaped.has(c.code)), ...UNDRAWN_ISLANDS].find(
-    (c) => haversineMeters(latitude, longitude, c.latitude, c.longitude) <= c.radiusM,
+    (c) => distanceMeters(latitude, longitude, c.latitude, c.longitude) <= c.radiusM,
   );
   return small?.code ?? countryAtMapPoint(countries, point.x, point.y);
 }

@@ -9,6 +9,7 @@ import { countsAsVisited } from '@/utils/map/visitStatus';
 import { countedCountryCodes } from '@/utils/map/ukNations';
 import { isSpecialPlace } from '@/utils/map/specialPlaces';
 import { passportPageOrder } from '@/utils/passport/passportOrder';
+import { clamp } from '@/utils/functions/numbers';
 
 export const VIDEO_WIDTH = 1080;
 export const VIDEO_HEIGHT = 1920;
@@ -22,8 +23,6 @@ export const VIDEO_KINDS = Object.freeze([
   Object.freeze({ id: 'passport', name: 'Passport', blurb: 'Your passport flicked through, page by page, the stamps landing.' }),
 ]);
 export const videoKind = (id) => VIDEO_KINDS.find((kind) => kind.id === id) ?? VIDEO_KINDS[0];
-
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 /** How many frames a video of `seconds` has. */
 export const frameCount = (seconds, fps = VIDEO_FPS) => Math.max(1, Math.round(seconds * fps));
@@ -173,7 +172,7 @@ export function passportPlan(passport, { seconds } = {}) {
   const open = PASSPORT_OPEN_SECONDS * shrink;
   const end = PASSPORT_END_SECONDS * shrink;
   const room = total - cover - open - end;
-  const fits = seconds > 0 ? all.length : Math.min(all.length, Math.max(1, Math.floor(room / PASSPORT_MIN_PAGE_SECONDS)));
+  const fits = seconds > 0 ? all.length : clamp(Math.floor(room / PASSPORT_MIN_PAGE_SECONDS), 1, all.length);
   const shown = all.slice(0, fits);
   const pageSeconds = shown.length ? room / shown.length : 0;
   const pages = shown.map((page, i) => {

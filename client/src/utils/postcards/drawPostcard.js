@@ -18,6 +18,7 @@ import '@/styles/handwriting-fonts.css';
 import { POSTCARD_DEFAULT_FRONT_FONT, POSTCARD_DEFAULT_MESSAGE_FONT, POSTCARD_DEFAULT_STYLE, isTicketStyle } from './postcardRules';
 import { drawPostageStamp, postcardStampUrl } from './postcardStamp';
 import { dayAndMonth } from '@/utils/functions/dates';
+import { clamp } from '@/utils/functions/numbers';
 
 export const POSTCARD_WIDTH = 1200;
 export const POSTCARD_HEIGHT = 800;
@@ -382,7 +383,7 @@ function drawRibbon(ctx, text, { x, y, size, minX = 0, maxX = W }, p) {
     measure();
   }
   // The left tail reaches 1.4 notches left of the ribbon, the right 1.4 right of it
-  x = Math.min(Math.max(x, minX + notch * 1.4), maxX - width - notch * 1.4);
+  x = clamp(x, minX + notch * 1.4, maxX - width - notch * 1.4);
   ctx.translate(x, y);
   ctx.rotate(-0.05);
   // The tails behind, a shade darker
@@ -449,8 +450,8 @@ export function drawFront(ctx, card, art, images) {
   const { size, lines } = blockLetterLines(ctx, words.name, { width, face });
   const lineGap = Math.round(size * 0.98);
   const blockHeight = lines.length * lineGap;
-  const ribbonSize = Math.round(Math.min(58, Math.max(38, size * 0.3)));
-  const subtitleSize = words.subtitle ? Math.round(Math.min(56, Math.max(34, size * 0.26))) : 0;
+  const ribbonSize = Math.round(clamp(size * 0.3, 38, 58));
+  const subtitleSize = words.subtitle ? Math.round(clamp(size * 0.26, 34, 56)) : 0;
   const total = ribbonSize * 1.6 + blockHeight + (subtitleSize ? subtitleSize * 1.5 : 0);
   const top = Math.max(box.y + 40, (H - total) / 2) + ribbonSize * 1.6;
 

@@ -35,6 +35,7 @@ export const TEMPLATE_MAILBOX = {
   onThisDayEmail: 'memories',
   tripShareEmail: 'memories',
   trialEndingEmail: 'billing',
+  trialRefusedEmail: 'billing',
   giftEmail: 'billing',
   dealEmail: 'billing',
   shopOrderEmail: 'orders',

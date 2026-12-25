@@ -24,6 +24,7 @@ import { designsView } from './mapDesigns';
 import { tickedCapitalKeys } from './capitals';
 import { compareMoments } from '@/utils/moments/momentDates';
 import { PLACE_POSITIONS, countriesInWorld, daysAway, homeOf, lifeAwayShare, travelExtras } from './travelStats';
+import { clamp } from '@/utils/functions/numbers';
 
 export const slugify = (text) =>
   String(text)
@@ -289,7 +290,7 @@ export function photoPage(
   };
   const withBest = best === '1' || best === 'true';
   if (withBest && (!allowBest || !atLeast(role, 'EDITOR'))) return NO_BEST;
-  const size = Math.min(Math.max(Number(limit) || 30, 1), withBest ? 200 : 60);
+  const size = clamp(Number(limit) || 30, 1, withBest ? 200 : 60);
   const onlyUnplaced = unplaced === '1' || unplaced === 'true';
   if (unplaced !== undefined && !onlyUnplaced && unplaced !== '0' && unplaced !== 'false') return BAD_FILTER;
   if (onlyUnplaced && country !== undefined) return BAD_FILTER;
@@ -757,10 +758,3 @@ export function markParentsVisited(mapId, countryCode, status) {
   return markVisited(mapId, parent, 'MANUAL');
 }
 
-export function distanceM(lat1, lng1, lat2, lng2) {
-  const toRad = (d) => (d * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * 6371000 * Math.asin(Math.sqrt(h));
-}

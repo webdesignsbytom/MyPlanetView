@@ -9,6 +9,7 @@ import { landmarkPlace, placeOnMap } from '@/utils/map/ukNations';
 import { parseMomentSpot, spotFitsPlace, spotView } from './momentSpots';
 import { parsePeopleMet } from '@/utils/moments/peopleMet';
 import { isDay } from '@/utils/functions/dates';
+import { clamp } from '@/utils/functions/numbers';
 
 // The server's EVENT_MESSAGES
 export const MOMENT_MESSAGES = {
@@ -86,7 +87,7 @@ export function momentView(moment, { role, photoAccess }) {
 
 const clampLimit = (value) => {
   const n = Number.parseInt(value, 10);
-  return Number.isFinite(n) ? Math.min(MOMENT_PAGE_MAX, Math.max(1, n)) : MOMENT_PAGE_DEFAULT;
+  return Number.isFinite(n) ? clamp(n, 1, MOMENT_PAGE_MAX) : MOMENT_PAGE_DEFAULT;
 };
 
 /**

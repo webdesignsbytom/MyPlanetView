@@ -7,10 +7,11 @@ import { capitalByKey, capitalPlace } from '@/utils/map/capitalRules';
 import { ONE_SHOT_BY_KEY } from '@/utils/oneShots/oneShotItems';
 import { inWindow, proofPhotoCounts } from '@/utils/challenges/challengeRules';
 import { CAPITAL_SUGGESTION_KM, photoSquares } from './capitals';
-import { PLACE_POSITIONS, distanceKm, homeOf, tripDays, tripDistanceKm, untrippedKm } from './travelStats';
+import { PLACE_POSITIONS, homeOf, tripDays, tripDistanceKm, untrippedKm } from './travelStats';
 import { tickPhotoIds } from './handlers/oneShots';
 import { landmarkById } from './views';
 import { DAY_MS } from '@/utils/functions/time';
+import { distanceKm } from '@/utils/functions/distance';
 
 const COUNTED = ['VISITED', 'LIVED'];
 const time = (value) => (value == null ? null : new Date(value).getTime());

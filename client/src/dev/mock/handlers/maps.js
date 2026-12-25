@@ -1,5 +1,5 @@
 // Mock mode only: maps, travellers, visits, stats, and the map's trips and photos.
-import { deny, fail, ok, route } from '../mockAdapter';
+import { deny, fail, nothingToChange, ok, route } from '../mockAdapter';
 import { COVER_COLOURS, COVER_LETTERINGS } from '@/utils/passport/passportBook';
 import { SCRAPBOOK_DESIGNS } from '@/utils/scrapbook/scrapbookDesigns';
 import { countryListPages } from '../countryLists';
@@ -38,7 +38,6 @@ import {
   LANDMARK_ROWS,
   atLeast,
   countryExists,
-  distanceM,
   mapRole,
   mapStats,
   mapSummary,
@@ -59,6 +58,7 @@ import { MAP_BIN_DAYS, binCutoff, binPurgeAt, binnedMapView } from '../mapBin';
 import { photoGroupsView } from '../photoGroups';
 import { DAY_MS } from '@/utils/functions/time';
 import { isDay, toDateOnly } from '@/utils/functions/dates';
+import { distanceMeters } from '@/utils/functions/distance';
 
 const GROUP_TYPES = ['SOLO', 'COUPLE', 'FAMILY'];
 const VISIT_STATUSES = ['VISITED', 'LIVED', 'WANT_TO_GO'];
@@ -404,6 +404,12 @@ export function registerMapRoutes() {
     const role = mapRole(map);
     const denied = deny(role, 'CO_OWNER', NOT_FOUND);
     if (denied) return denied;
+    // As the server's MAP_CHANGE_FIELDS
+    const empty = nothingToChange(body, [
+      'name', 'groupType', 'homeCountryCode', 'style', 'seasonStyle', 'christmasSwapped', 'passportColour',
+      'passportLettering', 'scrapbookDesign', 'visitedLook', 'visitedColour', 'visitedFinish', 'splitUk',
+    ]);
+    if (empty) return empty;
     // Everything is checked before anything changes, as on the server
     const name = body.name !== undefined ? cleanText(body.name, 80) : null;
     if (body.name !== undefined && !name) return fail(400, 'Give the map a name.');
@@ -923,7 +929,7 @@ export function registerMapRoutes() {
     const newPlace = markPhotoPlace(map.id, countryCode, photoDay({ takenOn: body.takenOn, takenAt: photo.takenAt }));
     if (hasGps) {
       LANDMARK_ROWS.forEach((lm) => {
-        const d = distanceM(body.latitude, body.longitude, lm.latitude, lm.longitude);
+        const d = distanceMeters(body.latitude, body.longitude, lm.latitude, lm.longitude);
         if (d <= lm.matchRadiusM) {
           db.photoLandmarks.push({ photoId: photo.id, mapId: map.id, landmarkId: lm.id, source: 'GPS', distanceM: Math.round(d), confirmed: false, confirmedAt: null });
         }

@@ -12,8 +12,8 @@
 // two are the same; change both together.
 import AIRPORTS from '../data/airports.json' with { type: 'json' };
 import { CAPITALS } from './capitals.js';
-import { distanceKm } from './travelStats.js';
 import { toDateOnly } from './dates.js';
+import { distanceKm } from './distance.js';
 
 // An airport's row: [name, city, place, latitude, longitude, UK nation]
 const AIRPORT_ROWS = AIRPORTS;

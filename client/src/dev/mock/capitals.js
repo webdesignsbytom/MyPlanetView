@@ -3,17 +3,9 @@
 import { CAPITALS } from '@/utils/map/capitalRules';
 import { placeOnMap } from '@/utils/map/ukNations';
 import { getDb } from './store';
+import { distanceMeters } from '@/utils/functions/distance';
 
 export const CAPITAL_SUGGESTION_KM = 20;
-
-// The great-circle distance in metres (the server's landmarkMatch.js haversineMeters)
-function haversineMeters(lat1, lng1, lat2, lng2) {
-  const toRad = (deg) => (deg * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * 6371000 * Math.asin(Math.sqrt(a));
-}
 
 /** The server's capitalSuggestions: `squares` `[{ countryCode, lat, lng, photos }]` -> `[{ key, photos }]`. */
 export function capitalSuggestions(squares = [], tickedKeys = []) {
@@ -26,7 +18,7 @@ export function capitalSuggestions(squares = [], tickedKeys = []) {
     const place = square.countryCode ? placeOnMap(square.countryCode, false) : null;
     for (const capital of CAPITALS) {
       if (ticked.has(capital.key) || (place && capital.countryCode !== place)) continue;
-      const km = haversineMeters(lat, lng, capital.lat, capital.lng) / 1000;
+      const km = distanceMeters(lat, lng, capital.lat, capital.lng) / 1000;
       if (km > CAPITAL_SUGGESTION_KM) continue;
       const kept = found.get(capital.key) ?? { key: capital.key, photos: 0, km };
       kept.photos += Number(square.photos) || 0;

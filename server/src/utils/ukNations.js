@@ -6,6 +6,7 @@
 // client/src/utils/map/ukNations.js; keep the two in step.
 import UK_NATION_OUTLINES from '../data/ukNations.json' with { type: 'json' };
 import { isRegion, regionParent } from './regionPlaces.js';
+import { clamp } from './numbers.js';
 
 export const UK = 'GB';
 export const UK_NATION_CODES = Object.freeze(['XE', 'XC', 'XW', 'XI']);
@@ -71,7 +72,7 @@ const distanceToRing = (ring, x, y, kx) => {
     const dx = (bx - ax) * kx;
     const dy = by - ay;
     const lengthSq = dx * dx + dy * dy;
-    const t = lengthSq ? Math.max(0, Math.min(1, (((x - ax) * kx) * dx + (y - ay) * dy) / lengthSq)) : 0;
+    const t = lengthSq ? clamp((((x - ax) * kx) * dx + (y - ay) * dy) / lengthSq, 0, 1) : 0;
     best = Math.min(best, Math.hypot((x - ax) * kx - t * dx, y - ay - t * dy));
   }
   return best;

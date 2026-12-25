@@ -5,6 +5,7 @@ import { FaCheck } from 'react-icons/fa';
 import CloseStamp from '@/components/common/CloseStamp';
 // Utils
 import { VISIT_STATUSES, VISIT_STATUS_LABELS } from '@/utils/map/visitStatus';
+import { clamp } from '@/utils/functions/numbers';
 
 const MARGIN = 8;
 const CHOICES = [...VISIT_STATUSES, { value: null, label: 'Not yet' }];
@@ -27,8 +28,8 @@ function StatePopover({ name, status, x, y, canEdit, landmarks = [], onChange, o
   useLayoutEffect(() => {
     const box = boxRef.current;
     if (!box) return;
-    const left = Math.min(Math.max(MARGIN, x + 12), window.innerWidth - box.offsetWidth - MARGIN);
-    const top = Math.min(Math.max(MARGIN, y + 12), window.innerHeight - box.offsetHeight - MARGIN);
+    const left = clamp(x + 12, MARGIN, window.innerWidth - box.offsetWidth - MARGIN);
+    const top = clamp(y + 12, MARGIN, window.innerHeight - box.offsetHeight - MARGIN);
     box.style.left = `${left}px`;
     box.style.top = `${top}px`;
   }, [x, y, name, landmarks.length]);

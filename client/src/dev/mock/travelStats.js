@@ -6,6 +6,7 @@ import { positionFromMap } from '@/utils/map/projection';
 import { placeOnMap } from '@/utils/map/ukNations';
 import { PARENT_PLACE } from '@/utils/map/specialPlaces';
 import { DAY_MS } from '@/utils/functions/time';
+import { distanceKm } from '@/utils/functions/distance';
 
 // Each place's pin as a real position, and how many countries the world has (as the server's
 // controllers/helpers/countries.js)
@@ -18,17 +19,6 @@ export const PLACE_POSITIONS = new Map(
 const WORLD_COUNTRIES = COUNTRIES.filter((c) => !c.kind || c.kind === 'COUNTRY').length;
 const UK_NATIONS = COUNTRIES.filter((c) => c.kind === 'NATION').length;
 export const countriesInWorld = (splitUk) => (splitUk ? WORLD_COUNTRIES - 1 + UK_NATIONS : WORLD_COUNTRIES);
-
-const EARTH_RADIUS_KM = 6371.0088;
-const rad = (deg) => (deg * Math.PI) / 180;
-
-/** The great-circle distance between two positions (`{ latitude, longitude }`), in km. */
-export function distanceKm(a, b) {
-  const dLat = rad(b.latitude - a.latitude);
-  const dLng = rad(b.longitude - a.longitude);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLng / 2) ** 2;
-  return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
-}
 
 // A date (a Date or "YYYY-MM-DD…") as a day number, or null
 function dayOf(value) {

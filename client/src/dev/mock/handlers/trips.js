@@ -1,7 +1,7 @@
 // Mock mode only: one trip, its travellers and stops, its photos, the trips shared
 // with you on their own, and group trips added to other maps ("Add to my map"). Every
 // change answers with the whole trip.
-import { deny, fail, ok, route } from '../mockAdapter';
+import { deny, fail, notText, nothingToChange, ok, route } from '../mockAdapter';
 import { getDb, me, newId, session } from '../store';
 import {
   atLeast,
@@ -102,6 +102,11 @@ export function registerTripRoutes() {
   route('PATCH', '/api/trips/:tripId', ({ params, body }) => {
     const { trip, role, reply } = loadTrip(params.tripId, 'EDITOR');
     if (reply) return reply;
+    // As the server's TRIP_CHANGE_FIELDS
+    const empty = nothingToChange(body, ['title', 'description', 'companions', 'status', 'startDate', 'endDate', 'coverPhotoId']);
+    if (empty) return empty;
+    const badText = notText(body.description);
+    if (badText) return badText;
     const datesProblem = editedTripDatesProblem(trip, body.startDate, body.endDate);
     if (datesProblem) return fail(400, datesProblem);
     // The people who came along, the whole list each time (null for none), as the server

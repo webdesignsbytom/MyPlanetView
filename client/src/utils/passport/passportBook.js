@@ -4,6 +4,7 @@
 import { countryName } from '@/utils/map/countries';
 import { formatDay } from '@/utils/functions/dates';
 import { plural } from '@/utils/functions/plural';
+import { clamp } from '@/utils/functions/numbers';
 
 /**
  * A stable number from a string (FNV-1a, then MurmurHash3's finaliser so every bit depends
@@ -181,7 +182,7 @@ export const BOOK_TALLER = 1.1;
 export function bookFitHeight({ viewport, top, bar, need = 0 }) {
   const room = viewport - bar - BOOK_GAP_PX - BAR_MARGIN_PX;
   const fits = room - BAR_MARGIN_PX;
-  const most = Math.max(BOOK_MIN_PX, Math.min(BOOK_MAX_PX, fits));
+  const most = clamp(fits, BOOK_MIN_PX, BOOK_MAX_PX);
   const firstView = (room - top) * BOOK_TALLER;
   const usual = Math.max(BOOK_MIN_PX, Math.min(most, firstView));
   return Math.round(Math.max(usual, Math.min(need, fits)));

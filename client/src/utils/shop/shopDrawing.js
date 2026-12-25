@@ -6,11 +6,10 @@
 import { SHOP_COLOURS } from '@/utils/constants/brandColours';
 import { SHOP_PICTURES } from './shopPictures';
 import { MUG_SIDE_SHARE, PRINT_FILE_QUALITY, cropBox, printFileSize, printTarget } from './shopRules';
+import { clamp } from '@/utils/functions/numbers';
 
 // A mug's band reaches this share of the way round; its two ends meet at the handle
 export const MUG_BAND_SHARE = 0.88;
-
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 /** The product photo a variant is drawn on (a framed poster's in its frame's colour) */
 export function shopPictureFor(product, variant) {
