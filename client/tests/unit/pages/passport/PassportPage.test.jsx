@@ -148,6 +148,11 @@ describe('PassportPage', () => {
       expect(link.className).toBe(NAVY_PILL);
       expect(link.querySelectorAll('svg')).toHaveLength(1);
     }
+    // Side by side where they fit across the words, one over the other beside the prints from lg,
+    // side by side again from 2xl (25 Dec 2026: side by side they pushed the title over the prints)
+    expect(document.querySelector('[data-passport-links]').className.split(' ')).toEqual(
+      expect.arrayContaining(['min-[44rem]:grid-flow-col', 'lg:grid-flow-row', '2xl:grid-flow-col']),
+    );
     // Nobody picks a stamp's photo here (24 Nov 2026, the user's wish)
     expect(book().getAttribute('data-props')).toBe('');
     expect(screen.queryByText(/choose/i)).toBeNull();
