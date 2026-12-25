@@ -188,9 +188,25 @@ describe('VideoPlayer', () => {
     expect(video.getAttribute('height')).toBe('1080');
   });
 
+  // 25 Dec 2026: in the photo viewer a big still pushed the words out of its area, unseen
+  it('keeps the words saying it can’t play in sight in the photo viewer, and says why in the console', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(<VideoPlayer fill photo={{ id: 'v', videoState: 'READY', videoUrl: '/v.m3u8', displayUrl: '/p.jpg' }} />);
+    act(() => useVideoSource.mock.lastCall[2]('hls.js: networkError manifestLoadError (HTTP 403)'));
+    expect(warn).toHaveBeenCalledWith('[VideoPlayer] This video can’t play:', 'hls.js: networkError manifestLoadError (HTTP 403)');
+    const box = document.querySelector('[data-video-failed]');
+    expect(box.className).toContain('min-h-0');
+    expect(box.className).toContain('grid-rows-[minmax(0,1fr)_auto]');
+    expect(screen.getByText('This browser can’t play this video.')).toBeTruthy();
+    warn.mockRestore();
+  });
+
   it('offers a plain file to download when this browser can’t play it', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(<VideoPlayer photo={{ id: 'v', videoState: 'READY', videoUrl: '/v.mp4' }} />);
     fireEvent.error(document.querySelector('video'));
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
     expect(screen.getByText('This browser can’t play this video.')).toBeTruthy();
     expect(screen.getByText('Download to watch').closest('a').getAttribute('href')).toBe('/v.mp4');
     expect(useVideoSource.mock.lastCall[1]).toBeNull();

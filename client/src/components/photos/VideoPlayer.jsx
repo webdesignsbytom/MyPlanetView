@@ -101,9 +101,9 @@ function VideoPlayer({ photo, checking = false, onRefresh, fill = false }) {
   }
 
   return (
-    <figure ref={boxRef} className={fill ? FILL_BOX : BOX} data-video-box=''>
+    // Keyed to the link, so a new link makes a new player: the video and its controls together
+    <figure key={photo.videoUrl} ref={boxRef} className={fill ? FILL_BOX : BOX} data-video-box=''>
       <video
-        key={photo.videoUrl}
         ref={videoRef}
         poster={photo.displayUrl || undefined}
         // Its own shape from the start, so its box doesn't change size as its poster and first
@@ -122,8 +122,7 @@ function VideoPlayer({ photo, checking = false, onRefresh, fill = false }) {
         onClick={() => togglePlay(videoRef.current)}
         className={`${frame} cursor-pointer ${FULLSCREEN_PICTURE}`}
       />
-      {/* Keyed to the link as the video is, so it follows the new element when the link changes */}
-      <VideoControls key={photo.videoUrl} videoRef={videoRef} boxRef={boxRef} durationS={photo.durationS} />
+      <VideoControls videoRef={videoRef} boxRef={boxRef} durationS={photo.durationS} />
     </figure>
   );
 }

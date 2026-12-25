@@ -229,7 +229,8 @@ It works like Google Docs.
 - **Kept by Mux, not R2** (16 Nov 2026, then in Cloudflare Stream; Mux since 25 Dec 2026, the user's choice: cheaper at the expected size, with watching free up to 100,000 minutes a month and delivery through several networks), because every video must play in every browser: Mux converts each one (an iPhone's HEVC included) and serves it as HLS. The browser sends the file straight to Mux, resumably, so a dropped phone connection carries on where it stopped.
 - **Its location is taken out in the browser** before it's sent, and Mux's copies keep no metadata. A video has no position; the uploader chooses its country.
 - **"Preparing…" until it's converted:** its editors see the tile and a card saying so, and the page checks again by itself. Viewers never see a video that isn't ready.
-- **No download:** Stream keeps no original file, so a video plays but can't be downloaded (nor through "Download my data").
+- **No download:** Mux keeps no original file, so a video plays but can't be downloaded (nor through "Download my data").
+- **Its own controls, always on show** (25 Dec 2026, the user's wish): a bar under the video in the site's round navy buttons (play and pause, the time, a slider to move through it, sound, full screen), as the browser's own faded away while it played and a still opening shot looked as if nothing was happening. While the next part loads, the play button holds the spinner.
 
 ### Gallery order
 

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import useVideoSource, { isHlsUrl } from '@/hooks/useVideoSource';
 
@@ -39,6 +39,10 @@ beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, 'canPlayType').mockReturnValue('');
 });
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 const attach = (url, onFail = vi.fn()) => ({ onFail, ...renderHook(({ u }) => useVideoSource({ current: video }, u, onFail), { initialProps: { u: url } }) });
 
 describe('isHlsUrl', () => {
@@ -61,12 +65,33 @@ describe('useVideoSource', () => {
     expect(video.dataset.playback).toBe('native');
   });
 
-  it('lets a browser with its own HLS play the playlist (Safari)', () => {
+  it('lets Apple’s browsers play the playlist themselves (Safari, an iPhone)', () => {
+    vi.spyOn(navigator, 'vendor', 'get').mockReturnValue('Apple Computer, Inc.');
     HTMLMediaElement.prototype.canPlayType.mockReturnValue('maybe');
     attach(PLAYLIST);
     expect(video.getAttribute('src')).toBe(PLAYLIST);
     expect(video.dataset.playback).toBe('native');
     expect(hls.instances).toHaveLength(0);
+  });
+
+  // 25 Dec 2026, the first real upload: Chrome's own HLS refused a Mux video ("media error 4")
+  // that hls.js plays
+  it('uses hls.js in Chrome even though Chrome says it plays HLS itself', async () => {
+    vi.spyOn(navigator, 'vendor', 'get').mockReturnValue('Google Inc.');
+    HTMLMediaElement.prototype.canPlayType.mockReturnValue('maybe');
+    attach(PLAYLIST);
+    await waitFor(() => expect(hls.instances).toHaveLength(1));
+    expect(video.dataset.playback).toBe('hls');
+    expect(video.hasAttribute('src')).toBe(false);
+  });
+
+  it('falls back on the browser’s own HLS where hls.js can’t run', async () => {
+    hls.supported = false;
+    HTMLMediaElement.prototype.canPlayType.mockReturnValue('maybe');
+    const { onFail } = attach(PLAYLIST);
+    await waitFor(() => expect(video.dataset.playback).toBe('native'));
+    expect(video.getAttribute('src')).toBe(PLAYLIST);
+    expect(onFail).not.toHaveBeenCalled();
   });
 
   it('feeds the playlist through hls.js elsewhere', async () => {
@@ -79,10 +104,11 @@ describe('useVideoSource', () => {
     expect(video.dataset.playback).toBe('hls');
   });
 
-  it('says it can’t play where hls.js isn’t supported', async () => {
+  it('says it can’t play where neither hls.js nor the browser can', async () => {
     hls.supported = false;
     const { onFail } = attach(PLAYLIST);
     await waitFor(() => expect(onFail).toHaveBeenCalledTimes(1));
+    expect(onFail).toHaveBeenCalledWith('hls.js isn’t supported in this browser');
     expect(hls.instances).toHaveLength(0);
   });
 
@@ -98,11 +124,12 @@ describe('useVideoSource', () => {
     expect(onFail).toHaveBeenCalledTimes(1);
   });
 
-  it('gives up at once on a fatal network error', async () => {
+  it('gives up at once on a fatal network error, saying which (for the console)', async () => {
     const { onFail } = attach(PLAYLIST);
     await waitFor(() => expect(hls.instances).toHaveLength(1));
-    hls.instances[0].fail({ fatal: true, type: 'networkError' });
+    hls.instances[0].fail({ fatal: true, type: 'networkError', details: 'manifestLoadError', response: { code: 403 } });
     expect(onFail).toHaveBeenCalledTimes(1);
+    expect(onFail).toHaveBeenCalledWith('hls.js: networkError manifestLoadError (HTTP 403)');
   });
 
   it('lets go of everything when the link changes or the player goes', async () => {
