@@ -92,7 +92,7 @@ function MapPartSettings({
         left={
           isOwner && !map.isDefault ? (
             <>
-              <MapUpgradeSection map={map} locked={locked} onChanged={onMapSaved} onPay={onUpgradePay} />
+              <MapUpgradeSection map={map} onChanged={onMapSaved} onPay={onUpgradePay} />
               <MainMapSection map={map} locked={locked} onChanged={onMapSaved} />
             </>
           ) : null

@@ -26,7 +26,7 @@ Last updated: 20 Dec 2026.
    - Before sending trips (25 Dec 2026) goes into `master`, add its migration (`20261225120000_trip_offers`) to the test site's database. In `server/`, run `DOTENV_CONFIG_PATH=<live env file> npx prisma migrate deploy`. Run `npx prisma migrate deploy` for your local database too.
 
 ### The domain and the name
-2. Point myplanetview.me at InMotion (bought on 20 Dec 2026; already the domain in `constants.js` and `siteConstants.js`), with `www.` redirecting to it, and upload the coming-soon page there until launch, then verify the domain in Search Console and Bing: see [../coming-soon/README.md](../coming-soon/README.md).
+2. The domain is set up (26 Dec 2026: DNS on Cloudflare; the site and the mailboxes on InMotion; `api.` on Vercel; `media.` on the public bucket). No coming-soon page: the real site goes straight up (the user, 26 Dec 2026). Left: once it's up, disable the public bucket's `r2.dev` address.
 3. Reserve every social handle for My Planet View, the same everywhere if possible ([launch/GO-LIVE.md](launch/GO-LIVE.md) section 1).
 4. Decide whether to register "My Planet View" as a UK trade mark (classes 42 and 9, £220): see [business/TRADE-MARK.md](business/TRADE-MARK.md).
 
@@ -45,7 +45,6 @@ Last updated: 20 Dec 2026.
 
 ### The services on the domain
 14. Cloudflare R2: two buckets of the site's own, the public one on a custom domain (LAUNCH-CHECKLIST section 2).
-15. The production database: the pooled address for the site, the direct one for updates (LAUNCH-CHECKLIST section 3).
 16. Vercel: the API on `api.myplanetview.me`, and every production key set (LAUNCH-CHECKLIST section 3).
 17. Resend's webhook (mailboxes, Resend account, domain and `EMAIL_FROM` done 26 Dec 2026): once the webhook code is live on Vercel, add a webhook in Resend to `https://api.myplanetview.me/api/emails/resend-webhook` with the `email.bounced` and `email.complained` events, and its signing secret as `RESEND_WEBHOOK_SECRET` in Vercel and the live env file (docs/API.md "Bounces").
 18. Stripe, live: the products and prices (founding and other currencies included), the webhook and its events, the customer portal (with cancelling turned on: the account page's Economy ticket opens Stripe's cancel page), renewal reminders, failed payments ending in a cancel (LAUNCH-CHECKLIST section 3).
@@ -66,7 +65,6 @@ Last updated: 20 Dec 2026.
 27. Build the site and upload all of `client/dist/`, `.htaccess` included (LAUNCH-CHECKLIST section 4).
 28. Check every subdomain opens over https.
 29. Run `npm run check:seo -- --live https://myplanetview.me` until it passes.
-30. While the site is on Netlify: turn off Netlify's HUD script (the live site's only console error), and check with `curl -I` that an `/embed/` address allows framing (`frame-ancestors *`).
 
 ### Try it for real
 31. Try everything on real phones and computers, signed out, as a new account and in portrait (LAUNCH-CHECKLIST section 5).

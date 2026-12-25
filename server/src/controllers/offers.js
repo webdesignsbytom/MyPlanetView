@@ -67,16 +67,18 @@ export const offerClickHandler = handler(D, 'Offer click', async (req, res) => {
 // POST /api/offers/seen `{ seen: [{ offerId, placement, count? }] }`: the cards a browser
 // showed (at least half of each on screen for a second), added to today's tallies, by offer
 // and placement only. Counted only for live offers in a placement they show in, never for a
-// robot, and per IP at most OFFER_VIEW_COUNT_LIMIT reports; past that, or if counting fails,
-// the answer is the same 204, so a browser never sends a report twice. A wrong body is a 400
-// with no event logged (anyone may call it).
+// robot, and per IP at most OFFER_VIEW_COUNT_LIMIT views, each report costing every view it
+// carries (before the offers are checked, so a padded report uses up its sender's budget too);
+// past that, or if counting fails, the answer is the same 204, so a browser never sends a
+// report twice. A wrong body is a 400 with no event logged (anyone may call it).
 export const offersSeenHandler = handler(D, 'Offers seen', async (req, res) => {
   const parsed = parseSeenOffers(req.body);
   if (!parsed.ok) return sendMessageResponse(res, 400, EVENT_MESSAGES.offerViewsInvalid);
   res.set('Cache-Control', 'no-store');
   if (isRobotAgent(req.get('user-agent'))) return res.status(204).end();
 
-  const allowed = await rateLimitShared({ ...OFFER_VIEW_COUNT_LIMIT, key: `${OFFER_VIEW_COUNT_LIMIT.name}:${clientIpKey(req.ip)}` });
+  const views = parsed.rows.reduce((sum, row) => sum + row.count, 0);
+  const allowed = await rateLimitShared({ ...OFFER_VIEW_COUNT_LIMIT, key: `${OFFER_VIEW_COUNT_LIMIT.name}:${clientIpKey(req.ip)}`, cost: views });
   if (allowed.ok) {
     const now = new Date();
     const offers = new Map((await findOffersForViews([...new Set(parsed.rows.map((r) => r.offerId))])).map((o) => [o.id, o]));

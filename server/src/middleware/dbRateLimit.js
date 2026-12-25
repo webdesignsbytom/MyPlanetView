@@ -15,8 +15,11 @@ export const TOO_MANY_REQUESTS_MESSAGE = 'Too many requests — please try again
  */
 export const clientIpKey = (ip) => (ip ? ipKeyGenerator(ip, IPV6_SUBNET) : 'unknown');
 
-/** One fixed-window count: `{ ok, remaining, resetAt, retryAfterMs }`. Fails open. */
-export async function rateLimitShared({ key, windowMs, max }) {
+/**
+ * One fixed-window count: `{ ok, remaining, resetAt, retryAfterMs }`. Fails open. `cost` is how
+ * much this call uses up (1 by default): a report of 40 offer views costs 40 (26 Dec 2026).
+ */
+export async function rateLimitShared({ key, windowMs, max, cost = 1 }) {
   const now = Date.now();
   // resetAt is TIMESTAMP(3) holding UTC, like every Prisma DateTime; the casts keep
   // the comparison right whatever the connection's time zone
@@ -25,16 +28,16 @@ export async function rateLimitShared({ key, windowMs, max }) {
 
   let row;
   try {
-    // One statement, so it's atomic: a new key starts at 1, a key whose window has
-    // passed starts a new window at 1, anything else adds 1. Instances racing can't
+    // One statement, so it's atomic: a new key starts at its cost, a key whose window has
+    // passed starts a new window at it, anything else adds it. Instances racing can't
     // both start a window or lose a count.
     [row] = await prisma.$queryRaw`
       INSERT INTO "rate_limit" ("key", "count", "resetAt")
-      VALUES (${key}, 1, (${resetUtc}::timestamptz AT TIME ZONE 'UTC'))
+      VALUES (${key}, ${cost}, (${resetUtc}::timestamptz AT TIME ZONE 'UTC'))
       ON CONFLICT ("key") DO UPDATE SET
         "count" = CASE
-          WHEN "rate_limit"."resetAt" <= (${nowUtc}::timestamptz AT TIME ZONE 'UTC') THEN 1
-          ELSE "rate_limit"."count" + 1
+          WHEN "rate_limit"."resetAt" <= (${nowUtc}::timestamptz AT TIME ZONE 'UTC') THEN ${cost}
+          ELSE "rate_limit"."count" + ${cost}
         END,
         "resetAt" = CASE
           WHEN "rate_limit"."resetAt" <= (${nowUtc}::timestamptz AT TIME ZONE 'UTC') THEN EXCLUDED."resetAt"

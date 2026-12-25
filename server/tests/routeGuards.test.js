@@ -88,11 +88,16 @@ const UNVERIFIED_WRITES = new Set([
   'PATCH /api/maps/:mapId/travellers/:travellerId',
   'DELETE /api/maps/:mapId/travellers/:travellerId',
   'POST /api/maps/:mapId/visits/quick-fill',
-  // Paying, and whoever paid can always cancel
+  // Paying, and whoever paid can always cancel (26 Dec 2026: changing plan, extra maps and a map
+  // put on the plan too)
   'PUT /api/billing/currency',
   'POST /api/billing/trials',
   'POST /api/billing/checkout',
+  'POST /api/billing/change-plan',
+  'POST /api/billing/extra-maps',
   'POST /api/billing/portal',
+  'POST /api/maps/:mapId/upgrade',
+  'DELETE /api/maps/:mapId/upgrade',
   // Leaving something, or marking it seen
   'DELETE /api/challenges/:challengeId/me',
   'POST /api/challenges/:challengeId/seen',

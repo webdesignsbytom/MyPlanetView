@@ -56,13 +56,15 @@ export const OFFER_CLICK_COUNT_LIMIT = {
   max: 60,
 };
 
-// Reports of cards seen (POST /api/offers/seen) counted per IP: a browser sends one at
-// most every 10 seconds while cards come into view, so 300 is a whole busy tab and some.
-// Past it the report is answered as usual and not counted.
+// Card views counted per IP (POST /api/offers/seen), each report costing the views it
+// carries (26 Dec 2026, the test audit: counted per report, one address could add 300 reports
+// of 50 cards seen 20 times, 300,000 views in 15 minutes). A card counts after a second
+// on screen, so a busy tab sees under one a second, 900 in 15 minutes; 1,000 leaves room for
+// a household behind one address. Past it the report is answered as usual and not counted.
 export const OFFER_VIEW_COUNT_LIMIT = {
   name: 'offer-seen',
   windowMs: 15 * MINUTE_MS,
-  max: 300,
+  max: 1000,
 };
 
 // Looking up a promo code before signing up (GET /api/promo-codes/:code)

@@ -142,9 +142,11 @@ describe('free trials', () => {
     // Straight after sign-up, before the email link (25 Dec 2026, the user's decision)
     setVerified(false);
     expect((await post('/api/billing/trials', { plan: 'REGULAR' })).status).toBe(200);
-    // Stripe's portal too, so whoever paid can always cancel; changing the plan still needs it
+    // Stripe's portal too, so whoever paid can always cancel, and changing plan (26 Dec 2026); a
+    // gift still needs it, as it emails someone else
     expect((await post('/api/billing/portal', {})).status).not.toBe(403);
-    expect((await post('/api/billing/change-plan', { plan: 'PREMIUM', interval: 'MONTH' })).status).toBe(403);
+    expect((await post('/api/billing/change-plan', { plan: 'PREMIUM', interval: 'MONTH' })).status).not.toBe(403);
+    expect((await post('/api/billing/gift-checkout', { plan: 'REGULAR' })).status).toBe(403);
     setVerified(true);
     signOut();
     expect((await post('/api/billing/trials', { plan: 'REGULAR' })).status).toBe(401);

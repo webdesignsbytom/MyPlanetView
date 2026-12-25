@@ -219,13 +219,18 @@ describe('MapUpgradeSection', () => {
     expect(container.querySelector('button')).toBeNull();
   });
 
-  it('says why when it fails, and is locked for an unverified address', async () => {
+  it('says why when it fails', async () => {
     upgradeMap.mockRejectedValue(fail('Try later.'));
     draw({ tier: 'ECONOMY', accountPlan: { id: 'REGULAR' } });
     fireEvent.click(screen.getByText('Upgrade this map to Business'));
     expect((await screen.findByRole('alert')).textContent).toBe('Try later.');
-    draw({ tier: 'ECONOMY', accountPlan: { id: 'REGULAR' } }, { locked: true });
-    expect(screen.getByText(/to change which plan this map is on/)).toBeTruthy();
+  });
+
+  // 26 Dec 2026, the user's decision: paying needs no verified address, here as on the plan page
+  it('never asks for a verified address first', () => {
+    const { container } = draw({ tier: 'ECONOMY', accountPlan: { id: 'REGULAR' } }, { locked: true });
+    expect(screen.getByText('Upgrade this map to Business')).toBeTruthy();
+    expect(container.textContent).not.toMatch(/verif/i);
   });
 });
 

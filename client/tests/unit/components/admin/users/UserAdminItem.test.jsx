@@ -23,7 +23,8 @@ describe('UserAdminItem', () => {
     expect(article.getAttribute('aria-busy')).toBe('false');
     expect(container.querySelector('#user-heading-u1').textContent).toBe('Sam Carter');
     expect(article.textContent).toContain('sam@example.com');
-    expect(article.textContent).toContain(new Date(SAM.createdAt).toLocaleDateString());
+    // The site's own date words, not the browser's (for Americans 11/01/2026)
+    expect(article.textContent).toContain('Joined: 1 Nov 2026');
     // The role in capitals, whatever case it came in
     expect(screen.getByText('USER')).toBeTruthy();
     expect(screen.getByText('Active')).toBeTruthy();

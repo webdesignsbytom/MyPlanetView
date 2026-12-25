@@ -17,11 +17,11 @@ import { createDbRateLimiter, keyByUserId } from '../middleware/dbRateLimit.js';
 import { BILLING_RATE_LIMIT } from '../utils/constants/rateLimitConstants.js';
 
 // Mounted at /api/billing (docs/API.md, "Plans and billing"). Signed in; every write calls
-// Stripe, so it's rate limited per user. Starting a trial or paying for a plan needs no verified
-// email (25 Dec 2026, the user's decision: the plan page straight after sign-up goes on to
-// payment before the email link is clicked), and nor does Stripe's portal, so whoever paid can
-// always cancel or change their card (a mistyped address is never verified); the other writes
-// still need one.
+// Stripe, so it's rate limited per user. Paying needs no verified email (25 Dec 2026, the user's
+// decision: the plan page straight after sign-up goes on to payment before the email link is
+// clicked; 26 Dec 2026, changing plan and extra maps too, as the map page pays for those), and nor
+// does Stripe's portal, so whoever paid can always cancel or change their card (a mistyped address
+// is never verified). A gift still needs one: it emails someone else.
 // The webhook (POST /api/billing/webhook) is mounted in server.js, before the JSON
 // parser, as it needs the raw body.
 const router = Router();
@@ -43,8 +43,8 @@ router.get('/deal', getDealHandler);
 router.put('/currency', setCurrencyHandler);
 router.post('/trials', billingLimiter, startTrialHandler);
 router.post('/checkout', billingLimiter, checkoutHandler);
-router.post('/change-plan', verified, billingLimiter, changePlanHandler);
-router.post('/extra-maps', verified, billingLimiter, extraMapsHandler);
+router.post('/change-plan', billingLimiter, changePlanHandler);
+router.post('/extra-maps', billingLimiter, extraMapsHandler);
 router.post('/portal', billingLimiter, portalHandler);
 // A year of a plan as a gift (docs/API.md "Gifts"): a one-off payment
 router.post('/gift-checkout', verified, billingLimiter, giftCheckoutHandler);

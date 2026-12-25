@@ -296,11 +296,15 @@ describe('checkout', () => {
     expect((await unverified.agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'MONTH' })).status).toBe(200);
     expect(fake.calls.filter((c) => c.name === 'checkout.sessions.create')).toHaveLength(2);
     // So does Stripe's portal, so whoever paid can always cancel (a mistyped address is never
-    // verified); the rest of billing still needs one
-    await givePlan(unverified.user.id, { plan: 'REGULAR', status: 'trialing' });
+    // verified), and changing plan and extra maps (26 Dec 2026: the map page pays for those); a
+    // gift still needs one, as it emails someone else
+    await givePlan(unverified.user.id, { plan: 'REGULAR' });
+    const stripeSub = subscriptionObject({ id: `sub_it_${unverified.user.id}`, customer: `cus_it_${unverified.user.id}`, userId: unverified.user.id, lines: [['price_it_regular_month', 1]] });
+    fake.subscriptions.set(stripeSub.id, stripeSub);
     expect(data(await unverified.agent.post('/api/billing/portal').send({}))).toEqual({ url: 'https://billing.stripe.test/p/session' });
-    expect((await unverified.agent.post('/api/billing/change-plan').send({ plan: 'PREMIUM', interval: 'MONTH' })).status).toBe(403);
-    expect((await unverified.agent.post('/api/billing/extra-maps').send({ extraMaps: 1 })).status).toBe(403);
+    expect((await unverified.agent.post('/api/billing/extra-maps').send({ quantity: 1 })).status).toBe(200);
+    expect((await unverified.agent.post('/api/billing/change-plan').send({ plan: 'PREMIUM', interval: 'MONTH' })).status).toBe(200);
+    expect((await unverified.agent.post('/api/billing/gift-checkout').send({ plan: 'REGULAR' })).status).toBe(403);
   });
 
   it('from the plan page after sign-up, comes back to the map setup, or the plan page when cancelled', async () => {
@@ -757,21 +761,20 @@ describe('the webhook', () => {
   // chosen again: Stripe already has the subscription, so it's recorded and no second one starts
   it('starts no second Checkout while Stripe has a subscription the account doesn’t know of yet', async () => {
     // A trial's Checkout from the plan page, paid: Stripe has its subscription, the webhook hasn't come
-    const paidThenBack = async (label, { verified = false } = {}) => {
-      const account = await signUp(label, { verified });
+    const paidThenBack = async (label) => {
+      const account = await signUp(label, { verified: false });
       expect((await account.agent.post('/api/billing/trials').send({ plan: 'PREMIUM', from: 'sign-up' })).status).toBe(200);
       const customer = callsTo('checkout.sessions.create').at(-1).args[0].customer;
       const paid = subscriptionObject({ id: `sub_it_${label.replace(/\W/g, '')}_${RUN}`, customer, userId: account.user.id, status: 'trialing', lines: [['price_it_premium_month', 1]] });
       fake.subscriptions.set(paid.id, paid);
       return { ...account, customer, paid };
     };
-    // Extra maps still need a verified address
-    for (const [label, path, body, verified] of [
-      ['Paid Then Plan', '/api/billing/checkout', { plan: 'REGULAR', interval: 'YEAR', from: 'sign-up' }, false],
-      ['Paid Then Trial', '/api/billing/trials', { plan: 'REGULAR', from: 'sign-up' }, false],
-      ['Paid Then Maps', '/api/billing/extra-maps', { quantity: 2 }, true],
+    for (const [label, path, body] of [
+      ['Paid Then Plan', '/api/billing/checkout', { plan: 'REGULAR', interval: 'YEAR', from: 'sign-up' }],
+      ['Paid Then Trial', '/api/billing/trials', { plan: 'REGULAR', from: 'sign-up' }],
+      ['Paid Then Maps', '/api/billing/extra-maps', { quantity: 2 }],
     ]) {
-      const { agent, user, customer, paid } = await paidThenBack(label, { verified });
+      const { agent, user, customer, paid } = await paidThenBack(label);
       const made = callsTo('checkout.sessions.create').length;
       const again = await agent.post(path).send(body);
       expect(again.status, path).toBe(409);

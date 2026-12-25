@@ -27,8 +27,8 @@ export function deny(role, needed, notFoundMessage = 'Not found.') {
 // verified email address, checked before anything is looked up, so the 403 is the same
 // for every id. Not on the list: reads, setting a map up (PATCH /maps/:mapId and its
 // travellers), map settings, the account (the leaving plan too), the contact form, and starting a
-// trial, paying for a plan or Stripe's portal (25 Dec 2026, the user's decision: straight after
-// sign-up; whoever paid can always cancel). The generic presign
+// trial, paying (a plan, changing it, extra maps, a map put on the plan) or Stripe's portal (25 and
+// 26 Dec 2026, the user's decision: straight after sign-up; whoever paid can always cancel). The generic presign
 // checks it itself (anything but a contact image), in handlers/account.js.
 export const VERIFY_EMAIL_FIRST =
   'Verify your email address to add to your map or share it. Use the link we emailed you, or send a new one from your account page.';
@@ -60,13 +60,9 @@ const NEEDS_VERIFIED_EMAIL = new Set([
   'POST /api/maps',
   'DELETE /api/maps/:mapId',
   'POST /api/maps/:mapId/main',
-  'POST /api/maps/:mapId/upgrade',
-  'DELETE /api/maps/:mapId/upgrade',
   'POST /api/maps/:mapId/transfer',
   'POST /api/maps/:mapId/restore',
   'POST /api/maps/:mapId/keep',
-  'POST /api/billing/change-plan',
-  'POST /api/billing/extra-maps',
   'PUT /api/maps/:mapId/visits/:countryCode',
   'DELETE /api/maps/:mapId/visits/:countryCode',
   'POST /api/maps/:mapId/trips',

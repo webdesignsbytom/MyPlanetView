@@ -90,7 +90,8 @@ import {
 
 // Mounted at /api/maps. Everything needs a signed-in user; roles are checked per map.
 // `verified`: adding or changing content needs a verified email address. Setting up the
-// map (PATCH, travellers) doesn't, so the welcome page works straight after sign-up.
+// map (PATCH, travellers) doesn't, so the welcome page works straight after sign-up, nor does
+// putting a map on the plan (/upgrade), which is part of paying.
 const router = Router();
 const sharing = sharingHandlers('maps');
 const everydayPresignLimiter = createDbRateLimiter(PHOTO_PRESIGN_RATE_LIMIT);
@@ -174,9 +175,10 @@ router.put('/:mapId/design/picture', verified, saveDesignPictureHandler);
 router.delete('/:mapId/design/picture', deleteDesignPictureHandler);
 // Owner only: the included (main) map, and handing a map to someone on it
 router.post('/:mapId/main', verified, makeMainMapHandler);
-// Put a map on the owner's plan (a paid extra map's slot), or take it back (19 Nov 2026)
-router.post('/:mapId/upgrade', verified, upgradeMapHandler);
-router.delete('/:mapId/upgrade', verified, downgradeMapHandler);
+// Put a map on the owner's plan (a paid extra map's slot), or take it back (19 Nov 2026); part of
+// paying, so no verified email needed (26 Dec 2026, the user's decision)
+router.post('/:mapId/upgrade', upgradeMapHandler);
+router.delete('/:mapId/upgrade', downgradeMapHandler);
 // Counts as making a map: handing over your main map makes you a new one (17 Nov 2026)
 router.post('/:mapId/transfer', verified, mapCreateDailyLimiter, transferMapHandler);
 

@@ -6,7 +6,6 @@ import { ACCOUNT_PAGE_URL } from '@/utils/constants/routes';
 // Components
 import AppLink from '@/components/common/AppLink';
 import MapActionButton from './MapActionButton';
-import VerifyFirstNote from './VerifyFirstNote';
 // Utils
 import { extraMapPriceText, planOf } from '@/utils/constants/plans';
 import { forgetMapLists } from '@/utils/map/mapListCache';
@@ -25,7 +24,8 @@ import { SETTINGS_HEADING } from '@/components/map/settings/settingsLook';
  *   the plan at once; if not, `onPay()` opens the extra-map dialog to pay for one.
  * - On Economy on an Economy account: upgrading means choosing a plan first (the account page).
  * - On the plan by choice: "Move the upgrade off this map" (DELETE) frees its extra map for another.
- * Locked maps say so in their banner (MapPlanBanner), not here.
+ * Locked maps say so in their banner (MapPlanBanner), not here. No verified address is needed for
+ * any of it (26 Dec 2026, the user's decision: paying needs none, here as on the plan page).
  */
 const ChoosePlanLink = () => (
   <AppLink
@@ -36,7 +36,7 @@ const ChoosePlanLink = () => (
   />
 );
 
-function MapUpgradeSection({ map, locked = false, onChanged, onPay }) {
+function MapUpgradeSection({ map, onChanged, onPay }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   if (!map.tier || map.tier === 'LOCKED') return null;
@@ -86,9 +86,7 @@ function MapUpgradeSection({ map, locked = false, onChanged, onPay }) {
         This map’s plan
       </h3>
       <p className='text-sm opacity-80'>{text}</p>
-      {locked ? (
-        <VerifyFirstNote action='change which plan this map is on' />
-      ) : map.tier === 'PLAN' ? (
+      {map.tier === 'PLAN' ? (
         map.upgraded ? (
           <MapActionButton quiet busy={busy} onClick={() => run(() => cancelMapUpgrade(map.id))}>
             Move the upgrade off this map

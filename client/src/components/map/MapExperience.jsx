@@ -1480,7 +1480,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               forgetLastMap(map.id);
               navigate(MAP_PAGE_URL, { replace: true });
             }}
-            onUpgradePay={isOwner && !mustVerify ? () => setPayingForMap('upgrade') : null}
+            // Paying needs no verified address (26 Dec 2026, the user's decision)
+            onUpgradePay={isOwner ? () => setPayingForMap('upgrade') : null}
             // The tips, any time (the toolbar's own stamp until 24 Nov 2026, the user's wish)
             onShowTips={() => handleToggle('tips')}
             // The keyboard shortcuts' list, over Settings (13 Dec 2026)
@@ -1959,7 +1960,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               graceUntil={map.graceUntil}
               isOwner={isOwner}
               // Paying needs a verified address (the verify banner above says so)
-              onPay={isOwner && !mustVerify ? () => setPayingForMap('locked') : null}
+              onPay={isOwner ? () => setPayingForMap('locked') : null}
             />
           ) : null}
           {/* Someone asks for copies of their travels from this map (docs/API.md, "Travel copies") */}
