@@ -48,6 +48,19 @@ export const isLinkPreviewBot = (userAgent) => typeof userAgent === 'string' && 
 /** Is this page one with a preview (`/shared/<code>`, not `/shared/<code>/passport`)? */
 export const isLinkPreviewPath = (pathname) => typeof pathname === 'string' && PATH_PATTERN.test(pathname);
 
+/**
+ * The API that link-preview.php asks (scripts/prerender.mjs): the build's VITE_API_URL's origin,
+ * else the API's own address (constants.js API_URL), never a quote (it's put in a PHP string).
+ */
+export function linkPreviewApiOrigin(apiUrl, fallback) {
+  try {
+    if (apiUrl) return new URL(apiUrl).origin.replace(/'/g, '');
+  } catch {
+    // not an address: the fallback
+  }
+  return String(fallback).replace(/\/+$/, '').replace(/'/g, '');
+}
+
 /** The API's preview page for a page (the API answers 404 when there's nothing to show). */
 export const previewPageAddress = (apiOrigin, pathname) => `${apiOrigin.replace(/\/+$/, '')}/api/previews/page?path=${encodeURIComponent(pathname)}`;
 

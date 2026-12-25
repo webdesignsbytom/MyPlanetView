@@ -1,8 +1,9 @@
 // The rate limits, counted in Postgres, with the limiters turned on for this file
 // only (they're off under test otherwise): better-auth's own, the contact form,
-// generic uploads, share-code lookups, map creation, postcards, and the counter itself.
+// generic uploads, share-code lookups, map creation, postcards, offer counts, and the counter itself.
 // Each run uses its own made-up client addresses (X-Forwarded-For, which Vercel
 // sets and `trust proxy` 1 reads), so runs don't share counts.
+import crypto from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 
@@ -215,6 +216,57 @@ describe('postcards', () => {
   });
 });
 
+// 26 Dec 2026, the test audit: what one address can add to an offer's tallies. Both caps are
+// counted in the database whether or not the limiters are on (src/controllers/offers.js).
+describe('offer counts', () => {
+  const BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  let offer;
+  const report = (ip, seen) => from(ip).post('/api/offers/seen').set('User-Agent', BROWSER).send({ seen });
+  const total = (rows) => rows.reduce((sum, row) => sum + row.count, 0);
+  const viewsOf = async () => total(await prisma.offerViewDaily.findMany({ where: { offerId: offer.id } }));
+  const clicksOf = async () => total(await prisma.offerClickDaily.findMany({ where: { offerId: offer.id } }));
+
+  beforeAll(async () => {
+    offer = await prisma.affiliateOffer.create({
+      data: { key: `it-offer-limits-${a}-${b}-${Math.random().toString(36).slice(2, 8)}`, partner: 'Example', kind: 'TOUR', title: 'Limits', url: 'https://example.com/tours', placements: ['GALLERY'] },
+    });
+  });
+  afterAll(() => prisma.affiliateOffer.deleteMany({ where: { id: offer.id } }));
+
+  it('counts 1,000 views from one address in 15 minutes, each report costing every view in it', async () => {
+    const ip = ipv4(70);
+    // A card counts 20 times a report at most: 50 such reports are the 1,000
+    for (let i = 0; i < 50; i++) expect((await report(ip, [{ offerId: offer.id, placement: 'GALLERY', count: 20 }])).status).toBe(204);
+    expect(await viewsOf()).toBe(1000);
+    // Past it the answer is the same, and nothing is counted
+    expect((await report(ip, [{ offerId: offer.id, placement: 'GALLERY' }])).status).toBe(204);
+    expect(await viewsOf()).toBe(1000);
+    // Another address has its own
+    expect((await report(ipv4(71), [{ offerId: offer.id, placement: 'GALLERY', count: 3 }])).status).toBe(204);
+    expect(await viewsOf()).toBe(1003);
+  });
+
+  it('charges a report padded with offers that don’t exist, before looking them up', async () => {
+    const ip = ipv4(72);
+    const padding = Array.from({ length: 50 }, () => ({ offerId: crypto.randomUUID(), placement: 'GALLERY', count: 20 }));
+    expect((await report(ip, padding)).status).toBe(204);
+    const before = await viewsOf();
+    expect((await report(ip, [{ offerId: offer.id, placement: 'GALLERY' }])).status).toBe(204);
+    expect(await viewsOf()).toBe(before);
+  });
+
+  it('counts 60 clicks from one address in 15 minutes, and still sends every click on', async () => {
+    const ip = ipv4(73);
+    const click = () => from(ip).get(`/go/${offer.id}?p=GALLERY`).set('User-Agent', BROWSER).redirects(0);
+    for (let i = 0; i < 60; i++) expect((await click()).status).toBe(302);
+    expect(await clicksOf()).toBe(60);
+    const past = await click();
+    expect(past.status).toBe(302);
+    expect(past.headers.location).toMatch(/^https:\/\/example\.com\/tours/);
+    expect(await clicksOf()).toBe(60);
+  });
+});
+
 describe('the counter', () => {
   const key = (label) => usedKey(`it-counter:${a}.${b}:${label}:${Math.random().toString(36).slice(2)}`);
 
@@ -237,6 +289,15 @@ describe('the counter', () => {
     const results = await Promise.all(Array.from({ length: 10 }, () => rateLimitShared({ key: k, windowMs: 60_000, max: 5 })));
     expect(results.filter((r) => r.ok)).toHaveLength(5);
     expect((await prisma.rateLimit.findUnique({ where: { key: k } })).count).toBe(10);
+  });
+
+  it('takes a cost: one call can use up more than one', async () => {
+    const k = key('cost');
+    expect(await rateLimitShared({ key: k, windowMs: 60_000, max: 10, cost: 6 })).toMatchObject({ ok: true, remaining: 4 });
+    expect(await rateLimitShared({ key: k, windowMs: 60_000, max: 10, cost: 5 })).toMatchObject({ ok: false, remaining: 0 });
+    // A refused call counts too, as every call does
+    expect((await prisma.rateLimit.findUnique({ where: { key: k } })).count).toBe(11);
+    expect((await rateLimitShared({ key: k, windowMs: 60_000, max: 10 })).ok).toBe(false);
   });
 
   it('starts exactly one new window when requests arrive together after one has passed', async () => {

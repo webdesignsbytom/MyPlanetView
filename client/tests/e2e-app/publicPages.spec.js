@@ -870,7 +870,9 @@ test.describe('Public pages', () => {
       await expect(prints.first()).toBeAttached({ timeout: 30_000 });
       const edges = await prints.evaluateAll((all) => all.map((print) => getComputedStyle(print).paddingTop));
       expect(edges.length, address).toBeGreaterThan(1);
-      for (const edge of edges) expect(edge, address).toBe(phone ? '7px' : '14px');
+      // The FAQ's from lg up: 10px, so its pictures are a little bigger (25 Dec 2026, the user's wish)
+      const faqWide = address === '/faq' && page.viewportSize().width >= 1024 && page.viewportSize().height >= 500;
+      for (const edge of edges) expect(edge, address).toBe(phone ? '7px' : faqWide ? '10px' : '14px');
       if (page.viewportSize().width >= 640) continue;
       // On a phone each print overlaps another of its group, all joined: the overlap of two prints as the tilted
       // rectangles they are (the smallest along any edge's normal), past the scallops' 3px

@@ -71,19 +71,15 @@ ErrorDocument 404 /404.html
 # CSP: no inline script anywhere (the pages' only inline <script>s are JSON-LD, which is
 # data, not code), so script-src has no 'unsafe-inline'. style-src keeps it for React's
 # style attributes. Forms only post to this site (the app sends its data with fetch/XHR).
-# Outside hosts (17 Nov 2026, the live test; client/netlify.toml sends the same): the API
-# (my-planet-view.vercel.app until it moves to api.<domain>); the public bucket's r2.dev
-# address (posters, landmark and festival photos); the private bucket's R2 endpoint (signed
-# photo links and presigned uploads); Mux (videos: playback from stream.mux.com and its
-# delivery networks' *.mux.com hosts, thumbnails from image.mux.com, uploads to Google Cloud
-# Storage's storage.googleapis.com, which Mux's upload links point at; the server refuses
-# any other upload host, services/stream/streamApi.js). The bucket hosts are whole
-# Cloudflare domains, as their exact names live in the env files: narrow them to the real
-# ones (docs/audits/AUDIT.md, D1). The site's own
-# subdomains (*.myplanetview.me) are allowed ahead of the launch, for the API on
-# api.myplanetview.me and the public bucket on its custom domain (todo 14 and 16; audit 2, E3):
-# once both have moved, take my-planet-view.vercel.app and *.r2.dev out, here and in
-# netlify.toml together (tests/unit/utils/seo/securityPolicy.test.js). worker-src allows blob: for hls.js. Google
+# Outside hosts (26 Dec 2026, the real addresses; client/netlify.toml sends the same, kept in
+# step by tests/unit/utils/seo/securityPolicy.test.js): the API on api.myplanetview.me; the
+# public bucket on media.myplanetview.me (posters, landmark and festival photos, avatars; some
+# read with fetch()); the private bucket's R2 endpoint, EU only (signed photo links and
+# presigned uploads; the whole EU R2 domain until the account's own host is written here,
+# docs/audits/AUDIT.md D1); Mux (videos: playback from stream.mux.com and its delivery
+# networks' *.mux.com hosts, thumbnails from image.mux.com, uploads to Google Cloud Storage's
+# storage.googleapis.com, which Mux's upload links point at; the server refuses any other
+# upload host, services/stream/streamApi.js). worker-src allows blob: for hls.js. Google
 # Analytics' hosts are the ones Google's CSP guide lists for GA4, *.analytics.google.com included:
 # GA4 sends some regions' page views there (docs/audits/AUDIT-2026-11-26.md, A8).
 <IfModule mod_headers.c>
@@ -91,13 +87,13 @@ ErrorDocument 404 /404.html
     script-src 'self' https://www.googletagmanager.com; \
     style-src  'self' 'unsafe-inline'; \
     font-src   'self'; \
-    img-src    'self' https://*.myplanetview.me https://*.r2.dev https://*.eu.r2.cloudflarestorage.com https://image.mux.com https://*.google-analytics.com https://*.googletagmanager.com data: blob:; \
+    img-src    'self' https://media.myplanetview.me https://*.eu.r2.cloudflarestorage.com https://image.mux.com https://*.google-analytics.com https://*.googletagmanager.com data: blob:; \
     connect-src 'self' \
-      https://my-planet-view.vercel.app https://*.myplanetview.me \
-      https://*.r2.dev https://*.eu.r2.cloudflarestorage.com \
+      https://api.myplanetview.me https://media.myplanetview.me \
+      https://*.eu.r2.cloudflarestorage.com \
       https://*.mux.com https://storage.googleapis.com \
       https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; \
-    media-src  'self' https://*.myplanetview.me https://*.mux.com https://*.eu.r2.cloudflarestorage.com blob: data:; \
+    media-src  'self' https://media.myplanetview.me https://*.mux.com https://*.eu.r2.cloudflarestorage.com blob: data:; \
     worker-src 'self' blob:; \
     form-action 'self'; \
     frame-ancestors 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests"

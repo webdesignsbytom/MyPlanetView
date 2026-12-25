@@ -125,13 +125,16 @@ test.describe('The credits page', () => {
     await expect(viewer.locator('[data-credit-line]')).toHaveText('Photo: FeaturedPics (opens in a new tab), CC BY-SA 4.0 (opens in a new tab)');
     const photo = viewer.locator('[data-credit-viewer-photo]');
     await expect.poll(() => photo.evaluate((img) => img.complete && img.naturalWidth), LOADED).toBeGreaterThan(0);
-    // Far bigger than beside its credit, never past twice its own size, and on black
+    // Far bigger than in its tile (on a phone, where the tile is the screen's width since 25 Dec
+    // 2026, the screen's whole width), never past twice its own size, and on black
     const shown = await photo.evaluate((img) => {
       const box = img.getBoundingClientRect();
       const scale = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
       return { width: img.naturalWidth * scale, scale };
     });
-    expect(shown.width).toBeGreaterThan(thumb.width * 3);
+    const screenWidth = page.viewportSize().width;
+    if (screenWidth >= 640) expect(shown.width).toBeGreaterThan(thumb.width * 3);
+    else expect(shown.width).toBeGreaterThan(screenWidth * 0.9);
     expect(shown.scale).toBeLessThanOrEqual(2.01);
     expect(await viewer.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(0, 0, 0)');
 

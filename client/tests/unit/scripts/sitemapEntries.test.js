@@ -8,7 +8,9 @@ import { COUNTRIES_PAGE_URL, PUBLIC_STATIC_ROUTES, ROUTE_SITEMAP_META } from '@/
 // every page dated by the day its writing last changed, never the build's
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const today = new Date().toISOString().slice(0, 10);
+// Today somewhere on Earth (the last time zone, UTC+14): a page's date is the writer's own day
+// (UTC+8 here), which is a day ahead of UTC for 8 hours of it (26 Dec 2026)
+const today = new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
 describe('the sitemap’s dates', () => {
   it('dates every fixed public page and the guides’ index, with real past days', () => {

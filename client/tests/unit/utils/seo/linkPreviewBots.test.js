@@ -6,8 +6,10 @@ import {
   htaccessPreviewRules,
   isLinkPreviewBot,
   isLinkPreviewPath,
+  linkPreviewApiOrigin,
   previewPageAddress,
 } from '@/utils/seo/linkPreviewBots';
+import { API_URL } from '@/utils/constants/constants';
 import { parsePreviewPath } from '../../../../../server/src/utils/linkPreviews.js';
 import { config as edgeConfig } from '../../../../netlify/edge-functions/link-preview.js';
 
@@ -89,5 +91,23 @@ describe('Apache’s rule', () => {
     expect(paths.test(`challenges/join/${CODE}`)).toBe(true);
     expect(paths.test(`shared/${CODE}/passport`)).toBe(false);
     expect(paths.test('map')).toBe(false);
+  });
+});
+
+describe('the API link-preview.php asks (scripts/prerender.mjs)', () => {
+  it('is the build’s VITE_API_URL, as its origin', () => {
+    expect(linkPreviewApiOrigin('https://api.myplanetview.me/', API_URL)).toBe('https://api.myplanetview.me');
+    expect(linkPreviewApiOrigin('https://api.example.test/some/path', API_URL)).toBe('https://api.example.test');
+  });
+
+  it('is the API’s own address on the site’s domain when the build has none, or a bad one', () => {
+    expect(API_URL).toBe('https://api.myplanetview.me');
+    expect(linkPreviewApiOrigin(undefined, API_URL)).toBe('https://api.myplanetview.me');
+    expect(linkPreviewApiOrigin('', API_URL)).toBe('https://api.myplanetview.me');
+    expect(linkPreviewApiOrigin('not an address', API_URL)).toBe('https://api.myplanetview.me');
+  });
+
+  it('never carries a quote into the PHP string, or a slash on the end', () => {
+    expect(linkPreviewApiOrigin(undefined, "https://api.example.test/'x'/")).toBe('https://api.example.test/x');
   });
 });

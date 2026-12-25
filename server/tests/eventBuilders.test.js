@@ -54,6 +54,8 @@ describe('the travel features’ events', () => {
       createMomentEvent: 'moments',
       createCountryMapEvent: 'countryMaps',
       createBillingEvent: 'billing',
+      // Resend's bounce and complaint notices (docs/API.md "Bounces"), under the account
+      createEmailNoticeEvent: 'users',
       createOfferEvent: 'offers',
       createChallengeEvent: 'challenges',
       createGuessGameEvent: 'guessGames',

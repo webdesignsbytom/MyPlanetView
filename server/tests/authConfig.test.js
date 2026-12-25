@@ -25,11 +25,11 @@ afterAll(() => {
 });
 
 describe('in production', () => {
-  it('sets every cookie Secure, SameSite=None, httpOnly, with the __Secure- prefix', () => {
+  it('sets every cookie Secure, SameSite=Lax (the API on api.<domain>, 26 Dec 2026), httpOnly, with the __Secure- prefix', () => {
     const { sessionToken, sessionData, dontRememberToken } = ctx.authCookies;
     for (const cookie of [sessionToken, sessionData, dontRememberToken]) {
       expect(cookie.name.startsWith('__Secure-better-auth.')).toBe(true);
-      expect(cookie.attributes).toMatchObject({ secure: true, sameSite: 'none', httpOnly: true, path: '/' });
+      expect(cookie.attributes).toMatchObject({ secure: true, sameSite: 'lax', httpOnly: true, path: '/' });
     }
   });
 

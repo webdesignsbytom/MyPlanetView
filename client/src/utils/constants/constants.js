@@ -45,6 +45,8 @@ export const ADDRESS_LINES = [OperatorName, AddressLine1, AddressLine2, AddressL
 export const FULL_BUSINESS_URL = 'https://myplanetview.me';
 export const SHORT_BUSINESS_URL = 'myplanetview.me';
 export const DISPLAY_BUSINESS_URL = 'myplanetview.me';
+// The API's own address (26 Dec 2026: on Vercel at api.<domain>), when a build has no VITE_API_URL
+export const API_URL = `https://api.${SHORT_BUSINESS_URL}`;
 
 // Cookie settings
 // Pop-up: 'banner' (analytics yes/no) | 'notice' (essential cookies only, no analytics) | 'modal' (must agree to enter)

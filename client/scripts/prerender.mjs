@@ -8,7 +8,7 @@ import { dirname, resolve } from 'node:path';
 import { preview, loadEnv } from 'vite';
 import { chromium } from '@playwright/test';
 // Constants
-import { FULL_BUSINESS_URL } from '../src/utils/constants/constants.js';
+import { API_URL, FULL_BUSINESS_URL } from '../src/utils/constants/constants.js';
 import {
   CLIENT_ONLY_ROUTE_PREFIXES,
   PUBLIC_STATIC_ROUTES,
@@ -17,7 +17,7 @@ import {
 import { publishedCountryRoutes } from './country-pages.mjs';
 import { publishedMonthRoutes } from './month-pages.mjs';
 // Link previews: the chat apps' bots on a share link get its own title and picture
-import { htaccessPreviewRules } from '../src/utils/seo/linkPreviewBots.js';
+import { htaccessPreviewRules, linkPreviewApiOrigin } from '../src/utils/seo/linkPreviewBots.js';
 // Public pages that moved: a permanent redirect from each old address (/daily, 19 Dec 2026)
 import { htaccessMoveRules, netlifyMoveRules } from '../src/utils/seo/movedPages.js';
 
@@ -31,15 +31,9 @@ const HTACCESS_MARKER = '#__CLIENT_ONLY_REWRITES__';
 const HTACCESS_MOVED_MARKER = '#__MOVED_PAGES__';
 const LINK_PREVIEW_PHP = 'link-preview.php';
 
-// The API, passed through by the Netlify site at its own /api and /go (the first rules in
-// _redirects; 17 Nov 2026). Called at its own address (my-planet-view.vercel.app), another
-// site, its sign-in cookie is third-party, which Safari and many phone browsers never keep:
-// signing in on a phone ended in "No valid session found". With VITE_API_URL set to the
-// site's own address, the browser only ever talks to the site, so the cookie is the site's.
-// Not needed once the API is on api.<domain>. Apache (.htaccess) has no such rule.
-const API_PROXY_TARGET = 'https://my-planet-view.vercel.app';
-const API_PROXY_PATHS = ['/api', '/go'];
-const isProxiedPath = (pathname) => API_PROXY_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+// The API is on api.<domain> (26 Dec 2026), the same site as the pages, so its sign-in cookie
+// is the site's own: the Netlify test site's pass-through of /api and /go to the API (17 Nov
+// 2026) is gone, and the browser calls VITE_API_URL straight.
 
 // Head tags react-head owns; marked so it swaps them for its own when the page loads
 const HEAD_TAGS = [
@@ -57,18 +51,16 @@ const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Netlify (_redirects) and Apache (.htaccess) rules for pages that aren't files. On Apache a
 // share link's page sends the chat apps' preview bots to link-preview.php first (docs/API.md
 // "Link previews"; Netlify's twin is netlify/edge-functions/link-preview.js), which asks
-// `apiOrigin` (the build's VITE_API_URL, else the API's own address) for the page
-async function writeHostingRules(shell, apiOrigin = API_PROXY_TARGET) {
+// `apiUrl` (the build's VITE_API_URL, else the API's own address) for the page
+async function writeHostingRules(shell, apiUrl) {
   const prefixes = CLIENT_ONLY_ROUTE_PREFIXES.map((prefix) => prefix.replace(/^\//, ''));
   const spaOnly = shell === 'index.html';
 
-  // The API first (forced: these paths are never files), then the pages that moved (no file
-  // answers an old address), then the pages
-  const proxies = API_PROXY_PATHS.map((path) => `${path}/*  ${API_PROXY_TARGET}${path}/:splat  200!`);
+  // The pages that moved first (no file answers an old address), then the pages
   const pages = spaOnly
     ? ['/*  /index.html  200']
     : prefixes.flatMap((prefix) => [`/${prefix}  /${shell}  200`, `/${prefix}/*  /${shell}  200`]);
-  const redirects = [...proxies, ...netlifyMoveRules(), ...pages];
+  const redirects = [...netlifyMoveRules(), ...pages];
   await writeFile(resolve(dist, '_redirects'), `# Written by scripts/prerender.mjs\n${redirects.join('\n')}\n`);
 
   const htaccessPath = resolve(dist, '.htaccess');
@@ -84,7 +76,7 @@ async function writeHostingRules(shell, apiOrigin = API_PROXY_TARGET) {
   await writeFile(htaccessPath, htaccess.replace(HTACCESS_MOVED_MARKER, htaccessMoveRules() || '# (none)').replace(HTACCESS_MARKER, rule));
   if (!spaOnly) {
     const php = await readFile(resolve(root, 'scripts', LINK_PREVIEW_PHP), 'utf8');
-    await writeFile(resolve(dist, LINK_PREVIEW_PHP), php.replace('__API_ORIGIN__', (apiOrigin || API_PROXY_TARGET).replace(/\/+$/, '').replace(/'/g, '')));
+    await writeFile(resolve(dist, LINK_PREVIEW_PHP), php.replace('__API_ORIGIN__', linkPreviewApiOrigin(apiUrl, API_URL)));
   }
 }
 
@@ -188,10 +180,7 @@ async function run() {
       await context.route((url) => url.origin === apiOrigin, async (route) => {
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
         try {
-          // The site's own /api and /go are the API's (passed through): asked of the API
-          // itself, so the build never depends on what the deployed site has
-          const { pathname, search } = new URL(route.request().url());
-          const response = await route.fetch(isProxiedPath(pathname) ? { url: `${API_PROXY_TARGET}${pathname}${search}` } : undefined);
+          const response = await route.fetch();
           return route.fulfill({ response, headers: { ...response.headers(), ...cors } });
         } catch {
           return route.abort();
