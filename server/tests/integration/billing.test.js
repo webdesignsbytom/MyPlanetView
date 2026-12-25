@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 // A fake Stripe: records each call and keeps subscriptions in memory. Webhook signing
 // and checking stay the real SDK's.
-const fake = vi.hoisted(() => ({ calls: [], subscriptions: new Map(), openSessions: new Map(), next: 1, cancelFails: false }));
+const fake = vi.hoisted(() => ({ calls: [], subscriptions: new Map(), invoices: new Map(), openSessions: new Map(), next: 1, cancelFails: false }));
 
 vi.mock('stripe', async (importOriginal) => {
   const actual = await importOriginal();
@@ -65,11 +65,16 @@ vi.mock('stripe', async (importOriginal) => {
           return params;
         }),
       };
+      // A duplicate subscription's first payment, refunded (services/billing/subscriptions.js)
+      this.invoices = { retrieve: record('invoices.retrieve', (id) => fake.invoices.get(id) ?? { id, status: 'draft', amount_paid: 0 }) };
+      this.refunds = { create: record('refunds.create', (params) => ({ id: `re_fake_${fake.next++}`, ...params })) };
       this.billingPortal = {
         sessions: { create: record('billingPortal.sessions.create', () => ({ url: 'https://billing.stripe.test/p/session' })) },
       };
       this.subscriptions = {
         retrieve: record('subscriptions.retrieve', (id) => fake.subscriptions.get(id)),
+        // A customer's, ended or not (`status: 'all'`), as Checkout asks before starting one
+        list: record('subscriptions.list', (params) => ({ data: [...fake.subscriptions.values()].filter((sub) => sub.customer === params.customer) })),
         update: record('subscriptions.update', update),
         // Ends it at once; Stripe's own error for one it doesn't have, or none reachable
         cancel: record('subscriptions.cancel', (id) => {
@@ -720,8 +725,10 @@ describe('the webhook', () => {
     const customer = `cus_it_dup_${RUN}`;
     const first = subscriptionObject({ id: `sub_it_dup1_${RUN}`, customer, userId: user.id, lines: [['price_it_regular_month', 1]] });
     await sendEvent('customer.subscription.created', first);
-    const second = subscriptionObject({ id: `sub_it_dup2_${RUN}`, customer, userId: user.id, lines: [['price_it_premium_month', 1]] });
+    // Its first payment went through (26 Dec 2026: refunded with it, not by hand)
+    const second = { ...subscriptionObject({ id: `sub_it_dup2_${RUN}`, customer, userId: user.id, lines: [['price_it_premium_month', 1]] }), latest_invoice: `in_it_dup2_${RUN}` };
     fake.subscriptions.set(second.id, second);
+    fake.invoices.set(second.latest_invoice, { id: second.latest_invoice, status: 'paid', amount_paid: 799, payments: { data: [{ payment: { payment_intent: `pi_it_dup2_${RUN}` } }] } });
 
     // Its checkout completing never replaces the one the account has
     await sendEvent('checkout.session.completed', {
@@ -735,6 +742,7 @@ describe('the webhook', () => {
     });
     expect((await sendEvent('customer.subscription.created', second)).status).toBe(200);
     expect(callsTo('subscriptions.cancel').map((c) => c.args[0])).toEqual([second.id]);
+    expect(callsTo('refunds.create').map((c) => c.args)).toEqual([[{ payment_intent: `pi_it_dup2_${RUN}` }, { idempotencyKey: `duplicate-refund-pi_it_dup2_${RUN}` }]]);
     expect(await prisma.subscription.findUnique({ where: { userId: user.id } })).toMatchObject({
       stripeSubscriptionId: first.id,
       plan: 'REGULAR',
@@ -743,6 +751,48 @@ describe('the webhook', () => {
     // Its end is a late event about another subscription: nothing changes
     await sendEvent('customer.subscription.deleted', { ...second, status: 'canceled' });
     expect(await prisma.subscription.findUnique({ where: { userId: user.id } })).toMatchObject({ stripeSubscriptionId: first.id, status: 'active' });
+  });
+
+  // 26 Dec 2026: Back from Stripe straight after paying, before Stripe's news arrived, then a plan
+  // chosen again: Stripe already has the subscription, so it's recorded and no second one starts
+  it('starts no second Checkout while Stripe has a subscription the account doesn’t know of yet', async () => {
+    // A trial's Checkout from the plan page, paid: Stripe has its subscription, the webhook hasn't come
+    const paidThenBack = async (label, { verified = false } = {}) => {
+      const account = await signUp(label, { verified });
+      expect((await account.agent.post('/api/billing/trials').send({ plan: 'PREMIUM', from: 'sign-up' })).status).toBe(200);
+      const customer = callsTo('checkout.sessions.create').at(-1).args[0].customer;
+      const paid = subscriptionObject({ id: `sub_it_${label.replace(/\W/g, '')}_${RUN}`, customer, userId: account.user.id, status: 'trialing', lines: [['price_it_premium_month', 1]] });
+      fake.subscriptions.set(paid.id, paid);
+      return { ...account, customer, paid };
+    };
+    // Extra maps still need a verified address
+    for (const [label, path, body, verified] of [
+      ['Paid Then Plan', '/api/billing/checkout', { plan: 'REGULAR', interval: 'YEAR', from: 'sign-up' }, false],
+      ['Paid Then Trial', '/api/billing/trials', { plan: 'REGULAR', from: 'sign-up' }, false],
+      ['Paid Then Maps', '/api/billing/extra-maps', { quantity: 2 }, true],
+    ]) {
+      const { agent, user, customer, paid } = await paidThenBack(label, { verified });
+      const made = callsTo('checkout.sessions.create').length;
+      const again = await agent.post(path).send(body);
+      expect(again.status, path).toBe(409);
+      expect(again.body.message).toBe('You already have a subscription. Change its plan or extra maps instead.');
+      expect(callsTo('checkout.sessions.create')).toHaveLength(made);
+      // Recorded at once, so the plan page and the account page show it
+      expect(data(await agent.get('/api/billing'))).toMatchObject({ plan: 'PREMIUM', status: 'trialing', source: 'STRIPE' });
+      expect(await prisma.subscription.findUnique({ where: { userId: user.id } })).toMatchObject({ stripeSubscriptionId: paid.id, stripeCustomerId: customer });
+    }
+
+    const { agent, paid } = await paidThenBack('Paid Then News');
+    expect((await agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'YEAR' })).status).toBe(409);
+    // Its own news, when it comes, changes nothing more and cancels nothing
+    await sendEvent('checkout.session.completed', { id: `cs_it_news_${RUN}`, object: 'checkout.session', mode: 'subscription', client_reference_id: paid.metadata.userId, metadata: { userId: paid.metadata.userId }, customer: paid.customer, subscription: paid.id });
+    await sendEvent('customer.subscription.created', paid);
+    expect(callsTo('subscriptions.cancel')).toHaveLength(0);
+    expect(data(await agent.get('/api/billing'))).toMatchObject({ plan: 'PREMIUM', status: 'trialing' });
+    // Once it has ended at Stripe, a new Checkout may start
+    fake.subscriptions.set(paid.id, { ...paid, status: 'canceled' });
+    await sendEvent('customer.subscription.deleted', { ...paid, status: 'canceled' });
+    expect((await agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'YEAR' })).status).toBe(200);
   });
 
   it('refuses a bad signature, and a write from another site', async () => {

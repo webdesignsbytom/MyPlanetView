@@ -109,7 +109,7 @@ describe('AdminCreatorsMainContainer', () => {
   it('states the rule and what’s due, and downloads it', async () => {
     getCreatorPayouts.mockResolvedValue({ creators: [SAM, TALK], rules: RULES });
     await renderPage();
-    expect(screen.getByText(/A creator earns \$5 for each follower who pays for Business and \$10 for First Class/)).toBeTruthy();
+    expect(screen.getByText(/A creator earns \$5\.00 for each follower who pays for Business and \$10\.00 for First Class/)).toBeTruthy();
     expect(document.querySelector('[data-creators-due]').textContent).toBe('$15.00 payable now, to one creator.');
     expect(screen.getByRole('link', { name: 'promo codes page' }).getAttribute('href')).toBe('/admin/promo-codes');
     await press(screen.getByText('Download what’s due (.csv)'));

@@ -13,6 +13,13 @@ export const hasLiveSubscription = (row) =>
 
 export const isEndedStatus = (status) => ENDED_STATUSES.includes(status);
 
+/**
+ * The first of a customer's subscriptions as Stripe lists them (`subscriptions.list`'s `data`)
+ * that hasn't ended, or null: one already paid for whose news hasn't arrived yet (26 Dec 2026).
+ */
+export const liveStripeSubscription = (subs) =>
+  (Array.isArray(subs) ? subs : []).find((sub) => typeof sub?.id === 'string' && typeof sub.status === 'string' && !isEndedStatus(sub.status)) ?? null;
+
 const idOf = (value) => (typeof value === 'string' ? value : value?.id ?? null);
 const seconds = (value) => (Number.isFinite(value) ? new Date(value * 1000) : null);
 
@@ -76,6 +83,19 @@ export function shouldApplySubscriptionEvent(row, sub, { deleted = false } = {})
 export function isDuplicateSubscription(row, sub, { deleted = false } = {}) {
   if (!row?.stripeSubscriptionId || row.stripeSubscriptionId === sub?.id) return false;
   return hasLiveSubscription(row) && !deleted && !isEndedStatus(sub?.status);
+}
+
+/**
+ * The payment intents that paid an invoice (Stripe's `payments`, expanded, since 2025; else the
+ * older `payment_intent`), or none when nothing was paid: what a refund of it goes through.
+ */
+export function invoicePaymentIntentIds(invoice) {
+  if (invoice?.status !== 'paid' || !(Number(invoice.amount_paid) > 0)) return [];
+  const intents = (Array.isArray(invoice.payments?.data) ? invoice.payments.data : [])
+    .map((p) => idOf(p?.payment?.payment_intent))
+    .concat(idOf(invoice.payment_intent))
+    .filter((id) => typeof id === 'string' && id);
+  return [...new Set(intents)];
 }
 
 export { idOf as stripeIdOf };

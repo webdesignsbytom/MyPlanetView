@@ -60,12 +60,8 @@ export const FIRST_INTERVAL = 'YEAR';
 /** A yearly price's month, rounded up to the penny so it's never less than it is: 4799 -> 400. */
 export const yearlyPerMonth = (yearly) => Math.ceil(yearly / 12);
 
-/** A yearly price's month, always with its pence: "£4.00", "£5.34". */
-export function perMonthPrice(yearly, currency) {
-  const amount = yearlyPerMonth(yearly);
-  const text = formatPrice(amount, currency);
-  return amount % 100 === 0 ? `${text}.00` : text;
-}
+/** A yearly price's month: "£4.00", "£5.34". */
+export const perMonthPrice = (yearly, currency) => formatPrice(yearlyPerMonth(yearly), currency);
 
 /** "£4.00 a month, paid yearly" for £47.99 a year. */
 export const yearlyMonthText = (yearly, currency) => `${perMonthPrice(yearly, currency)} a month, paid yearly`;

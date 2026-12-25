@@ -7,7 +7,14 @@ import {
   linkStripeCustomer,
   saveSubscriptionState,
 } from '../../domain/billing.js';
-import { hasLiveSubscription, isDuplicateSubscription, shouldApplySubscriptionEvent, stripeIdOf, subscriptionStateFrom } from '../../utils/stripeState.js';
+import {
+  hasLiveSubscription,
+  invoicePaymentIntentIds,
+  isDuplicateSubscription,
+  shouldApplySubscriptionEvent,
+  stripeIdOf,
+  subscriptionStateFrom,
+} from '../../utils/stripeState.js';
 import { markPromoTrialUsedInDB } from '../../domain/promoCodes.js';
 import { markInviteOfferUsedInDB } from './inviteOffer.js';
 import { markDealOfferTakenInDB } from '../../domain/dealOffers.js';
@@ -62,9 +69,11 @@ export async function latestSubscription(sub) {
 
 /**
  * A second live subscription for an account that already has one (two Checkouts completed
- * at once, from two tabs or a double click, before the first one's events arrived). The
- * newer one is cancelled at once, so only one ever charges; its first payment needs
- * refunding by hand (the event says which). -> true when it was cancelled
+ * at once, from two tabs or a double click, before the first one's events arrived; Checkout
+ * itself refuses one while Stripe has a live subscription, controllers/billing.js). The newer
+ * one is cancelled at once, so only one ever charges, and its first payment is refunded in full
+ * (26 Dec 2026: no refund by hand). One not paid yet has nothing to refund: cancelling it voids
+ * its invoice. -> `{ refunded }`, how many payments were refunded
  */
 async function cancelDuplicate(sub) {
   const stripe = await stripeClient();
@@ -73,7 +82,23 @@ async function cancelDuplicate(sub) {
   } catch (err) {
     if (err?.code !== 'resource_missing') throw err;
   }
-  return true;
+  return { refunded: await refundFirstPayment(stripe, sub) };
+}
+
+/** A cancelled duplicate's paid invoice, refunded (each event about it may ask again: once). */
+async function refundFirstPayment(stripe, sub) {
+  const invoiceId = stripeIdOf(sub.latest_invoice);
+  if (!invoiceId) return 0;
+  const invoice = await stripe.invoices.retrieve(invoiceId, { expand: ['payments'] });
+  const intents = invoicePaymentIntentIds(invoice);
+  for (const paymentIntent of intents) {
+    try {
+      await stripe.refunds.create({ payment_intent: paymentIntent }, { idempotencyKey: `duplicate-refund-${paymentIntent}` });
+    } catch (err) {
+      if (err?.code !== 'charge_already_refunded') throw err;
+    }
+  }
+  return intents.length;
 }
 
 const userExists = async (userId) =>
@@ -119,7 +144,7 @@ export async function linkCheckoutSession(session) {
  * the account's free month as used, whatever the event (once; promoTrialUsedAt).
  * A subscription in its trial records the plan as tried (recordTrialFromStripe).
  * A second live one for an account that has a live subscription already is cancelled
- * instead (`{ userId, duplicate: id }`).
+ * instead, its payment refunded (`{ userId, duplicate: id, refunded }`).
  * Its founding members' place follows it (founding.js syncFoundingPlaceFromStripe): held while
  * a founding price isn't paid yet, counted for good once paid, given back when it ends unpaid,
  * and its price gone for good when it ends after paying (`founding`: what changed).
@@ -142,8 +167,8 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
     row = hasLiveSubscription(tracked) ? tracked : await linkStripeCustomer({ userId, stripeCustomerId });
   }
   if (isDuplicateSubscription(row, sub, { deleted })) {
-    await cancelDuplicate(sub);
-    return { userId: row.userId, duplicate: sub.id };
+    const { refunded } = await cancelDuplicate(sub);
+    return { userId: row.userId, duplicate: sub.id, refunded };
   }
   if (sub.trial_end && sub.metadata?.promoCode) await markPromoTrialUsedInDB(row.userId);
   // A Checkout with the invite offer (its coupon): used, once

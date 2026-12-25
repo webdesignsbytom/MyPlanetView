@@ -49,7 +49,7 @@ describe('ticking a landmark "been here"', () => {
 
 describe('the emails people can stop', () => {
   it('has "On this day" on until it’s turned off', async () => {
-    expect((await get('/api/users/email-preferences')).data).toEqual({ onThisDay: true, tripShare: true, offers: false });
+    expect((await get('/api/users/email-preferences')).data).toEqual({ onThisDay: true, tripShare: true, offers: false, addressBounced: false });
     expect((await put('/api/users/email-preferences', { onThisDay: false })).data).toEqual({ onThisDay: false, tripShare: true, offers: false });
     expect(testUser().onThisDayEmails).toBe(false);
     expect((await put('/api/users/email-preferences', { tripShare: false })).data).toEqual({ onThisDay: false, tripShare: false, offers: false });
@@ -69,6 +69,15 @@ describe('the emails people can stop', () => {
     expect((await put('/api/users/email-preferences', { offers: false })).data.offers).toBe(false);
     expect(testUser().offerEmails).toBe(false);
     expect((await put('/api/users/email-preferences', { offers: 'yes' })).status).toBe(400);
+  });
+
+  it('says when Resend reported the address as bouncing, only while it’s still theirs (docs/API.md "Bounces")', async () => {
+    testUser().bouncedEmail = testUser().email;
+    expect((await get('/api/users/email-preferences')).data.addressBounced).toBe(true);
+    // The PUT answers with the three settings only, as the server's
+    expect((await put('/api/users/email-preferences', { onThisDay: false })).data).toEqual({ onThisDay: false, tripShare: true, offers: false });
+    testUser().email = 'new@myplanetview.local';
+    expect((await get('/api/users/email-preferences')).data.addressBounced).toBe(false);
   });
 
   it('stops them from an email’s link with no sign-in', async () => {

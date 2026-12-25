@@ -1,20 +1,20 @@
 // The founding members' price (docs/API.md "Founding members' price"; job 14): which price an
 // account's next plan is at (claiming a place for it), the places left (counted afresh for an
-// account, and kept an hour for the public pages), and what Stripe's news about a subscription
+// account, and kept a minute for the public pages), and what Stripe's news about a subscription
 // means for a place. The rules are pure (utils/foundingPlaces.js) and the rows are
 // domain/foundingPlaces.js's. Only syncFoundingPlaceFromStripe knows Stripe: another payment
 // provider (PayPal) would claim the same way and send its own news through
 // applyFoundingChangeInDB as the same facts.
 import { DEFAULT_CURRENCY, FOUNDING_PLACES, currencyOf, foundingPricesView } from '../../utils/constants/plans.js';
-import { checkoutHoldUntil, foundingApplies, foundingStanding, placesLeft } from '../../utils/foundingPlaces.js';
+import { FOUNDING_COUNT_KEPT_SECONDS, checkoutHoldUntil, foundingApplies, foundingStanding, placesLeft } from '../../utils/foundingPlaces.js';
 import { isEndedStatus, stripeIdOf } from '../../utils/stripeState.js';
 import { applyFoundingChangeInDB, claimFoundingPlaceInDB, countTakenPlaces, findFoundingPlace } from '../../domain/foundingPlaces.js';
 import { foundingPricesSet, priceKind } from './stripe.js';
-import { HOUR_MS } from '../../utils/time.js';
 
-// The public count is kept this long by each server instance (the job: "counted, and kept an
-// hour"); a claim or change on the same instance forgets it at once
-const KEPT_MS = HOUR_MS;
+// The public count is kept this long by each server instance (a minute since 26 Dec 2026, the
+// user: places taken or given back show soon); a claim or change on the same instance forgets
+// it at once
+const KEPT_MS = FOUNDING_COUNT_KEPT_SECONDS * 1000;
 let kept = null;
 
 /** Is the offer on: payments, and all four founding prices, set up? */
@@ -23,7 +23,7 @@ export const foundingOfferOn = () => foundingPricesSet();
 /** Places left at `now`, counted afresh. */
 export const countPlacesLeft = async (now = new Date()) => placesLeft(await countTakenPlaces(now));
 
-/** Places left as the public pages show them: counted, then kept an hour. */
+/** Places left as the public pages show them: counted, then kept a minute. */
 export async function keptPlacesLeft(now = new Date()) {
   if (kept && now.getTime() - kept.at < KEPT_MS) return kept.left;
   const left = await countPlacesLeft(now);

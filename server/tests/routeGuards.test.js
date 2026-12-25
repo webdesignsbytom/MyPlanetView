@@ -25,6 +25,7 @@ const PUBLIC = new Set([
   // Webhooks: each checks its signature
   'POST /api/billing/webhook',
   'POST /api/videos/stream-webhook',
+  'POST /api/emails/resend-webhook',
   'POST /api/shop/printful-webhook',
   // Vercel's crons: each checks the cron secret
   'GET /api/media-services/cron/cleanup-orphans',

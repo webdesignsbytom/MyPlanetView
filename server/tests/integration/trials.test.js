@@ -43,6 +43,7 @@ vi.mock('stripe', async (importOriginal) => {
       };
       this.subscriptions = {
         retrieve: record('subscriptions.retrieve', (id) => fake.subscriptions.get(id)),
+        list: record('subscriptions.list', (params) => ({ data: [...fake.subscriptions.values()].filter((sub) => sub.customer === params.customer) })),
         update: record('subscriptions.update', update),
       };
     }

@@ -9,6 +9,7 @@ import { deny, fail, ok, route } from '../mockAdapter';
 import { getDb, me, session } from '../store';
 import { landmarkById, mapRole, markVisited } from '../views';
 import { landmarkPlace } from '@/utils/map/ukNations';
+import { addressBounced } from '../emailBounces';
 
 const NOT_FOUND = 'This map could not be found.';
 // The first two on unless switched off, as an account with no profile row on the server;
@@ -53,7 +54,8 @@ export function registerCollectingRoutes() {
 
   route('GET', '/api/users/email-preferences', () => {
     if (!session.signedIn) return fail(401, 'No valid session. Please sign in.');
-    return ok(preferencesOf(me()));
+    // With whether Resend said the address bounces for good (docs/API.md "Bounces"), as the server's GET
+    return ok({ ...preferencesOf(me()), addressBounced: addressBounced(me()) });
   });
 
   route('PUT', '/api/users/email-preferences', ({ body }) => {

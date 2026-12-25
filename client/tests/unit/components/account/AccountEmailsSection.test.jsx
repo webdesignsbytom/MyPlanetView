@@ -114,4 +114,19 @@ describe('AccountEmailsSection', () => {
     expect(await screen.findByText('That couldn’t be saved. Please try again.')).toBeTruthy();
     expect(box().checked).toBe(true);
   });
+  it('says none are going while the address bounces, and nothing otherwise (docs/API.md "Bounces")', async () => {
+    getEmailPreferences.mockResolvedValue({ onThisDay: true, addressBounced: true });
+    const { container, unmount } = render(<AccountEmailsSection />);
+    const note = await screen.findByText(/keep coming back undelivered/);
+    expect(note.textContent).toMatch(/Check your address under Email, or change it/);
+    expect(note.hasAttribute('data-address-bounced')).toBe(true);
+    // Above the switches, which still work
+    expect(note.compareDocumentPosition(container.querySelector('[data-email-rows]')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(box().disabled).toBe(false);
+    unmount();
+    getEmailPreferences.mockResolvedValue({ onThisDay: true, addressBounced: false });
+    const again = render(<AccountEmailsSection />);
+    await waitFor(() => expect(box().disabled).toBe(false));
+    expect(again.container.querySelector('[data-address-bounced]')).toBeNull();
+  });
 });

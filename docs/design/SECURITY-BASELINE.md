@@ -407,7 +407,9 @@ address on the suppression list and quietly stop the site emailing it.
 - **Providers that sign a timestamp** (Svix, which several email providers use,
   is one): an HMAC of the message id, the timestamp and the raw body. Check the
   timestamp as well as the signature, and refuse one more than a few minutes
-  off, or a captured delivery can be replayed for ever.
+  off, or a captured delivery can be replayed for ever. Resend's bounce and spam
+  notices are checked this way (`utils/emailBounces.js` `verifyResendWebhook`,
+  503 while `RESEND_WEBHOOK_SECRET` is unset; docs/API.md "Bounces").
 - **Providers with no signature at all** (Printful is one): a long random token
   in the URL, set once at registration. This is legitimate when there is no
   alternative, but document that it is a shared secret in a URL.

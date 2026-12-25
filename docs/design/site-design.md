@@ -142,6 +142,8 @@ The red poster frame (brass corner protectors like an old steamer trunk's, the n
 
 - **Dates for Americans** (26 Dec 2026, the user's wish: "show the date and time in the american format just for americans using mm/dd/yyyy or mm/dd/yy"): a viewer whose device is set to a US time zone sees dates as 11/14/2026 and times as 9:30 AM; everyone else keeps 14 Nov 2026 and 09:30. The time zone decides because it says where the device is, while the browser's language says en-US across much of the world. Dates with no year read "Nov 14" for Americans; months, "November 2026", are the same for all. Emails stay British (the user's decision, 26 Dec 2026: "leave emails british"), and the server doesn't know who is American anyway. On the pre-rendered pages (country and month guides, pricing) the British form shows for a moment before the switch, as those pages are built once for everyone.
 
+- **Money** (26 Dec 2026, the user's wish: "use £12.00 everywhere"): every price on every page and in every email has its pence and its symbol first, £12.00, $49.00, C$9.99, with commas in thousands (£1,299.00). Whole prices were written without pence (£39, $5) on the plans and payouts, and the shop wrote US dollars as US$12.00.
+
 ## Accounts
 
 - **Sign-in:** better-auth with email and password. Roles are `USER`, `ADMIN` and `DEVELOPER`; admin pages check the role on the server.

@@ -206,6 +206,22 @@ test.describe('The account page', () => {
     await expect(card(page, 'Profile').getByRole('textbox', { name: /^Display name/ })).toHaveValue('Charlie R.');
   });
 
+  test('an address that bounces is named on the emails card, until it changes (docs/API.md "Bounces")', async ({ page }) => {
+    await openAccount(page);
+    await editStore(page, (db) => {
+      db.users[0].bouncedEmail = db.users[0].email;
+    });
+    const emails = card(page, 'Emails we send');
+    await expect(emails.getByText(/keep coming back undelivered/)).toBeVisible();
+    // The switches still work
+    await expect(emails.getByRole('switch', { name: /On this day/ })).toBeEnabled();
+    await editStore(page, (db) => {
+      db.users[0].email = 'a-new-address@myplanetview.local';
+    });
+    await expect(card(page, 'Emails we send').getByRole('switch', { name: /On this day/ })).toBeEnabled();
+    await expect(card(page, 'Emails we send').getByText(/keep coming back undelivered/)).toHaveCount(0);
+  });
+
   test('an unverified address can resend its link and can’t add an avatar yet', async ({ page }) => {
     await openAccount(page);
     await editStore(page, (db) => {

@@ -11,6 +11,7 @@ import { storedColours } from './mapDesigns.js';
 import { capitalByKey } from './capitals.js';
 import { DAY_MS } from './time.js';
 import { toDateOnly } from './dates.js';
+import { addressBounced } from './emailBounces.js';
 
 export const EXPORT_FORMAT = 'my-planet-view-data';
 export const EXPORT_VERSION = 1;
@@ -100,6 +101,8 @@ export function exportAccountView({
         offers: profile?.offerEmails ?? false,
         offersAnsweredAt: iso(profile?.offerEmailsAt),
         offersAnsweredVia: profile?.offerEmailsVia ?? null,
+        // When Resend said their address bounces for good, while it's still theirs (docs/API.md "Bounces")
+        addressBouncedAt: addressBounced(user) ? iso(user.bouncedEmailAt) : null,
       },
       signedUpWithPromoCode: profile?.promoCode?.code ?? null,
       promoFreeMonthUsedAt: iso(profile?.promoTrialUsedAt),

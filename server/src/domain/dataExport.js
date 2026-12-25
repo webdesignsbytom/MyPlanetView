@@ -6,7 +6,7 @@ import { prisma } from '../prisma.js';
 /** The account part: who they are, their plan, and the maps and trips they're on. */
 export async function findAccountForExport(userId) {
   const [user, profile, subscription, grants, ownedMaps, mapMemberships, tripMemberships, photosOnOtherMaps, avatar, giftsBought, referralCode, referralRewards, dealOffers, challengeEntries, challengeProofs, challengeResults] = await Promise.all([
-    prisma.user.findUnique({ where: { id: userId }, select: { id: true, name: true, email: true, emailVerified: true, createdAt: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { id: true, name: true, email: true, emailVerified: true, createdAt: true, bouncedEmail: true, bouncedEmailAt: true } }),
     prisma.profile.findUnique({
       where: { userId },
       select: { username: true, homeCountryCode: true, mapSettings: true, onThisDayEmails: true, tripShareEmails: true, offerEmails: true, offerEmailsAt: true, offerEmailsVia: true, promoTrialUsedAt: true, currency: true, promoCode: { select: { code: true } } },

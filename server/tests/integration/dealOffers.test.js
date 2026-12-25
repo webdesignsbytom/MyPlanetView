@@ -36,7 +36,10 @@ vi.mock('stripe', async (importOriginal) => {
           expire: record('checkout.sessions.expire', (id) => ({ id, status: 'expired' })),
         },
       };
-      this.subscriptions = { retrieve: record('subscriptions.retrieve', (id) => fake.subscriptions.get(id)) };
+      this.subscriptions = {
+        retrieve: record('subscriptions.retrieve', (id) => fake.subscriptions.get(id)),
+        list: record('subscriptions.list', (params) => ({ data: [...fake.subscriptions.values()].filter((sub) => sub.customer === params.customer) })),
+      };
     }
   }
   FakeStripe.webhooks = actual.default.webhooks;

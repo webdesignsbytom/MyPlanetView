@@ -122,6 +122,18 @@ describe('WelcomePlanPage', { timeout: 20000 }, () => {
     expect(screen.getByText('Carry on with Economy').closest('button').disabled).toBe(false);
   });
 
+  // 26 Dec 2026: Back from Stripe straight after paying, before its news arrived; the server finds
+  // the subscription at Stripe, records it and refuses a second Checkout
+  it('goes on to the map’s setup when a second Checkout is refused for a plan already paid for', async () => {
+    getBilling.mockResolvedValueOnce(NEW).mockResolvedValueOnce({ ...NEW, plan: 'REGULAR', source: 'SUBSCRIPTION', status: 'active', interval: 'YEAR' });
+    startCheckout.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'You already have a subscription. Change its plan or extra maps instead.' }));
+    open();
+    fireEvent.click(await screen.findByText('Upgrade to First Class'));
+    await waitFor(() => expect(elsewhere()?.getAttribute('data-elsewhere')).toBe('/welcome'));
+    expect(screen.queryByText(/You already have a subscription/)).toBeNull();
+    expect(goToUrl).not.toHaveBeenCalled();
+  });
+
   it('names a plan picked on the Pricing page, and says a cancelled Checkout charged nothing', async () => {
     getBilling.mockResolvedValue(NEW);
     open('/welcome/plan?plan=first-class&billing=cancelled');

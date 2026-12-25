@@ -15,6 +15,10 @@ import { MINUTE_MS } from './time.js';
 // so a payment made in its last minute still finds the place
 export const FOUNDING_CHECKOUT_MINUTES = 60;
 export const FOUNDING_HOLD_SLACK_MINUTES = 10;
+// The public count of places left is kept this long (each server instance, and the browser), so
+// a place taken, or one given back when a Checkout lapses, shows within a minute (26 Dec 2026, the
+// user: it was kept an hour)
+export const FOUNDING_COUNT_KEPT_SECONDS = 60;
 // A subscription on the founding price that hasn't paid yet (a free trial, or a first payment
 // the provider is still trying to take) holds its place until its period ends, and this long
 // after while the payment is retried

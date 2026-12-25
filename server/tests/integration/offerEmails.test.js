@@ -29,7 +29,7 @@ describe('special offers at sign-up', () => {
     const answer = await answerOf(user.id);
     expect(answer).toMatchObject({ offerEmails: true, offerEmailsVia: 'sign-up' });
     expect(answer.offerEmailsAt.getTime()).toBeGreaterThanOrEqual(before - 1000);
-    expect(data(await agent.get('/api/users/email-preferences'))).toEqual({ onThisDay: true, tripShare: true, offers: true });
+    expect(data(await agent.get('/api/users/email-preferences'))).toEqual({ onThisDay: true, tripShare: true, offers: true, addressBounced: false });
   });
 
   it('stay off, with no answer recorded, when it isn’t', async () => {

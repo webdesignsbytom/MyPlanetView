@@ -16,6 +16,10 @@ const EMAILS = [
   { key: 'offers', title: OFFER_EMAILS_TITLE, blurb: OFFER_EMAILS_BLURB, onUnless: false },
 ];
 
+// Resend said the address bounces for good (docs/API.md "Bounces")
+const ADDRESS_BOUNCED_NOTE =
+  'Our emails to your address keep coming back undelivered, so none of these are being sent. Check your address under Email, or change it to one that works, and they’ll start again.';
+
 // What the server says, read as each email starts: on unless false, or on only when true
 const isOn = (email, value) => (email.onUnless ? value !== false : value === true);
 const prefsFrom = (saved) => Object.fromEntries(EMAILS.map((email) => [email.key, isOn(email, saved?.[email.key])]));
@@ -23,16 +27,22 @@ const prefsFrom = (saved) => Object.fromEntries(EMAILS.map((email) => [email.key
 // The account page's emails (docs/API.md "Emails"): "On this day", "Welcome home" and special
 // offers on or off (saved as each is changed), each a row with its switch on the right as
 // Settings' (20 Dec 2026, the account page in the site's style). Emails about the account itself
-// always come.
+// always come. When Resend has said the address bounces for good (docs/API.md "Bounces"), a line
+// above them says none are going and how to start them again.
 function AccountEmailsSection() {
   const uid = useId();
   const [prefs, setPrefs] = useState(null);
+  const [bounced, setBounced] = useState(false);
   const [status, setStatus] = useState({ text: '', error: false });
 
   useEffect(() => {
     let alive = true;
     getEmailPreferences()
-      .then((saved) => alive && setPrefs(prefsFrom(saved)))
+      .then((saved) => {
+        if (!alive) return;
+        setPrefs(prefsFrom(saved));
+        setBounced(saved?.addressBounced === true);
+      })
       .catch(() => alive && setStatus({ text: 'Your email settings couldn’t be loaded.', error: true }));
     return () => {
       alive = false;
@@ -55,6 +65,11 @@ function AccountEmailsSection() {
 
   return (
     <div className='grid gap-4'>
+      {bounced && (
+        <p className='text-sm font-medium text-status-critical' data-address-bounced=''>
+          {ADDRESS_BOUNCED_NOTE}
+        </p>
+      )}
       {/* A row each, its words on the left and its switch on the right, a dashed line between, as
           Settings' switches */}
       <div className='grid [&>*+*]:border-t [&>*+*]:border-dashed [&>*+*]:border-atlas-gold-muted/60' data-email-rows=''>

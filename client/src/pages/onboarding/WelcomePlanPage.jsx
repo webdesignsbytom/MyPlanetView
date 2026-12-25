@@ -65,7 +65,9 @@ function WelcomePlanPage() {
     return () => window.removeEventListener('pageshow', shown);
   }, []);
 
-  // Off to Stripe when it answers with a URL; anything else, on to the map's setup
+  // Off to Stripe when it answers with a URL; anything else, on to the map's setup. Refused, the
+  // plan is looked at again: a payment already made whose news hadn't arrived (Back from Stripe
+  // straight after paying; the server records it and refuses a second, 26 Dec 2026) goes on too
   const leaveFor = async (request) => {
     setBusy(true);
     setError(null);
@@ -77,6 +79,11 @@ function WelcomePlanPage() {
       }
       goOn();
     } catch (err) {
+      const now = await getBilling().catch(() => null);
+      if (now && !needsPlanChoice(now)) {
+        goOn();
+        return;
+      }
       setError(err.friendlyMessage || 'That didn’t work. Please try again.');
       setBusy(false);
     }

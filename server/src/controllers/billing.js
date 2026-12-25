@@ -19,7 +19,7 @@ import {
 } from '../utils/constants/plans.js';
 import { accountCurrency, currencyAsked } from '../services/billing/currency.js';
 import { saveProfileCurrency } from '../domain/profiles.js';
-import { hasLiveSubscription } from '../utils/stripeState.js';
+import { hasLiveSubscription, liveStripeSubscription } from '../utils/stripeState.js';
 import { isPortalFlow, portalSessionParams } from '../utils/billingPortal.js';
 import { findSubscription, forgetStripeEvent, recordStripeEvent } from '../domain/billing.js';
 import { ensureStripeCustomer } from '../services/billing/customers.js';
@@ -33,7 +33,7 @@ import {
 } from '../services/billing/stripe.js';
 import { applyStripeSubscription, latestSubscription, linkCheckoutSession } from '../services/billing/subscriptions.js';
 import { accountFoundingView, claimFoundingPrice, hasFoundingPrice, publicFoundingView } from '../services/billing/founding.js';
-import { checkoutExpiresAt } from '../utils/foundingPlaces.js';
+import { FOUNDING_COUNT_KEPT_SECONDS, checkoutExpiresAt } from '../utils/foundingPlaces.js';
 import { checkoutReturnUrls } from '../utils/checkoutReturn.js';
 import { promoTrialFor } from '../services/billing/promo.js';
 import { loadTrials } from '../services/billing/trials.js';
@@ -142,7 +142,9 @@ async function billingView(userId, ask = {}) {
  * `?billing=success`.
  * One Stripe customer per account (made at the first Checkout and kept on its row), and one
  * open Checkout at a time: any other still open is expired first, so two tabs or a double
- * click can't pay for two subscriptions (17 Nov 2026, the audit).
+ * click can't pay for two subscriptions (17 Nov 2026, the audit). None at all while Stripe has a
+ * live subscription for the customer, even one the row doesn't know of yet: it's recorded, and
+ * the answer is `{ exists: true }` (the routes' 409).
  * A plan's line is at the founding members' price while the account has a place or one is left
  * for it (docs/API.md "Founding members' price"): claimed here and held while the Checkout is
  * open, which then expires after an hour instead of Stripe's usual day, so a Checkout never
@@ -154,7 +156,7 @@ async function billingView(userId, ask = {}) {
  * currency option (scripts/stripe-currencies.mjs), and the session charges this one.
  * `from: 'sign-up'` (the plan page straight after sign-up) comes back to the map's setup, or to
  * that page when cancelled, instead of the account page (utils/checkoutReturn.js).
- * -> `{ url }`, or null when a price id isn't configured
+ * -> `{ url }`, `{ exists: true }`, or null when a price id isn't configured
  */
 async function createCheckout(user, { plan, interval, extraMaps, customerId, currency, trial = null, inviteOffer = null, deal = null, from = null }) {
   const lineItems = [];
@@ -162,11 +164,19 @@ async function createCheckout(user, { plan, interval, extraMaps, customerId, cur
   if (extraMaps > 0) lineItems.push({ price: extraMapPriceId(plan, interval), quantity: extraMaps });
   if (lineItems.some((item) => !item.price)) return null;
   const now = new Date();
-  const founding = plan !== 'FREE' && (await claimFoundingPrice(user.id, { now }));
-  if (founding) lineItems[0].price = planPriceId(plan, interval, { founding: true });
   const stripe = await stripeClient();
   // Shared with a double click's Checkout, whose open session goes below
   const customer = await ensureStripeCustomer(stripe, user, customerId);
+  // A Checkout already paid whose news hasn't arrived yet (Back from Stripe straight after paying,
+  // then a plan chosen again; 26 Dec 2026): Stripe has its subscription, so it's recorded now and
+  // no second one is started
+  const live = liveStripeSubscription((await stripe.subscriptions.list({ customer, status: 'all', limit: 10 }))?.data);
+  if (live) {
+    await applyStripeSubscription(live);
+    return { exists: true };
+  }
+  const founding = plan !== 'FREE' && (await claimFoundingPrice(user.id, { now }));
+  if (founding) lineItems[0].price = planPriceId(plan, interval, { founding: true });
   const open = await stripe.checkout.sessions.list({ customer, status: 'open', limit: 10 });
   for (const session of open?.data ?? []) await stripe.checkout.sessions.expire(session.id);
   // The invite offer: half price for 3 months (a fixed amount off a yearly plan's first year)
@@ -254,12 +264,12 @@ export const getDealHandler = handler(D, 'Get special offer', async (req, res) =
 
 // GET /billing/founding?currency= (anyone, no sign-in; docs/API.md "Founding members' price"):
 // the offer as the Pricing page shows it, `{ founding: { places, left, currency, prices } | null }`,
-// `prices` in `currency` (US dollars unless given). The count is kept an hour, so the answer is
+// `prices` in `currency` (US dollars unless given). The count is kept a minute, so the answer is
 // too (the same for everyone asking for that currency, so a CDN may keep it).
 export const getFoundingHandler = handler(D, 'Get founding offer', async (req, res) => {
   const founding = await publicFoundingView(new Date(), currencyOf(req.query?.currency) ?? undefined);
   // Only once counted: a failure is never kept
-  res.set('Cache-Control', 'public, max-age=3600');
+  res.set('Cache-Control', `public, max-age=${FOUNDING_COUNT_KEPT_SECONDS}`);
   return sendDataResponse(res, 200, { founding });
 });
 
@@ -318,6 +328,7 @@ export const startTrialHandler = handler(D, 'Start trial', async (req, res) => {
     from: req.body?.from,
   });
   if (!checkout) return paymentsOff(req, res);
+  if (checkout.exists) return conflict(req, res, D, EVENT_MESSAGES.subscriptionExists);
   logEvent(createBillingEvent({ user: req.user, action: 'Trial Checkout Started', detail: `plan=${plan} interval=${interval} currency=${currency}${deal ? ' deal' : ''}` }));
   return sendDataResponse(res, 200, checkout);
 });
@@ -358,6 +369,7 @@ export const checkoutHandler = handler(D, 'Checkout', async (req, res) => {
     from: body.from,
   });
   if (!checkout) return paymentsOff(req, res);
+  if (checkout.exists) return conflict(req, res, D, EVENT_MESSAGES.subscriptionExists);
   const trialDetail = (trial ? ` trialDays=${trial.days}` : '') + (inviteOffer ? ' inviteOffer' : '') + (deal ? ' deal' : '');
   logEvent(createBillingEvent({ user: req.user, action: 'Checkout Started', detail: `plan=${body.plan} interval=${body.interval} extraMaps=${extraMaps} currency=${currency}${trialDetail}` }));
   return sendDataResponse(res, 200, checkout);
@@ -418,6 +430,7 @@ export const extraMapsHandler = handler(D, 'Extra maps', async (req, res) => {
     const { currency } = await accountCurrency(req.user.id, { ...currencyAsked(req), subscription: sub });
     const checkout = await createCheckout(req.user, { plan: 'FREE', interval, extraMaps: quantity, customerId: sub?.stripeCustomerId, currency });
     if (!checkout) return paymentsOff(req, res);
+    if (checkout.exists) return conflict(req, res, D, EVENT_MESSAGES.subscriptionExists);
     logEvent(createBillingEvent({ user: req.user, action: 'Checkout Started', detail: `plan=FREE interval=${interval} extraMaps=${quantity} currency=${currency}` }));
     return sendDataResponse(res, 200, checkout);
   }
@@ -494,7 +507,7 @@ async function handleStripeEvent(event) {
       logEvent(createBillingEvent({
         user: { id: applied.userId },
         action: 'Duplicate Subscription Cancelled',
-        detail: `${event.type} subscription=${applied.duplicate} (refund its first payment)`,
+        detail: `${event.type} subscription=${applied.duplicate} refunded=${applied.refunded ?? 0}`,
       }));
       return;
     }

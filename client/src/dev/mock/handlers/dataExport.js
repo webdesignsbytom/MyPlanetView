@@ -12,6 +12,7 @@ import { effectivePlan, grantsOf, subscriptionOf } from '../plans';
 import { designsOf } from '../mapDesigns';
 import { capitalByKey } from '@/utils/map/capitalRules';
 import { tickPhotoIds } from './oneShots';
+import { addressBounced } from '../emailBounces';
 import { PLANS } from '@/utils/constants/plans';
 import { DAY_MS } from '@/utils/functions/time';
 
@@ -310,6 +311,7 @@ export function registerDataExportRoutes() {
           offers: user.offerEmails === true,
           offersAnsweredAt: iso(user.offerEmailsAt),
           offersAnsweredVia: user.offerEmailsVia ?? null,
+          addressBouncedAt: addressBounced(user) ? iso(user.bouncedEmailAt) : null,
         },
         signedUpWithPromoCode: db.promoCodes.find((p) => p.id === user.promoCodeId)?.code ?? null,
         promoFreeMonthUsedAt: iso(user.promoTrialUsedAt),
