@@ -444,15 +444,15 @@ describe('changing a subscription', () => {
     expect(Object.keys(data(added))).toEqual(['billing']);
     expect(data(added).billing).toMatchObject({ plan: 'REGULAR', extraMapsPaid: 3 });
     expect(callsTo('subscriptions.update')[0].args[1].items).toEqual([{ price: 'price_it_extra_month', quantity: 3 }]);
-    // Five new maps fit now: two free, three paid for
+    // Five new maps fit now: the other two free ones, three paid for
     for (let i = 0; i < 5; i++) {
       expect((await s.agent.post('/api/maps').send({ name: `Extra ${i}`, groupType: 'SOLO', travellers: [{ name: 'Me' }] })).status).toBe(201);
     }
 
     const fewer = await s.agent.post('/api/billing/extra-maps').send({ quantity: 1 });
     expect(data(fewer).billing).toMatchObject({ extraMapsPaid: 1, ownedMaps: 6 });
-    // Fewer paid than in use: two run on Economy, two are locked, none deleted
-    expect(data(fewer).billing.economyMapIds).toHaveLength(2);
+    // Fewer paid than in use: four stay on the plan, two are locked, none deleted or on Economy
+    expect(data(fewer).billing.economyMapIds).toEqual([]);
     expect(data(fewer).billing.lockedMapIds).toHaveLength(2);
     const removed = await s.agent.post('/api/billing/extra-maps').send({ quantity: 0 });
     expect(data(removed).billing).toMatchObject({ extraMapsPaid: 0 });

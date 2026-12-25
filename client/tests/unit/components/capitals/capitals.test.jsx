@@ -32,6 +32,9 @@ describe('CountryCapitals', () => {
     expect(row.textContent).toContain('Capital: Paris');
     const box = screen.getByLabelText('Been to Paris, the capital');
     expect(box.checked).toBe(false);
+    // 26 Dec 2026: "Been here" level with the box's middle, its small words sized on the label
+    expect(box.parentElement.className).toContain('items-center');
+    expect(screen.getByText('Been here').className).toContain('text-xs');
     fireEvent.click(box);
     expect(onToggle).toHaveBeenCalledWith(PARIS, true);
     // The first capital: 0 to 1

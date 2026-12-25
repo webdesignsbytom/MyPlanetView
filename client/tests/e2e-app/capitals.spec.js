@@ -34,6 +34,10 @@ test('a capital ticked on its country’s ticket counts, and the checklist takes
   const france = await openCountry(page, 'France');
   const paris = france.locator(`[data-capital="${PARIS}"]`);
   await expect(paris).toContainText('Capital: Paris');
+  // "Been here" level with its box's middle (26 Dec 2026, the user's wish)
+  const boxAt = await paris.getByRole('checkbox', { name: 'Been to Paris, the capital' }).boundingBox();
+  const wordsAt = await paris.locator('label', { hasText: 'Been here' }).boundingBox();
+  expect(Math.abs(boxAt.y + boxAt.height / 2 - (wordsAt.y + wordsAt.height / 2))).toBeLessThanOrEqual(0.5);
   await paris.getByRole('checkbox', { name: 'Been to Paris, the capital' }).check();
   await expect(paris.getByRole('checkbox', { name: 'Been to Paris, the capital' })).toBeChecked();
   // The count of capitals rolls up by one beside the box (25 Dec 2026), then goes

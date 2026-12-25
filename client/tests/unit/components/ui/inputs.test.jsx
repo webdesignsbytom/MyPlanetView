@@ -47,6 +47,18 @@ describe('CheckboxInput', () => {
     expect(screen.getByLabelText('Been to Paris').type).toBe('checkbox');
   });
 
+  it('sits its box by the label’s first line, or level with a small label’s middle when centred', () => {
+    const { rerender } = render(<CheckboxInput id='c' checked={false} onChange={() => {}} label='Agree' />);
+    expect(screen.getByLabelText('Agree').className).toContain('top-0.75');
+    expect(screen.getByLabelText('Agree').parentElement.className).toContain('items-start');
+    rerender(<CheckboxInput id='c' checked={false} onChange={() => {}} label='Agree' centred labelClassName='text-xs leading-none' />);
+    const box = screen.getByLabelText('Agree');
+    expect(box.className).not.toContain('top-0.75');
+    expect(box.parentElement.className).toContain('items-center');
+    expect(box.parentElement.className).not.toContain('items-start');
+    expect(screen.getByText('Agree').className).toContain('leading-none');
+  });
+
   it('hands its box to a ref (the cookie pop-up focuses its first)', () => {
     const ref = React.createRef();
     render(<CheckboxInput refProp={ref} id='c' checked={false} onChange={() => {}} label='I consent' />);

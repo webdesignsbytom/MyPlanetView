@@ -60,7 +60,11 @@ function CountryCapitals({ code }) {
                     id={`capital-been-${capital.key}`}
                     checked={been}
                     onChange={(e) => toggle(capital.key, e.target.checked)}
-                    label={<span className='text-xs font-medium'>Been here</span>}
+                    // Its middle level with the box's: the small words sized on the label itself,
+                    // one line tall, so the ticket's larger lettering can't sit them off centre
+                    centred
+                    label='Been here'
+                    labelClassName='text-xs font-medium leading-none'
                     // "the capital": Brasília, Asmara and Gustavia share their name with a landmark on the same ticket
                     ariaLabel={`Been to ${capital.name}, the capital`}
                   />
