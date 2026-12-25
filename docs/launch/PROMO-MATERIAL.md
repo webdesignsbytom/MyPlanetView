@@ -7,9 +7,8 @@ Written 19 Dec 2026. Everything to make for the launch and the months after it: 
 ## 1. Before any of it
 
 These come first, because everything else shows them:
-1. **The domain registered.** The name is My Planet View, at myplanetview.me (chosen 19 Dec 2026). Every picture the site makes prints that address, and so does every bio and post.
-2. **The new home page picture.** The home page's collage (also the print shop's sample picture) is being replaced; screenshots of the home page wait for it.
-3. **The demo map** (section 2).
+1. **The domain:** done (myplanetview.me, set up 26 Dec 2026). Every picture the site makes prints that address, and so does every bio and post.
+2. **The demo map** (section 2).
 
 ## 2. The demo map
 

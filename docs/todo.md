@@ -31,8 +31,9 @@ Last updated: 26 Dec 2026.
 6. Decide EU VAT with an accountant: see [business/VAT.md](business/VAT.md). It also decides whether the euro prices include VAT.
 7. Get a web licence for the travel font (SF Comic Script), or choose another face ([launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md) section 1).
 8. Confirm the posters, map style pictures and logo are yours to publish.
-9. Replace the home page's AI collage (also the print shop's sample picture): give Claude the new picture (LAUNCH-CHECKLIST section 1). Then build the rest of the home page, with words under the hero saying what the site is: the h1, sections and wording agreed on 21 Dec 2026 are in [business/SELLING-POINTS.md](business/SELLING-POINTS.md) "The home page" (the footer back, light and dark modes, the screenshots from the showcase account); see also [seo/reports/2026-12-19.md](seo/reports/2026-12-19.md) section 2.1.
 11. Check every claim on the Home, About, FAQ and Pricing pages is true, each page's description says what it answers, and `links.js` has your real profile links (or none).
+49. Pay the ICO's data protection fee at ico.org.uk (about £52 a year for a small business): the law asks it of any business holding people's personal data, and the site holds accounts, emails and photos.
+53. HMRC: My Planet View's income goes on your Self Assessment as a sole trader. If you already file one (for Byte Toast Studio), add it there as a second business; if not, register by 5 October after the end of the tax year you start trading in.
 
 ### The database and prices in every currency
 12. Once the new Stripe account is set up (item 18): `DOTENV_CONFIG_PATH=.env.production npm run stripe:currencies -- --create` in `server/` with the live keys in that file (`--create --check` first), then the new `STRIPE_PRICE_*` ids it prints in Vercel and that file. The production database needs nothing extra: `npx prisma migrate deploy` runs every migration.
@@ -42,6 +43,7 @@ Last updated: 26 Dec 2026.
 18. Stripe, live: a new Stripe account for the company (the user, 26 Dec 2026), then its products and prices (founding and other currencies included), the webhook and its events, the customer portal (with cancelling turned on: the account page's Economy ticket opens Stripe's cancel page), renewal reminders, failed payments ending in a cancel (LAUNCH-CHECKLIST section 3).
 19. Mux (videos): both environments are made and the dev one's token and signing key are set (25 Dec 2026). Left: the production environment's access token and signing key, in the live env file and Vercel; then, once the Mux code is live on Vercel, the production webhook (Settings, Webhooks, to `<live API>/api/videos/stream-webhook`) and its signing secret as `MUX_WEBHOOK_SECRET`; a card on the Mux account before launch (LAUNCH-CHECKLIST section 3).
 20. Cut the client's env example files down to `VITE_API_URL`, `VITE_MEDIA_CDN` and `VITE_ANALYTICS_ID` (Claude may not edit them).
+52. Billing alerts on Vercel, Cloudflare (R2), Mux and Resend, so a spike in use, or abuse, doesn't surprise you on the bill.
 
 ### Code changes once the services exist
 23. **(Claude)** The travel font, or its replacement, as woff2, in both places it's kept.
@@ -55,6 +57,7 @@ Last updated: 26 Dec 2026.
 27. Build the site and upload all of `client/dist/`, `.htaccess` included (LAUNCH-CHECKLIST section 4).
 28. Check every subdomain opens over https.
 29. Run `npm run check:seo -- --live https://myplanetview.me` until it passes.
+51. Uptime alerts: a free monitor (UptimeRobot or similar) on `https://myplanetview.me` and `https://api.myplanetview.me/health` (it checks the database too), emailing you when either goes down.
 
 ### Try it for real
 31. Try everything on real phones and computers, signed out, as a new account and in portrait (LAUNCH-CHECKLIST section 5).
