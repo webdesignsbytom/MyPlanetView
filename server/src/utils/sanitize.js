@@ -12,8 +12,11 @@ const CONTROL_CHAR_PATTERN = new RegExp(
   'g'
 );
 
+// Text, or a number written as text; anything else (an object, a list, true or false) is no
+// text at all, never "[object Object]" saved as a title (26 Dec 2026, the test audit:
+// tests/integration/junkInput.test.js made a trip so)
 export function sanitizeText(value, { maxLength = 2000 } = {}) {
-  if (value == null) return null;
+  if (typeof value !== 'string' && !(typeof value === 'number' && Number.isFinite(value))) return null;
 
   const stripped = String(value)
     .replace(HTML_TAG_PATTERN, '')

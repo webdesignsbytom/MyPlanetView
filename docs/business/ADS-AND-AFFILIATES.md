@@ -36,7 +36,7 @@ The kinds of offer: hotels, tours, flights, eSIMs, insurance, luggage, car hire,
 
 ### When to apply
 
-Once the site is live on myplanetview.me, with the published country guides and the privacy policy up. Partners and networks look at the site before saying yes, and the site, your contact details and your application must match, so never apply with the Netlify test address. Few ask for traffic numbers; the strictest brands do, so they come later.
+Once the site is live on myplanetview.me, with the published country guides and the privacy policy up. Partners and networks look at the site before saying yes, and the site, your contact details and your application must match, so never apply with a test address. Few ask for traffic numbers; the strictest brands do, so they come later.
 
 ### Who, in order
 

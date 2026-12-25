@@ -31,7 +31,7 @@ A client-rendered site whose public pages are pre-rendered at build (playbook **
 
 Everything a person makes (maps, trips, photos, share links) is private: never indexed, kept out of the sitemap, and blocked in robots.txt.
 
-**The test site** (`myplanetview.netlify.app`) sends `X-Robots-Tag: noindex` on every page (`client/netlify.toml`, 20 December 2026), so nothing there is indexed before launch. Lighthouse marks it down for that; that's expected. InMotion's `.htaccess` must never get that header.
+InMotion's `.htaccess` must never send `X-Robots-Tag: noindex` (the Netlify test site that did was removed on 26 December 2026).
 
 Already built in:
 - Every public page pre-rendered (R1, R4; `client/scripts/prerender.mjs`), the private pages served the app shell, and unknown addresses a real 404.

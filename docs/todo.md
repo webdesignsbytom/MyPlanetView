@@ -52,8 +52,7 @@ Last updated: 20 Dec 2026.
 20. Cut the client's env example files down to `VITE_API_URL`, `VITE_MEDIA_CDN` and `VITE_ANALYTICS_ID` (Claude may not edit them).
 
 ### Code changes once the services exist
-21. **(Claude)** The security policy narrowed to the real addresses: the API, R2, the media domain and Stream.
-22. **(Claude)** The Netlify pass-through to the API dropped, and the login cookie switched to `sameSite: 'lax'`.
+21. **(Claude)** The security policy's private bucket host narrowed from the whole EU R2 domain to the account's own: give Claude the account ID from the bucket's S3 API address. The rest is done (26 Dec 2026).
 23. **(Claude)** The travel font, or its replacement, as woff2, in both places it's kept.
 
 ### Filling production

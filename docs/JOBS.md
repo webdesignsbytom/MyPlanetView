@@ -24,7 +24,7 @@ Ordered by how directly each one turns visitors into paying members. Jobs keep t
 
 The plans, extra maps, gifts, offers, emails and the print shop are built (19 Dec 2026; [HISTORY.md](HISTORY.md) "Jobs done", docs/API.md "Prices in your currency" and "The print shop"). Left:
 
-- **The visitor's country from their address**, a better first guess than the time zone: Vercel's `x-vercel-ip-country` once the API is on its own domain (while it goes through Netlify, Vercel sees Netlify's address; there, a Netlify edge function's `context.geo`). The time zone guess stands until then.
+- **The visitor's country from their address**, a better first guess than the time zone: Vercel's `x-vercel-ip-country`, which works since the API went onto its own domain (26 Dec 2026).
 - **EU VAT** (`docs/business/VAT.md`) decides whether the euro prices include it.
 
 **Tests:** an end-to-end run with the `currency` fixture set to `USD` (Pricing, the account page, the upgrade dialog and the shop in dollars), and the country guess's own tests when it's built.

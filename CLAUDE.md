@@ -52,7 +52,7 @@ My Planet View (`myplanetview.me`, not live yet): a private travel photo album o
 
 | Folder | What |
 | --- | --- |
-| `client/` | Vite 7 + React 19 SPA, Tailwind 4, React Router 7. Public pages pre-rendered at build. Hosted on InMotion (cPanel): built locally, `dist/` uploaded. A Netlify test site meanwhile. |
+| `client/` | Vite 7 + React 19 SPA, Tailwind 4, React Router 7. Public pages pre-rendered at build. Hosted on InMotion (cPanel): built locally, `dist/` uploaded. |
 | `server/` | Express 5 API, Prisma 7 (Postgres), better-auth 1.7.20 (pinned), Cloudflare R2 storage, Mux videos, Resend email, Stripe, Printful. Hosted on Vercel. |
 | `docs/` | Every document (above). |
 | `coming-soon/` | What `myplanetview.me` shows until launch; its `README.md` says how. |
@@ -79,7 +79,7 @@ My Planet View (`myplanetview.me`, not live yet): a private travel photo album o
   - flat queries side by side, not nested selects (Prisma runs those one level after another).
 - **Database:** one `pg` Pool per instance (`src/prisma.js`, `DB_POOL_MAX`); production's `DATABASE_URL` is the pooled URL, `DIRECT_DATABASE_URL` the CLI's.
 - **Storage:** only through `services/s3/mediaService.js` (it loads the SDK on first use); never import `s3public.js`, `s3private.js` or the AWS SDK elsewhere. Every presigned PUT signs `Content-Type` and `Content-Length`. Delete the rows that point at files before the files. No SVG uploads anywhere; no HEIC either (JPEG, PNG or WebP).
-- **Auth** (`src/auth.js`): role and `isActive` live on the user (`additionalFields`, `input: false`) and are read from the database on every request. New passwords follow `utils/passwordRules.js`, the same rule as the client's `PASSWORD_REGEX`: keep the two in step. Cookies are `sameSite: 'none'` and secure in production until the API is on `api.<domain>`.
+- **Auth** (`src/auth.js`): role and `isActive` live on the user (`additionalFields`, `input: false`) and are read from the database on every request. New passwords follow `utils/passwordRules.js`, the same rule as the client's `PASSWORD_REGEX`: keep the two in step. Cookies are `sameSite: 'lax'` (the API is on `api.<domain>`) and secure in production.
 - **Email** (`services/email/emailHandler.js`): handlebars templates in `users/`, `contact/`, `admin/`, sent through Resend; locally it logs each email instead.
 - **The daily crons** (`vercel.json`): the clean-up (`/api/media-services/cron/cleanup-orphans`) and the emails run (`/api/emails/on-this-day/cron`), each recorded as an `AppEvent` and alerting the admins on failure.
 
@@ -153,4 +153,4 @@ The site must load with an ad blocker on. Built files are named by hash only (`a
 - Indexed pages: home, about, FAQ, pricing, the daily landmark game, contact, the user agreements, the checked country guides and `/countries`, and the published month pages. Everything else is client-only, noindex, out of the sitemap. Country guides and month pages are published only when the user has read them (`status: 'checked'`).
 - `prebuild` runs check-meta and the house rules; `postbuild` prerender, inline-critical, the sitemap, robots and check-seo.
 - Head tags through `HelmetItem` from `helmetData`/`metaData`; JSON-LD from `utils/seo/schema.js`, marking up only what's visible. `ROUTE_SITEMAP_META` dates move only when a page's words change.
-- Headers and the CSP are in `client/public/.htaccess` and `client/netlify.toml`: change both together. The test site sends `X-Robots-Tag: noindex` from `netlify.toml` only.
+- Headers and the CSP are in `client/public/.htaccess` only (Netlify removed 26 Dec 2026).
