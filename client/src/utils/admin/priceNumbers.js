@@ -3,17 +3,16 @@
 // cancellations by month"). The numbers are the server's (GET /api/users/admin/price-numbers).
 import { planOf } from '@/utils/constants/plans';
 import { shareOf } from './signupSources';
+import { formatMonth } from '@/utils/functions/dates';
 
 /** A plan's name: "Business", "First Class". */
 export const planName = (plan) => planOf(plan).name;
 
 /** A month, "2026-12", in words: "Dec 2026". */
-export const monthWords = (month) =>
-  new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+export const monthWords = (month) => formatMonth(month, { month: 'short' });
 
 /** A month in full, for screen readers and captions: "December 2026". */
-export const monthLongWords = (month) =>
-  new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+export const monthLongWords = (month) => formatMonth(month);
 
 /**
  * Who a count was, in a line: "Business 2, First Class 1 · 2 monthly, 1 yearly" (`split`: the

@@ -7,11 +7,10 @@ import { mapRole } from '../views';
 import { AIRPORT_DATA } from '@/utils/flights/airportData';
 import { airportFrom } from '@/utils/flights/airports';
 import { flightKm } from '@/utils/flights/flightLog';
+import { isDay } from '@/utils/functions/dates';
 
 const MAP_NOT_FOUND = 'This map could not be found.';
 const INVALID = 'Give 1 to 10 flights, each between two different airports (IATA codes such as LHR) on a real day.';
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const realDay = (text) => typeof text === 'string' && DAY.test(text) && !Number.isNaN(Date.parse(`${text}T00:00:00Z`)) && new Date(`${text}T00:00:00Z`).toISOString().startsWith(text);
 
 const view = (f) => ({ id: f.id, tripId: f.tripId, from: f.from, to: f.to, flownOn: f.flownOn, carrier: f.carrier, flightNumber: f.flightNumber, distanceKm: f.distanceKm, source: f.source });
 
@@ -41,7 +40,7 @@ const parse = (list) => {
   for (const item of list) {
     const from = airportFrom(AIRPORT_DATA, item?.from);
     const to = airportFrom(AIRPORT_DATA, item?.to);
-    if (!from || !to || from.code === to.code || !realDay(item.flownOn)) return null;
+    if (!from || !to || from.code === to.code || !isDay(item.flownOn)) return null;
     const carrier = item.carrier ? String(item.carrier).trim().toUpperCase() : null;
     const flightNumber = item.flightNumber ? String(item.flightNumber).trim().toUpperCase() : null;
     if ((carrier && !/^[A-Z0-9]{2,3}$/.test(carrier)) || (flightNumber && !/^[0-9]{1,4}[A-Z]?$/.test(flightNumber))) return null;

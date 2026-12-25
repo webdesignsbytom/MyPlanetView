@@ -5,18 +5,17 @@
 // (components/scan/ScanPhotosCard.jsx) share it. A photo's trip is always one of the map's own
 // (a group trip from another map never), and nothing is decided here: the person ticks or
 // unticks each trip before anything uploads.
+import { DAY_MS } from '../functions/time.js';
+import { daysBetween } from '../functions/dates.js';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const isDay = (value) => typeof value === 'string' && DAY.test(value);
 const pad = (n, width = 2) => String(n).padStart(width, '0');
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** This browser's today, `YYYY-MM-DD`. */
 export function todayDay(now = new Date()) {
   return `${pad(now.getFullYear(), 4)}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
-
-const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 
 /**
  * The days a trip covers, `{ from, to }` (both included), or null for a trip with no start

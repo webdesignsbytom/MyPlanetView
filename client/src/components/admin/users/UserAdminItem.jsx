@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 // Utils
 import { ADMIN_ROW, ADMIN_RULE, ADMIN_SMALL, ADMIN_TAG, ADMIN_TAG_TONES, ADMIN_TAGS } from '@/utils/layout/adminStyles';
+import { formatDay } from '@/utils/functions/dates';
 
 // lockedReason: why this row can't be changed (null = editable). `onPlans` opens their
 // complimentary memberships (UserPlanDialog).
@@ -15,7 +16,7 @@ function UserAdminItem({ user, roleOptions, lockedReason, busy, onSaveRole, onDe
   const [draftRole, setDraftRole] = useState(currentRole);
 
   const name = user.name || user.email;
-  const joined = user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—';
+  const joined = formatDay(user.createdAt) || '—';
   const isActive = user.isActive !== false;
   const isLocked = Boolean(lockedReason);
   const roleChanged = draftRole !== currentRole;

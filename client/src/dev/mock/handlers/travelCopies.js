@@ -25,11 +25,11 @@ import {
   runTravelCopy,
   travellersOf,
 } from '../travelCopies';
+import { DAY_MS } from '../../../utils/functions/time.js';
 
 const NO_PERMISSION = 'You do not have permission to do that.';
 // As the server's TRAVEL_COPY_DAILY_USER_LIMIT: 20 requests a day per user, then 429
 const ASKS_PER_DAY = 20;
-const DAY_MS = 86400000;
 
 const findMap = (id) => getDb().maps.find((m) => m.id === id) || null;
 // The map's settings and its sharing: the owner or a co-owner (the server's canManage)

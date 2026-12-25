@@ -16,6 +16,7 @@ import ChallengeFields from './ChallengeFields';
 // Utils
 import { challengeBodyFrom, emptyChallengeForm } from '@/utils/challenges/challengeForm';
 import { START_CHALLENGE } from '@/utils/challenges/challengeWords';
+import { toDateOnly } from '@/utils/functions/dates';
 
 // "Start a challenge", on the site's boarding pass (19 Dec 2026, the user's wish): what kind it
 // is and what it counts (docs/JOBS.md job 23: from the maps, your own results or a list to do),
@@ -27,7 +28,7 @@ function ChallengeCreateCard({ locked = false }) {
   const maps = useCountableMaps();
   const unit = useViewerDistanceUnit();
   // A client-only page: today can be read here
-  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const today = useMemo(() => toDateOnly(new Date()), []);
   const [form, setForm] = useState(() => emptyChallengeForm(today));
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);

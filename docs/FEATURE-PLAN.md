@@ -171,6 +171,8 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
 
   Never call ours a "Scratch Map": it's Luckies' trademark.
 
+- **Hearing about bounces from Resend** (26 Dec 2026, Claude's suggestion when the user asked why this site has no Resend webhook secret when their other sites do): a signed Resend webhook (`RESEND_WEBHOOK_SECRET`, verified like Stripe's; SECURITY-BASELINE "Webhooks") for `email.bounced` and `email.complained`, so the site knows an address can't be reached: it stops the "On this day" and "Welcome home" emails to it and asks the person, on their account page, to check their address. Until then Resend's own suppression list keeps the account's sending reputation safe, but the site never hears of it.
+
 ## Open decisions
 
 Still to decide (each is also in [WAITING-ON-YOU.md](WAITING-ON-YOU.md), with what the code does until then):

@@ -9,6 +9,8 @@ import { OFFER_PLACEMENTS, cleanOfferText, fillOfferUrl, offerIsLive } from '@/u
 import { parseSeenOffers } from '@/utils/offers/offerResultRules';
 import { getDb, me, session } from './store';
 import { effectivePlan, mapPlanId } from './plans';
+import { toDateOnly } from '@/utils/functions/dates';
+import { parseDateOnly } from './days';
 
 // The server's EVENT_MESSAGES
 export const OFFER_MESSAGES = {
@@ -49,19 +51,6 @@ export const liveOffersView = (now = new Date()) =>
     .sort(byCountryThenKey)
     .map((offer) => Object.fromEntries(PUBLIC_FIELDS.map((field) => [field, offer[field] ?? null])));
 
-// As the server's parseDateOnly: a real "YYYY-MM-DD" date, else not ok
-const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
-function parseDateOnly(input) {
-  if (input === undefined) return { ok: true, value: undefined };
-  if (input === null || input === '') return { ok: true, value: null };
-  const match = typeof input === 'string' ? DATE_ONLY.exec(input) : null;
-  if (!match) return { ok: false };
-  const [, y, m, d] = match.map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d));
-  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return { ok: false };
-  return { ok: true, value: date };
-}
-
 const isCountryCode = (value) => typeof value === 'string' && /^[A-Z]{2}$/.test(value);
 
 /**
@@ -94,7 +83,7 @@ export function offerClick(offerId, query = {}, now = new Date()) {
   if (!offer) return { status: 404, message: OFFER_MESSAGES.notFound };
   if (!offerIsLive(offer, now)) return { status: 404, message: OFFER_MESSAGES.ended };
   if (OFFER_PLACEMENTS.includes(query.p)) {
-    const day = now.toISOString().slice(0, 10);
+    const day = toDateOnly(now);
     db.offerClicks ||= [];
     const row = db.offerClicks.find((r) => r.offerId === offer.id && r.day === day && r.placement === query.p);
     if (row) row.count += 1;
@@ -115,7 +104,7 @@ export function countOffersSeen(body, now = new Date()) {
   const parsed = parseSeenOffers(body);
   if (!parsed.ok) return { status: 400, message: OFFER_MESSAGES.viewsInvalid };
   const db = getDb();
-  const day = now.toISOString().slice(0, 10);
+  const day = toDateOnly(now);
   db.offerViews ||= [];
   for (const { offerId, placement, count } of parsed.rows) {
     const offer = (db.offers || []).find((o) => o.id === offerId);

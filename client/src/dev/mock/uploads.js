@@ -4,12 +4,13 @@
 // Videos go to the mock Mux instead (stream.js), which refuses a file that still holds
 // a location with videoStillHasLocation below, so the e2e tests prove the browser cleaned it.
 import { MOCK_UPLOAD_ORIGIN, storeUpload } from './mockAdapter';
+import { HOUR_MS } from '../../utils/functions/time.js';
 
 const MB = 1024 * 1024;
 // Server utils/media/uploadRules.js and MEDIA_CFG
 export const UPLOAD_IMAGE_EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
 export const GENERIC_MAX_BYTES = 5 * MB;
-export const CONTACT_IMAGE_MAX_AGE_MS = 60 * 60 * 1000;
+export const CONTACT_IMAGE_MAX_AGE_MS = HOUR_MS;
 
 // storage key -> { resource, contentType, bytes, ownerId, createdAt, confirmed }
 const uploads = new Map();

@@ -19,6 +19,7 @@ import CreditSection from '@/components/credits/CreditSection';
 import { loadCredits } from '@/utils/credits/loadCredits';
 import { creditCount, creditCountWords, filterCredits } from '@/utils/credits/creditSections';
 import NewTabHint from '@/components/common/NewTabHint';
+import { pluralCount } from '@/utils/functions/plural';
 
 const LINK = 'text-colour6 underline underline-offset-2 hover:brightness-75';
 const WIKIPEDIA_LICENCE = 'https://creativecommons.org/licenses/by-sa/4.0/';
@@ -26,7 +27,7 @@ const WIKIPEDIA_LICENCE = 'https://creativecommons.org/licenses/by-sa/4.0/';
 // How many photos a section holds, said ("1 photo", "1,034 photos")
 const photosWords = (section) => {
   const count = creditCount([section]);
-  return `${count.toLocaleString('en-GB')} ${count === 1 ? 'photo' : 'photos'}`;
+  return pluralCount(count, 'photo');
 };
 
 // The sections' list at the top, as a book's contents: each section's name linking to it, a dotted

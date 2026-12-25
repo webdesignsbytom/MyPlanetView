@@ -10,10 +10,11 @@ import { checkoutHoldUntil, foundingApplies, foundingStanding, placesLeft } from
 import { isEndedStatus, stripeIdOf } from '../../utils/stripeState.js';
 import { applyFoundingChangeInDB, claimFoundingPlaceInDB, countTakenPlaces, findFoundingPlace } from '../../domain/foundingPlaces.js';
 import { foundingPricesSet, priceKind } from './stripe.js';
+import { HOUR_MS } from '../../utils/time.js';
 
 // The public count is kept this long by each server instance (the job: "counted, and kept an
 // hour"); a claim or change on the same instance forgets it at once
-const KEPT_MS = 60 * 60 * 1000;
+const KEPT_MS = HOUR_MS;
 let kept = null;
 
 /** Is the offer on: payments, and all four founding prices, set up? */

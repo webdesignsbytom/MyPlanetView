@@ -5,6 +5,7 @@
 import { AIRPORT_DATA } from '@/utils/flights/airportData';
 import { CAPITALS } from '@/utils/map/capitals';
 import { distanceKm } from '@/utils/guess/guessScoring';
+import { toDateOnly } from '@/utils/functions/dates';
 
 // An airport's row: [name, city, place, latitude, longitude, UK nation]
 const AIRPORT_ROWS = AIRPORT_DATA;
@@ -54,7 +55,7 @@ function lookups() {
 
 const dayOf = (value) => {
   if (!value) return null;
-  const day = value instanceof Date ? value.toISOString().slice(0, 10) : String(value).slice(0, 10);
+  const day = value instanceof Date ? toDateOnly(value) : String(value).slice(0, 10);
   return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;
 };
 

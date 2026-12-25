@@ -3,8 +3,8 @@
 // utils/signupSources.js signupSourcesView, copied here (compared with it by a test).
 import { FUNNEL_STEPS } from '@/utils/admin/signupSources';
 import { COUNTING_SUBSCRIPTION_STATUSES } from '@/utils/constants/plans';
+import { DAY_MS } from '@/utils/functions/time';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const emptySteps = () => Object.fromEntries(FUNNEL_STEPS.map((step) => [step, 0]));
 // Paying: a subscription that's active or past due (a trial is counted on its own)
 const PAYING = new Set(COUNTING_SUBSCRIPTION_STATUSES.filter((status) => status !== 'trialing'));

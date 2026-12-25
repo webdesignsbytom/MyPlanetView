@@ -9,6 +9,8 @@ import { getDb, me, newId, session } from '../store';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { OFFER_IMPORT_DEFAULTS, OFFER_LIMITS, offersIn, parseOfferInput } from '@/utils/offers/offerRules';
 import { buildOfferResults, parseResultsRange } from '@/utils/offers/offerResultRules';
+import { DAY_MS } from '@/utils/functions/time';
+import { toDateOnly } from '@/utils/functions/dates';
 
 // The server's words (utils/responses/responses.js)
 const MESSAGES = {
@@ -23,7 +25,6 @@ const MESSAGES = {
 const RESULT_FIELDS = ['id', 'key', 'partner', 'kind', 'title', 'countryCode', 'placements', 'active', 'startsAt', 'endsAt'];
 const resultView = (offer) => Object.fromEntries(RESULT_FIELDS.map((field) => [field, offer[field] ?? null]));
 const CLICK_STATS_DAYS = 30;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const isAdmin = () => session.signedIn && ['ADMIN', 'DEVELOPER'].includes(me().role);
 const forbidden = () => (session.signedIn ? fail(403, 'Admins only.') : fail(401, 'No valid session. Please sign in.'));
@@ -47,7 +48,7 @@ const byCountryThenKey = (a, b) =>
 function clicksSince(now = Date.now()) {
   const since = new Date(now - (CLICK_STATS_DAYS - 1) * DAY_MS);
   since.setUTCHours(0, 0, 0, 0);
-  return since.toISOString().slice(0, 10);
+  return toDateOnly(since);
 }
 
 // Clicks since a day: in all, per placement, and per day with any (oldest first)

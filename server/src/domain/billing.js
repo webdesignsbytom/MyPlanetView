@@ -1,5 +1,6 @@
 import { prisma } from '../prisma.js';
 import { LIVE_MAP } from './maps.js';
+import { DAY_MS } from '../utils/time.js';
 
 // Plans and payments: the Stripe subscription, complimentary grants, webhook events,
 // and what the plan rules need (utils/plans.js, utils/mapSlots.js).
@@ -138,8 +139,6 @@ export const recordStripeEvent = async ({ id, type }) => {
 
 /** Forget an event whose handling failed, so Stripe's retry runs it again. */
 export const forgetStripeEvent = (id) => prisma.stripeEvent.deleteMany({ where: { id } });
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Retention, for the daily cron: events handled over `olderThanDays` ago. -> `{ count }` */
 export const deleteOldStripeEvents = ({ olderThanDays = 90 } = {}) => {

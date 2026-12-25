@@ -6,10 +6,11 @@
 import crypto from 'node:crypto';
 import { PAID_PLAN_IDS, COUNTING_SUBSCRIPTION_STATUSES, currencyOf, planOf, planPrice } from './constants/plans.js';
 import { isForLife } from './promoCodes.js';
+import { DAY_MS } from './time.js';
 
 // At most this many months a member earns in a year (rolling: the last 365 days)
 export const REFERRAL_REWARDS_PER_YEAR = 12;
-export const REFERRAL_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+export const REFERRAL_YEAR_MS = 365 * DAY_MS;
 // A month of the plan, when the member doesn't pay by card (a complimentary membership)
 export const REFERRAL_GRANT_MONTHS = 1;
 export const REFERRAL_GRANT_REASON = 'A friend joined';

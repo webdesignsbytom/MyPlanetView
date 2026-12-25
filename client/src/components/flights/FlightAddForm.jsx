@@ -22,10 +22,11 @@ import { saveFlights } from '@/utils/flights/saveFlights';
 import { todayString } from '@/utils/offers/offerContext';
 // Hooks
 import useDistanceUnit from '@/hooks/useDistanceUnit';
+import { formatDay } from '@/utils/functions/dates';
 
 const NEW_TRIP = 'new';
 const NO_TRIP = 'none';
-const dayWords = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
 const NOT_A_PASS = 'That isn’t a boarding pass’s barcode. Try a sharper picture, paste its text, or type the flight in.';
 
 // The ways a flight comes in, as three cards drawn alike, side by side from sm (15 Dec 2026, the
@@ -226,7 +227,7 @@ function FlightAddForm({ mapId, airports, trips = [], visitsByCode = {}, splitUk
 
   const tripOptions = [
     { value: NEW_TRIP, label: 'A new trip' },
-    ...ownTrips.map((trip) => ({ value: trip.id, label: trip.startDate ? `${trip.title} (${dayWords(trip.startDate)})` : trip.title })),
+    ...ownTrips.map((trip) => ({ value: trip.id, label: trip.startDate ? `${trip.title} (${formatDay(trip.startDate)})` : trip.title })),
     { value: NO_TRIP, label: 'Not part of a trip' },
   ];
   return (
@@ -242,7 +243,7 @@ function FlightAddForm({ mapId, airports, trips = [], visitsByCode = {}, splitUk
             return (
               <li key={`${flight.from}-${flight.to}-${flight.flownOn}-${index}`} className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm' data-flight-leg>
                 <span>
-                  <span className='font-semibold'>{dayWords(flight.flownOn)}</span> · {from ? airportLabel(from) : flight.from} <PlaneArrow className='inline align-middle' />
+                  <span className='font-semibold'>{formatDay(flight.flownOn)}</span> · {from ? airportLabel(from) : flight.from} <PlaneArrow className='inline align-middle' />
                   <span className='sr-only'>to</span> {to ? airportLabel(to) : flight.to}
                   {flightCode(flight) ? ` · ${flightCode(flight)}` : ''}
                   {from && to ? ` · ${distanceWords(flightKm(from, to), unit)}` : ''}

@@ -7,6 +7,7 @@ import { modelForLandmark } from '@/utils/map/celebrationModels';
 import { modelPictures } from '@/utils/scrapbook/modelPictures';
 import { artTilt } from '@/utils/scrapbook/scrapbook';
 import { seenWhen } from '@/utils/scrapbook/sights';
+import { plural } from '@/utils/functions/plural';
 
 /**
  * A page of the scrapbook as a little card (24 Dec 2026, the user's wish: "little cards load
@@ -49,7 +50,7 @@ function ScrapbookCard({ sight, landmark, onOpen }) {
         {countryName(sight.countryCode)}
         {when?.day ? ` · ${when.day}` : ''}
       </span>
-      <span className='scrap-card-photos'>{photos ? `${photos} ${photos === 1 ? 'photo' : 'photos'}` : 'Been here'}</span>
+      <span className='scrap-card-photos'>{photos ? plural(photos, 'photo') : 'Been here'}</span>
     </button>
   );
 }

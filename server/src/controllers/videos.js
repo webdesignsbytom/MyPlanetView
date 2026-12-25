@@ -38,9 +38,9 @@ import { countryNameOf, parseOptionalCountry } from './helpers/countries.js';
 import { placeOnMap } from '../utils/ukNations.js';
 import { badRequest, conflict, denyUnless, forbidden, handler, loadUploadTarget, notFound } from './helpers/travel.js';
 import { photoDetailView } from './helpers/views.js';
+import { HOUR_MS } from '../utils/time.js';
 
 const D = DOMAINS.photos;
-const HOUR_MS = 60 * 60 * 1000;
 
 export const VIDEO_UPLOAD_MESSAGES = Object.freeze({
   invalid: 'Send the video’s size in bytes (up to 500 MB), its type (MP4 or MOV) and its length in seconds (up to 3 minutes).',

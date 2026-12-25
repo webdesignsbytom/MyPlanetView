@@ -2,8 +2,10 @@
 // a safari day"): the trip page's Moments card puts each moment dated to a day under that
 // day, "Day 3 · Friday 4 July 2025", with where the trip was that day from its stops. Pure.
 import { countryName } from '@/utils/map/countries';
+import { DAY_MS } from '@/utils/functions/time';
+import { formatDay, toDateOnly } from '@/utils/functions/dates';
+import { usesUsDates } from '@/utils/functions/usDates';
 
-const DAY_MS = 86400000;
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -13,9 +15,10 @@ const dayNumber = (ymd) => {
   return match ? Math.floor(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) / DAY_MS) : null;
 };
 
-/** "Friday 4 July 2025" (the day as written, whatever the viewer's time zone). */
-export function dayWords(ymd) {
+/** "Friday 4 July 2025" (the day as written, whatever the viewer's time zone), for Americans "Friday 07/04/2025". */
+export function dayWords(ymd, { us = usesUsDates() } = {}) {
   const date = new Date(dayNumber(ymd) * DAY_MS);
+  if (us) return formatDay(date, { weekday: 'long', us });
   return `${WEEKDAYS[date.getUTCDay()]} ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
@@ -62,7 +65,7 @@ export function tripMomentDays(trip, moments) {
   const days = [...byDay]
     .sort(([a], [b]) => a - b)
     .map(([day, list]) => {
-      const ymd = new Date(day * DAY_MS).toISOString().slice(0, 10);
+      const ymd = toDateOnly(day * DAY_MS);
       const inTrip = day >= start && (end === null || day <= Math.max(start, end));
       const where = [...new Set(stops.filter((s) => s.first <= day && day <= s.last).map((s) => s.name))];
       return {

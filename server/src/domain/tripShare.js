@@ -1,7 +1,6 @@
 // "Welcome home" emails (docs/API.md "Emails"): thin queries.
 import { prisma } from '../prisma.js';
-
-const dayText = (date) => date.toISOString().slice(0, 10);
+import { toDateOnly } from '../utils/dates.js';
 
 /**
  * Trips that ended between `from` and `to` (UTC days, both included) whose email hasn't gone,
@@ -21,7 +20,7 @@ export const findTripShareCandidates = ({ from, to, limit = 5000 }) =>
     JOIN "travel_map" m ON m."id" = t."mapId"
     JOIN "user" u ON u."id" = m."ownerId"
     LEFT JOIN "profile" pr ON pr."userId" = u."id"
-    WHERE t."endDate" >= ${dayText(from)}::date AND t."endDate" <= ${dayText(to)}::date AND t."shareReminderSentAt" IS NULL
+    WHERE t."endDate" >= ${toDateOnly(from)}::date AND t."endDate" <= ${toDateOnly(to)}::date AND t."shareReminderSentAt" IS NULL
       AND m."deletedAt" IS NULL AND u."emailVerified" = true AND u."isActive" = true
       AND (pr."id" IS NULL OR pr."tripShareEmails" = true)
     ORDER BY u."id", t."endDate" DESC, t."id"

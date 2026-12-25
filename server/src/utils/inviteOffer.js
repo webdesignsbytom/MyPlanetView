@@ -5,12 +5,12 @@
 // promo code: an account gets one introductory offer. Pure; services/billing/inviteOffer.js
 // reads the rows. The client copies the numbers (utils/plans/inviteOffer.js).
 import { DEFAULT_CURRENCY, currencyOf, planOf, planPrice } from './constants/plans.js';
+import { DAY_MS } from './time.js';
 
 export const INVITE_OFFER_DAYS = 7;
 export const INVITE_OFFER_MONTHS = 3;
 export const INVITE_OFFER_PERCENT_OFF = 50;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const time = (value) => (value instanceof Date ? value.getTime() : new Date(value).getTime());
 const isPaidPlan = (plan) => plan === 'REGULAR' || plan === 'PREMIUM';
 

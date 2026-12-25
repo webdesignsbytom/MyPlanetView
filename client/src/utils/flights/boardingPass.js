@@ -8,8 +8,9 @@
 // the year (3), the class (1), the seat (4), the check-in number (5), the passenger's status (1)
 // and a hexadecimal size (2) of what follows for that flight. The first flight's part can hold
 // the day the pass was issued, whose year's last digit tells the flight's year.
+import { DAY_MS } from '../functions/time.js';
+import { toDateOnly } from '../functions/dates.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const HEADER = 23;
 const LEG_FIXED = 35;
 // A pass for a flight further ahead than this is last year's (a pass is issued at check-in)
@@ -20,7 +21,7 @@ const isLeap = (year) => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 
 /** The `day`th day of `year` (1 = 1 January) as "YYYY-MM-DD", or null when the year hasn't one. */
 export function dayOfYear(year, day) {
   if (!Number.isInteger(day) || day < 1 || day > (isLeap(year) ? 366 : 365)) return null;
-  return new Date(Date.UTC(year, 0, day)).toISOString().slice(0, 10);
+  return toDateOnly(Date.UTC(year, 0, day));
 }
 
 // The day the pass was issued, from the first flight's conditional part: ">", a version, a size

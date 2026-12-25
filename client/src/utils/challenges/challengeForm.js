@@ -3,13 +3,12 @@
 // parseChallengeInput, copied in ./challengeRules.js). Pure.
 import { CHALLENGE_LIMITS, DATED_ONLY_MEASURES, MAP_MEASURES, isValidDay, targetMax } from './challengeRules';
 import { kindOf, targetInKm, targetInUnit } from './challengeWords';
+import { DAY_MS } from '../functions/time.js';
 
 export const CHALLENGE_TITLE_MAX = CHALLENGE_LIMITS.title;
 export const CHALLENGE_TARGET_MAX = CHALLENGE_LIMITS.target;
 // The longest a challenge may run: its last day at most this many days after its first
 export const CHALLENGE_MAX_DAYS = CHALLENGE_LIMITS.days;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** A list's thing in the form: its words, and the One Shot it is (or ''). */
 export const emptyThing = () => ({ title: '', oneShotKey: '' });

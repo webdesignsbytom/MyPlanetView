@@ -12,10 +12,10 @@ import { FaImages } from 'react-icons/fa';
 // Utils
 import { PART_MAX_BYTES, listDownloadFiles, splitIntoParts, zipEntries, zipFileName } from '@/utils/photos/photoDownload';
 import { canStreamToDisk, pickZipFile, saveZip } from '@/utils/photos/zipDownload';
+import { pluralCount } from '@/utils/functions/plural';
 
 // The progress line changes at most this often while bytes stream in
 const PROGRESS_EVERY_MS = 250;
-const plural = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 
 /**
  * "Print or download" (docs/API.md, "Downloads"; docs/FEATURE-PLAN.md, "Printing"): the
@@ -139,7 +139,7 @@ function PrintDownloadDialog({ scope, title, byCountry = false, onClose }) {
             <PrintDownloadPart
               key={index}
               label={parts.length > 1 ? `Download part ${index + 1} of ${parts.length}` : 'Download the zip'}
-              detail={parts.length > 1 ? `${plural(files.length, 'photo')}` : null}
+              detail={parts.length > 1 ? `${pluralCount(files.length, 'photo')}` : null}
               run={run?.index === index ? run : null}
               result={results[index]}
               disabled={Boolean(run)}

@@ -13,6 +13,8 @@ import { foundingPrice, hasFoundingPrice } from '@/utils/plans/foundingPlaces';
 import { dealPrice, dealPricePence } from '@/utils/plans/dealOffers';
 import { getStoredItem, removeStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
 import { visitorCurrency } from '@/utils/plans/currency';
+import { HOUR_MS } from '@/utils/functions/time';
+import { pluralWord } from '@/utils/functions/plural';
 
 // A subscription that hasn't ended is changed (change-plan, extra-maps), never bought again
 const ENDED_STATUSES = ['canceled', 'incomplete_expired'];
@@ -80,7 +82,7 @@ const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'
 /**
  * What paying yearly saves, in whole months of the monthly price: "about four months free" for
  * £5.99 a month or £47.99 a year (3.99 months), "about two months free" for an extra map's £3.99
- * or £39. Null when a year saves less than half a month, or the prices aren't known.
+ * or £39.00. Null when a year saves less than half a month, or the prices aren't known.
  */
 export function monthsFreeWords(prices) {
   const month = prices?.MONTH;
@@ -88,7 +90,7 @@ export function monthsFreeWords(prices) {
   if (!(month > 0) || !(year > 0)) return null;
   const months = Math.round((month * 12 - year) / month);
   if (months < 1 || months > 11) return null;
-  return `about ${COUNT_WORDS[months]} month${months === 1 ? '' : 's'} free`;
+  return `about ${COUNT_WORDS[months]} ${pluralWord(months, 'month')} free`;
 }
 
 /** A plan's price in the account's currency, from the price table (the server's own). */
@@ -136,7 +138,7 @@ export const extraMapPrice = (billing, interval) => {
   return sentPrice(billing?.prices, currency, (prices) => prices.extraMap?.[plan]?.[interval]) ?? extraMapPriceIn(plan, interval, currency);
 };
 
-/** "An extra map is £3.99 a month or £39 a year." for the account's plan. */
+/** "An extra map is £3.99 a month or £39.00 a year." for the account's plan. */
 export const extraMapSentence = (billing) => {
   const currency = billingCurrency(billing);
   return `An extra map is ${priceText(extraMapPrice(billing, 'MONTH'), 'MONTH', currency)} or ${priceText(extraMapPrice(billing, 'YEAR'), 'YEAR', currency)}.`;
@@ -170,7 +172,7 @@ export function goToUrl(url) {
 // A new map someone was making when the 402 came, kept while they pay on Stripe's
 // checkout, so the account page can make it once they're back (an hour at most)
 const PENDING_MAP_KEY = 'mpv:pendingNewMap';
-const PENDING_MAP_MAX_AGE_MS = 60 * 60 * 1000;
+const PENDING_MAP_MAX_AGE_MS = HOUR_MS;
 
 export function savePendingMap(userId, body) {
   setStoredItem(PENDING_MAP_KEY, JSON.stringify({ userId, body, savedAt: Date.now() }), 'sessionStorage');

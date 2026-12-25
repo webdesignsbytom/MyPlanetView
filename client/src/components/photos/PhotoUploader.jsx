@@ -23,6 +23,7 @@ import { photoTripChoices } from '@/utils/photos/photoTripChoices';
 import { todayDay } from '@/utils/trips/photoTrips';
 import { trackPhotosUploaded } from '@/utils/analytics/siteActions';
 import { isPending } from '@/utils/photos/uploadStages';
+import { pluralWord } from '@/utils/functions/plural';
 
 const AT_ONCE = 2;
 const MB = 1024 * 1024;
@@ -183,7 +184,7 @@ function PhotoUploader({
         setRoomNote(
           room === 0
             ? 'There’s no room for more.'
-            : `Only ${room} more ${room === 1 ? 'fits' : 'fit'}, so the first ${room === 1 ? 'one was' : `${room} were`} taken.`,
+            : `Only ${room} more ${pluralWord(room, 'fits', 'fit')}, so the first ${room === 1 ? 'one was' : `${room} were`} taken.`,
         );
         files = files.slice(0, room);
       } else setRoomNote(null);

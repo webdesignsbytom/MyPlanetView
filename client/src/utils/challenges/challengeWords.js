@@ -6,6 +6,7 @@ import { formatDay } from '@/utils/functions/dates';
 import { MILES_PER_KM } from '@/utils/map/distanceUnits';
 import { ONE_SHOT_LIST_LABELS } from '@/utils/oneShots/oneShotWords';
 import { CHALLENGE_LIMITS, MAP_MEASURES, PROOF_MEASURES } from './challengeRules';
+import { plural, pluralWord } from '@/utils/functions/plural';
 
 // The three kinds of challenge, chosen first on the start form
 export const CHALLENGE_KINDS = Object.freeze([
@@ -137,7 +138,7 @@ export function countParts(challengeOrMeasure, rawCount, { unit = 'km' } = {}) {
   const count = Number(rawCount) || 0;
   if (measure === 'DISTANCE') {
     const shown = unit === 'miles' ? Math.round(count * MILES_PER_KM) : count;
-    return { number: shown.toLocaleString('en-GB'), words: unit === 'miles' ? (shown === 1 ? 'mile' : 'miles') : 'km' };
+    return { number: shown.toLocaleString('en-GB'), words: unit === 'miles' ? pluralWord(shown, 'mile') : 'km' };
   }
   if (measure === 'OWN_RESULTS' && typeof challengeOrMeasure === 'object' && challengeOrMeasure?.resultName) {
     return { number: count.toLocaleString('en-GB'), words: challengeOrMeasure.resultName };
@@ -159,7 +160,7 @@ export const targetInUnit = (km, unit) => (unit === 'miles' ? Math.round(km * MI
 
 /** "First to 5", "First to 1,000 miles", "All 3 things"; null with none. */
 export function targetWords(challenge, { unit = 'km' } = {}) {
-  if (challenge.measure === 'CHECKLIST' && !challenge.target && challenge.aim) return `All ${challenge.aim} ${challenge.aim === 1 ? 'thing' : 'things'}`;
+  if (challenge.measure === 'CHECKLIST' && !challenge.target && challenge.aim) return `All ${plural(challenge.aim, 'thing')}`;
   const target = challenge.target ?? null;
   if (!target) return null;
   if (challenge.measure === 'DISTANCE') return `First to ${countWords(challenge, target, { unit })}`;
@@ -260,7 +261,7 @@ export function newsLines(news, challenge, { unit = 'km' } = {}) {
   }
   for (const gain of news.gains ?? []) lines.push(`${gain.isYou ? 'You' : gain.name}: +${countWords(challenge, gain.gain, { unit })}`);
   for (const name of news.joined ?? []) lines.push(`${name} joined`);
-  if (news.newProofs) lines.push(news.newProofs === 1 ? '1 new photo' : `${news.newProofs} new photos`);
+  if (news.newProofs) lines.push(plural(news.newProofs, 'new photo'));
   return lines;
 }
 

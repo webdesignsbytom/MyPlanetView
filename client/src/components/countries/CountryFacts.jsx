@@ -9,6 +9,7 @@ import { FACT_FIELDS, formatDay } from '@/utils/countries/countryContent';
 import AppAnchor from '@/components/common/AppAnchor';
 import GuideSection from './GuideSection';
 import NewTabHint from '@/components/common/NewTabHint';
+import useUsDates from '@/hooks/useUsDates';
 
 // The official travel advice linked under the facts, in this order
 const ADVICE_SOURCES = [
@@ -40,6 +41,7 @@ const unitsTogether = (text = '') => text.replace(/(\d) (?=(?:V|Hz)\b)/g, '$1\u0
  * checks the guides (GUIDE_AUTHOR; 21 Dec 2026, the user's wish: moved here from under the title).
  */
 function CountryFacts({ name, facts, advice = null }) {
+  const us = useUsDates();
   const adviceLinks = ADVICE_SOURCES.filter(({ key }) => advice?.[key]);
   const byKey = Object.fromEntries(facts.items.map((item) => [item.key, item]));
 
@@ -77,7 +79,7 @@ function CountryFacts({ name, facts, advice = null }) {
               {name} on Wikidata
               <NewTabHint />
             </AppAnchor>{' '}
-            (free to reuse, CC0), queried on {formatDay(facts.queried)}. Rules and numbers change: check before you travel.
+            (free to reuse, CC0), queried on {formatDay(facts.queried, { us })}. Rules and numbers change: check before you travel.
           </p>
           {adviceLinks.length ? (
             <p data-guide-advice=''>

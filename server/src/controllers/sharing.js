@@ -56,6 +56,7 @@ import {
 } from '../domain/sharing.js';
 import { newUniqueShareCode } from '../services/travel/maps.js';
 import { badRequest, conflict, denyUnless, forbidden, handler, loadMap, loadTrip, notFound } from './helpers/travel.js';
+import { DAY_MS } from '../utils/time.js';
 
 const D = DOMAINS.sharing;
 const INVITE_DAYS = 14;
@@ -294,7 +295,7 @@ export function sharingHandlers(resourceName) {
       // that address is verified (automatically then, or through the emailed link).
       // It holds a place until then (accepting it never fails on the cap).
       const token = generateInviteToken();
-      const expiresAt = new Date(Date.now() + INVITE_DAYS * 24 * 60 * 60 * 1000);
+      const expiresAt = new Date(Date.now() + INVITE_DAYS * DAY_MS);
       const { full, invite } = await withShareTargetLocked(adapter.target(resource), async (tx) => {
         const problem = await adapter.seatProblem(resource, { role, email, travellerId }, tx);
         if (problem) return { full: problem };

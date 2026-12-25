@@ -9,9 +9,10 @@ import InlineAlert from '@/components/common/InlineAlert';
 import { downloadJson, offerExportFile, offerExportFileName } from '@/utils/offers/offerAdmin';
 import { importPlan, problemSentences, readOfferFile } from '@/utils/offers/offerImport';
 import { ADMIN_ROW } from '@/utils/layout/adminStyles';
+import { pluralCount } from '@/utils/functions/plural';
 
 const KEYS_SHOWN = 30;
-const offersWord = (n) => `${n.toLocaleString('en-GB')} ${n === 1 ? 'offer' : 'offers'}`;
+const offersWord = (n) => pluralCount(n, 'offer');
 const keyList = (keys) =>
   `${keys.slice(0, KEYS_SHOWN).map((k) => k || '(no key)').join(', ')}${keys.length > KEYS_SHOWN ? ` and ${keys.length - KEYS_SHOWN} more` : ''}`;
 

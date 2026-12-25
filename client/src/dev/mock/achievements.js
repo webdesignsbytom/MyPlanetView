@@ -18,6 +18,9 @@ import { tickedCapitalKeys } from './capitals';
 import { sanitizeText } from './moments';
 import { bucketAllNeed, bucketHalfNeed, bucketYears } from '@/utils/bucketList/bucketRules';
 import { parseBucketYearKey } from '@/utils/achievements/badges';
+import { DAY_MS } from '@/utils/functions/time';
+import { parseDay, toDateOnly } from '@/utils/functions/dates';
+import { parseDateOnly } from './days';
 
 // The server's EVENT_MESSAGES
 export const GOAL_MESSAGES = {
@@ -223,21 +226,8 @@ export function badgeProgress({
 
 // Goals (utils/goals.js)
 
-const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DEADLINE_RANGE = { min: Date.UTC(1900, 0, 1), max: Date.UTC(2200, 0, 1) };
 const isCountryCode = (value) => typeof value === 'string' && /^[A-Z]{2}$/.test(value);
-
-// As the server's parseDateOnly: missing -> undefined, null or "" -> null, else a real day
-function parseDateOnly(input) {
-  if (input === undefined) return { ok: true, value: undefined };
-  if (input === null || input === '') return { ok: true, value: null };
-  const match = typeof input === 'string' ? DATE_ONLY.exec(input) : null;
-  if (!match) return { ok: false };
-  const [, y, m, d] = match.map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d));
-  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return { ok: false };
-  return { ok: true, value: date };
-}
 
 /** A new goal (`existing` absent) or a change to one. -> `{ ok: true, data }` or `{ ok: false }` */
 export function parseGoalInput(body, { existing = null } = {}) {
@@ -258,7 +248,7 @@ export function parseGoalInput(body, { existing = null } = {}) {
     const time = deadline.value?.getTime();
     if (deadline.value && (time < DEADLINE_RANGE.min || time > DEADLINE_RANGE.max)) return { ok: false };
     // Stored as the day itself ("YYYY-MM-DD"), as the API answers it
-    data.deadline = deadline.value ? deadline.value.toISOString().slice(0, 10) : null;
+    data.deadline = toDateOnly(deadline.value);
   }
 
   if (kind === 'COUNTRY_COUNT' || kind === 'LANDMARK_COUNT') {
@@ -299,7 +289,7 @@ function regionCodes(region, splitUk = false) {
 }
 
 // The end of a deadline's day, UTC
-const endOfDay = (day) => new Date(new Date(`${day}T00:00:00.000Z`).getTime() + 24 * 60 * 60 * 1000 - 1);
+const endOfDay = (day) => new Date(parseDay(day) + DAY_MS - 1);
 
 export function goalProgress(goal, facts, now = new Date()) {
   const deadline = goal.deadline ? endOfDay(goal.deadline) : null;

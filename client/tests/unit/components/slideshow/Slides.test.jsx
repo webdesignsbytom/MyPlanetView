@@ -192,10 +192,13 @@ describe('SlideVideo', () => {
     expect(onEnded).toHaveBeenCalledWith('v1');
   });
 
-  it('shows its poster frame as a photo when it can’t play', () => {
+  it('shows its poster frame as a photo when it can’t play, saying why in the console', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { onFailed } = video();
     fireEvent.error(screen.getByLabelText('Over the Nile'));
     expect(onFailed).toHaveBeenCalledWith('v1');
+    expect(warn).toHaveBeenCalledWith('[Slideshow] This video can’t play:', 'no picture');
+    warn.mockRestore();
     expect(screen.getByAltText('Over the Nile').tagName).toBe('IMG');
     expect(screen.queryByLabelText('Turn the sound on')).toBeNull();
   });

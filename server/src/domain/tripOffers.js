@@ -3,6 +3,7 @@
 import { prisma } from '../prisma.js';
 import { findPhotosToCopy } from './travelCopies.js';
 import { TRIP_OFFERS_PENDING_MAX } from '../utils/tripOffers.js';
+import { DAY_MS } from '../utils/time.js';
 
 // What the sender's list shows
 const LIST_SELECT = { id: true, email: true, name: true, status: true, expiresAt: true, createdAt: true, decidedAt: true };
@@ -122,6 +123,6 @@ export const deleteTripOfferInDB = async (id, tripId) => (await prisma.tripOffer
  * ago (the addresses they were sent to go with them). -> `{ count }`
  */
 export const deleteOldTripOffers = ({ olderThanDays = 30 } = {}, now = new Date()) => {
-  const before = new Date(now.getTime() - olderThanDays * 24 * 60 * 60 * 1000);
+  const before = new Date(now.getTime() - olderThanDays * DAY_MS);
   return prisma.tripOffer.deleteMany({ where: { OR: [{ decidedAt: { lt: before } }, { expiresAt: { lt: before } }] } });
 };

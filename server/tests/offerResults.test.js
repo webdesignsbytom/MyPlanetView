@@ -5,12 +5,12 @@ import {
   OFFER_SEEN_MAX_ITEMS,
   RESULTS_MAX_DAYS,
   buildOfferResults,
-  daysBetween,
   daysFrom,
   isRobotAgent,
   parseResultsRange,
   parseSeenOffers,
 } from '../src/utils/offerResults.js';
+import { daysSpanned } from '../src/utils/dates.js';
 
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
@@ -86,7 +86,7 @@ describe('parseResultsRange', () => {
   it('takes a span of real days up to today, and at most the limit', () => {
     expect(parseResultsRange({ from: '2026-12-01', to: '2026-12-01' }, now)).toEqual({ ok: true, from: '2026-12-01', to: '2026-12-01' });
     expect(parseResultsRange({ from: '2025-11-15', to: '2026-12-19' }, now).ok).toBe(true);
-    expect(daysBetween('2025-11-15', '2026-12-19')).toBe(RESULTS_MAX_DAYS);
+    expect(daysSpanned('2025-11-15', '2026-12-19')).toBe(RESULTS_MAX_DAYS);
     for (const query of [
       { from: '2025-11-14', to: '2026-12-19' },
       { from: '2026-12-10', to: '2026-12-01' },

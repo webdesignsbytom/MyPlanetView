@@ -57,8 +57,8 @@ import {
   SHOWCASE_TRAVEL_COPY,
   SHOWCASE_VS_GROUPS,
 } from './data/showcase.js';
+import { DAY_MS, HOUR_MS, MINUTE_MS } from '../../src/utils/time.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const PORTRAIT_TYPE = 'image/webp';
 
 /** Every address the showcase makes: Hannah's first, then her friends'. */
@@ -333,8 +333,8 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
   const [main, couple, family] = mapsNamed(await mapsOf(hannahId), [HANNAH.mapName, COUPLE_MAP.name, FAMILY_MAP.name]);
   const mapSetUp = { splitUk: true, homeCountryCode: 'GB' };
   await prisma.travelMap.update({ where: { id: main.id }, data: { ...mapSetUp, linkAccess: 'ANYONE_WITH_LINK', ...HANNAH.visitedLook } });
-  await prisma.travelMap.update({ where: { id: couple.id }, data: { ...mapSetUp, passportColour: COUPLE_MAP.passportColour, upgradedAt: new Date(now.getTime() - 2 * 60 * 1000) } });
-  await prisma.travelMap.update({ where: { id: family.id }, data: { ...mapSetUp, passportColour: FAMILY_MAP.passportColour, upgradedAt: new Date(now.getTime() - 60 * 1000) } });
+  await prisma.travelMap.update({ where: { id: couple.id }, data: { ...mapSetUp, passportColour: COUPLE_MAP.passportColour, upgradedAt: new Date(now.getTime() - 2 * MINUTE_MS) } });
+  await prisma.travelMap.update({ where: { id: family.id }, data: { ...mapSetUp, passportColour: FAMILY_MAP.passportColour, upgradedAt: new Date(now.getTime() - MINUTE_MS) } });
 
   // Their people: Hannah on all three, Ben (linked to his login) on two, the children
   const people = { hannah: HANNAH.traveller, ben: BEN_TRAVELLER, ...FAMILY_MAP.children };
@@ -422,7 +422,7 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
     for (const [i, play] of HANNAH_HISTORY.guessGame.plays.entries()) {
       const finishedAt = new Date(now.getTime() - (i * 3 + 2) * DAY_MS);
       await prisma.guessPlay.create({
-        data: { gameId, points: play.points, score: play.points.reduce((sum, p) => sum + p, 0), name: play.name, finishedAt, createdAt: new Date(finishedAt.getTime() - 6 * 60 * 1000) },
+        data: { gameId, points: play.points, score: play.points.reduce((sum, p) => sum + p, 0), name: play.name, finishedAt, createdAt: new Date(finishedAt.getTime() - 6 * MINUTE_MS) },
       });
     }
   }
@@ -500,7 +500,7 @@ async function makeChallenge(spec, { now, userOf, challengeMapOf, photosOn }) {
         create: people.map((key, i) => ({
           userId: userOf(key),
           mapId: challengeMapOf(key),
-          joinedAt: new Date(Math.min(createdAt.getTime() + i * 27 * 60 * 60 * 1000, lastJoin + i * 60 * 1000)),
+          joinedAt: new Date(Math.min(createdAt.getTime() + i * 27 * HOUR_MS, lastJoin + i * MINUTE_MS)),
         })),
       },
       ...(parsed.items ? { items: { create: parsed.items.map((item, position) => ({ ...item, position })) } } : {}),
@@ -515,7 +515,7 @@ async function makeChallenge(spec, { now, userOf, challengeMapOf, photosOn }) {
     for (const proof of proofs) {
       const photo = pickPhoto(photos, proof);
       if (!photo) throw new Error(`The showcase’s challenge “${spec.title}” names a photo ${key}’s map hasn’t got: ${JSON.stringify(proof)}`);
-      const added = proof.fresh ? now.getTime() - 5 * 60 * 60 * 1000 : Math.min(photo.uploadAt.getTime() + 2 * 60 * 60 * 1000, now.getTime() - 3 * DAY_MS);
+      const added = proof.fresh ? now.getTime() - 5 * HOUR_MS : Math.min(photo.uploadAt.getTime() + 2 * HOUR_MS, now.getTime() - 3 * DAY_MS);
       await prisma.friendChallengeProof.create({
         data: {
           challengeId: challenge.id,
@@ -543,7 +543,7 @@ async function markHannahSeen(challenge, spec, { now, userOf, hannahId }) {
   await prisma.friendChallengeEntry.update({
     where: { challengeId_userId: { challengeId: challenge.id, userId: hannahId } },
     data: {
-      seenAt: new Date(now.getTime() - (spec.news ? 2 * DAY_MS : 60 * 60 * 1000)),
+      seenAt: new Date(now.getTime() - (spec.news ? 2 * DAY_MS : HOUR_MS)),
       seenRank: spec.news?.rankBefore ?? mine.rank,
       seenCounts: counts,
       resultSeenAt: spec.resultSeen ? new Date(now.getTime() - 10 * DAY_MS) : null,
@@ -576,7 +576,7 @@ async function seedAccountExtras({ now, hannahId, userOf, friendIds, family, tra
         toName: gift.toName,
         message: gift.message,
         paidAt,
-        createdAt: new Date(paidAt.getTime() - 4 * 60 * 1000),
+        createdAt: new Date(paidAt.getTime() - 4 * MINUTE_MS),
         ...redeemed,
       },
     });
@@ -624,10 +624,10 @@ async function seedAccountExtras({ now, hannahId, userOf, friendIds, family, tra
         trackingNumber: order.trackingNumber ?? null,
         trackingUrl: order.trackingNumber ? `https://www.royalmail.com/track-your-item#/tracking-results/${order.trackingNumber}` : null,
         paidAt,
-        sentAt: new Date(paidAt.getTime() + 60 * 1000),
+        sentAt: new Date(paidAt.getTime() + MINUTE_MS),
         shippedAt: shipped ? dayAt(order.shippedOn, 16) : null,
         endedAt: shipped ? dayAt(order.shippedOn, 16) : null,
-        createdAt: new Date(paidAt.getTime() - 6 * 60 * 1000),
+        createdAt: new Date(paidAt.getTime() - 6 * MINUTE_MS),
       },
     });
   }

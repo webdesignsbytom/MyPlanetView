@@ -16,8 +16,8 @@ import { CAPITAL_SUGGESTION_KM, capitalByKey, capitalPlace } from './capitals.js
 import { ONE_SHOT_BY_KEY } from './constants/oneShots.js';
 import { homeOf, tripDays, tripDistanceKm, untrippedKm } from './travelStats.js';
 import { haversineMeters } from './landmarkMatch.js';
+import { DAY_MS } from './time.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const time = (value) => (value == null ? null : new Date(value).getTime());
 const earliest = (values) => {
   const times = values.map(time).filter((t) => t !== null);

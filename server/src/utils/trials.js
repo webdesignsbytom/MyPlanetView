@@ -8,12 +8,13 @@
 // once per account (the `PlanTrial` rows). Pure: callers load the account's plan, its trials
 // and its subscription row. The client keeps a copy (utils/plans/trials.js), compared by a test.
 import { PAID_PLAN_IDS, formatPrice, planOf, planPrice } from './constants/plans.js';
+import { DAY_MS } from './time.js';
+import { formatDay } from './dates.js';
 
 export const TRIAL_DAYS = 30;
 // The reminders before a trial's first payment (the daily emails run)
 export const TRIAL_NOTICE_DAYS = Object.freeze({ week: 7, day: 1 });
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const time = (value) => (value instanceof Date ? value.getTime() : new Date(value).getTime());
 
 /** When a trial started at `now` ends: 30 days on, to the second. */
@@ -87,8 +88,7 @@ export const trialPriceText = (plan, interval = 'MONTH', founding = false, curre
   return amount == null ? null : `${formatPrice(amount, currency)} a ${interval === 'YEAR' ? 'year' : 'month'}`;
 };
 
-const dayWords = (date) =>
-  new Date(date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const dayWords = (date) => formatDay(date, { weekday: 'long', month: 'long', year: false });
 
 /**
  * The reminder's words: `{ subject, headline, charge, manage }` ("Your First Class trial ends in

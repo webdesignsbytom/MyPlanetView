@@ -13,6 +13,7 @@ import { designsOf } from '../mapDesigns';
 import { capitalByKey } from '@/utils/map/capitalRules';
 import { tickPhotoIds } from './oneShots';
 import { PLANS } from '@/utils/constants/plans';
+import { DAY_MS } from '@/utils/functions/time';
 
 const PAGE = 500;
 const LINK_DAYS = 7;
@@ -291,7 +292,7 @@ export function registerDataExportRoutes() {
       version: 1,
       site: 'My Planet View',
       exportedAt: now.toISOString(),
-      linksWorkUntil: new Date(now.getTime() + LINK_DAYS * 86400000).toISOString(),
+      linksWorkUntil: new Date(now.getTime() + LINK_DAYS * DAY_MS).toISOString(),
       account: {
         id: user.id,
         name: user.name,

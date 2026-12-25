@@ -25,6 +25,7 @@ import {
 } from '@/utils/challenges/challengeRules';
 import { canCountMap, challengeBoard, challengeResults, challengeThings, proofPhoto, unprovedFor } from '../challenges';
 import { photoUrls } from '../views';
+import { HOUR_MS } from '@/utils/functions/time';
 
 // The server's words (utils/responses/responses.js)
 const MESSAGES = {
@@ -224,7 +225,7 @@ export function registerChallengeRoutes() {
     // after its answer; the mock has no "after")
     for (const entry of mine) {
       const challenge = challenges().find((c) => c.id === entry.challengeId);
-      const stale = challenge && !challenge.settledAt && (!challenge.countedAt || now - new Date(challenge.countedAt) > 60 * 60 * 1000);
+      const stale = challenge && !challenge.settledAt && (!challenge.countedAt || now - new Date(challenge.countedAt) > HOUR_MS);
       if (stale && challengeStatus(challenge, now) !== 'UPCOMING') challengeBoard(db, challenge, { now });
     }
     const list = mine

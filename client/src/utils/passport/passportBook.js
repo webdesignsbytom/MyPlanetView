@@ -3,6 +3,7 @@
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { formatDay } from '@/utils/functions/dates';
+import { plural } from '@/utils/functions/plural';
 
 /**
  * A stable number from a string (FNV-1a, then MurmurHash3's finaliser so every bit depends
@@ -249,7 +250,7 @@ export function phoneBookFit({ viewport, bar, width, pages = [] }) {
 }
 
 /** "1 photo", "3 photos". */
-export const photoCountText = (count) => `${count} photo${count === 1 ? '' : 's'}`;
+export const photoCountText = (count) => plural(count, 'photo');
 
 /**
  * What a screen reader hears for a stamp: its name, date, UNESCO and how many photos, or

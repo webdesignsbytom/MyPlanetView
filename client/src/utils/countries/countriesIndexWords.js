@@ -4,6 +4,7 @@
 // C8 and C10: a list page earns its place with writing of its own), and no em or en dashes.
 import { CompanyName, GUIDE_AUTHOR } from '@/utils/constants/constants';
 import { RATING_LABELS, RATING_MEANINGS } from './countryContent.js';
+import { pluralCount } from '@/utils/functions/plural';
 
 /** The most landmarks a guide shows (scripts/generate-country-landmarks.mjs; a test checks). */
 export const GUIDE_LANDMARKS_MAX = 9;
@@ -71,7 +72,7 @@ export const monthKey = Object.freeze({
 });
 
 /** The guides of a continent, as its heading's line says it: "8 guides". */
-export const guideCountWords = (count) => `${count.toLocaleString('en-GB')} ${count === 1 ? 'guide' : 'guides'}`;
+export const guideCountWords = (count) => pluralCount(count, 'guide');
 
 /**
  * The questions about the guides, each answered in full. `published` is how many guides are

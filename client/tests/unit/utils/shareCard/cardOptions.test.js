@@ -223,9 +223,9 @@ describe('oneShotCardOptions', () => {
     expect(card.photoCredit).toBe('');
     expect(card.stats).toEqual([
       { value: 2, label: 'animals seen' },
-      { value: 80, label: 'on the list' },
+      { value: 105, label: 'on the list' },
     ]);
-    expect(card.shareText).toBe('Seen it: Lion, in Kenya! 2 of 80 animals on my Life’s One Shots.');
+    expect(card.shareText).toBe('Seen it: Lion, in Kenya! 2 of 105 animals on my Life’s One Shots.');
   });
 
   it('with neither, is the place close up', () => {
@@ -404,6 +404,8 @@ describe('the ticket designs’ words', () => {
     expect(tripDates('2025-04-28', '2025-05-03')).toBe('28 April – 3 May 2025');
     expect(tripDates('2025-12-28', '2026-01-03')).toBe('28 Dec 2025 – 3 Jan 2026');
     expect(tripDates('2025-04-12', '2025-04-12')).toBe('12 April 2025');
+    expect(tripDates('2025-04-12', '2025-04-20', { us: true })).toBe('04/12/2025 – 04/20/2025');
+    expect(tripDates('2025-04-12', '2025-04-12', { us: true })).toBe('04/12/2025');
     expect(tripDates('2025-04-12T00:00:00.000Z', null)).toBe('12 April 2025');
     expect(tripDates(null, null)).toBe('');
   });

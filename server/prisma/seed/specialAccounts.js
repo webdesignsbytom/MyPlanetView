@@ -11,13 +11,14 @@ import { FOR_LIFE_ENDS_AT } from '../../src/utils/promoCodes.js';
 import { planOf } from '../../src/utils/constants/plans.js';
 import { SPECIAL_ACCOUNTS } from './data/specialAccounts.js';
 import { seedPassword, specialAccountProblem, travellerFields } from './specialAccountRules.js';
+import { plural } from '../../src/utils/plural.js';
 
 const membershipWords = (m) =>
-  m ? `${planOf(m.plan).name} ${m.forLife ? 'for life' : `for ${m.months} months`}, ${m.extraMaps ?? 0} extra map${m.extraMaps === 1 ? '' : 's'}` : 'no membership';
+  m ? `${planOf(m.plan).name} ${m.forLife ? 'for life' : `for ${m.months} months`}, ${plural(m.extraMaps ?? 0, 'extra map')}` : 'no membership';
 
 /** "First Class for life, 2 extra maps, 2 maps", for the seed's messages. */
 export const accountWords = ({ membership, maps }) =>
-  `${membershipWords(membership)}, ${maps ? `${maps.length} map${maps.length === 1 ? '' : 's'}` : 'a new map to set up'}`;
+  `${membershipWords(membership)}, ${maps ? plural(maps.length, 'map') : 'a new map to set up'}`;
 
 /**
  * The main map, set up as the first map written. The sign-up hook makes it, but a failure there

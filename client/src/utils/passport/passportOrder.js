@@ -3,8 +3,8 @@
 // places marked earlier today with no date, and the UK, lived in since 1990, came after places
 // visited in 2019 because its first photo was from then). A copy of the server's
 // src/utils/passportOrder.js, for the mock (dev/mock/passport.js), compared by a test.
+import { DAY_MS } from '../functions/time.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const timeOf = (value) => (value ? new Date(value).getTime() : Number.NaN);
 const dayOf = (value) => Math.floor(timeOf(value) / DAY_MS);
 // Earlier first; a missing value last

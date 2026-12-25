@@ -2,7 +2,7 @@
 // keeps it (docs/API.md "Moments"): `happenedOn` is the first day of what's known
 // ('2019-06-01' for June 2019) and `datePrecision` says how much (DAY, MONTH or YEAR).
 // The rules are the server's (server/src/utils/moments.js); mock mode uses them too.
-import { formatDay } from '@/utils/functions/dates';
+import { formatDay, isDay } from '@/utils/functions/dates';
 
 export const DATE_PRECISIONS = Object.freeze(['DAY', 'MONTH', 'YEAR']);
 export const MOMENT_YEAR_MIN = 1800;
@@ -134,7 +134,6 @@ export function parseMomentCursor(input) {
   const match = typeof input === 'string' ? CURSOR.exec(input) : null;
   if (!match) return { ok: false };
   if (match[1] === UNDATED) return { ok: true, value: { happenedOn: null, id: match[2] } };
-  const date = new Date(`${match[1]}T00:00:00.000Z`);
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== match[1]) return { ok: false };
+  if (!isDay(match[1])) return { ok: false };
   return { ok: true, value: { happenedOn: match[1], id: match[2] } };
 }

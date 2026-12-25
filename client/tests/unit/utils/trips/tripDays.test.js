@@ -21,6 +21,7 @@ describe('dayWords', () => {
   it('writes the day as written, with its weekday', () => {
     expect(dayWords('2025-07-04')).toBe('Friday 4 July 2025');
     expect(dayWords('2024-02-29')).toBe('Thursday 29 February 2024');
+    expect(dayWords('2025-07-04', { us: true })).toBe('Friday 07/04/2025');
   });
 });
 

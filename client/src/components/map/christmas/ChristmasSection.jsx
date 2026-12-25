@@ -4,10 +4,10 @@ import CheckboxInput from '@/components/ui/CheckboxInput';
 // Utils
 import { christmasWrap } from '@/utils/map/seasonStyles';
 import { SETTINGS_HEADING } from '@/components/map/settings/settingsLook';
+import { formatDay } from '@/utils/functions/dates';
 
-// "31 January" from the season's last day ("2027-01-31")
-const dayWords = (day) =>
-  day ? new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : null;
+// "31 January" from the season's last day ("2027-01-31"), for Americans "January 31"
+const dayWords = (day) => (day ? formatDay(day, { month: 'long', year: false }) : null);
 
 /**
  * Settings' "Visited places", while the map is in its Christmas style (docs/API.md "Seasonal map

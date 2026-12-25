@@ -2,10 +2,12 @@
 // flights mean for the map, and the log's words. Pure.
 import { MILES_PER_KM } from '@/utils/map/distanceUnits';
 import { placeOfAirport } from './airports';
+import { DAY_MS } from '@/utils/functions/time';
+import { formatDay } from '@/utils/functions/dates';
+import { usesUsDates } from '@/utils/functions/usDates';
 
 const EARTH_RADIUS_KM = 6371.0088;
 const rad = (deg) => (deg * Math.PI) / 180;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The great circle between two airports, in whole km (as the server works it out). */
 export function flightKm(a, b) {
@@ -87,8 +89,9 @@ export function firstFlownByAirport(flights) {
 export const stampCity = (city) => String(city || '').replace(/\s*\(.*$/, '').trim().toUpperCase();
 
 const SHORT_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-/** "2026-02-13" -> "13 FEB 2026", as a rubber stamp's date; '' for anything else. */
-export function stampDay(day) {
+/** "2026-02-13" -> "13 FEB 2026", as a rubber stamp's date (for Americans "02/13/2026"); '' for anything else. */
+export function stampDay(day, { us = usesUsDates() } = {}) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(day || ''));
-  return match ? `${Number(match[3])} ${SHORT_MONTHS[Number(match[2]) - 1]} ${match[1]}` : '';
+  if (!match) return '';
+  return us ? formatDay(match[0], { us }) : `${Number(match[3])} ${SHORT_MONTHS[Number(match[2]) - 1]} ${match[1]}`;
 }

@@ -2,13 +2,12 @@
 // from what the map page already has.
 import { countsAsVisited } from '@/utils/map/visitStatus';
 import { worldShare } from '@/utils/map/travelStatWords';
-
-const plural = (n, one, many) => `${(n ?? 0).toLocaleString('en-GB')} ${n === 1 ? one : many}`;
+import { pluralCount } from '@/utils/functions/plural';
 
 /** "8 countries · 2 continents · 3.5% of the world". */
 export function posterSubtitle(stats) {
   if (!stats) return '';
-  const parts = [plural(stats.countries, 'country', 'countries'), plural(stats.continents, 'continent', 'continents')];
+  const parts = [pluralCount(stats.countries, 'country', 'countries'), pluralCount(stats.continents, 'continent', 'continents')];
   const share = worldShare(stats.countries, stats.countriesInWorld);
   if (stats.countries && share) parts.push(`${share} of the world`);
   return parts.join(' · ');

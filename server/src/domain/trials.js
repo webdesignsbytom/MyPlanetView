@@ -1,5 +1,6 @@
 import { prisma } from '../prisma.js';
 import { TRIAL_NOTICE_DAYS } from '../utils/trials.js';
+import { DAY_MS } from '../utils/time.js';
 
 // Free trials (docs/API.md "Free trials"): one per plan per account, each a Stripe
 // subscription in its trial (utils/trials.js). A row records that the plan was tried, and
@@ -15,8 +16,6 @@ const TRIAL_SELECT = {
   endedAt: true,
   outcome: true,
 };
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Every trial an account has had, oldest first. */
 export const findTrialsForUser = (userId) =>

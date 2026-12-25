@@ -34,6 +34,7 @@ import {
   signPhotoUrl,
 } from '../services/s3/mediaService.js';
 import { badRequest, denyUnless, handler, loadMap } from './helpers/travel.js';
+import { MINUTE_MS } from '../utils/time.js';
 
 const D = DOMAINS.maps;
 
@@ -135,7 +136,7 @@ export const saveDesignPictureHandler = handler(D, 'Save map design picture', as
   if (typeof key !== 'string' || !key.startsWith(`${designPictureFolder(map.id)}sea-`)) return invalid();
   const item = await findDesignUpload(key);
   if (!item || item.resource !== 'mapDesign' || item.ownerId !== req.user.id) return invalid();
-  if (Date.now() - new Date(item.createdAt).getTime() > DESIGN_PICTURE_SAVE_WINDOW_MINUTES * 60 * 1000) {
+  if (Date.now() - new Date(item.createdAt).getTime() > DESIGN_PICTURE_SAVE_WINDOW_MINUTES * MINUTE_MS) {
     return badRequest(req, res, D, EVENT_MESSAGES.designPictureExpired);
   }
 

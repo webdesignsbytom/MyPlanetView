@@ -44,6 +44,7 @@ import {
   signPhotoUrl,
 } from '../services/s3/mediaService.js';
 import { badRequest, conflict, forbidden, handler, notFound } from './helpers/travel.js';
+import { MINUTE_MS } from '../utils/time.js';
 
 const D = DOMAINS.postcards;
 
@@ -98,7 +99,7 @@ async function checkSentPicture(req, res, key) {
   if (!key.startsWith(`${postcardPictureFolder(req.user.id)}card-`)) return invalid();
   const item = await findPostcardPictureUpload(key);
   if (!item || item.resource !== 'postcard' || item.ownerId !== req.user.id || item.usedAsPostcardPicture) return invalid();
-  if (Date.now() - new Date(item.createdAt).getTime() > POSTCARD_PICTURE_SAVE_WINDOW_MINUTES * 60 * 1000) {
+  if (Date.now() - new Date(item.createdAt).getTime() > POSTCARD_PICTURE_SAVE_WINDOW_MINUTES * MINUTE_MS) {
     return { reply: badRequest(req, res, D, EVENT_MESSAGES.postcardPictureExpired) };
   }
   const stored = await headPrivateObject(key);

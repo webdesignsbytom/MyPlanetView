@@ -8,6 +8,7 @@
 // `all_steps`, each `{ id, name, display_name, description, start_time, timezone_id,
 // location: { name, country_code, lat, lon } }`. The route (`locations.json`) is never read.
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
+import { toDateOnly } from '@/utils/functions/dates';
 
 const IMAGE_TYPES = Object.freeze({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' });
 const VIDEO = /\.(mp4|mov|m4v|3gp|webm|avi)$/i;
@@ -28,7 +29,7 @@ export function dayOf(seconds, timeZone) {
   try {
     return new Intl.DateTimeFormat('en-CA', { timeZone: timeZone || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
   } catch {
-    return date.toISOString().slice(0, 10);
+    return toDateOnly(date);
   }
 }
 

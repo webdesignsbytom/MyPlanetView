@@ -5,6 +5,7 @@ import { QUESTION_CIRCLE_ICON } from '@/utils/data/svgIcons';
 import SvgIcon from '@/components/common/SvgIcon';
 // Styles: the FAQ's questions (FaqItem)
 import '@/styles/faq.css';
+import { plural } from '@/utils/functions/plural';
 
 /**
  * A card of questions and answers, the site's FAQs all over (22 Dec 2026, the user's wish, of the
@@ -28,7 +29,7 @@ function FaqCard({ title, headingId, intro = null, count, icon = QUESTION_CIRCLE
           </span>
           <div className='grid min-w-0 gap-1'>
             <p className='text-2xs uppercase tracking-xl text-atlas-gold' data-faq-card-count=''>
-              {count === 1 ? '1 question' : `${count} questions`}
+              {plural(count, 'question')}
             </p>
             <h2
               id={headingId}

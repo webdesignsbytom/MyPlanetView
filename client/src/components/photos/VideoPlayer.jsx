@@ -9,6 +9,7 @@ import useVideoSource, { isHlsUrl } from '@/hooks/useVideoSource';
 // Utils
 import { spokenVideoLength } from '@/utils/photos/videoLength';
 import { togglePlay } from '@/utils/photos/playPause';
+import { warnVideoFailure } from '@/utils/photos/videoFailure';
 import NewTabHint from '@/components/common/NewTabHint';
 
 // The album's full-screen viewer: on its black with no frame, as its photos are (21 Dec 2026, the
@@ -63,9 +64,7 @@ function VideoPlayer({ photo, checking = false, onRefresh, fill = false }) {
   const [failedUrl, setFailedUrl] = useState(null);
   const failed = !photo.videoUrl || failedUrl === photo.videoUrl;
   const fail = (why) => {
-    // Why, for whoever looks at the console (the page says only that it can't play)
-    const error = videoRef.current?.error;
-    console.warn('[VideoPlayer] This video can’t play:', typeof why === 'string' ? why : error ? `media error ${error.code} ${error.message}` : 'no picture');
+    warnVideoFailure('VideoPlayer', why, videoRef.current);
     setFailedUrl(photo.videoUrl);
   };
   useVideoSource(videoRef, failed ? null : photo.videoUrl, fail);

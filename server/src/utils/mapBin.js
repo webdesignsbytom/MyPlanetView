@@ -4,10 +4,10 @@
 // files kept. The owner restores it, or a co-owner keeps it (it becomes theirs); after the days the
 // daily clean-up deletes it for good. Pure: the routes and the clean-up load the rows.
 import { heirOf } from './leavingPlan.js';
+import { DAY_MS } from './time.js';
 
 export const MAP_BIN_DAYS = 30;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const time = (value) => new Date(value).getTime();
 
 /** When a map deleted at `deletedAt` is deleted for good. */

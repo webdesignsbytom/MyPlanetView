@@ -564,8 +564,9 @@ describe('svgIcons and socialMediaData', () => {
     const all = Object.entries(icons);
     // Every page's six, the FAQ page's ten (17 Dec 2026), the site bar's menu's twelve (19 Dec 2026)
     // and its button's burger and cross (20 Dec 2026), the postmarks' ship and train (20 Dec 2026),
-    // the home page's eleven for its features' points and the founders' price tag (21 Dec 2026)
-    expect(all.length).toBe(44);
+    // the home page's eleven for its features' points and the founders' price tag (21 Dec 2026),
+    // and the site bar menu's open book for the scrapbook (25 Dec 2026)
+    expect(all.length).toBe(45);
     for (const [name, icon] of all) {
       expect(icon.viewBox, name).toMatch(/^0 0 \d+ \d+$/);
       expect(icon.paths.length, name).toBeGreaterThan(0);

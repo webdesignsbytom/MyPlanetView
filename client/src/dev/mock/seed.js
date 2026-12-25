@@ -24,11 +24,12 @@ import { EXAMPLE_OFFERS } from './data/offers';
 // Fran's First Class map of videos, shared with the test user (seedFirstClass.js)
 import { addFirstClassMap } from './seedFirstClass';
 import { exampleFeedback } from './feedback';
+import { DAY_MS } from '../../utils/functions/time.js';
 
 // Every mock user's password: the one the server's seed gives its users (CLAUDE.md, "Seed")
 export const MOCK_PASSWORD = '12345678';
 
-const daysFromNow = (days) => new Date(Date.now() + days * 86400000).toISOString();
+const daysFromNow = (days) => new Date(Date.now() + days * DAY_MS).toISOString();
 const daysAgo = (days) => daysFromNow(-days);
 
 // SAMTRAVELS's bounties (creatorBounties above), each a row as the server keeps it

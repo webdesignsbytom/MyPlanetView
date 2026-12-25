@@ -6,6 +6,7 @@ import { UK } from '@/utils/map/ukNations';
 import { getDb } from './store';
 import { byPosition } from './photoOrder';
 import { canSeePhoto, landmarkById, photoListItem } from './views';
+import { toDateOnly } from '@/utils/functions/dates';
 
 const NO_TRIP = '';
 
@@ -90,13 +91,11 @@ export function photoFolders({ counts = [], covers = { byGroup: [], byTrip: [] }
   };
 }
 
-const dateOnly = (value) => (value ? new Date(value).toISOString().slice(0, 10) : null);
-
 /** The server's tripDays. */
 export function tripDays(trip, today) {
-  const from = dateOnly(trip.startDate);
+  const from = toDateOnly(trip.startDate);
   if (!from) return null;
-  const end = dateOnly(trip.endDate);
+  const end = toDateOnly(trip.endDate);
   if (end) return { from, to: end < from ? from : end };
   return { from, to: trip.status === 'ACTIVE' && today > from ? today : from };
 }
@@ -122,7 +121,7 @@ export function seenLandmarks({ matches = [], stopLandmarkIds = [], tickedIds = 
 export function oneShotOnTrip(shot, { days, places, tripPhotoIds }) {
   if ((shot.photoIds ?? []).some((id) => tripPhotoIds.has(id))) return true;
   if (!days || shot.datePrecision !== 'DAY') return false;
-  const on = dateOnly(shot.seenOn);
+  const on = toDateOnly(shot.seenOn);
   if (!on || on < days.from || on > days.to) return false;
   return !shot.countryCode || places.has(shot.countryCode);
 }
@@ -197,7 +196,7 @@ const landmarkView = (landmark) => ({
 });
 
 /** GET /api/trips/:tripId/seen (and a trip link's): the server's tripSeenView over the store. */
-export function tripSeenView(trip, role, { today = new Date().toISOString().slice(0, 10) } = {}) {
+export function tripSeenView(trip, role, { today = toDateOnly(new Date()) } = {}) {
   const db = getDb();
   const tripPhotos = db.photos.filter((p) => p.tripId === trip.id && canSeePhoto(p, role));
   const tripPhotoIds = new Set(tripPhotos.map((p) => p.id));
@@ -222,7 +221,7 @@ export function tripSeenView(trip, role, { today = new Date().toISOString().slic
     landmarks: landmarks.map((seen) => ({ ...landmarkView(seen.landmark), how: seen.how, photoCount: seen.photoIds.length, photo: item(seen.photoIds[0]) })),
     oneShots: shots.map((shot) => ({
       itemKey: shot.itemKey,
-      seenOn: dateOnly(shot.seenOn),
+      seenOn: toDateOnly(shot.seenOn),
       datePrecision: shot.datePrecision ?? null,
       countryCode: shot.countryCode ?? null,
       photo: item(shot.photoIds.find((id) => visible.has(id))),

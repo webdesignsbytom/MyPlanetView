@@ -17,6 +17,7 @@ import { fittedText, font, loadFonts as loadCardFonts, textLines } from '@/utils
 import '@/styles/handwriting-fonts.css';
 import { POSTCARD_DEFAULT_FRONT_FONT, POSTCARD_DEFAULT_MESSAGE_FONT, POSTCARD_DEFAULT_STYLE, isTicketStyle } from './postcardRules';
 import { drawPostageStamp, postcardStampUrl } from './postcardStamp';
+import { dayAndMonth } from '@/utils/functions/dates';
 
 export const POSTCARD_WIDTH = 1200;
 export const POSTCARD_HEIGHT = 800;
@@ -505,7 +506,7 @@ function drawPostmark(ctx, art, sentAt, { cx, cy, r, linesTo }, p) {
   arcText(ctx, place, { cx, cy, r: r - 12 });
   if (valid) {
     ctx.font = font(22, 'Poppins', '600');
-    ctx.fillText(`${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]}`, cx, cy - 8);
+    ctx.fillText(dayAndMonth(day.getUTCDate(), MONTHS[day.getUTCMonth()]), cx, cy - 8);
     ctx.font = font(18, 'Poppins', '500');
     ctx.fillText(String(day.getUTCFullYear()), cx, cy + 18);
   }

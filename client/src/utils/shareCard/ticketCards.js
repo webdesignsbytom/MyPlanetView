@@ -11,6 +11,7 @@ import { WORLD_VIEW, placeBox } from '@/utils/shareCard/cardMapView';
 import { COUNTRY_SHAPES } from '@/utils/map/countryShapes';
 import { projectToMap } from '@/utils/map/projection';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
+import { plural, pluralWord } from '@/utils/functions/plural';
 
 // The year cover's layouts (22 Dec 2026), each drawn in the four ticket looks the map card has
 // (the user's wish, the same day): a row of four on the page for each
@@ -284,7 +285,7 @@ function ticketCard(ctx, layout, kind, card, extras, look, { openMap = false } =
   // The corner's words: the card's own (a medal's "2 OF 3"), else how many countries the card
   // counts (a map's all, a year's from that year). The medal's "Awarded to" line only with a name.
   const countries = card.highlight?.length ?? 0;
-  const ticketNo = card.corner ?? (kind === 'medal' ? String(card.earned ?? '').toUpperCase() : `${countries} ${countries === 1 ? 'COUNTRY' : 'COUNTRIES'}`);
+  const ticketNo = card.corner ?? (kind === 'medal' ? String(card.earned ?? '').toUpperCase() : plural(countries, 'COUNTRY', 'COUNTRIES'));
   const nameRoom = kind === 'medal' && card.person ? NAME_ROOM : 0;
   const stripY = top + 64;
   const stripInk = look.startsWith('cream') ? '#0a2c50' : '#e6c36f';
@@ -485,7 +486,7 @@ function tripRouteCard(ctx, layout, card, extras, look) {
     ctx.fillStyle = L.muted;
     ctx.font = '700 22px Gelasio';
     if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
-    if (stop.nights != null) ctx.fillText(`${stop.nights} ${stop.nights === 1 ? 'NIGHT' : 'NIGHTS'}`, x + tw - 60, baseline - 2);
+    if (stop.nights != null) ctx.fillText(plural(stop.nights, 'NIGHT', 'NIGHTS'), x + tw - 60, baseline - 2);
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   });
   ctx.textAlign = 'center';
@@ -650,7 +651,7 @@ function yearTicketBase(ctx, layout, card, { statsLine = false, look = 'navy' } 
   ctx.fillStyle = stripInk;
   ctx.textAlign = 'right';
   ctx.font = '700 26px Gelasio';
-  ctx.fillText(card.corner ?? `${trips} ${trips === 1 ? 'TRIP' : 'TRIPS'}`, x + tw - 60, top + 72);
+  ctx.fillText(card.corner ?? plural(trips, 'TRIP', 'TRIPS'), x + tw - 60, top + 72);
   ctx.textAlign = 'center';
   let kickerY = top + 130;
   if (look === 'window') {
@@ -767,7 +768,7 @@ function yearStackCard(ctx, layout, card, look = 'navy') {
   if (more) {
     ctx.fillStyle = g.L.sub;
     ctx.font = 'italic 400 32px Gelasio';
-    ctx.fillText(`+ ${more} more ${more === 1 ? 'trip' : 'trips'}`, g.w / 2, areaBottom - 4);
+    ctx.fillText(`+ ${more} more ${pluralWord(more, 'trip')}`, g.w / 2, areaBottom - 4);
   }
   g.drawStats(card.stats);
   siteLine(ctx, { w: g.w, bottom: g.bottom, story: g.story, ink: g.L.siteInk });

@@ -2,11 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 // Components
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
+import { DATE_ONLY } from '@/utils/functions/dates';
 
 const EARLIEST = '1900-01-01';
 // Typing a date saves after this pause; leaving the field saves at once
 const SAVE_PAUSE_MS = 600;
-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 const localToday = () => {
   const now = new Date();

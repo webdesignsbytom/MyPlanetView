@@ -1,4 +1,5 @@
 import { prisma } from '../prisma.js';
+import { DAY_MS } from '../utils/time.js';
 
 // Actor/target as { id, name, email }
 const PERSON = { select: { id: true, name: true, email: true } };
@@ -17,8 +18,6 @@ const buildEventWhere = ({ level, domain, status, search } = {}) => {
   }
   return where;
 };
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Retention: deletes events older than `olderThanDays` (90 by default), for the

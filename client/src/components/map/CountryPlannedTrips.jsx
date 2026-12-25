@@ -5,6 +5,7 @@ import { FaSuitcaseRolling } from 'react-icons/fa';
 // Utils
 import { tripPath } from '@/utils/constants/routes';
 import { tripDatesOf } from '@/utils/trips/tripDates';
+import { pluralWord } from '@/utils/functions/plural';
 
 // The trips planned to a place, on its ticket (22 Nov 2026, the user's wish; the map outlines
 // the place: utils/trips/plannedTrips.js), soonest first: each opens its trip, its dates
@@ -16,7 +17,7 @@ function CountryPlannedTrips({ code, trips, className = '' }) {
   return (
     <section className={`grid gap-1 ${className}`} aria-labelledby={headingId} data-planned-trips=''>
       <h3 id={headingId} className='font-travel text-lg uppercase leading-tight tracking-wide text-colour9'>
-        {trips.length === 1 ? 'Planned trip' : 'Planned trips'}
+        {pluralWord(trips.length, 'Planned trip')}
       </h3>
       <ul className='grid gap-1 text-sm'>
         {trips.map((trip) => {

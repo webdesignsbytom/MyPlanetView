@@ -15,6 +15,7 @@ import { passportTravellerOrder, travellingSince } from '@/utils/passport/travel
 import { mapPlanId } from './plans';
 import { planOf } from '@/utils/constants/plans';
 import { earliestOf, passportPageOrder } from '@/utils/passport/passportOrder';
+import { toDateOnly } from '@/utils/functions/dates';
 
 const CONTINENT_BY_CODE = new Map(COUNTRIES.map((c) => [c.code, c.continent]));
 const COUNTED = new Set(['VISITED', 'LIVED']);
@@ -22,7 +23,7 @@ const COUNTED = new Set(['VISITED', 'LIVED']);
 // When a photo was taken, or uploaded when its file had no date (the server's shotAt)
 const shotAt = (photo) => photo.shotAt || photo.takenAt || photo.createdAt;
 const time = (value) => (value ? new Date(value).getTime() : Infinity);
-const dateOnly = (value) => (value ? new Date(value).toISOString().slice(0, 10) : null);
+
 const byShot = (a, b) => time(shotAt(a)) - time(shotAt(b)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 // When a stamp was made: its photo's day, or a tick's
 const stampAt = (stamp) => (stamp.photo ? shotAt(stamp.photo) : stamp.tickedAt);
@@ -170,14 +171,14 @@ export function buildPassport(map, role) {
       countryCode: code,
       // VISITED or LIVED; null on a page that has only stamps (even if marked "want to go")
       status: COUNTED.has(visitByCode.get(code)?.status) ? visitByCode.get(code).status : null,
-      enteredOn: dateOnly(enteredOn(code)),
+      enteredOn: toDateOnly(enteredOn(code)),
       stamps: onPage.map((s) => {
         const photo = photoById.get(coverOf.get(s.landmark.id)) || s.photo;
         return {
           landmarkId: s.landmark.id,
           name: s.landmark.name,
           isUnesco: s.landmark.isUnesco,
-          stampedOn: dateOnly(stampAt(s)),
+          stampedOn: toDateOnly(stampAt(s)),
           photoCount: s.photoCount,
           // Ticked "been here" with no photo: a stamp with no picture
           ticked: !photo,

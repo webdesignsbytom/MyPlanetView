@@ -8,6 +8,7 @@ import { capitalByKey } from '@/utils/map/capitalRules';
 import { formatMomentDate } from '@/utils/moments/momentDates';
 import { formatDay } from '@/utils/functions/dates';
 import { COLLECTION_TIER_LABELS } from './collections';
+import { pluralWord } from '@/utils/functions/plural';
 
 const ORDINAL_WORDS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 
@@ -128,7 +129,7 @@ export function photoHeadline(story) {
  */
 export function storyShortfall(story) {
   if (story.kind === 'photos' ? story.photo : story.earnedWith !== null) return null;
-  return `It was earned with ${story.need.toLocaleString('en-GB')}; ${story.have.toLocaleString('en-GB')} ${story.have === 1 ? 'shows' : 'show'} on the map now.`;
+  return `It was earned with ${story.need.toLocaleString('en-GB')}; ${story.have.toLocaleString('en-GB')} ${pluralWord(story.have, 'shows', 'show')} on the map now.`;
 }
 
 const LIST_HEADINGS = {

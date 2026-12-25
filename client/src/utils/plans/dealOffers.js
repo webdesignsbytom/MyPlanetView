@@ -4,11 +4,11 @@
 // (server/src/utils/dealOffers.js, compared by a test; the mock uses them); the words are the
 // site's. GET /billing's `deal` is `{ id, percentOff, endsAt, currency, prices }`, or null.
 import { DEFAULT_CURRENCY, PAID_PLAN_IDS, currencyOf, formatPrice, planPrice } from '@/utils/constants/plans';
+import { DAY_MS } from '@/utils/functions/time';
+import { dayStartOf, formatDay } from '@/utils/functions/dates';
 
 export const DEAL_PERCENT_OFF = 25;
 export const DEAL_DAYS = 7;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** A paid plan's price with the offer, in `currency`'s smallest unit, rounded as Stripe rounds a discount. */
 export const dealPricePence = (planId, interval, percentOff = DEAL_PERCENT_OFF, currency = DEFAULT_CURRENCY) => {
@@ -24,7 +24,7 @@ export const dealPricesView = (percentOff = DEAL_PERCENT_OFF, currency = DEFAULT
 
 /** When an offer sent at `sentAt` ends: the end of its seventh day, UTC. */
 export const dealEndsAt = (sentAt = new Date()) =>
-  new Date(Date.UTC(sentAt.getUTCFullYear(), sentAt.getUTCMonth(), sentAt.getUTCDate()) + DEAL_DAYS * DAY_MS);
+  new Date(dayStartOf(sentAt) + DEAL_DAYS * DAY_MS);
 
 /** Is this offer usable now: not taken, not ended? */
 export const isRunningDeal = (offer, now = new Date()) =>
@@ -56,9 +56,8 @@ export const dealPrice = (deal, planId, interval, currency) => {
   return Number.isFinite(sent) ? sent : dealPricePence(planId, interval, deal?.percentOff, currency);
 };
 
-/** Its last day, as the email says it (UTC): "Tuesday 16 March". */
-export const dealLastDay = (deal) =>
-  new Date(new Date(deal.endsAt).getTime() - 1).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+/** Its last day, as the email says it (UTC): "Tuesday 16 March", for Americans "Tuesday, March 16". */
+export const dealLastDay = (deal) => formatDay(new Date(deal.endsAt).getTime() - 1, { weekday: 'long', month: 'long', year: false });
 
 /** What it is: "25% off Business or First Class, for as long as you keep it". */
 export const dealWhat = (deal) => `${deal.percentOff}% off Business or First Class, for as long as you keep it`;

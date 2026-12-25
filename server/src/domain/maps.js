@@ -5,6 +5,7 @@ import { UK, UK_NATION_CODES } from '../utils/ukNations.js';
 import { REGION_CODES } from '../utils/regionPlaces.js';
 import { canEdit } from '../utils/access.js';
 import { countPerParent, countPhotosPer } from './counts.js';
+import { toDateOnly } from '../utils/dates.js';
 
 // Maps, travellers, visits, map members
 
@@ -402,7 +403,7 @@ export const markPhotoPlaceInDB = async (tx, mapId, place, day) => {
 export const setFirstVisitsIfEarlierInDB = (mapId, firstVisits, db = prisma) => {
   if (!firstVisits.size) return 0;
   const codes = [...firstVisits.keys()];
-  const days = [...firstVisits.values()].map((day) => day.toISOString().slice(0, 10));
+  const days = [...firstVisits.values()].map((day) => toDateOnly(day));
   // updatedAt as Prisma writes it: UTC, without a zone
   return db.$executeRaw`
     UPDATE "country_visit" AS v

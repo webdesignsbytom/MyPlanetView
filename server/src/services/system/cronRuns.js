@@ -10,12 +10,12 @@ import { findAlertRecipients } from '../../domain/admin.js';
 import { sendAlertEmail } from '../email/emailHandler.js';
 import { FRONTEND_ORIGINS } from '../../utils/config.js';
 import { BusinessName, FrontendUrl, LogoUrl } from '../../utils/constants/siteConstants.js';
+import { formatDayTime } from '../../utils/dates.js';
 
 const siteOrigin = () => FRONTEND_ORIGINS[0] ?? FrontendUrl;
 
 /** "26 Nov 2026, 08:00 UTC" */
-const whenWords = (date) =>
-  `${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}, ${date.toISOString().slice(11, 16)} UTC`;
+const whenWords = (date) => `${formatDayTime(date)} UTC`;
 
 /** The summary's lines for the email: "sent: 12". */
 const summaryLines = (summary) =>

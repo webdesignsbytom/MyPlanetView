@@ -26,7 +26,7 @@ import {
   priceText,
   savePendingMap,
 } from '@/utils/plans/billing';
-import { plural } from '@/utils/functions/plural';
+import { plural, pluralWord } from '@/utils/functions/plural';
 
 /**
  * Paying for one more extra map (POST /billing/extra-maps), on a small paper dialog:
@@ -101,7 +101,7 @@ function ExtraMapDialog({ reason = 'new', pendingMap = null, onPaid, onClose }) 
               : reason === 'upgrade'
                 ? `Pay for one more extra map and this map moves from Economy onto your ${planOf(billing.plan).name} plan.`
                 : `You have your 3 free maps${
-                    billing.extraMapsPaid ? `, and the ${plural(billing.extraMapsPaid, 'extra map')} you pay for ${billing.extraMapsPaid === 1 ? 'is' : 'are'} in use` : ''
+                    billing.extraMapsPaid ? `, and the ${plural(billing.extraMapsPaid, 'extra map')} you pay for ${pluralWord(billing.extraMapsPaid, 'is', 'are')} in use` : ''
                   }.`}
           </p>
           <p className='font-semibold'>{extraMapSentence(billing)}</p>

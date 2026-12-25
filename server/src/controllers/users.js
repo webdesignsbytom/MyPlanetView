@@ -152,7 +152,9 @@ export const uploadOrChangeAvatarHandler = async (req, res) => {
   const { key, alt, focalX, focalY } = req.body || {};
 
   try {
-    const media = typeof key === 'string' ? await findOwnAvatarUpload(userId, key) : null;
+    // A NUL can't be in any key, and Postgres refuses one in a query (a 500, found by
+    // tests/integration/junkInput.test.js, 26 Dec 2026)
+    const media = typeof key === 'string' && !key.includes('\u0000') ? await findOwnAvatarUpload(userId, key) : null;
     if (!media || !isAllowedUploadType('avatar', media.contentType)) {
       const badRequest = new BadRequestEvent(req.user, DOMAINS.users, EVENT_MESSAGES.avatarInvalid);
       logEvent(createGenericErrorEvent(badRequest));

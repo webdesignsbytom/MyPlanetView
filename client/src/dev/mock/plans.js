@@ -24,8 +24,8 @@ import { promoTrialFor } from './promoCodes';
 import { runningTrial, trialChoices, trialDaysLeft } from '@/utils/plans/trials';
 import { accountFoundingView, dropPlace } from './foundingPlaces';
 import { dealFor, keptDealOf } from './dealOffers';
+import { DAY_MS } from '@/utils/functions/time';
 
-const DAY_MS = 86400000;
 const time = (value) => new Date(value).getTime();
 const number = (n) => Number(n).toLocaleString('en-GB');
 

@@ -17,8 +17,9 @@ import {
   DEMO_TRIPS,
   DEMO_VISITS,
 } from './data/demoTravels.js';
+import { parseDay } from '../../src/utils/dates.js';
 
-export const day = (iso) => (iso ? new Date(`${iso}T00:00:00.000Z`) : null);
+export const day = (iso) => (iso ? new Date(parseDay(iso)) : null);
 
 // The travellers' names on this map, for the history's `{owner}` and `{partner}`
 export const DEMO_NAMES = { owner: 'Sam', partner: 'Alex' };

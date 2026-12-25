@@ -1,5 +1,6 @@
 // Input rules for moments (docs/API.md "Moments"). Pure, so they're unit-tested.
 import { isUuid, toDateOnly } from './travelValidation.js';
+import { isDay, parseDay } from './dates.js';
 
 export const DATE_PRECISIONS = Object.freeze(['DAY', 'MONTH', 'YEAR']);
 // A sanity range: grandparents' births to plans a lifetime ahead
@@ -112,7 +113,6 @@ export function parseMomentCursor(input) {
   const match = typeof input === 'string' ? CURSOR.exec(input) : null;
   if (!match || !isUuid(match[2])) return { ok: false };
   if (match[1] === UNDATED) return { ok: true, value: { happenedOn: null, id: match[2] } };
-  const date = new Date(`${match[1]}T00:00:00.000Z`);
-  if (Number.isNaN(date.getTime()) || toDateOnly(date) !== match[1]) return { ok: false };
-  return { ok: true, value: { happenedOn: date, id: match[2] } };
+  if (!isDay(match[1])) return { ok: false };
+  return { ok: true, value: { happenedOn: new Date(parseDay(match[1])), id: match[2] } };
 }

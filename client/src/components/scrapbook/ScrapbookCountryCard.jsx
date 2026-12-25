@@ -6,9 +6,10 @@ import Tape from './art/Tape';
 import { posterUrl, postersFor } from '@/utils/map/posterData';
 import { formatDay } from '@/utils/functions/dates';
 import { artTilt } from '@/utils/scrapbook/scrapbook';
+import { plural } from '@/utils/functions/plural';
 
 // "11 landmarks seen", "1 landmark seen", "No landmarks seen yet"
-const landmarkWords = (count) => (count ? `${count} ${count === 1 ? 'landmark' : 'landmarks'} seen` : 'No landmarks seen yet');
+const landmarkWords = (count) => (count ? `${plural(count, 'landmark')} seen` : 'No landmarks seen yet');
 
 /**
  * A country's own page of the scrapbook as a card (24 Dec 2026, the user's wish: "we need a

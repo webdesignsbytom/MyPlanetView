@@ -10,6 +10,7 @@ import { LOCKED_MAP_MESSAGE, VIDEO_CONTENT_TYPES, VIDEO_MAX_BYTES, VIDEO_MESSAGE
 import { firstPosition, setShotAt } from '../photoOrder';
 import { MOCK_CONVERT_MS, convertMockVideo, createMockStreamUpload, deleteMockStreamVideo, mockStreamVideo } from '../stream';
 import { VIDEO_MAX_SECONDS } from '@/utils/constants/plans';
+import { HOUR_MS } from '@/utils/functions/time';
 
 // The server's VIDEO_UPLOAD_MESSAGES and EVENT_MESSAGES
 const MESSAGES = {
@@ -22,7 +23,7 @@ const MESSAGES = {
   mapNotFound: 'That map doesn’t exist, or it hasn’t been shared with you.',
 };
 // The server's VIDEO_UPLOAD_HOURS: an upload (and its ticket) lasts 6 hours
-const UPLOAD_MS = 6 * 60 * 60 * 1000;
+const UPLOAD_MS = 6 * HOUR_MS;
 // Tickets handed out this session: ticket -> { photoId, uid, mapId, tripId, userId, bytes, durationS, expiresAt }
 const tickets = new Map();
 

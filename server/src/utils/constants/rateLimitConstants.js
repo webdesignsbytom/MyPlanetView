@@ -1,6 +1,5 @@
 // Rate limit windows/caps
-const MINUTES = 60 * 1000;
-const DAY = 24 * 60 * MINUTES;
+import { DAY_MS, MINUTE_MS } from '../time.js';
 
 // IPv6 visitors are counted per /64 (one home or phone gets a whole /64, so
 // counting single addresses would let one visitor rotate through billions)
@@ -10,7 +9,7 @@ export const IPV6_SUBNET = 64;
 // backstop. An app session (map, stats, trips, photo pages, edits) makes far more
 // calls than the marketing site this template started as, so 300 was too low.
 export const GLOBAL_RATE_LIMIT = {
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 1000, // requests per IP per window
 };
 
@@ -20,7 +19,7 @@ export const GLOBAL_RATE_LIMIT = {
 // The public contact form: each one emails the site's inbox
 export const CONTACT_FORM_RATE_LIMIT = {
   name: 'contact-form',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 5,
 };
 
@@ -28,7 +27,7 @@ export const CONTACT_FORM_RATE_LIMIT = {
 // so one upload uses two
 export const MEDIA_UPLOAD_RATE_LIMIT = {
   name: 'media-upload',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 20,
 };
 
@@ -37,7 +36,7 @@ export const MEDIA_UPLOAD_RATE_LIMIT = {
 // guessed through any /shared route faster than this
 export const SHARE_LOOKUP_RATE_LIMIT = {
   name: 'share-lookup',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 30,
 };
 
@@ -45,7 +44,7 @@ export const SHARE_LOOKUP_RATE_LIMIT = {
 // known link never counts, as every chat app's previews come from a few addresses (29 Nov 2026)
 export const LINK_PREVIEW_RATE_LIMIT = {
   name: 'link-preview-lookup',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 30,
 };
 
@@ -53,7 +52,7 @@ export const LINK_PREVIEW_RATE_LIMIT = {
 // it just isn't counted, so nobody can pad an offer's tally
 export const OFFER_CLICK_COUNT_LIMIT = {
   name: 'offer-click',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 60,
 };
 
@@ -62,21 +61,21 @@ export const OFFER_CLICK_COUNT_LIMIT = {
 // Past it the report is answered as usual and not counted.
 export const OFFER_VIEW_COUNT_LIMIT = {
   name: 'offer-seen',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 300,
 };
 
 // Looking up a promo code before signing up (GET /api/promo-codes/:code)
 export const PROMO_LOOKUP_RATE_LIMIT = {
   name: 'promo-lookup',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 30,
 };
 
 // Browsing an open share link (its photo pages and photos): one visit makes many
 export const SHARE_BROWSE_RATE_LIMIT = {
   name: 'share-browse',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 300,
 };
 
@@ -84,26 +83,26 @@ export const SHARE_BROWSE_RATE_LIMIT = {
 // import key counts here instead, as an import uploads hundreds of photos in one sitting
 export const IMPORT_PHOTO_PRESIGN_RATE_LIMIT = {
   name: 'import-photo-presign',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 600,
 };
 
 // An import's batches of trips, per user
 export const IMPORT_TRIPS_RATE_LIMIT = {
   name: 'import-trips',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 60,
 };
 
 export const PHOTO_PRESIGN_RATE_LIMIT = {
   name: 'photo-presign',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 120,
 };
 
 export const MEMBER_INVITE_RATE_LIMIT = {
   name: 'member-invite',
-  windowMs: 60 * MINUTES,
+  windowMs: 60 * MINUTE_MS,
   max: 20,
 };
 
@@ -111,7 +110,7 @@ export const MEMBER_INVITE_RATE_LIMIT = {
 // email from our domain, and Resend's free plan allows 100 a day in all
 export const MEMBER_INVITE_DAILY_USER_LIMIT = {
   name: 'member-invite-user-day',
-  windowMs: DAY,
+  windowMs: DAY_MS,
   max: 25,
 };
 
@@ -120,7 +119,7 @@ export const MEMBER_INVITE_DAILY_USER_LIMIT = {
 // filling the database
 export const MAP_CREATE_DAILY_USER_LIMIT = {
   name: 'map-create-user-day',
-  windowMs: DAY,
+  windowMs: DAY_MS,
   max: 20,
 };
 
@@ -128,14 +127,14 @@ export const MAP_CREATE_DAILY_USER_LIMIT = {
 // owner (docs/API.md "Travel copies")
 export const TRAVEL_COPY_DAILY_USER_LIMIT = {
   name: 'travel-copy-user-day',
-  windowMs: DAY,
+  windowMs: DAY_MS,
   max: 20,
 };
 
 // Friends challenges started per user per day (keyed by user, as new maps)
 export const CHALLENGE_CREATE_DAILY_USER_LIMIT = {
   name: 'challenge-create-user-day',
-  windowMs: DAY,
+  windowMs: DAY_MS,
   max: 10,
 };
 
@@ -144,12 +143,12 @@ export const CHALLENGE_CREATE_DAILY_USER_LIMIT = {
 // is about 13 requests; an unknown code counts too, so codes can't be guessed), and new plays
 export const GUESS_PLAY_RATE_LIMIT = {
   name: 'guess-play',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 150,
 };
 export const GUESS_START_RATE_LIMIT = {
   name: 'guess-start',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 20,
 };
 
@@ -157,18 +156,18 @@ export const GUESS_START_RATE_LIMIT = {
 // looked up per IP (codes would be guessed there)
 export const VS_CREATE_DAILY_USER_LIMIT = {
   name: 'vs-create-user-day',
-  windowMs: DAY,
+  windowMs: DAY_MS,
   max: 10,
 };
 export const VS_LOOKUP_RATE_LIMIT = {
   name: 'vs-lookup',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 30,
 };
 
 export const CHALLENGE_LOOKUP_RATE_LIMIT = {
   name: 'challenge-lookup',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 30,
 };
 
@@ -176,21 +175,21 @@ export const CHALLENGE_LOOKUP_RATE_LIMIT = {
 // photo: docs/JOBS.md job 23)
 export const CHALLENGE_PROOF_HOURLY_USER_LIMIT = {
   name: 'challenge-proof-user-hour',
-  windowMs: 60 * MINUTES,
+  windowMs: 60 * MINUTE_MS,
   max: 60,
 };
 
 // The links in emails people can stop (their picture, unsubscribing), per IP (docs/API.md "Emails")
 export const EMAIL_LINK_RATE_LIMIT = {
   name: 'email-link',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 120,
 };
 
 // Opening or redeeming a gift by its code, per IP: codes would be guessed here (docs/API.md "Gifts")
 export const GIFT_LOOKUP_RATE_LIMIT = {
   name: 'gift-lookup',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 30,
 };
 
@@ -198,7 +197,7 @@ export const GIFT_LOOKUP_RATE_LIMIT = {
 // each one calls Stripe
 export const BILLING_RATE_LIMIT = {
   name: 'billing-user',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 20,
 };
 
@@ -207,7 +206,7 @@ export const BILLING_RATE_LIMIT = {
 // Feedback reports sent per user per hour (docs/API.md "Feedback"), keyed by user
 export const FEEDBACK_RATE_LIMIT = {
   name: 'feedback-user',
-  windowMs: 60 * MINUTES,
+  windowMs: 60 * MINUTE_MS,
   max: 10,
 };
 
@@ -215,12 +214,12 @@ export const FEEDBACK_RATE_LIMIT = {
 // (codes would be guessed there, as a share link's)
 export const POSTCARD_CREATE_DAILY_USER_LIMIT = {
   name: 'postcard-create-user-day',
-  windowMs: DAY,
+  windowMs: DAY_MS,
   max: 30,
 };
 export const POSTCARD_LOOKUP_RATE_LIMIT = {
   name: 'postcard-lookup',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 30,
 };
 
@@ -229,23 +228,23 @@ export const POSTCARD_LOOKUP_RATE_LIMIT = {
 // Checkouts started
 export const SHOP_PRESIGN_RATE_LIMIT = {
   name: 'shop-presign-user',
-  windowMs: 60 * MINUTES,
+  windowMs: 60 * MINUTE_MS,
   max: 30,
 };
 export const SHOP_QUOTE_RATE_LIMIT = {
   name: 'shop-quote-user',
-  windowMs: 15 * MINUTES,
+  windowMs: 15 * MINUTE_MS,
   max: 40,
 };
 export const SHOP_CHECKOUT_RATE_LIMIT = {
   name: 'shop-checkout-user',
-  windowMs: 60 * MINUTES,
+  windowMs: 60 * MINUTE_MS,
   max: 20,
 };
 
 export const DATA_EXPORT_RATE_LIMIT = {
   name: 'data-export',
-  windowMs: 60 * MINUTES,
+  windowMs: 60 * MINUTE_MS,
   max: 600,
 };
 

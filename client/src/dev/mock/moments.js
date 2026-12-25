@@ -8,6 +8,7 @@ import { atLeast, countryExists, landmarkById, photoThumbUrl } from './views';
 import { landmarkPlace, placeOnMap } from '@/utils/map/ukNations';
 import { parseMomentSpot, spotFitsPlace, spotView } from './momentSpots';
 import { parsePeopleMet } from '@/utils/moments/peopleMet';
+import { isDay } from '@/utils/functions/dates';
 
 // The server's EVENT_MESSAGES
 export const MOMENT_MESSAGES = {
@@ -97,9 +98,8 @@ const clampLimit = (value) => {
 // The day an anniversary list looks for (the server's utils/onThisDay.js anniversaryDay):
 // `{ month, days, year }` from "YYYY-MM-DD", a leap day's moments on 28 February in other years
 function anniversaryDay(text) {
-  if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
+  if (!isDay(text)) return null;
   const date = new Date(`${text}T12:00:00Z`);
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== text) return null;
   const year = date.getUTCFullYear();
   const month = date.getUTCMonth() + 1;
   const day = date.getUTCDate();

@@ -11,6 +11,7 @@ import { formatDayRange } from '@/utils/functions/dates';
 import { stopDays } from '@/utils/trips/planTripFacts';
 import { STOP_FORM_BOX } from '@/utils/trips/plannedStops';
 import '@/styles/stubTicket.css';
+import { pluralWord } from '@/utils/functions/plural';
 
 const TripStopForm = lazy(() => import('./TripStopForm'));
 
@@ -80,7 +81,7 @@ function PlanTripRouteStop({ stop, index, count, onMove, onSave, onRemove }) {
               <span className='stub-ticket-notch absolute -top-1.5 -left-[0.4375rem] size-3 rounded-full' aria-hidden='true' />
               <span className='stub-ticket-notch absolute -bottom-1.5 -left-[0.4375rem] size-3 rounded-full' aria-hidden='true' />
               <span className='font-atlas text-lg leading-none font-bold text-atlas-gold'>{days || '–'}</span>
-              <span className='text-[0.625rem] tracking-wide text-atlas-muted uppercase'>{days === 1 ? 'day' : 'days'}</span>
+              <span className='text-[0.625rem] tracking-wide text-atlas-muted uppercase'>{pluralWord(days, 'day')}</span>
             </span>
         </span>
         <div ref={movesRef} className={`grid gap-1 ${count > 1 ? 'grid-cols-2' : ''}`} data-stop-actions=''>

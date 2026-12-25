@@ -3,8 +3,9 @@
 // visit. The rule for what's shown is utils/communityCounts.js; the query domain/community.js.
 import { COMMUNITY_KEPT_MINUTES, shownCount } from '../utils/communityCounts.js';
 import { countCountriesColouredIn } from '../domain/community.js';
+import { MINUTE_MS } from '../utils/time.js';
 
-const KEPT_MS = COMMUNITY_KEPT_MINUTES * 60 * 1000;
+const KEPT_MS = COMMUNITY_KEPT_MINUTES * MINUTE_MS;
 let kept = null;
 
 /** `{ countriesColouredIn }` as the pages show it (null below the minimum), counted at most once an hour. */

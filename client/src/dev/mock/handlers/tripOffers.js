@@ -9,6 +9,7 @@ import { atLeast, mapRole, tripRole } from '../views';
 import { LOCKED_MAP_MESSAGE, isMapLocked } from '../plans';
 import { copyView, findPhotosToCopy, isCopyable, runTravelCopy } from '../travelCopies';
 import { TRIP_OFFER_DAYS, TRIP_OFFERS_PENDING_MAX, offerState, offerKeyBody } from '@/utils/trips/tripOffers';
+import { DAY_MS } from '@/utils/functions/time';
 
 const M = {
   tripNotFound: `That trip doesn't exist, or it hasn't been shared with you.`,
@@ -28,7 +29,6 @@ const M = {
 };
 const NO_PERMISSION = 'You do not have permission to do that.';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DAY_MS = 86400000;
 
 const offers = () => {
   const db = getDb();

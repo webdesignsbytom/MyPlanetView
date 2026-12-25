@@ -2,6 +2,8 @@
 // server's utils/challenges.js copied (a test compares them), for the start form and mock mode.
 // Days are "YYYY-MM-DD" strings here (the server's are Dates); UTC, both ends included. Pure.
 import { ONE_SHOT_BY_KEY, ONE_SHOT_LISTS } from '@/utils/oneShots/oneShotItems';
+import { DAY_MS } from '@/utils/functions/time';
+import { isDay, parseDay, toDateOnly } from '@/utils/functions/dates';
 
 export const MAP_MEASURES = Object.freeze([
   'COUNTRIES',
@@ -48,13 +50,11 @@ export const targetMax = (measure) => TARGET_MAX[measure] ?? CHALLENGE_LIMITS.ta
 
 export const FINAL_COUNT_DAYS = 7;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const dayStart = (day) => new Date(`${String(day).slice(0, 10)}T00:00:00.000Z`);
+const dayStart = (day) => new Date(parseDay(String(day).slice(0, 10)));
 /** A real calendar day "YYYY-MM-DD". */
-export const isValidDay = (text) => typeof text === 'string' && DAY.test(text) && dayStart(text).toISOString().startsWith(text);
+export const isValidDay = isDay;
 /** "2027-01-31" for a day or a moment; null for none. */
-export const dayKey = (value) => (value ? new Date(value).toISOString().slice(0, 10) : null);
+export const dayKey = toDateOnly;
 
 export const isAllTime = (challenge) => !challenge.startsOn;
 

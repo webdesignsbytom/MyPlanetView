@@ -4,6 +4,7 @@
 // findPriceNumbers, the records services/billing/subscriptionRuns.js and trials.js. The mock's
 // copy is client/src/utils/admin/priceNumberRules.js (compared by a test).
 import { PAID_PLAN_IDS } from './constants/plans.js';
+import { DAY_MS } from './time.js';
 
 /** Stripe's statuses for a subscription that has ended (a deleted one is `canceled`). */
 export const ENDED_STATUSES = Object.freeze(['canceled', 'unpaid', 'incomplete_expired']);
@@ -17,7 +18,6 @@ export const RECENT_TRIAL_DAYS = 30;
 export const LEAVING_AIM = 0.05;
 
 const INTERVALS = ['MONTH', 'YEAR'];
-const DAY_MS = 24 * 60 * 60 * 1000;
 const n = (row) => Number(row?._count?._all ?? row?.count ?? 0) || 0;
 const time = (value) => (value instanceof Date ? value.getTime() : value ? Date.parse(value) : NaN);
 

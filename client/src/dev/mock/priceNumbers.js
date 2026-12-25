@@ -4,8 +4,7 @@
 // members (the community count's way: `othersColouredIn`), so the card has something to show.
 // Its months follow today's date; the made-up history never changes.
 import { RECENT_TRIAL_DAYS, priceNumbersView } from '@/utils/admin/priceNumberRules';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { DAY_MS } from '@/utils/functions/time';
 
 // Other people's paid subscriptions: [days ago they started paying, plan, interval, days ago they
 // ended or null]. About three a month, a few leaving.

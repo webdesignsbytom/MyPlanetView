@@ -21,6 +21,7 @@ import { cleanSource } from '@/utils/account/visitSource';
 import { SHOWN_YEAR_KEYS } from '@/utils/map/mapSettings';
 import { currencyOf } from '@/utils/constants/plans';
 import { LANDMARK_ROWS } from '../views';
+import { DAY_MS } from '@/utils/functions/time';
 
 const publicUser = () => {
   const u = me();
@@ -228,7 +229,7 @@ export function registerAccountRoutes() {
     if (!session.signedIn) return raw(null);
     const now = new Date();
     return raw({
-      session: { id: 'mock-session', token: 'mock-session', userId: me().id, createdAt: now.toISOString(), updatedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 7 * 86400000).toISOString() },
+      session: { id: 'mock-session', token: 'mock-session', userId: me().id, createdAt: now.toISOString(), updatedAt: now.toISOString(), expiresAt: new Date(now.getTime() + 7 * DAY_MS).toISOString() },
       user: publicUser(),
     });
   });

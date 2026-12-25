@@ -26,6 +26,7 @@ import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS, currencyOf, isBillingInter
 import { TRIAL_DAYS, trialEndsAt } from '@/utils/plans/trials';
 import { claimPlace, hasPlacePrice, publicFoundingView, syncPlace } from '../foundingPlaces';
 import { dealFor, runningDealOf, takeDeal } from '../dealOffers';
+import { DAY_MS, HOUR_MS } from '@/utils/functions/time';
 
 // Server EVENT_MESSAGES
 const M = {
@@ -61,8 +62,7 @@ const CHECKOUT_DONE_URL = '/account?billing=success';
 const TRIAL_DONE_URL = '/account?billing=trial';
 const doneUrl = (body, url) => (body?.from === 'sign-up' ? url.replace('/account', '/welcome') : url);
 const PORTAL_URL = '/account';
-const LEAVING_PLAN_TTL_MS = 60 * 60 * 1000;
-const DAY_MS = 86400000;
+const LEAVING_PLAN_TTL_MS = HOUR_MS;
 
 const signedOut = () => fail(401, 'No valid session. Please sign in.');
 const isQuantity = (value) => Number.isInteger(value) && value >= 0 && value <= MAX_EXTRA_MAPS;

@@ -45,6 +45,7 @@ import { aboutDistance, aboutDistanceWords, dayWords, withThe, worldShare } from
 import { distanceSentence } from '@/utils/map/distanceComparisons';
 import { lifeShareWords } from '@/utils/map/birthDates';
 import { mapActionClass } from '@/utils/map/mapActionClass';
+import { plural } from '@/utils/functions/plural';
 
 // Travel statistics, counted by the server from what this viewer may see. Countries
 // leave out the special places (Antarctica and the poles), which have their own count;
@@ -259,7 +260,7 @@ function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null,
                     <span>{row.name}</span>
                     <span className='font-semibold'>
                       {[
-                        row.countries === 1 ? '1 country' : `${row.countries} countries`,
+                        plural(row.countries, 'country', 'countries'),
                         dayWords(row.daysAway ?? 0),
                         // The share of their life (editors, with a date of birth; 23 Nov 2026)
                         row.daysAway ? lifeShareWords(row.lifeAwayShare) : null,

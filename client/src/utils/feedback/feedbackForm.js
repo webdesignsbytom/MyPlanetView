@@ -3,6 +3,7 @@
 // in plain words, the limits (a copy of the server's utils/feedback.js FEEDBACK_LIMITS), the body
 // it sends, the small details the page adds, and the admin's labels. Pure but for `pageDetails`,
 // which reads the window (call it when sending, never in a render).
+import { formatDayTime } from '../functions/dates.js';
 
 export const FEEDBACK_LIMITS = Object.freeze({ details: 4000, expected: 2000, why: 2000, adminNotes: 4000 });
 export const SCREENSHOT_TYPES = Object.freeze(['image/jpeg', 'image/png', 'image/webp']);
@@ -129,12 +130,8 @@ export function contextWords(context) {
 // Each status's look on the admin page (index.css's tone utilities)
 export const STATUS_TONE = Object.freeze({ NEW: 'tone-info', IN_PROGRESS: 'tone-warn', DONE: 'tone-good', WONT_DO: 'tone-muted' });
 
-/** When a report was sent, for the admin: "25 Nov 2026, 10:04" in their own time. */
-export function sentWords(iso) {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
+/** When a report was sent, for the admin: "25 Nov 2026, 10:04" in their own time (for Americans "11/25/2026, 10:04 AM"). */
+export const sentWords = (iso) => formatDayTime(iso, { utc: false });
 
 /** The filter's words: "New (3)", "All (12)". `counts` is the server's per status. */
 export function statusFilters(counts = {}) {

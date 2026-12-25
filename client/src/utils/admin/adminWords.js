@@ -1,14 +1,12 @@
 // Words for the admin overview and the gifts and referrals page (docs/API.md, "Admin"; the
 // audit, 26 Nov 2026). Pure, so tested on its own.
 import { formatPrice, planOf } from '@/utils/constants/plans';
+import { formatDayTime } from '@/utils/functions/dates';
 
-/** "26 Nov 2026, 08:00 UTC", or null for no date. */
+/** "26 Nov 2026, 08:00 UTC" (for Americans "11/26/2026, 8:00 AM UTC"), or null for no date. */
 export function whenWords(iso) {
-  if (!iso) return null;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-  const day = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  return `${day}, ${date.toISOString().slice(11, 16)} UTC`;
+  const when = formatDayTime(iso);
+  return when ? `${when} UTC` : null;
 }
 
 /** "1.2 GB", "340 MB": the site's storage. */
@@ -43,7 +41,7 @@ export const GIFT_STATUS_WORDS = Object.freeze({
 /** A gift's state in words ("Redeemed"). */
 export const giftStatusWords = (status) => GIFT_STATUS_WORDS[status] ?? status;
 
-/** "A year of Business, £49" */
+/** "A year of Business, £49.00" */
 export const giftWords = (gift) =>
   `${gift.months === 12 ? 'A year' : `${gift.months} months`} of ${gift.planName || planOf(gift.plan).name}, ${formatPrice(gift.amountPence, gift.currency || 'GBP')}`;
 

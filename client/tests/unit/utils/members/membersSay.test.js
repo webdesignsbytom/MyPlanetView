@@ -82,6 +82,7 @@ describe('the words', () => {
     expect(quoteByline(QUOTE)).toBe('Sam from Manchester, First Class member');
     expect(quoteByline({ ...QUOTE, plan: 'FREE' })).toBe('Sam from Manchester, Economy member');
     expect(reviewByline(REVIEW)).toBe('Jo T. on Trustpilot, 3 February 2027');
+    expect(reviewByline(REVIEW, { us: true })).toBe('Jo T. on Trustpilot, 02/03/2027');
     expect(starWords(4)).toBe('4 out of 5 stars');
     expect(reviewSiteLine(SITE)).toBe('Rated 4.8 out of 5 from 1,234 reviews on Trustpilot (March 2027)');
     expect(reviewSiteLine({ ...SITE, rating: 5, count: 1 })).toBe('Rated 5.0 out of 5 from 1 review on Trustpilot (March 2027)');

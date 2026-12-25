@@ -4,6 +4,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma.js';
 import { FINISHED_STATUSES, SHOP_SEND_LOCK_MS } from '../utils/shop.js';
+import { DAY_MS, MINUTE_MS } from '../utils/time.js';
 
 const ORDER_SELECT = {
   id: true,
@@ -190,7 +191,7 @@ export async function findShopOrdersForAdmin({ status = null, take = 200 } = {})
 
 /** Orders never paid, after `days`: gone (their print files become the orphan clean-up's). */
 export async function deleteOldShopDraftsInDB({ olderThanDays, now = new Date() }) {
-  const before = new Date(now.getTime() - olderThanDays * 24 * 60 * 60 * 1000);
+  const before = new Date(now.getTime() - olderThanDays * DAY_MS);
   const { count } = await prisma.shopOrder.deleteMany({ where: { status: 'DRAFT', createdAt: { lt: before } } });
   return count;
 }
@@ -200,7 +201,7 @@ export async function deleteOldShopDraftsInDB({ olderThanDays, now = new Date() 
  * becomes the orphan clean-up's). -> how many
  */
 export async function forgetFinishedShopOrdersInDB({ olderThanDays, now = new Date() }) {
-  const before = new Date(now.getTime() - olderThanDays * 24 * 60 * 60 * 1000);
+  const before = new Date(now.getTime() - olderThanDays * DAY_MS);
   const { count } = await prisma.shopOrder.updateMany({
     where: {
       status: { in: FINISHED_STATUSES },
@@ -214,7 +215,7 @@ export async function forgetFinishedShopOrdersInDB({ olderThanDays, now = new Da
 
 /** Paid orders Printful doesn't have yet, older than a few minutes, with tries left. -> ids */
 export async function findShopOrdersToSend({ maxTries, olderThanMinutes = 10, take = 10, now = new Date() }) {
-  const before = new Date(now.getTime() - olderThanMinutes * 60 * 1000);
+  const before = new Date(now.getTime() - olderThanMinutes * MINUTE_MS);
   const rows = await prisma.shopOrder.findMany({
     where: { status: 'PAID', paidAt: { lt: before }, sendAttempts: { lt: maxTries } },
     orderBy: { paidAt: 'asc' },

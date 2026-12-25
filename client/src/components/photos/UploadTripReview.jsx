@@ -7,9 +7,10 @@ import PanelEmptyState from '@/components/map/PanelEmptyState';
 import { FaCalendarAlt } from 'react-icons/fa';
 // Utils
 import { tripDatesOf } from '@/utils/trips/tripDates';
+import { pluralCount } from '@/utils/functions/plural';
 
 const number = (n) => Number(n).toLocaleString('en-GB');
-const photosWord = (n) => `${number(n)} ${n === 1 ? 'photo' : 'photos'}`;
+const photosWord = (n) => pluralCount(n, 'photo');
 
 // The uploader's step between choosing photos and sending them, when some were taken during
 // one of the map's trips (15 Dec 2026, the user's wish: "a checkbox thats auto filled to say add

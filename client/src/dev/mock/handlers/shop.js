@@ -15,6 +15,7 @@ import { SHOP_PRODUCTS } from '@/utils/shop/shopProducts';
 import { SHOP_ADDRESS_LIMITS, isPostalCountry, isStateOf, needsState } from '@/utils/shop/shopAddresses';
 import { GIFT_NOTE_MAX, PRINT_FILE_MAX_BYTES, PRINT_FILE_TYPES, SHOP_QUANTITY_MAX, shopReference } from '@/utils/shop/shopRules';
 import { itemName } from '@/utils/shop/shopWords';
+import { DAY_MS } from '@/utils/functions/time';
 
 export const MOCK_POST_MS = 5000;
 // The server's words (src/utils/responses/responses.js; a test compares them)
@@ -42,7 +43,7 @@ const isAdmin = () => session.signedIn && ['ADMIN', 'DEVELOPER'].includes(me().r
 const folderOf = (userId) => `myplanetview/shop/${userId}/`;
 
 const seedOrder = () => {
-  const paidAt = new Date(Date.now() - 9 * 24 * 60 * 60 * 1000).toISOString();
+  const paidAt = new Date(Date.now() - 9 * DAY_MS).toISOString();
   return {
     id: newId(),
     userId: me().id,
@@ -69,7 +70,7 @@ const seedOrder = () => {
     createdAt: paidAt,
     paidAt,
     sentAt: paidAt,
-    shippedAt: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000).toISOString(),
+    shippedAt: new Date(Date.now() - 6 * DAY_MS).toISOString(),
     refundedAt: null,
     printFileKey: null,
   };

@@ -98,6 +98,8 @@ describe('the airport stamps’ words', () => {
     expect(stampCity(undefined)).toBe('');
     expect(stampDay('2026-02-13')).toBe('13 FEB 2026');
     expect(stampDay('2014-06-02T00:00:00Z')).toBe('2 JUN 2014');
+    expect(stampDay('2026-02-13', { us: true })).toBe('02/13/2026');
+    expect(stampDay('', { us: true })).toBe('');
     expect(stampDay('')).toBe('');
     expect(stampDay('soon')).toBe('');
   });

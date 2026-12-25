@@ -6,34 +6,35 @@ import { badgeIcon } from '@/utils/achievements/badgeIcons';
 import { goalName, regionCountryCodes, regionName } from '@/utils/achievements/goals';
 import { ONE_SHOT_LIST_NOUNS, oneShotProgress } from '@/utils/oneShots/oneShotWords';
 import { countryName } from '@/utils/map/countries';
-import { formatDay } from '@/utils/functions/dates';
+import { formatDay, daysBetween, daysSpanned, formatDayRange, formatMonth } from '@/utils/functions/dates';
 import { iconShape } from './iconShape';
 import { medalsWords, placeWords } from '@/utils/vs/vsWords';
 import { bucketShareText } from '@/utils/bucketList/bucketWords';
 import { challengeName, countWords, measureLabel } from '@/utils/challenges/challengeWords';
-
-const word = (n, one, many) => (n === 1 ? one : many);
+import { usesUsDates } from '@/utils/functions/usDates';
+import { pluralWord } from '@/utils/functions/plural';
 
 // ---- What a card's ticket designs (ticketCards.js; 22 Dec 2026, the user's wish: the design lab's
 // tickets "put in") draw besides its words: each card's `kind`, and in `ticket` what the designs
 // show over or beside the card's own words (the corner's words, the lines under the picture, a
 // trip's stops, a year's trips and months). Apart, so the card's own words stay as they were.
-const DAY = 86400000;
 const dayOf = (value) => (value ? String(value).slice(0, 10) : null);
-const utc = (day) => new Date(`${day}T00:00:00Z`);
-const dayWords = (day, options) => (day ? utc(day).toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' }) : '');
-const daysBetween = (from, to) => Math.round((utc(to) - utc(from)) / DAY);
+
 /** A month of the year, 0 for January, from "YYYY-MM-DD…" (null without a day). */
 export const monthOf = (value) => (dayOf(value) ? Number(dayOf(value).slice(5, 7)) - 1 : null);
 
-/** A trip's days as words: "12 – 20 April 2025", "28 April – 3 May 2025", "28 Dec 2025 – 3 Jan 2026", one day, or ''. */
-export function tripDates(startDate, endDate) {
+/**
+ * A trip's days as words: "12 – 20 April 2025", "28 April – 3 May 2025", "28 Dec 2025 – 3 Jan 2026",
+ * one day, or ''; for Americans the days as numbers, "04/12/2025 – 04/20/2025".
+ */
+export function tripDates(startDate, endDate, { us = usesUsDates() } = {}) {
   const start = dayOf(startDate);
   const end = dayOf(endDate);
-  if (!start || !end || start === end) return dayWords(start || end, { day: 'numeric', month: 'long', year: 'numeric' });
-  if (start.slice(0, 7) === end.slice(0, 7)) return `${Number(start.slice(8))} – ${dayWords(end, { day: 'numeric', month: 'long', year: 'numeric' })}`;
-  if (start.slice(0, 4) === end.slice(0, 4)) return `${dayWords(start, { day: 'numeric', month: 'long' })} – ${dayWords(end, { day: 'numeric', month: 'long', year: 'numeric' })}`;
-  return `${dayWords(start, { day: 'numeric', month: 'short', year: 'numeric' })} – ${dayWords(end, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  if (us) return formatDayRange(start, end, { us });
+  if (!start || !end || start === end) return formatDay(start || end, { month: 'long', us });
+  if (start.slice(0, 7) === end.slice(0, 7)) return `${Number(start.slice(8))} – ${formatDay(end, { month: 'long', us })}`;
+  if (start.slice(0, 4) === end.slice(0, 4)) return `${formatDay(start, { month: 'long', year: false, us })} – ${formatDay(end, { month: 'long', us })}`;
+  return `${formatDay(start, { us })} – ${formatDay(end, { us })}`;
 }
 
 /**
@@ -58,7 +59,7 @@ export function tripStopRows(trip, firstVisits = new Map()) {
     return {
       code: row.code,
       name: countryName(row.code),
-      date: dayWords(row.reached, { day: 'numeric', month: 'short' }).toUpperCase(),
+      date: formatDay(row.reached, { year: false }).toUpperCase(),
       day: row.reached && start ? daysBetween(start, row.reached) + 1 : null,
       nights: row.reached && next && next >= row.reached ? daysBetween(row.reached, next) : null,
       isNew: Boolean(first && start && end && first >= start && first <= end),
@@ -73,12 +74,12 @@ const firstVisitsOf = (map) => new Map((map?.visits || []).filter((visit) => vis
 export function mapCardStats(stats) {
   if (!stats) return [];
   const out = [
-    { value: stats.countries ?? 0, label: word(stats.countries, 'country', 'countries') },
-    { value: stats.continents ?? 0, label: word(stats.continents, 'continent', 'continents') },
+    { value: stats.countries ?? 0, label: pluralWord(stats.countries, 'country', 'countries') },
+    { value: stats.continents ?? 0, label: pluralWord(stats.continents, 'continent', 'continents') },
   ];
-  if (stats.landmarks) out.push({ value: stats.landmarks, label: word(stats.landmarks, 'landmark', 'landmarks') });
-  else if (stats.photos) out.push({ value: stats.photos, label: word(stats.photos, 'photo', 'photos') });
-  else if (stats.trips) out.push({ value: stats.trips, label: word(stats.trips, 'trip', 'trips') });
+  if (stats.landmarks) out.push({ value: stats.landmarks, label: pluralWord(stats.landmarks, 'landmark', 'landmarks') });
+  else if (stats.photos) out.push({ value: stats.photos, label: pluralWord(stats.photos, 'photo', 'photos') });
+  else if (stats.trips) out.push({ value: stats.trips, label: pluralWord(stats.trips, 'trip', 'trips') });
   return out;
 }
 
@@ -96,14 +97,14 @@ export function mapCardOptions(map, design = null) {
     splitUk: Boolean(map.splitUk),
     colours: design?.countries ?? null,
     fileName: 'my-planet-view-map.png',
-    shareText: `My travel map: ${map.stats?.countries ?? 0} ${word(map.stats?.countries, 'country', 'countries')} so far.`,
+    shareText: `My travel map: ${map.stats?.countries ?? 0} ${pluralWord(map.stats?.countries, 'country', 'countries')} so far.`,
   };
 }
 
 /** Days from a trip's first to its last ("YYYY-MM-DD"), both counted, or null without both. */
 export function tripDayCount(startDate, endDate) {
   if (!startDate || !endDate) return null;
-  const days = Math.round((Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / 86400000) + 1;
+  const days = daysSpanned(startDate, endDate);
   return days >= 1 ? days : null;
 }
 
@@ -116,12 +117,12 @@ export function tripCardOptions(trip, map, design = null) {
   const codes = trip.countryCodes || [];
   const days = tripDayCount(trip.startDate, trip.endDate);
   const stats = [];
-  if (codes.length) stats.push({ value: codes.length, label: word(codes.length, 'country', 'countries') });
-  if (days) stats.push({ value: days, label: word(days, 'day', 'days') });
-  if (trip.photoCount) stats.push({ value: trip.photoCount, label: word(trip.photoCount, 'photo', 'photos') });
+  if (codes.length) stats.push({ value: codes.length, label: pluralWord(codes.length, 'country', 'countries') });
+  if (days) stats.push({ value: days, label: pluralWord(days, 'day', 'days') });
+  if (trip.photoCount) stats.push({ value: trip.photoCount, label: pluralWord(trip.photoCount, 'photo', 'photos') });
   const counted = [
     codes.length > 1 ? `${codes.length} countries` : '',
-    days ? `${days} ${word(days, 'day', 'days')}` : '',
+    days ? `${days} ${pluralWord(days, 'day', 'days')}` : '',
   ].filter(Boolean);
   const stops = tripStopRows(trip, firstVisitsOf(map));
   return {
@@ -132,7 +133,7 @@ export function tripCardOptions(trip, map, design = null) {
     stats,
     ticket: {
       tagline: tripDates(trip.startDate, trip.endDate),
-      started: dayWords(dayOf(trip.startDate), { month: 'short', year: 'numeric' }),
+      started: formatMonth(dayOf(trip.startDate), { month: 'short' }),
       days,
       stops: stops.length ? stops : codes.map((code) => ({ code, name: countryName(code), date: '', day: null, nights: null, isNew: false })),
     },
@@ -164,8 +165,8 @@ export function collectionCardOptions(collection, { person = null } = {}) {
     medal: collection.best,
     highlight: [],
     stats: [
-      { value: collection.have, label: `${word(collection.have, 'landmark', 'landmarks')} stamped` },
-      { value: collection.total, label: `${word(collection.total, 'landmark', 'landmarks')} in ${collection.name}` },
+      { value: collection.have, label: `${pluralWord(collection.have, 'landmark', 'landmarks')} stamped` },
+      { value: collection.total, label: `${pluralWord(collection.total, 'landmark', 'landmarks')} in ${collection.name}` },
     ],
     fileName: `my-planet-view-${collection.place.toLowerCase()}-${collection.best}.png`,
     shareText:
@@ -212,7 +213,7 @@ export function oneShotCardOptions(item, tick, { photo = null, ticks = [], map =
     title: item.name,
     highlight: tick?.countryCode ? [tick.countryCode] : [],
     stats: [
-      { value: have, label: word(have, one, many) },
+      { value: have, label: pluralWord(have, one, many) },
       { value: total, label: 'on the list' },
     ],
     splitUk: Boolean(map?.splitUk),
@@ -221,7 +222,7 @@ export function oneShotCardOptions(item, tick, { photo = null, ticks = [], map =
     photo: own ? own.displayUrl || own.thumbUrl : commons ? commons.webp : null,
     photoCredit: credit,
     fileName: `my-planet-view-one-shot-${item.key}.png`,
-    shareText: `${ONE_SHOT_SAID[item.list]}: ${item.name}${where ? `, in ${where}` : ''}! ${have} of ${total} ${word(total, noun, nouns)} on my Life’s One Shots.`,
+    shareText: `${ONE_SHOT_SAID[item.list]}: ${item.name}${where ? `, in ${where}` : ''}! ${have} of ${total} ${pluralWord(total, noun, nouns)} on my Life’s One Shots.`,
     dialogTitle: 'Share your One Shot',
     dialogIntro: 'Share it on Instagram, WhatsApp or anywhere.',
   };
@@ -313,7 +314,7 @@ export function badgeCardOptions(badge, map = null) {
     highlight: [],
     stats: mapCardStats(map?.stats),
     fileName: `my-planet-view-badge-${String(badge.key).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`,
-    shareText: `New badge on my travel map: ${words.name}! ${countries} ${word(countries, 'country', 'countries')} so far.`,
+    shareText: `New badge on my travel map: ${words.name}! ${countries} ${pluralWord(countries, 'country', 'countries')} so far.`,
     dialogTitle: 'Share your badge',
     dialogIntro: 'Share your new badge on Instagram, WhatsApp or anywhere.',
   };
@@ -335,13 +336,13 @@ export function goalCardOptions(goal, map = null, design = null) {
   let stats = mapCardStats(map?.stats);
   if (goal.kind === 'COUNTRY_LIST') {
     highlight = goal.countryCodes || [];
-    stats = [{ value: need, label: word(need, 'place on the list', 'places on the list') }, ...counts];
+    stats = [{ value: need, label: pluralWord(need, 'place on the list', 'places on the list') }, ...counts];
   } else if (goal.kind === 'REGION') {
     const been = new Set(visited);
     highlight = goal.progress?.done || regionCountryCodes(goal.region, splitUk).filter((code) => been.has(code));
-    stats = [{ value: need, label: `${word(need, 'country', 'countries')} in ${regionName(goal.region).replace(/^The /, 'the ')}` }, ...counts];
+    stats = [{ value: need, label: `${pluralWord(need, 'country', 'countries')} in ${regionName(goal.region).replace(/^The /, 'the ')}` }, ...counts];
   } else if (goal.kind === 'LANDMARK_COUNT') {
-    stats = [{ value: have, label: word(have, 'landmark stamped', 'landmarks stamped') }, ...counts];
+    stats = [{ value: have, label: pluralWord(have, 'landmark stamped', 'landmarks stamped') }, ...counts];
   }
   const name = goalName(goal);
   const listed = goal.kind === 'COUNTRY_LIST' || goal.kind === 'REGION';
@@ -411,7 +412,7 @@ export function challengeCardOptions(challenge, { unit = 'km', person = null } =
     highlight: [],
     stats: [
       { value: result.rank, label: place ? `${place} place` : 'place' },
-      { value: result.memberCount, label: result.memberCount === 1 ? 'person in it' : 'people in it' },
+      { value: result.memberCount, label: pluralWord(result.memberCount, 'person in it', 'people in it') },
     ],
     note,
     fileName: 'my-planet-view-challenge.png',

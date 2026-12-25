@@ -6,9 +6,10 @@
 import { ok, route } from '../mockAdapter';
 import { getDb, me, newId, saveStore } from '../store';
 import { FRIEND_TRIAL_DAYS } from '@/utils/plans/promoCodes';
+import { DAY_MS } from '@/utils/functions/time';
 
 const PER_YEAR = 12;
-const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+const YEAR_MS = 365 * DAY_MS;
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
 
 // As the server's utils/referrals.js referralCodeFor

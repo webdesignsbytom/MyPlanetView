@@ -7,6 +7,7 @@
 // 2026, the user's choice); a follower paying with the same card as another follower of the
 // code is held for an admin (the user's choice: a couple may share a card). Pure.
 import { sanitizeText } from './sanitize.js';
+import { DAY_MS } from './time.js';
 
 // In US cents, by the plan paid for
 export const BOUNTY_CENTS = Object.freeze({ REGULAR: 500, PREMIUM: 1000 });
@@ -15,7 +16,6 @@ export const BOUNTY_CURRENCY = 'usd';
 export const MONTHLY_PAYMENTS_NEEDED = 2;
 export const YEARLY_PAYMENTS_NEEDED = 1;
 export const BOUNTY_REFUND_DAYS = 14;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const BOUNTY_STATUSES = Object.freeze(['EARNING', 'WAITING', 'PAYABLE', 'HELD', 'PAID', 'CANCELLED']);
 export const HOLD_REASONS = Object.freeze({ sameCard: 'SAME_CARD' });

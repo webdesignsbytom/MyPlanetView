@@ -15,6 +15,7 @@ import {
 import { isValidEmail } from '@/utils/regex/regex';
 import { getDb } from './store';
 import { sanitizeText } from './moments';
+import { DAY_MS } from '@/utils/functions/time';
 
 // Server EVENT_MESSAGES
 export const PROMO_MESSAGES = {
@@ -31,7 +32,7 @@ const codes = () => getDb().promoCodes || [];
 
 // The server's uses: accounts that signed up with it and verified, were made in the last day
 // and still may (PROMO_UNVERIFIED_HOLD_MS), or whose free days have started, verified or not
-const HOLD_MS = 24 * 60 * 60 * 1000;
+const HOLD_MS = DAY_MS;
 const usesOf = (promoId, now = Date.now()) =>
   getDb().users.filter(
     (u) =>

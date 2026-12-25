@@ -3,8 +3,8 @@
 // places marked earlier today with no date, and the UK, lived in since 1990, came after places
 // visited in 2019 because its first photo was from then). Pure, so it's unit-tested; the client
 // keeps a copy for the mock (utils/passport/passportOrder.js).
+import { DAY_MS } from './time.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const timeOf = (value) => (value ? new Date(value).getTime() : Number.NaN);
 const dayOf = (value) => Math.floor(timeOf(value) / DAY_MS);
 // Earlier first; a missing value last

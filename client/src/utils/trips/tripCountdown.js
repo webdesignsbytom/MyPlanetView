@@ -2,13 +2,15 @@
 // compete"): "12 days until Japan in spring", and whether the trip's month suits the place,
 // from its country guide. Pure.
 import { MONTH_NAMES, bestMonthsText } from '@/utils/countries/countryContent';
+import { DAY_MS } from '@/utils/functions/time';
+import { pluralCount } from '@/utils/functions/plural';
 
 // Shown from a year ahead
 export const COUNTDOWN_DAYS = 365;
 
 const dayNumber = (ymd) => {
   const [y, m, d] = String(ymd).slice(0, 10).split('-').map(Number);
-  return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+  return Math.floor(Date.UTC(y, m - 1, d) / DAY_MS);
 };
 
 /** Whole days from `today` to `startDate` (both "YYYY-MM-DD"). */
@@ -52,7 +54,7 @@ export const titleWords = (title) => String(title ?? '').replace(/(^|[\s-])(\p{L
 export function countdownWords(title, days) {
   const name = titleWords(title);
   if (days <= 0) return `${name} starts today`;
-  return `${days.toLocaleString('en-GB')} ${days === 1 ? 'day' : 'days'} until ${name}`;
+  return `${pluralCount(days, 'day')} until ${name}`;
 }
 
 /**

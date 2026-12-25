@@ -123,13 +123,15 @@ export const extraMapPrice = (planId, interval, currency) =>
   isBillingInterval(interval) ? pricesIn(currency).extraMap[planOf(planId).id === 'PREMIUM' ? 'premium' : 'standard'][interval] : null;
 
 /**
- * An amount in a currency's smallest unit as people read it: "£3.99", "$49", "€6.99", "C$9.99",
- * "A$11.99"; whole amounts without pence.
+ * An amount in a currency's smallest unit as people read it, the same on every page and email:
+ * "£3.99", "$49.00", "€1,299.00", "C$9.99", "A$11.99" (26 Dec 2026, the user's wish: "use £12.00
+ * everywhere"; whole amounts had no pence). The client's copy is client/src/utils/constants/plans.js.
  */
 export function formatPrice(amount, currency) {
   const code = currencyOf(currency) ?? DEFAULT_CURRENCY;
-  const whole = amount / 100;
-  return `${CURRENCY_SYMBOLS[code]}${Number.isInteger(whole) ? whole : whole.toFixed(2)}`;
+  const value = (Number(amount) || 0) / 100;
+  const number = Math.abs(value).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${value < 0 ? '-' : ''}${CURRENCY_SYMBOLS[code]}${number}`;
 }
 
 // Maps every account owns without paying (19 Nov 2026, the user's wish: 3 free maps), all on
@@ -177,7 +179,7 @@ export const planView = (planId) => {
 /** The highest plan: nothing to upgrade to. */
 export const isTopPlan = (planId) => planOf(planId).rank === Math.max(...Object.values(PLANS).map((p) => p.rank));
 
-/** "An extra map costs £3.99 a month or £39 a year." on this plan, in `currency`. */
+/** "An extra map costs £3.99 a month or £39.00 a year." on this plan, in `currency`. */
 export const extraMapPriceText = (planId, currency) =>
   `An extra map costs ${formatPrice(extraMapPrice(planId, 'MONTH', currency), currency)} a month or ${formatPrice(extraMapPrice(planId, 'YEAR', currency), currency)} a year.`;
 

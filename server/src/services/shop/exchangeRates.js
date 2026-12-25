@@ -5,11 +5,12 @@
 // the market (FALLBACK_RATES). Pounds never ask: a pound is a pound.
 import { FALLBACK_RATES, ecbDate, ratesFromEcb } from '../../utils/shopCurrency.js';
 import { currencyOf } from '../../utils/constants/plans.js';
+import { HOUR_MS, MINUTE_MS } from '../../utils/time.js';
 
 export const ECB_RATES_URL = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml';
-const FRESH_MS = 12 * 60 * 60 * 1000;
+const FRESH_MS = 12 * HOUR_MS;
 // A read that failed is tried again sooner
-const RETRY_MS = 30 * 60 * 1000;
+const RETRY_MS = 30 * MINUTE_MS;
 const TIMEOUT_MS = 5000;
 
 let kept = null;

@@ -4,6 +4,8 @@
 // opens it until the season's last day; then it's in its own style again (`TravelMap.style`),
 // and dresses up the next year only if chosen again. Pure, so tested on its own
 // (tests/seasonStyles.test.js); the client copies the rules (utils/map/seasonStyles.js).
+import { HOUR_MS } from './time.js';
+import { parseDay, toDateOnly } from './dates.js';
 
 /** The seasonal styles, checked in code as the map styles are. */
 export const SEASON_STYLES = Object.freeze(['christmas']);
@@ -16,9 +18,7 @@ const SEASON_MONTHS = Object.freeze([12, 1]);
 // Someone's own day can be up to 14 hours either side of the server's (UTC): the season starts
 // and ends by whichever of those days is in it, so nobody is told it's over (or not begun) on
 // their own 1 December or 31 January
-const SLACK_MS = 14 * 60 * 60 * 1000;
-
-const dayOf = (date) => date.toISOString().slice(0, 10);
+const SLACK_MS = 14 * HOUR_MS;
 
 /** The season's last day ("YYYY-01-31") for a moment in it, or null when it isn't one. */
 function seasonEndOn(date) {
@@ -44,8 +44,8 @@ export function seasonEndFor(now = new Date()) {
  */
 export function seasonStyleView({ seasonStyle, seasonStyleUntil }, now = new Date()) {
   if (!isSeasonStyle(seasonStyle) || !(seasonStyleUntil instanceof Date)) return { seasonStyle: null, seasonStyleUntil: null };
-  const until = dayOf(seasonStyleUntil);
-  if (until < dayOf(new Date(now.getTime() - SLACK_MS))) return { seasonStyle: null, seasonStyleUntil: null };
+  const until = toDateOnly(seasonStyleUntil);
+  if (until < toDateOnly(new Date(now.getTime() - SLACK_MS))) return { seasonStyle: null, seasonStyleUntil: null };
   return { seasonStyle, seasonStyleUntil: until };
 }
 
@@ -64,7 +64,7 @@ export function parseSeasonStyle(body, now = new Date()) {
     else {
       const until = seasonEndFor(now);
       if (!until) return { error: 'notInSeason' };
-      Object.assign(data, { seasonStyle: input.seasonStyle, seasonStyleUntil: new Date(`${until}T00:00:00.000Z`) });
+      Object.assign(data, { seasonStyle: input.seasonStyle, seasonStyleUntil: new Date(parseDay(until)) });
     }
   } else if (input.style !== undefined) {
     Object.assign(data, { seasonStyle: null, seasonStyleUntil: null });

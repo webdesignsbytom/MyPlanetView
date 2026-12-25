@@ -2,8 +2,10 @@
 // placements and states, where an offer stands, the list's filters, and the export file
 // (the import file's shape, so offers can be edited offline and imported back).
 import { countryName } from '@/utils/map/countries';
-import { formatDay } from '@/utils/functions/dates';
+import { formatDay, parseDay, toDateOnly } from '@/utils/functions/dates';
 import { OFFER_IMPORT_DEFAULTS, OFFER_KINDS, OFFER_PLACEMENTS } from './offerRules';
+import { DAY_MS } from '@/utils/functions/time';
+import { pluralCount } from '@/utils/functions/plural';
 
 export const OFFER_KIND_LABELS = Object.freeze({
   HOTEL: 'Hotels',
@@ -88,18 +90,16 @@ export const clicksByPlacement = (offer) =>
   }));
 
 // Clicks over the last 30 days (GET /users/admin/offers: `byDay` has only days with clicks)
-const DAY_MS = 24 * 60 * 60 * 1000;
 export const CLICK_DAYS = 30;
-export const shortDay = (day) =>
-  new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-export const clicksWord = (n) => `${Number(n || 0).toLocaleString('en-GB')} ${n === 1 ? 'click' : 'clicks'}`;
+export const shortDay = (day) => formatDay(day, { year: false });
+export const clicksWord = (n) => pluralCount(n, 'click');
 
 /** Every day from `since` ("YYYY-MM-DD", UTC) for `days` days, with its clicks (0 when none). */
 export function dailyClicks(byDay = [], since, days = CLICK_DAYS) {
   const counts = new Map(byDay.map(({ day, count }) => [day, count]));
-  const start = new Date(`${since}T00:00:00Z`).getTime();
+  const start = parseDay(since);
   return Array.from({ length: days }, (_, i) => {
-    const day = new Date(start + i * DAY_MS).toISOString().slice(0, 10);
+    const day = toDateOnly(start + i * DAY_MS);
     return { day, count: counts.get(day) ?? 0 };
   });
 }
@@ -118,14 +118,14 @@ const EXPORT_FIELDS = ['key', 'partner', 'kind', 'title', 'blurb', 'countryCode'
 
 export function offerExportFile(offers, now = new Date()) {
   return {
-    _about: `My Planet View travel offers, exported ${now.toISOString().slice(0, 10)}. Edit them and import the file on the admin page (docs/API.md, "Travel offers"): offers are matched by key, so each one here is updated (or made, if its key is new), and offers not in the file are left alone.`,
+    _about: `My Planet View travel offers, exported ${toDateOnly(now)}. Edit them and import the file on the admin page (docs/API.md, "Travel offers"): offers are matched by key, so each one here is updated (or made, if its key is new), and offers not in the file are left alone.`,
     offers: offers.map((offer) =>
       Object.fromEntries(EXPORT_FIELDS.map((field) => [field, offer[field] ?? OFFER_IMPORT_DEFAULTS[field] ?? null])),
     ),
   };
 }
 
-export const offerExportFileName = (now = new Date()) => `offers-${now.toISOString().slice(0, 10)}.json`;
+export const offerExportFileName = (now = new Date()) => `offers-${toDateOnly(now)}.json`;
 
 /** Hand the browser a JSON file to save. */
 export function downloadJson(payload, fileName) {

@@ -1,7 +1,7 @@
 // better-auth 1.7 against Postgres: the password rules, role and isActive read with
 // the session on every request, change-email not telling whether an address is
 // taken, and the database keeping each user to one default map.
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { PASSWORD, anon, cleanUp, data, defaultMapOf, prisma, sentEmails, signUp, testEmail, trackUser } from './helpers.js';
 import { PASSWORD_RULES_MESSAGE } from '../../src/utils/passwordRules.js';
 import { ensureDefaultMap } from '../../src/services/travel/maps.js';
@@ -198,5 +198,36 @@ describe('keep me logged in', () => {
     const res = await agent.get('/api/users/user/get-logged-in-user');
     expect(res.status).toBe(200);
     expect(sessionCookie(res)).toBeUndefined();
+  });
+});
+
+// 26 Dec 2026, the test audit: revokeSessionsOnPasswordReset (src/auth.js). Someone who stole
+// a session keeps it after the real owner resets the password, unless the reset ends it.
+describe('resetting the password', () => {
+  const signedIn = async (agent) => (await agent.get('/api/users/user/get-logged-in-user')).status;
+
+  it('signs out every session, works once, and leaves only the new password', async () => {
+    const { agent: phone, email } = await signUp('ResetEveryone');
+    const laptop = anon();
+    expect((await laptop.post('/api/auth/sign-in/email').send({ email, password: PASSWORD })).status).toBe(200);
+    expect([await signedIn(phone), await signedIn(laptop)]).toEqual([200, 200]);
+
+    const before = sentEmails().length;
+    expect((await anon().post('/api/auth/request-password-reset').send({ email, redirectTo: '/reset-password' })).status).toBe(200);
+    const sent = await vi.waitFor(() => {
+      const found = sentEmails().slice(before).find((e) => e.to === email && e.template === 'userPasswordResetEmail');
+      if (!found) throw new Error('no reset email yet');
+      return found;
+    });
+    const token = sent.context.resetUrl.split('/').pop();
+
+    const newPassword = 'Integration-Reset-Password-2';
+    expect((await anon().post('/api/auth/reset-password').send({ token, newPassword })).status).toBe(200);
+    expect([await signedIn(phone), await signedIn(laptop)]).toEqual([401, 401]);
+    // The link is spent
+    expect((await anon().post('/api/auth/reset-password').send({ token, newPassword: 'Integration-Reset-Password-3' })).status).toBe(400);
+
+    expect((await anon().post('/api/auth/sign-in/email').send({ email, password: PASSWORD })).status).toBe(401);
+    expect((await anon().post('/api/auth/sign-in/email').send({ email, password: newPassword })).status).toBe(200);
   });
 });

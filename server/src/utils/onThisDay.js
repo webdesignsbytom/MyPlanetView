@@ -2,10 +2,11 @@
 // review: "Three years ago today you were in Kyoto", with the photo, a reason to come back that
 // needs nothing new). Pure, so tested on its own (tests/onThisDay.test.js).
 import crypto from 'node:crypto';
+import { DAY_MS, HOUR_MS } from './time.js';
+import { isDay } from './dates.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 // At most one a week: a few hours' slack, so a cron that runs a little early still sends
-export const ON_THIS_DAY_GAP_MS = 7 * DAY_MS - 3 * 60 * 60 * 1000;
+export const ON_THIS_DAY_GAP_MS = 7 * DAY_MS - 3 * HOUR_MS;
 // One run's emails, and how long it may take (Vercel stops the function at 60 s)
 export const ON_THIS_DAY_MAX_EMAILS = 300;
 export const ON_THIS_DAY_BUDGET_MS = 45_000;
@@ -45,10 +46,8 @@ export function anniversaryOf(now = new Date()) {
  * anniversaryOf for that day, or null for anything else.
  */
 export function anniversaryDay(text) {
-  if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
-  const date = new Date(`${text}T12:00:00Z`);
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== text) return null;
-  return anniversaryOf(date);
+  if (!isDay(text)) return null;
+  return anniversaryOf(new Date(`${text}T12:00:00Z`));
 }
 
 /** Whether the account may have another (none yet, or the last a week ago). */

@@ -8,6 +8,7 @@ import { isSpecialPlace } from './specialPlaces.js';
 // Regions (Bali, Tasmania): places in a country, never in a continent's list of countries
 import { isRegion as isRegionPlace } from './regionPlaces.js';
 import { UK, UK_NATION_CODES, countedCountryCodes, isUkNation, placeOnMap } from './ukNations.js';
+import { DAY_MS } from './time.js';
 
 export const GOAL_KINDS = Object.freeze(['COUNTRY_COUNT', 'COUNTRY_LIST', 'REGION', 'LANDMARK_COUNT']);
 export const GOALS_PER_MAP = 50;
@@ -90,7 +91,7 @@ export function regionCodes(region, countriesByContinent, splitUk = false) {
 }
 
 // The end of a deadline's day, UTC
-const endOfDay = (date) => new Date(new Date(date).getTime() + 24 * 60 * 60 * 1000 - 1);
+const endOfDay = (date) => new Date(new Date(date).getTime() + DAY_MS - 1);
 
 /**
  * How far a goal has got. Without a deadline, a country counts when it's marked visited

@@ -14,6 +14,7 @@ import AlbumFolderCards from './AlbumFolderCards';
 import { MAP_PHOTOS } from '@/utils/map/mapPhotoLists';
 import { NO_TRIP, countryFolders, countryTripFolders, folderFilters, folderYears, tripCountryWords, tripFolders } from '@/utils/photos/photoFolders';
 import { CARD_SORTS, CARD_SORTS_FOR, keepAlbumSort, keptAlbumSort, photoPlace, sortFolders } from '@/utils/photos/albumLayout';
+import { pluralCount } from '@/utils/functions/plural';
 
 const ALL = 'all';
 const NO_TRIPS = [];
@@ -170,7 +171,7 @@ function AlbumFolderView({ kind, groups, loading = false, error = null, trips = 
   const cardsView = (
     <div ref={listRef} className='grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3' data-album-cards-view={kind}>
       <AlbumGalleryBar
-        note={`${folders.length.toLocaleString('en-GB')} ${folders.length === 1 ? 'album' : 'albums'}`}
+        note={pluralCount(folders.length, 'album')}
         sorts={CARD_SORTS_FOR[kind].map((id) => CARD_SORTS[id])}
         sort={cardSort}
         onSort={(id) => {

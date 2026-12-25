@@ -4,23 +4,17 @@
 // and those of them lived in (14 Dec 2026), the photo scan from a folder (job 17) each one's
 // first visit too. Days stay `YYYY-MM-DD` strings, as the store keeps them.
 import { placeOnMap } from '@/utils/map/ukNations';
+import { DAY_MS } from '@/utils/functions/time';
+import { isDay, parseDay } from '@/utils/functions/dates';
 
 // At most this many countries ticked at once (more than the world has)
 export const QUICK_FILL_MAX = 300;
-const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
 // A photo's date before this is a camera that was never set
 const EARLIEST_DAY = Date.UTC(1900, 0, 1);
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 // A real day as `YYYY-MM-DD` -> its UTC time, else null (2026-02-31 too)
-function dayTime(value) {
-  const match = typeof value === 'string' ? DATE_ONLY.exec(value) : null;
-  if (!match) return null;
-  const [, y, m, d] = match.map(Number);
-  const date = new Date(Date.UTC(y, m - 1, d));
-  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return null;
-  return date.getTime();
-}
+const dayTime = (value) => (isDay(value) ? parseDay(value) : null);
 
 /**
  * The body of a quick fill, as the server's parseQuickFill: `{ countryCodes, livedCodes?,

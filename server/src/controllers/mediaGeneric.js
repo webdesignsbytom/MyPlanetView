@@ -31,6 +31,7 @@ import { sanitizeText } from '../utils/sanitize.js';
 import { logEvent } from '../utils/events/logEvent.js';
 import { ServerErrorEvent, createGenericErrorEvent } from '../event/errorUtils.js';
 import { DOMAINS, RESPONSE_MESSAGES, sendDataResponse, sendMessageResponse } from '../utils/responses/responses.js';
+import { DAY_MS } from '../utils/time.js';
 
 // A 4xx from the media service is meant for the client (fixed messages, no internals).
 // Anything else is logged, and the client only gets the generic 500 message.
@@ -104,9 +105,9 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
       purge('stripe-event', () => deleteOldStripeEvents()),
       purge('stream-video', () => deleteOrphanStreamVideos({ budgetMs: 15000 })),
       purge('travel-copy', () => continueApprovedCopies({ budgetMs: 15000 })),
-      purge('gift', () => deleteUnpaidGiftsInDB(new Date(Date.now() - GIFT_UNPAID_DAYS * 24 * 60 * 60 * 1000))),
-      purge('guess-play', () => deleteUnnamedGuessPlays(new Date(Date.now() - UNNAMED_PLAY_DAYS * 24 * 60 * 60 * 1000))),
-      purge('founding-hold', () => deleteLapsedFoundingHoldsInDB(new Date(Date.now() - 24 * 60 * 60 * 1000))),
+      purge('gift', () => deleteUnpaidGiftsInDB(new Date(Date.now() - GIFT_UNPAID_DAYS * DAY_MS))),
+      purge('guess-play', () => deleteUnnamedGuessPlays(new Date(Date.now() - UNNAMED_PLAY_DAYS * DAY_MS))),
+      purge('founding-hold', () => deleteLapsedFoundingHoldsInDB(new Date(Date.now() - DAY_MS))),
       purge('shop-draft', () => deleteOldShopDraftsInDB({ olderThanDays: SHOP_DRAFT_DAYS })),
       purge('shop-finished', () => forgetFinishedShopOrdersInDB({ olderThanDays: SHOP_CLAIMS_DAYS })),
       purge('shop-resend', () => resendPaidShopOrders({ budgetMs: 15000 })),

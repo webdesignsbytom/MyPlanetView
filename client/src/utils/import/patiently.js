@@ -1,6 +1,7 @@
 // Waiting out the server's "slow down" (a 429) for the long runs in the browser: the import
 // from Polarsteps (runImport.js) and the photo scan's uploads (utils/scan/runScanUpload.js).
 // A wait is as long as the server says, then the same request is sent again; Stop ends it.
+import { MINUTE_MS } from '../functions/time.js';
 
 /** An AbortError, as a stopped run rejects with. */
 export const stopped = () => Object.assign(new Error('The import was stopped.'), { name: 'AbortError' });
@@ -11,7 +12,7 @@ export const statusOf = (err) => err?.response?.status ?? null;
 export function waitAsked(err) {
   const headers = err?.response?.headers ?? {};
   const seconds = Number(headers['retry-after'] ?? headers['ratelimit-reset']);
-  return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 15 * 60) * 1000 : 60 * 1000;
+  return Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 15 * 60) * 1000 : MINUTE_MS;
 }
 
 export function sleep(ms, signal) {

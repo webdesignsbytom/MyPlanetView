@@ -3,8 +3,8 @@
 // (services/system/cronRuns.js), an email to the admins when something failed, and each job's
 // last run on the admin overview, flagged when it's late. Pure, so tested on its own
 // (tests/cronRuns.test.js).
-
-const HOUR_MS = 60 * 60 * 1000;
+import { HOUR_MS } from './time.js';
+import { plural } from './plural.js';
 
 export const CRON_JOBS = Object.freeze({
   cleanup: { name: 'Nightly clean-up', time: '04:00 UTC' },
@@ -78,7 +78,7 @@ export const cronRunLevel = ({ problems = [], warnings = [] } = {}) =>
 /** The audit log's message for a run: "Daily emails: done", "…: 2 problems". */
 export function cronRunMessage(job, { problems = [], warnings = [] } = {}) {
   const name = CRON_JOBS[job]?.name ?? job;
-  if (problems.length) return `${name}: ${problems.length} ${problems.length === 1 ? 'problem' : 'problems'}`;
+  if (problems.length) return `${name}: ${plural(problems.length, 'problem')}`;
   if (warnings.length) return `${name}: done, with a warning`;
   return `${name}: done`;
 }

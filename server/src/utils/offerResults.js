@@ -3,6 +3,8 @@
 // admin's results for a span of days. Pure.
 import { OFFER_PLACEMENTS } from './offers.js';
 import { isUuid } from './travelValidation.js';
+import { DAY_MS } from './time.js';
+import { addDays, daysSpanned, isDay, parseDay, toDateOnly } from './dates.js';
 
 /** A report of views: at most this many cards, each seen at most this many times. */
 export const OFFER_SEEN_MAX_ITEMS = 50;
@@ -11,9 +13,6 @@ export const OFFER_SEEN_MAX_COUNT = 20;
 /** The admin's results: 30 days unless asked, and never more than this many days at once. */
 export const RESULTS_DEFAULT_DAYS = 30;
 export const RESULTS_MAX_DAYS = 400;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * POST /api/offers/seen's body, `{ seen: [{ offerId, placement, count? }] }`, as rows to
@@ -49,13 +48,6 @@ const ROBOT_AGENT = /bot|crawl|spider|slurp|headless|lighthouse|facebookexternal
 /** Whether a User-Agent is a robot's (or missing, as no browser sends none): its views aren't counted. */
 export const isRobotAgent = (userAgent) => !userAgent || ROBOT_AGENT.test(userAgent);
 
-const dayOf = (date) => date.toISOString().slice(0, 10);
-const isRealDay = (text) => {
-  if (!DAY.test(text)) return false;
-  const date = new Date(`${text}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && dayOf(date) === text;
-};
-
 /**
  * The admin's span of days from `?from=&to=` ("YYYY-MM-DD", both counted, UTC):
  * `{ ok: true, from, to }`, by default the last RESULTS_DEFAULT_DAYS days with today; a
@@ -63,30 +55,27 @@ const isRealDay = (text) => {
  * day, `from` is after `to`, `to` is after today, or the span is longer than RESULTS_MAX_DAYS.
  */
 export function parseResultsRange(query = {}, now = new Date()) {
-  const today = dayOf(now);
+  const today = toDateOnly(now);
   const to = query.to === undefined || query.to === '' ? today : query.to;
-  if (typeof to !== 'string' || !isRealDay(to) || to > today) return { ok: false };
+  if (typeof to !== 'string' || !isDay(to) || to > today) return { ok: false };
   const from =
     query.from === undefined || query.from === ''
-      ? dayOf(new Date(Date.parse(`${to}T00:00:00Z`) - (RESULTS_DEFAULT_DAYS - 1) * DAY_MS))
+      ? addDays(to, 1 - RESULTS_DEFAULT_DAYS)
       : query.from;
-  if (typeof from !== 'string' || !isRealDay(from) || from > to) return { ok: false };
-  if (daysBetween(from, to) > RESULTS_MAX_DAYS) return { ok: false };
+  if (typeof from !== 'string' || !isDay(from) || from > to) return { ok: false };
+  if (daysSpanned(from, to) > RESULTS_MAX_DAYS) return { ok: false };
   return { ok: true, from, to };
 }
-
-/** How many days from `from` to `to`, both counted. */
-export const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS) + 1;
 
 /** Every day from `from` to `to`, both counted ("YYYY-MM-DD"). */
 export function daysFrom(from, to) {
   const days = [];
-  for (let t = Date.parse(`${from}T00:00:00Z`), end = Date.parse(`${to}T00:00:00Z`); t <= end; t += DAY_MS) days.push(dayOf(new Date(t)));
+  for (let t = parseDay(from), end = parseDay(to); t <= end; t += DAY_MS) days.push(toDateOnly(t));
   return days;
 }
 
 const blank = () => ({ views: 0, clicks: 0 });
-const dayText = (day) => (day instanceof Date ? dayOf(day) : String(day).slice(0, 10));
+const dayText = (day) => (day instanceof Date ? toDateOnly(day) : String(day).slice(0, 10));
 
 /**
  * GET /api/users/admin/offer-results's answer from the offers and their daily tallies

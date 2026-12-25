@@ -2,12 +2,11 @@
 // uploaded on the map dates the country it puts there, as the photo scan does; docs/API.md
 // "Photos"). Pure, so tested on its own (tests/photoDay.test.js).
 import { parseDateOnly } from './travelValidation.js';
+import { DAY_MS } from './time.js';
+import { dayStartOf } from './dates.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 // A photo's date before this is a camera that was never set (the visits' dates start here)
 const EARLIEST_DAY = Date.UTC(1900, 0, 1);
-
-const utcDay = (date) => Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 
 /**
  * The day a photo was taken: `takenOn`, the day as its camera wrote it (`YYYY-MM-DD`, sent by
@@ -18,7 +17,7 @@ const utcDay = (date) => Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), dat
  */
 export function photoDay({ takenOn, takenAt }, now = new Date()) {
   if (!(takenAt instanceof Date) || Number.isNaN(takenAt.getTime())) return null;
-  const fromTakenAt = utcDay(takenAt);
+  const fromTakenAt = dayStartOf(takenAt);
   const given = typeof takenOn === 'string' ? parseDateOnly(takenOn) : { ok: false };
   const day = given.ok && given.value && Math.abs(given.value.getTime() - fromTakenAt) <= DAY_MS ? given.value.getTime() : fromTakenAt;
   if (day < EARLIEST_DAY || day > now.getTime() + DAY_MS) return null;

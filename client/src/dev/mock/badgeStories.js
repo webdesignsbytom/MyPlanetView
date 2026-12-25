@@ -15,6 +15,7 @@ import { mapStamps } from './passport';
 import { getDb } from './store';
 import { capitalByKey, capitalPlace } from '@/utils/map/capitalRules';
 import { photoThumbUrl } from './views';
+import { toDateOnly } from '@/utils/functions/dates';
 
 const CONTINENT_BY_CODE = new Map(COUNTRIES.map((c) => [c.code, c.continent]));
 const COUNTED = ['VISITED', 'LIVED'];
@@ -45,7 +46,6 @@ export const STORY_KINDS = Object.freeze({
   challengeWins: 'challenges',
 });
 
-const dateOnly = (value) => (value ? new Date(value).toISOString().slice(0, 10) : null);
 const timeOf = (value) => new Date(value).getTime();
 const tripDay = (trip) => trip.endDate ?? trip.startDate ?? null;
 
@@ -78,7 +78,7 @@ export function mapPlaces({ visits = [], firstPhotoAt = new Map() }) {
   const enteredOn = (code) => earliestOf(firstPhotoAt.get(code), counted.get(code)?.firstVisitedOn);
   return passportPageOrder([...counted.keys()], { enteredOn, markedAt: (code) => counted.get(code)?.createdAt ?? null }).map((code) => ({
     code,
-    on: dateOnly(enteredOn(code)),
+    on: toDateOnly(enteredOn(code)),
   }));
 }
 
@@ -219,7 +219,7 @@ function storeStamps(mapId, splitUk, includeHidden) {
       name: s.landmark.name,
       code: landmarkPlace(s.landmark, splitUk),
       isUnesco: Boolean(s.landmark.isUnesco),
-      on: dateOnly(s.at),
+      on: toDateOnly(s.at),
       ticked: !s.photo,
     }));
 }
@@ -228,14 +228,14 @@ function storeOneShots(mapId) {
   return (getDb().oneShots || [])
     .filter((t) => t.mapId === mapId)
     .sort((a, b) => timeOf(a.seenOn ?? a.createdAt) - timeOf(b.seenOn ?? b.createdAt) || timeOf(a.createdAt) - timeOf(b.createdAt))
-    .map((t) => ({ itemKey: t.itemKey, code: t.countryCode ?? null, on: dateOnly(t.seenOn), datePrecision: t.datePrecision ?? null }));
+    .map((t) => ({ itemKey: t.itemKey, code: t.countryCode ?? null, on: toDateOnly(t.seenOn), datePrecision: t.datePrecision ?? null }));
 }
 
 /** The server's capitalItems: the capitals ticked, in the order ticked, each in its place on the map. */
 export const capitalItems = (ticks, splitUk = false) =>
   ticks.flatMap((t) => {
     const capital = capitalByKey(t.capitalKey);
-    return capital ? [{ key: capital.key, code: capitalPlace(capital, splitUk), on: dateOnly(t.createdAt) }] : [];
+    return capital ? [{ key: capital.key, code: capitalPlace(capital, splitUk), on: toDateOnly(t.createdAt) }] : [];
   });
 
 function storeCapitals(mapId, splitUk) {
@@ -260,7 +260,7 @@ export const bucketItems = (ticks, { includeHidden = true } = {}) =>
       itemId: t.bucketItemId,
       title: t.title,
       code: t.countryCode ?? null,
-      on: dateOnly(t.happenedOn),
+      on: toDateOnly(t.happenedOn),
       datePrecision: t.datePrecision ?? null,
       year: t.year,
     }));
@@ -317,8 +317,8 @@ export function mapBadgeStory(mapId, key, { includeHidden, travellerId = null })
       id: nth.id,
       video: nth.kind === 'VIDEO',
       code: nth.countryCode ?? null,
-      addedOn: dateOnly(nth.createdAt),
-      takenOn: dateOnly(nth.takenAt),
+      addedOn: toDateOnly(nth.createdAt),
+      takenOn: toDateOnly(nth.takenAt),
       thumbUrl: nth.kind === 'VIDEO' ? null : photoThumbUrl(nth) || null,
     };
   }

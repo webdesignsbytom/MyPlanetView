@@ -13,6 +13,8 @@ import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 import { POSTCARD_HEIGHT, POSTCARD_WIDTH, arcText, drawCover, drawOutline, frontWordsOf, messageFaceOf, messageLayout } from './drawPostcard';
 import { drawPostageStamp } from './postcardStamp';
 import { POSTCARD_TICKET_STYLES } from './postcardRules';
+import { dayAndMonth, formatDay } from '@/utils/functions/dates';
+import { usesUsDates } from '@/utils/functions/usDates';
 
 const W = POSTCARD_WIDTH;
 const H = POSTCARD_HEIGHT;
@@ -105,7 +107,7 @@ export function drawTicketFront(ctx, card, art, images) {
   const day = dayOf(card.sentAt);
   const shapeBottom = y + h - (day ? 196 : 160);
   if (art.outline && shapeBottom - shapeTop > 60) drawOutline(ctx, art.outline, { x: px + 50, y: shapeTop, w: stubW - 100, h: shapeBottom - shapeTop }, { ...c.shape, edgeWidth: 2.5 });
-  if (day) P.say(ctx, `${day.day} ${MONTHS[day.month]} ${day.year}`, { x: cx, y: y + h - 152, width: stubW - 60, max: 26, colour: L.ink, spacing: 4 });
+  if (day) P.say(ctx, usesUsDates() ? formatDay(card.sentAt, { us: true }) : `${day.day} ${MONTHS[day.month]} ${day.year}`, { x: cx, y: y + h - 152, width: stubW - 60, max: 26, colour: L.ink, spacing: 4 });
   P.barcode(ctx, px + 50, y + h - 126, stubW - 100, 42, 7, c.strip);
   P.say(ctx, DISPLAY_BUSINESS_URL, { x: cx, y: y + h - 44, width: stubW - 60, max: 18, colour: L.muted, spacing: 2 });
 }
@@ -137,7 +139,7 @@ function postmark(ctx, { cx, cy, r, linesTo, place, sentAt, colour }) {
   arcText(ctx, words, { cx, cy, r: r - 12 });
   if (day) {
     ctx.font = font(22, 'Gelasio', '700');
-    ctx.fillText(`${day.day} ${MONTHS[day.month]}`, cx, cy - 8);
+    ctx.fillText(dayAndMonth(day.day, MONTHS[day.month]), cx, cy - 8);
     ctx.font = font(18, 'Gelasio', '700');
     ctx.fillText(String(day.year), cx, cy + 16);
   }

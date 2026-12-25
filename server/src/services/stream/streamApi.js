@@ -99,8 +99,8 @@ export async function deleteAsset(assetId) {
 }
 
 /**
- * A page of up to 100 videos (Mux's default is 25; it names no maximum, so a refusal of 100
- * would show as the clean-up failing). -> `{ assets, nextCursor }` (null on the last page)
+ * A page of up to 100 videos (Mux's most a page; its default is 25), the next page by the
+ * cursor Mux gives. -> `{ assets, nextCursor }` (null on the last page)
  */
 export async function listAssets({ cursor } = {}) {
   const query = new URLSearchParams({ limit: '100', ...(cursor ? { cursor } : {}) });

@@ -10,6 +10,8 @@ import { getDb } from './store';
 import { atLeast, canSeePhoto, landmarkById, photoListItem, photoUrls } from './views';
 import { parseDateOnly } from './days';
 import { tripLegsKm } from './tripDistance';
+import { DAY_MS } from '@/utils/functions/time';
+import { toDateOnly } from '@/utils/functions/dates';
 
 const continentByCode = new Map(COUNTRIES.map((c) => [c.code, c.continent]));
 const COUNTED = ['VISITED', 'LIVED'];
@@ -18,7 +20,6 @@ const STAMPS_LISTED = 12;
 // The server's RECAP_MOMENTS_LISTED (utils/recaps.js momentListOf)
 const MOMENTS_LISTED = 8;
 const RANGE_MAX_DAYS = 366;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** A year from the address: 1900 to next year, else null. */
 export function parseRecapYear(value, now = new Date()) {
@@ -39,7 +40,6 @@ export function parseRecapRange({ from, to } = {}, now = new Date()) {
 const yearOf = (date) => (date ? new Date(date).getUTCFullYear() : null);
 const yearRange = (year) => ({ from: new Date(Date.UTC(year, 0, 1)), to: new Date(Date.UTC(year + 1, 0, 1)) });
 const inRange = (date, { from, to }) => Boolean(date) && new Date(date) >= from && new Date(date) < to;
-const dayOf = (date) => date.toISOString().slice(0, 10);
 
 // The trips the range counts: done or under way, touching it; their stops in it
 function tripsInRange(trips, stops, range) {
@@ -137,8 +137,8 @@ function recapOf(map, role, range, year) {
 
   return {
     year,
-    from: dayOf(range.from),
-    to: dayOf(range.to),
+    from: toDateOnly(range.from),
+    to: toDateOnly(range.to),
     places,
     countries: countries.length,
     newCountries: countedCountryCodes(firstVisits.filter((code) => !isSpecialPlace(code)), map.splitUk).sort(),
@@ -149,7 +149,7 @@ function recapOf(map, role, range, year) {
     topCountries: top.slice(0, 3),
     moments: yearMoments.length,
     trips: trips.map(({ trip, codes }) => ({ id: trip.id, title: trip.title, status: trip.status, startDate: trip.startDate ?? null, endDate: trip.endDate ?? null, countryCodes: [...new Set(codes)] })),
-    firstReached: places.filter((code) => firstOn.has(code)).map((code) => ({ countryCode: code, on: dayOf(firstOn.get(code)) })),
+    firstReached: places.filter((code) => firstOn.has(code)).map((code) => ({ countryCode: code, on: toDateOnly(firstOn.get(code)) })),
     // The year's reply alone lists every year the map has anything in
     ...(year ? { years: [...years].filter(Boolean).sort((a, b) => b - a) } : {}),
     stamps: { count: stampList.length, landmarks: stampList.slice(0, STAMPS_LISTED) },

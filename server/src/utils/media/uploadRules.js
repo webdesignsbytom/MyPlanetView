@@ -1,5 +1,6 @@
 // Rules for the generic uploads (avatars and contact images, /api/media-services).
 // Pure, so they're unit-tested (tests/uploadRules.test.js).
+import { HOUR_MS } from '../time.js';
 
 // The only types the generic uploads take, each with the extension its key gets.
 // The extension never comes from the uploaded file's name. No SVG (an XML document
@@ -13,7 +14,7 @@ export const UPLOAD_IMAGE_EXTENSIONS = Object.freeze({
 export const UPLOAD_IMAGE_TYPES = Object.freeze(Object.keys(UPLOAD_IMAGE_EXTENSIONS));
 
 // A contact form may attach an image uploaded at most this long ago
-export const CONTACT_IMAGE_MAX_AGE_MS = 60 * 60 * 1000;
+export const CONTACT_IMAGE_MAX_AGE_MS = HOUR_MS;
 
 /** The key extension for an upload type, or null when the type isn't one we take. */
 export const extensionForType = (contentType) =>

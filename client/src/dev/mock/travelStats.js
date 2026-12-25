@@ -5,6 +5,7 @@ import { COUNTRIES } from '@/utils/map/countries';
 import { positionFromMap } from '@/utils/map/projection';
 import { placeOnMap } from '@/utils/map/ukNations';
 import { PARENT_PLACE } from '@/utils/map/specialPlaces';
+import { DAY_MS } from '@/utils/functions/time';
 
 // Each place's pin as a real position, and how many countries the world has (as the server's
 // controllers/helpers/countries.js)
@@ -19,7 +20,6 @@ const UK_NATIONS = COUNTRIES.filter((c) => c.kind === 'NATION').length;
 export const countriesInWorld = (splitUk) => (splitUk ? WORLD_COUNTRIES - 1 + UK_NATIONS : WORLD_COUNTRIES);
 
 const EARTH_RADIUS_KM = 6371.0088;
-const DAY_MS = 24 * 60 * 60 * 1000;
 const rad = (deg) => (deg * Math.PI) / 180;
 
 /** The great-circle distance between two positions (`{ latitude, longitude }`), in km. */

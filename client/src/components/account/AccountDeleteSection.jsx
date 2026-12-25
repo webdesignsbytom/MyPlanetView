@@ -17,6 +17,7 @@ import { AccountAlert, BUTTON_SIZE, FORM_BUTTONS, PARTS } from './accountParts';
 import { IoMap } from 'react-icons/io5';
 // Utils
 import { DELETE_MAP, defaultChoiceFor, leavingPlanFrom } from '@/utils/plans/leaving';
+import { pluralWord } from '@/utils/functions/plural';
 
 const quoted = (names) => names.map((name) => `“${name}”`).join(', ');
 
@@ -84,7 +85,7 @@ function AccountDeleteSection() {
     return [
       'This permanently deletes your account.',
       given.length ? `${given.map((m) => `“${m.name}” goes to ${nameOf(m, choices[m.id])}`).join('; ')}.` : '',
-      deleted.length ? `${quoted(deleted.map((m) => m.name))} ${deleted.length === 1 ? 'is' : 'are'} deleted, with every trip and photo on ${deleted.length === 1 ? 'it' : 'them'}.` : '',
+      deleted.length ? `${quoted(deleted.map((m) => m.name))} ${pluralWord(deleted.length, 'is', 'are')} deleted, with every trip and photo on ${pluralWord(deleted.length, 'it', 'them')}.` : '',
       leavePhotos ? 'Your photos on other people’s maps stay there.' : 'Your photos on other people’s maps are deleted.',
       'It cannot be undone.',
     ]

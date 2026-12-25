@@ -10,6 +10,7 @@ import { sanitizeText } from './sanitize.js';
 import { isUuid } from './travelValidation.js';
 import { shopProductFor, shopVariantFor } from './constants/shopProducts.js';
 import { SHOP_ADDRESS_LIMITS, isPostalCountry, isStateOf, needsState } from './shopAddresses.js';
+import { MINUTE_MS } from './time.js';
 
 const MB = 1024 * 1024;
 
@@ -39,7 +40,7 @@ export const SHOP_CLAIMS_DAYS = 60;
 // Sending a paid order to Printful: the daily retry gives up after this many tries (an admin
 // can still send it), and one try holds the order this long
 export const SHOP_SEND_TRIES = 5;
-export const SHOP_SEND_LOCK_MS = 2 * 60 * 1000;
+export const SHOP_SEND_LOCK_MS = 2 * MINUTE_MS;
 
 // What Printful's gift note may hold
 export const GIFT_SUBJECT = 'A gift for you';

@@ -3,6 +3,7 @@ import { countryName } from '@/utils/map/countries';
 import { formatDay } from '@/utils/functions/dates';
 import { photoPlace } from '@/utils/photos/slideshow';
 import { photoCaption } from '@/utils/photos/photoCaption';
+import { plural } from '@/utils/functions/plural';
 
 /**
  * What's on screen, in words, for screen readers only: the slideshow's footer shows just
@@ -16,7 +17,7 @@ function SlideCaption({ slide, photoCount, counter = '' }) {
   if (slide.type === 'intro') return slide.title;
   if (slide.type === 'card') return countryName(slide.countryCode);
   if (slide.type === 'moment') return slide.moment.title;
-  if (slide.type === 'end') return `That’s all ${photoCount} ${photoCount === 1 ? 'photo' : 'photos'}.`;
+  if (slide.type === 'end') return `That’s all ${plural(photoCount, 'photo')}.`;
   const { photo } = slide;
   return [
     counter,

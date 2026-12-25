@@ -39,6 +39,7 @@ import {
 import { createGoalInDB, deleteGoalInDB, findGoal, updateGoalInDB } from '../domain/achievements.js';
 import { continentsByCode } from './helpers/countries.js';
 import { badRequest, conflict, forbidden, handler, loadMap, notFound } from './helpers/travel.js';
+import { MINUTE_MS } from '../utils/time.js';
 
 const D = DOMAINS.maps;
 
@@ -148,7 +149,7 @@ async function checkedPortraitUpload(req, res, map, key) {
   if (!key.startsWith(`${portraitPictureFolder(map.id)}face-`)) return invalid();
   const item = await findPortraitUpload(key);
   if (!item || item.resource !== 'portrait' || item.ownerId !== req.user.id || item.usedAsPortrait) return invalid();
-  if (Date.now() - new Date(item.createdAt).getTime() > PORTRAIT_PICTURE_SAVE_WINDOW_MINUTES * 60 * 1000) {
+  if (Date.now() - new Date(item.createdAt).getTime() > PORTRAIT_PICTURE_SAVE_WINDOW_MINUTES * MINUTE_MS) {
     return { reply: badRequest(req, res, D, EVENT_MESSAGES.portraitPictureExpired) };
   }
   const stored = await headPrivateObject(key);

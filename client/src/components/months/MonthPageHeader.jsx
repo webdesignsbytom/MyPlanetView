@@ -15,6 +15,8 @@ import CountryStamp from '@/components/common/CountryStamp';
 import { LOADING_STAMPS } from '@/components/common/passportStampArt';
 import Postmark from '@/components/common/Postmark';
 import PrintsHero, { POSTMARK_PLACE } from '@/components/common/PrintsHero';
+import useUsDates from '@/hooks/useUsDates';
+import { plural } from '@/utils/functions/plural';
 
 // The second postmark, on the ground under the back left print, clear of the front one
 const MONTH_POSTMARK = 'absolute bottom-[3%] left-0 block h-auto w-[19%] -rotate-12';
@@ -23,7 +25,7 @@ const MONTH_POSTMARK = 'absolute bottom-[3%] left-0 block h-auto w-[19%] -rotate
 const STAMPS_BY_CODE = new Map(LOADING_STAMPS.map((stamp) => [stamp.code, stamp]));
 const hasStamp = (code) => STAMPS_BY_CODE.has(code);
 
-const countries = (count) => (count === 1 ? '1 country' : `${count} countries`);
+const countries = (count) => plural(count, 'country', 'countries');
 
 /**
  * A month page's top (21 Dec 2026, the user's wish: "these pages need a hero like on the faq
@@ -39,6 +41,7 @@ const countries = (count) => (count === 1 ? '1 country' : `${count} countries`);
  * Its photos are the guides' own, credited on the credits page.
  */
 function MonthPageHeader({ page }) {
+  const us = useUsDates();
   const label = MONTH_LABELS[page.month - 1];
   const title = `Where to go in ${label}`;
   // On two lines "Where to go" over "in April": a no-break space holds "to go" together
@@ -102,7 +105,7 @@ function MonthPageHeader({ page }) {
         ) : null}
         <div className='grid justify-items-start gap-1.5'>
           <dt className='guide-muted text-xs uppercase tracking-xl'>Last checked</dt>
-          <dd className='py-1.5 text-lg font-semibold'>{formatDay(page.lastChecked) || 'Not yet'}</dd>
+          <dd className='py-1.5 text-lg font-semibold'>{formatDay(page.lastChecked, { us }) || 'Not yet'}</dd>
         </div>
       </dl>
     </PrintsHero>

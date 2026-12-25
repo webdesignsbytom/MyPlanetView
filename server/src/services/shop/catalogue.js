@@ -10,10 +10,11 @@ import { currencyOf } from '../../utils/constants/plans.js';
 import { shopRate } from './exchangeRates.js';
 import { getPrintFiles, getVariantCosts } from './printfulApi.js';
 import { printfulConfig, printfulEnabled, shopOpen } from './printfulConfig.js';
+import { HOUR_MS, MINUTE_MS } from '../../utils/time.js';
 
-const FRESH_MS = 6 * 60 * 60 * 1000;
+const FRESH_MS = 6 * HOUR_MS;
 // A read that failed is tried again sooner
-const RETRY_MS = 10 * 60 * 1000;
+const RETRY_MS = 10 * MINUTE_MS;
 
 let kept = null;
 let inFlight = null;

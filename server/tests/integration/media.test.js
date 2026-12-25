@@ -164,6 +164,8 @@ describe('avatar', () => {
     const { key: wrongType } = await upload(user.agent, 'avatar');
     await prisma.mediaItem.update({ where: { key: wrongType }, data: { contentType: 'text/html' } });
     expect((await setAvatar(wrongType)).status).toBe(400);
+    // A NUL in the key (Postgres refuses one in a query) is a bad key, not a 500
+    expect((await setAvatar(`${wrongType}\u0000`)).status).toBe(400);
 
     const { key } = await upload(user.agent, 'avatar', { contentType: 'image/webp', put: { bytes: 2048, contentType: 'image/webp' } });
     expect(key).toMatch(/\.webp$/);

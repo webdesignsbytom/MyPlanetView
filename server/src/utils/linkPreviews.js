@@ -8,6 +8,8 @@
 import crypto from 'node:crypto';
 import { normaliseShareCode } from './shareCodes.js';
 import { BusinessName } from './constants/siteConstants.js';
+import { formatDay } from './dates.js';
+import { pluralCount } from './plural.js';
 
 // The links with a preview, each its page's address and the kind of thing it opens. Never
 // invites, gifts, unsubscribe or reset links: their tokens stay out of previews.
@@ -48,17 +50,13 @@ export function parsePreviewPath(input) {
   return null;
 }
 
-const plural = (n, one, many = `${one}s`) => `${Number(n || 0).toLocaleString('en-GB')} ${n === 1 ? one : many}`;
-const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const DAY_YEAR = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-
 /** "1 Jan – 31 Dec 2026", "28 Dec 2025 – 3 Jan 2026", or "" without both days. */
 export function dateRangeWords(from, to) {
   const start = from ? new Date(from) : null;
   const end = to ? new Date(to) : null;
   if (!start || !end || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return '';
   const sameYear = start.getUTCFullYear() === end.getUTCFullYear();
-  return `${(sameYear ? DAY : DAY_YEAR).format(start)} – ${DAY_YEAR.format(end)}`;
+  return `${formatDay(start, { year: !sameYear })} – ${formatDay(end)}`;
 }
 
 /** "France, Italy and 2 more" from place names, or "". */
@@ -82,8 +80,8 @@ const cut = (text, max) => {
 export function previewWords(facts) {
   switch (facts.kind) {
     case 'map': {
-      const counts = [plural(facts.countries, 'country', 'countries'), plural(facts.continents, 'continent')];
-      if (facts.photos) counts.push(plural(facts.photos, 'photo'));
+      const counts = [pluralCount(facts.countries, 'country', 'countries'), pluralCount(facts.continents, 'continent')];
+      if (facts.photos) counts.push(pluralCount(facts.photos, 'photo'));
       return {
         title: facts.name,
         description: `${counts.join(' · ')}. A travel map on ${BusinessName}.`,
@@ -104,7 +102,7 @@ export function previewWords(facts) {
     }
     case 'challenge': {
       const dates = dateRangeWords(facts.startsOn, facts.endsOn);
-      const people = plural(facts.memberCount, 'person', 'people');
+      const people = pluralCount(facts.memberCount, 'person', 'people');
       return {
         title: facts.startedBy ? `${facts.startedBy} challenges you: ${facts.title}` : facts.title,
         pictureTitle: facts.title,
@@ -128,9 +126,9 @@ export function previewWords(facts) {
     case 'show':
       return {
         title: facts.title,
-        description: `A slideshow of ${plural(facts.photoCount, 'photo')} on ${BusinessName}.`,
+        description: `A slideshow of ${pluralCount(facts.photoCount, 'photo')} on ${BusinessName}.`,
         label: 'Slideshow',
-        detail: plural(facts.photoCount, 'photo'),
+        detail: pluralCount(facts.photoCount, 'photo'),
         imageAlt: `A slideshow: ${facts.title}`,
       };
     case 'postcard':
@@ -144,10 +142,10 @@ export function previewWords(facts) {
     case 'guess':
       return {
         title: facts.title,
-        description: `Guess where ${plural(facts.rounds, 'photo')} were taken, then see where you rank. A game from ${facts.mapName} on ${BusinessName}.`,
+        description: `Guess where ${pluralCount(facts.rounds, 'photo')} were taken, then see where you rank. A game from ${facts.mapName} on ${BusinessName}.`,
         label: 'Guess where I was',
-        detail: `${plural(facts.rounds, 'photo')} to place on the map`,
-        imageAlt: `A game: guess where ${plural(facts.rounds, 'photo')} were taken`,
+        detail: `${pluralCount(facts.rounds, 'photo')} to place on the map`,
+        imageAlt: `A game: guess where ${pluralCount(facts.rounds, 'photo')} were taken`,
       };
     default:
       return null;

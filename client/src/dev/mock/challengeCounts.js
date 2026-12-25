@@ -10,8 +10,8 @@ import { CAPITAL_SUGGESTION_KM, photoSquares } from './capitals';
 import { PLACE_POSITIONS, distanceKm, homeOf, tripDays, tripDistanceKm, untrippedKm } from './travelStats';
 import { tickPhotoIds } from './handlers/oneShots';
 import { landmarkById } from './views';
+import { DAY_MS } from '@/utils/functions/time';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const COUNTED = ['VISITED', 'LIVED'];
 const time = (value) => (value == null ? null : new Date(value).getTime());
 const earliest = (values) => {

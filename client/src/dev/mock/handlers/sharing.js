@@ -13,6 +13,7 @@ import { adsFor } from '../offers';
 import { shareLinkInvite } from './referrals';
 import { bucketItemsOf } from './photos';
 import { photoGroupsView, tripSeenView } from '../photoGroups';
+import { DAY_MS } from '@/utils/functions/time';
 
 // A co-owner (19 Nov 2026, docs/API.md "Co-owners"): maps only, one of the map's travellers
 const ROLES_FOR = { maps: ['VIEWER', 'EDITOR', 'CO_OWNER'], trips: ['VIEWER', 'EDITOR'] };
@@ -228,7 +229,7 @@ export function registerSharingRoutes() {
       }
       db.invites = db.invites.filter((i) => !(i[idField(kind)] === item.id && i.email === email && !i.acceptedAt));
       // A token, so the mock's invite page and sign-up can use it (the server emails it)
-      const invite = { id: newId(), email, role, travellerId, mapId: kind === 'maps' ? item.id : null, tripId: kind === 'trips' ? item.id : null, invitedById: me().id, token: `mock-invite-${newId()}`, expiresAt: new Date(Date.now() + 14 * 86400000).toISOString(), acceptedAt: null };
+      const invite = { id: newId(), email, role, travellerId, mapId: kind === 'maps' ? item.id : null, tripId: kind === 'trips' ? item.id : null, invitedById: me().id, token: `mock-invite-${newId()}`, expiresAt: new Date(Date.now() + 14 * DAY_MS).toISOString(), acceptedAt: null };
       db.invites.push(invite);
       return ok({ invite: inviteView(invite) }, 201);
     });

@@ -5,10 +5,10 @@ import { deleteAsset, getAsset, listAssets } from './streamApi.js';
 import { signStreamToken, streamUrls, videoStateFrom, videoTooLong } from '../../utils/streamTokens.js';
 import { findStreamUidsIn, updateVideoByStreamUid } from '../../domain/photos.js';
 import { PHOTO_URL_TTL_SECONDS } from '../../utils/constants/mediaConstants.js';
+import { HOUR_MS } from '../../utils/time.js';
 
 // An upload link lasts this long; a Mux video with no row is only an orphan after it
 export const VIDEO_UPLOAD_HOURS = 6;
-const HOUR_MS = 60 * 60 * 1000;
 
 // A token is the same for the same video, kind, size and hour, and signing is the slow
 // part of a list of videos: tokens are kept for reuse (all dropped when there are too many)

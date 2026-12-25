@@ -6,6 +6,7 @@ import { COUNTED_VISIT_STATUSES, parseDateOnly, toDateOnly } from './travelValid
 import { isSpecialPlace } from './specialPlaces.js';
 import { isRegion } from './regionPlaces.js';
 import { countedCountryCodes } from './ukNations.js';
+import { DAY_MS } from './time.js';
 
 export const RECAP_FIRST_YEAR = 1900;
 // How many of each the reply lists (the counts are whole)
@@ -26,7 +27,6 @@ export const yearRange = (year) => ({ from: new Date(Date.UTC(year, 0, 1)), to: 
 // A range's longest: a year with a 29 February in it (8 Dec 2026, the user's wish: the year
 // since a birthday, as the New Year's is the calendar year)
 export const RECAP_RANGE_MAX_DAYS = 366;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 // A day as `YYYY-MM-DD` (UTC midnight), a real date, else null
 const dayOf = (value) => (typeof value === 'string' && value ? parseDateOnly(value).value ?? null : null);

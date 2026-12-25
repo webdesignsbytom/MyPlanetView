@@ -55,6 +55,7 @@
 // &ids=Q142|Q38&props=claims (the first 20's facts were read this way, 16 Nov 2026).
 //
 // The checks a file must pass are in countryContentChecks.js (the build scripts run them).
+import { DATE_ONLY } from '../functions/dates.js';
 
 export const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -134,10 +135,11 @@ export function monthNumbersText(numbers, options) {
   return formatMonthRuns(monthRuns(MONTH_NAMES, (_, index) => wanted.has(index + 1)), options);
 }
 
-// '2026-11-16' -> '16 November 2026' (no Date or Intl: the same text at build and in the
-// browser, so the pre-rendered page hydrates)
-export function formatDay(day) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || ''));
+// '2026-11-16' -> '16 November 2026', with `us` (Americans: hooks/useUsDates.js) '11/16/2026'
+// (no Date or Intl: the same text at build and in the browser, so the pre-rendered page hydrates)
+export function formatDay(day, { us = false } = {}) {
+  const match = DATE_ONLY.exec(String(day || ''));
   if (!match) return '';
+  if (us) return `${match[2]}/${match[3]}/${match[1]}`;
   return `${Number(match[3])} ${MONTH_NAMES[Number(match[2]) - 1]} ${match[1]}`;
 }

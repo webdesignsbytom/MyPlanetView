@@ -2,10 +2,10 @@
 // rules (server/src/utils/mapBin.js), copied and compared by a test. A deleted map leaves
 // db.maps for db.binnedMaps, so every lookup misses it, as the server's LIVE_MAP filter does.
 import { MAP_BIN_DAYS } from '@/utils/map/mapBin';
+import { DAY_MS } from '@/utils/functions/time';
 
 export { MAP_BIN_DAYS };
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const time = (value) => new Date(value).getTime();
 
 export const binPurgeAt = (deletedAt) => new Date(time(deletedAt) + MAP_BIN_DAYS * DAY_MS);

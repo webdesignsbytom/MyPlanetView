@@ -13,6 +13,9 @@ import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
 import { COMPARE_COLOURS } from '@/utils/constants/brandColours';
 import { LANDMARK_ICON_FILES } from '@/utils/map/landmarkIconFiles';
 import { landmarkIconKind } from '@/utils/map/landmarkIconKinds';
+import { formatDay } from '@/utils/functions/dates';
+import { usesUsDates } from '@/utils/functions/usDates';
+import { plural, pluralCount, pluralWord } from '@/utils/functions/plural';
 
 /** The three tickets, as the share cards have them. */
 export const TICKET_LOOK_NAMES = Object.freeze([
@@ -24,14 +27,22 @@ export const TICKET_LOOK_NAMES = Object.freeze([
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const nameOf = (code) => COUNTRY_BY_CODE[code]?.name ?? code;
-const plural = (n, one, many) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
+
 const dayOf = (iso) => {
   const d = new Date(iso);
   return { day: d.getUTCDate(), month: d.getUTCMonth(), year: d.getUTCFullYear() };
 };
+// "14 NOV 2026", for Americans "11/14/2026"
 const shortDate = (iso) => {
+  if (usesUsDates()) return formatDay(iso, { us: true });
   const { day, month, year } = dayOf(iso);
   return `${day} ${MONTHS[month]} ${year}`;
+};
+// "14 November 2026", for Americans "11/14/2026"
+const longDate = (iso) => {
+  if (usesUsDates()) return formatDay(iso, { us: true });
+  const { day, month, year } = dayOf(iso);
+  return `${day} ${MONTH_NAMES[month]} ${year}`;
 };
 
 async function ready() {
@@ -293,7 +304,7 @@ const mapNumbers = (map) => {
   const n = map.stats?.countries ?? map.visits.length;
   const exact = (n / (map.stats?.countriesInWorld || 195)) * 100;
   const share = exact < 10 ? Math.round(exact * 10) / 10 : Math.round(exact);
-  return { n, share, items: [{ value: n, label: n === 1 ? 'Country' : 'Countries' }, { value: map.stats?.continents ?? 0, label: 'Continents' }, { value: `${share}%`, label: 'Of the world' }] };
+  return { n, share, items: [{ value: n, label: pluralWord(n, 'Country', 'Countries') }, { value: map.stats?.continents ?? 0, label: 'Continents' }, { value: `${share}%`, label: 'Of the world' }] };
 };
 const mapCodes = (map) => map.visits.map((v) => v.countryCode);
 
@@ -350,7 +361,7 @@ export async function ticketPhoneWallpaperCanvas(look, map, { width = 1290, heig
   P.drawTicket(ctx, { x, y: top, w: tw, h: bottom - top, from: L.from, to: L.to, py: perf, pr: 30 });
   P.perforation(ctx, x + 40, x + tw - 40, perf, L.perf);
   P.barcode(ctx, x + 64, top + 50, 270, 40, 5, c.strip);
-  say(ctx, `${n} ${n === 1 ? 'country' : 'countries'}`, { x: x + tw - 64, y: top + 82, width: 420, max: 28, colour: c.strip, spacing: 2, align: 'right' });
+  say(ctx, plural(n, 'country', 'countries'), { x: x + tw - 64, y: top + 82, width: 420, max: 28, colour: c.strip, spacing: 2, align: 'right' });
   let y = top + 170;
   if (c.window) {
     say(ctx, 'Admit one', { x: w / 2, y: top + 160, width: tw - 200, max: 36, colour: L.sub, spacing: 10 });
@@ -358,7 +369,7 @@ export async function ticketPhoneWallpaperCanvas(look, map, { width = 1290, heig
   }
   say(ctx, 'My travel map', { x: w / 2, y, width: tw - 160, max: 30, colour: L.sub, spacing: 7 });
   say(ctx, map.name, { x: w / 2, y: y + 112, width: tw - 140, max: 104, min: 50, colour: L.ink });
-  say(ctx, `${plural(map.stats?.continents ?? 0, 'continent', 'continents')} · ${share}% of the world`, { x: w / 2, y: y + 184, width: tw - 160, max: 40, colour: L.sub, weight: 'italic 400' });
+  say(ctx, `${pluralCount(map.stats?.continents ?? 0, 'continent', 'continents')} · ${share}% of the world`, { x: w / 2, y: y + 184, width: tw - 160, max: 40, colour: L.sub, weight: 'italic 400' });
   // The world, as wide as the ticket
   const mapTop = y + 224;
   const mapH = 600;
@@ -477,7 +488,7 @@ export async function ticketPosterCanvas(look, map, { width = 1414, height = nul
   if (!names) stubStats(ctx, { cx: scx, top: sTop, bottom: y + h - 150, width: stubW - 80, items, c, figure: 80 });
   else {
     say(ctx, String(n), { x: scx, y: sTop + 74, width: stubW - 80, max: 80, colour: L.ink });
-    say(ctx, n === 1 ? 'Country' : 'Countries', { x: scx, y: sTop + 114, width: stubW - 80, max: 22, colour: L.muted, spacing: 3 });
+    say(ctx, pluralWord(n, 'Country', 'Countries'), { x: scx, y: sTop + 114, width: stubW - 80, max: 22, colour: L.muted, spacing: 3 });
     ctx.fillStyle = L.rule;
     ctx.fillRect(scx - (stubW - 80) * 0.28, sTop + 146, (stubW - 80) * 0.56, 2);
     const listed = mapCodes(map).map(nameOf).sort((a, b) => a.localeCompare(b));
@@ -533,7 +544,7 @@ export async function drawTicketStory(kind, look, { recap, map, photos = [], occ
     P.yearStackCard(
       ctx,
       cardLayout('story'),
-      { ...card.ticket, kicker: 'The trips', title: plural(trips, 'trip', 'trips'), tagline: recap.moments ? `and ${plural(recap.moments, 'moment', 'moments')}` : '', stats: [{ value: trips, label: trips === 1 ? 'Trip' : 'Trips' }, { value: recap.moments, label: 'Moments' }, { value: recap.countries, label: 'Countries' }] },
+      { ...card.ticket, kicker: 'The trips', title: pluralCount(trips, 'trip', 'trips'), tagline: recap.moments ? `and ${pluralCount(recap.moments, 'moment', 'moments')}` : '', stats: [{ value: trips, label: pluralWord(trips, 'Trip', 'Trips') }, { value: recap.moments, label: 'Moments' }, { value: recap.countries, label: 'Countries' }] },
       look,
     );
     return canvasPng(canvas);
@@ -546,14 +557,14 @@ export async function drawTicketStory(kind, look, { recap, map, photos = [], occ
         ? 'Happy New Year! Here’s my year in travel.'
         : 'My year in travel';
     const title = birthday && age ? `My year at ${age}` : String(recap.year);
-    const { area, c, finish } = storyTicket(ctx, look, { kicker: map.name, title, tagline: greeting, corner: plural(trips, 'trip', 'trips').toUpperCase() });
+    const { area, c, finish } = storyTicket(ctx, look, { kicker: map.name, title, tagline: greeting, corner: pluralCount(trips, 'trip', 'trips').toUpperCase() });
     // The world, the year's countries named under it
     openWorld(ctx, { ...area, height: area.height - 90 }, recap.places, c, map.splitUk);
     say(ctx, recap.places.map(nameOf).join('  ·  '), { x: area.x + area.width / 2, y: area.y + area.height - 20, width: area.width, max: 34, min: 20, colour: c.L.sub, weight: 'italic 400' });
     finish(card.stats);
   } else if (kind === 'places') {
     const fresh = recap.newCountries.length;
-    const s = storyTicket(ctx, look, { kicker: 'The places', title: plural(recap.countries, 'country', 'countries'), tagline: fresh ? `${fresh} of them new` : '', corner: plural(recap.continents, 'continent', 'continents').toUpperCase() });
+    const s = storyTicket(ctx, look, { kicker: 'The places', title: pluralCount(recap.countries, 'country', 'countries'), tagline: fresh ? `${fresh} of them new` : '', corner: pluralCount(recap.continents, 'continent', 'continents').toUpperCase() });
     P.countryTiles(ctx, s.g, { countries: card.ticket.countries }, { top: s.g.areaTop, bottom: s.g.areaBottom });
     s.finish([
       { value: recap.countries, label: 'Countries' },
@@ -561,7 +572,7 @@ export async function drawTicketStory(kind, look, { recap, map, photos = [], occ
       { value: recap.continents, label: 'Continents' },
     ]);
   } else if (kind === 'photos') {
-    const { area, finish } = storyTicket(ctx, look, { kicker: 'The photos', title: plural(recap.photos, 'photo', 'photos'), tagline: recap.videos ? `and ${plural(recap.videos, 'video', 'videos')}` : '', corner: `${recap.year}` });
+    const { area, finish } = storyTicket(ctx, look, { kicker: 'The photos', title: pluralCount(recap.photos, 'photo', 'photos'), tagline: recap.videos ? `and ${pluralCount(recap.videos, 'video', 'videos')}` : '', corner: `${recap.year}` });
     const pw = area.width * 0.74;
     const ph = pw * 0.66;
     const step = (area.height - ph) / 2;
@@ -572,7 +583,7 @@ export async function drawTicketStory(kind, look, { recap, map, photos = [], occ
   } else if (kind === 'stamps') {
     const landmarks = recap.stamps?.landmarks ?? [];
     const countries = new Set(landmarks.map((l) => l.countryCode)).size;
-    const { area, c, finish } = storyTicket(ctx, look, { kicker: 'Landmarks stamped', title: plural(recap.stamps?.count ?? 0, 'stamp', 'stamps'), tagline: `in ${plural(countries, 'country', 'countries')}`, corner: `${recap.year}` });
+    const { area, c, finish } = storyTicket(ctx, look, { kicker: 'Landmarks stamped', title: pluralCount(recap.stamps?.count ?? 0, 'stamp', 'stamps'), tagline: `in ${pluralCount(countries, 'country', 'countries')}`, corner: `${recap.year}` });
     passportStamps(ctx, area, landmarks.map((l, k) => ({ top: l.name, foot: nameOf(l.countryCode), band: String(recap.year), icon: icons[k] })), c, 11);
     finish([
       { value: recap.stamps?.count ?? 0, label: 'Landmarks' },
@@ -602,11 +613,11 @@ export function frameCanvas(draw) {
 export function revealFrame(ctx, look, { name, splitUk = false, codes, count = codes.length, latest = null, inWorld = 195, ending = null }) {
   const year = latest?.year ? String(latest.year) : '';
   const reached = latest ? `${nameOf(latest.code)}${year ? `, ${year}` : ''}` : '';
-  const { area, c, finish } = storyTicket(ctx, look, { kicker: name, title: plural(count, 'country', 'countries'), tagline: ending ?? reached, corner: year });
+  const { area, c, finish } = storyTicket(ctx, look, { kicker: name, title: pluralCount(count, 'country', 'countries'), tagline: ending ?? reached, corner: year });
   openWorld(ctx, area, codes, c, splitUk);
   const share = (count / (inWorld || 195)) * 100;
   finish([
-    { value: count, label: count === 1 ? 'Country' : 'Countries' },
+    { value: count, label: pluralWord(count, 'Country', 'Countries') },
     { value: `${count ? Math.max(1, share < 10 ? Math.round(share * 10) / 10 : Math.round(share)) : 0}%`, label: 'Of the world' },
     ...(year ? [{ value: year, label: 'Year' }] : []),
   ]);
@@ -640,8 +651,8 @@ function slideshowNumbers(photos) {
     codes,
     span: first === null ? '' : first === last ? String(first) : `${first} – ${last}`,
     items: [
-      { value: photos.length, label: photos.length === 1 ? 'Photo' : 'Photos' },
-      { value: codes.length, label: codes.length === 1 ? 'Country' : 'Countries' },
+      { value: photos.length, label: pluralWord(photos.length, 'Photo', 'Photos') },
+      { value: codes.length, label: pluralWord(codes.length, 'Country', 'Countries') },
       ...(first === null ? [] : [{ value: last - first + 1, label: last === first ? 'Year' : 'Years' }]),
     ],
   };
@@ -650,7 +661,7 @@ function slideshowNumbers(photos) {
 /** The slideshow's first slide: the world with its photos' countries, and how many. */
 export function slideshowIntroFrame(ctx, look, { name, splitUk = false, photos }) {
   const { codes, span, items } = slideshowNumbers(photos);
-  const { area, c, finish } = storyTicket(ctx, look, { kicker: 'A travel film', title: name, tagline: `${plural(photos.length, 'photo', 'photos')} · ${plural(codes.length, 'country', 'countries')}`, corner: span });
+  const { area, c, finish } = storyTicket(ctx, look, { kicker: 'A travel film', title: name, tagline: `${pluralCount(photos.length, 'photo', 'photos')} · ${pluralCount(codes.length, 'country', 'countries')}`, corner: span });
   openWorld(ctx, area, codes, c, splitUk);
   finish(items);
 }
@@ -665,7 +676,7 @@ export function slideshowTitleFrame(ctx, look, { code, photos, stop = 1, stops =
   const when = first ? dayOf(first.takenAt) : null;
   const { area, c, finish } = storyTicket(ctx, look, { kicker: 'Next stop', title: nameOf(code), tagline: when ? `${MONTH_NAMES[when.month]} ${when.year}` : '', corner: `STOP ${stop} OF ${stops}` });
   P.placeShape(ctx, code, { x: area.x + 40, y: area.y + 20, w: area.width - 80, h: area.height - 40 }, { x: area.x, y: area.y, w: area.width, h: area.height }, c.shape);
-  finish([{ value: here.length, label: here.length === 1 ? 'Photo' : 'Photos' }, ...(first ? [{ value: shortDate(first.takenAt).replace(/ \d{4}$/, ''), label: 'Arrived' }] : [])]);
+  finish([{ value: here.length, label: pluralWord(here.length, 'Photo', 'Photos') }, ...(first ? [{ value: shortDate(first.takenAt).replace(/[ /]\d{4}$/, ''), label: 'Arrived' }] : [])]);
 }
 
 /** The slideshow's last slide: "The end", up to four of its photos as prints, its numbers. */
@@ -751,7 +762,7 @@ export const passportStampWords = (page) => {
   const country = nameOf(page.countryCode);
   return (page.stamps ?? []).map((s) => {
     const d = dayOf(s.stampedOn);
-    return { top: s.name, foot: s.isUnesco ? `${country} · UNESCO` : country, band: Number.isFinite(d.year) ? `${d.day} ${MONTHS[d.month]} ${d.year}` : '' };
+    return { top: s.name, foot: s.isUnesco ? `${country} · UNESCO` : country, band: Number.isFinite(d.year) ? shortDate(s.stampedOn) : '' };
   });
 };
 
@@ -766,11 +777,11 @@ export const stampIconsOf = (stamps) => Promise.all((stamps ?? []).map(stampIcon
 export function passportPageFrame(ctx, look, { page, index = 0, count = 1 }) {
   const entered = page.enteredOn ? dayOf(page.enteredOn) : null;
   const known = entered && Number.isFinite(entered.year);
-  const tagline = !known ? '' : page.status === 'LIVED' ? `Lived here since ${entered.year}` : `Entered ${entered.day} ${MONTH_NAMES[entered.month]} ${entered.year}`;
+  const tagline = !known ? '' : page.status === 'LIVED' ? `Lived here since ${entered.year}` : `Entered ${longDate(page.enteredOn)}`;
   const { area, c, finish } = storyTicket(ctx, look, { kicker: 'My passport', title: nameOf(page.countryCode), tagline, corner: `PAGE ${index + 1} OF ${count}` });
   const stamps = page.stamps ?? [];
   finish([
-    { value: stamps.length, label: stamps.length === 1 ? 'Landmark' : 'Landmarks' },
+    { value: stamps.length, label: pluralWord(stamps.length, 'Landmark', 'Landmarks') },
     { value: stamps.filter((s) => s.isUnesco).length, label: 'UNESCO' },
     ...(known ? [{ value: String(entered.year), label: page.status === 'LIVED' ? 'Since' : 'Entered' }] : []),
   ]);
@@ -815,11 +826,11 @@ export async function drawTicketPassport(look, at, passport) {
 export function passportCoverFrame(ctx, look, { name, pages, splitUk = false, ending = null }) {
   const codes = pages.map((page) => page.countryCode);
   const stamps = pages.reduce((sum, page) => sum + (page.stamps?.length ?? 0), 0);
-  const { area, c, finish } = storyTicket(ctx, look, { kicker: name, title: 'My passport', tagline: ending ?? `${plural(pages.length, 'page', 'pages')} · ${plural(stamps, 'stamp', 'stamps')}`, corner: `${pages.length} ${pages.length === 1 ? 'PAGE' : 'PAGES'}` });
+  const { area, c, finish } = storyTicket(ctx, look, { kicker: name, title: 'My passport', tagline: ending ?? `${pluralCount(pages.length, 'page', 'pages')} · ${pluralCount(stamps, 'stamp', 'stamps')}`, corner: `${pages.length} ${pluralWord(pages.length, 'PAGE', 'PAGES')}` });
   openWorld(ctx, area, codes, c, splitUk);
   finish([
-    { value: pages.length, label: pages.length === 1 ? 'Page' : 'Pages' },
-    { value: stamps, label: stamps === 1 ? 'Stamp' : 'Stamps' },
+    { value: pages.length, label: pluralWord(pages.length, 'Page', 'Pages') },
+    { value: stamps, label: pluralWord(stamps, 'Stamp', 'Stamps') },
   ]);
 }
 

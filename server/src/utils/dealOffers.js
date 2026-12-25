@@ -4,6 +4,8 @@
 // coupon and the email's words. The client's copy is client/src/utils/plans/dealOffers.js
 // (compared by a test). The rows are domain/dealOffers.js's, the sending services/billing/dealOffers.js's.
 import { DEFAULT_CURRENCY, PAID_PLAN_IDS, currencyOf, formatPrice, planOf, planPrice } from './constants/plans.js';
+import { DAY_MS } from './time.js';
+import { dayStartOf, formatDay } from './dates.js';
 
 // 25% off a paid plan for as long as they keep it (the user: "the same as a founding member")
 export const DEAL_PERCENT_OFF = 25;
@@ -16,8 +18,6 @@ export const DEAL_FIRST_AFTER_DAYS = 30;
 // A run's share of the day's emails, and its time
 export const DEAL_MAX_EMAILS = 20;
 export const DEAL_BUDGET_MS = 8_000;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * A paid plan's price with the offer, in `currency`'s smallest unit: the usual price less
@@ -41,7 +41,7 @@ export const dealPricesView = (percentOff = DEAL_PERCENT_OFF, currency = DEFAULT
  * on Tuesday 16 March" means the whole of that day.
  */
 export const dealEndsAt = (sentAt = new Date()) =>
-  new Date(Date.UTC(sentAt.getUTCFullYear(), sentAt.getUTCMonth(), sentAt.getUTCDate()) + DEAL_DAYS * DAY_MS);
+  new Date(dayStartOf(sentAt) + DEAL_DAYS * DAY_MS);
 
 /** Before this, an account may have had no other offer (the run's "one every 90 days"). */
 export const dealGapStart = (now = new Date()) => new Date(now.getTime() - DEAL_EVERY_DAYS * DAY_MS);
@@ -81,8 +81,7 @@ export const dealCoupon = (percentOff = DEAL_PERCENT_OFF) => ({
   create: { percent_off: percentOff, duration: 'forever', name: `Special offer: ${percentOff}% off for as long as you keep it` },
 });
 
-const dayWords = (date) =>
-  new Date(date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const dayWords = (date) => formatDay(date, { weekday: 'long', month: 'long', year: false });
 
 /**
  * The email's words: `{ subject, preheader, headline, endsText, plans: [{ name, month, year,

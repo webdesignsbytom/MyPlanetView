@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getPhoto, getPhotoPage, movePhoto as movePhotoRequest } from '@/api/travelApi';
 // Utils
 import { inFlight, prefetch, recall, remember, rememberIfMissing } from '@/utils/data/panelCache';
+import { MINUTE_MS } from '@/utils/functions/time';
 
 // The list with `photoId` moved to straight after `afterId` (first when it's null)
 const placeAfter = (list, photoId, afterId) => {
@@ -17,7 +18,7 @@ const placeAfter = (list, photoId, afterId) => {
 // asked about again (the server then asks Mux) after these waits, then every last one,
 // for as long as the list is open and the tab is showing, up to VIDEO_CHECK_FOR_MS.
 const VIDEO_CHECK_WAITS_MS = [5000, 10000, 20000, 30000];
-const VIDEO_CHECK_FOR_MS = 20 * 60 * 1000;
+const VIDEO_CHECK_FOR_MS = 20 * MINUTE_MS;
 const isProcessingVideo = (photo) => photo.kind === 'VIDEO' && photo.videoState === 'PROCESSING';
 
 // `display` is part of the key: a page fetched without the screen-sized copies (the hover

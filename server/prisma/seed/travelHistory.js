@@ -38,12 +38,13 @@ import { POSTCARD_DEFAULT_FRONT_FONT, POSTCARD_DEFAULT_MESSAGE_FONT } from '../.
 import { generateShareCode } from '../../src/utils/shareCodes.js';
 import { isUkNation, ukNationAt, UK } from '../../src/utils/ukNations.js';
 import { day } from './travel.js';
+import { DAY_MS, HOUR_MS, MINUTE_MS } from '../../src/utils/time.js';
+import { toDateOnly } from '../../src/utils/dates.js';
 
 const MEDIA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../assets/media');
 /** The repo's pictures: the postcards' photos and the landmark list's. */
 export const MEDIA_PICTURE_DIRS = { postcard: path.join(MEDIA_DIR, 'postcardPhotos'), landmark: path.join(MEDIA_DIR, 'landmarkPhotos') };
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const UPLOAD_AT_ONCE = 8;
 const ROWS_AT_ONCE = 500;
 const CONTENT_TYPE = 'image/webp';
@@ -206,7 +207,7 @@ export function plannedHistoryPhotos({ trips, loose = [], seed = 1988 }) {
       const n = seen.get(photo.day) ?? 0;
       seen.set(photo.day, n + 1);
       const minutes = 8 * 60 + Math.round(((n + random()) / byDay.get(photo.day)) * 11 * 60);
-      return { ...photo, trip: trip.key, takenAt: new Date(photo.day + minutes * 60 * 1000) };
+      return { ...photo, trip: trip.key, takenAt: new Date(photo.day + minutes * MINUTE_MS) };
     });
     taken.sort((a, b) => a.takenAt - b.takenAt);
     if (trip.hidden) {
@@ -214,16 +215,16 @@ export function plannedHistoryPhotos({ trips, loose = [], seed = 1988 }) {
       if (last) last.hidden = true;
     }
     // Uploaded the day after the trip ended, in the order taken (the active trip's as it goes)
-    const uploaded = trip.status === 'ACTIVE' ? null : day(trip.endDate).getTime() + DAY_MS + 18 * 60 * 60 * 1000;
+    const uploaded = trip.status === 'ACTIVE' ? null : day(trip.endDate).getTime() + DAY_MS + 18 * HOUR_MS;
     taken.forEach((photo, i) => {
-      photo.uploadAt = new Date((uploaded ?? photo.takenAt.getTime() + 60 * 60 * 1000) + i * 1000);
+      photo.uploadAt = new Date((uploaded ?? photo.takenAt.getTime() + HOUR_MS) + i * 1000);
     });
     photos.push(...taken);
   }
   for (const set of loose) {
     const days = daysBetween(set.on, set.on);
     for (let i = 0; i < set.count; i += 1) {
-      const takenAt = new Date(days[0] + Math.floor(i / 3) * DAY_MS + (10 * 60 + i * 47 + Math.round(random() * 30)) * 60 * 1000);
+      const takenAt = new Date(days[0] + Math.floor(i / 3) * DAY_MS + (10 * 60 + i * 47 + Math.round(random() * 30)) * MINUTE_MS);
       const slug = set.landmark ?? set.look;
       photos.push({
         landmark: set.landmark ?? null,
@@ -391,7 +392,7 @@ export async function seedTravelHistory({
   for (const trip of trips.filter((t) => t.status === 'COMPLETED')) {
     for (const stop of trip.stops) markVisit(stop.countryCode, stop.arriveOn ?? trip.startDate, 'TRIP');
   }
-  for (const photo of photos) markVisit(photo.countryCode, photo.takenAt.toISOString().slice(0, 10), 'PHOTO');
+  for (const photo of photos) markVisit(photo.countryCode, toDateOnly(photo.takenAt), 'PHOTO');
   for (const visit of history.visits ?? []) {
     visits.set(visit.countryCode, {
       countryCode: visit.countryCode,

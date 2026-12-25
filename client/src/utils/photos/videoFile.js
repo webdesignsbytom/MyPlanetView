@@ -12,6 +12,7 @@
 // is refused, never uploaded.
 //
 // Pure (no DOM): the e2e suite runs it in Node too (tests/e2e-app/videos.spec.js).
+import { DAY_MS } from '../functions/time.js';
 
 export const VIDEO_CHECK_FAILED = 'This video couldn’t be checked for its location, so it wasn’t uploaded.';
 export const VIDEO_HAS_GPS_TRACK =
@@ -290,7 +291,7 @@ function recordedAt(bytes, mvhd, now = Date.now()) {
   if (mvhd.end - mvhd.body < (version === 1 ? 12 : 8)) return null;
   const seconds = version === 1 ? Number(view.getBigUint64(mvhd.body + 4)) : view.getUint32(mvhd.body + 4);
   const ms = (seconds - QUICKTIME_EPOCH_OFFSET) * 1000;
-  return ms >= Date.UTC(1990, 0, 1) && ms <= now + 86_400_000 ? new Date(ms).toISOString() : null;
+  return ms >= Date.UTC(1990, 0, 1) && ms <= now + DAY_MS ? new Date(ms).toISOString() : null;
 }
 
 /**

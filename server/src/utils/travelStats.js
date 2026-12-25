@@ -10,9 +10,9 @@
 // each visited country no completed trip reached, home and back (24 Nov 2026).
 import { placeOnMap } from './ukNations.js';
 import { PARENT_PLACE } from './specialPlaces.js';
+import { DAY_MS } from './time.js';
 
 const EARTH_RADIUS_KM = 6371.0088;
-const DAY_MS = 24 * 60 * 60 * 1000;
 const rad = (deg) => (deg * Math.PI) / 180;
 
 /** The great-circle distance between two positions (`{ latitude, longitude }`), in km. */

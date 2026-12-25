@@ -11,6 +11,7 @@ import { isOneShotKey } from '@/utils/oneShots/oneShotItems';
 import { oneShotSuggestions, parseOneShotInput } from '@/utils/oneShots/oneShotRules';
 import { AIRPORT_DATA } from '@/utils/flights/airportData';
 import { airportFrom } from '@/utils/flights/airports';
+import { toDateOnly } from '@/utils/functions/dates';
 
 const NOT_FOUND = 'This map could not be found.';
 const SHARE_NOT_FOUND = 'This link has expired or was never shared with you.';
@@ -24,7 +25,6 @@ export const ONE_SHOT_MESSAGES = {
 };
 
 const findMap = (id) => getDb().maps.find((m) => m.id === id) || null;
-const day = (date) => (date ? new Date(date).toISOString().slice(0, 10) : null);
 
 /** A tick's photos (an older store's one `photoId` as a list of one). */
 export const tickPhotoIds = (tick) => tick.photoIds ?? (tick.photoId ? [tick.photoId] : []);
@@ -102,7 +102,7 @@ export function registerOneShotRoutes() {
     }
     if (photoIds && !photoIds.every((id) => db.photos.some((p) => p.id === id && p.mapId === map.id && p.kind !== 'VIDEO'))) return fail(400, ONE_SHOT_MESSAGES.photo);
     if (travellerIds && !travellerIds.every((id) => db.travellers.some((t) => t.id === id && t.mapId === map.id))) return fail(400, ONE_SHOT_MESSAGES.travellers);
-    if (fields.seenOn !== undefined) fields.seenOn = day(fields.seenOn);
+    if (fields.seenOn !== undefined) fields.seenOn = toDateOnly(fields.seenOn);
 
     db.oneShots ||= [];
     let tick = db.oneShots.find((t) => t.mapId === map.id && t.itemKey === params.itemKey);

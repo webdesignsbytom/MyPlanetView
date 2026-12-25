@@ -7,11 +7,11 @@
 // the site's.
 import { DEFAULT_CURRENCY, PAID_PLAN_IDS, formatPrice, planOf, planPrice } from '@/utils/constants/plans';
 import { formatDay } from '@/utils/functions/dates';
+import { DAY_MS } from '@/utils/functions/time';
 
 export const TRIAL_DAYS = 30;
 export const TRIAL_NOTICE_DAYS = Object.freeze({ week: 7, day: 1 });
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const time = (value) => (value instanceof Date ? value.getTime() : new Date(value).getTime());
 
 /** When a trial started at `now` ends: 30 days on, to the second. */

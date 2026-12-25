@@ -13,6 +13,7 @@ import TextInput from '@/components/ui/TextInput';
 import { CONTINENT_LABELS, COUNTRY_BY_CODE, countriesOnMap } from '@/utils/map/countries';
 import { countsAsVisited } from '@/utils/map/visitStatus';
 import { trackCountriesMarked } from '@/utils/analytics/siteActions';
+import { plural } from '@/utils/functions/plural';
 
 const CONTINENT_ORDER = ['EUROPE', 'ASIA', 'AFRICA', 'NORTH_AMERICA', 'SOUTH_AMERICA', 'OCEANIA', 'ANTARCTICA'];
 const plain = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -124,7 +125,7 @@ function QuickFillDialog({ mapId, splitUk = false, visitsByCode, first = false, 
         </FormField>
         <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-3'>
           <Button busy={busy} disabled={!count} onClick={save}>
-            {count ? `Add ${count} ${count === 1 ? 'country' : 'countries'} to my map` : 'Add them to my map'}
+            {count ? `Add ${plural(count, 'country', 'countries')} to my map` : 'Add them to my map'}
           </Button>
           <Button quiet onClick={onClose}>
             {first ? 'Skip' : 'Cancel'}

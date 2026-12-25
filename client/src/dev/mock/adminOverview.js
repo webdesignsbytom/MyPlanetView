@@ -5,8 +5,8 @@
 import { COUNTING_SUBSCRIPTION_STATUSES, planOf } from '@/utils/constants/plans';
 import { formatShareCode } from './store';
 import { dueReminders } from '@/utils/admin/reminders';
+import { DAY_MS } from '@/utils/functions/time';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const FOR_LIFE = '9999-12-31';
 const PAID_PLANS = ['REGULAR', 'PREMIUM'];
 const time = (value) => (value ? new Date(value).getTime() : 0);

@@ -18,6 +18,7 @@ import { countryName } from '@/utils/map/countries';
 import { formatMomentDate } from '@/utils/moments/momentDates';
 import { fetchPin, forgetPin, keptPin, loadPin, rememberPin } from '@/utils/map/pinDetailCache';
 import { PHOTO_FRAME } from '@/utils/photos/photoTile';
+import { plural } from '@/utils/functions/plural';
 
 const NAME_MAX = 80;
 const NOTES_MAX = 2000;
@@ -219,7 +220,7 @@ function PinPanel({ pinId = null, draft = null, source, mapId, canEdit = false, 
       ) : (
         <div className='grid gap-4' data-pin-panel={pin.id}>
           <p className='font-travel text-sm uppercase tracking-wide text-poster-brown'>
-            {countryName(pin.countryCode)} · {visits.length === 1 ? '1 visit' : `${visits.length} visits`}
+            {countryName(pin.countryCode)} · {plural(visits.length, 'visit')}
             {/* `hidden` comes to the map's editors only */}
             {pin.hidden === undefined ? '' : pin.hidden ? ' · only the map’s editors see it' : ' · shared'}
           </p>

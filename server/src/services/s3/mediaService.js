@@ -27,6 +27,7 @@ import {
   canAttachContactImage,
 } from '../../utils/media/uploadRules.js';
 import { DELETE_BATCH_MAX, chunk, deleteResult, distinctKeys, settleWithLimit } from '../../utils/media/batches.js';
+import { HOUR_MS, MINUTE_MS } from '../../utils/time.js';
 
 // The AWS SDK and the two bucket clients (s3public.js, s3private.js) load on first use,
 // not at start-up: most requests (sign-in, maps, trips without photos) never touch a
@@ -225,7 +226,7 @@ const resourceCfgForKey = (key) =>
  */
 export async function assertUnconfirmedUploadsUnder({ userId, resources, limit, adding = 1 }) {
   if (!userId) return;
-  const since = new Date(Date.now() - UNCONFIRMED_UPLOAD_WINDOW_HOURS * 60 * 60 * 1000);
+  const since = new Date(Date.now() - UNCONFIRMED_UPLOAD_WINDOW_HOURS * HOUR_MS);
   const pending = await countUnconfirmedUploads({ ownerId: userId, resources, since });
   if (pending + adding > limit) throw httpError(429, TOO_MANY_UNCONFIRMED_UPLOADS);
 }
@@ -585,8 +586,8 @@ export async function deleteOrphanUploads({
     throw new RangeError('deleteOrphanUploads: the ages must be positive numbers');
   }
   const now = Date.now();
-  const cutoff = new Date(now - olderThanHours * 60 * 60 * 1000);
-  const photoCutoff = new Date(now - photoOlderThanMinutes * 60 * 1000);
+  const cutoff = new Date(now - olderThanHours * HOUR_MS);
+  const photoCutoff = new Date(now - photoOlderThanMinutes * MINUTE_MS);
 
   const totals = { checked: 0, deleted: 0, failed: 0, batches: 0, complete: false };
   let after = null;

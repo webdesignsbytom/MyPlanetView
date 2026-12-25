@@ -6,8 +6,8 @@
 // so the admin overview's price numbers count it.
 import { prisma } from '../../src/prisma.js';
 import { seedAccounts } from './users.js';
+import { DAY_MS } from '../../src/utils/time.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const INTERVAL_DAYS = { MONTH: 30, YEAR: 365 };
 const INTERVALS = { REGULAR: 'MONTH', PREMIUM: 'YEAR' };
 

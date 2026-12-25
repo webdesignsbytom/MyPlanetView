@@ -1,4 +1,5 @@
 import { prisma } from '../prisma.js';
+import { parseDay, toDateOnly } from '../utils/dates.js';
 
 // Travel offers and their click tallies (docs/API.md, "Travel offers")
 
@@ -46,7 +47,7 @@ export const findOfferForClick = (id) =>
 
 /** One more click today (UTC) for an offer from a placement: one atomic statement. */
 export const countOfferClick = (offerId, placement, now = new Date()) => {
-  const day = now.toISOString().slice(0, 10);
+  const day = toDateOnly(now);
   return prisma.$executeRaw`
     INSERT INTO "offer_click_daily" ("offerId", "day", "placement", "count")
     VALUES (${offerId}, ${day}::date, ${placement}::"OfferPlacement", 1)
@@ -66,7 +67,7 @@ export const findOffersForViews = (ids) =>
  */
 export const countOfferViews = (rows, now = new Date()) => {
   if (!rows.length) return Promise.resolve(0);
-  const day = now.toISOString().slice(0, 10);
+  const day = toDateOnly(now);
   return prisma.$executeRaw`
     INSERT INTO "offer_view_daily" ("offerId", "day", "placement", "count")
     SELECT v."offerId", ${day}::date, v."placement", v."count"
@@ -83,7 +84,7 @@ export const countOfferViews = (rows, now = new Date()) => {
  * ("YYYY-MM-DD", both counted), for the admin's results (utils/offerResults.js).
  */
 export const findOfferResults = async (from, to) => {
-  const where = { day: { gte: new Date(`${from}T00:00:00Z`), lte: new Date(`${to}T00:00:00Z`) } };
+  const where = { day: { gte: new Date(parseDay(from)), lte: new Date(parseDay(to)) } };
   const select = { offerId: true, day: true, placement: true, count: true };
   const [offers, clicks, views] = await Promise.all([
     prisma.affiliateOffer.findMany({
@@ -120,7 +121,7 @@ export const findOffersWithClicks = async (since) => {
     const byDay = {};
     for (const r of rows) {
       byPlacement[r.placement] = (byPlacement[r.placement] ?? 0) + r.count;
-      const day = r.day.toISOString().slice(0, 10);
+      const day = toDateOnly(r.day);
       byDay[day] = (byDay[day] ?? 0) + r.count;
     }
     return {

@@ -31,6 +31,7 @@ describe('the offer results page', () => {
   it('says the span, with the year once unless it spans two', () => {
     expect(spanWords('2026-11-20', '2026-12-19')).toBe('20 Nov to 19 Dec 2026');
     expect(spanWords('2025-12-20', '2026-12-19')).toBe('20 Dec 2025 to 19 Dec 2026');
+    expect(spanWords('2026-11-20', '2026-12-19', { us: true })).toBe('11/20/2026 to 12/19/2026');
   });
 
   it('lists the offers seen or clicked; the spreadsheets have every offer, never a formula', () => {

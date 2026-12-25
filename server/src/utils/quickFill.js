@@ -5,13 +5,12 @@
 // photo. Pure, so tested on its own (tests/quickFill.test.js).
 import { parseDateOnly } from './travelValidation.js';
 import { placeOnMap } from './ukNations.js';
+import { DAY_MS } from './time.js';
 
 // At most this many countries ticked at once (more than the world has)
 export const QUICK_FILL_MAX = 300;
 // A photo's date before this is a camera that was never set (and the visits' dates start here)
 const EARLIEST_DAY = Date.UTC(1900, 0, 1);
-// A day ahead of UTC's today: a photo taken this evening east of Greenwich
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * The body of a quick fill: `{ countryCodes, livedCodes?, firstVisits? }`, `livedCodes` those
@@ -34,6 +33,7 @@ export function parseQuickFill(body, now = new Date()) {
   const given = body.firstVisits;
   if (given !== undefined && given !== null) {
     if (typeof given !== 'object' || Array.isArray(given)) return { error: 'quickFillInvalid' };
+    // A day ahead of UTC's today: a photo taken this evening east of Greenwich
     const latest = now.getTime() + DAY_MS;
     for (const [code, value] of Object.entries(given)) {
       if (!codes.includes(code)) return { error: 'quickFillInvalid' };

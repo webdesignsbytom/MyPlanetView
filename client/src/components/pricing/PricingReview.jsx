@@ -4,6 +4,7 @@ import AppAnchor from '@/components/common/AppAnchor';
 import { AFTER_TEAR, TearLine } from './TicketParts';
 // Utils
 import { reviewByline, starWords } from '@/utils/members/membersSay';
+import useUsDates from '@/hooks/useUsDates';
 
 const STARS = [1, 2, 3, 4, 5];
 
@@ -16,6 +17,7 @@ const STARS = [1, 2, 3, 4, 5];
  * words take the room, so the stubs of a row's tickets line up.
  */
 function PricingReview({ review }) {
+  const us = useUsDates();
   return (
     <figure data-member-review={review.rating} className='pricing-ticket relative grid h-full grid-rows-[1fr_auto] overflow-hidden rounded-2xl text-atlas-cream'>
       <div className='grid content-start gap-4 px-6 pb-6 pt-6 sm:px-7'>
@@ -33,7 +35,7 @@ function PricingReview({ review }) {
       <figcaption className={`${AFTER_TEAR} grid px-6 py-4 text-sm text-atlas-gold sm:px-7`}>
         <TearLine />
         <AppAnchor href={review.url} target='_blank' className='py-0.5 underline hover:brightness-125'>
-          {reviewByline(review)}
+          {reviewByline(review, { us })}
           <span className='sr-only'> (opens in a new tab)</span>
         </AppAnchor>
       </figcaption>

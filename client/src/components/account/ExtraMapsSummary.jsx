@@ -3,7 +3,7 @@ import React from 'react';
 import Button from '@/components/common/Button';
 import { FORM_BUTTONS, PART_HEADING, PART_NOTE } from './accountParts';
 // Utils
-import { plural } from '@/utils/functions/plural';
+import { plural, pluralWord } from '@/utils/functions/plural';
 import { INTERVAL_NAMES, billingCurrency, extraMapPrice, extraMapSentence, hasSubscription, priceText } from '@/utils/plans/billing';
 
 // The maps the account owns against its slots (docs/API.md, "Map limits"; 19 Nov 2026): 3 free
@@ -40,9 +40,9 @@ function ExtraMapsSummary({ billing, lockedNames = [], interval, busy, onAdd, on
       {locked ? (
         <p className='text-sm text-status-critical'>
           {locked === 1 ? 'One of your maps isn’t' : `${locked} of your maps aren’t`} paid for, so{' '}
-          {locked === 1 ? 'it can’t' : 'they can’t'} take new photos
+          {pluralWord(locked, 'it', 'they')} can’t take new photos
           {lockedNames.length ? `: ${lockedNames.map((name) => `“${name}”`).join(', ')}` : ''}. Nothing on{' '}
-          {locked === 1 ? 'it' : 'them'} is deleted.
+          {pluralWord(locked, 'it', 'them')} is deleted.
         </p>
       ) : null}
       <p className='text-sm'>

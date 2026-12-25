@@ -65,7 +65,7 @@ describe('the home page’s words', () => {
     expect(inList('WILDLIFE')).toBe(HOME_NUMBERS.wildlife);
     expect(inList('WONDERS')).toBe(HOME_NUMBERS.wonders);
     expect(inList('JOURNEYS')).toBe(HOME_NUMBERS.journeys);
-    expect(homeFeatures.find((row) => row.id === 'moments').paragraphs[0]).toContain('80 animals, 32 of nature’s wonders and 43 journeys');
+    expect(homeFeatures.find((row) => row.id === 'moments').paragraphs[0]).toContain('105 animals, 32 of nature’s wonders and 43 journeys');
   });
 
   it('gives the most people a family map takes, and the poster’s biggest size', () => {

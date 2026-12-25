@@ -57,6 +57,8 @@ import { parseQuickFill, quickFillPlaces } from '../quickFill';
 import { photoDay } from '../photoDay';
 import { MAP_BIN_DAYS, binCutoff, binPurgeAt, binnedMapView } from '../mapBin';
 import { photoGroupsView } from '../photoGroups';
+import { DAY_MS } from '@/utils/functions/time';
+import { isDay, toDateOnly } from '@/utils/functions/dates';
 
 const GROUP_TYPES = ['SOLO', 'COUPLE', 'FAMILY'];
 const VISIT_STATUSES = ['VISITED', 'LIVED', 'WANT_TO_GO'];
@@ -100,7 +102,6 @@ const NOTES_MAX = 1000;
 const NOTES_NOT_TEXT = "A country's notes must be text.";
 // As the server's MAP_CREATE_DAILY_USER_LIMIT: 20 new maps per user a day, then 429
 const MAP_CREATE_DAILY_LIMIT = 20;
-const DAY_MS = 86400000;
 const signedOut = () => fail(401, 'No valid session. Please sign in.');
 // As the server's EVENT_MESSAGES.poleNotATravellerCountry: Antarctica can be a birth or
 // favourite place, a pole can't
@@ -167,10 +168,8 @@ const BAD_BIRTH_DATE = 'Give a date of birth from 1 January 1900 up to today, or
 /** A date of birth from a body: "YYYY-MM-DD" from 1900 to a day after today (UTC), or null. */
 function birthDateOf(value) {
   if (value === null || value === '') return { value: null };
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return { error: BAD_BIRTH_DATE };
-  const date = new Date(`${value}T00:00:00Z`);
-  const latest = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value || value < '1900-01-01' || value > latest) return { error: BAD_BIRTH_DATE };
+  const latest = toDateOnly(Date.now() + DAY_MS);
+  if (!isDay(value) || value < '1900-01-01' || value > latest) return { error: BAD_BIRTH_DATE };
   return { value };
 }
 
@@ -807,7 +806,7 @@ export function registerMapRoutes() {
       if (full) return fail(409, full, countryCapDetails(map, placeOnMap(hint, map.splitUk), kind));
     }
     // As the server (429): too many files presigned in the last day and never saved
-    const since = Date.now() - 86400000;
+    const since = Date.now() - DAY_MS;
     const pendingFiles = [...session.presigned.values()]
       .filter((p) => p.ownerId === me().id && p.at > since)
       .reduce((sum, p) => sum + Object.keys(p.keys).length, 0);

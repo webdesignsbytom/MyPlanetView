@@ -51,6 +51,7 @@ import { quoteIn } from '../utils/shopCurrency.js';
 import { chooseCurrency } from '../utils/constants/plans.js';
 import { accountCurrency, currencyAsked } from '../services/billing/currency.js';
 import { shopRate } from '../services/shop/exchangeRates.js';
+import { MINUTE_MS } from '../utils/time.js';
 
 const D = DOMAINS.shop;
 const siteOrigin = () => FRONTEND_ORIGINS[0] ?? FrontendUrl;
@@ -99,7 +100,7 @@ async function checkSentPrintFile(req, res, key) {
   const item = await findShopPrintUpload(key);
   if (!item || item.resource !== 'shopPrint' || item.ownerId !== req.user.id) return invalid();
   if (item.usedAsShopPrintFile && item.usedAsShopPrintFile.status !== 'DRAFT') return invalid();
-  if (Date.now() - new Date(item.createdAt).getTime() > PRINT_FILE_SAVE_WINDOW_MINUTES * 60 * 1000) {
+  if (Date.now() - new Date(item.createdAt).getTime() > PRINT_FILE_SAVE_WINDOW_MINUTES * MINUTE_MS) {
     return { reply: badRequest(req, res, D, EVENT_MESSAGES.shopPrintFileExpired) };
   }
   const stored = await headPrivateObject(key);

@@ -3,6 +3,8 @@
 // show. Dates are fixed days, written in UTC, so the build and the browser draw the same words.
 import { CompanyName } from '../constants/constants.js';
 import { PLANS, isPlanId } from '../constants/plans.js';
+import { formatDay, formatMonth, isDay } from '../functions/dates.js';
+import { pluralCount } from '../functions/plural.js';
 
 export const QUOTE_MAX_CHARS = 280;
 export const REVIEW_MAX_CHARS = 600;
@@ -10,7 +12,7 @@ export const REVIEW_MAX_CHARS = 600;
 export const NAME_MAX_CHARS = 40;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const isDay = (value) => typeof value === 'string' && DAY.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+
 const isText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max && value === value.trim();
 const isHttps = (value) => {
   try {
@@ -81,17 +83,15 @@ export const quotePlanWords = (quote) => `${PLANS[quote.plan].name} member`;
 /** Under a quote: "Sam from Manchester, First Class member". */
 export const quoteByline = (quote) => `${quoteWho(quote)}, ${quotePlanWords(quote)}`;
 
-const dayWords = (day, options) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options });
-
 /** "5 out of 5 stars" */
 export const starWords = (rating) => `${rating} out of 5 stars`;
 
-/** Under a review: "Jo on Trustpilot, 3 February 2027". */
-export const reviewByline = (review) => `${review.name} on ${review.site}, ${dayWords(review.date, { day: 'numeric', month: 'long', year: 'numeric' })}`;
+/** Under a review: "Jo on Trustpilot, 3 February 2027"; with `us` (useUsDates, on the pre-rendered page) "02/03/2027". */
+export const reviewByline = (review, { us = false } = {}) => `${review.name} on ${review.site}, ${formatDay(review.date, { month: 'long', us })}`;
 
 /** "Rated 4.8 out of 5 from 120 reviews on Trustpilot (March 2027)". */
 export const reviewSiteLine = (site) =>
-  `Rated ${site.rating.toFixed(1)} out of 5 from ${site.count.toLocaleString('en-GB')} ${site.count === 1 ? 'review' : 'reviews'} on ${site.name} (${dayWords(site.checked, { month: 'long', year: 'numeric' })})`;
+  `Rated ${site.rating.toFixed(1)} out of 5 from ${pluralCount(site.count, 'review')} on ${site.name} (${formatMonth(site.checked)})`;
 
 /** "48,210 countries coloured in on My Planet View" */
 export const colouredInText = (count) => `${count.toLocaleString('en-GB')} countries coloured in on ${CompanyName}`;

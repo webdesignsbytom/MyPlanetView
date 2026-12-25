@@ -6,6 +6,7 @@ import { postcardPath } from '@/utils/constants/routes';
 import { serverText } from '@/utils/regex/regex';
 import { countryOf } from '@/utils/map/ukNations';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
+import { formatDay } from '@/utils/functions/dates';
 
 export const POSTCARD_KINDS = Object.freeze(['COUNTRY', 'LANDMARK', 'PHOTO']);
 export const PAID_POSTCARD_KINDS = Object.freeze(['LANDMARK', 'PHOTO']);
@@ -194,9 +195,8 @@ export const POSTCARD_FRONT_PRESETS = Object.freeze([
 /** "A postcard from France" (a landmark's: "A postcard from the Eiffel Tower"). */
 export const postcardTitle = (placeName, landmarkName = null) => `A postcard from ${landmarkName || placeName || 'somewhere'}`;
 
-/** "26 November 2026", as the postmark and the list say it. */
-export const sentOnWords = (iso) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+/** "26 November 2026", as the postmark and the list say it (for Americans "11/26/2026"). */
+export const sentOnWords = (iso) => formatDay(iso, { month: 'long' });
 
 /** A card's place's name ("France"), and its landmark's when it's a landmark's card. */
 export const placeNameOf = (card) => COUNTRY_BY_CODE[card.countryCode]?.name ?? card.countryCode;

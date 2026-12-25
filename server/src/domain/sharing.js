@@ -1,5 +1,6 @@
 import { prisma } from '../prisma.js';
 import { higherRole } from '../utils/access.js';
+import { DAY_MS } from '../utils/time.js';
 
 // Share invites (people added by email who have no account yet)
 
@@ -130,8 +131,6 @@ export async function travellerFreeForCoOwner(tx, { mapId, travellerId, userId =
   if (!traveller || pending) return false;
   return !traveller.userId || traveller.userId === userId;
 }
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Retention, for the daily cron: invites accepted, or expired, more than

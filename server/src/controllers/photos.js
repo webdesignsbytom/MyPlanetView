@@ -71,6 +71,7 @@ import {
 import { countryNameOf, isKnownCountry, parseOptionalCountry } from './helpers/countries.js';
 import { photoDetailView, photoListItem, visiblePhotos } from './helpers/views.js';
 import { findBucketItemsOfPhoto } from '../domain/bucketList.js';
+import { MINUTE_MS } from '../utils/time.js';
 
 const D = DOMAINS.photos;
 const REQUIRED_SIZES = ['THUMB', 'DISPLAY'];
@@ -189,7 +190,7 @@ async function checkUploadedFiles({ mapId, photoId, variants, userId }) {
   const keys = variants.map((v) => v.key);
   const items = await findMediaItemsByKeys(keys);
   const itemByKey = new Map(items.map((item) => [item.key, item]));
-  const presignedSince = Date.now() - PHOTO_SAVE_WINDOW_MINUTES * 60 * 1000;
+  const presignedSince = Date.now() - PHOTO_SAVE_WINDOW_MINUTES * MINUTE_MS;
 
   const checked = [];
   for (const variant of variants) {

@@ -9,7 +9,7 @@ import { TRIAL_DAYS } from '../plans/trials.js';
 
 // Landmarks to stamp and World Heritage Sites among them, the things in Life's One Shots and the
 // most people on a family map (a test compares each with the data it counts)
-export const ABOUT_NUMBERS = Object.freeze({ landmarks: 1366, heritageSites: 1273, oneShots: 155, familyMax: 20 });
+export const ABOUT_NUMBERS = Object.freeze({ landmarks: 1366, heritageSites: 1273, oneShots: 180, familyMax: 20 });
 
 const count = (n) => n.toLocaleString('en-GB');
 

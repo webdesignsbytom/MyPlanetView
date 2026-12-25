@@ -124,6 +124,8 @@ describe('the months in words', () => {
   it('writes a day without Date, the same at build and in the browser', () => {
     expect(formatDay('2026-11-16')).toBe('16 November 2026');
     expect(formatDay('2026-01-05')).toBe('5 January 2026');
+    expect(formatDay('2026-01-05', { us: true })).toBe('01/05/2026');
+    expect(formatDay('16/11/2026', { us: true })).toBe('');
     expect(formatDay('16/11/2026')).toBe('');
     expect(formatDay(null)).toBe('');
   });

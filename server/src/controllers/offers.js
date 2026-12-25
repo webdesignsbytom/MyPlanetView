@@ -25,9 +25,10 @@ import {
 import { importOffers } from '../services/offers.js';
 import { continentsByCode } from './helpers/countries.js';
 import { badRequest, conflict, handler, notFound } from './helpers/travel.js';
+import { DAY_MS } from '../utils/time.js';
+import { toDateOnly } from '../utils/dates.js';
 
 const D = DOMAINS.offers;
-const DAY_MS = 24 * 60 * 60 * 1000;
 export const CLICK_STATS_DAYS = 30;
 
 // The same for everyone, and changed rarely: browsers and Vercel's CDN keep it 5 minutes
@@ -109,7 +110,7 @@ export const listAdminOffersHandler = handler(D, 'List offers (admin)', async (r
   const since = new Date(Date.now() - (CLICK_STATS_DAYS - 1) * DAY_MS);
   since.setUTCHours(0, 0, 0, 0);
   const offers = await findOffersWithClicks(since);
-  return sendDataResponse(res, 200, { offers, clicksSince: since.toISOString().slice(0, 10) });
+  return sendDataResponse(res, 200, { offers, clicksSince: toDateOnly(since) });
 });
 
 export const createOfferHandler = handler(D, 'Create offer', async (req, res) => {

@@ -7,12 +7,13 @@
 // Added by buildSeed, and to a store saved before it (store.js), one row at a time, so a
 // store that already has them is left as it is.
 import { SEED_VIDEOS } from './data/seedVideos';
+import { DAY_MS } from '../../utils/functions/time.js';
 
 export const FRAN_ID = 'mock-fran';
 export const FRAN_MAP_ID = 'map-fran';
 const TEST_USER_ID = 'mock-user';
 
-const daysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString();
+const daysAgo = (days) => new Date(Date.now() - days * DAY_MS).toISOString();
 const addMissing = (list, row, same) => {
   if (!list.some(same)) list.push(row);
 };
@@ -41,7 +42,7 @@ export function addFirstClassMap(db) {
       plan: 'PREMIUM',
       interval: 'YEAR',
       status: 'active',
-      currentPeriodEnd: new Date(Date.now() + 200 * 86400000).toISOString(),
+      currentPeriodEnd: new Date(Date.now() + 200 * DAY_MS).toISOString(),
       cancelAtPeriodEnd: false,
       extraMaps: 0,
       stripeCustomerId: 'cus_mock_fran',

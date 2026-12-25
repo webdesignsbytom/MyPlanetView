@@ -20,6 +20,7 @@ import { guideStampPlaces } from '@/utils/countries/guideStampPlaces';
 import CountryPagePoster from './CountryPagePoster';
 // Styles: the deckle-edged prints
 import '@/styles/prints.css';
+import useUsDates from '@/hooks/useUsDates';
 
 // The title's size at each width (`--title-xs` to `--title-lg`, guideTitle.js): small enough for
 // its widest word to fit the words' column whole
@@ -47,7 +48,8 @@ const TITLE_BANDS = 'text-[length:var(--title-xs)] sm:text-[length:var(--title-s
  */
 function CountryPageHeader({ page }) {
   const bestMonths = bestMonthsText(page.whenToGo.months, { short: true });
-  const checked = formatDay(page.lastChecked);
+  const us = useUsDates();
+  const checked = formatDay(page.lastChecked, { us });
   const featured = (page.landmarks || []).find((landmark) => landmark.photo) || null;
 
   return (

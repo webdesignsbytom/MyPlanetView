@@ -9,11 +9,12 @@
 // twice round the world").
 import { distanceParts } from '@/utils/flights/flightLog';
 import { distanceComparison } from '@/utils/map/distanceComparisons';
+import { DAY_MS } from '@/utils/functions/time';
+import { DATE_ONLY, parseDay } from '@/utils/functions/dates';
 
-const DAY = 86400000;
 const dayStart = (value) => {
   const day = value ? String(value).slice(0, 10) : '';
-  const time = /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(`${day}T00:00:00Z`) : NaN;
+  const time = DATE_ONLY.test(day) ? parseDay(day) : NaN;
   return Number.isFinite(time) ? time : null;
 };
 
@@ -27,7 +28,7 @@ export function daysTravelling(trips = [], { from, to } = {}) {
     const first = dayStart(trip.startDate) ?? dayStart(trip.endDate);
     const last = dayStart(trip.endDate) ?? first;
     if (first === null || last < first) continue;
-    for (let day = Math.max(first, start); day <= Math.min(last, end - DAY); day += DAY) days.add(day);
+    for (let day = Math.max(first, start); day <= Math.min(last, end - DAY_MS); day += DAY_MS) days.add(day);
   }
   return days.size;
 }

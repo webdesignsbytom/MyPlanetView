@@ -7,6 +7,8 @@ import { positionFromMap } from '@/utils/map/projection';
 import { distanceKm } from '@/utils/guess/guessScoring';
 import { UK, isUkNation } from '@/utils/map/ukNations';
 import { COUNTRY_ALIASES, plainWords } from '@/utils/map/placeSearch';
+import { DAY_MS } from '@/utils/functions/time';
+import { parseDay, toDateOnly } from '@/utils/functions/dates';
 
 /**
  * The first landmark's day (UTC): the order starts there. Its place in the order (`number` below)
@@ -17,15 +19,14 @@ export const DAILY_GUESSES = 6;
 /** The model's name shows as a hint once this many guesses have missed. */
 export const DAILY_HINT_AFTER = 3;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const FIRST_DAY_MS = Date.parse(`${DAILY_FIRST_DAY}T00:00:00Z`);
+const FIRST_DAY_MS = parseDay(DAILY_FIRST_DAY);
 const time = (now) => (now instanceof Date ? now.getTime() : Number(now));
 
 /** Today's landmark number, by the UTC date: 1 on the first day (and before it). */
 export const dailyNumber = (now = Date.now()) => Math.max(1, Math.floor((time(now) - FIRST_DAY_MS) / DAY_MS) + 1);
 
 /** Landmark `number`'s day (UTC), "2026-12-18". */
-export const dailyDay = (number) => new Date(FIRST_DAY_MS + (Math.max(1, Math.floor(number)) - 1) * DAY_MS).toISOString().slice(0, 10);
+export const dailyDay = (number) => toDateOnly(FIRST_DAY_MS + (Math.max(1, Math.floor(number)) - 1) * DAY_MS);
 
 /** The model id of landmark `number`, round the order again after its last. */
 export const dailyModelId = (number) => DAILY_ORDER[(Math.max(1, Math.floor(number)) - 1) % DAILY_ORDER.length];

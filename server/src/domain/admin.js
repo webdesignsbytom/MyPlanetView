@@ -11,8 +11,8 @@ import { CRON_JOB_IDS, cronAction } from '../utils/cronRuns.js';
 import { LIVE_MAP } from './maps.js';
 import { findPaidSubscriptionRuns } from './subscriptionRuns.js';
 import { recentTrialsSince } from '../utils/priceNumbers.js';
+import { DAY_MS } from '../utils/time.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const since = (now, days) => ({ gte: new Date(now.getTime() - days * DAY_MS) });
 
 /**

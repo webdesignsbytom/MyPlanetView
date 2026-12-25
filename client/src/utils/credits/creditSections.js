@@ -34,6 +34,7 @@ import { DAILY_HERO_SLUGS, dailyHeroPictures } from '@/utils/daily/dailyHeroPict
 import { COUNTRIES_HERO_SLUGS, COUNTRIES_OWN_PHOTOS, countriesHeroPictures } from '@/utils/countries/countriesPictures';
 import { ONE_SHOTS, ONE_SHOT_LISTS } from '@/utils/oneShots/oneShotItems';
 import { ONE_SHOT_LIST_LABELS, ONE_SHOTS_NAME } from '@/utils/oneShots/oneShotWords';
+import { pluralWord } from '@/utils/functions/plural';
 
 // The licences' own pages where a credit names one without (the About page's photos)
 const LICENCE_PAGES = {
@@ -327,5 +328,5 @@ export function creditCountWords(shown, total, query) {
   const all = total.toLocaleString('en-GB');
   if (!searchWords(query).length) return `All ${all} photos`;
   if (!shown) return `No photo matches “${String(query).trim()}”.`;
-  return `${shown.toLocaleString('en-GB')} of ${all} ${total === 1 ? 'photo' : 'photos'}`;
+  return `${shown.toLocaleString('en-GB')} of ${all} ${pluralWord(total, 'photo')}`;
 }

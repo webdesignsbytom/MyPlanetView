@@ -7,6 +7,7 @@ import { fillPhotoPositions, fillShotAt } from './photoOrder';
 import { awardQuietly } from './achievements';
 import { addFirstClassMap } from './seedFirstClass';
 import { foldGoaIntoIndia } from './goaPartOfIndia';
+import { DAY_MS } from '@/utils/functions/time';
 
 // v2: the test user's map got the real test photos (16 Nov 2026); a new key seeds them
 // for everyone, as older saved stores would keep the poster stand-ins.
@@ -201,7 +202,7 @@ function dropPhotoThemes(db) {
 }
 
 // When the seed's badges were earned: a few days back, so a new one shows as new
-const QUIET_AWARD_DATE = () => new Date(Date.now() - 3 * 86400000).toISOString();
+const QUIET_AWARD_DATE = () => new Date(Date.now() - 3 * DAY_MS).toISOString();
 
 export function saveStore() {
   setStoredItem(STORE_KEY, JSON.stringify(db));

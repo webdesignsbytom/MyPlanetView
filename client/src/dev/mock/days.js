@@ -1,5 +1,5 @@
 // Mock mode only: a day from a request, as the server's utils/travelValidation.js parseDateOnly
-const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+import { DATE_ONLY } from '../../utils/functions/dates.js';
 
 /** Missing -> undefined, null or "" -> null, a real day "YYYY-MM-DD" -> a Date at UTC midnight. -> `{ ok, value }` */
 export function parseDateOnly(input) {

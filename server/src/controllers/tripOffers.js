@@ -31,10 +31,11 @@ import { runTravelCopy } from '../services/travel/travelCopies.js';
 import { emailTripOffer } from '../services/travel/tripOffers.js';
 import { copyView } from './travelCopies.js';
 import { badRequest, conflict, forbidden, handler, loadMap, loadTrip, notFound } from './helpers/travel.js';
+import { DAY_MS } from '../utils/time.js';
+import { toDateOnly } from '../utils/dates.js';
 
 const D = DOMAINS.sharing;
 
-const day = (date) => (date ? date.toISOString().slice(0, 10) : null);
 const isTokenShaped = (token) => typeof token === 'string' && token.length >= 20 && token.length <= 200;
 
 // Views
@@ -52,8 +53,8 @@ function receivedView(o, { photos = null, moments = null, forYou = false } = {})
     trip: {
       title: o.trip.title,
       status: o.trip.status,
-      startDate: day(o.trip.startDate),
-      endDate: day(o.trip.endDate),
+      startDate: toDateOnly(o.trip.startDate),
+      endDate: toDateOnly(o.trip.endDate),
       countryCodes: [...new Set(o.trip.stops.map((s) => s.countryCode))],
     },
     photos,
@@ -102,7 +103,7 @@ export const sendTripOfferHandler = handler(D, 'Trip offer send', async (req, re
   if (!name.ok) return badRequest(req, res, D, EVENT_MESSAGES.invalidOfferName);
 
   const token = generateInviteToken();
-  const expiresAt = new Date(Date.now() + TRIP_OFFER_DAYS * 24 * 60 * 60 * 1000);
+  const expiresAt = new Date(Date.now() + TRIP_OFFER_DAYS * DAY_MS);
   const { full, offer } = await createTripOfferInDB({
     tripId: trip.id,
     offeredById: req.user.id,
