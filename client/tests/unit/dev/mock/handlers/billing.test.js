@@ -72,7 +72,7 @@ describe('free trials', () => {
     const before = (await get('/api/billing')).data;
     expect(before).toMatchObject({ plan: 'FREE', trials: ['REGULAR', 'PREMIUM'], trial: null });
     expect(before).not.toHaveProperty('basePlan');
-    expect((await get('/api/billing/trial')).data).toEqual({ trial: null });
+    expect((await get('/api/billing/trial')).data).toEqual({ trial: null, trialRefused: null });
 
     const started = await post('/api/billing/trials', { plan: 'REGULAR' });
     expect(started.status).toBe(200);
@@ -117,6 +117,45 @@ describe('free trials', () => {
     expect(billing.promoTrial).toBeNull();
     // A creator's code: the trial is its 60 days, not 30 (9 Dec 2026)
     expect(billing.trial).toMatchObject({ plan: 'REGULAR', daysLeft: 60 });
+  });
+
+  // One free trial per card (26 Dec 2026; the server's services/billing/trialCards.js): the panel's
+  // "Card had a free trial" stands for a card that had one on another account
+  it('free days on a card that had a free trial are refused: nothing starts, nothing is used, and it’s said for a day', async () => {
+    setMockPlan(USER, 'FREE', 0);
+    db().subscriptions = db().subscriptions.filter((s) => s.userId !== USER);
+    const promo = db().promoCodes.find((c) => c.code === 'SAMTRAVELS');
+    Object.assign(testUser(), { promoCodeId: promo.id, promoTrialUsedAt: null, mockCardHadTrial: true });
+    const started = await post('/api/billing/trials', { plan: 'REGULAR' });
+    // Back from "Checkout" as from Stripe's, then refused
+    expect(started.data).toEqual({ url: '/account?billing=trial' });
+    expect(subscriptionOf(USER)).toBeFalsy();
+    expect(db().planTrials.filter((t) => t.userId === USER)).toEqual([]);
+    expect(testUser().promoTrialUsedAt).toBeNull();
+    const billing = (await get('/api/billing')).data;
+    expect(billing).toMatchObject({ plan: 'FREE', trial: null, trials: ['REGULAR', 'PREMIUM'], trialRefused: { at: expect.any(String) } });
+    expect((await get('/api/billing/trial')).data).toEqual({ trial: null, trialRefused: billing.trialRefused });
+    // A promo code's month at Checkout too
+    expect((await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'MONTH' })).status).toBe(200);
+    expect(subscriptionOf(USER)).toBeFalsy();
+    expect(testUser().promoTrialUsedAt).toBeNull();
+
+    // Another card: it goes through, and the notice goes
+    testUser().mockCardHadTrial = false;
+    await post('/api/billing/trials', { plan: 'REGULAR' });
+    expect((await get('/api/billing')).data).toMatchObject({ plan: 'REGULAR', trialRefused: null });
+  });
+
+  it('the notice goes after a day, or once a plan is paid for with no free days', async () => {
+    setMockPlan(USER, 'FREE', 0);
+    db().subscriptions = db().subscriptions.filter((s) => s.userId !== USER);
+    Object.assign(testUser(), { trialRefusedAt: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString() });
+    expect((await get('/api/billing')).data.trialRefused).toBeNull();
+    testUser().trialRefusedAt = new Date().toISOString();
+    expect((await get('/api/billing')).data.trialRefused).not.toBeNull();
+    Object.assign(testUser(), { promoCodeId: null, inviteOfferUsedAt: new Date().toISOString() });
+    await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'MONTH' });
+    expect((await get('/api/billing')).data).toMatchObject({ plan: 'REGULAR', trialRefused: null });
   });
 
   it('a plan once, never one already had or a lower one, and First Class has none', async () => {

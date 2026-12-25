@@ -64,6 +64,7 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
 - **A travel goals card, and a countdown card** (7 Dec 2026, the talk on reaching 1,000 paying members): "My travel goals for 2027" from the wish list and planned trips, for January's posts, and "23 days until Japan" from the trip countdown; both in the story shape too (the share card's `format: 'story'`, built 10 Dec 2026).
 
 **Medium**
+- **Past daily landmarks, in the page** (26 Dec 2026, Claude's suggestion in the SEO review, `docs/seo/reports/2026-12-26.md` section 3): the daily landmark game's page lists the landmarks already played (name, country, a link to the country's guide when there is one), written in at build time, so the page has words of its own for search engines and the guides get links from it. Never today's; the player's own history stays as it is. The page's first render can't read the date (hydration), so the build fixes the list, and each build moves it on.
 - **Import from Google Maps Timeline:** the Timeline export people can save from Google Maps on their phone (Google moved Timeline onto phones in 2024), read in the browser like the Polarsteps import: every country they've been to, with first-visit dates, in one go. A cheaper first step towards the photo scan. Check the file's format with a real export first.
 - **Switch from other map apps:** bring a country list from Visited, Been or a pasted list of country names.
 - **People on the map:** pins for where family and friends live ("Gran in Dublin"), so the map of a life includes its people.

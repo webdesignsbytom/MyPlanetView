@@ -2,9 +2,10 @@
 // for it and hands back `uploadUrl`, a resumable upload (Google Cloud Storage's) that needs
 // no credentials; this sends the file there in pieces, each answered with how much has
 // arrived, and sends a piece again after a dropped connection or a server error.
+import { MB } from '../functions/sizes.js';
 
 // Every piece but the last must be a multiple of 256 KiB (Mux's own uploader sends 30 MB)
-export const STREAM_CHUNK_BYTES = 32 * 1024 * 1024;
+export const STREAM_CHUNK_BYTES = 32 * MB;
 // Waits before each try of a piece: the first at once, then after a failure (a network
 // error, a timeout, too many requests, or a 5xx)
 const RETRY_DELAYS_MS = [0, 3000, 10000, 30000, 60000];

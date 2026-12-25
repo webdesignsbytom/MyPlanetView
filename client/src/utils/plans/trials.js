@@ -7,7 +7,7 @@
 // the site's.
 import { DEFAULT_CURRENCY, PAID_PLAN_IDS, formatPrice, planOf, planPrice } from '@/utils/constants/plans';
 import { formatDay } from '@/utils/functions/dates';
-import { DAY_MS } from '@/utils/functions/time';
+import { DAY_MS, HOUR_MS } from '@/utils/functions/time';
 
 export const TRIAL_DAYS = 30;
 export const TRIAL_NOTICE_DAYS = Object.freeze({ week: 7, day: 1 });
@@ -116,3 +116,24 @@ export const trialPromiseText = (days = TRIAL_DAYS) =>
   `${days} days free, then the plan’s price, charged to your card when they end unless you cancel first. We email you a week before. Nothing you’ve added is ever deleted.`;
 
 export const TRIAL_PROMISE = trialPromiseText();
+
+// One free trial per card (26 Dec 2026, the user's wish; the server's utils/trialCards.js, compared
+// by a test): a Checkout's free days on a card that had a free trial on another account are
+// cancelled before anything is charged. How long the pages say so, and when (the mock answers with it)
+export const TRIAL_REFUSAL_SHOWN_HOURS = 24;
+
+/**
+ * GET /billing's and GET /billing/trial's `trialRefused`: `{ at }` while the account's latest
+ * free days were refused within the day and no plan has been paid for since, else null.
+ */
+export function trialRefusalView(latest, now = new Date(), { hasSubscription = false } = {}) {
+  if (hasSubscription) return null;
+  const at = latest?.refusedAt ? new Date(latest.refusedAt) : null;
+  if (!at || Number.isNaN(at.getTime())) return null;
+  const age = now.getTime() - at.getTime();
+  return age >= 0 && age <= TRIAL_REFUSAL_SHOWN_HOURS * HOUR_MS ? { at: at.toISOString() } : null;
+}
+
+/** Said where Checkout comes back to, and on the account page, when a trial was refused. */
+export const TRIAL_REFUSED_TEXT =
+  'This card has had a free trial already, on another account, so this one wasn’t started and nothing was charged. Each card has one free trial; you can still choose a plan and pay from the first day.';

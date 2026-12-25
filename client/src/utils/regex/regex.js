@@ -2,6 +2,8 @@
 // characters, with an uppercase letter, a number and a special character, and none of
 // / \ " '. PASSWORD_RULE is the one wording of it, for hints and errors (the server's 400
 // says the same).
+import { tidyEmail } from '../functions/email.js';
+
 export const PASSWORD_REGEX = /^(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s])(?!.*[\\/'"]).{8,128}$/;
 export const PASSWORD_MAX_LENGTH = 128;
 export const PASSWORD_RULE =
@@ -16,7 +18,7 @@ export const EMAIL_MAX_LENGTH = 254;
 const isControlCharacter = (c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127;
 
 export function isValidEmail(value) {
-  const email = String(value ?? '').trim().toLowerCase();
+  const email = tidyEmail(value);
   return (
     email.length > 0 &&
     email.length <= EMAIL_MAX_LENGTH &&

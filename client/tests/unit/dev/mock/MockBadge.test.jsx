@@ -63,6 +63,19 @@ describe('MockBadge', () => {
     expect(saved().users[0].emailVerified).toBe(false);
   });
 
+  // One free trial per card (26 Dec 2026): the next Checkout's free days refused, as the webhook does
+  it('marks the card as one that had a free trial, and back, without reloading', () => {
+    open();
+    const toggle = screen.getByLabelText('Card had a free trial');
+    expect(toggle.checked).toBe(false);
+    fireEvent.click(toggle);
+    expect(testUser().mockCardHadTrial).toBe(true);
+    expect(saved().users[0].mockCardHadTrial).toBe(true);
+    expect(screen.getByLabelText('Card had a free trial').checked).toBe(true);
+    fireEvent.click(screen.getByLabelText('Card had a free trial'));
+    expect(testUser().mockCardHadTrial).toBe(false);
+  });
+
   it('resets the demo data, and chooses the real API', () => {
     open();
     db().maps = [];

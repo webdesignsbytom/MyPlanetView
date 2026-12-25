@@ -25,9 +25,9 @@ A full pass over the site and the API: bugs, security, missing APIs and routes, 
 | B3 | Low | Bugs | An unknown API address answers the site with an HTML page instead of JSON |
 | B4 | Low | Bugs | Two React effects with missing dependencies (lint warnings) |
 | P2 | Low | Speed | Every page, the map included, downloads the home and FAQ pages' code first (about 200 KB of compressed script) |
-| E1 | Low | SEO | `/index.html` still answers as a second copy of the home page (open since the 19 Dec SEO review) |
-| E2 | Low | SEO | All 40 public pages share one share picture (open since the 19 Dec SEO review) |
-| E3 | Low | SEO / launch | The security policy names the test API host and `*.r2.dev`; it must change when the domains move |
+| E1 | Low | SEO | `/index.html` still answers as a second copy of the home page (done by 26 Dec 2026) |
+| E2 | Low | SEO | All 40 public pages share one share picture (done by 26 Dec 2026) |
+| E3 | Low | SEO / launch | The security policy must change when the domains move (done 26 Dec 2026) |
 | D1 | Low | Design | Several controls are smaller than the 24 px minimum tap size on phones |
 | A1 | Low | API | One API route nothing uses: `GET /api/events/get-all-events` |
 | A2 | Low | API | The media upload routes reply in their own format, not the site's usual `{ status, data }` |
@@ -150,6 +150,7 @@ A full pass over the site and the API: bugs, security, missing APIs and routes, 
 - **Where:** `client/public/.htaccess:39`.
 - **What:** `myplanetview.me/index.html` answers 200 with the home page. Its canonical points to `/`, so no harm, but the 19 Dec SEO review (section 3) asked for a permanent redirect.
 - **Fix:** a 301 from `/index.html` to `/` on the request line (`THE_REQUEST`), so the internal rewrite to `index.html` still works.
+- **Done** (found in the 26 Dec SEO review): the `.htaccess` has that 301.
 
 ### E2. One share picture for every page (Low)
 
@@ -159,15 +160,13 @@ A full pass over the site and the API: bugs, security, missing APIs and routes, 
 - **What:** all 40 public pages share the same picture when shared. The country guides and month pages are the pages most likely to be shared, and would get more clicks with their own picture (SEO review, 19 Dec, section 2.2).
 - **Fix:** at build time, cut each guide's poster or first landmark photo to 1200 × 630 and use it as that guide's `og:image`.
 - **Question:** do you want per-guide share pictures, and from the poster or from the first landmark photo?
+- **Done** (found in the 26 Dec SEO review): every guide and month page has its own 1200 × 630 share picture, 33 in all.
 
 ### E3. The security policy must change with the launch domains (Low, launch)
 
-- **Where:**
-  - `client/public/.htaccess:79-91`
-  - `client/netlify.toml:30` and `:50`
-- **What:** the security policy lets the site reach only `https://my-planet-view.vercel.app` (the API) and `https://*.r2.dev` (the public bucket). To-do items 14 (the bucket on a custom domain) and 16 (the API on `api.myplanetview.me`) will move both. If the policy isn't changed in the same deploy, the browser blocks every API call or every public image.
-- **Fix:** when items 14 and 16 are done, add the new hosts to `connect-src`, `img-src` and `media-src` in both files together. Remove the old hosts once nothing uses them.
-- **Question:** what will the bucket's custom domain be (for example `media.myplanetview.me`)? With the name, the policy can be ready before the switch.
+- **Where:** `client/public/.htaccess`, the security policy.
+- **What:** the policy had to move from the test hosts to the launch domains in the same deploy, or the browser would block every API call or every public image.
+- **Done** (26 Dec 2026): it names `https://api.myplanetview.me` and `https://media.myplanetview.me`, and `tests/unit/utils/seo/securityPolicy.test.js` fails on the old hosts.
 
 ---
 

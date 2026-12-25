@@ -16,7 +16,7 @@ People keep a travel map of the world: the countries they've been to, photos fro
 | --- | --- | --- |
 | Client | React 19 + Vite, from the DummyFullstack template. Public pages are pre-rendered at build time. | InMotion Hosting (cPanel). Build locally, upload `dist/` including `.htaccess`. |
 | API | Express 5, Prisma 7 (Postgres), better-auth | Vercel, on `api.<domain>` so the login cookie is same-site |
-| Files | Cloudflare R2: one private bucket (photos), one public bucket (site images) | Public bucket on a custom domain; `r2.dev` addresses are rate-limited and meant for development |
+| Files | Cloudflare R2: one private bucket (photos), one public bucket (site images) | Public bucket on its custom domain, `media.myplanetview.me`; `r2.dev` addresses are rate-limited and meant for development |
 
 **Why not Next.js.** Almost the whole product sits behind a login or a private share link, so nothing user-made is ever indexed. The public pages are a handful of fixed pages that pre-rendering covers. The SVG map runs in the browser either way. A separate API can also serve a phone app later.
 

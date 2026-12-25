@@ -1,8 +1,9 @@
 // S3 key prefix per project (buckets can be shared)
+import { MB } from '../sizes.js';
+
 export const BucketNamespace = 'myplanetview';
 
 // Max upload size per MediaKind (bytes)
-const MB = 1024 * 1024;
 export const MAX_UPLOAD_BYTES = {
   IMAGE: 5 * MB,
   VIDEO: 20 * MB,

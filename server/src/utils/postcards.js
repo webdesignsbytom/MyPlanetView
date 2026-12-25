@@ -17,8 +17,6 @@ import { regionParent } from './regionPlaces.js';
 // postcard-photos.mjs): c a city, w the wilderness, l a landmark
 import POSTCARD_PHOTOS from '../data/postcardPhotos.json' with { type: 'json' };
 
-const MB = 1024 * 1024;
-
 // What the picture on its front is: the place's own (its poster), a landmark's (its photo and
 // its little 3D model), or a photo the sender uploaded for it
 export const POSTCARD_KINDS = Object.freeze(['COUNTRY', 'LANDMARK', 'PHOTO']);
@@ -28,6 +26,7 @@ export const PAID_POSTCARD_KINDS = Object.freeze(['LANDMARK', 'PHOTO']);
 // the three tickets, 24 Dec 2026, by ticketPostcard.js in the share cards' ticket looks)
 export const POSTCARD_STYLES = Object.freeze(['classic', 'vintage', 'airmail', 'night', 'ticket-navy', 'ticket-cream', 'ticket-admit']);
 export const POSTCARD_DEFAULT_STYLE = 'classic';
+import { MB } from './sizes.js';
 // The lettering of the big place name on the front, and the hand the message is written in on the
 // back (22 Dec 2026, the user's wish: different fonts in the maker); drawn by the client too
 export const POSTCARD_FRONT_FONTS = Object.freeze(['block', 'serif', 'comic']);

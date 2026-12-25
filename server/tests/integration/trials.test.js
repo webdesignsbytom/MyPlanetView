@@ -480,6 +480,11 @@ describe('one free trial per card', () => {
     expect((await sendEvent('customer.subscription.created', afterSub)).status).toBe(200);
     expect(callsTo('customers.listPaymentMethods').at(-1).args[0]).toBe(afterSub.customer);
     expect(await billingOf(after.agent)).toMatchObject({ plan: 'FREE', trialRefused: { at: expect.any(String) } });
+    // Then a plan paid for, with no free days: the notice goes
+    const paidAfter = subscription({ id: `sub_tc_${RUN}_after-paid`, customer: afterSub.customer, userId: after.user.id, lines: [['price_tr_regular_month', 1]] });
+    expect((await sendEvent('customer.subscription.created', paidAfter)).status).toBe(200);
+    expect(await billingOf(after.agent)).toMatchObject({ plan: 'REGULAR', status: 'active', trialRefused: null });
+    expect(data(await after.agent.get('/api/billing/trial')).trialRefused).toBeNull();
 
     // Stripe gives no fingerprint (Link keeps the card to itself): nothing to tell it by
     const linked = await signUp('Card linked');

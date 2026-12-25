@@ -260,7 +260,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.23.0');
+    expect(LEGAL_VERSION.version).toBe('1.24.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -351,7 +351,10 @@ describe('termsData', () => {
   it('states the plans’ numbers as the constants have them', () => {
     expect(TermsSectionsArray.find((s) => s.id === 'refunds').title).toBe(`${REFUND_DAYS} days to change your mind`);
     // A creator's code (9 Dec 2026): two months, in place of the trial; a friend's invite: a month
-    expect(text('free-memberships-and-promo-codes')).toContain(`your first two months of Business and First Class free, once per account, in place of the ${TRIAL_DAYS}-day trial`);
+    expect(text('free-memberships-and-promo-codes')).toContain(`your first two months of Business and First Class free, once per account and once per card, in place of the ${TRIAL_DAYS}-day trial`);
+    // One free trial per card (26 Dec 2026): said where trials are, and the code kept for it
+    expect(text('free-memberships-and-promo-codes')).toMatch(/Each card has one free trial: .* is cancelled straight away, before anything is charged, and we email you to say so\./);
+    expect(text('retention')).toContain('The scrambled code of a card that started a free trial is kept after you close your account');
     expect(text('free-memberships-and-promo-codes')).toContain(`within the ${CREATOR_TRIAL_DAYS} days`);
     expect(text('invite-a-friend')).toContain(`their first month of Business and First Class free (${FRIEND_TRIAL_DAYS} days, with a card at checkout`);
     // Free trials (7 Dec 2026): once per plan, with a card, charged when they end unless cancelled

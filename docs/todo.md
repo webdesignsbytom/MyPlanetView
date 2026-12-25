@@ -26,7 +26,7 @@ Last updated: 20 Dec 2026.
    - Before sending trips (25 Dec 2026) goes into `master`, add its migration (`20261225120000_trip_offers`) to the test site's database. In `server/`, run `DOTENV_CONFIG_PATH=<live env file> npx prisma migrate deploy`. Run `npx prisma migrate deploy` for your local database too.
 
 ### The domain and the name
-2. The domain is set up (26 Dec 2026: DNS on Cloudflare; the site and the mailboxes on InMotion; `api.` on Vercel; `media.` on the public bucket). No coming-soon page: the real site goes straight up (the user, 26 Dec 2026). Left: once it's up, disable the public bucket's `r2.dev` address.
+2. The domain is set up (26 Dec 2026: DNS on Cloudflare; the site and the mailboxes on InMotion; `api.` on Vercel; `media.` on the public bucket). No coming-soon page: the real site goes straight up (the user, 26 Dec 2026). Left: before the first upload, check Cloudflare's settings: AI training not blocked by category (that blocks Googlebot too), email obfuscation and Rocket Loader off, SSL "Full (strict)" ([seo/reports/2026-12-26.md](seo/reports/2026-12-26.md) section 1); once it's up, disable the public bucket's `r2.dev` address.
 3. Reserve every social handle for My Planet View, the same everywhere if possible ([launch/GO-LIVE.md](launch/GO-LIVE.md) section 1).
 4. Decide whether to register "My Planet View" as a UK trade mark (classes 42 and 9, £220): see [business/TRADE-MARK.md](business/TRADE-MARK.md).
 
@@ -140,7 +140,6 @@ None of these is agreed or scheduled.
 - R2's cheaper Infrequent Access storage for originals, which are rarely opened.
 - An unlimited plan above First Class, or First Class with no photo cap and storage sold as an add-on.
 - Gift codes in bulk for travel agents, tour operators and wedding planners.
-- One free trial per card (Stripe's card fingerprint), if people abuse trials.
 - Flight deals for your "want to go" countries, a monthly email through a flights affiliate.
 - Reviews collected on the site, every one shown, so review markup could earn stars in search ([feature-plan.md](feature-plan.md)).
 - Sponsored challenges paid for by tourism boards.

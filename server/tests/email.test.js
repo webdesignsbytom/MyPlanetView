@@ -22,7 +22,8 @@ vi.mock('resend', () => ({
   },
 }));
 
-const { sendContactEmail, sendUserChangeEmailConfirmation, sendUserEmail } = await import('../src/services/email/emailHandler.js');
+const { sendBillingEmail, sendContactEmail, sendUserChangeEmailConfirmation, sendUserEmail } = await import('../src/services/email/emailHandler.js');
+const { trialRefusedEmail } = await import('../src/services/billing/trialCards.js');
 
 const CONTACT = {
   title: 'New Contact Form Received',
@@ -75,6 +76,18 @@ describe('emailHandler: real templates, faked Resend', () => {
   it('omits the image block when no image was attached (handlebars {{#if}})', async () => {
     await sendContactEmail('admin@example.test', 'x', 'contactFormNotification', { ...CONTACT, message: 'no image attached' });
     expect(fake.sent[0].html).not.toContain('<img');
+  });
+
+  // 26 Dec 2026: one free trial per card (services/billing/trialCards.js)
+  it('renders trialRefusedEmail.handlebars: nothing charged, the plan unchanged, a link to the plans', async () => {
+    const email = trialRefusedEmail({ name: 'Hannah' });
+    expect(await sendBillingEmail('hannah@example.test', email.subject, 'trialRefusedEmail', email.context)).toBe(true);
+    const [sent] = fake.sent;
+    expect(sent.subject).toBe('Your free trial wasn’t started');
+    expect(sent.html).toContain('Hello Hannah,');
+    expect(sent.html).toMatch(/wasn’t\s+started and nothing was charged/);
+    expect(sent.html).toContain('Business or First Class');
+    expect(sent.html).toMatch(/href=["'][^"']*\/account#account-plan-heading["']/);
   });
 
   it('returns false (does not throw) for a template that does not exist', async () => {

@@ -22,6 +22,7 @@ import { SHOWN_YEAR_KEYS } from '@/utils/map/mapSettings';
 import { currencyOf } from '@/utils/constants/plans';
 import { LANDMARK_ROWS } from '../views';
 import { DAY_MS } from '@/utils/functions/time';
+import { tidyEmail } from '@/utils/functions/email';
 
 const publicUser = () => {
   const u = me();
@@ -80,7 +81,7 @@ export function registerAccountRoutes() {
     if (typeof body.email !== 'string') return notAString('email');
     if (typeof body.password !== 'string') return notAString('password');
     if (!EMAIL_PATTERN.test(body.email)) return authError(400, 'INVALID_EMAIL', 'Invalid email');
-    if (body.email.trim().toLowerCase() !== me().email.toLowerCase() || body.password !== passwordOf(me())) {
+    if (tidyEmail(body.email) !== me().email.toLowerCase() || body.password !== passwordOf(me())) {
       return authError(401, 'INVALID_EMAIL_OR_PASSWORD', 'Invalid email or password');
     }
     if (me().isActive === false) return authError(403, 'FORBIDDEN', 'This account has been deactivated. Please contact support.');
@@ -103,7 +104,7 @@ export function registerAccountRoutes() {
     }
     if (typeof body.email !== 'string') return notAString('email');
     if (typeof body.password !== 'string') return notAString('password');
-    const email = body.email.trim().toLowerCase();
+    const email = tidyEmail(body.email);
     if (getDb().users.some((u) => u.email.toLowerCase() === email)) {
       return authError(422, 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL', 'User already exists. Use another email.');
     }

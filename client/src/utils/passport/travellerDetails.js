@@ -3,6 +3,7 @@
 // made-up passport number, and the server's rules copied (server/src/utils/travellerPassport.js;
 // a test compares them), for the mock and the dialogs.
 import { clamp } from '../functions/numbers.js';
+import { MB } from '../functions/sizes.js';
 
 export const SIGNATURE_WIDTH = 300;
 export const SIGNATURE_HEIGHT = 100;
@@ -92,7 +93,7 @@ export function strokesToPath(strokes) {
 
 // A passport photo uploaded for the traveller alone (11 Dec 2026): what the server takes
 export const PORTRAIT_PICTURE_TYPES = Object.freeze(['image/jpeg', 'image/webp', 'image/png']);
-export const PORTRAIT_PICTURE_MAX_BYTES = 5 * 1024 * 1024;
+export const PORTRAIT_PICTURE_MAX_BYTES = 5 * MB;
 const KEY_MAX_LENGTH = 512;
 
 /**

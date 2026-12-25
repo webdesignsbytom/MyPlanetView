@@ -37,8 +37,8 @@ import { FOUNDING_COUNT_KEPT_SECONDS, checkoutExpiresAt } from '../utils/foundin
 import { checkoutReturnUrls } from '../utils/checkoutReturn.js';
 import { promoTrialFor } from '../services/billing/promo.js';
 import { loadTrials } from '../services/billing/trials.js';
-import { trialRefusalFor } from '../services/billing/trialCards.js';
-import { FREE_DAYS_METADATA } from '../utils/trialCards.js';
+import { latestTrialCard } from '../services/billing/trialCards.js';
+import { FREE_DAYS_METADATA, trialRefusalView } from '../utils/trialCards.js';
 import { TRIAL_DAYS, trialEndsAt } from '../utils/trials.js';
 import { inviteOfferCouponId, inviteOfferFor } from '../services/billing/inviteOffer.js';
 import { dealCouponId, dealFor, dealViewFor, keptDealView } from '../services/billing/dealOffers.js';
@@ -81,7 +81,7 @@ const trialView = (running, founding = false, currency = null) =>
  * currency the account sees (docs/API.md "Prices in your currency").
  */
 async function billingView(userId, ask = {}) {
-  const [{ state, trials }, offer, trialRefused] = await Promise.all([loadTrials(userId), accountFoundingView(userId), trialRefusalFor(userId)]);
+  const [{ state, trials }, offer, latestCard] = await Promise.all([loadTrials(userId), accountFoundingView(userId), latestTrialCard(userId)]);
   const sub = state.subscription;
   const { currency, fixed, saved } = await accountCurrency(userId, { ...ask, subscription: sub });
   const founding = offer && { ...offer, prices: foundingPricesView(currency) };
@@ -101,7 +101,7 @@ async function billingView(userId, ask = {}) {
     trial: trialView(trials.running, foundingPrice, sub?.currency),
     // `{ at }` when the latest Checkout's free days were refused today, as the card had a free trial
     // on another account (services/billing/trialCards.js); null otherwise
-    trialRefused,
+    trialRefused: trialRefusalView(latestCard, new Date(), { hasSubscription: hasLiveSubscription(sub) }),
     // The founding members' price (docs/API.md "Founding members' price"): `{ places, left,
     // standing, since, applies, prices }`, or null while the offer's off. `prices.plans` below
     // stay the usual prices; a member pays `founding.prices`, and so does the next plan chosen
@@ -257,8 +257,9 @@ export const setCurrencyHandler = handler(D, 'Set currency', async (req, res) =>
 // note of the days left reads this alone, not the whole of GET /billing), and `{ at }` when its
 // latest Checkout's free days were refused today (the welcome page, back from Checkout)
 export const getTrialHandler = handler(D, 'Get trial', async (req, res) => {
-  const [{ state, trials }, trialRefused] = await Promise.all([loadTrials(req.user.id), trialRefusalFor(req.user.id)]);
+  const [{ state, trials }, latestCard] = await Promise.all([loadTrials(req.user.id), latestTrialCard(req.user.id)]);
   const founding = trials.running ? await hasFoundingPrice(req.user.id) : false;
+  const trialRefused = trialRefusalView(latestCard, new Date(), { hasSubscription: hasLiveSubscription(state.subscription) });
   return sendDataResponse(res, 200, { trial: trialView(trials.running, founding, state.subscription?.currency), trialRefused });
 });
 

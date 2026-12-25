@@ -13,13 +13,14 @@
 //
 // Pure (no DOM): the e2e suite runs it in Node too (tests/e2e-app/videos.spec.js).
 import { DAY_MS } from '../functions/time.js';
+import { MB } from '../functions/sizes.js';
 
 export const VIDEO_CHECK_FAILED = 'This video couldn’t be checked for its location, so it wasn’t uploaded.';
 export const VIDEO_HAS_GPS_TRACK =
   'This video carries GPS from the camera (a GoPro’s or a drone’s, say), which can’t be taken out here, so it wasn’t uploaded.';
 
 // The largest movie box read into memory (a 3-minute phone video's is well under 1 MB)
-const MOVIE_MAX_BYTES = 64 * 1024 * 1024;
+const MOVIE_MAX_BYTES = 64 * MB;
 // A fragmented file has a pair of boxes per fragment; this is far beyond any real one
 const MAX_TOP_LEVEL_BOXES = 100_000;
 // Seconds from 1904-01-01 (QuickTime's epoch) to 1970-01-01

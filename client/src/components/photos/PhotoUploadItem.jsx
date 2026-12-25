@@ -1,8 +1,8 @@
 import React from 'react';
 // Utils
 import { STAGE_LABELS, VIDEO_STAGE_LABELS } from '@/utils/photos/uploadStages';
+import { MB } from '@/utils/functions/sizes';
 
-const MB = 1024 * 1024;
 // Big uploads (videos) also say how far they've got in megabytes
 const BIG_UPLOAD_BYTES = 20 * MB;
 const megabytes = (bytes) => Math.round(bytes / MB).toLocaleString('en-GB');

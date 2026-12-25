@@ -59,6 +59,7 @@ import { photoGroupsView } from '../photoGroups';
 import { DAY_MS } from '@/utils/functions/time';
 import { isDay, toDateOnly } from '@/utils/functions/dates';
 import { distanceMeters } from '@/utils/functions/distance';
+import { MB } from '@/utils/functions/sizes';
 
 const GROUP_TYPES = ['SOLO', 'COUPLE', 'FAMILY'];
 const VISIT_STATUSES = ['VISITED', 'LIVED', 'WANT_TO_GO'];
@@ -66,7 +67,6 @@ const TRIP_STATUSES = ['PLANNED', 'ACTIVE', 'COMPLETED'];
 const WEB_IMAGE_TYPES = ['image/jpeg', 'image/webp', 'image/png'];
 // Server mediaConstants.js PHOTO_CONTENT_TYPES: the print copy is JPEG only (print shops)
 const PHOTO_TYPES = { THUMB: WEB_IMAGE_TYPES, DISPLAY: WEB_IMAGE_TYPES, ORIGINAL: WEB_IMAGE_TYPES, PRINT: ['image/jpeg'] };
-const MB = 1024 * 1024;
 // Server mediaConstants.js PHOTO_MAX_BYTES
 const PHOTO_MAX_BYTES = { THUMB: 1 * MB, DISPLAY: 5 * MB, ORIGINAL: 50 * MB, PRINT: 5 * MB };
 // The map routes' own answers carry the plan fields (owner and editors)

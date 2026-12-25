@@ -11,8 +11,7 @@ import { isUuid } from './travelValidation.js';
 import { shopProductFor, shopVariantFor } from './constants/shopProducts.js';
 import { SHOP_ADDRESS_LIMITS, isPostalCountry, isStateOf, needsState } from './shopAddresses.js';
 import { MINUTE_MS } from './time.js';
-
-const MB = 1024 * 1024;
+import { MB } from './sizes.js';
 
 export const SHOP_PROFIT_SHARE = 0.35;
 export const STRIPE_FEE = Object.freeze({ share: 0.0325, fixedPence: 20 });

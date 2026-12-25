@@ -24,7 +24,9 @@ import { promoTrialFor } from './promoCodes';
 import { runningTrial, trialChoices, trialDaysLeft } from '@/utils/plans/trials';
 import { accountFoundingView, dropPlace } from './foundingPlaces';
 import { dealFor, keptDealOf } from './dealOffers';
+import { trialRefusalOf } from './trialCards';
 import { DAY_MS } from '@/utils/functions/time';
+import { MB } from '@/utils/functions/sizes';
 
 const time = (value) => new Date(value).getTime();
 const number = (n) => Number(n).toLocaleString('en-GB');
@@ -133,7 +135,7 @@ export const videoCounts = (mapId) => photoCounts(mapId, 'VIDEO');
 
 // Server mediaConstants.js VIDEO_CONTENT_TYPES and VIDEO_MAX_BYTES (docs/API.md, "Videos")
 export const VIDEO_CONTENT_TYPES = ['video/mp4', 'video/quicktime'];
-export const VIDEO_MAX_BYTES = 500 * 1024 * 1024;
+export const VIDEO_MAX_BYTES = 500 * MB;
 
 // As the server's uploadRulesFrom: `videos` only on First Class, null on the others
 export function uploadRules(map) {
@@ -372,6 +374,9 @@ export function billingView(userId, ask = {}) {
     source,
     trials: trials.choices,
     trial: trialView(trials.running, ['MEMBER', 'HELD'].includes(founding.standing), billedCurrency(sub)),
+    // One free trial per card (the server's services/billing/trialCards.js): `{ at }` for a day after
+    // a Checkout's free days were refused
+    trialRefused: trialRefusalOf(getDb().users.find((u) => u.id === userId), { hasSubscription: isLive(sub) }),
     subscriptionPlan: sub?.plan ?? null,
     interval: sub?.interval ?? null,
     status: sub?.status ?? null,

@@ -3,13 +3,13 @@
 // the original (docs/FEATURE-PLAN.md, "Which copies each tier keeps"). Drawing the photo
 // onto a canvas and re-encoding it leaves every bit of EXIF behind, location included.
 // On Business and First Class maps the original is uploaded untouched instead.
+import { MB } from '../functions/sizes.js';
 
 export const THUMB_EDGE = 400;
 export const DISPLAY_EDGE = 1600;
 // Prints well up to about A4; the original's own size when it's smaller
 export const PRINT_EDGE = 2400;
 const PRINT_QUALITIES = [0.85, 0.75, 0.65];
-const MB = 1024 * 1024;
 // The server's PHOTO_MAX_BYTES.PRINT
 export const PRINT_MAX_BYTES = 5 * MB;
 

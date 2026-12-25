@@ -3,12 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import WelcomePage from '@/pages/onboarding/WelcomePage';
 import { createMap, getMap, getMyMaps, updateMap } from '@/api/travelApi';
+import { getTrial } from '@/api/plansApi';
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
 import { trackCheckoutPaid, trackMapSetUp, trackTrialReturned } from '@/utils/analytics/siteActions';
 import { WELCOME_PAGE_URL } from '@/utils/constants/routes';
 import { elsewhere, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 vi.mock('@/api/travelApi', () => ({ createMap: vi.fn(), getMap: vi.fn(), getMyMaps: vi.fn(), updateMap: vi.fn() }));
+vi.mock('@/api/plansApi', () => ({ getTrial: vi.fn() }));
 vi.mock('@/utils/map/saveMapSetup', async (importOriginal) => ({ ...(await importOriginal()), saveMapSetup: vi.fn() }));
 vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -22,6 +24,7 @@ const open = (user = {}, at = WELCOME_PAGE_URL) => renderPage(<WelcomePage />, {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  getTrial.mockResolvedValue({ trial: null, trialRefused: null });
 });
 
 // The set-up form's traveller dropdowns list every country: lookups by id
@@ -124,6 +127,43 @@ describe('WelcomePage', { timeout: 20000 }, () => {
     expect(screen.queryByText(/Thank you: your payment went through/)).toBeNull();
     expect(trackCheckoutPaid).not.toHaveBeenCalled();
     expect(trackTrialReturned).not.toHaveBeenCalled();
+  });
+
+  // One free trial per card (26 Dec 2026): free days refused, as the card had a free trial on
+  // another account, are said instead of the trial's start
+  it('back from Checkout with the free days refused, says why and links to the plans', async () => {
+    getMyMaps.mockResolvedValue({ maps: [] });
+    getTrial.mockResolvedValue({ trial: null, trialRefused: { at: '2026-12-26T10:00:00.000Z' } });
+    open({}, '/welcome?billing=trial');
+    const note = (await screen.findByText(/This card has had a free trial already, on another account/)).closest('[role="status"]');
+    expect(note.textContent).toMatch(/wasn’t started and nothing was charged/);
+    expect(note.className.split(' ')).toContain('tone-info');
+    expect(note.querySelector('a').getAttribute('href')).toBe('/account#account-plan-heading');
+    expect(screen.queryByText(/Your free trial has started/)).toBeNull();
+    // Counted as a return all the same: the person did come back from Checkout
+    expect(trackTrialReturned).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks again a moment later, as Stripe’s news may land after the person does; never without a return', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      getMyMaps.mockResolvedValue({ maps: [] });
+      getTrial.mockResolvedValueOnce({ trial: null, trialRefused: null }).mockResolvedValue({ trial: null, trialRefused: { at: '2026-12-26T10:00:00.000Z' } });
+      open({}, '/welcome?billing=success');
+      expect(await screen.findByText(/Thank you: your payment went through/)).toBeTruthy();
+      await vi.advanceTimersByTimeAsync(3000);
+      await waitFor(() => expect(screen.queryByText(/This card has had a free trial already/)).toBeTruthy());
+      expect(screen.queryByText(/Thank you: your payment went through/)).toBeNull();
+      expect(getTrial).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+    cleanup();
+    vi.clearAllMocks();
+    getMyMaps.mockResolvedValue({ maps: [] });
+    open();
+    await waitFor(() => expect(document.getElementById('traveller-0-name')).toBeTruthy());
+    expect(getTrial).not.toHaveBeenCalled();
   });
 
   it('shows why the map couldn’t be loaded, without the form', async () => {

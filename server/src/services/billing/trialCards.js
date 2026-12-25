@@ -3,7 +3,7 @@
 // whatever account gives it; a Checkout's free days on a card that had them on another account are
 // cancelled before anything is charged, and the account is emailed. Rules in utils/trialCards.js.
 import { findLatestTrialCard, findTrialCard, findTrialCardOwner, recordTrialCardInDB } from '../../domain/trialCards.js';
-import { cardHashOf, paymentMethodFingerprint, startedWithFreeDays, trialRefusalView } from '../../utils/trialCards.js';
+import { cardHashOf, paymentMethodFingerprint, startedWithFreeDays } from '../../utils/trialCards.js';
 import { isEndedStatus, stripeIdOf } from '../../utils/stripeState.js';
 import { runAfterResponse } from '../../utils/background.js';
 import { stripeClient } from './stripe.js';
@@ -94,7 +94,5 @@ export async function refuseRepeatTrial(userId, sub, { deleted = false } = {}) {
   return { subscription };
 }
 
-/** The pages' notice for an account: `{ at }` when its latest free days were refused today, else null. */
-export async function trialRefusalFor(userId, now = new Date()) {
-  return trialRefusalView(await findLatestTrialCard(userId), now);
-}
+/** The account's latest free-days subscription, for the pages' notice (utils/trialCards.js trialRefusalView). */
+export const latestTrialCard = (userId) => findLatestTrialCard(userId);

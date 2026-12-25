@@ -8,8 +8,8 @@ import { isPole } from '@/utils/map/specialPlaces';
 import { DESIGN_COLOUR, DESIGN_COLOUR_ALPHA, VISITED_FINISHES, VISITED_LOOK_IDS } from '@/utils/map/mapDesign';
 import { MAP_STYLE_IDS } from '@/utils/map/mapStyles';
 import { session } from './store';
+import { MB } from '@/utils/functions/sizes';
 
-const MB = 1024 * 1024;
 export const DESIGN_MAX_COLOURS = 400;
 export const DESIGN_PICTURE_TYPES = ['image/jpeg', 'image/webp', 'image/png'];
 export const DESIGN_PICTURE_MAX_BYTES = 8 * MB;

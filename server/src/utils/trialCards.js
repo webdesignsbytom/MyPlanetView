@@ -43,9 +43,11 @@ export const cardHadFreeDaysElsewhere = (earlier, userId) =>
 /**
  * The pages' notice (GET /billing, GET /billing/trial): `{ at }` while the account's latest
  * free-days subscription was refused within the day, else null. A later one that went through
- * is the latest, so the notice goes.
+ * is the latest, so the notice goes; so does a live subscription paid for since
+ * (`hasSubscription`), which has no free days to record.
  */
-export function trialRefusalView(latest, now = new Date()) {
+export function trialRefusalView(latest, now = new Date(), { hasSubscription = false } = {}) {
+  if (hasSubscription) return null;
   const at = latest?.refusedAt ? new Date(latest.refusedAt) : null;
   if (!at || Number.isNaN(at.getTime())) return null;
   const age = now.getTime() - at.getTime();

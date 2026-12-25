@@ -36,7 +36,7 @@ import {
   readPendingMap,
 } from '@/utils/plans/billing';
 import { trackCheckoutPaid, trackCheckoutStarted, trackTrialCheckout, trackTrialReturned, trackTrialStarted } from '@/utils/analytics/siteActions';
-import { trialStartedText } from '@/utils/plans/trials';
+import { TRIAL_REFUSED_TEXT, trialStartedText } from '@/utils/plans/trials';
 import { economyAtOnce } from '@/utils/plans/downgrade';
 import { announcePlanChanged } from '@/utils/plans/planEvents';
 
@@ -237,13 +237,16 @@ function AccountPlanSection() {
 
   return (
     <div className='grid gap-4'>
-      {billingReturn === 'success' ? (
+      {/* One free trial per card (26 Dec 2026): free days on a card that had a free trial on another
+          account were refused, so that's said instead of the thanks */}
+      {billing?.trialRefused ? <InlineAlert tone='info'>{TRIAL_REFUSED_TEXT}</InlineAlert> : null}
+      {billingReturn === 'success' && !billing?.trialRefused ? (
         <InlineAlert tone='good'>
           Thank you: checkout went through. Your plan shows here as soon as Stripe confirms it, usually within a few
           seconds.
         </InlineAlert>
       ) : null}
-      {billingReturn === 'trial' ? (
+      {billingReturn === 'trial' && !billing?.trialRefused ? (
         <InlineAlert tone='good'>
           Your free trial has started: nothing is charged until it ends, and we email you a week before. It shows here as
           soon as Stripe confirms it, usually within a few seconds.

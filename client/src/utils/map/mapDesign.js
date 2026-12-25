@@ -12,8 +12,7 @@ import foilBronze from '@/assets/map/foil-bronze.webp';
 import foilGold from '@/assets/map/foil-gold.webp';
 import foilSilver from '@/assets/map/foil-silver.webp';
 import { clamp } from '@/utils/functions/numbers';
-
-const MB = 1024 * 1024;
+import { MB } from '@/utils/functions/sizes';
 
 /** A colour as the server keeps it: "#rrggbb", lower case. */
 export const DESIGN_COLOUR = /^#[0-9a-f]{6}$/;

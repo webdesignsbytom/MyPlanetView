@@ -3,11 +3,14 @@
 // wishes, and a trial takes a card): the rules are the server's (server/src/utils/trials.js),
 // copied for the mock and the pages, so they're compared case by case; then the site's words.
 import { describe, expect, it } from 'vitest';
+import * as serverCards from '../../../../../server/src/utils/trialCards.js';
 import * as server from '../../../../../server/src/utils/trials.js';
 import {
   TRIAL_DAYS,
   TRIAL_NOTICE_DAYS,
   TRIAL_PROMISE,
+  TRIAL_REFUSAL_SHOWN_HOURS,
+  TRIAL_REFUSED_TEXT,
   daysLeftWords,
   runningTrial,
   trialChoices,
@@ -19,6 +22,7 @@ import {
   trialPromise,
   trialDaysFor,
   trialPromiseText,
+  trialRefusalView,
   trialStartedText,
   trialThenText,
   tryLabel,
@@ -27,6 +31,31 @@ import {
 const NOW = new Date('2026-12-07T08:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
 const inDays = (days) => new Date(NOW.getTime() + days * DAY);
+
+// One free trial per card (26 Dec 2026): the pages' notice, as the server's utils/trialCards.js
+describe('a refused trial’s notice, as the server’s', () => {
+  it('the same window, and the same answer for each case', () => {
+    expect(TRIAL_REFUSAL_SHOWN_HOURS).toBe(serverCards.TRIAL_REFUSAL_SHOWN_HOURS);
+    const now = new Date('2026-12-26T12:00:00Z');
+    const HOUR = 60 * 60 * 1000;
+    const cases = [
+      [{ refusedAt: new Date(now.getTime() - 2 * HOUR) }, {}],
+      [{ refusedAt: new Date(now.getTime() - 24 * HOUR) }, {}],
+      [{ refusedAt: new Date(now.getTime() - 24 * HOUR - 1) }, {}],
+      [{ refusedAt: new Date(now.getTime() - HOUR) }, { hasSubscription: true }],
+      [{ refusedAt: null }, {}],
+      [null, {}],
+      [{ refusedAt: 'not a date' }, {}],
+    ];
+    for (const [latest, options] of cases) expect(trialRefusalView(latest, now, options)).toEqual(serverCards.trialRefusalView(latest, now, options));
+    expect(trialRefusalView(cases[0][0], now)).toEqual({ at: cases[0][0].refusedAt.toISOString() });
+  });
+
+  it('says nothing was charged and that each card has one free trial', () => {
+    expect(TRIAL_REFUSED_TEXT).toMatch(/wasn’t started and nothing was charged/);
+    expect(TRIAL_REFUSED_TEXT).toMatch(/Each card has one free trial/);
+  });
+});
 
 describe('the rules, as the server’s', () => {
   it('the same constants', () => {

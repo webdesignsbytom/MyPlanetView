@@ -70,6 +70,34 @@ test.describe('The plan page after sign-up', () => {
     await expect(page.getByRole('region', { name: 'Your plan' })).toContainText('Free trial: 30 days left');
   });
 
+  // One free trial per card (26 Dec 2026, the user's wish): the badge's "Card had a free trial"
+  // stands for a card that had one on another account, so the trial is refused as the webhook
+  // refuses it, and the page Checkout comes back to says so
+  test('a card that had a free trial already: the trial is refused, nothing charged, and the plans still there', async ({ page }) => {
+    await makeEconomy(page);
+    await page.getByRole('button', { name: 'Mock mode' }).click();
+    await page.getByText('Card had a free trial', { exact: true }).click();
+    await expect(page.getByRole('switch', { name: 'Card had a free trial' })).toBeChecked();
+    await page.getByRole('button', { name: 'Mock mode' }).click();
+    await signOut(page);
+    await goInApp(page, '/sign-up');
+    await register(page);
+
+    await expect(page).toHaveURL(/\/welcome\/plan$/);
+    await page.getByRole('button', { name: 'Try First Class free' }).click();
+    await expect(page).toHaveURL(/\/welcome\?billing=trial$/);
+    await expect(page.getByText(/This card has had a free trial already, on another account, so this one wasn’t started and nothing was charged/)).toBeVisible();
+    await expect(page.getByText(/Your free trial has started/)).toHaveCount(0);
+
+    // The account page says the same, and the trials are still on offer for another card
+    await page.getByRole('link', { name: 'See the plans' }).click();
+    await expect(page).toHaveURL(/\/account#account-plan-heading$/);
+    const plan = page.getByRole('region', { name: 'Your plan' });
+    await expect(page.getByText(/This card has had a free trial already/)).toBeVisible();
+    await expect(plan.getByRole('button', { name: 'Try First Class free' })).toBeVisible();
+    await expect(plan).not.toContainText('Free trial: 30 days left');
+  });
+
   test('a cancelled Checkout comes back to it, saying nothing was charged', async ({ page }) => {
     await makeEconomy(page);
     await page.goto('/welcome/plan?billing=cancelled');

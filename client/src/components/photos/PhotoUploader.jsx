@@ -24,9 +24,9 @@ import { todayDay } from '@/utils/trips/photoTrips';
 import { trackPhotosUploaded } from '@/utils/analytics/siteActions';
 import { isPending } from '@/utils/photos/uploadStages';
 import { pluralWord } from '@/utils/functions/plural';
+import { MB } from '@/utils/functions/sizes';
 
 const AT_ONCE = 2;
-const MB = 1024 * 1024;
 const number = (n) => Number(n).toLocaleString('en-GB');
 const PHOTO_ACCEPT = 'image/jpeg,image/png,image/webp';
 // MP4 and MOV, by type and by name (some systems give a .mov no type)

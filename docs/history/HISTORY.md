@@ -154,7 +154,7 @@ Each map's own list in its own words (`/bucket-list`, 10 Dec 2026), ticked from 
 
 ### Sharing links: one share dialog and link previews
 
-Built 29 Nov 2026. One link box (`ShareLinkBox`) and one dialog (`ShareCardDialog`) with a ready-made message and the ways to send it: WhatsApp, Telegram, Messenger, a text, email from the sender's own email app, Facebook, X, the share sheet, copy. **Link previews:** a pasted link shows its own title and picture (drawn on the server, `routes/previews.js`), sent to bots by a Netlify edge function or `link-preview.php` on Apache.
+Built 29 Nov 2026. One link box (`ShareLinkBox`) and one dialog (`ShareCardDialog`) with a ready-made message and the ways to send it: WhatsApp, Telegram, Messenger, a text, email from the sender's own email app, Facebook, X, the share sheet, copy. **Link previews:** a pasted link shows its own title and picture (drawn on the server, `routes/previews.js`), sent to bots by `link-preview.php` on Apache.
 
 ### Keepsakes
 

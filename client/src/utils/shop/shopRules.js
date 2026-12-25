@@ -5,8 +5,7 @@ import { currencyOf, formatPrice } from '../constants/plans';
 import { SHOP_ADDRESS_LIMITS } from './shopAddresses';
 import { SHOP_PRODUCTS } from './shopProducts';
 import { clamp } from '../functions/numbers.js';
-
-const MB = 1024 * 1024;
+import { MB } from '../functions/sizes.js';
 
 // The server's (src/utils/shop.js)
 export const SHOP_QUANTITY_MAX = 50;

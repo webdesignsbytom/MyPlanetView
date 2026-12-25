@@ -141,8 +141,8 @@ export function signatureFor(name) {
     const y = 54 - 26 * loop * (0.55 + 0.45 * Math.sin(t * Math.PI)) + (random() - 0.5) * 3 - t * 8;
     points.push([x, y]);
   }
-  const clamp = (v, max) => clamp(v, 1, max - 1);
-  const stroke = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${clamp(x, 300).toFixed(1)} ${clamp(y, 100).toFixed(1)}`).join('');
+  const inside = (v, max) => clamp(v, 1, max - 1);
+  const stroke = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${inside(x, 300).toFixed(1)} ${inside(y, 100).toFixed(1)}`).join('');
   const underline = [
     [30, 84],
     [120, 80 + random() * 2],

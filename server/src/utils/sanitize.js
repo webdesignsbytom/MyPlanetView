@@ -1,5 +1,6 @@
 // Input sanitization (normalize, strip tags, cap length)
 import { clamp } from './numbers.js';
+import { tidyEmail } from './email.js';
 
 const HTML_TAG_PATTERN = new RegExp('<[^>]*>', 'g');
 const CONTROL_CHAR_CODES = [
@@ -47,7 +48,7 @@ export const EMAIL_MAX_LENGTH = 254;
  */
 export function normalizeEmail(value) {
   if (typeof value !== 'string') return null;
-  const email = value.trim().toLowerCase();
+  const email = tidyEmail(value);
   if (!email || email.length > EMAIL_MAX_LENGTH || ANY_CONTROL_CHAR.test(email)) return null;
   return EMAIL_ADDRESS.test(email) ? email : null;
 }

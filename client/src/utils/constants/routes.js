@@ -343,6 +343,6 @@ export const ROUTE_SITEMAP_META = {
   [PRICING_PAGE_URL]: { lastmod: '2026-12-25' },
   [DAILY_LANDMARK_PAGE_URL]: { lastmod: '2026-12-19' },
   [CONTACT_PAGE_URL]: { lastmod: '2026-11-16' },
-  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2026-12-25' },
+  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2026-12-26' },
   [COUNTRIES_PAGE_URL]: { lastmod: '2026-12-19' },
 };

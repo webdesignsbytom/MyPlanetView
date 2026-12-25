@@ -1,6 +1,7 @@
 // Rules for the generic uploads (avatars and contact images, /api/media-services).
 // Pure, so they're unit-tested (tests/uploadRules.test.js).
 import { HOUR_MS } from '../time.js';
+import { MB } from '../sizes.js';
 
 // The only types the generic uploads take, each with the extension its key gets.
 // The extension never comes from the uploaded file's name. No SVG (an XML document
@@ -22,7 +23,6 @@ export const extensionForType = (contentType) =>
     ? UPLOAD_IMAGE_EXTENSIONS[contentType]
     : null;
 
-const MB = 1024 * 1024;
 const megabytes = (bytes) => `${Math.round((bytes / MB) * 10) / 10} MB`;
 
 /**

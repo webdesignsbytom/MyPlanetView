@@ -27,6 +27,14 @@ function MockBadge() {
     window.location.reload();
   };
 
+  // One free trial per card (./trialCards.js): the next Checkout's free days are refused, as they
+  // are for a card that had a free trial on another account
+  const toggleCardHadTrial = () => {
+    me().mockCardHadTrial = !me().mockCardHadTrial;
+    saveStore();
+  };
+  const [cardHadTrial, setCardHadTrial] = useState(me().mockCardHadTrial === true);
+
   // The test user's plan and paid extra maps (docs/API.md, "Plans and billing"): Economy
   // with no extra maps has no subscription; fewer extra maps than maps owned locks some
   const plan = mockPlanChoice(me().id);
@@ -73,6 +81,15 @@ function MockBadge() {
             <PlainOptionSelect id='mock-role' name='mock-role' value={role} onChange={changeRole} options={ROLE_OPTIONS} ariaLabel='Signed in as' />
           </label>
           <SwitchInput id='mock-verified' checked={me().emailVerified === true} onChange={toggleVerified} label='Email verified' />
+          <SwitchInput
+            id='mock-card-trial'
+            checked={cardHadTrial}
+            onChange={() => {
+              toggleCardHadTrial();
+              setCardHadTrial((value) => !value);
+            }}
+            label='Card had a free trial'
+          />
           <label htmlFor='mock-plan' className='grid gap-1'>
             Plan
             <PlainOptionSelect

@@ -71,7 +71,7 @@ import {
 
 const isProd = process.env.NODE_ENV === 'production';
 
-const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL; // https://bytetoast-studio.vercel.app
+const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL; // https://api.myplanetview.me
 
 // Reset/verification link lifetimes
 const RESET_PASSWORD_EXPIRES_IN_SECONDS = 60 * 60; // 1 hour

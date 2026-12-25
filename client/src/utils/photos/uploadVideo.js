@@ -12,9 +12,9 @@ import { LOCKED_MAP, VIDEO_CONTENT_TYPES, VIDEO_MAX_BYTES } from './uploadPhoto'
 import { readVideoInfo, stripVideoLocation, videoContentType } from './videoFile';
 import { readVideoElementLength } from './videoElementLength';
 import { sendToStream } from './streamUpload';
+import { MB } from '@/utils/functions/sizes';
 
 export const VIDEOS_ARE_FIRST_CLASS = 'Videos are part of First Class.';
-const MB = 1024 * 1024;
 const number = (n) => Number(n).toLocaleString('en-GB');
 
 /** "20 of 20 videos of Italy on this map." (the server's checkVideoCap wording) */

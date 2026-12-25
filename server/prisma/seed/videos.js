@@ -19,11 +19,12 @@ import { signedPlaybackIdOf, videoStateFrom } from '../../src/utils/streamTokens
 import { VIDEO_MAX_SECONDS } from '../../src/utils/constants/plans.js';
 import { streamEnabled } from '../../src/services/stream/streamConfig.js';
 import { uploadFile } from '../../src/services/stream/streamApi.js';
+import { MB } from '../../src/utils/sizes.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const SEED_VIDEOS_DIR = path.resolve(here, '../../../assets/seed-videos');
 // The seed sends a whole file in one go: up to 200 MB (the app's own uploads go up to 500 MB, in pieces)
-const SEED_MAX_BYTES = 200 * 1024 * 1024;
+const SEED_MAX_BYTES = 200 * MB;
 
 /** Why a clip can't be seeded, or null. */
 function problemWith(info, bytes) {

@@ -14,6 +14,7 @@ import { shareLinkInvite } from './referrals';
 import { bucketItemsOf } from './photos';
 import { photoGroupsView, tripSeenView } from '../photoGroups';
 import { DAY_MS } from '@/utils/functions/time';
+import { tidyEmail } from '@/utils/functions/email';
 
 // A co-owner (19 Nov 2026, docs/API.md "Co-owners"): maps only, one of the map's travellers
 const ROLES_FOR = { maps: ['VIEWER', 'EDITOR', 'CO_OWNER'], trips: ['VIEWER', 'EDITOR'] };
@@ -206,7 +207,7 @@ export function registerSharingRoutes() {
       if (reply) return reply;
       // As the server: the sharer's own address must be verified
       if (!me().emailVerified) return fail(403, VERIFY_FIRST);
-      const email = String(body.email || '').trim().toLowerCase();
+      const email = tidyEmail(body.email || '');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(400, 'Enter a valid email address.');
       const parsed = parseRole(kind, body);
       if (parsed.error) return fail(400, parsed.error);

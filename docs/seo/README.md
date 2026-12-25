@@ -31,7 +31,7 @@ A client-rendered site whose public pages are pre-rendered at build (playbook **
 
 Everything a person makes (maps, trips, photos, share links) is private: never indexed, kept out of the sitemap, and blocked in robots.txt.
 
-InMotion's `.htaccess` must never send `X-Robots-Tag: noindex` (the Netlify test site that did was removed on 26 December 2026).
+InMotion's `.htaccess` must never send `X-Robots-Tag: noindex`.
 
 Already built in:
 - Every public page pre-rendered (R1, R4; `client/scripts/prerender.mjs`), the private pages served the app shell, and unknown addresses a real 404.
@@ -43,10 +43,10 @@ Already built in:
 - **Analytics** (X3, X8): only after consent, never on share or invite pages, every address cut to its route pattern with only the campaign tags kept, and the events listed in `CLAUDE.md` ("Analytics").
 - **IndexNow** (A2): `npm run indexnow` and the weekly GitHub Action (`.github/workflows/indexnow.yml`), which only notes it while the domain isn't live.
 
-Open, from the 19 December review (its sections 1 and 2 say why):
-- The home page has very few words of its own: the user is building the rest of it (`docs/todo.md`).
-- Every page shares one picture for link previews: the user is making one per page.
-- The images come from the bucket's `r2.dev` address, which Cloudflare rate-limits, doesn't mean for production, and some networks block: they move to a custom domain (`docs/todo.md`).
+Open, from the 26 December review ([reports/2026-12-26.md](reports/2026-12-26.md) says why):
+- Cloudflare: blocking AI training there also blocks Googlebot, Bingbot and Applebot, and its email obfuscation rewrites every page (section 1).
+- The launch build must name the pictures on `https://media.myplanetview.me` (`VITE_MEDIA_CDN`), not the bucket's `r2.dev` address (section 1.4).
+- Large picture previews, the share pictures' size and alt tags, the guides' dates and author page, the guides' poster saved blurred, and the daily landmark game's few words (sections 2, 3 and 6).
 - `/index.html` answers as a copy of the home page: at launch, a 301 to `/` in InMotion's `.htaccess`.
 
 Before launch, check **C1 to C9** (pages with something of their own; claims that match what the site does), **S1 and S2**, **L3** and **A1 to A3**. The launch checklist is playbook **section 4.1**, and [`docs/launch/LAUNCH-CHECKLIST.md`](../launch/LAUNCH-CHECKLIST.md); section 4.2 of the playbook is the checklist for every deploy.

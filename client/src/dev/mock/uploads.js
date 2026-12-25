@@ -5,8 +5,8 @@
 // a location with videoStillHasLocation below, so the e2e tests prove the browser cleaned it.
 import { MOCK_UPLOAD_ORIGIN, storeUpload } from './mockAdapter';
 import { HOUR_MS } from '../../utils/functions/time.js';
+import { MB } from '../../utils/functions/sizes.js';
 
-const MB = 1024 * 1024;
 // Server utils/media/uploadRules.js and MEDIA_CFG
 export const UPLOAD_IMAGE_EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
 export const GENERIC_MAX_BYTES = 5 * MB;

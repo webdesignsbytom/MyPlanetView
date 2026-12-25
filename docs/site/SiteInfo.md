@@ -103,6 +103,7 @@ From `TEMPLATE_MAILBOX` in `server/src/utils/emailAddresses.js`. A test fails if
 | `onThisDayEmail`              | "On this day"                                       | `memories@` |
 | `tripShareEmail`              | "Welcome home"                                      | `memories@` |
 | `trialEndingEmail`            | Your free trial is ending                           | `billing@`  |
+| `trialRefusedEmail`           | Your free trial wasn’t started (card had one)       | `billing@`  |
 | `giftEmail`                   | Your gift is ready (its code)                       | `billing@`  |
 | `dealEmail`                   | A special offer                                     | `billing@`  |
 | `shopOrderEmail`              | Print shop order placed, on its way, refunded       | `orders@`   |

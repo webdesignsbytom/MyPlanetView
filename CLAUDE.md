@@ -153,4 +153,4 @@ The site must load with an ad blocker on. Built files are named by hash only (`a
 - Indexed pages: home, about, FAQ, pricing, the daily landmark game, contact, the user agreements, the checked country guides and `/countries`, and the published month pages. Everything else is client-only, noindex, out of the sitemap. Country guides and month pages are published only when the user has read them (`status: 'checked'`).
 - `prebuild` runs check-meta and the house rules; `postbuild` prerender, inline-critical, the sitemap, robots and check-seo.
 - Head tags through `HelmetItem` from `helmetData`/`metaData`; JSON-LD from `utils/seo/schema.js`, marking up only what's visible. `ROUTE_SITEMAP_META` dates move only when a page's words change.
-- Headers and the CSP are in `client/public/.htaccess` only (Netlify removed 26 Dec 2026).
+- Headers and the CSP are in `client/public/.htaccess`.

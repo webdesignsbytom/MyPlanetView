@@ -16,6 +16,7 @@ import { isValidEmail } from '@/utils/regex/regex';
 import { getDb } from './store';
 import { sanitizeText } from './moments';
 import { DAY_MS } from '@/utils/functions/time';
+import { tidyEmail } from '@/utils/functions/email';
 
 // Server EVENT_MESSAGES
 export const PROMO_MESSAGES = {
@@ -140,7 +141,7 @@ export function parsePromoCodeInput(body, { existing = null } = {}) {
     if (body.creatorEmail === null || body.creatorEmail === '') data.creatorEmail = null;
     else if (forLife) return { ok: false, message: 'detailsInvalid' };
     else if (typeof body.creatorEmail !== 'string' || !isValidEmail(body.creatorEmail)) return { ok: false, message: 'creatorEmail' };
-    else data.creatorEmail = body.creatorEmail.trim().toLowerCase();
+    else data.creatorEmail = tidyEmail(body.creatorEmail);
   }
   return { ok: true, data };
 }

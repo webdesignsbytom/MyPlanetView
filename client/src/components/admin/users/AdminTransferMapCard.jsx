@@ -12,6 +12,7 @@ import ConfirmModal from '@/components/modals/ConfirmModal';
 // Utils
 import { isValidEmail } from '@/utils/regex/regex';
 import { formatDay } from '@/utils/functions/dates';
+import { tidyEmail } from '@/utils/functions/email';
 
 // Moving a map to another account when its owner can't (a death, a lost address), after
 // checking off the site (docs/API.md, "Transferring a map"). The new owner needs an
@@ -41,7 +42,7 @@ function AdminTransferMapCard() {
   const transfer = async () => {
     setBusy(true);
     try {
-      const { map } = await adminTransferMap({ mapId: mapId.trim(), toEmail: toEmail.trim().toLowerCase(), keepOldOwnerAsEditor: keepOldOwner });
+      const { map } = await adminTransferMap({ mapId: mapId.trim(), toEmail: tidyEmail(toEmail), keepOldOwnerAsEditor: keepOldOwner });
       setDone(
         `“${map.name}” now belongs to ${toEmail.trim()}.${
           map.graceUntil ? ` They have no free map slot, so it’s fully usable until ${formatDay(map.graceUntil)}, then needs paying for.` : ''

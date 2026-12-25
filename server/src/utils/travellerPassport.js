@@ -3,6 +3,7 @@
 // cropped to the passport's photo box, and a signature drawn with a finger or a mouse. Pure,
 // so tested on its own (tests/travellerPassport.test.js). The client's copy of the limits is
 // client/src/utils/passport/travellerDetails.js.
+import { MB } from './sizes.js';
 
 // A signature is drawn in this box, and stored as an SVG path of straight strokes in it
 export const SIGNATURE_WIDTH = 300;
@@ -17,7 +18,7 @@ export const PORTRAIT_ZOOM_MAX = 4;
 // side, as WebP or JPEG (PNG allowed), saved within 50 minutes of its presign, as a photo is (the
 // clean-up waits a day for these), and at most 10 presigned and never saved per user a day
 export const PORTRAIT_PICTURE_TYPES = Object.freeze(['image/jpeg', 'image/webp', 'image/png']);
-export const PORTRAIT_PICTURE_MAX_BYTES = 5 * 1024 * 1024;
+export const PORTRAIT_PICTURE_MAX_BYTES = 5 * MB;
 export const PORTRAIT_PICTURE_SAVE_WINDOW_MINUTES = 50;
 export const PORTRAIT_PICTURE_UNSAVED_LIMIT = 10;
 const KEY_MAX_LENGTH = 512;

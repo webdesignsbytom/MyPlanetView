@@ -12,6 +12,7 @@ import { OWNER_ACCOUNT, usableOwnerPassword } from './owner.js';
 import { createSpecialAccount } from './specialAccounts.js';
 import { SPECIAL_ACCOUNTS } from './data/specialAccounts.js';
 import { seedPassword, specialAccountProblem } from './specialAccountRules.js';
+import { tidyEmail } from '../../src/utils/email.js';
 
 const hasAccount = async (email) => Boolean(await prisma.user.findUnique({ where: { email }, select: { id: true } }));
 
@@ -104,7 +105,7 @@ export async function trimSeededExtraMaps({ owner = OWNER_ACCOUNT, accounts = SP
  * signed out. -> `{ email, password }`, the password shown once and kept nowhere
  */
 export async function resetSeedPassword(rawEmail, { accounts = SPECIAL_ACCOUNTS, password = seedPassword() } = {}) {
-  const email = String(rawEmail ?? '').trim().toLowerCase();
+  const email = tidyEmail(rawEmail);
   if (!accounts.some((a) => a.email.toLowerCase() === email)) throw new Error(`${email || 'No address'} isn’t one of the special accounts (prisma/seed/data/specialAccounts.js)`);
   const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
   if (!user) throw new Error(`${email} has no account yet: npm run seed:live adds it`);

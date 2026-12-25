@@ -10,6 +10,7 @@ import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import { AccountAlert, FORM_BUTTONS, PART_NOTE, BUTTON_SIZE } from './accountParts';
+import { MB } from '@/utils/functions/sizes';
 
 // Raster images only (no SVG)
 const AVATAR_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif';
@@ -59,7 +60,7 @@ function AccountProfileSection() {
       showResult({ ok: false, error: 'Choose a PNG, JPEG, WebP or GIF image.' });
       return;
     }
-    if (file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) {
+    if (file.size > MAX_IMAGE_SIZE_MB * MB) {
       showResult({ ok: false, error: `Images must be ${MAX_IMAGE_SIZE_MB} MB or smaller.` });
       return;
     }

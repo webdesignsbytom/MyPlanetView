@@ -26,7 +26,9 @@ import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS, currencyOf, isBillingInter
 import { TRIAL_DAYS, trialEndsAt } from '@/utils/plans/trials';
 import { claimPlace, hasPlacePrice, publicFoundingView, syncPlace } from '../foundingPlaces';
 import { dealFor, runningDealOf, takeDeal } from '../dealOffers';
+import { cardHadTrial, refuseTrial, trialRefusalOf, trialWentThrough } from '../trialCards';
 import { DAY_MS, HOUR_MS } from '@/utils/functions/time';
+import { tidyEmail } from '@/utils/functions/email';
 
 // Server EVENT_MESSAGES
 const M = {
@@ -189,9 +191,18 @@ export function registerBillingRoutes() {
     const inviteOffer = !trial && extraMaps === 0 && usableInviteOffer(me(), { plan: body.plan });
     // A special offer (JOBS.md job 22), on a paid plan, never with the invite offer
     const deal = body.plan !== 'FREE' && !inviteOffer ? runningDealOf(me().id) : null;
+    // A promo month on a card that had a free trial on another account: refused, as the webhook
+    // refuses it, so nothing starts and the month isn't used (./trialCards.js)
+    if (trial && cardHadTrial(me())) {
+      refuseTrial(me());
+      return ok({ url: doneUrl(body, CHECKOUT_DONE_URL) });
+    }
     const { currency } = accountCurrency(me().id, currencyAsked({ body, query }));
     subscribe(me().id, { plan: body.plan, interval: body.interval, extraMaps, currency, trialDays: trial?.days, deal });
-    if (trial) me().promoTrialUsedAt = new Date().toISOString();
+    if (trial) {
+      me().promoTrialUsedAt = new Date().toISOString();
+      trialWentThrough(me());
+    }
     if (inviteOffer) me().inviteOfferUsedAt = new Date().toISOString();
     return ok({ url: doneUrl(body, CHECKOUT_DONE_URL) });
   });
@@ -246,7 +257,11 @@ export function registerBillingRoutes() {
   route('GET', '/api/billing/trial', () => {
     if (!session.signedIn) return signedOut();
     const { running } = trialsFor(me().id);
-    return ok({ trial: trialView(running, running && hasPlacePrice(me().id), billedCurrency(subscriptionOf(me().id))) });
+    const sub = subscriptionOf(me().id);
+    return ok({
+      trial: trialView(running, running && hasPlacePrice(me().id), billedCurrency(sub)),
+      trialRefused: trialRefusalOf(me(), { hasSubscription: isLive(sub) }),
+    });
   });
 
   route('POST', '/api/billing/trials', ({ body, query }) => {
@@ -271,6 +286,13 @@ export function registerBillingRoutes() {
       recordTried();
       return ok({ billing: billingView(me().id, currencyAsked({ body, query })) });
     }
+    // On a card that had a free trial on another account: back from "Checkout", refused as the
+    // webhook refuses it (./trialCards.js)
+    if (cardHadTrial(me())) {
+      refuseTrial(me(), now);
+      return ok({ url: doneUrl(body, TRIAL_DONE_URL) });
+    }
+    trialWentThrough(me());
     // Marked used with it (the server's webhook does the same)
     if (promo) me().promoTrialUsedAt = now.toISOString();
     const { currency } = accountCurrency(me().id, currencyAsked({ body, query }));
@@ -375,7 +397,7 @@ export function registerBillingRoutes() {
     if (typeof keepOldOwnerAsEditor !== 'boolean') return fail(400, 'Malformed data.');
     const map = db.maps.find((m) => m.id === body.mapId);
     if (!map) return fail(404, M.mapNotFound);
-    const email = typeof body.toEmail === 'string' ? body.toEmail.trim().toLowerCase() : '';
+    const email = typeof body.toEmail === 'string' ? tidyEmail(body.toEmail) : '';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(400, M.invalidEmail);
     const target = db.users.find((u) => u.email.toLowerCase() === email);
     if (!target || target.isActive === false) return fail(400, M.transferTargetNoAccount);

@@ -7,11 +7,12 @@ import { mockGiftView, mockOverview, mockReferralView } from '../adminOverview';
 import { signupFunnelRows, signupSourcesView } from '../signupSources';
 import { mockPriceNumbers } from '../priceNumbers';
 import { clamp } from '../../../utils/functions/numbers.js';
+import { tidyEmail } from '../../../utils/functions/email.js';
 
 // As the server's normalizeEmail (utils/sanitize.js): one plain address, at most 254
 const EMAIL_ADDRESS = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:".]+$/;
 const cleanEmail = (value) => {
-  const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  const email = typeof value === 'string' ? tidyEmail(value) : '';
   return email.length <= 254 && EMAIL_ADDRESS.test(email) ? email : null;
 };
 

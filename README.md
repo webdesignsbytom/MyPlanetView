@@ -79,7 +79,7 @@ A private travel map of the world. People mark the countries they've been to, ad
 
 - **Storage: Cloudflare R2.**
   - Create two buckets for My Planet View: a public one (avatars, contact images) and a private one (travel photos, only ever served through signed URLs).
-  - Give the public bucket a custom domain (`r2.dev` addresses are rate-limited and meant for development). Set it as `STORAGE_PUBLIC_HOST` on the server and `VITE_MEDIA_CDN` on the client.
+  - Give the public bucket its custom domain, `media.myplanetview.me` (`r2.dev` addresses are rate-limited and meant for development). Set it as `STORAGE_PUBLIC_HOST` on the server and `VITE_MEDIA_CDN` on the client.
   - Browsers upload photos straight to the private bucket, so it needs CORS for the site's origin. Run `node ./src/services/s3/setPrivateBucketCors.js` from `server/` (it prints bucket details, so run it yourself).
 - **API → Vercel.**
   - Set the env vars from `server/.env.example`, with `NODE_ENV=production` and `IS_PRODUCTION_DATABASE=true`.

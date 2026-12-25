@@ -1,6 +1,6 @@
 # The test site: what's left to set up and try
 
-Written 19 Dec 2026. The test site is the Netlify site with the API on Vercel (`my-planet-view.vercel.app`), with Stripe in **test mode**. This is what's still to set up there, then what to try with test cards, before any of it is repeated live. Only open items are here; when one is done, it comes off.
+Written 19 Dec 2026. The test site is the real address, `https://myplanetview.me` (InMotion), with the API on Vercel at `https://api.myplanetview.me` (both since 26 Dec 2026), with Stripe in **test mode** on a different Stripe account: the site's own Stripe account isn't made yet (it comes at launch, `LAUNCH-CHECKLIST.md` section 3). This is what's still to set up there, then what to try with test cards, before any of it is repeated live. Only open items are here; when one is done, it comes off.
 
 Commands are for your bash terminal, from `server/`. Each one that talks to Stripe or Printful needs the live env file, so it starts with `DOTENV_CONFIG_PATH=<live env file>`.
 
@@ -30,23 +30,18 @@ Commands are for your bash terminal, from `server/`. Each one that talks to Stri
 
    Check: the Pricing page says "Founding members' price: 250 of 250 places left".
 
-3. **Stripe's webhook events.** Stripe's dashboard (test mode), Developers, Webhooks, the endpoint `https://my-planet-view.vercel.app/api/billing/webhook`. It must send all six:
-   - `checkout.session.completed`
-   - `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`
-   - `invoice.paid` (without it, no creator's payout is ever counted)
-   - `charge.refunded` (refunded gifts and cancelled payouts)
+3. **Stripe's webhook,** in the test account the site borrows (not the site's own, which isn't made yet): Stripe's dashboard (test mode), Developers, Webhooks.
+   - **The address is `https://api.myplanetview.me/api/billing/webhook`.** The API's old address, `https://my-planet-view.vercel.app`, was deleted on 26 Dec 2026. If the test account has an endpoint at the old address, edit its address (the signing secret stays the same, so nothing changes on Vercel); if it has none, add one. Without it, a test payment goes through but the plan never changes.
+   - It must send all six events:
+     - `checkout.session.completed`
+     - `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`
+     - `invoice.paid` (without it, no creator's payout is ever counted)
+     - `charge.refunded` (refunded gifts and cancelled payouts)
 
-4. **Printful's webhook.** See what Printful has:
-
-   ```
-   DOTENV_CONFIG_PATH=<live env file> npm run shop:webhook -- --status
-   ```
-
-   If it lists nothing, register it, then compare Printful's costs with our prices (orders nothing):
+4. **Printful's prices.** Its webhook is registered at `https://api.myplanetview.me` (26 Dec 2026). Left: compare Printful's costs with our prices (orders nothing), from `server/`:
 
    ```
-   DOTENV_CONFIG_PATH=<live env file> npm run shop:webhook -- https://my-planet-view.vercel.app
-   DOTENV_CONFIG_PATH=<live env file> npm run shop:check
+   DOTENV_CONFIG_PATH=.env.production npm run shop:check
    ```
 
 5. **The database for counting offer card views** (built 19 Dec 2026), once it's merged to `master` and deployed. Without it, the admin's Ad Analytics page and the card counts fail:

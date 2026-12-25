@@ -7,6 +7,7 @@ import { serverText } from '@/utils/regex/regex';
 import { countryOf } from '@/utils/map/ukNations';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { formatDay } from '@/utils/functions/dates';
+import { MB } from '@/utils/functions/sizes';
 
 export const POSTCARD_KINDS = Object.freeze(['COUNTRY', 'LANDMARK', 'PHOTO']);
 export const PAID_POSTCARD_KINDS = Object.freeze(['LANDMARK', 'PHOTO']);
@@ -27,7 +28,6 @@ export const POSTCARD_LIMITS = Object.freeze({ message: 400, toName: 40, fromNam
 export const POSTCARD_FRONT_LINES = 3;
 export const POSTCARDS_PER_PERSON = 1000;
 
-const MB = 1024 * 1024;
 export const POSTCARD_PICTURE_TYPES = Object.freeze(['image/jpeg', 'image/png', 'image/webp']);
 export const POSTCARD_PICTURE_MAX_BYTES = 8 * MB;
 

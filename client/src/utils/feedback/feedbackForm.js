@@ -4,10 +4,11 @@
 // it sends, the small details the page adds, and the admin's labels. Pure but for `pageDetails`,
 // which reads the window (call it when sending, never in a render).
 import { formatDayTime } from '../functions/dates.js';
+import { MB } from '../functions/sizes.js';
 
 export const FEEDBACK_LIMITS = Object.freeze({ details: 4000, expected: 2000, why: 2000, adminNotes: 4000 });
 export const SCREENSHOT_TYPES = Object.freeze(['image/jpeg', 'image/png', 'image/webp']);
-export const SCREENSHOT_MAX_BYTES = 8 * 1024 * 1024;
+export const SCREENSHOT_MAX_BYTES = 8 * MB;
 
 // What it's about, each with its questions: `details` always (required), `expected` and `impact` for
 // a problem, `why` for a problem or an idea

@@ -10,6 +10,7 @@ import { LOCKED_MAP_MESSAGE, isMapLocked } from '../plans';
 import { copyView, findPhotosToCopy, isCopyable, runTravelCopy } from '../travelCopies';
 import { TRIP_OFFER_DAYS, TRIP_OFFERS_PENDING_MAX, offerState, offerKeyBody } from '@/utils/trips/tripOffers';
 import { DAY_MS } from '@/utils/functions/time';
+import { tidyEmail } from '@/utils/functions/email';
 
 const M = {
   tripNotFound: `That trip doesn't exist, or it hasn't been shared with you.`,
@@ -105,7 +106,7 @@ export function registerTripOfferRoutes() {
   route('POST', '/api/trips/:id/offers', ({ params, body }) => {
     const { trip, error } = sendable(params.id);
     if (error) return error;
-    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const email = typeof body?.email === 'string' ? tidyEmail(body.email) : '';
     if (!EMAIL.test(email)) return fail(400, M.invalidEmail);
     if (email === myEmail()) return fail(400, M.yourself);
     if (body?.name !== undefined && body?.name !== null && typeof body.name !== 'string') return fail(400, M.badName);

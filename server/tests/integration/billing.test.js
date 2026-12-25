@@ -169,6 +169,8 @@ describe('GET /billing', () => {
       // Free trials (docs/API.md "Free trials"; 7 Dec 2026): Economy may try both
       trials: ['REGULAR', 'PREMIUM'],
       trial: null,
+      // One free trial per card (26 Dec 2026): none refused
+      trialRefused: null,
       subscriptionPlan: null,
       promoTrial: null,
       inviteOffer: null,

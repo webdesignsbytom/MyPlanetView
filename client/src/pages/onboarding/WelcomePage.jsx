@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 // Api
 import { createMap, getMap, getMyMaps, updateMap } from '@/api/travelApi';
+import { getTrial } from '@/api/plansApi';
 // Constants
-import { MAP_PAGE_URL, WELCOME_PAGE_URL, scanPath } from '@/utils/constants/routes';
+import { ACCOUNT_PAGE_URL, MAP_PAGE_URL, WELCOME_PAGE_URL, scanPath } from '@/utils/constants/routes';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
 // Icons
@@ -16,15 +17,22 @@ import MapSetupForm from '@/components/onboarding/MapSetupForm';
 import InlineAlert from '@/components/common/InlineAlert';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 import PanelEmptyState from '@/components/map/PanelEmptyState';
+import AppLink from '@/components/common/AppLink';
 // Utils
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
 import { trackCheckoutPaid, trackMapSetUp, trackTrialReturned } from '@/utils/analytics/siteActions';
+import { TRIAL_REFUSED_TEXT } from '@/utils/plans/trials';
+
+// Back from Checkout: Stripe's news of the subscription may land a moment after the person does,
+// so whether its free days were refused (one free trial per card) is asked again then
+const REREAD_AFTER_MS = [3000, 8000];
 
 // After sign-up: who your map is for (solo, couple or family) and who travels. It sets up
 // the map the server made for you; if there isn't one, it makes it. "Then scan a folder of my
 // photos" (job 17) goes on to the photo scan for that map instead of the map itself.
 // Back from the plan page's Checkout (`?billing=trial|success`; 25 Dec 2026) it says so, and counts
-// it once, as the account page does.
+// it once, as the account page does. Free days refused, as the card had a free trial on another
+// account (26 Dec 2026), it says that instead.
 function WelcomePage() {
   const navigate = useNavigate();
   const { search } = useLocation();
@@ -34,6 +42,24 @@ function WelcomePage() {
   useEffect(() => {
     if (billingReturn === 'success') trackCheckoutPaid('plan');
     if (billingReturn === 'trial') trackTrialReturned();
+  }, [billingReturn]);
+
+  const [trialRefused, setTrialRefused] = useState(false);
+  useEffect(() => {
+    if (billingReturn !== 'trial' && billingReturn !== 'success') return undefined;
+    let stopped = false;
+    const check = () =>
+      getTrial()
+        .then((answer) => {
+          if (!stopped && answer?.trialRefused) setTrialRefused(true);
+        })
+        .catch(() => {});
+    check();
+    const timers = REREAD_AFTER_MS.map((ms) => setTimeout(check, ms));
+    return () => {
+      stopped = true;
+      timers.forEach(clearTimeout);
+    };
   }, [billingReturn]);
   const [map, setMap] = useState(undefined); // undefined: loading; null: no map yet
   const [error, setError] = useState(null);
@@ -99,7 +125,12 @@ function WelcomePage() {
           widthClassName=''
         >
           <div className='grid gap-5'>
-            {billingReturn === 'trial' ? (
+            {trialRefused ? (
+              <InlineAlert tone='info'>
+                {TRIAL_REFUSED_TEXT}{' '}
+                <AppLink to={`${ACCOUNT_PAGE_URL}#account-plan-heading`} label='See the plans' className='font-semibold underline' />
+              </InlineAlert>
+            ) : billingReturn === 'trial' ? (
               <InlineAlert tone='good'>
                 Your free trial has started: nothing is charged until it ends, and we email you a week before.
               </InlineAlert>

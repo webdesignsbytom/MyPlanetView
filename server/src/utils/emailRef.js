@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { tidyEmail } from './email.js';
 
 /**
  * A short stand-in for an email address in logs (`email#` + 12 hex characters): the
@@ -9,6 +10,6 @@ import crypto from 'node:crypto';
 export function emailRef(email) {
   if (typeof email !== 'string' || !email.trim()) return null;
   const key = process.env.BETTER_AUTH_SECRET || 'email-ref';
-  const digest = crypto.createHmac('sha256', key).update(email.trim().toLowerCase()).digest('hex');
+  const digest = crypto.createHmac('sha256', key).update(tidyEmail(email)).digest('hex');
   return `email#${digest.slice(0, 12)}`;
 }

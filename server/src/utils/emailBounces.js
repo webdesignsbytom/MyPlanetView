@@ -1,6 +1,7 @@
 // Resend's webhook (docs/API.md "Bounces"; 26 Dec 2026): its signature, what an event means, and
 // whether an account's address is the one that bounced. Pure; tests/emailBounces.test.js.
 import crypto from 'node:crypto';
+import { tidyEmail } from './email.js';
 
 export const RESEND_EVENTS = Object.freeze({ bounced: 'email.bounced', complained: 'email.complained' });
 
@@ -27,7 +28,7 @@ export function verifyResendWebhook({ id, timestamp, signature, body, secret, no
 }
 
 // "Ann <ann@example.com>" or "ann@example.com" -> "ann@example.com"
-const bareAddress = (value) => (value.match(/<([^>]+)>/)?.[1] ?? value).trim().toLowerCase();
+const bareAddress = (value) => tidyEmail(value.match(/<([^>]+)>/)?.[1] ?? value);
 
 /** The addresses an event's email went to, bare and lower-cased, each once. */
 export function eventRecipients(event) {
@@ -52,4 +53,4 @@ export function bounceAction(event) {
 export const addressBounced = (user) =>
   typeof user?.bouncedEmail === 'string' &&
   typeof user?.email === 'string' &&
-  user.bouncedEmail.trim().toLowerCase() === user.email.trim().toLowerCase();
+  tidyEmail(user.bouncedEmail) === tidyEmail(user.email);

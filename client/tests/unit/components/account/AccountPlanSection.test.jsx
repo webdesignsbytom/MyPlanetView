@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import AccountPlanSection from '@/components/account/AccountPlanSection';
 import { AuthContext } from '@/auth/AuthContext';
@@ -337,6 +337,28 @@ describe('AccountPlanSection', () => {
     await waitFor(() => expect(getBilling).toHaveBeenCalledTimes(2), { timeout: 4500 });
     expect(createMap).not.toHaveBeenCalled();
     expect(readPendingMap('u1')).toEqual({ name: 'Japan 2027' });
+  });
+
+  // One free trial per card (26 Dec 2026): free days on a card that had a free trial on another
+  // account were refused, said instead of the trial's start or the thanks
+  it('back from a Checkout whose free days were refused: says why, not that a trial started', async () => {
+    getBilling.mockResolvedValue({ ...BASE, trialRefused: { at: '2026-12-26T10:00:00.000Z' } });
+    open('?billing=trial');
+    const note = (await screen.findByText(/This card has had a free trial already, on another account/)).closest('[role="status"]');
+    expect(note.className.split(' ')).toContain('tone-info');
+    expect(note.textContent).toMatch(/nothing was charged\. Each card has one free trial/);
+    expect(screen.queryByText(/Your free trial has started/)).toBeNull();
+    cleanup();
+    getBilling.mockResolvedValue({ ...BASE, trialRefused: { at: '2026-12-26T10:00:00.000Z' } });
+    open('?billing=success');
+    expect(await screen.findByText(/This card has had a free trial already/)).toBeTruthy();
+    expect(screen.queryByText(/checkout went through/)).toBeNull();
+    // None refused: the usual words
+    cleanup();
+    getBilling.mockResolvedValue({ ...BASE, trialRefused: null });
+    open('?billing=trial');
+    expect(await screen.findByText(/Your free trial has started/)).toBeTruthy();
+    expect(screen.queryByText(/This card has had a free trial already/)).toBeNull();
   });
 
   it('says why a waiting map couldn’t be made', async () => {
