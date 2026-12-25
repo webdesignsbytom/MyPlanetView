@@ -40,10 +40,13 @@ describe('the security policy', () => {
     }
   });
 
-  it('allows the private bucket’s R2 endpoint in the EU only', () => {
-    for (const name of ['connect-src', 'img-src']) {
+  it('allows only the account’s own R2 endpoint in the EU, never the whole R2 domain', () => {
+    for (const name of ['connect-src', 'img-src', 'media-src']) {
       const r2 = apachePolicy[name].split(' ').filter((source) => source.includes('r2.cloudflarestorage.com'));
-      expect(r2).toEqual(['https://*.eu.r2.cloudflarestorage.com']);
+      expect(r2).toEqual(['https://1c93ab2900e834f373429eb18b1e24cb.eu.r2.cloudflarestorage.com']);
+    }
+    for (const sources of Object.values(apachePolicy)) {
+      expect(sources).not.toMatch(/\*\.(eu\.)?r2\.cloudflarestorage\.com/);
     }
   });
 });

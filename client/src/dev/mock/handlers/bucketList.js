@@ -4,7 +4,7 @@
 // with its `bucketItemId` (handlers/moments.js); deleting the item deletes its tick (the
 // photos stay). Everyone on the map reads it, never through a share link; editors write, with a
 // verified email (mockAdapter.js NEEDS_VERIFIED_EMAIL).
-import { deny, fail, ok, route } from '../mockAdapter';
+import { deny, fail, nothingToChange, ok, route } from '../mockAdapter';
 import { getDb, me, newId, session } from '../store';
 import { atLeast, countryExists, landmarkById, mapRole, photoUrls } from '../views';
 import { canSeeMoment, momentView } from '../moments';
@@ -152,6 +152,9 @@ export function registerBucketListRoutes() {
     if (reply) return reply;
     const item = itemsOf(map.id).find((it) => it.id === params.itemId);
     if (!item) return fail(404, BUCKET_MESSAGES.notFound);
+    // As the server's BUCKET_ITEM_CHANGE_FIELDS
+    const nothing = nothingToChange(body, ['title', 'notes', 'countryCode', 'landmarkId']);
+    if (nothing) return nothing;
     const parsed = parseBucketItemInput(body || {}, { partial: true, isId });
     if (!parsed.ok) return fail(400, BUCKET_MESSAGES.invalid);
     const placed = placeOf(parsed.value, { splitUk: Boolean(map.splitUk), current: item });

@@ -15,7 +15,8 @@ export const LocationCountry = 'United Kingdom';
 export const LocationCountryCode = 'GB'; // ISO 3166 code
 
 // Who writes and checks the country guides (19 Dec 2026, the user's wish): named on each guide
-// and in its structured data, as the guides' author (SEO playbook C7)
+// and in its structured data, as the guides' author (SEO playbook C7); the About page says who
+// they are (GUIDE_AUTHOR_PAGE_URL in routes.js)
 export const GUIDE_AUTHOR = 'Tom Harrison';
 
 // Browser bar and installed-app colours (light mode)

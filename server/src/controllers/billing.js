@@ -149,7 +149,8 @@ async function billingView(userId, ask = {}) {
  * open Checkout at a time: any other still open is expired first, so two tabs or a double
  * click can't pay for two subscriptions (17 Nov 2026, the audit). None at all while Stripe has a
  * live subscription for the customer, even one the row doesn't know of yet: it's recorded, and
- * the answer is `{ exists: true }` (the routes' 409).
+ * the answer is `{ exists: true }` (the routes' 409); one refused as it's free days on a card that
+ * had a free trial elsewhere is ended instead, and this one goes ahead.
  * A plan's line is at the founding members' price while the account has a place or one is left
  * for it (docs/API.md "Founding members' price"): claimed here and held while the Checkout is
  * open, which then expires after an hour instead of Stripe's usual day, so a Checkout never
@@ -176,10 +177,9 @@ async function createCheckout(user, { plan, interval, extraMaps, customerId, cur
   // then a plan chosen again; 26 Dec 2026): Stripe has its subscription, so it's recorded now and
   // no second one is started
   const live = liveStripeSubscription((await stripe.subscriptions.list({ customer, status: 'all', limit: 10 }))?.data);
-  if (live) {
-    await applyStripeSubscription(live);
-    return { exists: true };
-  }
+  // Unless it's free days on a card that had a free trial on another account, refused (and
+  // ended) just now: then this Checkout goes ahead (services/billing/trialCards.js)
+  if (live && !(await applyStripeSubscription(live))?.trialRefused) return { exists: true };
   const founding = plan !== 'FREE' && (await claimFoundingPrice(user.id, { now }));
   if (founding) lineItems[0].price = planPriceId(plan, interval, { founding: true });
   const open = await stripe.checkout.sessions.list({ customer, status: 'open', limit: 10 });

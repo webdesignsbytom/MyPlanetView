@@ -1,7 +1,7 @@
 // Mock mode only: country maps (docs/API.md "Country maps"): one country's states visited
 // and its pins, each with its visits. The owner and editors change them; viewers read them,
 // never a hidden pin. The share link's routes are in handlers/sharing.js.
-import { fail, ok, route } from '../mockAdapter';
+import { fail, nothingToChange, ok, route } from '../mockAdapter';
 import { getDb } from '../store';
 import { atLeast, mapRole } from '../views';
 import {
@@ -95,6 +95,9 @@ export function registerCountryMapRoutes() {
   route('PATCH', '/api/pins/:pinId', async ({ params, body }) => {
     const { pin, role, refused } = pinForChange(params.pinId);
     if (refused) return refused;
+    // As the server's PIN_CHANGE_FIELDS
+    const nothing = nothingToChange(body, ['name', 'notes', 'latitude', 'longitude', 'hidden']);
+    if (nothing) return nothing;
     const result = await updatePin(pin, body);
     return answer(result, { pin: pinDetail(pin.id, role) });
   });
@@ -118,6 +121,9 @@ export function registerCountryMapRoutes() {
     if (refused) return refused;
     const visit = (getDb().pinVisits || []).find((v) => v.id === params.visitId && v.pinId === pin.id);
     if (!visit) return fail(404, M.pinVisitNotFound);
+    // As the server's PIN_VISIT_CHANGE_FIELDS
+    const nothing = nothingToChange(body, ['visitedOn', 'datePrecision', 'notes', 'photoIds']);
+    if (nothing) return nothing;
     return answer(updateVisit(pin, visit, body), { pin: pinDetail(pin.id, role) });
   });
 

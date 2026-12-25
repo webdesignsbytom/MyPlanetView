@@ -518,7 +518,9 @@ test.describe('Public pages', () => {
     await expect(hero.locator('[data-guide-byline]')).toHaveCount(0);
     await expect(page.locator('[data-guide-facts] [data-guide-byline]')).toHaveText('Written and checked by Tom Harrison.');
     const schema = await page.locator('script[type="application/ld+json"]').allTextContents();
-    expect(schema.map((text) => JSON.parse(text)).find((data) => data['@type'] === 'WebPage').author).toEqual({ '@type': 'Person', name: 'Tom Harrison' });
+    // With the About page's words on them as their address (the SEO review of 26 Dec 2026, 2.4)
+    const writer = 'https://myplanetview.me/about#guide-writer';
+    expect(schema.map((text) => JSON.parse(text)).find((data) => data['@type'] === 'WebPage').author).toEqual({ '@type': 'Person', '@id': writer, name: 'Tom Harrison', url: writer });
     // The practical facts link the UK's and Canada's official travel advice (20 Dec 2026, the SEO review)
     await expect(page.locator('[data-guide-facts] [data-guide-advice] a').first()).toHaveAttribute('href', 'https://www.gov.uk/foreign-travel-advice/cambodia');
     await expect(page.locator('[data-guide-advice] a').nth(1)).toHaveAttribute('href', 'https://travel.gc.ca/destinations/cambodia');
@@ -597,6 +599,28 @@ test.describe('Public pages', () => {
 
     // Nothing wider than the screen
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+
+  // The SEO review of 26 Dec 2026: a published guide is shared as an article (2.3), and its byline
+  // leads to the About page's words on who writes the guides (2.4), scrolled to
+  test('a published guide is an article, and its byline leads to who writes the guides on About', async ({ page }) => {
+    await page.goto('/countries/japan');
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
+    await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute('content', /^\d{4}-\d{2}-\d{2}T/);
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', 'Travel poster of Japan');
+    const schema = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((text) => JSON.parse(text));
+    const article = schema.flatMap((data) => data['@graph'] ?? [data]).find((data) => data['@type'] === 'Article');
+    expect(article.headline).toBe((await page.getByRole('heading', { level: 1 }).textContent()).replace(/\s+/g, ' ').trim());
+    // The poster, the largest thing drawn, isn't blurred while it loads
+    await expect(page.locator('[data-guide-hero] img[fetchpriority="high"]').first()).not.toHaveClass(/blur-sm/);
+
+    await page.locator('[data-guide-byline] a').click();
+    await expect(page).toHaveURL(/\/about#guide-writer$/);
+    const words = page.locator('#guide-writer');
+    await expect(words).toContainText('Tom Harrison writes the country guides');
+    await expect(words).toBeInViewport();
+    await words.getByRole('link', { name: 'country guides' }).click();
+    await expect(page).toHaveURL(/\/countries$/);
   });
 
   // 13 Dec 2026, the user's wishes: a guide's title gives the country's own name after the

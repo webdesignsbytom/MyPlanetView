@@ -2,7 +2,7 @@
 // signing up, and the admin's list, new code and changes (ADMIN or DEVELOPER; switch roles
 // from the mock badge, or open a page with ?mockRole=ADMIN). The sign-up itself is in
 // handlers/account.js; the free days are a trial on the first paid Checkout (handlers/billing.js).
-import { fail, ok, route } from '../mockAdapter';
+import { fail, nothingToChange, ok, route } from '../mockAdapter';
 import { getDb, me, newId, session } from '../store';
 import { PROMO_MESSAGES, parsePromoCodeInput, promoCodeView, usablePromoCode } from '../promoCodes';
 import { codeTrialDays } from '@/utils/plans/promoCodes';
@@ -70,6 +70,9 @@ export function registerPromoCodeRoutes() {
     if (!isAdmin()) return forbidden();
     const promo = (getDb().promoCodes || []).find((p) => p.id === params.promoCodeId && !p.ownerId);
     if (!promo) return fail(404, PROMO_MESSAGES.notFound);
+    // As the server's PROMO_CODE_CHANGE_FIELDS
+    const nothing = nothingToChange(body, ['code', 'label', 'maxUses', 'endsAt', 'freePlan', 'creatorEmail', 'active']);
+    if (nothing) return nothing;
     const parsed = parsePromoCodeInput(body, { existing: promo });
     if (!parsed.ok) return fail(400, PROMO_MESSAGES[parsed.message]);
     const resolved = withCreator(parsed.data);

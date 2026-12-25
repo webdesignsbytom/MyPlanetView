@@ -103,9 +103,11 @@ const offersOf = (userId) => prisma.dealOffer.findMany({ where: { userId }, orde
 const checkoutFor = (userId) => callsTo('checkout.sessions.create').map((c) => c.args[0]).filter((p) => p.client_reference_id === userId).at(-1);
 
 /** The founding places taken, up to `taken` (other people's, paid for good). */
-async function fillPlacesTo(taken) {
+// `at`: the day they're counted on. A place other tests left held (an unpaid trial's) lapses in
+// time, so a run months on counts only the paid ones (26 Dec 2026: failed after trial tests)
+async function fillPlacesTo(taken, at = new Date()) {
   await prisma.foundingPlace.deleteMany({ where: { subscriptionRef: FILLER } });
-  const missing = taken - (await countTakenPlaces());
+  const missing = taken - (await countTakenPlaces(at));
   if (missing > 0) await prisma.foundingPlace.createMany({ data: Array.from({ length: missing }, () => ({ paidAt: new Date(), subscriptionRef: FILLER })) });
   forgetPlacesLeft();
 }
@@ -188,6 +190,8 @@ describe('sending the offers', () => {
     await sendDealEmails({ now });
     await sendDealEmails({ now: new Date(now.getTime() + 89 * DAY) });
     expect(await offersOf(yes.user.id)).toHaveLength(1);
+    // Every place still taken then, whatever other tests left held
+    await fillPlacesTo(250, new Date(now.getTime() + 91 * DAY));
     await sendDealEmails({ now: new Date(now.getTime() + 91 * DAY) });
     expect(await offersOf(yes.user.id)).toHaveLength(2);
     expect(offersTo(yes.email)).toHaveLength(2);

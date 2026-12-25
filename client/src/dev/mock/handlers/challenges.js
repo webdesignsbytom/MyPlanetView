@@ -3,7 +3,7 @@
 // with "since you last looked"), one's board (names, counts and the proofs people link), starting
 // one of any kind, joining by its link, the map that counts, proofs, "seen", finishing an all-time
 // one, leaving, and the starter's changes. Boards are ../challenges.js.
-import { fail, ok, raw, route } from '../mockAdapter';
+import { fail, nothingToChange, ok, raw, route } from '../mockAdapter';
 import { formatShareCode, getDb, me, newId, newShareCode, normaliseShareCode, session } from '../store';
 import {
   CHALLENGE_LIMITS,
@@ -312,6 +312,9 @@ export function registerChallengeRoutes() {
     if (reply) return reply;
     if (challenge.createdById !== me().id) return fail(403, MESSAGES.forbidden);
     if (challenge.settledAt) return fail(409, MESSAGES.challengeSettled);
+    // As the server's CHALLENGE_CHANGE_FIELDS
+    const nothing = nothingToChange(body, ['title', 'startsOn', 'endsOn', 'target', 'photosOnly', 'resultName', 'items', 'measure', 'allTime', 'oneShotList']);
+    if (nothing) return nothing;
     const hasProofs = listOf('challengeProofs').some((p) => p.challengeId === challenge.id);
     const parsed = parseChallengeInput(body, { existing: { ...challenge, itemCount: thingCount(challenge.id) }, hasProofs });
     if (!parsed.ok) return fail(parsed.message === 'challengeItemsFixed' ? 409 : 400, MESSAGES[parsed.message]);

@@ -29,3 +29,37 @@ describe('the /index.html redirect in .htaccess', () => {
     expect(pattern.test('GET /countries/index.html HTTP/1.1')).toBe(false);
   });
 });
+
+// The SEO review of 26 Dec 2026, section 2.6: any other page asked for by its file name answers
+// 301 to its address, on the request line only, and never for a search engine's verification file
+describe('the /<page>.html redirect in .htaccess', () => {
+  const lines = HTACCESS.split(/\r?\n/).map((line) => line.trim());
+  const ruleAt = lines.indexOf('RewriteRule ^(.+)\\.html$ /$1 [R=301,L]');
+  const [request, notVerification, exists] = lines.slice(ruleAt - 3, ruleAt);
+  const apache = (condition) => new RegExp(condition.split(' ')[2].replace(/^!/, ''), 'i');
+
+  it('comes after the home page and the shells are let through, before the page rules', () => {
+    expect(ruleAt).toBeGreaterThan(lines.indexOf('RewriteRule ^(index|404|app-shell)\\.html$ - [L]'));
+    expect(ruleAt).toBeLessThan(lines.indexOf('RewriteRule ^(.+)$ /$1.html [L]'));
+    expect(request.startsWith('RewriteCond %{THE_REQUEST} ')).toBe(true);
+    expect(notVerification.startsWith('RewriteCond %{REQUEST_URI} !')).toBe(true);
+    expect(exists).toBe('RewriteCond %{REQUEST_FILENAME} -f');
+  });
+
+  it('matches a page asked for by its file name, with or without a query, and nothing else', () => {
+    const pattern = apache(request);
+    for (const line of ['GET /about.html HTTP/1.1', 'GET /countries/japan.html?utm=x HTTP/1.1', 'HEAD /FAQ.HTML HTTP/1.1']) {
+      expect(pattern.test(line), line).toBe(true);
+    }
+    // The page's own address (rewritten to its file inside the server: the request line keeps it)
+    for (const line of ['GET /about HTTP/1.1', 'GET /countries/japan HTTP/1.1', 'GET /about.htmlx HTTP/1.1', 'GET /a?b=c.html HTTP/1.1']) {
+      expect(pattern.test(line), line).toBe(false);
+    }
+  });
+
+  it('leaves search engines’ verification files where they are', () => {
+    const verification = apache(notVerification);
+    for (const file of ['/google1a2b3c4d5e6f7a8b.html', '/yandex_0123abcd.html', '/pinterest-0a1b2c.html']) expect(verification.test(file), file).toBe(true);
+    for (const file of ['/about.html', '/countries/japan.html', '/googlefoo/x.html']) expect(verification.test(file), file).toBe(false);
+  });
+});

@@ -3,7 +3,7 @@ import React from 'react';
 import { ABOUT_PAGE_URL } from '@/utils/constants/routes';
 // Data
 import { helmetData } from '@/utils/data/helmetData';
-import { aboutPageAdditionalMeta, aboutPageStructuredData } from '@/utils/data/metaData';
+import { aboutPageAdditionalMeta, aboutPageStructuredData, guideAuthorStructuredData } from '@/utils/data/metaData';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
@@ -40,7 +40,7 @@ function AboutPage() {
         desc={pageHelmet.desc}
         indexing={pageHelmet.indexing}
         additionalMeta={aboutPageAdditionalMeta}
-        structuredData={[aboutPageStructuredData]}
+        structuredData={[aboutPageStructuredData, guideAuthorStructuredData]}
         canonicalPath={ABOUT_PAGE_URL}
       />
 

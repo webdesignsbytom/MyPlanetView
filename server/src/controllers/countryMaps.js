@@ -33,6 +33,13 @@ import {
 import { badRequest, denyUnless, forbidden, handler, loadMap, notFound } from './helpers/travel.js';
 import { isKnownCountry } from './helpers/countries.js';
 import { pinSummaryView, pinView, visitView } from './helpers/views.js';
+import { namesAnyField } from '../utils/changeBody.js';
+
+// Every field this change reads: a change naming none of them is refused (utils/changeBody.js)
+const PIN_CHANGE_FIELDS = ['name', 'notes', 'latitude', 'longitude', 'hidden'];
+
+// Every field this change reads: a change naming none of them is refused (utils/changeBody.js)
+const PIN_VISIT_CHANGE_FIELDS = ['visitedOn', 'datePrecision', 'notes', 'photoIds'];
 
 const D = DOMAINS.countryMaps;
 
@@ -232,6 +239,7 @@ export const updatePinHandler = handler(D, 'Update pin', async (req, res) => {
   const loaded = await pinForChange(req, res);
   if (!loaded) return undefined;
   const { pin, role } = loaded;
+  if (!namesAnyField(req.body, PIN_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
   const parsed = parsePin(req.body || {}, { partial: true });
   if (parsed.error) return badRequest(req, res, D, EVENT_MESSAGES[PIN_ERRORS[parsed.error]]);
   // Moved: still in its country (a pin never changes country)
@@ -282,6 +290,7 @@ export const updatePinVisitHandler = handler(D, 'Update pin visit', async (req, 
   const loaded = await visitForChange(req, res);
   if (!loaded) return undefined;
   const { pin, role, visit } = loaded;
+  if (!namesAnyField(req.body, PIN_VISIT_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
   const parsed = await parseVisitFor(pin.mapId, req.body, { partial: true });
   if (parsed.error) return badRequest(req, res, D, parsed.error);
   const fields = [...Object.keys(parsed.value.data), ...(parsed.value.photoIds ? ['photoIds'] : [])];

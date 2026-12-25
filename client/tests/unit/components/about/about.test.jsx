@@ -375,6 +375,22 @@ describe('AboutWhoRuns', () => {
     expect(container.textContent).toContain(OperatorName);
     expect(linkNamed(container, 'Send us a message').getAttribute('href')).toBe('/contact');
   });
+
+  // The SEO review of 26 Dec 2026, section 2.4: each guide's byline links here (#guide-writer)
+  it('says who writes the country guides, after who runs it, linking the guides', () => {
+    const { container } = renderPage(<AboutWhoRuns />);
+    const writer = container.querySelector('#guide-writer');
+    expect(writer.tagName).toBe('P');
+    expect(writer.textContent).toBe(
+      "Tom Harrison writes the country guides for My Planet View, not copied from other guide books or websites, and checks each one line by line before it's published. The day of its last check is at the top of each guide.",
+    );
+    expect(linkNamed(container, 'country guides').getAttribute('href')).toBe('/countries');
+    // Clear of the page's top when a byline's link scrolls to it
+    expect(writer.className).toContain('scroll-mt-6');
+    const paragraphs = [...container.querySelectorAll('[data-about-who] p:not(header p)')];
+    expect(paragraphs.indexOf(writer)).toBe(1);
+    expect(paragraphs[0].textContent).toBe(aboutWhoRuns.paragraphs[0]);
+  });
 });
 
 describe('AboutCta', () => {

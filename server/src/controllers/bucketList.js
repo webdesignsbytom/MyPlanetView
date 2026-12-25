@@ -24,6 +24,10 @@ import { signPhotoUrl } from '../services/s3/mediaService.js';
 import { isKnownCountry } from './helpers/countries.js';
 import { badRequest, conflict, denyUnless, handler, loadMap, notFound } from './helpers/travel.js';
 import { momentView } from './helpers/views.js';
+import { namesAnyField } from '../utils/changeBody.js';
+
+// Every field this change reads: a change naming none of them is refused (utils/changeBody.js)
+const BUCKET_ITEM_CHANGE_FIELDS = ['title', 'notes', 'countryCode', 'landmarkId'];
 
 const D = DOMAINS.maps;
 
@@ -141,6 +145,7 @@ export const createBucketItemHandler = handler(D, 'Add to bucket list', async (r
 export const updateBucketItemHandler = handler(D, 'Change bucket item', async (req, res) => {
   const { map, role, item } = await loadItemForChange(req, res);
   if (!item) return undefined;
+  if (!namesAnyField(req.body, BUCKET_ITEM_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
   const parsed = parseBucketItemInput(req.body || {}, { partial: true });
   if (!parsed.ok) return badRequest(req, res, D, EVENT_MESSAGES.bucketItemInvalid);
   const placed = await placeOf(parsed.value, { splitUk: Boolean(map.splitUk), current: item });

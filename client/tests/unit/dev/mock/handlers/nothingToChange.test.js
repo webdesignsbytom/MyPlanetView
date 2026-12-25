@@ -1,7 +1,7 @@
 // As the server (utils/changeBody.js): a change naming none of its route's fields is a 400,
 // never a quiet 200 that saved nothing; and a title, description or caption must be text
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { HOME_MAP, db, patch, post, freshStore, registerAllRoutes } from '../mockApi';
+import { HOME_MAP, USER, db, patch, post, freshStore, registerAllRoutes, testUser } from '../mockApi';
 import { NOT_TEXT, NOTHING_TO_CHANGE, nothingToChange } from '@/dev/mock/mockAdapter';
 
 beforeAll(() => registerAllRoutes());
@@ -60,5 +60,57 @@ describe('a title that is not text', () => {
     expect(res.status).toBe(400);
     expect(db().trips).toHaveLength(count);
     expect(db().trips.some((t) => String(t.title).includes('[object'))).toBe(false);
+  });
+});
+
+describe('every other change in mock mode, as the server', () => {
+  // A row of each kind the test user can change, from the seeded store
+  const rows = {
+    goal: () => db().goals.find((g) => g.mapId === HOME_MAP),
+    item: () => db().bucketItems.find((i) => i.mapId === HOME_MAP),
+    stop: () => db().stops.find((s) => s.tripId === 'trip-italy'),
+    pin: () => (db().pins || []).find((p) => p.mapId === HOME_MAP),
+    visit: () => (db().pinVisits || []).find((v) => v.pinId === rows.pin()?.id),
+    traveller: () => db().travellers.find((t) => t.mapId === HOME_MAP),
+    moment: () => db().moments.find((m) => m.mapId === HOME_MAP && !m.bucketItemId),
+    challenge: () => (db().challenges || []).find((c) => c.createdById === USER && !c.settledAt),
+    offer: () => (db().offers || [])[0],
+    promo: () => (db().promoCodes || []).find((p) => !p.ownerId),
+  };
+  const routes = {
+    goal: () => `/api/goals/${rows.goal().id}`,
+    item: () => `/api/maps/${HOME_MAP}/bucket-list/${rows.item().id}`,
+    stop: () => `/api/trips/trip-italy/stops/${rows.stop().id}`,
+    pin: () => `/api/pins/${rows.pin().id}`,
+    visit: () => `/api/pins/${rows.pin().id}/visits/${rows.visit().id}`,
+    traveller: () => `/api/maps/${HOME_MAP}/travellers/${rows.traveller().id}`,
+    moment: () => `/api/moments/${rows.moment().id}`,
+    challenge: () => `/api/challenges/${rows.challenge().id}`,
+    offer: () => `/api/users/admin/offers/${rows.offer().id}`,
+    promo: () => `/api/users/admin/promo-codes/${rows.promo().id}`,
+  };
+  beforeEach(() => {
+    testUser().role = 'ADMIN';
+  });
+
+  it.each(Object.keys(rows))('a %s change naming nothing is a 400 and changes nothing', async (kind) => {
+    expect(rows[kind](), `a seeded ${kind}`).toBeDefined();
+    const before = JSON.stringify(rows[kind]());
+    for (const body of [{}, [], { nope: 1 }]) {
+      const res = await patch(routes[kind](), body);
+      expect(res.status, `${kind} ${JSON.stringify(body)}`).toBe(400);
+      expect(res.message).toBe(NOTHING_TO_CHANGE);
+    }
+    expect(JSON.stringify(rows[kind]())).toBe(before);
+  });
+
+  it('a stop keeps its place name and notes when sent an object, a list or true', async () => {
+    const url = routes.stop();
+    expect((await patch(url, { placeName: 'Kept', notes: 'Kept words' })).status).toBe(200);
+    for (const value of [{ a: 1 }, ['x'], true]) {
+      expect((await patch(url, { placeName: value })).status).toBe(400);
+      expect((await patch(url, { notes: value })).status).toBe(400);
+    }
+    expect(rows.stop()).toMatchObject({ placeName: 'Kept', notes: 'Kept words' });
   });
 });

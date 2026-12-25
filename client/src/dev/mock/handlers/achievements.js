@@ -3,7 +3,7 @@
 // can view the map; the owner and editors award badges and goals as they load (and so
 // change the store on a GET). Changing goals needs editor on the map, and a verified
 // email address (mockAdapter.js NEEDS_VERIFIED_EMAIL), checked first.
-import { deny, fail, ok, route } from '../mockAdapter';
+import { deny, fail, nothingToChange, ok, route } from '../mockAdapter';
 import { getDb, me, newId, normaliseShareCode, saveStore } from '../store';
 import { atLeast, higherRole, mapRole } from '../views';
 import { GOALS_PER_MAP } from '@/utils/achievements/goals';
@@ -114,6 +114,9 @@ export function registerAchievementRoutes() {
   route('PATCH', '/api/goals/:goalId', ({ params, body }) => {
     const { goal, reply } = editableGoal(params.goalId);
     if (reply) return reply;
+    // As the server's GOAL_CHANGE_FIELDS
+    const nothing = nothingToChange(body, ['kind', 'title', 'target', 'countryCodes', 'region', 'deadline']);
+    if (nothing) return nothing;
     const parsed = parseGoalInput(body, { existing: goal });
     if (!parsed.ok) return fail(400, GOAL_MESSAGES.invalid);
     const data = { ...parsed.data, ...(changesWhatsAsked(parsed.data) ? { achievedAt: null } : {}) };

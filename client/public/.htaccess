@@ -43,6 +43,15 @@ Options -Indexes
 
   RewriteRule ^(index|404|app-shell)\.html$ - [L]
 
+  # Any other page asked for by its file name, /about.html -> /about (one URL per page; the SEO
+  # review of 26 Dec 2026, section 2.6), on the request line like the rule above, so the rewrites
+  # to <route>.html below still work. Only a file that's there, and never a search engine's
+  # verification file (google<code>.html, yandex_<code>.html, pinterest-<code>.html).
+  RewriteCond %{THE_REQUEST} \s/+[^?\s]+\.html[\s?] [NC]
+  RewriteCond %{REQUEST_URI} !^/(google|yandex_|pinterest-)[0-9a-z]+\.html$ [NC]
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^(.+)\.html$ /$1 [R=301,L]
+
   # Public pages that moved, a 301 each (filled in at build from MOVED_PAGES), before the page
   # rules so an old page file left here by an earlier upload is never served in their place
   #__MOVED_PAGES__
@@ -74,9 +83,9 @@ ErrorDocument 404 /404.html
 # Outside hosts (26 Dec 2026, the real addresses, checked by
 # tests/unit/utils/seo/securityPolicy.test.js): the API on api.myplanetview.me; the
 # public bucket on media.myplanetview.me (posters, landmark and festival photos, avatars; some
-# read with fetch()); the private bucket's R2 endpoint, EU only (signed photo links and
-# presigned uploads; the whole EU R2 domain until the account's own host is written here,
-# docs/audits/AUDIT.md D1); Mux (videos: playback from stream.mux.com and its delivery
+# read with fetch()); the account's own R2 endpoint, EU, path-style (signed photo links and
+# presigned uploads to either bucket; the same host as the server's STORAGE_ENDPOINT and
+# STORAGE_PRIVATE_ENDPOINT, docs/audits/AUDIT.md D1); Mux (videos: playback from stream.mux.com and its delivery
 # networks' *.mux.com hosts, thumbnails from image.mux.com, uploads to Google Cloud Storage's
 # storage.googleapis.com, which Mux's upload links point at; the server refuses any other
 # upload host, services/stream/streamApi.js). worker-src allows blob: for hls.js. Google
@@ -87,13 +96,13 @@ ErrorDocument 404 /404.html
     script-src 'self' https://www.googletagmanager.com; \
     style-src  'self' 'unsafe-inline'; \
     font-src   'self'; \
-    img-src    'self' https://media.myplanetview.me https://*.eu.r2.cloudflarestorage.com https://image.mux.com https://*.google-analytics.com https://*.googletagmanager.com data: blob:; \
+    img-src    'self' https://media.myplanetview.me https://1c93ab2900e834f373429eb18b1e24cb.eu.r2.cloudflarestorage.com https://image.mux.com https://*.google-analytics.com https://*.googletagmanager.com data: blob:; \
     connect-src 'self' \
       https://api.myplanetview.me https://media.myplanetview.me \
-      https://*.eu.r2.cloudflarestorage.com \
+      https://1c93ab2900e834f373429eb18b1e24cb.eu.r2.cloudflarestorage.com \
       https://*.mux.com https://storage.googleapis.com \
       https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; \
-    media-src  'self' https://media.myplanetview.me https://*.mux.com https://*.eu.r2.cloudflarestorage.com blob: data:; \
+    media-src  'self' https://media.myplanetview.me https://*.mux.com https://1c93ab2900e834f373429eb18b1e24cb.eu.r2.cloudflarestorage.com blob: data:; \
     worker-src 'self' blob:; \
     form-action 'self'; \
     frame-ancestors 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests"

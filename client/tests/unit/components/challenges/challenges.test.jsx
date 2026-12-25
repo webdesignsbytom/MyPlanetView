@@ -579,6 +579,16 @@ describe('ChallengeMyMapCard', () => {
 });
 
 describe('ChallengeSettingsCard', () => {
+  it('saved untouched, says saved and sends nothing (the server refuses a change naming nothing)', async () => {
+    updateChallenge.mockClear();
+    const onChanged = vi.fn();
+    inPage(<ChallengeSettingsCard challenge={challenge()} onChanged={onChanged} />);
+    fireEvent.click(screen.getByText('Save changes'));
+    expect(await screen.findByText('Saved.')).toBeTruthy();
+    expect(updateChallenge).not.toHaveBeenCalled();
+    expect(onChanged).not.toHaveBeenCalled();
+  });
+
   it('starts from the challenge and saves only what changed', async () => {
     const onChanged = vi.fn();
     updateChallenge.mockResolvedValue({ challenge: challenge({ title: 'New title' }) });

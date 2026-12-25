@@ -33,7 +33,7 @@ test.describe('The home page', () => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(String(error)));
     await openHome(page);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index,follow,max-image-preview:large');
     await expect(hero(page).getByText('Picture your travel.')).toBeVisible();
     const tickets = hero(page).locator('[data-home-ticket]');
     await expect(tickets).toHaveCount(3);

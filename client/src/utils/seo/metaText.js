@@ -44,3 +44,8 @@ export function descriptionProblems(text) {
   if (/(\.\.\.|…)\s*$/.test(value)) problems.push('ends with an ellipsis');
   return problems;
 }
+
+// The robots tag. A page search engines may index lets them show its pictures large: Google
+// Discover's big cards need it (the SEO review of 26 Dec 2026, section 2.1). A page kept out of
+// search says nothing more.
+export const robotsContent = (indexing) => (/noindex/i.test(indexing) ? indexing : `${indexing},max-image-preview:large`);

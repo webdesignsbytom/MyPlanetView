@@ -40,6 +40,10 @@ import { landmarkPlace, placeOnMap } from '../utils/ukNations.js';
 import { parseMomentSpot, spotFitsPlace } from '../utils/momentSpots.js';
 import { isKnownCountry } from './helpers/countries.js';
 import { momentView } from './helpers/views.js';
+import { namesAnyField } from '../utils/changeBody.js';
+
+// Every field this change reads: a change naming none of them is refused (utils/changeBody.js)
+const MOMENT_CHANGE_FIELDS = ['kind', 'title', 'text', 'placeName', 'happenedOn', 'datePrecision', 'countryCode', 'landmarkId', 'spot', 'hidden', 'travellerIds', 'peopleMet', 'photoIds', 'tripId'];
 
 const D = DOMAINS.moments;
 
@@ -291,6 +295,7 @@ export const updateMomentHandler = handler(D, 'Update moment', async (req, res) 
   const { moment, mapRole, role } = await loadMoment(req, req.params.momentId);
   if (!canSeeMoment(role, moment)) return notFound(req, res, D, EVENT_MESSAGES.momentNotFound);
   if (!canEdit(role)) return forbidden(req, res, D);
+  if (!namesAnyField(req.body, MOMENT_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
   const body = req.body || {};
 
   // A bucket list tick keeps its kind and its item's title (renamed on the list); no other

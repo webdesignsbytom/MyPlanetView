@@ -1,6 +1,7 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import AppImage from '@/components/common/AppImage';
 import ResponsiveImage from '@/components/common/ResponsiveImage';
 import { getImageSets } from '@/lib/media/imageManifest';
@@ -30,6 +31,18 @@ describe('AppImage', () => {
     expect(img.getAttribute('loading')).toBe('eager');
     expect(img.getAttribute('fetchpriority')).toBe('high');
     expect(img.parentElement.style.aspectRatio).toBe('16 / 9');
+  });
+
+  // The SEO playbook's 6.22 and the SEO review of 26 Dec 2026, section 6: the pre-rendered page is
+  // the first render, so a picture asked for first is saved plainly, never blurred and pulsing
+  it('draws a picture asked for first plainly from its first render', () => {
+    for (const props of [{ priority: true }, { fetchPriority: 'high' }]) {
+      const html = renderToString(<AppImage src='/a.jpg' alt='Hero' {...props} />);
+      expect(html).toContain('blur-0 opacity-100');
+      expect(html).not.toContain('blur-sm');
+      expect(html).not.toContain('animate-pulse');
+    }
+    expect(renderToString(<AppImage src='/a.jpg' alt='Beach' />)).toContain('blur-sm opacity-80 animate-pulse');
   });
 
   it('falls back to its fallback when the picture fails', () => {

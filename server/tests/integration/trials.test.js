@@ -459,6 +459,25 @@ describe('one free trial per card', () => {
     expect(await billingOf(second.agent)).toMatchObject({ plan: 'PREMIUM', status: 'trialing', trialRefused: null });
   });
 
+  it('back from a refused trial before Stripe’s news, a new Checkout goes ahead instead of a 409', async () => {
+    const fingerprint = `fp_${RUN}_back`;
+    const first = await signUp('Card back first');
+    await sendEvent('customer.subscription.created', freeDays('back-first', first.user, card('back-first', fingerprint)));
+    // The second account's trial Checkout: Stripe has its subscription, its news not here yet
+    const second = await signUp('Card back second');
+    expect((await second.agent.post('/api/billing/trials').send({ plan: 'PREMIUM' })).status).toBe(200);
+    const { stripeCustomerId } = await prisma.subscription.findUniqueOrThrow({ where: { userId: second.user.id } });
+    const pending = freeDays('back-second', second.user, card('back-second', fingerprint));
+    fake.subscriptions.set(pending.id, { ...pending, customer: stripeCustomerId });
+    fake.calls.length = 0;
+    // A plan chosen again to pay for: the refused one is ended, and this Checkout goes ahead
+    const again = await second.agent.post('/api/billing/checkout').send({ plan: 'PREMIUM', interval: 'MONTH' });
+    expect(again.status).toBe(200);
+    expect(data(again)).toEqual({ url: 'https://checkout.stripe.test/c/pay/cs_trial' });
+    expect(callsTo('subscriptions.cancel').map((c) => c.args[0])).toEqual([pending.id]);
+    expect(await billingOf(second.agent)).toMatchObject({ plan: 'FREE', status: 'canceled', trialRefused: { at: expect.any(String) } });
+  });
+
   it('the same account may use its card again; a deleted account’s card stays used; a card with no fingerprint goes through', async () => {
     const fingerprint = `fp_${RUN}_kept`;
     const owner = await signUp('Card owner');

@@ -13,6 +13,7 @@ import OfflineNotice from '@/components/utils/OfflineNotice';
 import { CompanyName, FULL_BUSINESS_URL } from '@/utils/constants/constants';
 import { HOME_PAGE_URL, ACCOUNT_PAGE_URL } from '@/utils/constants/routes';
 import { helmetData } from '@/utils/data/helmetData';
+import { DEFAULT_SHARE_PICTURE, DEFAULT_SHARE_PICTURE_ALT } from '@/utils/seo/sharePictures';
 
 vi.mock('@/components/nav/Navbar', () => ({ default: () => <nav data-test-nav>Nav</nav> }));
 vi.mock('@/components/site/SiteHeader', () => ({ default: () => <header data-test-bar>Bar</header> }));
@@ -167,7 +168,8 @@ describe('HelmetItem', () => {
       </HeadProvider>,
     );
     expect(headTitle()).toBe(`About | ${CompanyName}`);
-    expect(meta('robots')).toBe('index,follow');
+    // Large picture previews allowed (the SEO review of 26 Dec 2026, section 2.1)
+    expect(meta('robots')).toBe('index,follow,max-image-preview:large');
     expect(meta('description')).toBe('About us.');
     expect(document.querySelector('link[rel="canonical"]').getAttribute('href')).toBe(`${FULL_BUSINESS_URL}/about`);
     expect(meta('og:title')).toBe(`About | ${CompanyName}`);
@@ -202,11 +204,66 @@ describe('HelmetItem', () => {
     expect(headTitle()).toBe('My Planet View: your travel map');
     expect(meta('robots')).toBe('noindex,nofollow');
     expect(meta('og:image')).toBe('https://img.example/og.jpg');
+    // A picture from elsewhere: no size claimed, and no words unless given
+    expect(meta('og:image:width')).toBeUndefined();
+    expect(meta('og:image:alt')).toBeUndefined();
     expect(document.querySelectorAll('meta[property="og:type"]').length).toBe(1);
     expect(meta('og:type')).toBe('article');
     const scripts = container.querySelectorAll('script[type="application/ld+json"]');
     expect(scripts.length).toBe(1);
     expect(JSON.parse(scripts[0].textContent)['@type']).toBe('Organization');
+  });
+
+  // The SEO review of 26 Dec 2026, section 2.2: the share picture's size and words come straight
+  // after it, so a page's first share draws it
+  const imageTags = () =>
+    [...document.querySelectorAll('meta[data-head]')]
+      .map((tag) => [tag.getAttribute('property') || tag.getAttribute('name'), tag.getAttribute('content')])
+      .filter(([key]) => /image/.test(key));
+
+  it('sends the default share picture with its size and what it shows', () => {
+    render(<HelmetItem PageName='About' canonicalPath='/about' />);
+    expect(imageTags()).toEqual([
+      ['og:image', DEFAULT_SHARE_PICTURE],
+      ['og:image:width', '1200'],
+      ['og:image:height', '630'],
+      ['og:image:alt', DEFAULT_SHARE_PICTURE_ALT],
+      ['twitter:image', DEFAULT_SHARE_PICTURE],
+      ['twitter:image:alt', DEFAULT_SHARE_PICTURE_ALT],
+    ]);
+    expect(DEFAULT_SHARE_PICTURE).toBe(`${FULL_BUSINESS_URL}/brand/og-default.jpg`);
+    expect(DEFAULT_SHARE_PICTURE_ALT).toBe(`The ${CompanyName} logo: a traveller with a camera beside a globe, a plane and photos of places`);
+  });
+
+  it('gives a page’s own picture its own words, and keeps a picture set in its tags in its place', () => {
+    const japan = `${FULL_BUSINESS_URL}/brand/countries/japan.jpg`;
+    const { unmount } = render(<HelmetItem PageName='Japan' ogImage={japan} ogImageAlt='Travel poster of Japan' />);
+    expect(imageTags()).toEqual([
+      ['og:image', japan],
+      ['og:image:width', '1200'],
+      ['og:image:height', '630'],
+      ['og:image:alt', 'Travel poster of Japan'],
+      ['twitter:image', japan],
+      ['twitter:image:alt', 'Travel poster of Japan'],
+    ]);
+    unmount();
+    // The 404 page's picture, set in its tags: first, as it isn't 1200 × 630, with no size or words
+    const notFound = `${FULL_BUSINESS_URL}/pages/404-preview.webp`;
+    render(
+      <HelmetItem
+        PageName='Not found'
+        indexing='noindex,follow'
+        additionalMeta={[
+          { property: 'og:image', content: notFound },
+          { name: 'twitter:image', content: notFound },
+        ]}
+      />,
+    );
+    expect(imageTags()).toEqual([
+      ['og:image', notFound],
+      ['twitter:image', notFound],
+    ]);
+    expect(meta('robots')).toBe('noindex,follow');
   });
 });
 

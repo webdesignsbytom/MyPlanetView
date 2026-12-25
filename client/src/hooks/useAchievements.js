@@ -75,6 +75,9 @@ export default function useAchievements({ mapId = null, shareCode = null, enable
   );
   const editGoal = useCallback(
     async (goalId, body) => {
+      // The form sends only what changed: saved untouched, there's nothing to send (the
+      // server refuses a change naming nothing)
+      if (!Object.keys(body).length) return null;
       const { goal } = await updateGoal(goalId, body);
       changeGoals((goals) => goals.map((g) => (g.id === goal.id ? goal : g)));
       return goal;

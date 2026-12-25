@@ -576,6 +576,9 @@ export function registerMapRoutes() {
     if (denied) return denied;
     const traveller = getDb().travellers.find((t) => t.id === params.travellerId && t.mapId === map.id);
     if (!traveller) return fail(404, 'That traveller could not be found.');
+    // As the server's TRAVELLER_CHANGE_FIELDS
+    const nothing = nothingToChange(body, ['name', 'lastName', 'nationalityCode', 'birthCountryCode', 'favouriteCountryCode', 'homeCountryCode', 'birthDate', 'position']);
+    if (nothing) return nothing;
     const { fields, error } = travellerFields(body);
     if (error) return fail(400, error);
     if ('name' in fields && !fields.name) return fail(400, 'Add the traveller’s name.');

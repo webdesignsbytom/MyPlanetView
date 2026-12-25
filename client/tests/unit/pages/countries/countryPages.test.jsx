@@ -58,7 +58,7 @@ describe('CountriesIndexPage', { timeout: 20000 }, () => {
     const pages = await loadCountryIndex();
     renderPage(<CountriesIndexPage pages={pages} />, { path: '/countries' });
     await waitFor(() => expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toMatch(/\/countries$/));
-    expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow');
+    expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow,max-image-preview:large');
     expect(document.querySelector('script[type="application/ld+json"]')).toBeTruthy();
   });
 });
@@ -147,7 +147,7 @@ describe('CountryPage', { timeout: 20000 }, () => {
     await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex,nofollow'));
     draft.unmount();
     renderPage(<CountryPage page={{ ...page, status: 'checked' }} />, { path: '/countries/france' });
-    await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index,follow'));
+    await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index,follow,max-image-preview:large'));
     expect(document.head.querySelector('link[rel="canonical"]').getAttribute('href')).toMatch(/\/countries\/france$/);
   });
 
@@ -160,5 +160,33 @@ describe('CountryPage', { timeout: 20000 }, () => {
     renderPage(<CountryPage page={{ ...page, status: 'checked' }} />, { path: '/countries/france' });
     await waitFor(() => expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe('https://myplanetview.me/brand/countries/france.jpg'));
     expect(document.head.querySelector('meta[name="twitter:image"]').getAttribute('content')).toBe('https://myplanetview.me/brand/countries/france.jpg');
+    expect(document.head.querySelector('meta[property="og:image:alt"]').getAttribute('content')).toBe('Travel poster of France');
+  });
+
+  // The SEO review of 26 Dec 2026, section 2.3: a published guide is an article, dated the day it
+  // was last checked, its headline the h1 as the build's checker (scripts/check-seo.mjs) reads it
+  it('is shared and described as an article once checked, a draft claiming no dates', async () => {
+    const page = await loadCountryPage('japan');
+    const headMeta = (key) => document.head.querySelector(`meta[property="${key}"]`)?.getAttribute('content');
+    const blocks = () => [...document.querySelectorAll('script[type="application/ld+json"]')].map((script) => JSON.parse(script.textContent));
+
+    const draft = renderPage(<CountryPage page={{ ...page, status: 'draft' }} />, { path: '/countries/japan' });
+    await waitFor(() => expect(headMeta('og:type')).toBe('website'));
+    expect(headMeta('article:published_time')).toBeUndefined();
+    expect(blocks().some((block) => block['@graph'] || block['@type'] === 'Article')).toBe(false);
+    draft.unmount();
+
+    renderPage(<CountryPage page={{ ...page, status: 'checked' }} />, { path: '/countries/japan' });
+    await waitFor(() => expect(headMeta('og:type')).toBe('article'));
+    const checked = new Date(page.lastChecked).toISOString();
+    expect(headMeta('article:published_time')).toBe(checked);
+    expect(headMeta('article:modified_time')).toBe(checked);
+    const article = blocks().flatMap((block) => block['@graph'] ?? [block]).find((node) => node['@type'] === 'Article');
+    const h1 = document.querySelector('h1').textContent.replace(/\s+/g, ' ').trim();
+    expect(article.headline).toBe(h1);
+    expect(h1).toBe('Japan – 日本');
+    expect(article.datePublished).toBe(checked);
+    expect(article.image).toBe('https://myplanetview.me/brand/countries/japan.jpg');
+    expect(article.author.url).toBe('https://myplanetview.me/about#guide-writer');
   });
 });

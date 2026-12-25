@@ -10,6 +10,7 @@ import {
   CompanyEmailAddress,
   CompanyName,
   FULL_BUSINESS_URL,
+  GUIDE_AUTHOR,
   LocationCountryCode,
   ORG_ID,
   PageMediaHelper,
@@ -17,13 +18,16 @@ import {
   SITE_LANGUAGE,
   WEBSITE_ID,
 } from '@/utils/constants/constants';
-import { HOME_PAGE_URL } from '@/utils/constants/routes';
+import { GUIDE_AUTHOR_PAGE_URL, HOME_PAGE_URL } from '@/utils/constants/routes';
 import { SOCIAL_URLS } from '@/utils/constants/links';
 import { helmetData } from '@/utils/data/helmetData';
 import { metaTitle } from '@/utils/seo/metaText';
 import getCanonical from '@/utils/seo/getCanonical';
 
 const CONTEXT = 'https://schema.org';
+
+// The site's name as one word, as people may type it ("MyPlanetView")
+const SITE_ALTERNATE_NAME = CompanyName.replaceAll(' ', '');
 
 // Drops empty facts, so no node claims a blank value
 export const compact = (node) =>
@@ -86,12 +90,23 @@ export const businessEntity = compact({
   sameAs: SOCIAL_URLS,
 });
 
+// The site's name, and the one it's also written as (the SEO review of 26 Dec 2026, section 2.5:
+// Google's site names read alternateName)
 export const websiteEntity = {
   '@context': CONTEXT,
   ...websiteRef,
+  alternateName: SITE_ALTERNATE_NAME,
   inLanguage: SITE_LANGUAGE,
   publisher: businessRef,
 };
+
+// The country guides' writer (GUIDE_AUTHOR), one @id wherever they're named: each guide, and the
+// About page's words on them, which is their address (the SEO review of 26 Dec 2026, section 2.4)
+const GUIDE_AUTHOR_URL = `${FULL_BUSINESS_URL}${GUIDE_AUTHOR_PAGE_URL}`;
+export const guideAuthorRef = { '@type': 'Person', '@id': GUIDE_AUTHOR_URL, name: GUIDE_AUTHOR, url: GUIDE_AUTHOR_URL };
+
+// The writer as the About page describes them (utils/data/aboutData.js, aboutWhoRuns.guideWriter)
+export const guideAuthorEntity = { '@context': CONTEXT, ...guideAuthorRef, description: 'Writes and checks the country guides.' };
 
 // A generated list page: its items as an ItemList, in the order shown
 export const collectionPageSchema = ({ path, name, description, items }) =>

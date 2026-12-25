@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { countriesIndexMeta, countryPageMeta, nameInSentence } from '@/utils/countries/countryMeta';
 import { COUNTRY_PAGES, COUNTRY_ROUTES, HAS_CHECKED_COUNTRY_PAGES, HAS_COUNTRY_PAGES, loadCountryPage } from '@/utils/countries/countryPages';
 import { COUNTRIES_SECTION, countryRoutesFor } from '@/utils/countries/countryRoutes';
-import { countriesIndexSchema, countryPageSchema } from '@/utils/countries/countrySchema';
+import { countriesIndexSchema, countryPageSchema, guideDates, guideHeadline } from '@/utils/countries/countrySchema';
+import { businessRef } from '@/utils/seo/schema';
 import { festivalGuidePhoto, guidePhoto, landmarkGuidePhoto } from '@/utils/countries/guidePhotos';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { MAX_DESCRIPTION, MAX_TITLE, descriptionProblems } from '@/utils/seo/metaText';
@@ -136,7 +137,49 @@ describe('countrySchema', () => {
     const schema = countryPageSchema({ ...page, lastChecked: null }, meta);
     expect(schema).not.toHaveProperty('lastReviewed');
     expect(schema).not.toHaveProperty('reviewedBy');
-    expect(schema.author).toEqual({ '@type': 'Person', name: 'Tom Harrison' });
+    // Named as everywhere, with the About page's words on them as their address (the SEO review
+    // of 26 Dec 2026, section 2.4)
+    expect(schema.author).toEqual({
+      '@type': 'Person',
+      '@id': 'https://myplanetview.me/about#guide-writer',
+      name: 'Tom Harrison',
+      url: 'https://myplanetview.me/about#guide-writer',
+    });
+  });
+
+  // The SEO review of 26 Dec 2026, section 2.3: Google takes dates and a picture from an Article
+  it('makes a published guide’s words an Article on its page, dated the day it was last checked', () => {
+    const japan = { ...page, name: 'Japan', slug: 'japan', status: 'checked', ownName: { name: '日本', lang: 'ja' }, facts: { wikidata: 'Q17' } };
+    const japanMeta = { ...meta, path: '/countries/japan', title: 'Japan | My Planet View' };
+    const schema = countryPageSchema(japan, japanMeta);
+    expect(schema['@context']).toBe('https://schema.org');
+    const [webPage, article] = schema['@graph'];
+    expect(webPage).toMatchObject({
+      '@type': 'WebPage',
+      '@id': 'https://myplanetview.me/countries/japan',
+      lastReviewed: '2026-11-16',
+      mainEntity: { '@id': 'https://myplanetview.me/countries/japan#guide' },
+    });
+    expect(article).toEqual({
+      '@type': 'Article',
+      '@id': 'https://myplanetview.me/countries/japan#guide',
+      mainEntityOfPage: { '@id': 'https://myplanetview.me/countries/japan' },
+      headline: 'Japan – 日本',
+      description: meta.desc,
+      inLanguage: 'en-GB',
+      image: 'https://myplanetview.me/brand/countries/japan.jpg',
+      datePublished: '2026-11-16T00:00:00.000Z',
+      dateModified: '2026-11-16T00:00:00.000Z',
+      author: webPage.author,
+      publisher: businessRef,
+      about: { '@type': 'Country', name: 'Japan', sameAs: 'https://www.wikidata.org/wiki/Q17' },
+    });
+    // Its headline the h1 as drawn: the English name alone where its own is the same
+    expect(guideHeadline({ name: 'France' })).toBe('France');
+    expect(guideDates(japan)).toEqual({ published: '2026-11-16T00:00:00.000Z', modified: '2026-11-16T00:00:00.000Z' });
+    expect(guideDates({ ...japan, status: 'draft' })).toBeNull();
+    // A draft, even with a date, is the WebPage alone
+    expect(countryPageSchema({ ...japan, status: 'draft' }, japanMeta)['@type']).toBe('WebPage');
   });
 
   it('lists the guides on the index in the order shown', () => {

@@ -2,7 +2,7 @@
 // map's editors change any; a trip's editor (a trip-only one too) those on their trip;
 // viewers and share links read them, never hidden ones. The share link's list is in
 // handlers/sharing.js.
-import { fail, ok, route } from '../mockAdapter';
+import { fail, nothingToChange, ok, route } from '../mockAdapter';
 import { getDb, me, newId, session } from '../store';
 import { atLeast, mapRole, tripRole } from '../views';
 import { MOMENT_MESSAGES as M, canSeeMoment, momentPage, momentPhotoScope, momentView, parseMoment, parseMomentSpotFor, sanitizeText } from '../moments';
@@ -120,6 +120,9 @@ export function registerMomentRoutes() {
     const { moment, mapRole: onMap, role } = loadMoment(params.momentId);
     if (!moment || !canSeeMoment(role, moment)) return fail(404, M.notFound);
     if (!atLeast(role, 'EDITOR')) return fail(403, 'You do not have permission to do that.');
+    // As the server's MOMENT_CHANGE_FIELDS
+    const nothing = nothingToChange(body, ['kind', 'title', 'text', 'placeName', 'happenedOn', 'datePrecision', 'countryCode', 'landmarkId', 'spot', 'hidden', 'travellerIds', 'peopleMet', 'photoIds', 'tripId']);
+    if (nothing) return nothing;
 
     // A bucket list tick keeps its kind and its item's title (renamed on the list); no other
     // moment becomes one

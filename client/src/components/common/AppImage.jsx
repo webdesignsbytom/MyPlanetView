@@ -4,8 +4,8 @@ import PictureLoading from './PictureLoading';
 
 // Accessible image with ratio box, lazy load and fallback
 
-// A picture's look until it has loaded: blurred, faded and pulsing (the design lab's loading
-// section, /dev/design-lab, shows it too)
+// A picture's look until it has loaded, but for one asked for first: blurred, faded and pulsing
+// (the design lab's loading section, /dev/design-lab, shows it too)
 export const PICTURE_LOADING_CLASS = 'blur-sm opacity-80 animate-pulse';
 
 export default function AppImage({
@@ -38,7 +38,12 @@ export default function AppImage({
   // country posters' map, 16 Dec 2026); none, the blur alone
   loadingIcon = null,
 }) {
-  const [loaded, setLoaded] = useState(false);
+  // A picture asked for first (priority, or fetchPriority high: the page's largest) is drawn plainly
+  // from the start: a pre-rendered page shows it as it arrives, not blurred and pulsing until the
+  // scripts run (the SEO playbook's 6.22; the SEO review of 26 Dec 2026, section 6: the guides'
+  // posters were saved that way)
+  const startsShown = priority || fetchPriority === 'high';
+  const [loaded, setLoaded] = useState(startsShown);
   const [hadError, setHadError] = useState(false);
 
   // `alt=''` marks a decorative image (a poster beside its country's name): only a missing

@@ -3,7 +3,7 @@
 // (docs/business/SELLING-POINTS.md; the SEO playbook's C8): change the words when the site
 // changes, and never add something not built. The numbers are checked against the data by
 // tests/unit/utils/data/aboutData.test.js. It's a website, never called an app.
-import { CompanyName, OperatorName } from '../constants/constants.js';
+import { CompanyName, GUIDE_AUTHOR, OperatorName } from '../constants/constants.js';
 import { PLANS } from '../constants/plans.js';
 import { TRIAL_DAYS } from '../plans/trials.js';
 
@@ -148,6 +148,14 @@ export const aboutWhoRuns = {
     `${CompanyName} is built and run by ${OperatorName}.`,
     'Questions, bug reports and ideas for the map are always welcome, through the contact page or the Feedback button on your map.',
   ],
+  // Who writes the country guides, after the first paragraph (the SEO playbook's C7; the SEO review
+  // of 26 Dec 2026, section 2.4): each guide's byline links here (GUIDE_AUTHOR_PAGE_URL). Only what
+  // the guides' index already says of them: anything more about them is the user's to write.
+  guideWriter: {
+    before: `${GUIDE_AUTHOR} writes the `,
+    link: 'country guides',
+    after: ` for ${CompanyName}, not copied from other guide books or websites, and checks each one line by line before it's published. The day of its last check is at the top of each guide.`,
+  },
 };
 
 // The banner to the plans, after who it is for (19 Dec 2026, the user's wish): the plans' names

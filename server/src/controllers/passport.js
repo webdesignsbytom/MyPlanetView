@@ -40,6 +40,10 @@ import { createGoalInDB, deleteGoalInDB, findGoal, updateGoalInDB } from '../dom
 import { continentsByCode } from './helpers/countries.js';
 import { badRequest, conflict, forbidden, handler, loadMap, notFound } from './helpers/travel.js';
 import { MINUTE_MS } from '../utils/time.js';
+import { namesAnyField } from '../utils/changeBody.js';
+
+// Every field this change reads: a change naming none of them is refused (utils/changeBody.js)
+const GOAL_CHANGE_FIELDS = ['kind', 'title', 'target', 'countryCodes', 'region', 'deadline'];
 
 const D = DOMAINS.maps;
 
@@ -297,6 +301,7 @@ async function editableGoal(req, res) {
 export const updateGoalHandler = handler(D, 'Update goal', async (req, res) => {
   const loaded = await editableGoal(req, res);
   if (!loaded) return undefined;
+  if (!namesAnyField(req.body, GOAL_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
   const parsed = parseGoalInput(req.body, { existing: loaded.goal, isKnownCode: await knownCodes() });
   if (!parsed.ok) return badRequest(req, res, D, EVENT_MESSAGES.goalInvalid);
   const data = { ...parsed.data, ...(changesWhatsAsked(parsed.data) ? { achievedAt: null } : {}) };

@@ -166,6 +166,21 @@ describe('WelcomePage', { timeout: 20000 }, () => {
     expect(getTrial).not.toHaveBeenCalled();
   });
 
+  it('a plan paid for straight after a refusal: the notice goes once Stripe’s news lands', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      getMyMaps.mockResolvedValue({ maps: [] });
+      getTrial.mockResolvedValueOnce({ trial: null, trialRefused: { at: '2026-12-26T10:00:00.000Z' } }).mockResolvedValue({ trial: null, trialRefused: null });
+      open({}, '/welcome?billing=success');
+      expect(await screen.findByText(/This card has had a free trial already/)).toBeTruthy();
+      await vi.advanceTimersByTimeAsync(3000);
+      await waitFor(() => expect(screen.queryByText(/Thank you: your payment went through/)).toBeTruthy());
+      expect(screen.queryByText(/This card has had a free trial already/)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('shows why the map couldn’t be loaded, without the form', async () => {
     getMyMaps.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Maps are resting.' }));
     open();

@@ -70,7 +70,7 @@ describe('MonthPage', { timeout: 20000 }, () => {
     expect(document.querySelector('[aria-label="Where to go, month by month"]')).toBeTruthy();
     draft.unmount();
     renderPage(<MonthPage page={page()} />, { path: '/where-to-go/may' });
-    await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index,follow'));
+    await waitFor(() => expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('index,follow,max-image-preview:large'));
     expect(document.head.querySelector('link[rel="canonical"]').getAttribute('href')).toMatch(/\/where-to-go\/may$/);
   });
 

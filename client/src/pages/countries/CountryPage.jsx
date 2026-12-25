@@ -1,10 +1,10 @@
 import React from 'react';
 // Utils
 import { countryPageMeta, nameInSentence } from '@/utils/countries/countryMeta';
-import { countryPageSchema } from '@/utils/countries/countrySchema';
+import { countryPageSchema, guideDates } from '@/utils/countries/countrySchema';
+import { countrySharePicture, countrySharePictureAlt } from '@/utils/seo/sharePictures';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
-import { countrySharePicture } from '@/utils/seo/sharePictures';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
 import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
 import CountryPageHeader from '@/components/countries/CountryPageHeader';
@@ -40,6 +40,16 @@ function CountryPage({ page }) {
   const meta = countryPageMeta(page, page.name);
   const named = nameInSentence(page.name);
   const isDraft = page.status !== 'checked';
+  // A published guide is shared as an article, dated the day it was last checked (the SEO review
+  // of 26 Dec 2026, section 2.3; its structured data says the same)
+  const dates = isDraft ? null : guideDates(page);
+  const articleMeta = dates
+    ? [
+        { property: 'og:type', content: 'article' },
+        { property: 'article:published_time', content: dates.published },
+        { property: 'article:modified_time', content: dates.modified },
+      ]
+    : [];
 
   return (
     <>
@@ -49,6 +59,8 @@ function CountryPage({ page }) {
         desc={meta.desc}
         indexing={isDraft ? 'noindex,nofollow' : 'index,follow'}
         ogImage={isDraft ? undefined : countrySharePicture(page.slug)}
+        ogImageAlt={isDraft ? undefined : countrySharePictureAlt(page.name)}
+        additionalMeta={articleMeta}
         structuredData={[countryPageSchema(page, meta)]}
         canonicalPath={meta.path}
       />

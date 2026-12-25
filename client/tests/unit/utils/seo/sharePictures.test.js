@@ -3,7 +3,15 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { publishedCountryContent } from '../../../../scripts/country-pages.mjs';
 import { publishedMonthPages } from '../../../../scripts/month-pages.mjs';
-import { countrySharePicture, monthSharePicture } from '@/utils/seo/sharePictures';
+import {
+  DEFAULT_SHARE_PICTURE,
+  SHARE_PICTURE_SIZE,
+  countrySharePicture,
+  countrySharePictureAlt,
+  monthSharePicture,
+  monthSharePictureAlt,
+  sharePictureSize,
+} from '@/utils/seo/sharePictures';
 
 // Audit 2 (22 Dec 2026), E2: every published guide and month page shares a picture of its own,
 // made by images/src/tools/guide-share-pictures.mjs. A guide checked since it last ran fails here:
@@ -54,5 +62,24 @@ describe('the guides’ share pictures', () => {
   it('gives each page its address on the site', () => {
     expect(countrySharePicture('france')).toBe('https://myplanetview.me/brand/countries/france.jpg');
     expect(monthSharePicture('may')).toBe('https://myplanetview.me/brand/months/may.jpg');
+  });
+
+  // The SEO review of 26 Dec 2026, section 2.2: the size each is sent with, and what it shows
+  it('sends the default picture with its true size too', () => {
+    expect(jpegSize(fs.readFileSync(fileFor(DEFAULT_SHARE_PICTURE)))).toEqual(SHARE_PICTURE_SIZE);
+    expect(SHARE_PICTURE_SIZE).toEqual({ width: 1200, height: 630 });
+  });
+
+  it('claims that size only for the pictures in brand/, never for another', () => {
+    expect(sharePictureSize(countrySharePicture('france'))).toBe(SHARE_PICTURE_SIZE);
+    expect(sharePictureSize(monthSharePicture('may'))).toBe(SHARE_PICTURE_SIZE);
+    expect(sharePictureSize('https://myplanetview.me/pages/404-preview.webp')).toBeNull();
+    expect(sharePictureSize('https://myplanetview.me/brand/logo.png')).toBeNull();
+    expect(sharePictureSize('https://img.example/brand/og.jpg')).toBeNull();
+  });
+
+  it('says what each page’s own picture shows', () => {
+    expect(countrySharePictureAlt('Japan')).toBe('Travel poster of Japan');
+    expect(monthSharePictureAlt('May')).toBe('Travel posters of three countries at their best in May');
   });
 });

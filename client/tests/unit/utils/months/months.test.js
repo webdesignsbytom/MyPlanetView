@@ -141,6 +141,17 @@ describe('monthPageSchema', () => {
     expect(schema.lastReviewed).toBe('2026-11-20');
     expect(monthPageSchema({ ...page, lastChecked: null }, meta)).not.toHaveProperty('lastReviewed');
   });
+
+  // The SEO review of 26 Dec 2026, section 2.3: Google reads a page's dates from these two
+  it('is published and changed on the month’s check once checked, a draft claiming neither', () => {
+    const checked = monthPageSchema({ ...page, status: 'checked' }, meta);
+    expect(checked.datePublished).toBe('2026-11-20T00:00:00.000Z');
+    expect(checked.dateModified).toBe('2026-11-20T00:00:00.000Z');
+    for (const draft of [{ ...page, status: 'draft' }, { ...page, status: 'checked', lastChecked: null }]) {
+      expect(monthPageSchema(draft, meta)).not.toHaveProperty('datePublished');
+      expect(monthPageSchema(draft, meta)).not.toHaveProperty('dateModified');
+    }
+  });
 });
 
 describe('monthPages (the virtual module) and the month files', () => {

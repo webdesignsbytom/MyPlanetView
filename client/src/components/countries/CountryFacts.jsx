@@ -3,10 +3,12 @@ import React from 'react';
 import { FaCar, FaClock, FaCoins, FaLanguage, FaPhoneAlt, FaPlug, FaPlusCircle } from 'react-icons/fa';
 // Constants
 import { GUIDE_AUTHOR } from '@/utils/constants/constants';
+import { GUIDE_AUTHOR_PAGE_URL } from '@/utils/constants/routes';
 // Utils
 import { FACT_FIELDS, formatDay } from '@/utils/countries/countryContent';
 // Components
 import AppAnchor from '@/components/common/AppAnchor';
+import AppLink from '@/components/common/AppLink';
 import GuideSection from './GuideSection';
 import NewTabHint from '@/components/common/NewTabHint';
 import useUsDates from '@/hooks/useUsDates';
@@ -97,9 +99,10 @@ function CountryFacts({ name, facts, advice = null }) {
             </p>
           ) : null}
           {/* Who writes and checks the guides (SEO playbook C7), beside what they rest on (21 Dec
-              2026, the user's wish: it was under the title) */}
+              2026, the user's wish: it was under the title), linked to the About page's words on
+              them (the SEO review of 26 Dec 2026, section 2.4) */}
           <p data-guide-byline=''>
-            Written and checked by <span className='font-semibold'>{GUIDE_AUTHOR}</span>.
+            Written and checked by <AppLink to={GUIDE_AUTHOR_PAGE_URL} label={GUIDE_AUTHOR} className='font-semibold underline underline-offset-2 hover:opacity-80' />.
           </p>
         </div>
       </div>

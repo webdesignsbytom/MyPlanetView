@@ -37,21 +37,26 @@ describe('HomePage', () => {
   it('uses the full home title and its structured data, indexed', async () => {
     open();
     await waitFor(() => expect(document.title).toMatch(/Your Travel Photo Album on a World Map/));
-    expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow');
+    expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow,max-image-preview:large');
     // Two schemas: the home page and the website
     expect(document.querySelectorAll('script[type="application/ld+json"]').length).toBeGreaterThanOrEqual(2);
   });
 
   // 24 Dec 2026: your world map on a print the page's first paint, fetched first; the travel
-  // collage behind the words (picture 19), preloaded, before
-  it('fetches the world map on its print first, decorative, and preloads no picture', () => {
+  // collage behind the words (picture 19), preloaded, before. Since 26 Dec 2026 (the SEO review,
+  // section 6) the navy leather the top is drawn on is preloaded first instead: the largest thing
+  // a phone draws, which the styles alone found late
+  it('fetches the world map on its print first, decorative, and preloads only the leather, first', () => {
     open();
     const main = onlyMain().main;
     const map = main.querySelector('[data-home-photo="world"] img');
     expect(map.getAttribute('alt')).toBe('');
     expect(map.getAttribute('fetchpriority')).toBe('high');
     expect(main.querySelector('[data-hero-picture]')).toBeNull();
-    expect(document.head.querySelector('link[rel="preload"][as="image"]')).toBeNull();
+    const preloads = [...document.head.querySelectorAll('link[rel="preload"][as="image"]')];
+    expect(preloads).toHaveLength(1);
+    expect(preloads[0].getAttribute('href')).toMatch(/dark-leather[^/]*\.png$/);
+    expect(preloads[0].getAttribute('fetchpriority')).toBe('high');
   });
 
   it('has the site’s real links in its own bar, signed out, Home the page you’re on', () => {

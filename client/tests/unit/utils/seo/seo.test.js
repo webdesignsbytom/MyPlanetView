@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildBreadcrumbLd, crumbFor } from '@/utils/seo/breadcrumbs';
 import getCanonical from '@/utils/seo/getCanonical';
-import { MAX_DESCRIPTION, MAX_TITLE, MIN_DESCRIPTION, descriptionProblems, listDescription, metaTitle } from '@/utils/seo/metaText';
+import { MAX_DESCRIPTION, MAX_TITLE, MIN_DESCRIPTION, descriptionProblems, listDescription, metaTitle, robotsContent } from '@/utils/seo/metaText';
 import {
   absoluteUrl,
   businessAddress,
@@ -9,6 +9,8 @@ import {
   businessRef,
   collectionPageSchema,
   compact,
+  guideAuthorEntity,
+  guideAuthorRef,
   isoDate,
   pageSchema,
   websiteEntity,
@@ -44,6 +46,15 @@ describe('getCanonical', () => {
     expect(getCanonical('about')).toBe(`${SITE}/about`);
     expect(getCanonical('/about/')).toBe(`${SITE}/about`);
     expect(getCanonical('//countries//japan//')).toBe(`${SITE}/countries/japan`);
+  });
+});
+
+// The SEO review of 26 Dec 2026, section 2.1: large picture previews (Google Discover's big cards)
+describe('robotsContent', () => {
+  it('lets a page in search show its pictures large, and adds nothing to a page kept out', () => {
+    expect(robotsContent('index,follow')).toBe('index,follow,max-image-preview:large');
+    expect(robotsContent('noindex,follow')).toBe('noindex,follow');
+    expect(robotsContent('noindex,nofollow')).toBe('noindex,nofollow');
   });
 });
 
@@ -111,6 +122,15 @@ describe('structured data', () => {
     expect(businessRef).toMatchObject({ '@type': 'Organization', '@id': `${SITE}/#org`, name: 'My Planet View', url: SITE });
     expect(websiteRef).toEqual({ '@type': 'WebSite', '@id': `${SITE}/#website`, url: SITE, name: 'My Planet View' });
     expect(websiteEntity).toMatchObject({ '@context': 'https://schema.org', inLanguage: 'en-GB', publisher: businessRef });
+    // The name as people may type it (the SEO review of 26 Dec 2026, section 2.5)
+    expect(websiteEntity.alternateName).toBe('MyPlanetView');
+  });
+
+  // The SEO review of 26 Dec 2026, section 2.4: one Person wherever the guides' writer is named,
+  // its address the About page's words on them
+  it('names the guides’ writer the same way everywhere', () => {
+    expect(guideAuthorRef).toEqual({ '@type': 'Person', '@id': `${SITE}/about#guide-writer`, name: 'Tom Harrison', url: `${SITE}/about#guide-writer` });
+    expect(guideAuthorEntity).toEqual({ '@context': 'https://schema.org', ...guideAuthorRef, description: 'Writes and checks the country guides.' });
   });
 
   it('describes the business with no blank facts', () => {

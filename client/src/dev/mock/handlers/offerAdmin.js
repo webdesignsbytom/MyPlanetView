@@ -4,7 +4,7 @@
 // (utils/offers/offerResultRules.js, the server's). ADMIN or DEVELOPER (switch roles from the mock badge, or open a
 // page with ?mockRole=ADMIN). The rules are the server's (utils/offers/offerRules.js); the
 // public list and the clicks are in handlers/offers.js.
-import { fail, ok, raw, route } from '../mockAdapter';
+import { fail, nothingToChange, ok, raw, route } from '../mockAdapter';
 import { getDb, me, newId, session } from '../store';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { OFFER_IMPORT_DEFAULTS, OFFER_LIMITS, offersIn, parseOfferInput } from '@/utils/offers/offerRules';
@@ -131,6 +131,9 @@ export function registerOfferAdminRoutes() {
     if (!isAdmin()) return forbidden();
     const offer = (getDb().offers || []).find((o) => o.id === params.offerId);
     if (!offer) return fail(404, MESSAGES.notFound);
+    // As the server's OFFER_CHANGE_FIELDS
+    const nothing = nothingToChange(body, ['key', 'partner', 'title', 'blurb', 'kind', 'countryCode', 'placements', 'url', 'imageKey', 'weight', 'active', 'startsAt', 'endsAt']);
+    if (nothing) return nothing;
     const parsed = parseOfferInput(body, { existing: offer, isKnownCountry });
     if (!parsed.ok) return fail(400, `${MESSAGES.invalid} (${parsed.field})`);
     if (Object.keys(parsed.data).length) Object.assign(offer, stored(parsed.data), { updatedAt: new Date().toISOString() });

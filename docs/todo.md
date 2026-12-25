@@ -40,19 +40,16 @@ Last updated: 20 Dec 2026.
 11. Check every claim on the Home, About, FAQ and Pricing pages is true, each page's description says what it answers, and `links.js` has your real profile links (or none).
 
 ### The database and prices in every currency
-12. Done for the test site on 19 Dec 2026 (its database's migrations, and its Stripe prices made again at today's amounts in every currency). At launch, when the live Stripe account is set up: `DOTENV_CONFIG_PATH=/c/Users/User/Documents/WorkTop/Projects/ProjectWorld/server/.env.production npm run stripe:currencies -- --create` in `server/` with the live keys in that file (`--create --check` first), then the new `STRIPE_PRICE_*` ids it prints in Vercel and that file. The production database needs nothing extra: `npx prisma migrate deploy` runs every migration.
+12. Done for the test site on 19 Dec 2026 (its database's migrations, and its Stripe prices made again at today's amounts in every currency). At launch, when the live Stripe account is set up: `DOTENV_CONFIG_PATH=.env.production npm run stripe:currencies -- --create` in `server/` with the live keys in that file (`--create --check` first), then the new `STRIPE_PRICE_*` ids it prints in Vercel and that file. The production database needs nothing extra: `npx prisma migrate deploy` runs every migration.
 13. Merge the 19 Dec 2026 changes into `master` so the test site runs the code these migrations and prices are for.
 
 ### The services on the domain
-14. Cloudflare R2: two buckets of the site's own, the public one on a custom domain (LAUNCH-CHECKLIST section 2).
-16. Vercel: the API on `api.myplanetview.me`, and every production key set (LAUNCH-CHECKLIST section 3).
 17. Resend's webhook (mailboxes, Resend account, domain and `EMAIL_FROM` done 26 Dec 2026): once the webhook code is live on Vercel, add a webhook in Resend to `https://api.myplanetview.me/api/emails/resend-webhook` with the `email.bounced` and `email.complained` events, and its signing secret as `RESEND_WEBHOOK_SECRET` in Vercel and the live env file (docs/API.md "Bounces").
 18. Stripe, live: the products and prices (founding and other currencies included), the webhook and its events, the customer portal (with cancelling turned on: the account page's Economy ticket opens Stripe's cancel page), renewal reminders, failed payments ending in a cancel (LAUNCH-CHECKLIST section 3).
 19. Mux (videos): both environments are made and the dev one's token and signing key are set (25 Dec 2026). Left: the production environment's access token and signing key, in the live env file and Vercel; then, once the Mux code is live on Vercel, the production webhook (Settings, Webhooks, to `<live API>/api/videos/stream-webhook`) and its signing secret as `MUX_WEBHOOK_SECRET`; a card on the Mux account before launch (LAUNCH-CHECKLIST section 3).
 20. Cut the client's env example files down to `VITE_API_URL`, `VITE_MEDIA_CDN` and `VITE_ANALYTICS_ID` (Claude may not edit them).
 
 ### Code changes once the services exist
-21. **(Claude)** The security policy's private bucket host narrowed from the whole EU R2 domain to the account's own: give Claude the account ID from the bucket's S3 API address. The rest is done (26 Dec 2026).
 23. **(Claude)** The travel font, or its replacement, as woff2, in both places it's kept.
 
 ### Filling production
@@ -77,8 +74,11 @@ Last updated: 20 Dec 2026.
 37. Swap in Stripe's live keys and do one full round live: pay, add an extra map, switch to yearly, cancel, and refund yourself.
 
 ### Measurement
-38. Set up GA4 (LAUNCH-CHECKLIST section 6).
-39. Add the site to Google Search Console and Bing Webmaster Tools, with the sitemap.
+38. GA4, after launch (the rest was set up 26 Dec 2026; LAUNCH-CHECKLIST section 6):
+   - Do the Realtime check, then set the Internal Traffic filter to Active.
+   - Mark `sign_up`, `start_trial` and `purchase` as key events once each has happened.
+   - Link Search Console under Product links (it's verified).
+39. Once the site is uploaded, submit `https://myplanetview.me/sitemap.xml` in Google Search Console and Bing Webmaster Tools. Both are verified (26 Dec 2026) by DNS records in Cloudflare: Google's TXT on the root and Bing's CNAME `d4c850b7…` to `verify.bing.com`. Keep both records.
 40. Once live, send every page to IndexNow once: `npm run indexnow -- --all`.
 41. Record a launch-day baseline: indexed pages, Lighthouse scores, brand searches.
 

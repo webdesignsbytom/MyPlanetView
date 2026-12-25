@@ -119,7 +119,7 @@ describe('DailyLandmarkPage', () => {
 
   it('is indexed, with its structured data', async () => {
     renderPage(<DailyLandmarkPage />, { path: DAILY_LANDMARK_PAGE_URL });
-    await waitFor(() => expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow'));
+    await waitFor(() => expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow,max-image-preview:large'));
     expect(document.title).toBe('The Daily Landmark: Guess the Country | My Planet View');
     expect(document.querySelectorAll('script[type="application/ld+json"]').length).toBeGreaterThan(0);
   });

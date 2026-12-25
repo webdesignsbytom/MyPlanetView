@@ -50,8 +50,9 @@ function WelcomePage() {
     let stopped = false;
     const check = () =>
       getTrial()
+        // Each read wins: a plan paid for straight after a refusal clears it once Stripe's news lands
         .then((answer) => {
-          if (!stopped && answer?.trialRefused) setTrialRefused(true);
+          if (!stopped && answer) setTrialRefused(Boolean(answer.trialRefused));
         })
         .catch(() => {});
     check();

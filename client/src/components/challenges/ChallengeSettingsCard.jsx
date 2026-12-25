@@ -49,6 +49,9 @@ function ChallengeSettingsCard({ challenge, onChanged }) {
     const parsed = challengeBodyFrom(form, { existing: challenge, unit, thingsChangeable: !thingsLocked });
     setErrors(parsed.ok ? {} : parsed.errors);
     if (!parsed.ok) return;
+    // Only what changed is sent: saved untouched, there's nothing to send (the server refuses
+    // a change naming nothing), and nothing to lose either
+    if (!Object.keys(parsed.body).length) return setSaved('Saved.');
     setBusy('save');
     try {
       const { challenge: updated } = await updateChallenge(challenge.id, parsed.body);

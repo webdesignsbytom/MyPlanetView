@@ -60,6 +60,10 @@ import {
 } from '../domain/challenges.js';
 import { challengeBoard, proofViews, refreshStale, unprovedFor } from '../services/travel/challenges.js';
 import { badRequest, conflict, forbidden, handler, notFound } from './helpers/travel.js';
+import { namesAnyField } from '../utils/changeBody.js';
+
+// Every field this change reads: a change naming none of them is refused (utils/changeBody.js)
+const CHALLENGE_CHANGE_FIELDS = ['title', 'startsOn', 'endsOn', 'target', 'photosOnly', 'resultName', 'items', 'measure', 'allTime', 'oneShotList'];
 
 const D = DOMAINS.challenges;
 
@@ -264,6 +268,7 @@ export const updateChallengeHandler = handler(D, 'Update challenge', async (req,
   if (!own) return notFound(req, res, D, EVENT_MESSAGES.challengeNotFound);
   if (own.challenge.createdById !== req.user.id) return forbidden(req, res, D);
   if (own.challenge.settledAt) return conflict(req, res, D, EVENT_MESSAGES.challengeSettled);
+  if (!namesAnyField(req.body, CHALLENGE_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
   const checklist = own.challenge.measure === 'CHECKLIST';
   const [hasProofs, itemCounts] = await Promise.all([
     checklist && req.body?.items !== undefined ? hasChallengeProofs(own.challenge.id) : false,

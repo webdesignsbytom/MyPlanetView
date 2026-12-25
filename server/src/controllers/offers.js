@@ -27,6 +27,10 @@ import { continentsByCode } from './helpers/countries.js';
 import { badRequest, conflict, handler, notFound } from './helpers/travel.js';
 import { DAY_MS } from '../utils/time.js';
 import { toDateOnly } from '../utils/dates.js';
+import { namesAnyField } from '../utils/changeBody.js';
+
+// Every field this change reads: a change naming none of them is refused (utils/changeBody.js)
+const OFFER_CHANGE_FIELDS = ['key', 'partner', 'title', 'blurb', 'kind', 'countryCode', 'placements', 'url', 'imageKey', 'weight', 'active', 'startsAt', 'endsAt'];
 
 const D = DOMAINS.offers;
 export const CLICK_STATS_DAYS = 30;
@@ -127,6 +131,7 @@ export const createOfferHandler = handler(D, 'Create offer', async (req, res) =>
 export const updateOfferHandler = handler(D, 'Update offer', async (req, res) => {
   const existing = isUuid(req.params.offerId) ? await findOfferById(req.params.offerId) : null;
   if (!existing) return notFound(req, res, D, EVENT_MESSAGES.offerNotFound);
+  if (!namesAnyField(req.body, OFFER_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
   const parsed = parseOfferInput(req.body, { existing, isKnownCountry: await knownCountry() });
   if (!parsed.ok) return badRequest(req, res, D, `${EVENT_MESSAGES.offerInvalid} (${parsed.field})`);
   const offer = Object.keys(parsed.data).length ? await updateOfferInDB(existing.id, parsed.data) : existing;

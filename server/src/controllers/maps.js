@@ -583,12 +583,17 @@ export const createTravellerHandler = handler(D, 'Create traveller', async (req,
   return sendDataResponse(res, 201, { traveller: travellerOut(traveller) });
 });
 
+// Every field PATCH /maps/:mapId/travellers/:travellerId reads: a change naming none of them is
+// refused (utils/changeBody.js)
+const TRAVELLER_CHANGE_FIELDS = ['name', 'lastName', 'nationalityCode', 'birthCountryCode', 'favouriteCountryCode', 'homeCountryCode', 'birthDate', 'position'];
+
 export const updateTravellerHandler = handler(D, 'Update traveller', async (req, res) => {
   const { map, role } = await loadMap(req, req.params.mapId);
   if (denyUnless(req, res, D, role, canEdit, EVENT_MESSAGES.mapNotFound)) return undefined;
   const before = await findTraveller(map.id, req.params.travellerId);
   if (!before) return notFound(req, res, D, EVENT_MESSAGES.travellerNotFound);
 
+  if (!namesAnyField(req.body, TRAVELLER_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
   const parsed = await parseTraveller(req.body || {}, { partial: true });
   if (parsed.error) return badRequest(req, res, D, parsed.error);
 

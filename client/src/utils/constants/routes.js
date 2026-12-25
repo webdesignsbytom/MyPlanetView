@@ -1,6 +1,10 @@
 // Pages
 export const HOME_PAGE_URL = '/';
 export const ABOUT_PAGE_URL = '/about';
+// The About page's words on who writes the country guides: their id, and the address each guide's
+// byline links and its structured data gives as the author's (the SEO review of 26 Dec 2026, 2.4)
+export const GUIDE_AUTHOR_ANCHOR = 'guide-writer';
+export const GUIDE_AUTHOR_PAGE_URL = `${ABOUT_PAGE_URL}#${GUIDE_AUTHOR_ANCHOR}`;
 export const CONTACT_PAGE_URL = '/contact';
 export const FAQ_PAGE_URL = '/faq';
 export const PRICING_PAGE_URL = '/pricing';

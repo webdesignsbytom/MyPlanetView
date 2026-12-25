@@ -1,7 +1,7 @@
 // Mock mode only: one trip, its travellers and stops, its photos, the trips shared
 // with you on their own, and group trips added to other maps ("Add to my map"). Every
 // change answers with the whole trip.
-import { deny, fail, notText, nothingToChange, ok, route } from '../mockAdapter';
+import { deny, fail, nothingToChange, notText, ok, route } from '../mockAdapter';
 import { getDb, me, newId, session } from '../store';
 import {
   atLeast,
@@ -252,6 +252,12 @@ export function registerTripRoutes() {
     if (reply) return reply;
     const stop = getDb().stops.find((s) => s.id === params.stopId && s.tripId === trip.id);
     if (!stop) return fail(404, 'That stop could not be found.');
+    // As the server's STOP_CHANGE_FIELDS
+    const nothing = nothingToChange(body, ['countryCode', 'landmarkId', 'placeName', 'arriveOn', 'leaveOn', 'notes']);
+    if (nothing) return nothing;
+    // Text or null: an object, a list or true/false is refused, not read as a clear
+    const badText = notText(body.placeName) || notText(body.notes);
+    if (badText) return badText;
     const { fields, error } = stopFields(body, trip);
     if (error) return fail(400, error);
     Object.assign(stop, fields);
