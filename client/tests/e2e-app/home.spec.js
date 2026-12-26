@@ -1,6 +1,6 @@
 import { test, expect, signOut, HOME_MAP, HOME_TITLE } from './fixtures.js';
 
-// The home page (components/home/). Its top since 24 Dec 2026 is the hero lab's design 32 (the
+// The home page (components/home/). Its top since 24 Dec 2026 is from the hero lab (the
 // user's pick: "thats perfect lets use it on the home page"): the title, the tag line, three slim
 // navy tickets and two buttons, beside a photo spread of the world map's screenshot and three travel
 // photos with stamps round them, over a faint world map on the navy; the screen's height under

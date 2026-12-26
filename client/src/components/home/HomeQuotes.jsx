@@ -20,8 +20,8 @@ const MOST = 3;
  * line punched at both ends, then who said it beside their plan's class stamp. Three to a row from
  * lg. Only real ones (utils/data/membersSayData.js; never made up, no rating markup: the SEO
  * playbook's M4), so nothing until there are some; the one marked for the home page (homeQuote)
- * first (it was under the top's button until 24 Dec 2026, when the top became the hero lab's
- * design 32, which has none: the user's word, "this text wasnt in the mock up"). In development,
+ * first (it was under the top's button until 24 Dec 2026, when the top became the user's pick
+ * from the hero lab, which has none: the user's word, "this text wasnt in the mock up"). In development,
  * while the file has nothing, the test site's samples. `quotes` is a prop for the tests.
  */
 function HomeQuotes({ quotes = SHOWN_MEMBER_WORDS.quotes }) {

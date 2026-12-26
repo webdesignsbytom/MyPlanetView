@@ -64,6 +64,7 @@ describe('analytics events', () => {
       startTrial: 'start_trial',
       levelStart: 'level_start',
       levelEnd: 'level_end',
+      pageSpeed: 'web_vital',
     });
   });
 

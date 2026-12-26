@@ -8,8 +8,13 @@ import { test, expect, goInApp, openMap, signOut } from './fixtures.js';
 
 const AXE_SCRIPT = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 
+// A page's fourth item: decoration hidden for the check. The home page's world map (styles/
+// home.css) is layers masked to the countries' shapes, which axe can't see, so it read each as a
+// box of its colour behind the words (26 Dec 2026: "contrast 1.31" against a blend of every
+// layer). It counted only once the leather picture under it went, as axe skips text over a
+// picture. The words sit on the navy, clear of the coloured countries (a picture of it, that day).
 const PAGES = [
-  ['home', '/', 'h1'],
+  ['home', '/', 'h1', '.home-world'],
   ['about', '/about', 'h1'],
   ['FAQ', '/faq', 'h1'],
   ['pricing', '/pricing', '[data-current-plan]'],
@@ -40,11 +45,12 @@ async function problems(page, within = null) {
 }
 
 test.describe('Accessibility', () => {
-  for (const [name, path, ready] of PAGES) {
+  for (const [name, path, ready, decoration] of PAGES) {
     test(`the ${name} page has no WCAG AA problems`, { tag: '@phone' }, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator(ready).first()).toBeVisible();
       await page.waitForLoadState('networkidle');
+      if (decoration) await page.addStyleTag({ content: `${decoration} { visibility: hidden !important; }` });
       // Checked again until the page has settled: a lasting problem still fails, a moment of
       // one doesn't (CI, 27 Nov 2026: a nav tab measured over the frame's red as it drew)
       await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);

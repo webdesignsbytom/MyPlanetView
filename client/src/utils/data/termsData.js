@@ -45,9 +45,11 @@ const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[co
 // user's wish; docs/API.md "Free trials")
 // 1.25.0 (26 Dec 2026): run by a sole trader, trading as the site's own name, who is the data controller
 // (the user: not a limited company; Byte Toast Studio is only the developer credit)
+// 1.26.0 (26 Dec 2026): the page-speed reports (utils/seo/vitals.js, sent since 14 Nov) named among
+// what Google Analytics counts (audit 4, L1; the user's wording)
 export const LEGAL_VERSION = {
   lastUpdated: '2026-12-26',
-  version: '1.25.0',
+  version: '1.26.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -79,6 +81,7 @@ export const ANALYTICS_EVENT_WORDS = [
   },
   { events: ['begin_checkout', 'purchase'], words: 'starting and completing a payment (the plan and whether monthly or yearly, or that it was a print from the print shop, its price and currency)' },
   { events: ['redeem_gift'], words: 'redeeming a gift (the plan)' },
+  { events: ['web_vital'], words: 'how quickly each page loads and responds' },
 ];
 
 // "a, b, and c": the last comma too, as the items have their own "and"s

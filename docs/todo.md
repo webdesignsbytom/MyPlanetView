@@ -54,6 +54,7 @@ Last updated: 26 Dec 2026.
 26. Check your own admin account is verified and active, so the daily jobs' failure emails reach you.
 
 ### Build and host
+54. **(Claude)** The site audit's open items ([audit.md](audit.md)), first B1: push `dev` when you say and get CI green, as merging into `master` needs it; then X1 (the FAQ's shut answers take the Tab key) and L1 (the privacy policy's page-speed line).
 27. Build the site and upload all of `client/dist/`, `.htaccess` included (LAUNCH-CHECKLIST section 4).
 28. Check every subdomain opens over https.
 29. Run `npm run check:seo -- --live https://myplanetview.me` until it passes.
@@ -95,7 +96,7 @@ Last updated: 26 Dec 2026.
 - **Weekly for two months:** Search Console, and a plan for the first outside links.
 - **Every month:** pay creators: `/admin/creators`, "Download what's due", pay each in dollars by PayPal or Wise, then "Mark paid" with the payment's reference. Look at any follower held for the same card as another, and pay or cancel it.
 - **Every January:** move the magnetic poles' pins to that year's positions (the admin overview reminds you).
-- **(Claude) Every month:** `npm audit` on both sides. The client's 2 moderate issues (audit 3, S1) wait on the Tailwind typography plugin, which pins `postcss-selector-parser` at 6.0.10 (fixed in 6.1.6): update the plugin once a release moves past it. Build time only, never in the site.
+- **(Claude) Every month:** `npm audit` on both sides. The client's 2 moderate issues ([audit.md](audit.md) S1) wait on the Tailwind typography plugin, which pins `postcss-selector-parser` at 6.0.10 (fixed in 6.1.6): update the plugin once a release moves past it. Build time only, never in the site.
 
 ## 2. Your decisions
 

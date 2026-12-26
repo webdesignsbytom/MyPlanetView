@@ -14,7 +14,7 @@ vi.mock('@/api/communityApi', () => ({ getCommunityCounts: () => Promise.resolve
 vi.mock('@/api/plansApi', () => ({ getFoundingOffer: () => Promise.resolve({ founding: null }) }));
 
 // The home page: the site's bar, its top (since 24 Dec 2026, the user's pick from the hero lab,
-// design 32: components/home/HomeHero.jsx, tested in components/home/home.test.jsx), the sections
+// components/home/HomeHero.jsx, tested in components/home/home.test.jsx), the sections
 // and the footer
 const open = (auth = authValue()) => renderPage(<HomePage />, { path: HOME_PAGE_URL, auth });
 const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));

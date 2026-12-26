@@ -45,6 +45,9 @@ function FaqItem({ id, question, answer, links = [], shortcuts = false, isOpen, 
         id={answerId}
         role='region'
         aria-labelledby={questionId}
+        // Shut, it stays in the page for search engines but out of the Tab order and screen readers:
+        // squeezed to no height, its links were reached by Tab unseen (audit 4, X1, 26 Dec 2026)
+        inert={!isOpen}
         // Room for the shortcuts' table when it has one: the open answer's height is a limit, as it slides
         className={`faq-answer grid overflow-hidden transition-all duration-300 ${isOpen ? (shortcuts ? 'max-h-[90rem]' : 'max-h-[40rem]') : 'max-h-0'}`}
       >

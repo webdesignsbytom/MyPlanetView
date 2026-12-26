@@ -24,7 +24,7 @@ const count = (n) => n.toLocaleString('en-GB');
 const inWords = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? count(n);
 
 // The hero's words (components/home/HomeHero.jsx): the h1 in three parts, read as one line, and
-// the site's tag line under it (24 Dec 2026, the user's pick from the hero lab, design 32)
+// the site's tag line under it (24 Dec 2026, the user's pick from the hero lab)
 export const homeHero = {
   titleTop: 'Your travel',
   // Typed in one style of capitals (26 Dec 2026, the SEO review's section 5, at the user's word):

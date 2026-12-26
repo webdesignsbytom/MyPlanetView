@@ -118,6 +118,8 @@ describe('FaqItem', () => {
     // A closed answer stays in the page, for crawlers and the structured data
     expect(region.querySelector('[data-faq-answer]').textContent).toBe('Only you.');
     expect(region.className).toContain('max-h-0');
+    // ...but out of reach while shut: no Tab onto its links unseen (audit 4, X1, 26 Dec 2026)
+    expect(region.hasAttribute('inert')).toBe(true);
     fireEvent.click(button);
     expect(onToggle).toHaveBeenCalledWith('faq-who');
   });
@@ -128,6 +130,7 @@ describe('FaqItem', () => {
     expect(container.querySelector('article').getAttribute('data-open')).toBe('true');
     expect(container.querySelector('.faq-chevron').className).toContain('rotate-180');
     expect(container.querySelector('#faq-who-answer').className).not.toContain('max-h-0');
+    expect(container.querySelector('#faq-who-answer').hasAttribute('inert')).toBe(false);
   });
 
   it('puts its links under the answer, outside the answer’s words', () => {

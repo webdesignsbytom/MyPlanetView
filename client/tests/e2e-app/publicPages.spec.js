@@ -828,6 +828,8 @@ test.describe('Public pages', () => {
     await expect(terms).toContainText('My Planet View is the trading name of Tom Brockington, a sole trader in the United Kingdom.');
     await expect(terms).toContainText('Tom Brockington, trading as My Planet View, 70 Monksmead');
     await expect(privacy).toContainText('The data controller is Tom Brockington, trading as My Planet View.');
+    // What Google Analytics counts names the page-speed reports too (audit 4, L1, 26 Dec 2026)
+    await expect(privacy).toContainText('and how quickly each page loads and responds. Never your name');
     await expect(page.locator('main')).not.toContainText('Byte Toast');
 
     const contents = page.getByRole('navigation', { name: 'Contents' });

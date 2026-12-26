@@ -103,7 +103,7 @@ describe('the home page’s words', () => {
     expect(homeIntroduction.paragraphs[0]).toContain(CompanyName);
   });
 
-  // 24 Dec 2026, the user's pick from the hero lab (design 32): the site's tag line under the h1,
+  // 24 Dec 2026, the user's pick from the hero lab: the site's tag line under the h1,
   // and what it does on three tickets, each a claim the page makes again below
   it('gives the tag line, and the three tickets claims the page backs up', () => {
     expect(homeHero.tagline).toBe(CompanyTagLine);

@@ -1567,7 +1567,7 @@ textarea:-webkit-autofill {
 }
 /* The navy in both modes, with what's drawn straight on it in dark mode's colours (the
    --ground-* tokens as atlas-page sets them in dark mode): the home page's top (components/home/
-   HomeHero.jsx; 24 Dec 2026, the user's pick from the hero lab, design 32) */
+   HomeHero.jsx; 24 Dec 2026, the user's pick from the hero lab) */
 @utility atlas-band {
   --ground-ink: var(--atlas-cream);
   --ground-title: var(--atlas-title);

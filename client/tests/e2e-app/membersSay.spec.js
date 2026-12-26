@@ -60,7 +60,7 @@ test.describe('What members say', () => {
     expect(order).toEqual(['pricing-plans-heading', 'count', 'pricing-members-heading']);
   });
 
-  // The top is the hero lab's design 32 since 24 Dec 2026, with nothing under its buttons (the
+  // The top is the user's pick from the hero lab since 24 Dec 2026, with nothing under its buttons (the
   // user's word: "this text wasnt in the mock up"): the home page's quote leads the members' section
   test('the home page shows its quote first among the members’ quotes, and no count', { tag: '@phone' }, async ({ page }) => {
     await withWords(page);

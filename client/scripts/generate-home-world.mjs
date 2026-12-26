@@ -1,5 +1,5 @@
 // The home page's faint world behind its top (components/home/HomeHero.jsx; 24 Dec 2026, the
-// user's pick from the hero lab, design 32): the land as two small pictures the page lays its own
+// user's pick from the hero lab): the land as two small pictures the page lays its own
 // colours through (styles/home.css .home-world-land and .home-world-edges, CSS masks), one the
 // land filled, one every country's edge. Made from the map's country shapes (utils/map/
 // countryShapes.js, the same Robinson map) without Antarctica, simplified for a background: each

@@ -28,8 +28,6 @@ const COLOUR_EXEMPT = new Set([
   'utils/constants/brandColours.js',
   // Dev-only dropdown tuner: <input type="color"> only takes hex.
   'pages/dev/SelectLabPage.jsx',
-  // The home page's globe is drawn on a canvas, which can't read the tokens.
-  'utils/home/globeColours.js',
   // The design lab's share-card looks (dev server only): drawn on a canvas too, the user's
   // test area (audit 2, 22 Dec 2026).
   'utils/designLab/shareCardDesigns.js',

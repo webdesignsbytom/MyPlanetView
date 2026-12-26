@@ -260,7 +260,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.25.0');
+    expect(LEGAL_VERSION.version).toBe('1.26.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -325,8 +325,9 @@ describe('termsData', () => {
     expect(others).toContain('earning a badge (which badge; for a country’s medal, only bronze, silver or gold, never the country)');
     // Job 8 (10 Dec 2026): a travel video is one kind more
     expect(others).toContain('making a poster, a postcard, a slideshow, a video or a guessing game (which kind, never what’s in it)');
-    // The print shop (11 Dec 2026): a print's payment too, never what was printed
-    expect(others).toContain('starting and completing a payment (the plan and whether monthly or yearly, or that it was a print from the print shop, its price and currency), and redeeming a gift (the plan).');
+    // The print shop (11 Dec 2026): a print's payment too, never what was printed; the page-speed
+    // reports (utils/seo/vitals.js) last, named since 1.26.0 (audit 4, L1, 26 Dec 2026)
+    expect(others).toContain('starting and completing a payment (the plan and whether monthly or yearly, or that it was a print from the print shop, its price and currency), redeeming a gift (the plan), and how quickly each page loads and responds.');
     // A free trial says monthly or yearly too (JOBS.md job 21)
     expect(others).toContain('starting a free trial (the plan, and whether it then pays monthly or yearly)');
     expect(others).toContain('such as a creator’s link on TikTok, that place');

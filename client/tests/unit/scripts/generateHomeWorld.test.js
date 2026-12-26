@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // The home page's faint world (scripts/generate-home-world.mjs; 24 Dec 2026, the user's pick from
-// the hero lab, design 32): two small pictures of the land, made from the map's country shapes
+// the hero lab): two small pictures of the land, made from the map's country shapes
 const CLIENT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const picture = (name) => fs.readFileSync(path.join(CLIENT, 'src/assets/home', name), 'utf8');
 

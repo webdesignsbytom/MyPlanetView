@@ -40,6 +40,9 @@ export const ANALYTICS_EVENTS = Object.freeze({
   // The daily landmark (9 Dec 2026, job 16): GA4's own game events
   levelStart: 'level_start',
   levelEnd: 'level_end',
+  // How quickly each page loads and responds: sent by utils/seo/vitals.js, not from here, and
+  // listed so the privacy policy names it too (audit 4, L1, 26 Dec 2026)
+  pageSpeed: 'web_vital',
 });
 
 /** The daily landmark's first guess of the day. Never which landmark, or a country. */

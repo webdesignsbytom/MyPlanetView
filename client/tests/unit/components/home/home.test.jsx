@@ -15,7 +15,7 @@ vi.mock('@/api/communityApi', () => ({ getCommunityCounts: () => Promise.resolve
 // render: none here
 vi.mock('@/api/plansApi', () => ({ getFoundingOffer: () => Promise.resolve({ founding: null }) }));
 
-// The home page's top since 24 Dec 2026 (the user's pick from the hero lab, design 32)
+// The home page's top since 24 Dec 2026 (the user's pick from the hero lab)
 describe('HomeHero', () => {
   it('says what the site is: the h1 in capitals with its last part under it, the swash and the tag line', () => {
     const { container } = renderPage(<HomeHero />);

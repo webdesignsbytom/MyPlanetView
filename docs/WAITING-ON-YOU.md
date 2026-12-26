@@ -227,7 +227,7 @@ Listed here so nothing is missed. The details are in `docs/launch/LAUNCH-CHECKLI
 
 ## 8. Audit 2's open questions (22 Dec 2026)
 
-Every job in [audit2.md](audit2.md) is done. These are the choices it asked you about, each built with the default below; say if you want any changed.
+Every job in audit 2 is done (what the audits still have open is in [audit.md](audit.md)). These are the choices it asked you about, each built with the default below; say if you want any changed.
 
 - **"On this day" photo links (S3):** an email's photo link works for **30 days** after the email is sent (`PHOTO_LINK_DAYS`, `server/src/utils/onThisDay.js`), and stops at once if the photo is hidden or its map goes in the bin. The other choices were a year, or for as long as the photo exists.
 - **The guides' share pictures (E2):** each published country guide shares its travel poster, framed in cream over a blurred band of the same poster; each month page shares three posters of its best countries. The landmark photos are only 480 px wide, too small for a 1200 × 630 picture. They're in `client/public/brand/countries/` and `brand/months/`: have a look. After a guide or month is checked, run `node images/src/tools/guide-share-pictures.mjs` from the repo root (a unit test fails until it's run).
