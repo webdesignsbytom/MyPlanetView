@@ -20,20 +20,20 @@
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "The rainy season (jangma) usually runs from late June to late July, with heavy downpours. August is hot and very humid, often above 30°C, and typhoons can reach the south coast and Jeju in late summer. Beaches and mountain valleys fill with holidaymakers."
+        "text": "The rainy season (jangma) usually runs from late June to late July, with heavy downpours. August is hot and very humid, often above 30°C, and typhoons can reach the south coast and Jeju in late summer. Beaches fill with holidaymakers."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "Clear, dry and comfortable, and for many the best season. The leaves turn red and gold from mid-October in the mountains to early November in Seoul. Chuseok, the harvest holiday, falls in September or early October."
+        "text": "Clear, dry and comfortable, and for many the best season. The leaves turn red and gold from mid-October in the northern mountains, reaching Seoul in late October and the south in November. Chuseok, the harvest holiday, falls in September or early October."
       },
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Cold and dry, with Seoul often below freezing and biting winds from the north-west. Ski resorts open in Gangwon's mountains. Days are crisp and clear, the sights are quieter, and street stalls sell hot snacks."
+        "text": "Cold and dry, with Seoul often below freezing and biting winds from Siberia. Ski resorts open in Gangwon's mountains. Days are crisp and clear, the sights are quieter, and street stalls sell hot snacks."
       }
     ],
-    "weather": "Four distinct seasons: cold, dry winters, with Seoul's January days often below freezing; mild springs; hot, humid summers, when most of the year's rain falls in the summer monsoon; and clear, mild autumns. Busan, the south coast and Jeju are a few degrees milder in winter than Seoul.",
+    "weather": "Four distinct seasons: cold, dry winters, with Seoul's January days often below freezing; mild springs; hot, humid summers, when most of the year's rain falls in the summer monsoon; and clear, mild autumns. Busan, the south coast and Jeju are several degrees milder in winter than Seoul.",
     "festivals": [
       {
         "name": "Seollal (Lunar New Year)",
@@ -61,7 +61,7 @@
         "place": "Daecheon Beach, Boryeong",
         "when": "Usually from late July into early August",
         "months": [7, 8],
-        "text": "Mud slides, mud wrestling and mud baths by the sea, using the area's mineral-rich mud. Popular with young visitors."
+        "text": "Mud slides, mud wrestling and mud baths by the sea, using the area's mineral-rich mud. Popular with foreign visitors as well as Koreans."
       },
       {
         "name": "Chuseok",
@@ -75,7 +75,7 @@
         "place": "Busan",
         "when": "Usually early October",
         "months": [10],
-        "text": "One of Asia's biggest film festivals, with hundreds of screenings open to the public, many with English subtitles, and outdoor shows by the sea."
+        "text": "One of Asia's biggest film festivals, with hundreds of screenings open to the public, many with English subtitles, and an open-air cinema at the Busan Cinema Center."
       }
     ],
     "regions": [
@@ -85,7 +85,7 @@
       },
       {
         "name": "Busan and the south-east",
-        "text": "Beaches, fish markets and hillside villages in Busan, an easy trip from Gyeongju's tombs and temples. A few degrees warmer than Seoul in winter, and busy on the beaches in summer."
+        "text": "Beaches, fish markets and hillside villages in Busan, an easy trip from Gyeongju's tombs and temples. Several degrees warmer than Seoul in winter, and busy on the beaches in summer."
       },
       {
         "name": "Gangwon and the east coast",
@@ -93,7 +93,7 @@
       },
       {
         "name": "Jeju",
-        "text": "A volcanic island about an hour's flight from Seoul, with Hallasan, the country's highest mountain, lava tubes, the Olle coastal walking trails and the haenyeo, women who free-dive for shellfish. Mildest in winter but windy, and busiest in summer."
+        "text": "A volcanic island about an hour's flight from Seoul, with Hallasan, the country's highest mountain, lava tubes, the Olle coastal walking trails and the haenyeo, women who free-dive for shellfish. Mildest in winter but windy, and busy with visitors all year."
       }
     ]
   },
@@ -102,12 +102,12 @@
     "etiquette": [
       "At the table, wait for the eldest to start. Don't stand chopsticks upright in rice (a funeral custom), and leave your rice bowl on the table rather than lifting it: rice is eaten with a spoon.",
       "Pour drinks for others rather than yourself, and when an older person pours for you, hold your glass with both hands. Turn your head slightly away from elders when you drink.",
-      "Take your shoes off in homes, temples, guesthouses and restaurants with floor seating.",
+      "Take your shoes off in homes, temple buildings and restaurants with floor seating.",
       "On the subway, leave the seats at the ends of each carriage for older and disabled passengers, and the pink seats for pregnant women. Keep phone calls short and quiet.",
       "Writing someone's name in red ink is a bad omen: it was once used for the names of the dead.",
       "Some restaurants, barbecue places especially, serve portions for two or more and may not take a single diner."
     ],
-    "tipping": "Not customary, and a tip may be politely refused. Prices include tax and service; some upmarket hotels add a service charge to the bill.",
+    "tipping": "Not customary, and a tip may be politely refused. By law, restaurant prices include tax and service; some upmarket hotels add a service charge to the bill.",
     "dress": "Neat and casual: people dress well in the cities. Light clothes for humid summers, and a warm coat, hat and gloves for winter. Cover your shoulders at temples. Wear socks without holes, since your shoes come off often.",
     "food": [
       {
@@ -137,7 +137,7 @@
     ],
     "phrases": {
       "language": "Korean",
-      "intro": "Korean is written in Hangul, an alphabet whose 24 basic letters you can learn to sound out in an afternoon, which helps with signs and menus. Younger people in cities often speak some English.",
+      "intro": "Korean is written in Hangul, an alphabet whose 24 basic letters you can learn to sound out in an afternoon, which helps with signs and menus. Younger people learn English at school and can often manage the basics.",
       "items": [
         { "phrase": "Annyeonghaseyo (안녕하세요)", "say": "an-nyong-ha-SAY-yo", "meaning": "Hello (polite)" },
         { "phrase": "Gamsahamnida (감사합니다)", "say": "KAHM-sah-hahm-nee-dah", "meaning": "Thank you" },
@@ -156,12 +156,12 @@
     "items": [
       {
         "key": "currency",
-        "text": "South Korean won (₩). Cards are accepted almost everywhere, even for small amounts.",
+        "text": "South Korean won (₩). Cards are accepted almost everywhere, even for small amounts, but carry some cash for markets and street food.",
         "sources": [{ "property": "P38", "values": ["Q202040"] }]
       },
       {
         "key": "languages",
-        "text": "Korean, written in Hangul; Korean Sign Language is official too. Signs in cities and on public transport are also in English.",
+        "text": "Korean, written in Hangul; Korean Sign Language is official too. Signs on trains and the subway are also in English, but many shop signs and menus are in Korean only.",
         "sources": [{ "property": "P37", "values": ["Q9176", "Q3073428"] }]
       },
       {

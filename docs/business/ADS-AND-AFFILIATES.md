@@ -28,7 +28,7 @@ Every card, an affiliate's or an advertiser's, is the same thing: an **offer**, 
 | Print | Under "Print or download" and the poster's download | Whoever opens them (a map's editors) |
 
 - **Each card says "Ad"** and is our own card: no partner's script, banner, pixel or cookie.
-- **A click goes through our own address,** which counts it (offer, day and placement, nothing about the person) and sends them on. On a planned trip the link carries the trip's first stop and dates, so the partner's page opens on the right search.
+- **A click goes through our own address,** which counts it (offer, day and placement, nothing about the person) and sends them on. On a planned trip the link carries the trip's first stop and dates, so the partner's page opens on the right search. (Kept on 26 Dec 2026, the user's choice.)
 - **The admin's offers page** (`/admin/offers`) adds, changes and turns off offers, imports and exports them as a file, and shows 30 days of clicks for each.
 - **Not built:** counting how often each card is **seen** (section 4).
 

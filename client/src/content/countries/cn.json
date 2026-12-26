@@ -7,10 +7,10 @@
   "summary": "The Great Wall, imperial palaces, karst peaks and some of the world's best food.",
   "overview": [
     "China is a continent's worth of travel in one country. Beijing has the Forbidden City, with the Great Wall within a day trip; Xi'an has the Terracotta Army; Shanghai sets the grand old banks of the Bund against a skyline of towers; and the south and south-west hold some of the finest scenery anywhere, from the limestone peaks of Guilin and Yangshuo to the giant pandas of Chengdu and the old towns of Yunnan.",
-    "High-speed trains link most big cities, fast, punctual and comfortable, and every ticket is booked with your passport. Daily life runs through phone apps, for paying, maps, taxis and messages, and many foreign websites and apps are blocked, so set up a payment app and download what you need before you go."
+    "The world's longest high-speed rail network links most big cities, and every ticket is booked with your passport. Daily life runs through phone apps, for paying, maps, taxis and messages, and many foreign websites and apps are blocked, so set up a payment app and download what you need before you go."
   ],
   "whenToGo": {
-    "stripLabel": "Beijing, Xi'an and Shanghai taken together, the route most first visits follow. The south, the south-west and the high west differ a lot, and each has a strip of its own below.",
+    "stripLabel": "Beijing, Xi'an and Shanghai taken together, the classic route for a first visit. The south, the south-west and the high west differ a lot, and each has a strip of its own below.",
     "months": ["good", "good", "good", "best", "best", "good", "good", "good", "best", "best", "good", "good"],
     "seasons": [
       {
@@ -21,12 +21,12 @@
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Hot and humid in the east and the south, often above 35°C, with the \"plum rains\" in the Yangtze valley from about mid-June to mid-July and typhoons possible on the coast from July to September. School holidays fill the big sights. The best season for Tibet, the high plateaus and the far north."
+        "text": "Hot and humid in the east and the south, often above 35°C, with the \"plum rains\" in the Yangtze valley from about mid-June into July and typhoons possible on the coast from July to September. School holidays fill the big sights. The main season for Tibet and the far north."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "Clear skies and comfortable days almost everywhere, the best time of year for most of the country. The National Day holiday, from 1 October for about a week, is the busiest travel week of the year: plan around it if you can."
+        "text": "Clear skies and comfortable days almost everywhere, the best time of year for most of the country. The National Day holiday, from 1 October for about a week, is one of the two busiest travel weeks of the year: plan around it if you can."
       },
       {
         "name": "Winter",
@@ -76,7 +76,7 @@
         "place": "Across China",
         "when": "From 1 October, for about a week",
         "months": [10],
-        "text": "A week-long national holiday. The Great Wall, the Forbidden City and every famous sight are packed, and trains and hotels book out and cost more."
+        "text": "A week-long national holiday. The Great Wall, the Forbidden City and every famous sight are packed, and trains and flights fill up fast."
       }
     ],
     "regions": [
@@ -88,17 +88,17 @@
       {
         "name": "Shanghai and the Yangtze",
         "months": ["good", "good", "good", "best", "best", "good", "good", "good", "good", "best", "best", "good"],
-        "text": "Shanghai, Hangzhou, Suzhou, the Yellow Mountains (Huangshan) and the Three Gorges. Spring and autumn are mild and pleasant. The plum rains, roughly mid-June to mid-July, give weeks of grey, wet days, then July and August are hot and sticky, with a chance of typhoons. Winter is damp and chilly rather than freezing."
+        "text": "Shanghai, Hangzhou, Suzhou, the Yellow Mountains (Huangshan) and the Three Gorges. Spring and autumn are mild and pleasant. The plum rains, from about mid-June into July, give weeks of grey, wet days, then July and August are hot and sticky, with a chance of typhoons. Winter is damp and chilly, and nights can dip below freezing."
       },
       {
         "name": "Guilin and the south",
         "months": ["good", "good", "good", "good", "good", "good", "good", "good", "good", "best", "best", "best"],
-        "text": "Guilin, Yangshuo's karst peaks, Guangzhou and the island of Hainan. Subtropical: October to December is dry, warm and clear, the best season. Spring is humid and often misty, and from May to September it's hot and wet, with typhoons possible near the coast. Hainan is beach weather all winter."
+        "text": "Guilin, Yangshuo's karst peaks, Guangzhou and the island of Hainan. Subtropical: October to December is dry, mild and clear, the best season. The rains run from April to September: spring is grey and often misty, and summer is hot and wet, with typhoons possible near the coast. Hainan is beach weather all winter."
       },
       {
         "name": "Yunnan and Sichuan",
         "months": ["good", "good", "best", "best", "best", "good", "good", "good", "good", "best", "best", "good"],
-        "text": "Kunming, Dali, Lijiang and the mountains of the south-west, and Chengdu, home of the giant panda breeding centre. Yunnan is mild all year, with a rainy season from about June to September. Chengdu is often grey and humid. Jiuzhaigou's lakes and forests are at their most colourful in October."
+        "text": "Kunming, Dali, Lijiang and the mountains of the south-west, and Chengdu, home of the giant panda breeding centre. Yunnan is mild all year, with a rainy season from about May to October. Chengdu is often grey and humid. Jiuzhaigou's lakes and forests are at their most colourful in October."
       },
       {
         "name": "Tibet and the north-west",
@@ -108,16 +108,16 @@
     ]
   },
   "culture": {
-    "greetings": "A handshake, or a nod and a smile; bows are rare. Chinese names put the family name first, so Wang Fang is Ms Wang. Greet older people first, and give and take business cards with both hands.",
+    "greetings": "A handshake, often with a nod or a slight bow. Chinese names put the family name first, so Wang Fang is Ms Wang. Greet older people first, and give and take business cards with both hands.",
     "etiquette": [
       "Google's services, WhatsApp, Facebook, Instagram and many other foreign apps and websites are blocked. Download offline maps and a translation app before you arrive; mobile data roaming on a SIM from home usually isn't affected.",
-      "Carry your passport: it's needed to buy train tickets, check into hotels and book many museums and sights, some of which must be reserved online a few days ahead.",
+      "Carry your passport: it's needed to buy train tickets, check into hotels and book many museums and sights, some of which must be reserved online in advance.",
       "At meals, dishes are shared from the middle of the table, and the host usually orders for everyone. Friends often compete to pay the bill; splitting it is less usual than in the West.",
       "Don't stand chopsticks upright in a bowl of rice: it recalls the incense sticks burnt for the dead.",
       "Carry tissues. Outside hotels, malls and big stations, public toilets are often squat toilets with no paper.",
       "Drink bottled or boiled water, not water from the tap. Hotel rooms have a kettle, and trains have free hot water."
     ],
-    "tipping": "Not part of the culture: there's no tipping in restaurants, taxis or hotels, and staff may hand the money back. Upmarket hotels add a service charge instead. On organised tours, guides and drivers often do expect a tip, so ask your agency what's usual.",
+    "tipping": "Not part of the culture: tips aren't expected in restaurants, taxis or hotels, and staff may hand the money back. Many upmarket restaurants add a 10% service charge instead. On organised tours, it's common to tip the guide, so ask your agency what's usual.",
     "dress": "Casual and practical. Summers call for light clothes and an umbrella for sun and rain alike; northern winters need a proper coat, hat and gloves. Cover shoulders and knees in temples, and bring comfortable shoes: sights like the Great Wall mean a lot of steps.",
     "food": [
       {
@@ -126,7 +126,7 @@
       },
       {
         "name": "Dumplings (jiaozi)",
-        "text": "Boiled, steamed or fried parcels of pork, vegetables or prawns, ordered by weight in the north and eaten by every family at New Year."
+        "text": "Boiled, steamed or fried parcels of pork, vegetables or prawns, and a New Year must in the north."
       },
       {
         "name": "Sichuan cooking",
@@ -142,7 +142,7 @@
       },
       {
         "name": "Hand-pulled noodles",
-        "text": "Lanzhou's beef noodle soup, with the noodles stretched by hand as you order, is served all over the country. Xi'an has its own wide, belt-like biangbiang noodles."
+        "text": "Lanzhou's beef noodle soup, with noodles pulled by hand, is served all over the country. Xi'an has its own wide, belt-like biangbiang noodles."
       }
     ],
     "phrases": {
@@ -177,7 +177,8 @@
       },
       {
         "key": "plugs",
-        "text": "Types A (two flat pins), C (two round pins) and I (two or three angled flat pins); many sockets take more than one. 220 V.",
+        "text": "Types A (two flat pins) and I (two or three angled flat pins); many older sockets also take C (two round pins). 220 V.",
+        "note": "Wikidata gives types A, C and I; the page adds that Type C has been out of China's national standard since 2021, though older sockets still take it.",
         "sources": [
           { "property": "P2853", "values": ["Q24288454", "Q1378312", "Q2335539"] },
           { "property": "P2884", "values": ["220"] }
