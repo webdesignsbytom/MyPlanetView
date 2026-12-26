@@ -31,7 +31,7 @@ Everything read or printed stays in the context and is paid for again on every l
 - `node scripts/check-meta.mjs`, `node scripts/check-house-rules.mjs`, `node scripts/check-blocker-names.mjs` (`npm run check:blockers`).
 - `npx vite build --mode verify --outDir <scratch dir> --emptyOutDir`, then delete the output.
 - `npm run dev:mock`: the site with no server. Use a free port, `BROWSER=none npx vite --mode mock --port 5174 --strictPort`, started from `C:/…/client` (capital C, or the `import.meta.glob` imports break), and stop it afterwards. A Playwright `webServer` needs `cwd: 'C:/…/client'`.
-- The generators that read only repo data: `node scripts/generate-country-landmarks.mjs`, `generate-mock-landmarks.mjs`, `generate-mock-offers.mjs`, `generate-mock-travels.mjs` (each with `--check`), `generate-travel-advice.mjs`, `generate-mono-tokens.mjs`, `generate-sea-steps.mjs`; and the tools in `images/src/tools/` (run from the repo root).
+- The generators that read only repo data: `node scripts/generate-country-landmarks.mjs`, `generate-mock-landmarks.mjs`, `generate-mock-offers.mjs`, `generate-mock-travels.mjs` (each with `--check`), `generate-travel-advice.mjs`, `generate-mono-tokens.mjs`, `generate-sea-steps.mjs`, `generate-continent-shapes.mjs` (`--check`); and the tools in `images/src/tools/` (run from the repo root).
 - `npm run test:e2e:app` and `npm run test:e2e:models`: Playwright against mock mode on port 5195, with its own Vite. One run at a time; `E2E_PORT=<port>` beside another only when the user says so for that run. Tests run with reduced motion; a test passing only on its retry still fails the run.
 
 **Server** (`server/`):

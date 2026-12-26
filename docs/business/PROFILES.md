@@ -115,7 +115,7 @@ from: 'support@myplanetview.me'
 
 ## Launch listings
 
-Product Hunt, Hacker News, Indie Hackers, BetaList and AlternativeTo are planned in [launch/GO-LIVE.md](../launch/GO-LIVE.md). Add each one's section here once it's made.
+Product Hunt, Hacker News, Indie Hackers, BetaList and AlternativeTo are planned in [launch/GO-LIVE.md](../launch/GO-LIVE.md). Add each one's section here once it's made. Uneed and Microlaunch: skipped (26 Dec 2026).
 
 ### Product Hunt
 
@@ -175,6 +175,28 @@ video, partner offers: empty
 left: nothing unless you decide to pay; the draft stays in the dashboard ('Your startups')
 ```
 
+### AlternativeTo
+
+Account 'myplanetview', made 26 Dec 2026. No listing yet: AlternativeTo declines apps that aren't released ("coming soon"), and its form can't be saved as a draft, so it's submitted once the site is live (`alternativeto.net/manage-item/`, "Suggest new application"). The free queue is several thousand long and may not be reviewed for a very long time; moving to the front is a one-time fee (you said no paying, 26 Dec 2026).
+
+Ready for the form:
+
+```
+app name: 'My Planet View'
+website: 'https://myplanetview.me'
+short description: 'Your travel photo album, on your own world map.'
+full description: the long description above
+pricing: 'Freemium'
+source code: 'Proprietary'
+tags: travel, photo album, travel map, photo sharing, trip planner
+platforms: Online (web)
+release date: launch day
+social media: once the handles are made
+icon: 'web-app-manifest-512x512.png'
+screenshots: the five BetaList pictures (Page Images, 1440x900): map-style-world, photo-album, country-japan, passport-book-france, home
+alternative to: added on the app page once it's approved (Polarsteps and others there; that's AlternativeTo's page, not ours)
+```
+
 ## Not for us
 
 - **Google Business Profile, Bing Places, Apple Business Connect:** these are for businesses that meet customers in person (a shop, an office, a service area). An online-only business can't have one, so skip them. Trustpilot's "Sync with Google My Business" button doesn't apply either.
@@ -188,6 +210,8 @@ The handles aren't reserved yet ([launch/GO-LIVE.md](../launch/GO-LIVE.md) secti
 ```
 name: 'My Planet View'
 handle: (to reserve, the same everywhere if possible)
+  Instagram: '@myplanetview.me' ('myplanetview' was taken, 26 Dec 2026); suspended straight after sign-up, appeal sent 26 Dec 2026
+  Indie Hackers and BetaList: '@myplanetview'
 link: 'https://myplanetview.me'
 profile picture: 'web-app-manifest-512x512.png'
 email: 'hello@myplanetview.me'
