@@ -1,7 +1,7 @@
 import React, { useId, useMemo, useState } from 'react';
 // Utils
 import { unCountsFrom } from '@/utils/map/unMembers';
-import { capitalCounts, capitalPlace, unCapitalsToGo } from '@/utils/map/capitalRules';
+import { capitalCounts, capitalPlace, capitalsToGo as capitalsNotCounted } from '@/utils/map/capitalRules';
 import { countryName } from '@/utils/map/countries';
 // Hooks
 import useSplitUk from '@/hooks/useSplitUk';
@@ -17,8 +17,9 @@ const LINK = 'justify-self-start text-left text-sm font-semibold text-colour6 un
  * `stats.unCountries`, else worked out here), and the ones still to go, A–Z, folded away until
  * asked for; each opens its country's ticket (`onOpenCountry`) where there is one.
  * Then the capital cities ticked (`capitalKeys`, the map's `tickedCapitalKeys`; job 19, 10 Dec
- * 2026): the UN members' main capitals of 193, "and N more" for the rest, the ones to go folded
- * away (each opening its place: London England's on a split map), and the checklist
+ * 2026): the places counted of 229, each place once and the UK's four nations apart (26 Dec 2026,
+ * the user's rule), the ones to go folded away, one capital a place (each opening its place:
+ * London England's on a split map), and the checklist
  * (`onOpenCapitals`). Without `capitalKeys`, no capitals line.
  */
 function CollectorCounts({ count = null, visits = [], onOpenCountry = null, capitalKeys = null, onOpenCapitals = null }) {
@@ -32,7 +33,7 @@ function CollectorCounts({ count = null, visits = [], onOpenCountry = null, capi
   const been = count ?? visited.length;
   const share = Math.round((been / total) * 100);
   const capitals = useMemo(() => (capitalKeys ? capitalCounts(capitalKeys) : null), [capitalKeys]);
-  const capitalsToGo = useMemo(() => (capitalKeys ? unCapitalsToGo(capitalKeys) : []), [capitalKeys]);
+  const capitalsToGo = useMemo(() => (capitalKeys ? capitalsNotCounted(capitalKeys) : []), [capitalKeys]);
 
   // Spaced out (14 Dec 2026, the user's wish: "too bunched up"): each count a block of its own,
   // its figures, bar and words apart, its links apart from them, a dashed rule between the two
@@ -81,21 +82,18 @@ function CollectorCounts({ count = null, visits = [], onOpenCountry = null, capi
         )}
       </div>
       {capitals ? (
-        <div className='grid gap-3 border-t border-dashed border-poster-brown/40 pt-4' data-capital-count={capitals.un}>
+        <div className='grid gap-3 border-t border-dashed border-poster-brown/40 pt-4' data-capital-count={capitals.capitals}>
           <div className='grid gap-2'>
             <p className='grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-sm'>
               <span>Capital cities</span>
               <span className='font-semibold'>
-                {capitals.un} of {capitals.unTotal}
+                {capitals.capitals} of {capitals.total}
               </span>
             </p>
             <span aria-hidden='true' className='grid h-1.5 overflow-hidden rounded-full bg-poster-brown/15'>
-              <span className='block h-full rounded-full bg-poster-red/80' style={{ width: `${Math.round((capitals.un / capitals.unTotal) * 100)}%` }} />
+              <span className='block h-full rounded-full bg-poster-red/80' style={{ width: `${Math.round((capitals.capitals / capitals.total) * 100)}%` }} />
             </span>
-            <p className='text-xs leading-relaxed' data-capitals-more={capitals.more}>
-              The UN members’ capitals
-              {capitals.more ? `, and ${capitals.more} more: territories’ capitals, the UK nations’ and countries’ other capitals` : ''}.
-            </p>
+            <p className='text-xs leading-relaxed'>Every country’s and territory’s, and the UK nations’ four. A country with several counts once.</p>
           </div>
           {onOpenCapitals ? (
             <button type='button' onClick={onOpenCapitals} className={LINK} data-open-capitals>

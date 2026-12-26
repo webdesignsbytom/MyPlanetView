@@ -101,6 +101,16 @@ describe('CountryCapitals', () => {
     await waitFor(() => expect(onToggle).toHaveBeenCalledTimes(2));
     expect(container.querySelector('[data-count-up]')).toBeNull();
   });
+
+  // 26 Dec 2026, the user's rule: a country counts once, so its second capital adds nothing
+  it('shows no count rolling up for a second capital of a country already counted', async () => {
+    const onToggle = vi.fn(async () => {});
+    const { container } = render(withMarks(<CountryCapitals code='ZA' />, { ticked: ['Q3926'], onToggle }));
+    fireEvent.click(screen.getByLabelText('Been to Cape Town, the capital'));
+    await waitFor(() => expect(onToggle).toHaveBeenCalledWith('Q5465', true));
+    await Promise.resolve();
+    expect(container.querySelector('[data-count-up]')).toBeNull();
+  });
 });
 
 describe('CapitalsPanel', () => {
@@ -116,10 +126,10 @@ describe('CapitalsPanel', () => {
     return { ...result, onShowCountry };
   };
 
-  it('counts the UN members’ capitals and the rest, and groups them by continent', () => {
+  it('counts each place once of 229, the UK’s nations apart, and groups them by continent', () => {
     const { container } = open({ tickedKeys: [PARIS, EDINBURGH] });
-    expect(container.querySelector('[data-capitals-count]').getAttribute('data-capitals-count')).toBe('1');
-    expect(container.querySelector('[data-capitals-count]').textContent).toBe('1 of the UN’s 193 capitals, and 1 more.');
+    expect(container.querySelector('[data-capitals-count]').getAttribute('data-capitals-count')).toBe('2');
+    expect(container.querySelector('[data-capitals-count]').textContent).toBe('2 of 229 capitals.');
     const europe = container.querySelector('[data-capitals-continent="EUROPE"]');
     expect(europe.querySelector('h3').textContent).toMatch(/^Europe2 of \d+$/);
     expect(europe.querySelector(`[data-capital-row="${PARIS}"] [data-capital-mark]`)).toBeTruthy();

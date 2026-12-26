@@ -13,7 +13,7 @@ import { bucketAllNeed, bucketHalfNeed, tickYear } from '@/utils/bucketList/buck
 import { parseBucketYearKey } from '@/utils/achievements/badges';
 import { mapStamps } from './passport';
 import { getDb } from './store';
-import { capitalByKey, capitalPlace } from '@/utils/map/capitalRules';
+import { capitalByKey, capitalCountKey, capitalPlace } from '@/utils/map/capitalRules';
 import { photoThumbUrl } from './views';
 import { toDateOnly } from '@/utils/functions/dates';
 
@@ -231,12 +231,16 @@ function storeOneShots(mapId) {
     .map((t) => ({ itemKey: t.itemKey, code: t.countryCode ?? null, on: toDateOnly(t.seenOn), datePrecision: t.datePrecision ?? null }));
 }
 
-/** The server's capitalItems: the capitals ticked, in the order ticked, each in its place on the map. */
-export const capitalItems = (ticks, splitUk = false) =>
-  ticks.flatMap((t) => {
+/** The server's capitalItems: the capitals ticked, in the order ticked, each in its place on the map, each place once. */
+export function capitalItems(ticks, splitUk = false) {
+  const counted = new Set();
+  return ticks.flatMap((t) => {
     const capital = capitalByKey(t.capitalKey);
-    return capital ? [{ key: capital.key, code: capitalPlace(capital, splitUk), on: toDateOnly(t.createdAt) }] : [];
+    if (!capital || counted.has(capitalCountKey(capital))) return [];
+    counted.add(capitalCountKey(capital));
+    return [{ key: capital.key, code: capitalPlace(capital, splitUk), on: toDateOnly(t.createdAt) }];
   });
+}
 
 function storeCapitals(mapId, splitUk) {
   const ticks = (getDb().capitalVisits || [])

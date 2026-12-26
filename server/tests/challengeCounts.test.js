@@ -107,6 +107,25 @@ describe('capitals, One Shots, the bucket list and flights', () => {
     expect(items[1].ref).toMatchObject({ kind: 'capital', code: 'JP' });
   });
 
+  // 26 Dec 2026, the user's rule: a place counts once however many of its capitals are ticked
+  it('counts a country with several capitals once, on its first, proved by a photo near any', () => {
+    const rows = {
+      map: { splitUk: false },
+      capitalTicks: [
+        // Pretoria, then Cape Town, then Bloemfontein
+        { capitalKey: 'Q3926', createdAt: day('2027-05-06') },
+        { capitalKey: 'Q5465', createdAt: day('2027-05-05') },
+        { capitalKey: 'Q37701', createdAt: day('2027-05-07') },
+      ],
+      // A photo in Cape Town
+      photoSquares: [{ lat: -33.9, lng: 18.4 }],
+    };
+    const items = challengeItems({ measure: 'CAPITALS' }, rows, { window: YEAR });
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ key: 'Q3926', amount: 1, proved: true, ref: { kind: 'capital', code: 'ZA' } });
+    expect(items[0].at).toEqual(day('2027-05-05'));
+  });
+
   it('counts One Shots from one list, on the day seen, else the day ticked', () => {
     const rows = {
       oneShots: [

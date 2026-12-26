@@ -33,11 +33,13 @@ function CountryCapitals({ code }) {
     // A tick taken off takes its pill with it: the count it shows is no longer right
     if (!been) setRolled(null);
     const before = capitalCounts([...ticked]).capitals;
+    // A second capital of a place already counted adds nothing (each place counts once)
+    const after = capitalCounts([...ticked, capitalKey]).capitals;
     onToggle(capitalKey, been)
       .then(() => {
-        if (!been) return;
+        if (!been || after === before) return;
         ticks.current += 1;
-        setRolled({ key: capitalKey, from: before, to: before + 1, n: ticks.current });
+        setRolled({ key: capitalKey, from: before, to: after, n: ticks.current });
       })
       .catch((err) => setError(err?.friendlyMessage || 'That couldn’t be saved. Please try again.'));
   };

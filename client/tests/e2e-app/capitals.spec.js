@@ -1,9 +1,10 @@
 import { test, expect, openMap, mapReady, openTool, pressTool, goInApp, toolbar, HOME_MAP, HOME_SHARE_CODE, sharedMapReady } from './fixtures.js';
 
 // The capital cities checklist (docs/API.md "Capital cities"; 10 Dec 2026, docs/history/HISTORY.md job 19):
-// a place's capital on its ticket with a "Been here" tick, the statistics' count of the UN's 193,
-// the checklist with what the photos suggest, and a share link that sees the ticks but no boxes.
-// The seed's demo map has London, Dublin and Lisbon ticked (3 of 193) and Cape Town (1 more).
+// a place's capital on its ticket with a "Been here" tick, the statistics' count of 229 (each place
+// once, the UK's four nations apart: 26 Dec 2026, the user's rule), the checklist with what the
+// photos suggest, and a share link that sees the ticks but no boxes. The seed's demo map has
+// London, Dublin, Lisbon and Cape Town ticked (4 of 229).
 
 const PARIS = 'Q90';
 const ROME = 'Q220';
@@ -26,9 +27,7 @@ test('a capital ticked on its country’s ticket counts, and the checklist takes
   let stats = await openStats(page);
   await expect(stats.locator('[data-capital-count]')).toContainText('Capital cities');
   const before = await capitalCount(stats);
-  await expect(stats.locator('[data-capital-count]')).toContainText(`${before} of 193`);
-  // Every capital ticked: the UN's and the rest
-  const everyOne = before + Number(await stats.locator('[data-capitals-more]').getAttribute('data-capitals-more'));
+  await expect(stats.locator('[data-capital-count]')).toContainText(`${before} of 229`);
   await stats.getByRole('button', { name: 'Close Travel statistics' }).click();
 
   const france = await openCountry(page, 'France');
@@ -43,7 +42,7 @@ test('a capital ticked on its country’s ticket counts, and the checklist takes
   await expect(paris.getByRole('checkbox', { name: 'Been to Paris, the capital' })).toBeChecked();
   // The count of capitals rolls up by one beside the box (25 Dec 2026), then goes
   const pill = paris.locator('[data-count-up]');
-  await expect(pill).toHaveAttribute('data-count-up', String(everyOne + 1));
+  await expect(pill).toHaveAttribute('data-count-up', String(before + 1));
   await expect(pill).toContainText('Capitals');
   // Floating beside the box: the line keeps its height while it plays (26 Dec 2026)
   expect((await paris.boundingBox()).height).toBe(lineHeight);
@@ -54,7 +53,7 @@ test('a capital ticked on its country’s ticket counts, and the checklist takes
 
   stats = await openStats(page);
   await expect.poll(() => capitalCount(stats)).toBe(before + 1);
-  await expect(stats.locator('[data-capital-count]')).toContainText(`${before + 1} of 193`);
+  await expect(stats.locator('[data-capital-count]')).toContainText(`${before + 1} of 229`);
 
   // The checklist, from the statistics' count
   await stats.locator('[data-open-capitals]').click();
