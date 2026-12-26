@@ -82,14 +82,13 @@ describe('events never keep an email address', () => {
 
   it('user events name people by id', async () => {
     await userEvents.createUserRegisterSuccessEvent({ target: ada });
-    await userEvents.createUserGetByIdSuccessEvent({ user: { id: 'admin' }, target: ada });
     await userEvents.createUserUpdateRequestedEvent({ user: ada, next: { email: 'new@example.test' } });
     await userEvents.createUserRegisterRequestedEvent({ email: 'ada@example.test' });
     await userEvents.createUserPasswordResetRequestRequestedEvent({ email: 'ada@example.test' });
     await userEvents.createUserResendVerificationSuccessEvent({ user: ada, userId: ada.id, email: ada.email });
     await userEvents.createUserDeleteRequestedEvent({ user: ada });
     await userEvents.createAdminDeleteUserSuccessEvent({ admin: { id: 'admin' }, target: ada });
-    expect(saved).toHaveLength(8);
+    expect(saved).toHaveLength(7);
     expect(everything()).not.toMatch(/@example\.test/);
     expect(saved[0]).toMatchObject({ targetId: 'user-1' });
     expect(saved[3].message).toMatch(/email#[0-9a-f]{12}/);

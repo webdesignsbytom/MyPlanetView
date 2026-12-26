@@ -80,11 +80,6 @@ export function registerAdminRoutes() {
     const { items, total, page: pageNo, pageSize } = page(list, query);
     return ok({ users: items.map(adminUser), total, page: pageNo, pageSize });
   });
-  route('GET', '/api/users/admin/get-user-by-id/:userId', ({ params }) => {
-    if (!isAdmin()) return forbidden();
-    const user = getDb().users.find((u) => u.id === params.userId);
-    return user ? ok({ user: adminUser(user) }) : fail(404, 'User not found.');
-  });
   route('PATCH', '/api/users/admin/change-user-role', ({ body }) => {
     if (!isAdmin()) return forbidden();
     const user = getDb().users.find((u) => u.id === body.userId);
@@ -130,11 +125,6 @@ export function registerAdminRoutes() {
     );
     const { items, total, page: pageNo, pageSize } = page(list, query);
     return ok({ events: items.map(eventView), total, page: pageNo, pageSize });
-  });
-  route('GET', '/api/events/get-event-by-id/:eventId', ({ params }) => {
-    if (!isDeveloper()) return forbidden();
-    const event = getDb().events.find((e) => e.id === params.eventId);
-    return event ? ok({ event: eventView(event) }) : fail(404, 'Event not found.');
   });
   route('PATCH', '/api/events/update-event-status/:eventId', ({ params, body }) => {
     if (!isDeveloper()) return forbidden();

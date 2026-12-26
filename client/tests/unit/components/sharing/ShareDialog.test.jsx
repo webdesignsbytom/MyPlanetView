@@ -570,6 +570,9 @@ describe('ShareDialog: the map’s slideshows', () => {
   it('lists them for the owner and an editor of a map, locked until the email is verified', async () => {
     open();
     await loaded();
+    // Waited for, as the next test does: the slideshows can come after the people with access
+    // (26 Dec 2026: null under a full run's load)
+    await waitFor(() => expect(shows()).toBeTruthy());
     expect(shows().getAttribute('data-test-shows')).toBe('m1');
     expect(shows().getAttribute('data-locked')).toBe('false');
   });

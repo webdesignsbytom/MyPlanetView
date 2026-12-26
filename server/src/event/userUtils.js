@@ -73,17 +73,6 @@ export const createUserGetAllFailedEvent = async ({ user, error }) => {
   await mk('Get All Failed', user, {}, error?.status || 500, `error=${String(error?.message || error)}`);
 };
 
-// Get by id
-export const createUserGetByIdRequestedEvent = async ({ user, target }) => {
-  await mk('Get By Id Requested', user, { target }, 200);
-};
-export const createUserGetByIdSuccessEvent = async ({ user, target }) => {
-  await mk('Get By Id Success', user, { target }, 200);
-};
-export const createUserGetByIdFailedEvent = async ({ user, target, error }) => {
-  await mk('Get By Id Failed', user, { target }, error?.status || 500, `error=${String(error?.message || error)}`);
-};
-
 // Get logged in
 export const createUserGetLoggedInRequestedEvent = async ({ user }) => {
   await mk('Get Me Requested', user, {}, 200);

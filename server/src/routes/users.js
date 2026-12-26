@@ -9,7 +9,6 @@ import {
   deactivateUserHandler,
   reactivateUserHandler,
   getLoggedInUserHandler,
-  getUserByIdForAdminHandler,
   uploadOrChangeAvatarHandler,
   removeAvatarHandler,
 } from '../controllers/users.js';
@@ -103,12 +102,6 @@ router.delete(
 );
 
 // Admin (rules in utils/userPermissions.js)
-router.get(
-  '/admin/get-user-by-id/:userId',
-  validateAuthentication,
-  validateAdminRole,
-  getUserByIdForAdminHandler
-);
 router.get(
   '/admin/get-all-users',
   validateAuthentication,

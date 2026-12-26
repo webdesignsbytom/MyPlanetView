@@ -29,7 +29,6 @@ export const DELETE_ALL_CONTACT_FORM_API =
 
 // Admin users
 export const ADMIN_GET_ALL_USERS_API = '/api/users/admin/get-all-users'; // ?page=&pageSize=&search=&role=&status=
-export const ADMIN_GET_USER_BY_ID_API = '/api/users/admin/get-user-by-id'; // append /:userId
 export const ADMIN_CHANGE_USER_ROLE_API = '/api/users/admin/change-user-role'; // PATCH { userId, newRole }
 export const ADMIN_DEACTIVATE_USER_API = '/api/users/admin/deactivate-user'; // PATCH /:userId
 export const ADMIN_REACTIVATE_USER_API = '/api/users/admin/reactivate-user'; // PATCH /:userId
@@ -37,7 +36,6 @@ export const ADMIN_DELETE_USER_API = '/api/users/admin/delete-user-by-id'; // DE
 
 // Audit log (developer only)
 export const GET_PAGINATED_EVENTS_API = '/api/events/get-paginated-events'; // ?page=&pageSize=&level=&domain=&status=&search=
-export const GET_EVENT_BY_ID_API = '/api/events/get-event-by-id'; // append /:eventId
 export const UPDATE_EVENT_STATUS_API = '/api/events/update-event-status'; // PATCH /:eventId { status }
 export const DELETE_EVENT_API = '/api/events/delete-event'; // DELETE /:eventId
 export const DELETE_ALL_EVENTS_API = '/api/events/delete-all-events';

@@ -11,7 +11,6 @@ import { ADMIN_ACTIONS, checkAdminAction, isValidRole, normalizeRole } from '../
 // Events
 import { logEvent } from '../utils/events/logEvent.js';
 import {
-  createUserGetByIdSuccessEvent,
   createUserChangeRoleSuccessEvent,
   createUserUpdateSuccessEvent,
   createAdminDeleteUserSuccessEvent,
@@ -105,20 +104,6 @@ export const getAllUsersHandler = async (req, res) => {
     return sendDataResponse(res, 200, { users, total, page, pageSize });
   } catch (err) {
     return failServer(req, res, `Get all users failed ${err.message}`);
-  }
-};
-
-export const getUserByIdForAdminHandler = async (req, res) => {
-  const { userId } = req.params;
-
-  try {
-    const foundUser = await findUserById(userId);
-    if (!foundUser) return fail(res, notFound(req));
-
-    logEvent(createUserGetByIdSuccessEvent({ user: req.user, target: foundUser }));
-    return sendDataResponse(res, 200, { user: foundUser });
-  } catch (err) {
-    return failServer(req, res, `Get user by ID failed ${err.message}`);
   }
 };
 

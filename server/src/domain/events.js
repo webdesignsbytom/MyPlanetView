@@ -42,12 +42,6 @@ export const findEventsPage = async ({ skip = 0, take = 20, ...filters } = {}) =
   return { events, total };
 };
 
-export const findEventById = (eventId) =>
-  prisma.appEvent.findUnique({
-    where: { id: eventId },
-    include: EVENT_INCLUDE,
-  });
-
 export const updateEventStatusById = (eventId, status) =>
   prisma.appEvent.update({
     where: { id: eventId },

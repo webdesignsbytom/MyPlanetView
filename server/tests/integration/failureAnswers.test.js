@@ -12,7 +12,6 @@ const NEVER_A_UUID = '00000000-0000-4000-8000-000000000000';
 
 const ADMIN_ROUTES = [
   ['get', '/api/users/admin/get-all-users'],
-  ['get', `/api/users/admin/get-user-by-id/${NEVER_A_UUID}`],
   ['patch', '/api/users/admin/change-user-role'],
   ['patch', `/api/users/admin/deactivate-user/${NEVER_A_UUID}`],
   ['patch', `/api/users/admin/reactivate-user/${NEVER_A_UUID}`],

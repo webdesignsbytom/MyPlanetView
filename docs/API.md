@@ -1478,6 +1478,13 @@ better-auth's own routes (`/api/auth/*`, better-auth 1.7.20) keep its reply shap
 
 - **Rate limits** on `/api/auth/*` are better-auth's, counted in the database (the `AuthRateLimit` model, `auth_rate_limit` table) per client IP (an IPv6 address by its /64) and path: 100 a minute in general; sign-in, sign-up, change-password and change-email 3 per 10 seconds (better-auth's own rule); `request-password-reset` and `send-verification-email` 5 per 15 minutes. Over the limit → 429 `{ message: 'Too many requests. Please try again later.' }` with `X-Retry-After` (seconds).
 
+The site's own account routes beside them, signed in (401 otherwise):
+
+| Method and path | Returns |
+| --- | --- |
+| `GET /users/user/get-logged-in-user` | `{ user: { id, name, email, role, emailVerified, isActive, image, createdAt, updatedAt } }`. No log event: it runs on every page load. |
+| `DELETE /users/user/remove-avatar` | `{ message: 'Avatar removed.' }`. The file is deleted from the bucket after the reply. Setting one: `POST /users/user/upload-or-change-avatar` ("Generic uploads" below). |
+
 ## Generic uploads and the contact form
 
 Avatars and contact-form images go to the **public** bucket through `/api/media-services`. These routes answer in the site's usual shape (since audit 2, 22 Dec 2026): `{ status, data }` with what each row below returns, and errors `{ status, message }`; `DELETE /media-services/delete-object?key=` answers 204 with no body. A 4xx carries a fixed message; anything else is a generic 500 (the detail is only logged).
@@ -1487,6 +1494,8 @@ Avatars and contact-form images go to the **public** bucket through `/api/media-
 | `POST /media-services/presign-url` | `avatar`: signed in (401 otherwise). `contact`: anyone (the public contact form) | `{ resource: 'avatar'\|'contact', contentType, bytes, filename? }` → `{ url, key, expiresIn, contentType, bytes, visibility, maxBytes, publicUrl, method: 'PUT', headers: { 'Content-Type' } }`. Rate limited. |
 | `PUT <url>` (the bucket) | the uploader | Exactly `contentType`, and a body of exactly `bytes` bytes: both are signed, so anything else gets 403. 10 minutes. |
 | `POST /media-services/confirm-upload` | anyone for an anonymous upload; the owner for their own (someone else's → 404) | `{ key }` → `{ key, bytes }`. HEADs the object: its real type must be the declared one and allowed, and its size within the cap. Otherwise the file is deleted and the answer is 400; the upload stays unconfirmed (and unusable) until the daily clean-up removes its row. Nothing in the bucket → 400. |
+| `GET /media-services/get-url?key=&ttl=` | signed in (401 otherwise); a contact-form image only for admins and developers (403 otherwise) | A short-lived address to view an avatar or contact-form file: `{ url, expiresIn }`, `ttl` in seconds (default 300, at most 7 days). No `key` → 400; a travel photo's key is refused (those go through the photo routes). |
+| `GET /media-services/ping` | anyone | `{ ok: true }`, plain JSON rather than the usual shape: a check that the media routes answer, beside `GET /health`. |
 
 - **Types:** `image/png`, `image/jpeg`, `image/webp` or `image/gif` only, matched exactly (`server/src/utils/media/uploadRules.js`). Anything else → 400. No SVG or HTML.
 - **Size:** `bytes` must be a whole number above 0 (400) and at most 5 MB (413).
@@ -1510,6 +1519,39 @@ The admin pages' own reads (the audit, 26 Nov 2026), admins and developers only 
 | `GET /users/admin/referrals` | `{ rewards }`: the 50 newest referral rewards, `[{ id, kind, amountPence, createdAt, appliedAt, referrer: { name, email } \| null, friend: { name } \| null, grant: { plan, planName, startsAt, endsAt } \| null }]` |
 
 The client: the dashboard's "Overview" card (`components/admin/overview/AdminOverviewSection.jsx`), its "Paying members and free trials" card (`AdminPriceNumbersSection.jsx`; the mock's `dev/mock/priceNumbers.js`, made-up others round the store's own) and `/admin/gifts`, "Gifts and Referrals" (`pages/admin/AdminGiftsPage.jsx`, `components/admin/gifts/`). The mock answers all three from the store (`dev/mock/adminOverview.js`), each daily job with a pretend run at its time.
+
+### Users
+
+Admins and developers (`validateAdminRole`; 401 signed out, 403 for anyone else), `controllers/users.js`. The rules (`utils/userPermissions.js` `checkAdminAction`): nobody acts on their own account, and only a developer acts on a developer or makes someone one (403 otherwise, with the reason). An unknown user → 404.
+
+| Method and path | Body / returns |
+| --- | --- |
+| `GET /users/admin/get-all-users?page=&pageSize=&search=&role=&status=` | `{ users, total, page, pageSize }`, newest first, 20 a page (at most 100). `search` matches the name or email (any case); `role` is `USER`, `ADMIN` or `DEVELOPER` (any case; anything else → 400); `status` is `active` or `inactive`. Each user: `{ id, name, email, emailVerified, role, isActive, image, createdAt, updatedAt }`, never a password or a session. |
+| `PATCH /users/admin/change-user-role` | `{ userId, newRole }` (either missing, or a role that isn't one → 400) → `{ user }` |
+| `PATCH /users/admin/deactivate-user/:userId` | → `{ user }`. Every session of theirs is deleted with it, so they're signed out everywhere and can't sign in until reactivated. |
+| `PATCH /users/admin/reactivate-user/:userId` | → `{ user }` |
+| `DELETE /users/admin/delete-user-by-id/:userId` | → `{ message, id }`. Their avatar files go first, then the account. |
+
+### Contact forms
+
+Admins and developers, as above (`controllers/contact.js`).
+
+| Method and path | Returns |
+| --- | --- |
+| `GET /contact/get-all-contact-forms` | `{ contactForms }`: every form, newest first. A form's image is viewed through `GET /media-services/get-url`. |
+| `DELETE /contact/delete-contact-form/:contactFormId` | `{ message: 'Success: Contact form deleted' }`; its image is deleted from the bucket too. An unknown form → 404. |
+| `DELETE /contact/delete-all-contact-forms` | `{ message: 'Success: All contact forms deleted' }`, every image with them. |
+
+### The audit log
+
+Developers only (`validateDeveloperRole`; 401 signed out, 403 for admins and everyone else), `controllers/events.js`.
+
+| Method and path | Body / returns |
+| --- | --- |
+| `GET /events/get-paginated-events?page=&pageSize=&level=&domain=&status=&search=` | `{ events, total, page, pageSize }`, newest first, 20 a page (at most 100), each with its `actor` and `target` (`{ id, name, email }` or null). `level` (`DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`) and `status` (`OPEN`, `ACKNOWLEDGED`, `RESOLVED`, `IGNORED`) are ignored unless they're one, in any case; `domain` is matched exactly; `search` matches the message or the action (any case). |
+| `PATCH /events/update-event-status/:eventId` | `{ status }`, one of the four in any case (anything else → 400) → `{ event }`. An unknown event → 404. |
+| `DELETE /events/delete-event/:eventId` | → `{ message: 'Event deleted.', id }`. An unknown event → 404. |
+| `DELETE /events/delete-all-events` | → `{ message: 'All events deleted.', count }` |
 
 ## Rate limits
 

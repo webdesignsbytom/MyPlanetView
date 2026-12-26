@@ -15,17 +15,11 @@ Each item says **where** it is, **what** is wrong, the **fix**, and any **questi
 | ID | Severity | Area | Issue | Found by |
 | --- | --- | --- | --- | --- |
 | B1 | High | Bugs | CI on `dev` has failed on every run since 24 Dec, and the fixes since aren't on GitHub yet | audits 2 and 3 |
-| X1 | Medium | Accessibility | On the FAQ, the Tab key goes into shut answers, onto links nobody can see | audit 4 |
-| L1 | Medium | Privacy | The privacy policy doesn't mention the page-speed reports sent to Google Analytics | audit 4 |
 | S1 | Low | Security | `npm audit`: 2 moderate issues in a build tool, waiting on the Tailwind typography plugin | audit 3 |
 | S2 | Low | Security | The server's `overrides` for the Prisma command-line tool stay until Prisma fixes its own dependencies | audit 2 |
-| S3 | Low | Security | `npm audit`: axios, the client's request library, has a moderate advisory; the update is out | audit 4 |
 | P1 | Low | Speed | Every page's first download has grown to 263 KB compressed (240 KB on 23 Dec) | audit 4 |
-| A1 | Low | Server | Two admin and developer routes nothing uses | audit 4 |
-| A2 | Low | Docs | 18 older routes are missing from API.md | audit 4 |
+| A3 | Low | Server | The contact forms' admin list writes to the log on every view | audit 4 |
 | T1 | Low | Tests | A server integration test failed once in CI on a dropped connection | audit 4 |
-| T2 | Low | Tests | The two copies of the file-size constant say a test compares them; none does | audit 4 |
-| D1 | Low | Tidy | The home globe's colours file is left over since the globe went | audit 4 |
 
 ---
 
@@ -43,27 +37,6 @@ Each item says **where** it is, **what** is wrong, the **fix**, and any **questi
 
 ---
 
-## Accessibility
-
-### X1. The FAQ's shut answers take the Tab key (Medium)
-
-- **Where:** `client/src/components/faq/FaqItem.jsx`, the answer under each question. A shut answer is only squeezed to no height (`max-h-0 overflow-hidden`).
-- **What:** on the FAQ page, pressing Tab from a shut question moves to the link inside its answer ("Import from Polarsteps" under "How is this different from Polarsteps?"), which can't be seen: the place you're at vanishes. Screen readers read the shut answers too. Checked on a desktop and a phone on 26 Dec. No other panel in the code is shut this way.
-- **Fix:** mark a shut answer `inert` (React 19 takes it as a prop), which keeps the slide open and shut. A unit test that a shut answer is inert and an open one isn't, and an end-to-end test that Tab from a shut question goes to the next question.
-
----
-
-## Privacy
-
-### L1. The privacy policy leaves out the page-speed reports (Medium)
-
-- **Where:** `client/src/utils/seo/vitals.js` (since 14 Nov 2026) and the privacy policy's list of what Google Analytics counts, `ANALYTICS_EVENT_WORDS` in `client/src/utils/data/termsData.js`.
-- **What:** once someone accepts analytics cookies, each page sends Google Analytics a `web_vital` event: how long the page took to show, how much it shifted while loading, how quickly it answered a tap, and how long the server took to reply. The policy names every other event the site sends but not this one: its test compares the policy's list with `utils/analytics/siteActions.js` only, and `vitals.js` sends its event on its own.
-- **Fix:** add a line to `ANALYTICS_EVENT_WORDS` (for example "how quickly each page loads and responds"), move `LEGAL_VERSION` on to 1.26.0 with a note, and have the test check `vitals.js`'s event too.
-- **Question:** is that wording right? It's the default if you say nothing.
-
----
-
 ## Security
 
 ### S1. `npm audit`: 2 moderate issues in a build tool (Low)
@@ -78,12 +51,6 @@ Each item says **where** it is, **what** is wrong, the **fix**, and any **questi
 - **What:** they lift the two to patched versions, so the server's `npm audit` finds 0 issues. Prisma 7.10.1 (the newest 7.x, and the one installed) still needs them. The site stays on Prisma 7: no move to Prisma 8, as it isn't ready yet (your decision, 26 Dec 2026).
 - **Fix:** take the overrides out when a Prisma 7 update no longer needs them: after each update, remove them, run `npm audit`, and put back any still needed.
 
-### S3. `npm audit`: axios (Low)
-
-- **Where:** `client/package.json`: `axios` 1.21.1, the request library behind `client/src/api/client.js`.
-- **What:** one moderate advisory (GHSA-26pv-57r2-4g6r): with a base address that is only a path, a crafted address could send a request elsewhere. The site's base address is the API's full address (`VITE_API_URL`), so it isn't open to it, but the report stays until the update.
-- **Fix:** `npm audit fix` in `client/` (axios 1.23.0), then the client's unit and end-to-end tests.
-
 ---
 
 ## Speed
@@ -96,24 +63,13 @@ Each item says **where** it is, **what** is wrong, the **fix**, and any **questi
 
 ---
 
-## Server and docs
+## Server
 
-### A1. Two routes nothing uses (Low)
+### A3. The contact forms' admin list writes to the log on every view (Low)
 
-- **Where:** `GET /api/events/get-event-by-id/:eventId` (developers, `server/src/routes/events.js:20`) and `GET /api/users/admin/get-user-by-id/:userId` (admins, `server/src/routes/users.js:107`). Their client constants, `GET_EVENT_BY_ID_API` and `ADMIN_GET_USER_BY_ID_API` (`client/src/utils/constants/apiRoutes.js:32` and `:40`), aren't used by any page; only the mock handlers and tests reach them.
-- **What:** two guarded reads with nothing calling them: more to keep in step (mock handlers, tests) for nothing.
-- **Fix:** take out both routes with their handlers, constants, mock handlers and tests, or keep them for an admin page that would use them.
-- **Question:** take them out? Taking them out is the default.
-
-### A2. 18 older routes missing from API.md (Low)
-
-- **Where:** `docs/API.md`.
-- **What:** these work and are tested but aren't written up:
-  - events (developers): `get-paginated-events`, `get-event-by-id`, `update-event-status`, `delete-event`, `delete-all-events`;
-  - users: `get-logged-in-user`, `remove-avatar`, and for admins `get-user-by-id`, `get-all-users`, `change-user-role`, `deactivate-user`, `reactivate-user`, `delete-user-by-id`;
-  - contact (admins): `get-all-contact-forms`, `delete-contact-form`, `delete-all-contact-forms`;
-  - media: `ping` (an "is it up" check beside `/health`) and `get-url` (a signed address for a private file).
-- **Fix:** add them to API.md (less any A1 takes out).
+- **Where:** `server/src/controllers/contact.js`, `getAllContactFormsHandler` (`GET /api/contact/get-all-contact-forms`).
+- **What:** each time an admin opens the contact forms, two events are written to the audit log ("requested" and "success"), though the rule is that only changes are logged, never reads. Found on 26 Dec 2026 while writing the route up in API.md; no other read does it.
+- **Fix:** take the two `logEvent` calls out, and the two event makers in `server/src/event/contactUtils.js` if nothing else uses them, with their tests.
 
 ---
 
@@ -124,19 +80,3 @@ Each item says **where** it is, **what** is wrong, the **fix**, and any **questi
 - **Where:** `server/tests/integration/sameMoment.test.js`, "photos of a country: two places left, four uploads at once, two get in".
 - **What:** in CI on 25 Dec the database connection dropped (`ECONNRESET`) during its four uploads at once. It passed in every earlier CI run and on 26 Dec locally.
 - **Fix:** watch it in the next CI runs (B1). If it fails again, find out why CI's database drops a connection under four uploads at once, rather than adding a retry.
-
-### T2. The file-size constant's copies aren't compared (Low)
-
-- **Where:** `server/src/utils/sizes.js` and `client/src/utils/functions/sizes.js`. Both say "compared by a test"; no test imports either.
-- **What:** both hold `MB = 1024 * 1024` today, so nothing is wrong yet, but a change to one wouldn't be caught.
-- **Fix:** a client unit test that imports both and compares them, as `tests/unit/utils/map/projection.test.js` does for the projection.
-
----
-
-## Tidy
-
-### D1. The home globe's colours file (Low)
-
-- **Where:** `client/src/utils/home/globeColours.js`, and its line in the house-rules check's list of files it skips (`client/scripts/check-house-rules.mjs:32`).
-- **What:** nothing has used it since the home page's globe went on 24 Dec 2026.
-- **Fix:** delete the file and the check's line.

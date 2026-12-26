@@ -433,6 +433,24 @@ test.describe('Public pages', () => {
     await expect(page.locator('#faq-gifts').getByRole('link', { name: 'Give a year of travel' })).toHaveAttribute('href', '/gifts');
   });
 
+  // Audit 4, X1 (26 Dec 2026): a shut answer was only squeezed to no height, so Tab went onto its
+  // links unseen. Shut, it's inert: Tab goes from one question to the next.
+  test('the FAQ: Tab from a shut question goes on to the next question, not into its answer', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/faq');
+    const question = page.locator('#faq-polarsteps-question');
+    await expect(question).toHaveAttribute('aria-expanded', 'false');
+    await question.focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#faq-couples-and-families-question')).toBeFocused();
+
+    // Open, its link comes next
+    await question.click();
+    await expect(question).toHaveAttribute('aria-expanded', 'true');
+    await question.focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#faq-polarsteps').getByRole('link', { name: 'Import from Polarsteps' })).toBeFocused();
+  });
+
   test('the country guides are listed by continent, each linking to its guide', async ({ page }) => {
     await page.goto('/countries');
     await expect(page.getByRole('heading', { level: 1, name: 'Countries' })).toBeVisible();

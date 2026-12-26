@@ -70,8 +70,7 @@ describe('the admin users page', () => {
     expect(paged.data).toMatchObject({ page: 2, pageSize: 3, total: db().users.length });
     expect(paged.data.users).toHaveLength(3);
     testUser().password = 'secret';
-    expect('password' in (await get(`/api/users/admin/get-user-by-id/${USER}`)).data.user).toBe(false);
-    expect((await get('/api/users/admin/get-user-by-id/nope')).status).toBe(404);
+    expect((await get('/api/users/admin/get-all-users')).data.users.some((u) => 'password' in u)).toBe(false);
   });
 
   it('changes another account’s role, never their own, and only a developer makes or manages a developer', async () => {
@@ -114,8 +113,7 @@ describe('the audit log', () => {
     expect(all.data.events[0].actor).toEqual({ id: USER, name: 'Charlie Reid', email: 'test@myplanetview.local' });
     expect((await get('/api/events/get-paginated-events', { level: 'ERROR' })).data.events.map((e) => e.id)).toEqual(['event-3']);
     expect((await get('/api/events/get-paginated-events', { search: 'DEMO ROW' })).data.events.map((e) => e.id)).toEqual(['event-4']);
-    expect((await get('/api/events/get-event-by-id/event-4')).data.event.actor).toBeNull();
-    expect((await get('/api/events/get-event-by-id/nope')).status).toBe(404);
+    expect((await get('/api/events/get-paginated-events', { search: 'DEMO ROW' })).data.events[0].actor).toBeNull();
     expect((await patch('/api/events/update-event-status/event-1', { status: 'RESOLVED' })).data.event.status).toBe('RESOLVED');
     expect((await patch('/api/events/update-event-status/nope', {})).status).toBe(404);
     expect((await del('/api/events/delete-event/event-1')).data).toEqual({ message: 'Event deleted.', id: 'event-1' });

@@ -114,36 +114,6 @@ describe('DELETE /api/users/user/remove-avatar', () => {
   });
 });
 
-describe('GET /api/users/admin/get-user-by-id/:userId', () => {
-  const byId = (id) => `/api/users/admin/get-user-by-id/${id}`;
-
-  it('shows an admin or a developer the safe view of a user', async () => {
-    const admin = await withRole('Lookup admin', 'ADMIN');
-    const developer = await withRole('Lookup developer', 'DEVELOPER');
-    const target = await withRole('Looked up');
-    for (const viewer of [admin, developer]) {
-      const res = await viewer.agent.get(byId(target.user.id));
-      expect(res.status).toBe(200);
-      const { user } = data(res);
-      expect(user).toMatchObject({ id: target.user.id, email: target.email, role: 'USER', isActive: true });
-      // No sessions, accounts or password hashes
-      expect(Object.keys(user).sort()).toEqual(
-        ['createdAt', 'email', 'emailVerified', 'id', 'image', 'isActive', 'name', 'role', 'updatedAt'].sort()
-      );
-    }
-  });
-
-  it('refuses a visitor (401) and a plain user (403), and answers an unknown id with 404', async () => {
-    const admin = await withRole('Lookup admin 2', 'ADMIN');
-    const user = await withRole('Nosy');
-    expect((await anon().get(byId(admin.user.id))).status).toBe(401);
-    const refused = await user.agent.get(byId(admin.user.id));
-    expect(refused.status).toBe(403);
-    expect(refused.body.message).toBe('This action requires an admin or developer role.');
-    expect((await admin.agent.get(byId('00000000-0000-4000-8000-000000000000'))).status).toBe(404);
-  });
-});
-
 describe('PATCH /api/users/admin/change-user-role', () => {
   const change = (agent, body) => agent.patch('/api/users/admin/change-user-role').send(body);
 
