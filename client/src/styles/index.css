@@ -1213,6 +1213,13 @@ textarea:-webkit-autofill {
     max-width: 100%;
   }
 
+  /* Pictures never take a text selection's highlight (26 Dec 2026, the user's wish), on every
+     page but the map's (<html data-map-open>, hooks/useMapPageDocument.js), which keeps its own */
+  :root:not([data-map-open]) :is(img, picture, video, canvas, svg) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   p,
   h1,
   h2,

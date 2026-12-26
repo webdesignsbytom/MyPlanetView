@@ -89,6 +89,8 @@ export async function thumbnailOf(picture) {
 // its photo in the landmark list), and that same picture made small for the thumbnail
 // (thumbnailOf); a photo of people, its own two (`dirs.people`: <name>-thumb.webp and
 // <name>-display.webp, made by images/src/tools/showcase-photos.mjs). Read once each.
+// A landmark with its own place picture (`dirs.places`, the showcase's: <slug>-thumb.webp and
+// <slug>-display.webp, made by the same tool; 26 Dec 2026) has that in place of its Commons one.
 // The thumbnail was the landmark list's photo until 21 Dec 2026 (the user's report: photos
 // "keep seeming to try to resize after loading … blurry or cropped or load a smaller version
 // over the top"): a different crop and shape from the postcard photo, so the viewers showed
@@ -96,6 +98,7 @@ export async function thumbnailOf(picture) {
 export async function picturesFinder(dirs) {
   const landmarkFiles = await fs.readdir(dirs.landmark);
   const postcardFiles = new Set(await fs.readdir(dirs.postcard));
+  const placeFiles = new Set(dirs.places ? await fs.readdir(dirs.places).catch(() => []) : []);
   const cache = new Map();
   const read = async (file) => {
     const body = await fs.readFile(file);
@@ -111,6 +114,10 @@ export async function picturesFinder(dirs) {
     if (!cache.has(slug)) {
       if (isPeoplePicture(slug)) {
         cache.set(slug, await people(slug.slice(PEOPLE.length)));
+        return cache.get(slug);
+      }
+      if (placeFiles.has(`${slug}-display.webp`) && placeFiles.has(`${slug}-thumb.webp`)) {
+        cache.set(slug, { thumb: await read(path.join(dirs.places, `${slug}-thumb.webp`)), display: await read(path.join(dirs.places, `${slug}-display.webp`)) });
         return cache.get(slug);
       }
       const listed = landmarkFiles
@@ -316,12 +323,29 @@ const stringRow = (mapId, kind, [a, b], createdById) => {
 };
 
 /**
+ * The planned photos whose picture `keepPicture` keeps (the showcase's demo map, 26 Dec 2026),
+ * and a tick "been here" for each landmark the rest leave with no photo, on the day its first
+ * was taken, so the passport keeps it. -> `{ photos, ticks }`
+ */
+export function keptHistoryPhotos(planned, keepPicture) {
+  const photos = planned.filter((p) => keepPicture(p.slug));
+  const keptAt = new Set(photos.map((p) => p.landmark).filter(Boolean));
+  const ticks = new Map();
+  for (const p of planned) {
+    if (p.landmark && !keptAt.has(p.landmark) && !ticks.has(p.landmark)) ticks.set(p.landmark, { landmark: p.landmark, on: p.takenAt.toISOString().slice(0, 10) });
+  }
+  return { photos, ticks: [...ticks.values()] };
+}
+
+/**
  * Makes `history` into rows on the map `mapId`, by `userId`. `travellerIds` maps the history's
  * people (keys) to the map's travellers, the first the map's own person; trips, moments and
  * One Shots without `who` have them all. `pictureDirs` is where the pictures are (`people` for
- * the showcase's photos of people). `seeds` keep every run the same. `label` names the history
- * in the messages. -> counts of what was made (`photos: 0` when the photos were skipped), and
- * `made`: the photos, each with its `id`, in the order taken.
+ * the showcase's photos of people, `places` for its own pictures of landmarks). `keepPicture`,
+ * when given, keeps only the photos whose picture it says yes to (keptHistoryPhotos). `seeds`
+ * keep every run the same. `label` names the history in the messages. -> counts of what was
+ * made (`photos: 0` when the photos were skipped), and `made`: the photos, each with its `id`,
+ * in the order taken, and `gameLandmarks`: the guess game's rounds, those of its landmarks with a photo.
  */
 export async function seedTravelHistory({
   history,
@@ -330,6 +354,7 @@ export async function seedTravelHistory({
   travellerIds,
   splitUk = false,
   pictureDirs = MEDIA_PICTURE_DIRS,
+  keepPicture = null,
   seeds = { photos: 1988, positions: 312 },
   label = 'the history',
 }) {
@@ -339,7 +364,8 @@ export async function seedTravelHistory({
   const trips = history.trips;
 
   // Every landmark the history names, read once
-  const photos = plannedHistoryPhotos({ trips, loose: history.loosePhotos, seed: seeds.photos });
+  const planned = plannedHistoryPhotos({ trips, loose: history.loosePhotos, seed: seeds.photos });
+  const { photos, ticks: leftOutTicks } = keepPicture ? keptHistoryPhotos(planned, keepPicture) : { photos: planned, ticks: [] };
   const slugs = historyLandmarkSlugs(history, photos);
   const landmarkRows = await prisma.landmark.findMany({ select: { id: true, slug: true, name: true, latitude: true, longitude: true, matchRadiusM: true, countryCode: true } });
   const landmarks = new Map(landmarkRows.map((row) => [row.slug, row]));
@@ -424,10 +450,12 @@ export async function seedTravelHistory({
   );
   await prisma.flight.createMany({ data: flights });
 
-  // Landmarks ticked "been here": the trips' ticked stops and the rest
+  // Landmarks ticked "been here": the trips' ticked stops, the rest, and those whose photos
+  // were left out
   const ticks = [
     ...trips.flatMap((trip) => trip.stops.filter((s) => s.tick).map((s) => ({ landmark: s.landmark, on: s.arriveOn }))),
     ...(history.ticks ?? []),
+    ...leftOutTicks,
   ];
   await prisma.landmarkVisit.createMany({
     data: ticks.map((t) => ({ mapId, landmarkId: landmarkId(t.landmark), createdById: userId, createdAt: new Date(`${t.on}T12:00:00.000Z`) })),
@@ -594,6 +622,7 @@ export async function seedTravelHistory({
   let shows = 0;
   let games = 0;
   let gameId = null;
+  let gameLandmarks = [];
   if (made.length) {
     const visible = made.filter((p) => !p.hidden);
     for (const show of history.shows ?? []) {
@@ -606,7 +635,12 @@ export async function seedTravelHistory({
       shows += 1;
     }
     const game = history.guessGame;
-    const gamePhotos = (game?.landmarks ?? []).map((slug) => visible.find((p) => p.landmark === slug)?.id).filter(Boolean);
+    // Its rounds: the landmarks with a photo to show (a map keeping only some pictures may lack
+    // one), its fill-ins taking the place of those that do, as far as they go
+    const shown = (slug) => visible.some((p) => p.landmark === slug);
+    gameLandmarks = (game?.landmarks ?? []).filter(shown);
+    for (const slug of game?.fillIns ?? []) if (gameLandmarks.length < game.landmarks.length && shown(slug) && !gameLandmarks.includes(slug)) gameLandmarks.push(slug);
+    const gamePhotos = gameLandmarks.map((slug) => visible.find((p) => p.landmark === slug).id);
     if (gamePhotos.length >= 3) {
       const created = await prisma.guessGame.create({ data: { mapId, code: game.code ?? generateShareCode(), title: game.title, photoIds: gamePhotos, createdById: userId }, select: { id: true } });
       gameId = created.id;
@@ -645,6 +679,7 @@ export async function seedTravelHistory({
     games,
     covers,
     gameId,
+    gameLandmarks,
     tripIds,
     made,
   };

@@ -34,7 +34,7 @@
         "text": "Cold and snowy inland and in the north, milder and wet on the west coast. Days are short, about six hours of daylight in Oslo in December, and in the far north the sun doesn't rise at all for several weeks. The season for skiing, dog-sledding and the northern lights."
       }
     ],
-    "weather": "The Gulf Stream keeps the coast far milder than its latitude suggests, and the harbours free of ice. The west is wet in every season, and Bergen is known for its rain. Inland and in the north, winters are long, cold and snowy and summers short and fresh; the south-east around Oslo is drier, with warmer summers and colder winters than the west.",
+    "weather": "The Gulf Stream keeps the coast far milder than its latitude suggests, and the harbours free of ice. The west is wet in every season, and Bergen is known for its rain. Inland and in the north, winters are long, cold and snowy; summers are short and cool in the far north, while the inland valleys get the warmest summer days. The south-east around Oslo is drier, with warmer summers and colder winters than the west.",
     "festivals": [
       {
         "name": "Holmenkollen Ski Festival",
@@ -82,11 +82,11 @@
     "regions": [
       {
         "name": "Oslo and the south",
-        "text": "Oslo is a green, compact capital at the head of a fjord, with the Munch Museum, the National Museum and the polar ship Fram. Its summers are the warmest and driest in the country, and in winter forest ski trails start at the end of the metro line. The southern coast has white wooden towns and islands for summer sailing."
+        "text": "Oslo is a green, compact capital at the head of a fjord, with the Munch Museum, the National Museum and the polar ship Fram. Its summers are among the warmest in Norway, and far drier than on the west coast, and in winter forest ski trails start at the end of the metro line. The southern coast has white wooden towns and islands for summer sailing."
       },
       {
         "name": "The western fjords and Bergen",
-        "text": "Geirangerfjord, Nærøyfjord and Hardanger draw the crowds, along with walks such as Preikestolen and Trolltunga. June to August is the season. High mountain roads such as Trollstigen usually open only from late May or June until October, and Trolltunga is best left to guided groups outside summer. Ferries and the Flåm railway run all year."
+        "text": "Geirangerfjord, Nærøyfjord and Hardanger draw the crowds, along with walks such as Preikestolen and Trolltunga. June to August is the season. High mountain roads such as Trollstigen usually open only from mid-May or June until October, and Trolltunga is best left to guided groups outside summer. Ferries and the Flåm railway run all year."
       },
       {
         "name": "Northern Norway: Lofoten, Tromsø and Finnmark",
@@ -125,7 +125,7 @@
       },
       {
         "name": "Vafler",
-        "text": "Heart-shaped waffles with jam and sour cream, or brown cheese, sold in cafés, on ferries and at mountain huts."
+        "text": "Heart-shaped waffles with jam and sour cream, or brown cheese, sold in cafés, on trains and at mountain lodges."
       },
       {
         "name": "Fårikål",
@@ -138,7 +138,7 @@
     ],
     "phrases": {
       "language": "Norwegian",
-      "intro": "Almost everyone speaks English well. Norwegian has two written forms, Bokmål and Nynorsk; these phrases are in Bokmål, the more common.",
+      "intro": "Most Norwegians speak English well. Norwegian has two written forms, Bokmål and Nynorsk; these phrases are in Bokmål, the more common.",
       "items": [
         { "phrase": "Hei", "say": "hi", "meaning": "Hello" },
         { "phrase": "God morgen", "say": "goo MOR-en", "meaning": "Good morning" },
@@ -163,7 +163,7 @@
       },
       {
         "key": "languages",
-        "text": "Norwegian, written in two standard forms, Bokmål and Nynorsk. Sámi is also official, mainly in the north. Almost everyone speaks English.",
+        "text": "Norwegian, written in two standard forms, Bokmål and Nynorsk. Sámi is also official, mainly in the north. Most people speak English.",
         "sources": [{ "property": "P37", "values": ["Q9043", "Q25167", "Q25164", "Q56463"] }]
       },
       {

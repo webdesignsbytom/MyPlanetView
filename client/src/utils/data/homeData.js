@@ -179,9 +179,9 @@ export const homeCollect = {
   shots: [
     { key: 'passport', caption: 'A passport, stamped for every country and landmark', alt: 'The passport open at France, its entry stamp and landmark stamps' },
     { key: 'countrymap', caption: 'Every country on its own map, with little 3D landmarks', alt: 'The United States on its own map, each state coloured in, with its landmark models' },
-    { key: 'flights', caption: 'Airport stamps from your flight log', alt: 'The flight log: flights, miles flown and a rubber stamp for every airport' },
-    { key: 'badges', caption: 'Badges, goals and medals', alt: 'Badges and goals, with how far along each goal is' },
     { key: 'stats', caption: 'Your travels in numbers', alt: 'The travel statistics: the share of the world seen, countries, continents and more' },
+    { key: 'flights', caption: 'Airport stamps from your flight log', alt: 'The flight log: flights, miles flown and a rubber stamp for every airport' },
+    { key: 'badges', caption: 'Badges, goals and medals', alt: 'The Ten countries badge’s share card: a badge for each of the ten countries, and the map’s 20 countries, 5 continents and 25 landmarks on its stub' },
     { key: 'starry', caption: 'Map styles, from Starry night to an old map', alt: 'The world map in the Starry night style' },
   ],
   dailyLink: 'Guess today’s landmark in our daily game',

@@ -17,6 +17,7 @@ import {
 import { publishedCountryContent, publishedCountryRoutes } from './country-pages.mjs';
 import { countryGuideMoves } from '../src/utils/countries/countryRoutes.js';
 import { publishedMonthRoutes } from './month-pages.mjs';
+import { apiFailureProblem, apiProblemsNote, apiStatusProblem } from './lib/prerenderApiProblems.mjs';
 // Link previews: the chat apps' bots on a share link get its own title and picture
 import { htaccessPreviewRules, linkPreviewApiOrigin } from '../src/utils/seo/linkPreviewBots.js';
 // Public pages that moved: a permanent redirect from each old address (/daily, 19 Dec 2026; /countries
@@ -155,6 +156,8 @@ async function run() {
 
     // API calls go through Node so the production API's CORS doesn't block the build origin
     let apiOrigin = null;
+    // Why the build's own fetch of a call failed, for the page's note (the browser only sees it aborted)
+    const fetchErrors = new WeakMap();
     try {
       apiOrigin = apiUrl ? new URL(apiUrl).origin : null;
     } catch {
@@ -172,7 +175,8 @@ async function run() {
         try {
           const response = await route.fetch();
           return route.fulfill({ response, headers: { ...response.headers(), ...cors } });
-        } catch {
+        } catch (err) {
+          fetchErrors.set(route.request(), err?.message);
           return route.abort();
         }
       });
@@ -185,10 +189,14 @@ async function run() {
     for (const route of routes) {
       const apiProblems = [];
       const onResponse = (response) => {
-        if (apiOrigin && response.url().startsWith(apiOrigin) && response.status() >= 400) apiProblems.push(response.status());
+        if (apiOrigin && response.url().startsWith(apiOrigin) && response.status() >= 400) {
+          apiProblems.push(apiStatusProblem(response.request().method(), response.url(), response.status(), response.statusText()));
+        }
       };
       const onFailed = (request) => {
-        if (apiOrigin && request.url().startsWith(apiOrigin)) apiProblems.push('failed');
+        if (apiOrigin && request.url().startsWith(apiOrigin)) {
+          apiProblems.push(apiFailureProblem(request.method(), request.url(), fetchErrors.get(request) || request.failure()?.errorText));
+        }
       };
       page.on('response', onResponse);
       page.on('requestfailed', onFailed);
@@ -199,7 +207,8 @@ async function run() {
         if (!/<title[^>]*>[^<]+<\/title>/.test(html)) throw new Error('no <title> (check its HelmetItem)');
         rendered.push({ route, html });
         const notes = [];
-        if (apiProblems.length) notes.push(`${apiProblems.length} API request(s) failed, check the saved page`);
+        const apiNote = apiProblemsNote(apiProblems);
+        if (apiNote) notes.push(apiNote);
         if (firstRenderText < settledText * 0.9) {
           notes.push(`the first render has ${firstRenderText} characters of text, the settled page ${settledText}: content shown after an effect isn't pre-rendered`);
         }

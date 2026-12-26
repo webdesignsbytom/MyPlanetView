@@ -212,6 +212,8 @@ name: 'My Planet View'
 handle: (to reserve, the same everywhere if possible)
   Instagram: '@myplanetview.me' ('myplanetview' was taken, 26 Dec 2026); suspended straight after sign-up, appeal sent 26 Dec 2026
   Indie Hackers and BetaList: '@myplanetview'
+  X: '@myplanetview' (made 26 Dec 2026); name 'My Planet View', the stamp as its picture, the X bio below, website 'https://myplanetview.me', the same banner as Bluesky; location empty; birth date seen by 'Only you'
+  Bluesky: '@myplanetview.me' (made 26 Dec 2026 as '@myplanetview.bsky.social', switched the same day; the domain handle rests on the Cloudflare TXT record '_atproto' = 'did=did:plc:lwlp2tb5tgbatq7czme5zgip', so never delete it; the old .bsky.social name stays reserved for the account); the stamp as its picture; name 'My Planet View', bio the Instagram/X one, link 'https://myplanetview.me' (Bluesky's own link field), banner 'social-banner-home-map-3000x1000.png' (Share Pictures: the home page's background map, full width, a few countries coloured; also fits X's 3:1 header)
 link: 'https://myplanetview.me'
 profile picture: 'web-app-manifest-512x512.png'
 email: 'hello@myplanetview.me'

@@ -10,7 +10,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import app from '../../src/server.js';
 import { data, inBucket, prisma, trackUser } from './helpers.js';
-import { removeShowcase, seedShowcase, SHOWCASE_EMAILS, showcasePeoplePictures, showcaseProblems } from '../../prisma/seed/showcase.js';
+import { demoMapKeeps, onDemoMap, removeShowcase, seedShowcase, SHOWCASE_EMAILS, showcasePeoplePictures, showcaseProblems } from '../../prisma/seed/showcase.js';
+import { keptHistoryPhotos, plannedHistoryPhotos } from '../../prisma/seed/travelHistory.js';
+import { referralCodeFor } from '../../src/utils/referrals.js';
 import {
   COUPLE_MAP,
   FAMILY_MAP,
@@ -21,10 +23,14 @@ import {
   OLD_SHOWCASE_EMAILS,
   SHOWCASE_CHALLENGES,
   SHOWCASE_PASSWORD,
+  SHOWCASE_PLACE_PICTURES,
   SHOWCASE_SHARING,
   SHOWCASE_VS_GROUPS,
 } from '../../prisma/seed/data/showcase.js';
 import { CHALLENGE_MEASURES } from '../../src/utils/challenges.js';
+import { BusinessSiteUrl } from '../../src/utils/constants/siteConstants.js';
+import { FOR_LIFE_ENDS_AT } from '../../src/utils/promoCodes.js';
+import { formatShareCode, normaliseShareCode } from '../../src/utils/shareCodes.js';
 import { POSTCARD_FRONT_FONTS, POSTCARD_MESSAGE_FONTS } from '../../src/utils/postcards.js';
 
 // A WebP file's header and no more: enough for the seed to read its size and store it
@@ -73,6 +79,12 @@ describe('the showcase account', () => {
       await fs.writeFile(path.join(folder, 'people', 'web', `${name}-display.webp`), fakeWebp(1600, 1067));
     }
     for (const name of ['hannah', 'ben']) await fs.writeFile(path.join(folder, 'passport', 'web', `${name}.webp`), fakeWebp(900, 1200));
+    // The place pictures, a size no other picture has, so the test can tell them apart
+    await fs.mkdir(path.join(folder, 'places', 'web'), { recursive: true });
+    for (const slug of SHOWCASE_PLACE_PICTURES) {
+      await fs.writeFile(path.join(folder, 'places', 'web', `${slug}-thumb.webp`), fakeWebp(400, 250));
+      await fs.writeFile(path.join(folder, 'places', 'web', `${slug}-display.webp`), fakeWebp(1800, 1125));
+    }
     // An account the first runs made, at their @example.com address: it goes as the seed runs
     await signUpAs(OLD_SHOWCASE_EMAILS[0], 'An-earlier-run-1');
     result = await seedShowcase({ photosFolder: folder, log: () => {} });
@@ -100,6 +112,13 @@ describe('the showcase account', () => {
     expect(await seedShowcase({ photosFolder: folder, log: () => {} })).toEqual({ created: false, email: HANNAH.email });
   });
 
+  it('gives the demo map’s share link, on the dev server here', async () => {
+    const { shareCode } = await prisma.travelMap.findUniqueOrThrow({ where: { id: result.mapIds.main }, select: { shareCode: true } });
+    expect(result.demoLink).toBe(`http://localhost:5173/shared/${formatShareCode(shareCode)}`);
+    const reply = await request(app).get(`/api/shared/${shareCode}`);
+    expect(reply.status).toBe(200);
+  });
+
   it('gives her three First Class maps and the three her friends share with her', async () => {
     const { maps } = data(await hannah.get('/api/maps'));
     const owned = maps.filter((m) => m.role === 'OWNER');
@@ -118,7 +137,8 @@ describe('the showcase account', () => {
   it('fills her own map: about thirty countries, hundreds of photos, England lived in, the strings written out', async () => {
     const { map } = data(await hannah.get(`/api/maps/${result.mapIds.main}`));
     expect(map.stats.countries).toBeGreaterThanOrEqual(28);
-    expect(map.stats.photos).toBeGreaterThan(700);
+    // Hundreds, though her main map keeps only the demo map’s photos (26 Dec 2026)
+    expect(map.stats.photos).toBeGreaterThan(300);
     expect(map.visits.find((v) => v.countryCode === 'XE')).toMatchObject({ status: 'LIVED' });
     // Her places been to show by badge and the user's deep purple
     expect(map).toMatchObject({ visitedLook: 'BOTH', visitedColour: '#4c1d95', visitedFinish: null });
@@ -165,11 +185,11 @@ describe('the showcase account', () => {
   it('shares her map with Ben as an editor, Priya and Chloe as viewers, and invites her mum', async () => {
     const members = await prisma.mapMember.findMany({ where: { mapId: result.mapIds.main }, select: { role: true, user: { select: { email: true } } } });
     expect(members.map((m) => [m.user.email, m.role]).sort()).toEqual([
-      ['bentaylor@gmail.com', 'EDITOR'],
-      ['chloemartin@gmail.com', 'VIEWER'],
-      ['priyashah@gmail.com', 'VIEWER'],
+      ['bentaylor@myplanetview.me', 'EDITOR'],
+      ['chloemartin@myplanetview.me', 'VIEWER'],
+      ['priyashah@myplanetview.me', 'VIEWER'],
     ]);
-    expect(await prisma.shareInvite.count({ where: { mapId: result.mapIds.main, email: 'sueclarke@gmail.com', acceptedAt: null } })).toBe(1);
+    expect(await prisma.shareInvite.count({ where: { mapId: result.mapIds.main, email: 'sueclarke@myplanetview.me', acceptedAt: null } })).toBe(1);
   });
 
   it('shares trips: Priya’s group trip on Hannah’s map too, Chloe’s trip with her, Ben on her planned one', async () => {
@@ -181,7 +201,7 @@ describe('the showcase account', () => {
       ['Petra and Wadi Rum', 'VIEWER'],
       ['Priya’s 35th in Marrakech', 'EDITOR'],
     ]);
-    expect(await prisma.tripMember.count({ where: { user: { email: 'bentaylor@gmail.com' }, trip: { mapId: result.mapIds.main } } })).toBe(1);
+    expect(await prisma.tripMember.count({ where: { user: { email: 'bentaylor@myplanetview.me' }, trip: { mapId: result.mapIds.main } } })).toBe(1);
     // Planned trips with both days, none, and a leaving day only
     const planned = trips.filter((t) => t.status === 'PLANNED' && !t.linked);
     expect(planned.length).toBeGreaterThanOrEqual(4);
@@ -191,7 +211,7 @@ describe('the showcase account', () => {
 
   it('makes Ben a co-owner of the couple’s and family maps, with signatures and passport photos', async () => {
     for (const mapId of [result.mapIds.couple, result.mapIds.family]) {
-      const ben = await prisma.mapMember.findFirst({ where: { mapId, user: { email: 'bentaylor@gmail.com' } }, select: { role: true, userId: true } });
+      const ben = await prisma.mapMember.findFirst({ where: { mapId, user: { email: 'bentaylor@myplanetview.me' } }, select: { role: true, userId: true } });
       expect(ben.role).toBe('CO_OWNER');
       const travellers = await prisma.traveller.findMany({ where: { mapId }, orderBy: { position: 'asc' }, select: { name: true, userId: true, signature: true, birthDate: true, portraitPictureId: true } });
       expect(travellers.find((t) => t.name === 'Ben').userId).toBe(ben.userId);
@@ -266,7 +286,7 @@ describe('the showcase account', () => {
     expect(maps.map((m) => m.name)).toEqual(['Hen do ideas']);
     expect(await prisma.travelCopyRequest.count({ where: { fromMapId: result.mapIds.family, status: 'PENDING' } })).toBe(1);
     // Chloe's year of First Class, Hannah's gift
-    expect(await prisma.planGrant.count({ where: { user: { email: 'chloemartin@gmail.com' }, plan: 'PREMIUM' } })).toBe(1);
+    expect(await prisma.planGrant.count({ where: { user: { email: 'chloemartin@myplanetview.me' }, plan: 'PREMIUM' } })).toBe(1);
   });
 
   it('gives her friends years of travel: trips, photos, flights and a bucket list each', async () => {
@@ -293,6 +313,19 @@ describe('the showcase account', () => {
     expect(newlyEarned).toEqual([]);
   });
 
+  // 26 Dec 2026, the user's wish: "the lighter live version of Hannah"
+  it('gives her main map, the demo map, only the photos it keeps, the place pictures among them, and ticks the landmarks it leaves out', async () => {
+    const planned = plannedHistoryPhotos({ trips: HANNAH_HISTORY.trips, loose: HANNAH_HISTORY.loosePhotos, seed: 2026 });
+    const { photos, ticks } = keptHistoryPhotos(planned, onDemoMap);
+    const own = await prisma.photo.findMany({ where: { mapId: result.mapIds.main, copiedFromId: null }, select: { width: true } });
+    expect(own).toHaveLength(photos.length);
+    const places = new Set(SHOWCASE_PLACE_PICTURES);
+    expect(own.filter((p) => p.width === 1800)).toHaveLength(photos.filter((p) => places.has(p.slug)).length);
+    const visits = await prisma.landmarkVisit.findMany({ where: { mapId: result.mapIds.main }, select: { landmark: { select: { slug: true } } } });
+    const ticked = new Set(visits.map((v) => v.landmark.slug));
+    expect(ticks.filter((t) => !ticked.has(t.landmark))).toEqual([]);
+  });
+
   it('is removed again with every map and file of it', async () => {
     const keys = (
       await prisma.mediaItem.findMany({ where: { owner: { email: { in: SHOWCASE_EMAILS } } }, select: { key: true }, take: 20 })
@@ -305,13 +338,120 @@ describe('the showcase account', () => {
     expect(keys.filter(inBucket)).toEqual([]);
   });
 
-  it('never removes an account at one of its addresses that someone else made, and won’t run while one is there', async () => {
-    const someone = await signUpAs(FRIENDS[0].email, 'Someone-elses-password-1');
+  it('isn’t stopped by place pictures still to come, only by photos of people', async () => {
+    const bare = await fs.mkdtemp(path.join(os.tmpdir(), 'showcase-bare-'));
+    const problems = await showcaseProblems({ photosFolder: bare, hasBucket: true });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/photos of people/);
+    await fs.rm(bare, { recursive: true, force: true });
+  });
+
+  it('never removes an account at one of its old Gmail addresses that someone else made, and won’t run while one is there', async () => {
+    const gmail = OLD_SHOWCASE_EMAILS.find((email) => email.endsWith('@gmail.com'));
+    const someone = await signUpAs(gmail, 'Someone-elses-password-1');
     expect(await removeShowcase()).toBe(0);
     expect(await prisma.user.count({ where: { id: someone.id } })).toBe(1);
     const problems = await showcaseProblems({ photosFolder: folder, hasBucket: false });
-    expect(problems.some((p) => p.includes(FRIENDS[0].email))).toBe(true);
-    await expect(seedShowcase({ photosFolder: folder, log: () => {} })).rejects.toThrow(FRIENDS[0].email);
+    expect(problems.some((p) => p.includes(gmail))).toBe(true);
+    await expect(seedShowcase({ photosFolder: folder, log: () => {} })).rejects.toThrow(gmail);
     await prisma.user.delete({ where: { id: someone.id } });
   });
+
+  it('takes an account at one of its own domain addresses as its own, whatever its password (no one else has that domain)', async () => {
+    await signUpAs(FRIENDS[0].email, 'Someone-elses-password-1');
+    expect(await showcaseProblems({ photosFolder: folder, hasBucket: false })).toEqual([]);
+    expect(await removeShowcase()).toBe(1);
+    expect(await prisma.user.count({ where: { email: FRIENDS[0].email } })).toBe(0);
+  });
+});
+
+// 26 Dec 2026: Hannah's main map is the live site's demo map, made with `-- --live`
+describe('the showcase on the live site', () => {
+  let folder;
+  let result;
+
+  beforeAll(async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-21T12:00:00.000Z') });
+    vi.stubEnv('IS_PRODUCTION_DATABASE', 'true');
+    // The photos of people, and of the place pictures only Santorini's so far
+    folder = await fs.mkdtemp(path.join(os.tmpdir(), 'showcase-live-'));
+    await fs.mkdir(path.join(folder, 'people', 'web'), { recursive: true });
+    await fs.mkdir(path.join(folder, 'places', 'web'), { recursive: true });
+    for (const name of showcasePeoplePictures()) {
+      await fs.writeFile(path.join(folder, 'people', 'web', `${name}-thumb.webp`), fakeWebp(400, 267));
+      await fs.writeFile(path.join(folder, 'people', 'web', `${name}-display.webp`), fakeWebp(1600, 1067));
+    }
+    await fs.writeFile(path.join(folder, 'places', 'web', 'santorini-thumb.webp'), fakeWebp(400, 250));
+    await fs.writeFile(path.join(folder, 'places', 'web', 'santorini-display.webp'), fakeWebp(1800, 1125));
+    result = await seedShowcase({ photosFolder: folder, live: true, log: () => {} });
+  }, 600_000);
+
+  afterAll(async () => {
+    await removeShowcase();
+    await fs.rm(folder, { recursive: true, force: true });
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  });
+
+  it('won’t run on the production database unless made for the live site (its own accounts no bar)', async () => {
+    const problemsWith = (options) => showcaseProblems({ photosFolder: folder, hasBucket: true, ...options });
+    expect((await problemsWith({})).some((p) => p.includes('IS_PRODUCTION_DATABASE'))).toBe(true);
+    expect(await problemsWith({ live: true })).toEqual([]);
+  });
+
+  it('makes her with a new random password, her plan and Leo’s granted for life, and none of the made-up money', async () => {
+    expect(result.demoLink).toMatch(new RegExp(`^${BusinessSiteUrl}/shared/[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$`));
+    const signIn = (pass) => request(app).post('/api/auth/sign-in/email').send({ email: HANNAH.email, password: pass });
+    expect(result.password).not.toBe(SHOWCASE_PASSWORD);
+    expect((await signIn(result.password)).status).toBe(200);
+    expect((await signIn(SHOWCASE_PASSWORD)).status).not.toBe(200);
+    expect(await prisma.subscription.count({ where: { user: { email: { in: SHOWCASE_EMAILS } } } })).toBe(0);
+    expect(await prisma.subscriptionRun.count({ where: { stripeSubscriptionId: { startsWith: 'sub_showcase_' } } })).toBe(0);
+    const grants = await prisma.planGrant.findMany({ where: { user: { email: { in: SHOWCASE_EMAILS } } }, select: { plan: true, endsAt: true, user: { select: { email: true } } } });
+    const leo = FRIENDS.find((p) => p.key === 'leo');
+    expect(grants.map((g) => [g.user.email, g.plan]).sort()).toEqual([[HANNAH.email, 'PREMIUM'], [leo.email, leo.subscription.plan]].sort());
+    expect(grants.every((g) => g.endsAt.getTime() === FOR_LIFE_ENDS_AT.getTime())).toBe(true);
+    const hannahId = (await prisma.user.findUniqueOrThrow({ where: { email: HANNAH.email }, select: { id: true } })).id;
+    expect(await prisma.giftCode.count({ where: { buyerId: hannahId } })).toBe(0);
+    expect(await prisma.shopOrder.count({ where: { userId: hannahId } })).toBe(0);
+    expect(await prisma.referralReward.count({ where: { referrerId: hannahId } })).toBe(0);
+  });
+
+  it('gives her invite code and every join code new random ones, not the repo’s', async () => {
+    const { code } = await prisma.promoCode.findFirstOrThrow({ where: { owner: { email: HANNAH.email } }, select: { code: true } });
+    expect(code).not.toBe(referralCodeFor(HANNAH.name, Buffer.from([7, 19, 3, 26])));
+    const written = new Set([...SHOWCASE_CHALLENGES, ...SHOWCASE_VS_GROUPS].map((spec) => normaliseShareCode(spec.code)));
+    const challenges = await prisma.friendChallenge.findMany({ where: { title: { in: SHOWCASE_CHALLENGES.map((c) => c.title) } }, select: { joinCode: true } });
+    const groups = await prisma.vsGroup.findMany({ where: { title: { in: SHOWCASE_VS_GROUPS.map((g) => g.title) } }, select: { joinCode: true } });
+    expect(challenges).toHaveLength(SHOWCASE_CHALLENGES.length);
+    expect([...challenges, ...groups].filter((row) => written.has(row.joinCode))).toEqual([]);
+  });
+
+  it('keeps the place pictures there are, ticks the landmarks of those to come, and fills the guess game’s rounds', async () => {
+    const planned = plannedHistoryPhotos({ trips: HANNAH_HISTORY.trips, loose: HANNAH_HISTORY.loosePhotos, seed: 2026 });
+    const { photos, ticks } = keptHistoryPhotos(planned, demoMapKeeps(['santorini']));
+    const own = await prisma.photo.findMany({ where: { mapId: result.mapIds.main, copiedFromId: null }, select: { width: true } });
+    expect(own).toHaveLength(photos.length);
+    expect(own.filter((p) => p.width === 1800)).toHaveLength(photos.filter((p) => p.slug === 'santorini').length);
+    const visits = await prisma.landmarkVisit.findMany({ where: { mapId: result.mapIds.main }, select: { landmark: { select: { slug: true } } } });
+    const ticked = new Set(visits.map((v) => v.landmark.slug));
+    expect(ticks.filter((t) => !ticked.has(t.landmark))).toEqual([]);
+    // A landmark whose only photos wait on its place picture is ticked
+    const toCome = SHOWCASE_PLACE_PICTURES.filter((slug) => planned.some((p) => p.landmark === slug) && !photos.some((p) => p.landmark === slug));
+    expect(toCome.length).toBeGreaterThan(10);
+    expect(toCome.filter((slug) => !ticked.has(slug))).toEqual([]);
+    // Santorini and the fill-ins: as many rounds as the game was written with
+    const game = await prisma.guessGame.findFirstOrThrow({ where: { mapId: result.mapIds.main }, select: { id: true, photoIds: true } });
+    expect(game.photoIds).toHaveLength(HANNAH_HISTORY.guessGame.landmarks.length);
+    const plays = await prisma.guessPlay.findMany({ where: { gameId: game.id }, select: { points: true, score: true } });
+    expect(plays).toHaveLength(HANNAH_HISTORY.guessGame.plays.length);
+    expect(plays.every((p) => p.points.length === game.photoIds.length && p.score === p.points.reduce((sum, n) => sum + n, 0))).toBe(true);
+  });
+
+  it('keeps the demo map’s share link when made afresh', async () => {
+    const again = await seedShowcase({ photosFolder: folder, live: true, again: true, log: () => {} });
+    expect(again).toMatchObject({ created: true, replaced: true, demoLink: result.demoLink });
+    const code = result.demoLink.split('/shared/')[1];
+    expect((await request(app).get(`/api/shared/${code}`)).status).toBe(200);
+  }, 600_000);
 });

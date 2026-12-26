@@ -2,6 +2,7 @@
 // makes from it (prisma/seed/heavyTraveller.js): everything it names is real, every photo
 // falls in its trip's days, and every picture is there.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
@@ -166,6 +167,21 @@ describe('the seeded photos’ thumbnails', () => {
       expect(webpSize(thumb.body)).toEqual({ width: thumb.width, height: thumb.height });
     }
     expect((await pictures('ha-long-bay')).display).toMatchObject({ width: 1200, height: 800 });
+  });
+
+  // 26 Dec 2026: the showcase's demo map has its own pictures of some landmarks
+  it('takes a landmark’s place picture, when there is one, over its Commons one', async () => {
+    const { default: sharp } = await import('sharp');
+    const places = fs.mkdtempSync(path.join(os.tmpdir(), 'places-'));
+    const webp = (width, height) => sharp({ create: { width, height, channels: 3, background: '#336699' } }).webp().toBuffer();
+    fs.writeFileSync(path.join(places, 'ha-long-bay-display.webp'), await webp(1600, 900));
+    fs.writeFileSync(path.join(places, 'ha-long-bay-thumb.webp'), await webp(400, 225));
+    // A display copy with no thumbnail beside it isn't one
+    fs.writeFileSync(path.join(places, 'imperial-citadel-of-thang-long-display.webp'), await webp(1600, 900));
+    const pictures = await picturesFinder({ ...HEAVY_PICTURE_DIRS, places });
+    expect(await pictures('ha-long-bay')).toMatchObject({ display: { width: 1600, height: 900 }, thumb: { width: 400, height: 225 } });
+    expect((await pictures('imperial-citadel-of-thang-long')).display.width).not.toBe(1600);
+    fs.rmSync(places, { recursive: true, force: true });
   });
 
   it('never enlarges a small picture', async () => {

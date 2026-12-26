@@ -5,12 +5,14 @@
 // The data is data/showcase.js; each map's history is made by seed/travelHistory.js, as Maya's.
 //
 // Run by `npm run seed:showcase` (scripts/seed-showcase.mjs), on a development database only:
-// it refuses one marked IS_PRODUCTION_DATABASE=true. It never wipes anything: it adds the
-// accounts only while Hannah's address has none, or with `again` removes the earlier run's
-// and makes them afresh. Its addresses are ordinary gmail ones (data/showcase.js), so it only
-// ever removes an account at one of them that signs in with the showcase's password, 12345678
-// (as the dev seed's), and refuses to run while one is there that doesn't; the first runs'
-// @example.com accounts go whenever it runs.
+// it refuses one marked IS_PRODUCTION_DATABASE=true unless made for the live site (`live`, 26 Dec
+// 2026), with a new random password, printed, as the live site's other accounts get. It never
+// wipes anything: it adds the accounts only while Hannah's address has none, or with `again`
+// removes the earlier run's and makes them afresh. Its addresses are on the site's own domain
+// (data/showcase.js), which no one else has; of the earlier runs' Gmail ones it only ever removes
+// an account that signs in with the showcase's password, 12345678 (as the dev seed's), and
+// refuses to run while one is there that doesn't; the first runs' @example.com accounts go
+// whenever it runs.
 //
 // The photos of people come from the user's own folder (showcase-photos/, made ready by
 // images/src/tools/showcase-photos.mjs: `people/web/` and `passport/web/`), never the repo.
@@ -34,9 +36,11 @@ import { addMonths } from '../../src/utils/plans.js';
 import { REFERRAL_LABEL, referralCodeFor, referralRewardFor } from '../../src/utils/referrals.js';
 import { itemPricePence, parseRecipient, postagePence } from '../../src/utils/shop.js';
 import { parseSignature } from '../../src/utils/travellerPassport.js';
-import { generateInviteToken, generateShareCode, hashInviteToken, normaliseShareCode } from '../../src/utils/shareCodes.js';
-import { mapsNamed } from './specialAccountRules.js';
+import { formatShareCode, generateInviteToken, generateShareCode, hashInviteToken, normaliseShareCode } from '../../src/utils/shareCodes.js';
+import { BusinessSiteUrl, BusinessUrl } from '../../src/utils/constants/siteConstants.js';
+import { mapsNamed, seedPassword } from './specialAccountRules.js';
 import { createSpecialAccount } from './specialAccounts.js';
+import { FOR_LIFE_ENDS_AT } from '../../src/utils/promoCodes.js';
 import { day } from './travel.js';
 import { historyLandmarkSlugs, historyPeoplePictures, isPeoplePicture, MEDIA_PICTURE_DIRS, plannedHistoryPhotos, seedTravelHistory, seededRandom, webpSize } from './travelHistory.js';
 import {
@@ -46,6 +50,7 @@ import {
   FRIENDS,
   HANNAH,
   HANNAH_BINNED_MAP,
+  HANNAH_FREE_PICTURES,
   HANNAH_GIFTS,
   HANNAH_HISTORY,
   HANNAH_INVITES,
@@ -53,6 +58,7 @@ import {
   OLD_SHOWCASE_EMAILS,
   SHOWCASE_CHALLENGES,
   SHOWCASE_PASSWORD,
+  SHOWCASE_PLACE_PICTURES,
   SHOWCASE_SHARING,
   SHOWCASE_TRAVEL_COPY,
   SHOWCASE_VS_GROUPS,
@@ -61,9 +67,29 @@ import { DAY_MS, HOUR_MS, MINUTE_MS } from '../../src/utils/time.js';
 import { clamp } from '../../src/utils/numbers.js';
 
 const PORTRAIT_TYPE = 'image/webp';
+// The dev server, for the demo map's link when the showcase isn't the live site's
+const DEV_SITE = 'http://localhost:5173';
 
 /** Every address the showcase makes: Hannah's first, then her friends'. */
 export const SHOWCASE_EMAILS = [HANNAH.email, ...FRIENDS.map((f) => f.email)];
+
+/**
+ * What Hannah's main map, the demo map, keeps (data/showcase.js): her photos of people, her free
+ * landmark pictures and the place pictures given (by default all of them). -> `(picture) => bool`
+ */
+export function demoMapKeeps(placePictures = SHOWCASE_PLACE_PICTURES) {
+  const kept = new Set([...HANNAH_FREE_PICTURES, ...placePictures]);
+  return (picture) => isPeoplePicture(picture) || kept.has(picture);
+}
+
+/** The demo map's rule once every place picture is in the folder. */
+export const onDemoMap = demoMapKeeps();
+
+/** The place pictures in the folder (`places/web/`, thumbnail and display copy). -> slugs */
+export async function placePicturesIn(photosFolder) {
+  const files = new Set(await fs.readdir(path.join(photosFolder, 'places', 'web')).catch(() => []));
+  return SHOWCASE_PLACE_PICTURES.filter((slug) => files.has(`${slug}-thumb.webp`) && files.has(`${slug}-display.webp`));
+}
 
 /** Each map's history, by a name for the messages. */
 export const SHOWCASE_HISTORIES = {
@@ -100,13 +126,14 @@ export function showcasePeoplePictures() {
 }
 
 /**
- * What stops the showcase being made, in words, or [] when nothing does: a production
- * database, landmarks the database lacks, and (with somewhere to put photos) the photos of
- * people missing from the folder.
+ * What stops the showcase being made, in words, or [] when nothing does: a production database
+ * (unless `live`, the live site's demo account, 26 Dec 2026), landmarks the database lacks, an address someone else has, and (with
+ * somewhere to put photos) the photos of people missing from the folder. A place picture not in
+ * the folder yet stops nothing: the demo map leaves its photos out and ticks the landmark.
  */
-export async function showcaseProblems({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, hasBucket = Boolean(process.env.STORAGE_PRIVATE_BUCKET) } = {}) {
+export async function showcaseProblems({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, hasBucket = Boolean(process.env.STORAGE_PRIVATE_BUCKET), live = false } = {}) {
   const problems = [];
-  if (process.env.IS_PRODUCTION_DATABASE === 'true') problems.push('this is the production database (IS_PRODUCTION_DATABASE=true): the showcase is for development only');
+  if (process.env.IS_PRODUCTION_DATABASE === 'true' && !live) problems.push('this is the production database (IS_PRODUCTION_DATABASE=true): the showcase is for development only, unless made with --live');
   const slugs = [...showcaseLandmarkSlugs()];
   const found = await prisma.landmark.findMany({ where: { slug: { in: slugs } }, select: { slug: true } });
   const have = new Set(found.map((row) => row.slug));
@@ -186,8 +213,9 @@ const travellerDetails = (t) => ({
 
 /**
  * The accounts at the showcase's addresses, now or the first runs', each with whether the
- * showcase made it: an @example.com one (no real person has one), or one signing in with the
- * showcase's password. -> `[{ id, email, ours }]`
+ * showcase made it: one on the site's own domain or @example.com (no one else has one), or one
+ * signing in with the showcase's password.
+ * -> `[{ id, email, ours }]`
  */
 export async function showcaseAccounts() {
   const users = await prisma.user.findMany({
@@ -197,7 +225,7 @@ export async function showcaseAccounts() {
   return Promise.all(
     users.map(async (user) => {
       const hash = user.accounts[0]?.password;
-      const ours = user.email.endsWith('@example.com') || (Boolean(hash) && (await verifyPassword({ hash, password: SHOWCASE_PASSWORD })));
+      const ours = user.email.endsWith(`@${BusinessUrl}`) || user.email.endsWith('@example.com') || (Boolean(hash) && (await verifyPassword({ hash, password: SHOWCASE_PASSWORD })));
       return { id: user.id, email: user.email, ours };
     }),
   );
@@ -232,8 +260,8 @@ export async function removeShowcase() {
 }
 
 // One login, made as the special accounts are, with its emails off
-async function makeLogin({ email, name, maps }) {
-  await createSpecialAccount({ email, name, membership: null, maps }, SHOWCASE_PASSWORD);
+async function makeLogin({ email, name, maps, membership = null }, password) {
+  await createSpecialAccount({ email, name, membership, maps }, password);
   const user = await prisma.user.findUniqueOrThrow({ where: { email }, select: { id: true } });
   await prisma.profile.upsert({
     where: { userId: user.id },
@@ -253,19 +281,32 @@ const mapsOf = (ownerId) =>
 
 /**
  * Makes the showcase: Hannah, her friends, their maps and everything between them. Only while
- * Hannah's address has no account, or with `again` (an earlier run's removed first).
- * `photosFolder` holds `people/web/` and `passport/web/`. `log` takes each line of progress.
- * -> `{ created: false }` when she's there already, else `{ created: true, counts, replaced }`
+ * Hannah's address has no account, or with `again` (an earlier run's removed first). `live`
+ * makes it on the live site as its demo account, with a new random password for its accounts.
+ * `photosFolder` holds `people/web/`, `places/web/` and `passport/web/`. `log` takes each line of progress.
+ * -> `{ created: false }` when she's there already, else `{ created: true, counts, replaced,
+ * demoLink, password }` (the demo map's share link; the accounts' password)
  */
-export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, again = false, hasBucket, log = console.log } = {}) {
+export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, again = false, hasBucket, live = false, log = console.log } = {}) {
   const existing = await prisma.user.findUnique({ where: { email: HANNAH.email }, select: { id: true } });
   if (existing && !again) return { created: false, email: HANNAH.email };
-  const problems = await showcaseProblems({ photosFolder, ...(hasBucket === undefined ? {} : { hasBucket }) });
+  const problems = await showcaseProblems({ photosFolder, live, ...(hasBucket === undefined ? {} : { hasBucket }) });
   if (problems.length) throw new Error(`The showcase not made: ${problems.join('; ')}`);
+  // Made afresh, the demo map keeps its share code, so the links already given out still work
+  const demoCode = existing ? (await prisma.travelMap.findFirst({ where: { ownerId: existing.id, name: HANNAH.mapName }, select: { shareCode: true } }))?.shareCode : null;
   const replaced = await removeShowcase();
+  // The live site's accounts get a new random password (the dev one is in the public repo)
+  const password = live ? seedPassword() : SHOWCASE_PASSWORD;
+  // The place pictures there are so far: the demo map leaves out the others' photos (ticked instead)
+  const places = await placePicturesIn(photosFolder);
+  if (places.length < SHOWCASE_PLACE_PICTURES.length) {
+    log(`ℹ️  ${SHOWCASE_PLACE_PICTURES.length - places.length} of the ${SHOWCASE_PLACE_PICTURES.length} place pictures aren't in the folder yet: those landmarks are ticked on the demo map, with no photo`);
+  }
 
   disableAuthEmails();
-  const pictureDirs = { ...MEDIA_PICTURE_DIRS, people: path.join(photosFolder, 'people', 'web') };
+  // The data's join codes are in the public repo: on the live site each is a new random one
+  const joinCodeOf = (spec) => (live ? generateShareCode() : normaliseShareCode(spec.code));
+  const pictureDirs = { ...MEDIA_PICTURE_DIRS, people: path.join(photosFolder, 'people', 'web'), places: path.join(photosFolder, 'places', 'web') };
   const passportDir = path.join(photosFolder, 'passport', 'web');
   const now = new Date();
 
@@ -279,14 +320,16 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
       { name: COUPLE_MAP.name, groupType: 'COUPLE', travellers: [firstName, BEN_TRAVELLER.name] },
       { name: FAMILY_MAP.name, groupType: 'FAMILY', travellers: [firstName, BEN_TRAVELLER.name, FAMILY_MAP.children.joel.name, FAMILY_MAP.children.claire.name] },
     ],
-  });
+  }, password);
   const settings = cleanMapSettings(HANNAH.mapSettings);
   if (!settings.ok) throw new Error('The showcase’s map settings aren’t ones the site takes');
   await prisma.profile.update({ where: { userId: hannahId }, data: { mapSettings: settings.value } });
 
-  // First Class, paid yearly with two extra maps, as Stripe's webhook would leave it
+  // First Class, paid yearly, as Stripe's webhook would leave it; on the live site a grant for
+  // life instead (no made-up subscription there: the admin's numbers would count it as paid)
   const { plan, interval, extraMaps, renewsOn } = HANNAH.subscription;
-  await prisma.subscription.create({
+  if (live) await prisma.planGrant.create({ data: liveGrant(hannahId, { plan, extraMaps }) });
+  else await prisma.subscription.create({
     data: {
       userId: hannahId,
       stripeCustomerId: 'cus_showcase_hannah',
@@ -299,16 +342,20 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
       currentPeriodEnd: new Date(Math.max(day(renewsOn).getTime(), now.getTime() + 30 * DAY_MS)),
     },
   });
-  await prisma.subscriptionRun.create({
+  if (!live) await prisma.subscriptionRun.create({
     data: { userId: hannahId, stripeSubscriptionId: 'sub_showcase_hannah', plan, interval, startedAt: new Date('2024-08-14T10:00:00.000Z'), paidAt: new Date('2024-08-14T10:00:00.000Z') },
   });
 
   // Her friends, each with a map of their own; a paying friend's made-up subscription as hers
   const friendIds = {};
   for (const friend of FRIENDS) {
-    const id = await makeLogin({ email: friend.email, name: friend.name, maps: [{ name: friend.mapName, groupType: 'SOLO', travellers: [friend.name.split(' ')[0]] }] });
+    const id = await makeLogin({ email: friend.email, name: friend.name, maps: [{ name: friend.mapName, groupType: 'SOLO', travellers: [friend.name.split(' ')[0]] }] }, password);
     friendIds[friend.key] = id;
     if (!friend.subscription) continue;
+    if (live) {
+      await prisma.planGrant.create({ data: liveGrant(id, { plan: friend.subscription.plan, extraMaps: 0 }) });
+      continue;
+    }
     const since = new Date(`${friend.subscription.since}T10:00:00.000Z`);
     const stripeSubscriptionId = `sub_showcase_${friend.key}`;
     await prisma.subscription.create({
@@ -333,7 +380,7 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
   // The maps set up: the UK in its nations, England home, the extra two on the plan
   const [main, couple, family] = mapsNamed(await mapsOf(hannahId), [HANNAH.mapName, COUPLE_MAP.name, FAMILY_MAP.name]);
   const mapSetUp = { splitUk: true, homeCountryCode: 'GB' };
-  await prisma.travelMap.update({ where: { id: main.id }, data: { ...mapSetUp, linkAccess: 'ANYONE_WITH_LINK', ...HANNAH.visitedLook } });
+  await prisma.travelMap.update({ where: { id: main.id }, data: { ...mapSetUp, linkAccess: 'ANYONE_WITH_LINK', ...HANNAH.visitedLook, ...(demoCode ? { shareCode: demoCode } : {}) } });
   await prisma.travelMap.update({ where: { id: couple.id }, data: { ...mapSetUp, passportColour: COUPLE_MAP.passportColour, upgradedAt: new Date(now.getTime() - 2 * MINUTE_MS) } });
   await prisma.travelMap.update({ where: { id: family.id }, data: { ...mapSetUp, passportColour: FAMILY_MAP.passportColour, upgradedAt: new Date(now.getTime() - MINUTE_MS) } });
 
@@ -376,22 +423,26 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
   // The travel: Hannah's three maps, then each friend's
   const counts = {};
   const histories = [
-    { label: HANNAH.mapName, history: HANNAH_HISTORY, map: main, userId: hannahId, seeds: { photos: 2026, positions: 1405 } },
+    { label: HANNAH.mapName, history: HANNAH_HISTORY, map: main, userId: hannahId, seeds: { photos: 2026, positions: 1405 }, keepPicture: demoMapKeeps(places) },
     { label: COUPLE_MAP.name, history: COUPLE_MAP.history, map: couple, userId: hannahId, seeds: { photos: 1407, positions: 617 } },
     { label: FAMILY_MAP.name, history: FAMILY_MAP.history, map: family, userId: hannahId, seeds: { photos: 1802, positions: 319 } },
     ...FRIENDS.map((friend, i) => ({ label: friend.mapName, history: friend.history, map: friendMaps[friend.key], userId: friendIds[friend.key], seeds: { photos: 500 + i, positions: 900 + i } })),
   ];
   let gameId = null;
+  let gameLandmarks = [];
   // Each map's photos (in the order taken) and trips, for the proofs, shared trips and copies
   const photosOn = {};
   const tripsOn = {};
-  for (const { label, history, map, userId, seeds } of histories) {
+  for (const { label, history, map, userId, seeds, keepPicture } of histories) {
     const ids = travellerIds[map.id] ?? { me: map.travellers[0].id };
-    const made = await seedTravelHistory({ history, mapId: map.id, userId, travellerIds: ids, splitUk: true, pictureDirs, seeds, label });
+    const made = await seedTravelHistory({ history, mapId: map.id, userId, travellerIds: ids, splitUk: true, pictureDirs, keepPicture, seeds, label });
     counts[label] = { trips: made.trips, places: made.places, photos: made.photos, moments: made.moments, oneShots: made.oneShots };
     photosOn[map.id] = made.made;
     tripsOn[map.id] = made.tripIds;
-    if (map.id === main.id) gameId = made.gameId;
+    if (map.id === main.id) {
+      gameId = made.gameId;
+      gameLandmarks = made.gameLandmarks;
+    }
     log(`✅ ${label}: ${made.trips} trips, ${made.places} places, ${made.photos} photos, ${made.moments} moments, ${made.oneShots} One Shots`);
   }
   // Someone's own map (Hannah's main one), and the map their challenges count (Ben's: the couple's)
@@ -420,17 +471,19 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
 
   // The friends' scores on Hannah's guess game
   if (gameId) {
+    // As many rounds' points as the game has (fewer while place pictures are still to come)
     for (const [i, play] of HANNAH_HISTORY.guessGame.plays.entries()) {
       const finishedAt = new Date(now.getTime() - (i * 3 + 2) * DAY_MS);
+      const points = play.points.slice(0, gameLandmarks.length);
       await prisma.guessPlay.create({
-        data: { gameId, points: play.points, score: play.points.reduce((sum, p) => sum + p, 0), name: play.name, finishedAt, createdAt: new Date(finishedAt.getTime() - 6 * MINUTE_MS) },
+        data: { gameId, points, score: points.reduce((sum, p) => sum + p, 0), name: play.name, finishedAt, createdAt: new Date(finishedAt.getTime() - 6 * MINUTE_MS) },
       });
     }
   }
 
   // The friends challenges, one of every kind, each counting its people's maps
   const challenges = [];
-  for (const spec of SHOWCASE_CHALLENGES) challenges.push(await makeChallenge(spec, { now, userOf, challengeMapOf, photosOn }));
+  for (const spec of SHOWCASE_CHALLENGES) challenges.push(await makeChallenge(spec, { now, userOf, challengeMapOf, photosOn, joinCode: joinCodeOf(spec) }));
   // Each board counted now, and those past their final count settled (docs/JOBS.md job 23), so
   // a challenge Hannah has won earns its badge with the rest below, never as a first visit's pop-up
   for (const challenge of challenges) await challengeBoard(challenge, { now });
@@ -441,14 +494,14 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
     await prisma.vsGroup.create({
       data: {
         title: spec.title,
-        joinCode: normaliseShareCode(spec.code),
+        joinCode: joinCodeOf(spec),
         createdById: userOf(spec.by),
         members: { create: spec.people.map((key, i) => ({ userId: userOf(key), mapId: ownMapOf(key), joinedAt: new Date(now.getTime() - (30 - i) * DAY_MS) })) },
       },
     });
   }
 
-  await seedAccountExtras({ now, hannahId, userOf, friendIds, family, travellerIds, photosOn, tripsOn, benMapId: friendMaps.ben.id });
+  await seedAccountExtras({ now, live, hannahId, userOf, friendIds, family, travellerIds, photosOn, tripsOn, benMapId: friendMaps.ben.id });
 
   // Badges and goals awarded quietly, a few days back, so no pop-up greets the first visit
   const earlier = new Date(now.getTime() - 3 * DAY_MS);
@@ -458,8 +511,12 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
     await prisma.badgeAward.updateMany({ where: { mapId }, data: { earnedAt: earlier } });
   }
 
-  log(`✅ The showcase: ${HANNAH.email} (First Class, three maps) and ${FRIENDS.length} friends, every password ${SHOWCASE_PASSWORD}${portraits ? `, ${portraits} passport photos` : ''}`);
-  return { created: true, email: HANNAH.email, counts, portraits, replaced: replaced > 0, mapIds: { main: main.id, couple: couple.id, family: family.id } };
+  // The demo map's share link: the live site's, or the dev server's
+  const { shareCode } = await prisma.travelMap.findUniqueOrThrow({ where: { id: main.id }, select: { shareCode: true } });
+  const demoLink = `${live ? BusinessSiteUrl : DEV_SITE}/shared/${formatShareCode(shareCode)}`;
+  log(`✅ The showcase: ${HANNAH.email} (First Class, three maps) and ${FRIENDS.length} friends${live ? '' : `, every password ${password}`}${portraits ? `, ${portraits} passport photos` : ''}`);
+  log(`🔗 The demo map: ${demoLink}`);
+  return { created: true, email: HANNAH.email, counts, portraits, replaced: replaced > 0, demoLink, password, mapIds: { main: main.id, couple: couple.id, family: family.id } };
 }
 
 /**
@@ -469,12 +526,15 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
 export const pickPhoto = (photos, { trip, picture, landmark, index = 0 }) =>
   photos.filter((p) => !p.hidden && (trip ? p.trip === trip : true) && (picture ? p.slug === picture : true) && (landmark ? p.landmark === landmark : true))[index];
 
+// A showcase account's plan on the live site: granted for life, as the special accounts' are
+const liveGrant = (userId, { plan, extraMaps }) => ({ userId, plan, startsAt: new Date(), endsAt: FOR_LIFE_ENDS_AT, extraMaps, reason: 'Showcase account (the demo map)' });
+
 // A day in the data at a time of day, UTC
 const dayAt = (iso, hour = 10) => new Date(`${iso}T${String(hour).padStart(2, '0')}:00:00.000Z`);
 
 // One friends challenge: checked as the site checks one, its people joined a day or so apart
 // (the starter first), a list's things, and the photos added as proofs
-async function makeChallenge(spec, { now, userOf, challengeMapOf, photosOn }) {
+async function makeChallenge(spec, { now, userOf, challengeMapOf, photosOn, joinCode }) {
   const parsed = parseChallengeInput({
     title: spec.title,
     measure: spec.measure,
@@ -494,7 +554,7 @@ async function makeChallenge(spec, { now, userOf, challengeMapOf, photosOn }) {
   const challenge = await prisma.friendChallenge.create({
     data: {
       ...parsed.data,
-      joinCode: normaliseShareCode(spec.code),
+      joinCode,
       createdById: userOf(spec.by),
       createdAt,
       entries: {
@@ -553,9 +613,11 @@ async function markHannahSeen(challenge, spec, { now, userOf, hannahId }) {
 }
 
 // The rest of Hannah's account: gifts she bought, friends she invited, her print shop orders, a
-// map in the bin, and Ben's request for copies of the family's safari on his own map
-async function seedAccountExtras({ now, hannahId, userOf, friendIds, family, travellerIds, photosOn, tripsOn, benMapId }) {
-  for (const gift of HANNAH_GIFTS) {
+// map in the bin, and Ben's request for copies of the family's safari on his own map. On the live
+// site none of the made-up money (gifts, orders, the referral credit: the admin's numbers would
+// count them, and an unused gift code works), and her invite code is a random one
+async function seedAccountExtras({ now, live, hannahId, userOf, friendIds, family, travellerIds, photosOn, tripsOn, benMapId }) {
+  for (const gift of live ? [] : HANNAH_GIFTS) {
     const paidAt = dayAt(gift.paidOn, 11);
     let redeemed = {};
     if (gift.redeemedBy) {
@@ -584,10 +646,10 @@ async function seedAccountExtras({ now, hannahId, userOf, friendIds, family, tra
   }
 
   // Her invite code, the friends who joined with it, and the month's credit Leo's payment gave
-  const code = await prisma.promoCode.create({ data: { code: referralCodeFor(HANNAH.name, Buffer.from([7, 19, 3, 26])), label: REFERRAL_LABEL, ownerId: hannahId }, select: { id: true } });
+  const code = await prisma.promoCode.create({ data: { code: referralCodeFor(HANNAH.name, live ? undefined : Buffer.from([7, 19, 3, 26])), label: REFERRAL_LABEL, ownerId: hannahId }, select: { id: true } });
   for (const key of HANNAH_INVITES.joined) await prisma.profile.update({ where: { userId: friendIds[key] }, data: { promoCodeId: code.id } });
   const subscription = await prisma.subscription.findUnique({ where: { userId: hannahId } });
-  for (const { friend, on } of HANNAH_INVITES.paid) {
+  for (const { friend, on } of live ? [] : HANNAH_INVITES.paid) {
     const reward = referralRewardFor({ subscription, now });
     const at = dayAt(on, 15);
     await prisma.referralReward.create({
@@ -595,7 +657,7 @@ async function seedAccountExtras({ now, hannahId, userOf, friendIds, family, tra
     });
   }
 
-  for (const order of HANNAH_SHOP_ORDERS) {
+  for (const order of live ? [] : HANNAH_SHOP_ORDERS) {
     const product = SHOP_PRODUCTS.find((p) => p.key === order.productKey);
     const variant = product?.variants.find((v) => v.size === order.size && (order.frame ? v.frame === order.frame : true));
     const recipient = parseRecipient(order.recipient);

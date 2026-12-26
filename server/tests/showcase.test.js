@@ -10,10 +10,11 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/prisma.js', () => ({ prisma: {} }));
 vi.mock('../src/auth.js', () => ({ deleteUserMedia: vi.fn(), disableAuthEmails: vi.fn() }));
 
-const { pickPhoto, SHOWCASE_EMAILS, SHOWCASE_HISTORIES, showcaseLandmarkSlugs, showcasePeoplePictures, signatureFor } = await import('../prisma/seed/showcase.js');
-const { isPeoplePicture, MEDIA_PICTURE_DIRS, plannedHistoryPhotos, readShot } = await import('../prisma/seed/travelHistory.js');
+const { demoMapKeeps, onDemoMap, pickPhoto, SHOWCASE_EMAILS, SHOWCASE_HISTORIES, showcaseLandmarkSlugs, showcasePeoplePictures, signatureFor } = await import('../prisma/seed/showcase.js');
+const { isPeoplePicture, keptHistoryPhotos, MEDIA_PICTURE_DIRS, plannedHistoryPhotos, readShot } = await import('../prisma/seed/travelHistory.js');
 const data = await import('../prisma/seed/data/showcase.js');
 const { BusinessUrl } = await import('../src/utils/constants/siteConstants.js');
+const { LICENCES, LANDMARK_PHOTOS } = await import('../../client/src/utils/map/landmarkPhotos.js');
 const { LANDMARKS } = await import('../prisma/seed/data/landmarks.js');
 const { UNESCO_LANDMARKS } = await import('../prisma/seed/data/landmarksUnesco.js');
 const { COUNTRIES } = await import('../prisma/seed/data/countries.js');
@@ -31,6 +32,9 @@ const { cleanMapSettings } = await import('../src/utils/mapSettings.js');
 const { CHALLENGE_MEASURES, challengeStatus, parseChallengeInput } = await import('../src/utils/challenges.js');
 const { SHOP_PRODUCTS } = await import('../src/utils/constants/shopProducts.js');
 const { parseRecipient } = await import('../src/utils/shop.js');
+
+// Hannah's address before the site's domain
+const HANNAH_OLD = 'hannahtaylor@gmail.com';
 
 const read = (file) => JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data', file), 'utf8'));
 const airports = read('airports.json');
@@ -176,17 +180,18 @@ describe('the showcase’s data', () => {
     expect(data.BEN_TRAVELLER.lastName).toBe('Taylor');
   });
 
-  it('gives every challenge and Vs group a join code the site reads, her friends ordinary addresses made of their names and Hannah one on the site’s domain', () => {
+  it('gives every challenge and Vs group a join code the site reads, and everyone an address on the site’s own domain, her friends’ made of their names', () => {
     const codes = [...data.SHOWCASE_CHALLENGES.map((c) => c.code), ...data.SHOWCASE_VS_GROUPS.map((g) => g.code)].map(normaliseShareCode);
     expect(codes.every(Boolean)).toBe(true);
     expect(new Set(codes).size).toBe(codes.length);
-    expect(data.FRIENDS.map((p) => p.email)).toEqual(data.FRIENDS.map((p) => `${p.name.toLowerCase().replace(/[^a-z]/g, '')}@gmail.com`));
-    expect(data.SHOWCASE_SHARING.invites.every((i) => i.email.endsWith('@gmail.com'))).toBe(true);
-    // Hannah's is on the site's own domain: her main map is the demo map shared from the live site
+    // On the site's own domain (26 Dec 2026): Hannah's main map is the demo map shared from the
+    // live site, and no stranger has one of these addresses to get her invites
+    expect(data.FRIENDS.map((p) => p.email)).toEqual(data.FRIENDS.map((p) => `${p.name.toLowerCase().replace(/[^a-z]/g, '')}@${BusinessUrl}`));
+    expect(data.SHOWCASE_SHARING.invites.every((i) => i.email.endsWith(`@${BusinessUrl}`))).toBe(true);
     expect(data.HANNAH.email).toBe(`hannah@${BusinessUrl}`);
     // The earlier addresses, which the next run removes: the first runs' (ones no real person has)
-    // and Hannah's old one, none of them in use now
-    expect(data.OLD_SHOWCASE_EMAILS.filter((email) => !email.endsWith('@example.com'))).toEqual(['hannahtaylor@gmail.com']);
+    // and the Gmail ones before the domain, none of them in use now
+    expect(data.OLD_SHOWCASE_EMAILS.filter((email) => !email.endsWith('@example.com'))).toEqual([HANNAH_OLD, ...data.FRIENDS.map((p) => p.email.replace(`@${BusinessUrl}`, '@gmail.com'))]);
     expect(data.OLD_SHOWCASE_EMAILS.some((email) => SHOWCASE_EMAILS.includes(email))).toBe(false);
     expect(new Set(SHOWCASE_EMAILS).size).toBe(SHOWCASE_EMAILS.length);
     expect(data.HANNAH_GUESS_GAME.plays.every((p) => p.points.length === data.HANNAH_GUESS_GAME.landmarks.length && p.points.every((n) => n >= 0 && n <= 1000))).toBe(true);
@@ -359,5 +364,78 @@ describe('the showcase’s signatures', () => {
       expect(parseSignature(signatureFor(name)).value).toBe(signatureFor(name));
     }
     expect(new Set(names.map(signatureFor)).size).toBe(names.length);
+  });
+});
+
+// 26 Dec 2026, the user's wish: "the lighter live version of Hannah". Her main map is the demo
+// map, shared from the live site, so it shows no photo whose licence asks for a credit beside it.
+describe('the demo map, Hannah’s main one', () => {
+  const history = data.HANNAH_HISTORY;
+  const planned = plannedHistoryPhotos({ trips: history.trips, loose: history.loosePhotos, seed: 2026 });
+  const { photos, ticks } = keptHistoryPhotos(planned, onDemoMap);
+  const licence = (slug) => LICENCES[LANDMARK_PHOTOS[slug][3]][0];
+  const free = (slug) => ['Public domain', 'CC0'].includes(licence(slug));
+  const landmarkPictures = new Set(planned.map((p) => p.slug).filter((slug) => !isPeoplePicture(slug)));
+
+  it('keeps her photos of people, her free landmark pictures and the place pictures, and nothing else', () => {
+    expect(data.HANNAH_FREE_PICTURES.every(free)).toBe(true);
+    // Every free picture she has is kept, and each place picture stands in for one that needs a credit
+    expect([...landmarkPictures].filter(free).sort()).toEqual([...data.HANNAH_FREE_PICTURES].sort());
+    expect(data.SHOWCASE_PLACE_PICTURES.filter((slug) => !landmarkPictures.has(slug) || free(slug))).toEqual([]);
+    expect(new Set(data.SHOWCASE_PLACE_PICTURES).size).toBe(data.SHOWCASE_PLACE_PICTURES.length);
+    expect(photos.filter((p) => !isPeoplePicture(p.slug) && !free(p.slug) && !data.SHOWCASE_PLACE_PICTURES.includes(p.slug))).toEqual([]);
+    expect(photos.length).toBeGreaterThan(300);
+    expect(photos.length).toBeLessThan(450);
+  });
+
+  it('keeps a photo on every trip taken, the guess game whole and her first trip abroad’s row of four', () => {
+    for (const trip of history.trips.filter((t) => t.status !== 'PLANNED')) expect(photos.some((p) => p.trip === trip.key), trip.key).toBe(true);
+    for (const slug of history.guessGame.landmarks) expect(photos.some((p) => p.landmark === slug), slug).toBe(true);
+    const first = history.moments.find((m) => m.title === 'My first trip abroad');
+    expect(first.photos).toHaveLength(4);
+    for (const pick of first.photos) expect(photos.some((p) => p.landmark === pick.landmark && p.trip === pick.trip), pick.landmark).toBe(true);
+  });
+
+  it('keeps every photo her moments, One Shots and bucket list show', () => {
+    const picks = [
+      ...history.moments.flatMap((m) => [m.photos].flat().map((pick) => ({ ...pick, of: m.title }))),
+      ...(history.oneShots ?? []).flatMap((o) => [o.photos].flat().map((pick) => ({ trip: o.trip, ...pick, of: o.title }))),
+      ...(history.bucketList ?? []).flatMap((b) => [b.tick?.photos].flat().map((pick) => ({ ...pick, of: b.title }))),
+    ].filter((pick) => pick && (pick.picture || pick.landmark || pick.look));
+    const kept = (pick) =>
+      photos.some((p) => (pick.picture ? p.slug === pick.picture : true) && (pick.landmark ? p.landmark === pick.landmark : true) && (pick.look ? p.look === pick.look : true) && (pick.trip ? p.trip === pick.trip : true));
+    expect(picks.filter((pick) => !kept(pick)).map((pick) => `${pick.of}: ${pick.picture ?? pick.landmark ?? pick.look}`)).toEqual([]);
+  });
+
+  it('ticks each landmark it leaves with no photo "been here", once, so the passport keeps it', () => {
+    const keptAt = new Set(photos.map((p) => p.landmark).filter(Boolean));
+    const leftOut = new Set(planned.map((p) => p.landmark).filter((slug) => slug && !keptAt.has(slug)));
+    expect(leftOut.size).toBeGreaterThan(50);
+    expect(ticks.map((t) => t.landmark).sort()).toEqual([...leftOut].sort());
+    expect(ticks.every((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.on))).toBe(true);
+  });
+
+  it('keeps every photo, and ticks nothing, when everything is kept', () => {
+    expect(keptHistoryPhotos(planned, () => true)).toEqual({ photos: planned, ticks: [] });
+  });
+
+  it('with only some place pictures in, keeps those and ticks the landmarks of the ones still to come', () => {
+    // The live site's first demo map (26 Dec 2026) had only Santorini's
+    const keep = demoMapKeeps(['santorini']);
+    const few = keptHistoryPhotos(planned, keep);
+    expect(few.photos.every((p) => isPeoplePicture(p.slug) || data.HANNAH_FREE_PICTURES.includes(p.slug) || p.slug === 'santorini')).toBe(true);
+    expect(few.photos.some((p) => p.slug === 'santorini')).toBe(true);
+    const ticked = new Set(few.ticks.map((t) => t.landmark));
+    // (a picture standing for something else, the northern lights, is at no landmark to tick)
+    const waiting = data.SHOWCASE_PLACE_PICTURES.filter((slug) => slug !== 'santorini' && planned.some((p) => p.landmark === slug));
+    expect(waiting.length).toBeGreaterThan(25);
+    expect(waiting.filter((slug) => !few.photos.some((p) => p.landmark === slug) && !ticked.has(slug))).toEqual([]);
+    expect(few.photos.length).toBeLessThan(photos.length);
+    // The guess game's fill-ins, free pictures with a photo kept, cover the rounds still to come
+    const fillIns = history.guessGame.fillIns;
+    expect(fillIns.filter((slug) => !data.HANNAH_FREE_PICTURES.includes(slug) || !few.photos.some((p) => p.landmark === slug))).toEqual([]);
+    expect(fillIns.length).toBeGreaterThanOrEqual(history.guessGame.landmarks.length - 1);
+    // And all of them in is the whole demo map
+    expect(keptHistoryPhotos(planned, demoMapKeeps(data.SHOWCASE_PLACE_PICTURES))).toEqual({ photos, ticks });
   });
 });

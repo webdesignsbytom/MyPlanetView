@@ -195,6 +195,12 @@ test.describe('The home page', () => {
       expect(alts.length).toBeGreaterThanOrEqual(16);
       for (const alt of alts) expect(alt.length).toBeGreaterThan(10);
       await loadEveryPicture(page);
+      // 26 Dec 2026, the user's wish: the badges picture is the share card's look with the badges on
+      // it, in one piece that fits the frame
+      await expect(sections(page).locator('[data-home-shot="badges"] img')).toHaveAttribute('alt', /^The Ten countries badge’s share card/);
+      // The collecting pictures in the user's order (26 Dec 2026, "swap these two around", twice)
+      const keys = await sections(page).locator('[data-home-shot]').evaluateAll((all) => all.map((shot) => shot.getAttribute('data-home-shot')));
+      expect(keys.slice(keys.indexOf('passport'), keys.indexOf('starry') + 1)).toEqual(['passport', 'countrymap', 'stats', 'flights', 'badges', 'starry']);
       // The plans in the visitor's currency (pounds here), the yearly price as its month
       await expect(page.locator('[data-home-plan="REGULAR"] [data-home-plan-price]')).toHaveText('£4.00 a month, paid yearly');
       await expect(page.locator('[data-home-plan="PREMIUM"] [data-home-plan-price]')).toHaveText('£5.34 a month, paid yearly');

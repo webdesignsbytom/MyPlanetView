@@ -432,8 +432,12 @@ test.describe('The scrapbook page', () => {
       expect(right).toBeLessThanOrEqual(width + 1);
     }
 
+    // Picked from far down the picker, the book opens from the top of the page
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     await picker.getByRole('button', { name: 'Choose Ivory keepsake' }).click();
     await expect(sightCards(page)).toHaveCount(25, OPENED);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await expect(page.locator('[data-scrapbook-seen]')).toHaveAttribute('data-scrap-design', 'keepsake');
     await expect(page.locator('[data-scrapbook-cover]')).toHaveAttribute('data-design', 'keepsake');
     // Its pages in its paper
@@ -454,6 +458,7 @@ test.describe('The scrapbook page', () => {
     await expect(picker.getByRole('button', { name: 'Ivory keepsake: your book' })).toHaveAttribute('aria-pressed', 'true');
     await picker.getByRole('button', { name: 'Keep this book' }).click();
     await expect(page.locator('[data-scrapbook-seen]')).toHaveAttribute('data-scrap-design', 'keepsake');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await page.locator('[data-scrap-change-book]').click();
     await picker.getByRole('button', { name: 'Choose Black album' }).click();
     await expect(page.locator('[data-scrapbook-seen]')).toHaveAttribute('data-scrap-design', 'night');

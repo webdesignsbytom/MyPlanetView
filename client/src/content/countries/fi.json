@@ -7,7 +7,7 @@
   "summary": "Lakes, forests and saunas, design-minded Helsinki, and Lapland's snow, reindeer and northern lights.",
   "overview": [
     "Finland is a country of forests and lakes, nearly 188,000 of them, with Helsinki on the southern coast and Lapland reaching far above the Arctic Circle. Helsinki is compact and built around the sea, with market halls, design shops, modern libraries and saunas, and a fortress on islands a short ferry ride from the market square. Inland, the Lakeland is the country of summer cottages; in the north are low, rounded fells, reindeer and the Sámi homeland.",
-    "Finland is calm, safe and expensive, and things work: trains run on time and cards are taken almost everywhere. The sauna is part of everyday life, in homes, hotels and lakeside cabins, and Finnish sauna culture is on UNESCO's list of intangible heritage. Finnish and Swedish are both official, so signs in the south and west are often in both."
+    "Finland is calm, safe and expensive, and things work: most trains run on time and cards are taken almost everywhere. The sauna is part of everyday life, in homes, hotels and lakeside cabins, and Finnish sauna culture is on UNESCO's list of intangible heritage. Finnish and Swedish are both official, so signs in the south and west are often in both."
   ],
   "whenToGo": {
     "stripLabel": "Helsinki, the south coast and the Lakeland. Lapland, in the far north, differs a lot and has a strip of its own below.",
@@ -16,7 +16,7 @@
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "March and April bring bright, snowy days in the north, the best time for skiing in Lapland. The snow melts in the south in April and in the north in May, and the birch trees come into leaf in late May. Vappu, on 1 May, is the first big party of the year."
+        "text": "March and April bring bright, snowy days in the north, the best time for skiing in Lapland. The snow melts in the south in April and in the north in May, and the birch trees come into leaf in May, about a month later in the far north. Vappu, on 1 May, is the first big party of the year."
       },
       {
         "name": "Summer",
@@ -26,7 +26,7 @@
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "In September, ruska, the autumn colours, turns Lapland's fells red and gold, and the northern lights return. The south is crisp in September, then grey and wet; November is the darkest, dullest month before the snow."
+        "text": "In September, ruska, the autumn colours, turns Lapland's fells red and gold, and the northern lights return. The south is crisp in September, then grey and wet, and by November the days are short and dark, with little sun before the snow comes."
       },
       {
         "name": "Winter",
@@ -34,7 +34,7 @@
         "text": "Cold and snowy, especially inland and in the north, where −20°C or colder is common. Helsinki has about six hours of daylight in December, and in northern Lapland the sun doesn't rise for weeks (kaamos). The season for husky and reindeer safaris, skiing and the northern lights."
       }
     ],
-    "weather": "Cold, snowy winters and short, mild summers, with the Baltic softening the south coast a little. Lapland is usually under snow from about November to early May. Summer days can reach the high 20s, while in winter the south usually stays a few degrees below freezing and the north far colder.",
+    "weather": "Cold, snowy winters and short, mild summers, with the Baltic softening the south coast a little. Lapland is usually under snow from about November to May. Summer days can reach the high 20s, while in winter the south usually stays a few degrees below freezing and the north far colder.",
     "festivals": [
       {
         "name": "Vappu (May Day)",
@@ -60,9 +60,9 @@
       {
         "name": "Helsinki Festival",
         "place": "Helsinki",
-        "when": "Usually from late August to early September",
+        "when": "Usually from mid-August to early September",
         "months": [8, 9],
-        "text": "Two weeks of music, theatre, dance and art across the city, including a night when galleries and venues stay open late."
+        "text": "Nearly three weeks of music, theatre, dance and art across the city, including a night when galleries and venues stay open late."
       },
       {
         "name": "Independence Day",
@@ -82,7 +82,7 @@
     "regions": [
       {
         "name": "Helsinki and the south coast",
-        "text": "Helsinki is good all year, with museums, saunas and the island fortress of Suomenlinna. Ferries cross to Tallinn in about two hours and to Stockholm overnight. Porvoo, a small old town of wooden houses, is an easy day trip."
+        "text": "Helsinki is good all year, with museums, saunas and the island fortress of Suomenlinna. Ferries cross to Tallinn in two to three hours and to Stockholm overnight. Porvoo, a small old town of wooden houses, is an easy day trip."
       },
       {
         "name": "The Lakeland",
@@ -95,7 +95,7 @@
       {
         "name": "Lapland",
         "months": ["good", "best", "best", "good", "avoid", "good", "good", "best", "best", "good", "good", "good"],
-        "text": "Rovaniemi, on the Arctic Circle, and ski resorts such as Levi, Ylläs and Saariselkä are busiest from December to March, with northern lights, husky and reindeer safaris, and Christmas trips in December. In the far north, the sun doesn't set from about mid-May to late July and doesn't rise from late November to mid-January. Ruska colours the fells in early September; in May, the thaw closes many places between seasons, and June and July bring the mosquitoes."
+        "text": "Rovaniemi, on the Arctic Circle, and ski resorts such as Levi, Ylläs and Saariselkä are busiest from December to March, with northern lights, husky and reindeer safaris, and Christmas trips in December. In the far north, the sun doesn't set from about mid-May to late July and doesn't rise from late November to mid-January. Ruska colours the fells in September; in May, the thaw closes many places between seasons, and June and July bring the mosquitoes."
       }
     ]
   },
@@ -103,7 +103,7 @@
     "greetings": "A firm handshake with eye contact, and first names soon after. \"Moi\" or \"hei\" says hello. Finns keep a little more personal space than many, speak quietly in public and don't need small talk: a silence is comfortable, not awkward.",
     "etiquette": [
       "In the sauna, shower first and sit on a small towel or a paper seat cover, and ask before you throw more water on the stones. Public saunas are usually single-sex and without swimsuits; mixed ones use swimsuits or towels. Cooling off in a lake, the sea or a hole in the ice is part of the ritual.",
-      "Everyman's right (jokamiehenoikeus) lets anyone walk, ski, pick berries and mushrooms and camp briefly in the countryside, away from homes. Lighting a fire isn't included: use marked fireplaces and respect fire warnings.",
+      "Everyman's right, now called jokaisenoikeus (everyone's right) in Finnish, lets anyone walk, ski, pick berries and mushrooms and camp briefly in the countryside, away from homes. Lighting a fire isn't included: use marked fireplaces and respect fire warnings.",
       "Reindeer wander onto Lapland's roads, often at dusk. Slow down when you see one, as others are usually close by.",
       "Wine and spirits are sold at the state shops, Alko. Supermarkets sell beer and other lighter drinks, only between 9 am and 9 pm.",
       "Take your shoes off when you go into someone's home."
@@ -113,7 +113,7 @@
     "food": [
       {
         "name": "Karjalanpiirakka",
-        "text": "Karelian pies: thin rye crusts filled with rice porridge, eaten warm with egg butter, at breakfast or as a snack."
+        "text": "Karelian pies: thin rye crusts filled with rice porridge, one of Finland's best-loved savoury pastries, eaten warm with egg butter."
       },
       {
         "name": "Lohikeitto",
@@ -125,7 +125,7 @@
       },
       {
         "name": "Ruisleipä",
-        "text": "Dark, sour rye bread, eaten with almost every meal; in the west it's often a flat round with a hole in the middle."
+        "text": "Dark, sour rye bread, Finland's favourite bread and part of many meals; in the west it's often a flat round with a hole in the middle."
       },
       {
         "name": "Korvapuusti",
@@ -141,7 +141,7 @@
       "intro": "Finnish isn't related to Swedish or the other Nordic languages. Every letter is pronounced, the stress always falls on the first syllable, and ä sounds like the \"a\" in \"cat\". Most Finns speak good English.",
       "items": [
         { "phrase": "Moi / Hei", "say": "moy / hey", "meaning": "Hi" },
-        { "phrase": "Hyvää huomenta", "say": "HEW-vah HWOH-men-tah", "meaning": "Good morning" },
+        { "phrase": "Hyvää huomenta", "say": "HEW-va HWOH-men-tah", "meaning": "Good morning" },
         { "phrase": "Kiitos", "say": "KEE-toss", "meaning": "Thank you; also \"please\" after a request" },
         { "phrase": "Anteeksi", "say": "AHN-tek-see", "meaning": "Excuse me; sorry" },
         { "phrase": "Kyllä / Ei", "say": "KEWL-la / ay", "meaning": "Yes / No" },

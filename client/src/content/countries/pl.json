@@ -54,7 +54,7 @@
         "place": "Gdańsk",
         "when": "Usually three weeks from late July into August",
         "months": [7, 8],
-        "text": "A fair with roots in the 13th century, now hundreds of stalls of crafts, antiques, amber and food spread through the old town, with concerts in the evenings."
+        "text": "A fair with roots in the 13th century, now about a thousand stalls of crafts, antiques, amber and food spread through the old town, with concerts in the evenings."
       },
       {
         "name": "Warsaw Uprising anniversary",
@@ -73,8 +73,8 @@
       {
         "name": "Christmas markets and Wigilia",
         "place": "Kraków, Wrocław, Gdańsk and Warsaw",
-        "when": "Markets usually from late November to late December; Wigilia on 24 December",
-        "months": [11, 12],
+        "when": "Markets usually from late November into early January; Wigilia on 24 December",
+        "months": [11, 12, 1],
         "text": "Market stalls of crafts, grilled cheese and mulled wine on the old town squares. Wigilia, the Christmas Eve supper of meat-free dishes such as carp and beetroot soup with small dumplings, traditionally starts when the first star appears."
       }
     ],
@@ -105,10 +105,10 @@
     "greetings": "A handshake when you meet, and \"dzień dobry\" as you walk into a shop or a lift. Address people as \"Pan\" (Mr) or \"Pani\" (Mrs, Ms) until you're invited to use first names.",
     "etiquette": [
       "Most shops are closed on Sundays by law, apart from a handful of trading Sundays a year, such as those before Christmas and Easter. Petrol station shops and some small shops stay open.",
-      "Take your shoes off when you go into someone's home.",
+      "Offer to take your shoes off when you go into someone's home.",
       "Drinking alcohol in public places, such as streets, squares and parks, is against the law and can bring a fine.",
       "Use a crossing if there's one within 100 m, and cross only on green: police fine people for jaywalking.",
-      "Drivers must keep dipped headlights on day and night all year.",
+      "Drivers must keep their lights on day and night all year: daytime running lights by day, dipped headlights after dark.",
       "At Auschwitz-Birkenau and other memorials, dress and behave as you would at a place of mourning."
     ],
     "tipping": "About 10% in restaurants with table service, for good service; check first whether service is already on the bill. Be careful saying \"dziękuję\" (thank you) as you hand over the money: it can be taken to mean \"keep the change\".",
@@ -132,7 +132,7 @@
       },
       {
         "name": "Milk bars (bary mleczne)",
-        "text": "Simple, cheap canteens that date from communist times and still serve home cooking: soups, pierogi and potato pancakes."
+        "text": "Simple, cheap canteens that spread in communist times and still serve home cooking: soups, pierogi and potato pancakes."
       },
       {
         "name": "Pączki and sernik",

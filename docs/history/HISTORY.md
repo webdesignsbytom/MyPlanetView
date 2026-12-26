@@ -173,6 +173,8 @@ Built 29 Nov 2026. One link box (`ShareLinkBox`) and one dialog (`ShareCardDialo
 
 `/countries` and `/countries/<slug>`: the poster, an overview, when to go (a 12-month strip), culture, practical facts, landmarks and the Travel Desk. Written for the site, never copied from Wikipedia or Wikivoyage, with no climate tables. Published in batches, only once the user has checked them. Twelve "Where to go in <month>" pages, each published only once checked and with at least three countries.
 
+Travel by continent (26 Dec 2026): the index moved to `/travel` and shows a card per continent, each drawn from the map, so it loads no posters. Each continent has its own page of guides (`/travel/europe`), the guides moved to `/travel/<continent>/<slug>` (Antarctica's at `/travel/antarctica`), and the old `/countries` addresses redirect there.
+
 ### The daily landmark (job 16)
 
 `/daily`: one model a day, the same for everyone, guess the country in six tries. No number on it since 19 Dec 2026; scores are kept in the browser.
