@@ -7,6 +7,8 @@ import FooterNavSection from '@/components/footer/FooterNavSection';
 import FooterContactSection from '@/components/footer/FooterContactSection';
 import FooterCopyrightSection from '@/components/footer/FooterCopyrightSection';
 import FooterLogoSection from '@/components/footer/FooterLogoSection';
+import FooterSlimLine from '@/components/footer/FooterSlimLine';
+import { CONTACT_PAGE_URL, PRIVACY_POLICIES_PAGE_URL, TERMS_AND_CONDITIONS_PAGE_URL } from '@/utils/constants/routes';
 import { openCookieSettings } from '@/utils/analytics/consent';
 import { CompanyEmailAddress, CompanyName, CompanyTagLine, DEVELOPER_URL } from '@/utils/constants/constants';
 import { SiteLookContext } from '@/components/site/siteLook';
@@ -118,6 +120,80 @@ describe('FooterCopyrightSection', () => {
     const link = document.querySelector(`a[href="${DEVELOPER_URL}"]`);
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer nofollow');
+  });
+});
+
+// The sign-in pages' footer (26 Dec 2026, the user's pick): one quiet line on the page's ground
+describe('FooterSlimLine', () => {
+  const showLine = () =>
+    render(
+      <MemoryRouter>
+        <FooterSlimLine />
+      </MemoryRouter>,
+    );
+
+  it('is the page’s contentinfo, linking the privacy policy, the terms and the contact page in that order', () => {
+    showLine();
+    const footer = screen.getByRole('contentinfo');
+    expect(footer.getAttribute('aria-label')).toBe(`${CompanyName} site footer`);
+    expect(footer.hasAttribute('data-slim-footer')).toBe(true);
+    const links = [...footer.querySelectorAll('nav a')].map((a) => [a.textContent, a.getAttribute('href')]);
+    expect(links).toEqual([
+      ['Privacy', PRIVACY_POLICIES_PAGE_URL],
+      ['Terms', TERMS_AND_CONDITIONS_PAGE_URL],
+      ['Contact', CONTACT_PAGE_URL],
+    ]);
+    expect(footer.querySelector('nav').getAttribute('aria-label')).toBe('Privacy, terms and contact');
+  });
+
+  it('says the build’s year in the pre-render and this year in the browser', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2031-03-01T12:00:00Z'));
+    try {
+      expect(
+        renderToString(
+          <MemoryRouter>
+            <FooterSlimLine />
+          </MemoryRouter>,
+        ),
+      ).toContain(`2026<!-- --> <!-- -->${CompanyName}`);
+      showLine();
+      expect(screen.getByText(`© 2031 ${CompanyName}`)).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // 26 Dec 2026, the user's pick: as the boarding pass's kicker, after plain underlined words were "really ugly"
+  // The words in the ground's heading colour (navy on the paper, where the gold reads at 2.6:1)
+  it('is the pass’s kicker on the page’s ground: spaced capitals in the heading colour between gold lines, gold dots, underlined only on hover', () => {
+    showLine();
+    const footer = screen.getByRole('contentinfo');
+    expect(footer.className).not.toContain('bg-');
+    const nav = footer.querySelector('nav');
+    for (const part of ['uppercase', 'text-xs', 'text-ground-title', 'sm:tracking-xl', 'sm:grid-cols-[1.5rem_auto_1.5rem]']) expect(nav.className.split(' ')).toContain(part);
+    const lines = [...nav.children].filter((child) => child.tagName === 'SPAN');
+    expect(lines.length).toBe(2);
+    for (const line of lines) {
+      expect(line.getAttribute('aria-hidden')).toBe('true');
+      expect(line.className.split(' ')).toEqual(expect.arrayContaining(['h-px', 'bg-ground-gold']));
+    }
+    for (const link of footer.querySelectorAll('a')) {
+      const classes = link.className.split(' ');
+      expect(classes).toContain('hover:underline');
+      expect(classes).not.toContain('underline');
+    }
+    const dots = [...footer.querySelectorAll('span')].filter((span) => span.textContent === '·');
+    expect(dots.length).toBe(2);
+    for (const dot of dots) {
+      expect(dot.getAttribute('aria-hidden')).toBe('true');
+      expect(dot.className).toBe('text-ground-gold');
+    }
+    // the © under the links, smaller and fainter
+    const copyright = footer.querySelector('p');
+    expect(nav.compareDocumentPosition(copyright) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(copyright.className.split(' ')).toEqual(expect.arrayContaining(['text-2xs', 'uppercase', 'text-ground-muted']));
+    expect(footer.querySelector('.atlas-rule')).toBeNull();
   });
 });
 

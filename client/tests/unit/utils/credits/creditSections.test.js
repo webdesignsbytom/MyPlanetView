@@ -6,6 +6,7 @@ import * as landmarkPhotos from '@/utils/map/landmarkPhotos';
 import * as oneShotPhotos from '@/utils/oneShots/oneShotPhotos';
 import { POSTCARD_PHOTOS } from '@/utils/postcards/postcardPhotos';
 import festivals from 'virtual:country-festival-photos';
+import { countryPagePath } from '@/utils/countries/countryPages';
 import { FESTIVAL_PHOTOS } from '@/content/countries/festivalPhotos.generated';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
 import { HOME_HERO_PHOTOS, HOME_PAGE_PHOTOS, HOME_PLACES, HOME_ROW_PHOTOS, HOME_TITLE_PHOTOS } from '@/utils/home/destinations';
@@ -112,7 +113,8 @@ describe('creditSections', () => {
     const [first] = festivals;
     const item = find(sections, `festival:${first.key}`);
     expect(item.name).toBe(first.name);
-    expect(item.link.to).toBe(`/countries/${first.slug}`);
+    expect(item.link.to).toBe(countryPagePath(first.slug));
+    expect(item.link.to).toMatch(/^\/travel\/[a-z-]+\/[a-z-]+$/);
     expect(item.link.label).toMatch(/ guide$/);
     expect(item.picture.webp).toContain(`festivalPhotos/${first.key}-`);
     expect(FESTIVAL_PHOTOS[first.key]).toBeTruthy();

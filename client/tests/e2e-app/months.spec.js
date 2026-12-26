@@ -13,7 +13,7 @@ test.describe('Where to go, month by month', () => {
 
     // From the guides: Egypt is at its best in January, with its season and a festival
     const best = page.getByRole('region', { name: 'At their best in January', exact: true });
-    await expect(best.getByRole('link', { name: 'Egypt' })).toHaveAttribute('href', '/countries/egypt');
+    await expect(best.getByRole('link', { name: 'Egypt' })).toHaveAttribute('href', '/travel/africa/egypt');
     await expect(best).toContainText('Coptic Christmas');
     await expect(page.getByRole('region', { name: 'Also good in January' }).getByRole('link').first()).toBeVisible();
 
@@ -31,7 +31,7 @@ test.describe('Where to go, month by month', () => {
     await page.goto('/where-to-go/april');
     const hero = page.locator('header[data-month-hero]');
     await expect(hero.getByRole('heading', { level: 1, name: 'Where to go in April' })).toBeVisible();
-    await expect(hero.getByRole('navigation', { name: /breadcrumb/i }).getByRole('link', { name: 'Travel' })).toHaveAttribute('href', '/countries');
+    await expect(hero.getByRole('navigation', { name: /breadcrumb/i }).getByRole('link', { name: 'Travel' })).toHaveAttribute('href', '/travel');
     await expect(hero.locator('[data-month-print]')).toHaveCount(3);
     await expect(hero.locator('[data-month-stamp]')).toHaveCount(4);
     // No two of one shape (23 Dec 2026, the user's wish: the daily landmark's mix of stamps): each
@@ -68,7 +68,7 @@ test.describe('Where to go, month by month', () => {
   });
 
   test('a guide links to its best months, and the country index to every month', async ({ page }) => {
-    await page.goto('/countries/japan');
+    await page.goto('/travel/asia/japan');
     await expect(page.getByRole('heading', { level: 1, name: 'Japan' })).toBeVisible();
     const months = page.getByRole('navigation', { name: 'Where to go, month by month' });
     // Three letters on the pills, each link named with the whole month (24 Dec 2026, the user's wish)
@@ -77,7 +77,7 @@ test.describe('Where to go, month by month', () => {
     await months.getByRole('link', { name: 'October' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Where to go in October' })).toBeVisible();
 
-    await page.goto('/countries');
+    await page.goto('/travel');
     await expect(page.getByRole('navigation', { name: 'Where to go, month by month' }).getByRole('link')).toHaveCount(12);
   });
 
@@ -98,7 +98,7 @@ test.describe('Where to go, month by month', () => {
         expect(look.caps).toBe('none');
       }
     };
-    await page.goto('/countries');
+    await page.goto('/travel');
     const index = page.getByRole('navigation', { name: 'Where to go, month by month' });
     await expect(index.getByRole('link', { name: 'September' })).toBeVisible();
     await fits(index.getByRole('link'), 12);

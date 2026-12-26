@@ -56,7 +56,8 @@ import { NOTES_MAX } from '@/utils/map/visitNotes';
 import { closedForVisit, rememberFold } from '@/utils/layout/foldForVisit';
 import { STAMP_INK, STAMP_PILL } from '@/utils/layout/stampLook';
 import { countryOf } from '@/utils/map/ukNations';
-import { countryPagePath, tripPath } from '@/utils/constants/routes';
+import { tripPath } from '@/utils/constants/routes';
+import { countryPagePath } from '@/utils/countries/countryPages';
 
 // A status's weight, to raise a nation to the UK's mark and never lower it
 const STATUS_RANK = { WANT_TO_GO: 1, VISITED: 2, LIVED: 3 };

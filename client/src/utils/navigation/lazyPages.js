@@ -26,7 +26,6 @@ import {
   ADMIN_PROMO_CODES_PAGE_URL,
   ADMIN_USERS_PAGE_URL,
   CONTACT_PAGE_URL,
-  COUNTRIES_PAGE_URL,
   DEV_SELECT_LAB_PAGE_URL,
   DEV_DESIGN_LAB_PAGE_URL,
   DEV_HERO_LAB_PAGE_URL,
@@ -78,11 +77,13 @@ import {
   SHOP_PRODUCT_PAGE_URL,
   RESET_PASS_PAGE_URL,
   VERIFY_EMAIL_PAGE_URL,
-  countryPagePath,
+  TRAVEL_PAGE_URL,
+  continentPagePath,
   monthPagePath,
 } from '../constants/routes';
 // Country guides
 import { COUNTRY_PAGES, HAS_COUNTRY_PAGES, loadCountryIndex, loadCountryPage } from '../countries/countryPages';
+import { continentsWithPages, guidePathOf } from '../countries/countryRoutes';
 import { HAS_MONTH_PAGES, MONTH_PAGES, loadMonthPage } from '../months/monthPages';
 
 // lazy() that renders straight away once its code is loaded (no loading screen)
@@ -195,11 +196,26 @@ const withContent = (loadPage, loadContent, prop) => () =>
 export const CountriesIndexPage = HAS_COUNTRY_PAGES
   ? lazyPage(withContent(() => import('@/pages/countries/CountriesIndexPage'), loadCountryIndex, 'pages'))
   : null;
+// A page per continent with guides (/travel/europe; 26 Dec 2026, the user's wish), with that
+// continent's rows of the index
+export const CONTINENT_GUIDE_PAGES = HAS_COUNTRY_PAGES
+  ? continentsWithPages(COUNTRY_PAGES).map((continent) => ({
+      continent,
+      path: continentPagePath(continent),
+      Page: lazyPage(
+        withContent(
+          () => import('@/pages/countries/ContinentPage'),
+          () => loadCountryIndex().then((rows) => rows.filter((row) => row.continentSlug === continent)),
+          'pages',
+        ),
+      ),
+    }))
+  : [];
 export const COUNTRY_GUIDE_PAGES = HAS_COUNTRY_PAGES
-  ? COUNTRY_PAGES.map(({ slug }) => ({
-      slug,
-      path: countryPagePath(slug),
-      Page: lazyPage(withContent(() => import('@/pages/countries/CountryPage'), () => loadCountryPage(slug), 'page')),
+  ? COUNTRY_PAGES.map((page) => ({
+      slug: page.slug,
+      path: guidePathOf(page),
+      Page: lazyPage(withContent(() => import('@/pages/countries/CountryPage'), () => loadCountryPage(page.slug), 'page')),
     }))
   : [];
 
@@ -271,7 +287,8 @@ const PAGES_BY_PATH = {
         [DEV_MAP_ERROR_OFFLINE_PAGE_URL]: MapErrorDraftPage,
       }
     : {}),
-  ...(CountriesIndexPage ? { [COUNTRIES_PAGE_URL]: CountriesIndexPage } : {}),
+  ...(CountriesIndexPage ? { [TRAVEL_PAGE_URL]: CountriesIndexPage } : {}),
+  ...Object.fromEntries(CONTINENT_GUIDE_PAGES.map(({ path, Page }) => [path, Page])),
   ...Object.fromEntries(COUNTRY_GUIDE_PAGES.map(({ path, Page }) => [path, Page])),
   ...Object.fromEntries(MONTH_GUIDE_PAGES.map(({ path, Page }) => [path, Page])),
   '*': Error404,

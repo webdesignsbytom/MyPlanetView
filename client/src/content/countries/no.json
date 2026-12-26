@@ -74,9 +74,9 @@
       {
         "name": "Pepperkakebyen (the gingerbread town)",
         "place": "Bergen",
-        "when": "Usually from mid-November to late December",
-        "months": [11, 12],
-        "text": "A whole town of gingerbread houses, trains and ships, made by the city's children, schools and companies, and shown to the public before Christmas."
+        "when": "Usually from mid-November into early January",
+        "months": [11, 12, 1],
+        "text": "A whole town of gingerbread houses, trains and ships, made by the city's children, schools and companies, and on show through Christmas and New Year."
       }
     ],
     "regions": [

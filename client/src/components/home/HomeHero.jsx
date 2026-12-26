@@ -36,12 +36,12 @@ function HeroTicket({ ticket, tilt }) {
       className={`relative grid min-h-16 lg:min-h-0 grid-cols-[4.5rem_minmax(0,1fr)] overflow-hidden rounded-xl border border-atlas-gold-muted bg-linear-to-b from-(--atlas-raised) to-(--atlas-deep) text-atlas-cream shadow-paper outline-1 outline-offset-[-5px] outline-dashed outline-atlas-gold-muted/70 sm:grid-cols-[6rem_minmax(0,1fr)] ${tilt}`}
       data-home-ticket={ticket.id}
     >
-      <span aria-hidden='true' className='grid place-items-center border-r-2 border-dashed border-atlas-gold-muted/80 bg-linear-to-b from-(--atlas-raised) to-transparent px-1 text-base font-bold uppercase tracking-wide text-atlas-gold sm:px-2 sm:text-lg sm:tracking-wider'>
+      <span aria-hidden='true' className='grid place-items-center border-r-2 border-dashed border-atlas-gold-muted/80 bg-linear-to-b from-(--atlas-raised) to-transparent px-1 text-sm font-bold uppercase tracking-wide text-atlas-gold sm:px-2 sm:text-lg sm:tracking-wider'>
         {ticket.stub}
       </span>
       <span className='grid content-center gap-1.5 px-3 py-3 sm:px-4 lg:py-[min(0.75rem,1.2svh)]'>
-        <span className='font-bold leading-snug text-atlas-title'>{ticket.line}</span>
-        <span className='text-2xs font-semibold uppercase tracking-xl text-atlas-gold'>
+        <span className='text-sm font-bold leading-snug text-atlas-title sm:text-base'>{ticket.line}</span>
+        <span className='text-[0.625rem] font-semibold uppercase tracking-xl text-atlas-gold sm:text-2xs'>
           {/* "Every photo on its country and trip, search by place…" to a screen reader */}
           <span className='sr-only'>, </span>
           {ticket.small}

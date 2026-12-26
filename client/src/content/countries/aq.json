@@ -1,0 +1,152 @@
+{
+  "code": "AQ",
+  "slug": "antarctica",
+  "status": "draft",
+  "lastChecked": null,
+  "stamp": ["Antarctica"],
+  "summary": "Penguin colonies, icebergs and whales on the Antarctic Peninsula, by ship across the Drake Passage from November to March.",
+  "overview": [
+    "Antarctica is the coldest, windiest and driest continent, about 14 million km² and almost all of it under ice, about 2 km thick on average. No one lives there for good: some 4,000 scientists and support staff work at the research stations in summer, and about 1,000 stay through the winter. No country owns it. Seven countries claim parts of it, and the Antarctic Treaty, signed in 1959, sets those claims aside and keeps the continent for peace and science.",
+    "Almost every visitor goes by ship to the Antarctic Peninsula, the arm of land reaching up towards South America. Most voyages sail from Ushuaia, in Argentina, about two days each way across the Drake Passage, which can be calm or very rough; fly-in trips skip it with a flight of about two hours from Punta Arenas, in Chile, to King George Island. Landings are by Zodiac, a small inflatable boat, to penguin colonies, old whaling stations and huts, and to Deception Island, a volcano whose flooded crater a ship can sail into. Port Lockroy, a restored British base, has a museum and a post office that sends tens of thousands of cards a season.",
+    "A few voyages a season sail from New Zealand to the Ross Sea, in January and February, to the huts of Scott's and Shackleton's expeditions on Ross Island. Planes fly from Punta Arenas to a camp on Union Glacier, deep in the interior, and on to the South Pole, to Mount Vinson, at 4,892 m the continent's highest peak, and to an emperor penguin colony. More than 100,000 people visit in a season, and every trip keeps to strict rules that protect the wildlife and the ice."
+  ],
+  "whenToGo": {
+    "months": ["best", "best", "good", "avoid", "avoid", "avoid", "avoid", "avoid", "avoid", "avoid", "good", "best"],
+    "seasons": [
+      {
+        "name": "Early season",
+        "months": [11],
+        "text": "The sea ice is breaking up and the snow still lies clean and deep. Penguins are courting and building their nests, and seals and seabirds are breeding; pack ice can still block some landings and channels. The days are already long, with about 18 to 22 hours of daylight."
+      },
+      {
+        "name": "High summer",
+        "months": [12, 1],
+        "text": "The warmest weather and the longest days: around the December solstice the sun never sets south of the Antarctic Circle, and barely sets on the Peninsula. Penguin chicks hatch from late December. The busiest and dearest time to go."
+      },
+      {
+        "name": "Late season",
+        "months": [2, 3],
+        "text": "The best time for whales, which gather to feed on krill, while the penguin chicks grow fast. There's less snow and ice by March, the nights draw in again, and fares often drop."
+      },
+      {
+        "name": "Winter",
+        "months": [4, 5, 6, 7, 8, 9, 10],
+        "text": "No tourist ships sail: the sea ice spreads far out from the coast, it's dark and bitterly cold, and only the research stations stay open."
+      }
+    ],
+    "weather": "The coldest place on Earth, where −89.2°C was recorded at Russia's Vostok station on 21 July 1983, though visitors see only the mildest of it. On the Peninsula in summer it hovers around freezing, often 0–2°C, but wind and spray from the boats make it feel colder, and the weather changes quickly. The interior is far colder: the South Pole averages about −28°C in summer and about −60°C in winter. Inland it's a desert, as so little snow falls, and cold winds pour down off the high ice sheet towards the coast, where they can blow hard for days.",
+    "festivals": [
+      {
+        "name": "Antarctic Ice Marathon",
+        "place": "Union Glacier",
+        "when": "Usually in December (in November in some earlier years)",
+        "months": [11, 12],
+        "text": "A marathon and a 100 km race run on the snow near the Union Glacier camp, in the interior, for runners flown in from Punta Arenas."
+      },
+      {
+        "name": "Midwinter's Day",
+        "place": "The research stations",
+        "when": "The winter solstice, 20 or 21 June",
+        "months": [6],
+        "text": "The stations' biggest day: a feast saved up for over months, greetings sent between the bases, and at some a plunge through a hole cut in the ice. No visitors come in winter, so it's for the people who stay."
+      }
+    ],
+    "regions": [
+      {
+        "name": "The Antarctic Peninsula and the South Shetland Islands",
+        "text": "Where almost every ship goes, from November to March: colonies of gentoo, chinstrap and Adélie penguins, seals, whales, glaciers, Port Lockroy and Deception Island. The South Shetlands are the first land after the Drake Passage, and King George Island has the airstrip for fly-in trips."
+      },
+      {
+        "name": "The Weddell Sea",
+        "text": "East of the Peninsula and often choked with sea ice, so ships can't always get in. Early in the season, when the ice allows, some voyages fly passengers by helicopter to the emperor penguin colony at Snow Hill Island."
+      },
+      {
+        "name": "The Ross Sea",
+        "text": "South of New Zealand, reached only in January and February on voyages of about four weeks from New Zealand, with about six days' sailing to get there. The draws are the huts of Scott's and Shackleton's expeditions, the Ross Ice Shelf and McMurdo, the largest station."
+      },
+      {
+        "name": "The interior and the South Pole",
+        "text": "Reached from November to January by plane from Punta Arenas to the Union Glacier camp, then by ski plane to the South Pole, Mount Vinson or the emperor penguins at Gould Bay. Far colder than the coast."
+      }
+    ]
+  },
+  "culture": {
+    "greetings": "No one lives in Antarctica, so there are no local customs to learn. The people you'll meet are your ship's crew and expedition staff, your fellow passengers and, at a few landings, the staff of a research station or of the post office at Port Lockroy, who are there to work, so follow their lead.",
+    "etiquette": [
+      "Keep at least 5 m from penguins, seals and birds, and further if they react to you, and don't sit, kneel or lie down near them.",
+      "Before every landing, clean your boots and check your clothes, bags and Velcro for seeds and soil, so nothing from elsewhere reaches Antarctica: ships have boot-washing stations for it.",
+      "Take nothing away: no rocks, bones, feathers, eggs or fossils, and nothing from the old huts.",
+      "No more than 100 people may be ashore at a site at once, and ships with more than 500 passengers can't land anyone, so landings go in turns.",
+      "No drones for fun: the tour operators don't allow them near the coast."
+    ],
+    "tipping": "Most expedition ships suggest a tip for the crew at the end of the voyage, often about US$10 to US$20 per person a day, in US dollars. Operators' advice differs, so check yours, and whether it takes cards or wants cash.",
+    "dress": "Layers: thermal underwear, a fleece and waterproof, windproof trousers and jacket, with a warm hat, waterproof gloves and good sunglasses, as the light off the snow and ice is fierce. Most ships lend knee-high waterproof boots for the landings, and many give each passenger a parka.",
+    "food": [
+      {
+        "name": "On board",
+        "text": "Every meal is on the ship: there are no restaurants or shops ashore, beyond the gift shop at Port Lockroy."
+      }
+    ],
+    "phrases": {
+      "language": "expedition talk",
+      "intro": "Antarctica has no language of its own: each research station speaks its own country's, and each ship its own. These are the words you'll hear on board.",
+      "items": [
+        { "phrase": "Zodiac", "meaning": "The small inflatable boat that takes you ashore and on cruises among the ice" },
+        { "phrase": "Drake Shake", "meaning": "A rough crossing of the Drake Passage" },
+        { "phrase": "Drake Lake", "meaning": "A calm one" },
+        { "phrase": "Growler", "meaning": "A lump of floating ice less than 1 m above the water" },
+        { "phrase": "Bergy bit", "meaning": "A bigger piece, about 1 to 5 m above the water, too small to be called an iceberg" },
+        { "phrase": "Katabatic wind", "say": "kat-uh-BAT-ik", "meaning": "Cold air pouring down off the ice sheet towards the coast" },
+        { "phrase": "Polar plunge", "meaning": "A quick swim in the icy sea, offered once a voyage on many ships" }
+      ]
+    }
+  },
+  "facts": {
+    "wikidata": "Q51",
+    "queried": "2026-12-26",
+    "items": [
+      {
+        "key": "currency",
+        "text": "None of its own. Ships usually price their extras and suggested tips in US dollars.",
+        "sources": [],
+        "note": "Wikidata has no currency for Antarctica; from the expedition operators' advice on tips."
+      },
+      {
+        "key": "languages",
+        "text": "None official: each research station speaks its own country's language, and each ship its own, so ask your operator which yours uses.",
+        "sources": [],
+        "note": "Wikidata has no language for Antarctica."
+      },
+      {
+        "key": "plugs",
+        "text": "Whatever your ship has: most have European two-pin sockets at 220 V, some American ones at 110 V, and some both, so bring a universal adapter.",
+        "sources": [],
+        "note": "Wikidata has none for Antarctica; from the expedition ships' own guides."
+      },
+      {
+        "key": "driving",
+        "text": "No public roads: you get about by ship, Zodiac, plane and on foot.",
+        "sources": [],
+        "note": "Wikidata has no driving side for Antarctica."
+      },
+      {
+        "key": "timeZones",
+        "text": "No single time: each research station keeps the time of the country that supplies it, so McMurdo and the South Pole keep New Zealand's, and your ship sets its own clock.",
+        "sources": [{ "property": "P421", "values": ["Q5762", "Q6513", "Q6574", "Q6760", "Q6806", "Q6906", "Q6940", "Q6985", "Q7056", "Q7069", "Q7105"] }],
+        "note": "Wikidata lists eleven offsets, from UTC−4 to UTC+12, without saying where each applies; the page says how the stations choose theirs (McMurdo and the South Pole are supplied from Christchurch)."
+      },
+      {
+        "key": "emergency",
+        "text": "None: on a voyage the ship's doctor looks after you, and most operators won't let you board without insurance that covers evacuation, often for US$100,000 or more.",
+        "sources": [],
+        "note": "Wikidata has no emergency number for Antarctica; from the operators' insurance rules."
+      },
+      {
+        "key": "callingCode",
+        "text": "+672, for Australia's stations (shared with Norfolk Island)",
+        "sources": [{ "property": "P474", "values": ["+672"] }],
+        "note": "The ITU gives +672 to Australia's external territories: Norfolk Island and the Australian Antarctic Territory."
+      }
+    ]
+  }
+}

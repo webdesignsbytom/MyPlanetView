@@ -2,7 +2,7 @@ import {
   ABOUT_PAGE_URL,
   ACCOUNT_PAGE_URL,
   CONTACT_PAGE_URL,
-  COUNTRIES_PAGE_URL,
+  TRAVEL_PAGE_URL,
   CREDITS_PAGE_URL,
   FAQ_PAGE_URL,
   HOME_PAGE_URL,
@@ -37,8 +37,8 @@ export const FooterLinkGroups = [
       { name: 'Landmark game', route: DAILY_LANDMARK_PAGE_URL },
       // The print shop (JOBS.md job 20): your photos as posters, canvases, mugs and postcards
       { name: 'Print shop', route: SHOP_PAGE_URL },
-      // Only once a country guide is checked (before that, /countries doesn't exist)
-      ...(HAS_CHECKED_COUNTRY_PAGES ? [{ name: COUNTRIES_SECTION.name, route: COUNTRIES_PAGE_URL }] : []),
+      // Only once a country guide is checked (before that, /travel doesn't exist)
+      ...(HAS_CHECKED_COUNTRY_PAGES ? [{ name: COUNTRIES_SECTION.name, route: TRAVEL_PAGE_URL }] : []),
       { name: 'Contact', route: CONTACT_PAGE_URL },
     ],
   },

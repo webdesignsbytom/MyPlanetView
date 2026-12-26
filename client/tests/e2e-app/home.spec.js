@@ -554,6 +554,23 @@ test.describe('The home page', () => {
     await expect(prints.last()).toBeHidden();
   });
 
+  // 26 Dec 2026, the user's wish: all the tickets' text one size smaller on phones
+  test('the tickets’ words are a size smaller on a phone than from a tablet up', async ({ page }) => {
+    const sizes = () =>
+      hero(page).locator('[data-home-ticket]').evaluateAll((tickets) =>
+        tickets.map((ticket) => {
+          const stub = ticket.firstElementChild;
+          const [line, small] = stub.nextElementSibling.children;
+          return [stub, line, small].map((el) => getComputedStyle(el).fontSize);
+        }),
+      );
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openHome(page);
+    await expect.poll(sizes).toEqual(Array(3).fill(['14px', '14px', '10px']));
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect.poll(sizes).toEqual(Array(3).fill(['18px', '16px', '11px']));
+  });
+
   // 25 Dec 2026, the user's wish: "try colouring in a few countries" on the faint world: seven
   // groups of the page's own countries in the map's visited colours, over the land, under the edges
   test('the faint world has a few countries coloured in, in the map’s visited colours', { tag: '@phone' }, async ({ page }) => {
@@ -698,5 +715,26 @@ test.describe('The home page', () => {
     expect(Math.abs(ticket.height - words.height)).toBeLessThanOrEqual(3);
     expect(Math.abs(picture.y + picture.height - (ticket.y + ticket.height))).toBeLessThanOrEqual(2);
     expect(picture.height).toBeGreaterThan(200);
+  });
+
+  // 26 Dec 2026, the user's wish: the celebration "bigger so we have less empty black space"
+  test('“Your map is free” draws its celebration big on a wide screen, its photo still over the whole of its part', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1000 });
+    await openHome(page);
+    const photo = page.locator('[data-home-free-photo]');
+    const img = photo.locator('img');
+    // 1920 sets the photo's part wide, 1280 nearly square (the words take more lines)
+    for (const width of [1920, 1280]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await photo.scrollIntoViewIfNeeded();
+      await expect(img).toHaveAttribute('data-photo-focused', '');
+      const [part, drawn] = await Promise.all([photo.boundingBox(), img.boundingBox()]);
+      expect(drawn.x).toBeLessThanOrEqual(part.x + 0.5);
+      expect(drawn.y).toBeLessThanOrEqual(part.y + 0.5);
+      expect(drawn.x + drawn.width).toBeGreaterThanOrEqual(part.x + part.width - 0.5);
+      expect(drawn.y + drawn.height).toBeGreaterThanOrEqual(part.y + part.height - 0.5);
+      // The celebration is 360 of the screenshot's 640px across: four fifths of the wide part
+      if (width === 1920) expect((drawn.width * 360) / 640 / part.width).toBeCloseTo(0.8, 2);
+    }
   });
 });

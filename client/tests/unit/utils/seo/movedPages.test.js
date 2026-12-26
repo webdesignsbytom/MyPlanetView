@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { htaccessMoveRules } from '@/utils/seo/movedPages';
 
 describe('the moved pages’ redirects', () => {
-  it('sends /daily on to the daily landmark game’s address, and /vs and every page under it on to Vs mode’s, as 301s, with or without the slash', () => {
+  it('sends /daily on to the daily landmark game’s address, /countries to /travel, and /vs and every page under it on to Vs mode’s, as 301s, with or without the slash', () => {
     expect(htaccessMoveRules()).toBe(
-      'RewriteRule ^daily/?$ /daily-landmark-game [R=301,L]\n  RewriteRule ^vs(/.*)?$ /travel-showdown$1 [R=301,L]',
+      'RewriteRule ^daily/?$ /daily-landmark-game [R=301,L]\n  RewriteRule ^countries/?$ /travel [R=301,L]\n  RewriteRule ^vs(/.*)?$ /travel-showdown$1 [R=301,L]',
     );
   });
 

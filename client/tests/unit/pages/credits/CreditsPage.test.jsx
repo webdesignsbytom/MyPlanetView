@@ -66,7 +66,7 @@ const SECTIONS = [
       {
         id: 'festivals-fr',
         title: 'France',
-        entries: [item('festival:fr-fete-de-la-musique', 'Fête de la Musique', { link: { to: '/countries/france', label: 'France guide' } })],
+        entries: [item('festival:fr-fete-de-la-musique', 'Fête de la Musique', { link: { to: '/travel/europe/france', label: 'France guide' } })],
       },
     ],
   },
@@ -121,7 +121,7 @@ describe('CreditsPage', () => {
     expect(row('home:globe').querySelector('[data-credit-line]').textContent).toBe('Picture: Solar System Scope (opens in a new tab), CC BY 4.0 (opens in a new tab)');
     expect(row('home:globe').querySelector('img')).toBeNull();
     // A festival links to its guide on the site
-    expect(row('festival:fr-fete-de-la-musique').querySelector('a[href="/countries/france"]').textContent).toBe('France guide');
+    expect(row('festival:fr-fete-de-la-musique').querySelector('a[href="/travel/europe/france"]').textContent).toBe('France guide');
   });
 
   it('groups each section’s photos under their country, and lists the sections at the top with their photos', async () => {

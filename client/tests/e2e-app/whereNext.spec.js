@@ -18,7 +18,7 @@ test('boards the want-to-go countries good now, then the later departures at the
 
   const later = panel.getByRole('region', { name: 'Later departures' });
   await expect(later.locator('[data-where-next]')).toHaveText([/Japan.*Oct.*Best time in October/]);
-  await expect(later.getByRole('link', { name: 'Read the guide to Japan' })).toHaveAttribute('href', '/countries/japan');
+  await expect(later.getByRole('link', { name: 'Read the guide to Japan' })).toHaveAttribute('href', '/travel/asia/japan');
 
   // A country opens its ticket
   await later.getByRole('button', { name: 'Japan' }).click();

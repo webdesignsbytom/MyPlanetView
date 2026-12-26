@@ -77,6 +77,23 @@ describe('listing contact forms', () => {
     expect(refused.body.message).toBe('This action requires an admin or developer role.');
     expect((await anon().get(LIST)).status).toBe(401);
   });
+
+  // A read writes nothing to the event log (audit 4, 26 Dec 2026). Events are written after the
+  // answer, so a change made after the read marks the moment: once its event is in, the read's
+  // would be too.
+  it('writes nothing to the event log', async () => {
+    const admin = await withRole('Contact reader', 'ADMIN');
+    const form = await sendForm('Read me, log nothing.');
+    expect((await admin.agent.get(LIST)).status).toBe(200);
+    expect((await admin.agent.delete(deleteOne(form.id))).status).toBe(200);
+
+    const where = { actorId: admin.user.id, domain: 'contact' };
+    await vi.waitFor(async () => {
+      if (!(await prisma.appEvent.findFirst({ where: { ...where, action: 'Delete Success' } }))) throw new Error('no event yet');
+    }, { timeout: 10_000, interval: 50 });
+    const actions = (await prisma.appEvent.findMany({ where, select: { action: true } })).map((e) => e.action);
+    expect(actions.sort()).toEqual(['Delete Requested', 'Delete Success']);
+  });
 });
 
 describe('deleting a contact form', () => {

@@ -8,7 +8,10 @@ import { test, expect } from './fixtures.js';
 
 const HERO_PAGES = [
   '/about',
-  '/countries',
+  '/travel',
+  '/travel/europe',
+  '/travel/north-america',
+  '/travel/south-america',
   '/pricing',
   '/faq',
   '/bucket-list',
@@ -39,7 +42,7 @@ function splitWords(page) {
 
 test.describe('Hero titles', () => {
   test('never split a word, nor run past the screen, at any width', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(160_000);
     for (const path of HERO_PAGES) {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(path);

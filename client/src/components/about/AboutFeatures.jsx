@@ -2,7 +2,7 @@ import React from 'react';
 // Icons
 import { FiAward, FiBookOpen, FiCalendar, FiCompass, FiImage, FiMap, FiNavigation, FiPrinter, FiShare2 } from 'react-icons/fi';
 // Constants
-import { COUNTRIES_PAGE_URL, DAILY_LANDMARK_PAGE_URL } from '@/utils/constants/routes';
+import { TRAVEL_PAGE_URL, DAILY_LANDMARK_PAGE_URL } from '@/utils/constants/routes';
 // Data
 import { aboutFeatures } from '@/utils/data/aboutData';
 import { HAS_CHECKED_COUNTRY_PAGES } from '@/utils/countries/countryPages';
@@ -26,7 +26,7 @@ const FEATURE_ICONS = {
 // The links a card may end with; the guides only once one is published, as there's no page
 // before then
 const FEATURE_LINKS = {
-  guides: HAS_CHECKED_COUNTRY_PAGES ? { to: COUNTRIES_PAGE_URL, label: 'Read the country guides' } : null,
+  guides: HAS_CHECKED_COUNTRY_PAGES ? { to: TRAVEL_PAGE_URL, label: 'Read the country guides' } : null,
   daily: { to: DAILY_LANDMARK_PAGE_URL, label: 'Play the daily landmark' },
 };
 

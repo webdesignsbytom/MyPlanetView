@@ -29,7 +29,7 @@ import {
   ADMIN_SHOP_PAGE_URL,
   ADMIN_USERS_PAGE_URL,
   CONTACT_PAGE_URL,
-  COUNTRIES_PAGE_URL,
+  TRAVEL_PAGE_URL,
   FAQ_PAGE_URL,
   PRICING_PAGE_URL,
   DAILY_LANDMARK_PAGE_URL,
@@ -182,9 +182,12 @@ import {
   ScrapbookPage,
   MapTripsPage,
   CountriesIndexPage,
+  CONTINENT_GUIDE_PAGES,
   COUNTRY_GUIDE_PAGES,
   MONTH_GUIDE_PAGES,
 } from './utils/navigation/lazyPages';
+// Each guide's old address (/countries/<slug>), sent on to its new one
+import { COUNTRY_GUIDE_MOVES } from './utils/countries/countryPages';
 
 // Build-time pre-render: no cookie modal, no analytics
 const IS_PRERENDER = Boolean(window.__PRERENDER__);
@@ -323,14 +326,18 @@ function App() {
             <Route path={PRICING_PAGE_URL} element={<PricingPage />} />
             <Route path={DAILY_LANDMARK_PAGE_URL} element={<DailyLandmarkPage />} />
             {/* Public pages that moved: on to the new address (the hosts send a 301 first) */}
-            {MOVED_PAGES.map(({ from, to }) => (
+            {[...MOVED_PAGES, ...COUNTRY_GUIDE_MOVES].map(({ from, to }) => (
               <Route key={from} path={from} element={<MovedPage to={to} />} />
             ))}
             <Route path={CONTACT_PAGE_URL} element={<ContactPage />} />
 
-            {/* Country guides: built from the checked content files (drafts too in development).
-                None checked: no index and no country routes, so those addresses are 404s */}
-            {CountriesIndexPage ? <Route path={COUNTRIES_PAGE_URL} element={<CountriesIndexPage />} /> : null}
+            {/* Travel guides: built from the checked content files (drafts too in development):
+                /travel, a page per continent and each guide under its continent's. None checked:
+                no index and no country routes, so those addresses are 404s */}
+            {CountriesIndexPage ? <Route path={TRAVEL_PAGE_URL} element={<CountriesIndexPage />} /> : null}
+            {CONTINENT_GUIDE_PAGES.map((continent) => (
+              <Route key={continent.continent} path={continent.path} element={<continent.Page />} />
+            ))}
             {COUNTRY_GUIDE_PAGES.map((guide) => (
               <Route key={guide.slug} path={guide.path} element={<guide.Page />} />
             ))}

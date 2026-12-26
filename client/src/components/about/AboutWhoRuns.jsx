@@ -1,6 +1,6 @@
 import React from 'react';
 // Constants
-import { CONTACT_PAGE_URL, COUNTRIES_PAGE_URL, GUIDE_AUTHOR_ANCHOR } from '@/utils/constants/routes';
+import { CONTACT_PAGE_URL, TRAVEL_PAGE_URL, GUIDE_AUTHOR_ANCHOR } from '@/utils/constants/routes';
 // Data
 import { aboutWhoRuns } from '@/utils/data/aboutData';
 // Components
@@ -19,7 +19,7 @@ function AboutWhoRuns() {
       <p className='max-w-prose'>{first}</p>
       <p id={GUIDE_AUTHOR_ANCHOR} className='max-w-prose scroll-mt-6' data-about-guide-writer=''>
         {guideWriter.before}
-        <AppLink to={COUNTRIES_PAGE_URL} label={guideWriter.link} className='underline underline-offset-2 hover:opacity-80' />
+        <AppLink to={TRAVEL_PAGE_URL} label={guideWriter.link} className='underline underline-offset-2 hover:opacity-80' />
         {guideWriter.after}
       </p>
       {rest.map((paragraph) => (

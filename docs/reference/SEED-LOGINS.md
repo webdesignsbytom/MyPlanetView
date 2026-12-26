@@ -16,6 +16,20 @@ Every seeded account's password is `12345678`. The same five accounts exist on t
 
 The admin pages are at `/admin`; the developer account also sees `/admin/events`.
 
+## The showcase account and the demo map
+
+`npm run seed:showcase` adds Hannah Taylor, the made-up traveller used for the pictures of every page and for the demo map (`server/prisma/seed/data/showcase.js`). She's on the local database only: the script refuses the live one, and a check on 26 Dec 2026 found no account for her there.
+
+| Email | Password | Name | Plan |
+| --- | --- | --- | --- |
+| `hannah@myplanetview.me` (`hannahtaylor@gmail.com` until 26 Dec 2026) | `12345678` locally; change it on the live site | Hannah Taylor | First Class, yearly |
+
+**The demo map** is her main map, "Hannah’s world", with link sharing on. It's the link to give anyone who wants to look round the site without signing up (Hacker News, the press, creators, bios):
+
+- Local (26 Dec 2026): code `PZ5X-2VJZ-F2Q4`, so `http://localhost:5173/shared/PZ5X-2VJZ-F2Q4`, and her passport at `…/passport`. A fresh `seed:showcase -- --again` makes a new code.
+- Live: **not there yet.** Once she's on the live database, her link will be `https://myplanetview.me/shared/<her live code>`, a different code from the local one (each is made at random): write it here.
+- Making a new code in her map's settings ends the old link: write the new one here.
+
 ## Mock mode login
 
 When the site runs without a server (`npm run dev:mock`, or `npm run dev` with `?api=mock`), only this account signs in (`client/src/dev/mock/seed.js`):

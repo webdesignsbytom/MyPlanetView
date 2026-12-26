@@ -506,7 +506,7 @@ describe('footerData', () => {
 
   it('links the country guides once one is checked', () => {
     const explore = FooterLinkGroups.find((group) => group.id === 'footer-explore').links.map((link) => link.route);
-    expect(explore.includes(routes.COUNTRIES_PAGE_URL)).toBe(HAS_CHECKED_COUNTRY_PAGES);
+    expect(explore.includes(routes.TRAVEL_PAGE_URL)).toBe(HAS_CHECKED_COUNTRY_PAGES);
   });
 });
 
@@ -518,7 +518,7 @@ describe('navData', () => {
     expect(paths(items)).toEqual([
       '/',
       '/about',
-      ...(HAS_CHECKED_COUNTRY_PAGES ? ['/countries'] : []),
+      ...(HAS_CHECKED_COUNTRY_PAGES ? ['/travel'] : []),
       '/faq',
       '/pricing',
       '/contact',

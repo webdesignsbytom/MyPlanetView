@@ -29,8 +29,10 @@ export const SHOWCASE_PASSWORD = '12345678';
 
 // Everyone's address is an ordinary one made of their name (21 Dec 2026, the user's wish: so
 // nothing looks made up if one shows in a picture). Real people may have them, so the seed only
-// ever removes an account at one of them that signs in with the showcase's password. The first
-// runs' addresses (20 to 21 Dec 2026), which the next run removes:
+// ever removes an account at one of them that signs in with the showcase's password. Hannah's own
+// is on the site's domain (26 Dec 2026, the user's wish): her main map is the demo map shared from
+// the live site, and the site emails its members. The earlier addresses, which the next run
+// removes: the first runs' (20 to 21 Dec 2026), then Hannah's until 26 Dec 2026.
 export const OLD_SHOWCASE_EMAILS = Object.freeze([
   'hannah@example.com',
   'ben@example.com',
@@ -38,10 +40,11 @@ export const OLD_SHOWCASE_EMAILS = Object.freeze([
   'tom.walsh@example.com',
   'chloe.martin@example.com',
   'leo.fischer@example.com',
+  'hannahtaylor@gmail.com',
 ]);
 
 export const HANNAH = {
-  email: 'hannahtaylor@gmail.com',
+  email: 'hannah@myplanetview.me',
   name: 'Hannah Taylor',
   mapName: 'Hannah’s world',
   // Her main map's places been to: the badge and a deep purple (23 Dec 2026, the user's pick of

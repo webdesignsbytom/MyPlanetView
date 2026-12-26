@@ -124,7 +124,7 @@ describe('CountryPanel', () => {
     const { ticket } = open();
     expect(ticket.querySelector('h2').textContent).toBe('France');
     expect(ticket.textContent).toContain('Europe');
-    expect(ticket.querySelector('aside a').getAttribute('href')).toBe('/countries/france');
+    expect(ticket.querySelector('aside a').getAttribute('href')).toBe('/travel/europe/france');
   });
 
   it('tells a viewer how the map stands with it, and when they first went', () => {
@@ -813,7 +813,7 @@ describe('CountryPanel', () => {
       const names = cells.map((cell) => cell.querySelector('a, button')).map((b) => b.getAttribute('aria-label') || b.textContent);
       expect(names).toEqual(['Play slideshow', 'Plan a trip', 'Add photos', 'Notes', 'Country guide']);
       const guide = cells.at(-1).querySelector('a');
-      expect(guide.getAttribute('href')).toBe('/countries/france');
+      expect(guide.getAttribute('href')).toBe('/travel/europe/france');
       expect(guide.hasAttribute('data-country-guide')).toBe(true);
     });
 
@@ -822,7 +822,7 @@ describe('CountryPanel', () => {
       const row = ticket.querySelector('[data-ticket-buttons]');
       const cells = [...row.children];
       expect(cells).toHaveLength(1);
-      expect(cells[0].querySelector('a').getAttribute('href')).toBe('/countries/united-kingdom');
+      expect(cells[0].querySelector('a').getAttribute('href')).toBe('/travel/europe/united-kingdom');
       // Round ones alone keep to the row's start: an empty column takes the room left
       expect(row.style.gridTemplateColumns).toBe('auto minmax(0px, 1fr)');
     });

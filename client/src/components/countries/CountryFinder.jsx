@@ -2,7 +2,7 @@ import React, { useDeferredValue, useEffect, useMemo, useRef, useState, useSyncE
 // Icons
 import { FiCalendar, FiSearch } from 'react-icons/fi';
 // Utils
-import { findCountries, lettersIn, shownWords } from '@/utils/countries/countryFinder';
+import { findCountries, lettersIn, shownWords, toFindWords } from '@/utils/countries/countryFinder';
 // Components
 import PaperCard from '@/components/common/PaperCard';
 import CountryFinderForm from './CountryFinderForm';
@@ -18,7 +18,7 @@ const thisMonth = () => new Date().getMonth();
 const notYet = () => null;
 
 /**
- * The guides on /countries with a way to find one (3 Dec 2026, the user's wish): a search by
+ * The guides on /travel and each continent's page with a way to find one (3 Dec 2026, the user's wish): a search by
  * name, the first letter A–Z, and when to go (good or at their best this month). Every filter
  * starts off, so the pre-rendered page lists every guide; the month is read only once the page
  * has hydrated (null at build and in the first render). One card with the month pages (19 Dec 2026,
@@ -29,8 +29,12 @@ const notYet = () => null;
  * (the months' key). A press on a letter (All too) takes the page down to the start of the guides
  * it leaves, the focus on their first heading (21 Dec 2026, the user's wish: on a phone the list
  * was far below the letters).
+ * `listAll`: whether the guides show before any filter is set. On /travel they don't (26 Dec 2026,
+ * the user's wish: the page shows its continents' cards instead, so no poster loads until a
+ * search, a letter or a month finds some); on a continent's page they do, all of its own.
+ * `listTitle` names the guides' heading for their continent (CountryIndexList).
  */
-function CountryFinder({ pages, months = null, children }) {
+function CountryFinder({ pages, months = null, listAll = true, listTitle, children }) {
   const [query, setQuery] = useState('');
   const [letter, setLetter] = useState('');
   const [when, setWhen] = useState('any');
@@ -60,6 +64,8 @@ function CountryFinder({ pages, months = null, children }) {
   // The letters left once the search and the month have had their say
   const letters = useMemo(() => lettersIn(findCountries(pages, { query: typed, when, month })), [pages, typed, when, month]);
   const filtered = Boolean(query.trim() || letter || when !== 'any');
+  // The guides (and the months' key above them) only when there are some to show
+  const listing = listAll || filtered;
 
   const clear = () => {
     setQuery('');
@@ -84,7 +90,7 @@ function CountryFinder({ pages, months = null, children }) {
             when={when}
             onWhen={setWhen}
             month={month}
-            count={shownWords(shown.length, pages.length)}
+            count={listing ? shownWords(shown.length, pages.length) : toFindWords(pages.length)}
             onClear={filtered ? clear : null}
           />
         </div>
@@ -97,17 +103,19 @@ function CountryFinder({ pages, months = null, children }) {
           </div>
         ) : null}
       </section>
-      {children}
+      {listing ? children : null}
       {/* gap-12 as the page's own between its parts (CountriesIndexPage) */}
-      <div ref={resultsRef} className='grid scroll-mt-6 gap-12' data-country-results=''>
-        {shown.length ? (
-          <CountryIndexList pages={shown} />
-        ) : (
-          <PaperCard data-country-finder-empty=''>
-            <p className='text-center'>No guide matches all of that. Try fewer letters, another letter or any month.</p>
-          </PaperCard>
-        )}
-      </div>
+      {listing ? (
+        <div ref={resultsRef} className='grid scroll-mt-6 gap-12' data-country-results=''>
+          {shown.length ? (
+            <CountryIndexList pages={shown} title={listTitle} />
+          ) : (
+            <PaperCard data-country-finder-empty=''>
+              <p className='text-center'>No guide matches all of that. Try fewer letters, another letter or any month.</p>
+            </PaperCard>
+          )}
+        </div>
+      ) : null}
     </>
   );
 }

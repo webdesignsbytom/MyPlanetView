@@ -34,7 +34,7 @@ const lineUp = (a, b) => {
 test.describe('Words on the page’s ground', () => {
   test('line up with the words in the cards on a phone and a tablet, and keep the page’s edge from lg', { tag: '@phone' }, async ({ page, isMobile }) => {
     // A country guide: its Practical facts heading over the facts' card
-    await page.goto('/countries/australia');
+    await page.goto('/travel/oceania/australia');
     const heading = page.locator('section[aria-labelledby="country-facts-heading"] > header');
     const facts = page.locator('[data-guide-facts]');
     await expect(facts).toBeVisible();
@@ -57,7 +57,7 @@ test.describe('Words on the page’s ground', () => {
 
     // On a tablet too, the facts' card being in as far
     await page.setViewportSize({ width: 768, height: 1000 });
-    await page.goto('/countries/australia');
+    await page.goto('/travel/oceania/australia');
     await expect(facts).toBeVisible();
     lineUp(await wordsBox(heading), await cardWordsBox(facts));
   });

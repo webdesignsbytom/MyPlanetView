@@ -27,7 +27,7 @@ function LoginPage() {
         canonicalPath={LOGIN_PAGE_URL}
       />
 
-      <SitePage mainProps={{ 'aria-labelledby': 'login-page-heading', 'aria-describedby': 'login-page-subtitle' }}>
+      <SitePage mainProps={{ 'aria-labelledby': 'login-page-heading', 'aria-describedby': 'login-page-subtitle' }} footer='slim'>
         <BoardingPass
           kicker='Boarding pass'
           title='Welcome back'

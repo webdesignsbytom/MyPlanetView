@@ -46,6 +46,18 @@ describe('HomeHero', () => {
     });
   });
 
+  it("sets the tickets' words one size smaller on a phone, back to normal from a tablet up", () => {
+    const { container } = renderPage(<HomeHero />);
+    // 26 Dec 2026, the user's wish: all the tickets' text a size smaller on phones
+    container.querySelectorAll('[data-home-ticket]').forEach((ticket) => {
+      const stubWord = ticket.firstElementChild;
+      const [line, small] = stubWord.nextElementSibling.children;
+      expect(stubWord.className.split(' ')).toEqual(expect.arrayContaining(['text-sm', 'sm:text-lg']));
+      expect(line.className.split(' ')).toEqual(expect.arrayContaining(['text-sm', 'sm:text-base']));
+      expect(small.className.split(' ')).toEqual(expect.arrayContaining(['text-[0.625rem]', 'sm:text-2xs']));
+    });
+  });
+
   it('starts a map, or opens yours signed in, and shows how it works', () => {
     const { container, unmount } = renderPage(<HomeHero />);
     const links = () => [...container.querySelectorAll('a')].map((link) => [link.textContent, link.getAttribute('href'), link.className.split(' ')[0]]);

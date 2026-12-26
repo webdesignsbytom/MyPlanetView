@@ -32,6 +32,8 @@ const UK_NAMES = {
   CG: 'congo',
   FM: 'federated states of micronesia',
   FO: 'denmark', GL: 'denmark',
+  // The UK's one page for Antarctica, "Antarctica/British Antarctic Territory" (26 Dec 2026)
+  AQ: 'antarctica british antarctic territory',
   IC: 'spain',
   KN: 'st kitts and nevis', LC: 'st lucia', VC: 'st vincent and the grenadines',
   MM: 'myanmar burma',

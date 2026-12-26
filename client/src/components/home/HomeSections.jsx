@@ -1,6 +1,6 @@
 import React from 'react';
 // Constants
-import { COUNTRIES_PAGE_URL } from '@/utils/constants/routes';
+import { TRAVEL_PAGE_URL } from '@/utils/constants/routes';
 // Data
 import { homeFeatures, homeKeepsakes } from '@/utils/data/homeData';
 // Utils
@@ -40,7 +40,7 @@ function HomeSections() {
           <HomeFeature feature={feature('share')} flip />
           <HomeFree />
           <HomeFeature feature={feature('plan')}>
-            {HAS_CHECKED_COUNTRY_PAGES ? <HomeTextLink to={COUNTRIES_PAGE_URL} className='justify-self-center text-center sm:justify-self-start sm:text-left'>{feature('plan').guidesLink}</HomeTextLink> : null}
+            {HAS_CHECKED_COUNTRY_PAGES ? <HomeTextLink to={TRAVEL_PAGE_URL} className='justify-self-center text-center sm:justify-self-start sm:text-left'>{feature('plan').guidesLink}</HomeTextLink> : null}
           </HomeFeature>
           <HomeFeature feature={feature('moments')} flip />
           <HomeCollect />

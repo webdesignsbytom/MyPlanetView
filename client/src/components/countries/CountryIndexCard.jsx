@@ -1,6 +1,6 @@
 import React from 'react';
 // Constants
-import { countryPagePath } from '@/utils/constants/routes';
+import { countryPagePath } from '@/utils/countries/countryPages';
 // Data
 import { postersFor, posterUrl } from '@/utils/map/posterData';
 // Utils

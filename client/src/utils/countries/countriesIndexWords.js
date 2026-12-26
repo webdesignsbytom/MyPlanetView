@@ -1,5 +1,6 @@
-// The country guides' index page's own words (/countries; 19 Dec 2026, the user's wish: "match
-// the cool new style and probably needs some more text info to help with seo"). Pure. Every claim
+// The country guides' index page's own words (/travel, /countries until 26 Dec 2026; 19 Dec 2026,
+// the user's wish: "match the cool new style and probably needs some more text info to help with
+// seo"), and its continents' pages' (/travel/<continent>, 26 Dec 2026). Pure. Every claim
 // is something each guide has (its format: utils/countries/countryContent.js; the SEO playbook's
 // C8 and C10: a list page earns its place with writing of its own), and no em or en dashes.
 import { CompanyName, GUIDE_AUTHOR } from '@/utils/constants/constants';
@@ -73,6 +74,23 @@ export const monthKey = Object.freeze({
 
 /** The guides of a continent, as its heading's line says it: "8 guides". */
 export const guideCountWords = (count) => pluralCount(count, 'guide');
+
+/** /travel's cards, one per continent, each opening its page (26 Dec 2026, the user's wish). */
+export const continentCards = Object.freeze({
+  kicker: 'Guides by continent',
+  title: 'Choose a continent',
+  intro: 'Pick a continent for its country guides, or find a country by name or month above.',
+});
+
+/** A continent's page's top (PageHero), its h1 the continent's name; `count` its guides. */
+export const continentHero = (name, count) => ({
+  kicker: `${CompanyName} · Travel guides`,
+  tagline: `Where to go in ${name}, and when to go.`,
+  intro: `${countWords(count).replace(/^./, (letter) => letter.toUpperCase())} country ${count === 1 ? 'guide' : 'guides'} for ${name}: when to go month by month, the weather, the festivals, local customs and the practical facts. Every guide is written for this site and checked by hand.`,
+});
+
+/** The heading over a continent's page's guides. */
+export const continentListTitle = (name) => `Countries in ${name}`;
 
 /**
  * The questions about the guides, each answered in full. `published` is how many guides are

@@ -55,7 +55,6 @@ My Planet View (`myplanetview.me`, not live yet): a private travel photo album o
 | `client/` | Vite 7 + React 19 SPA, Tailwind 4, React Router 7. Public pages pre-rendered at build. Hosted on InMotion (cPanel): built locally, `dist/` uploaded. |
 | `server/` | Express 5 API, Prisma 7 (Postgres), better-auth 1.7.20 (pinned), Cloudflare R2 storage, Mux videos, Resend email, Stripe, Printful. Hosted on Vercel. |
 | `docs/` | Every document (above). |
-| `coming-soon/` | Not used: no coming-soon page, the real site goes straight up (26 Dec 2026). |
 | `images/` | The image toolchain (`npm run img:gen`), the tools in `images/src/tools/`, the landmark models (`images/src/models-hq/`; the old toon ones are in `WorkTop/Design Files/MyPlanetView/models-old/toon/`). Searches from the repo root skip it (`.ignore`): search it by its path only when the work is about it. What the site doesn't need but is worth a copy goes in `WorkTop/Design Files/MyPlanetView/` (the user's wish, 22 Dec 2026), never back in the repo: the models' Blender `.blend` working copies are there (`model-blend-files/hq`, `toon`), and `images/.gitignore` keeps new ones out of git. |
 | `assets/` | Files the code reads: `media/` (the public bucket's copy), `seed-photos/`, `seed-videos/`. |
 
@@ -150,7 +149,7 @@ The site must load with an ad blocker on. Built files are named by hash only (`a
 
 ## Pre-rendering and SEO
 
-- Indexed pages: home, about, FAQ, pricing, the daily landmark game, contact, the user agreements, the checked country guides and `/countries`, and the published month pages. Everything else is client-only, noindex, out of the sitemap. Country guides and month pages are published only when the user has read them (`status: 'checked'`).
+- Indexed pages: home, about, FAQ, pricing, the daily landmark game, contact, the user agreements, the checked country guides, `/travel` and its continents' pages, and the published month pages. Everything else is client-only, noindex, out of the sitemap. Country guides and month pages are published only when the user has read them (`status: 'checked'`).
 - `prebuild` runs check-meta and the house rules; `postbuild` prerender, inline-critical, the sitemap, robots and check-seo.
 - Head tags through `HelmetItem` from `helmetData`/`metaData`; JSON-LD from `utils/seo/schema.js`, marking up only what's visible. `ROUTE_SITEMAP_META` dates move only when a page's words change.
 - Headers and the CSP are in `client/public/.htaccess`.

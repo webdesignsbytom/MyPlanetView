@@ -5,8 +5,7 @@ import { FaStar } from 'react-icons/fa';
 import { CompanyName } from '@/utils/constants/constants';
 // Utils
 import { bestMonthsText, formatDay } from '@/utils/countries/countryContent';
-import { COUNTRIES_SECTION } from '@/utils/countries/countryRoutes';
-import { countryPagePath } from '@/utils/constants/routes';
+import { guideTrail } from '@/utils/countries/countryRoutes';
 import { guideTitleSizes } from '@/utils/countries/guideTitle';
 import { landmarkGuidePhoto } from '@/utils/countries/guidePhotos';
 // Components
@@ -56,7 +55,8 @@ function CountryPageHeader({ page }) {
     <header className='guide-paper grid items-center gap-10 pb-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12 lg:pl-12' data-guide-hero=''>
       {/* Its words in from the page's edge as a card's are, below lg (ground-inset) */}
       <div className='ground-inset grid min-w-0 justify-items-start gap-5 lg:gap-6'>
-        <Breadcrumbs items={[COUNTRIES_SECTION, { name: page.name, href: countryPagePath(page.slug) }]} className='w-full' />
+        {/* Travel › Europe › France (26 Dec 2026), Travel › Antarctica for Antarctica's */}
+        <Breadcrumbs items={guideTrail(page)} className='w-full' />
         <LinedKicker line='bg-ground-gold'>{`${CompanyName} · Country guide`}</LinedKicker>
         {/* At every width, small enough for its longest word to fit the line whole: a word is
             never split (guideTitle.js) */}

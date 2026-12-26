@@ -295,7 +295,7 @@ test('on a phone a country ticket has its poster, stamp and first visit at the t
   expect(dateBox.x).toBeGreaterThan(statusBox.x + statusBox.width);
 
   const guide = france.locator('[data-ticket-buttons] a[data-country-guide]');
-  await expect(guide).toHaveAttribute('href', '/countries/france');
+  await expect(guide).toHaveAttribute('href', '/travel/europe/france');
   await expect(guide).toHaveAccessibleName('Country guide');
 });
 

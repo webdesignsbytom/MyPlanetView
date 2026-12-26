@@ -13,6 +13,7 @@ vi.mock('../src/auth.js', () => ({ deleteUserMedia: vi.fn(), disableAuthEmails: 
 const { pickPhoto, SHOWCASE_EMAILS, SHOWCASE_HISTORIES, showcaseLandmarkSlugs, showcasePeoplePictures, signatureFor } = await import('../prisma/seed/showcase.js');
 const { isPeoplePicture, MEDIA_PICTURE_DIRS, plannedHistoryPhotos, readShot } = await import('../prisma/seed/travelHistory.js');
 const data = await import('../prisma/seed/data/showcase.js');
+const { BusinessUrl } = await import('../src/utils/constants/siteConstants.js');
 const { LANDMARKS } = await import('../prisma/seed/data/landmarks.js');
 const { UNESCO_LANDMARKS } = await import('../prisma/seed/data/landmarksUnesco.js');
 const { COUNTRIES } = await import('../prisma/seed/data/countries.js');
@@ -175,15 +176,18 @@ describe('the showcase’s data', () => {
     expect(data.BEN_TRAVELLER.lastName).toBe('Taylor');
   });
 
-  it('gives every challenge and Vs group a join code the site reads, and everyone an ordinary address made of their name', () => {
+  it('gives every challenge and Vs group a join code the site reads, her friends ordinary addresses made of their names and Hannah one on the site’s domain', () => {
     const codes = [...data.SHOWCASE_CHALLENGES.map((c) => c.code), ...data.SHOWCASE_VS_GROUPS.map((g) => g.code)].map(normaliseShareCode);
     expect(codes.every(Boolean)).toBe(true);
     expect(new Set(codes).size).toBe(codes.length);
-    const people = [data.HANNAH, ...data.FRIENDS];
-    expect(people.map((p) => p.email)).toEqual(people.map((p) => `${p.name.toLowerCase().replace(/[^a-z]/g, '')}@gmail.com`));
+    expect(data.FRIENDS.map((p) => p.email)).toEqual(data.FRIENDS.map((p) => `${p.name.toLowerCase().replace(/[^a-z]/g, '')}@gmail.com`));
     expect(data.SHOWCASE_SHARING.invites.every((i) => i.email.endsWith('@gmail.com'))).toBe(true);
-    // The first runs' addresses, which the next run removes, are all ones no real person has
-    expect(data.OLD_SHOWCASE_EMAILS.every((email) => email.endsWith('@example.com'))).toBe(true);
+    // Hannah's is on the site's own domain: her main map is the demo map shared from the live site
+    expect(data.HANNAH.email).toBe(`hannah@${BusinessUrl}`);
+    // The earlier addresses, which the next run removes: the first runs' (ones no real person has)
+    // and Hannah's old one, none of them in use now
+    expect(data.OLD_SHOWCASE_EMAILS.filter((email) => !email.endsWith('@example.com'))).toEqual(['hannahtaylor@gmail.com']);
+    expect(data.OLD_SHOWCASE_EMAILS.some((email) => SHOWCASE_EMAILS.includes(email))).toBe(false);
     expect(new Set(SHOWCASE_EMAILS).size).toBe(SHOWCASE_EMAILS.length);
     expect(data.HANNAH_GUESS_GAME.plays.every((p) => p.points.length === data.HANNAH_GUESS_GAME.landmarks.length && p.points.every((n) => n >= 0 && n <= 1000))).toBe(true);
   });

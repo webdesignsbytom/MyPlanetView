@@ -60,8 +60,8 @@
       {
         "name": "Tango BA Festival y Mundial",
         "place": "Buenos Aires",
-        "when": "Usually in August, for about two weeks",
-        "months": [8],
+        "when": "Usually from late August into early September, for about two weeks",
+        "months": [8, 9],
         "text": "Free concerts, classes and milongas (tango dance evenings) across the city, ending with the finals of the world tango championships."
       },
       {
@@ -193,7 +193,7 @@
       },
       {
         "key": "emergency",
-        "text": "911 in Buenos Aires and many other cities; across the country, 101 for police, 100 for fire and 107 for an ambulance",
+        "text": "911 in Buenos Aires and many other cities; in most places 101 also reaches the police, 100 the fire brigade and 107 an ambulance",
         "sources": [{ "property": "P2852", "values": ["Q533806", "Q25648794", "Q25648793"] }],
         "note": "Wikidata doesn't list 107, the national ambulance number, and lists 117 without saying what it's for; the page adds 107 and leaves 117 out."
       },

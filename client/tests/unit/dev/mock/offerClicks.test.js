@@ -44,7 +44,7 @@ describe('offer link clicks in mock mode', () => {
 
   it('leaves links that aren’t sponsored, or don’t go to /go/:id, alone', () => {
     const plain = link(`/go/${exampleOfferId(0)}`, 'noopener');
-    const other = link('/countries/spain');
+    const other = link('/travel/europe/spain');
     // jsdom can't navigate: stop the link once the interceptor has had its look
     const stop = (event) => event.preventDefault();
     for (const a of [plain, other]) {

@@ -54,9 +54,11 @@ describe('getImageSets', () => {
     expect(strip.byFormat.webp.map((item) => item.width)).toEqual([320, 640]);
   });
 
-  // The old home pictures were deleted (26 Dec 2026, the user's wish), so nothing lists them
-  it('has no old home pictures left to list', () => {
+  // The old home pictures and the 404 page's old picture were deleted (26 Dec 2026, the user's
+  // wish), so nothing lists them
+  it('has no old pictures left to list', () => {
     expect(getImageSets('home-hero-desktop').avifSet).toBeUndefined();
     expect(getImageSets('home-hero-v3-phone').webpSet).toBeUndefined();
+    expect(getImageSets('404-page-not-found-cat').avifSet).toBeUndefined();
   });
 });

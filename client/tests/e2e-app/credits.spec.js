@@ -104,7 +104,7 @@ test.describe('The credits page', () => {
     // The festival's guide, from its credit
     await searchFor(page, 'avignon');
     await avignon.getByRole('link', { name: 'France guide' }).click();
-    await expect(page).toHaveURL(/\/countries\/france$/);
+    await expect(page).toHaveURL(/\/travel\/europe\/france$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('France');
   });
 

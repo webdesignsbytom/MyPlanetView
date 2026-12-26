@@ -1,8 +1,8 @@
 import React from 'react';
 // Constants
-import { COUNTRIES_PAGE_URL, countryPagePath } from '@/utils/constants/routes';
+import { TRAVEL_PAGE_URL } from '@/utils/constants/routes';
 // Utils
-import { COUNTRY_PAGES } from '@/utils/countries/countryPages';
+import { COUNTRY_PAGES, countryPagePath } from '@/utils/countries/countryPages';
 import { dailyLandmarksWords } from '@/utils/daily/dailyPageWords';
 import { countryName } from '@/utils/map/countries';
 // Components
@@ -42,7 +42,7 @@ function DailyWhereFrom() {
             ))}
           </ul>
           <p className='text-lg'>
-            <AppLink to={COUNTRIES_PAGE_URL} label={words.allGuides} className={`font-semibold ${LINK}`} />
+            <AppLink to={TRAVEL_PAGE_URL} label={words.allGuides} className={`font-semibold ${LINK}`} />
           </p>
         </div>
       ) : null}

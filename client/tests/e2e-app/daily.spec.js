@@ -526,6 +526,6 @@ test('under the rules, where the landmarks come from, and the guides to read up 
   await expect(part).toContainText('most of them UNESCO World Heritage Sites');
   expect(await part.evaluate((el) => el.previousElementSibling?.hasAttribute('data-daily-how'))).toBe(true);
   await part.getByRole('link', { name: 'Japan', exact: true }).click();
-  await expect(page).toHaveURL(/\/countries\/japan$/);
+  await expect(page).toHaveURL(/\/travel\/asia\/japan$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Japan');
 });

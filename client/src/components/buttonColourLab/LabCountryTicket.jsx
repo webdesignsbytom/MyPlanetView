@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 // Icons
 import { FaBookOpen, FaCamera, FaLandmark, FaMapMarkedAlt, FaPen, FaPlay, FaPlus, FaTrashAlt } from 'react-icons/fa';
 // Constants
-import { countryPagePath } from '@/utils/constants/routes';
+import { countryPagePath } from '@/utils/countries/countryPages';
 // Utils
 import { STAMP_INK, STAMP_PILL } from '@/utils/layout/stampLook';
 // Components

@@ -20,7 +20,7 @@ import CountryTravelOffers from '@/components/countries/CountryTravelOffers';
 import '@/styles/countryGuide.css';
 
 /**
- * A country guide, /countries/<slug> (public, pre-rendered, indexed once checked). In the site's
+ * A country guide, /travel/<continent>/<slug> (/countries/<slug> until 26 Dec 2026; public, pre-rendered, indexed once checked). In the site's
  * new look since 19 Dec 2026 (the user's wish: "a full on glow up ... a cross between the about
  * page and bucket list page. with cool stylings on important things. but lots of text just laid
  * out on the page"), as wide as About: the bucket list's top (CountryPageHeader: the name, the

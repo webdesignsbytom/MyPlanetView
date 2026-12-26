@@ -13,6 +13,7 @@ import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import {
   LOGIN_PAGE_URL,
   LEGAL_AGREEMENTS_PAGE_URL,
+  PRIVACY_POLICIES_PAGE_URL,
   mapPath,
   tripPath,
 } from '@/utils/constants/routes';
@@ -359,6 +360,14 @@ function RegisterForm() {
           )}
         </button>
       </div>
+
+      {/* The privacy notice where the details are asked for (26 Dec 2026, the user's wish); the
+          terms are agreed in the box above */}
+      <p data-sign-up-privacy='' className='text-center text-sm'>
+        Our{' '}
+        <AppLink to={PRIVACY_POLICIES_PAGE_URL} label='privacy policy' description='privacy policy' />{' '}
+        says how we look after your details.
+      </p>
 
       <FormAlert innerRef={alertRef} message={registerError} />
 

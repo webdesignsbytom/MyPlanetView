@@ -8,16 +8,16 @@
 // Keep it in step when a page gains, loses or changes its banner.
 import {
   ABOUT_PAGE_URL,
-  COUNTRIES_PAGE_URL,
+  TRAVEL_PAGE_URL,
   DAILY_LANDMARK_PAGE_URL,
   FAQ_PAGE_URL,
   MAP_PAGE_URL,
   PRICING_PAGE_URL,
   TRIPS_PAGE_URL,
   VS_PAGE_URL,
-  countryPagePath,
   monthPagePath,
 } from '@/utils/constants/routes';
+import { countryPagePath } from '@/utils/countries/countryPages';
 
 export const CTA_LOOKS = Object.freeze({
   ticket: 'A ticket, its photo on the right (on top on a phone) behind a dashed perforation',
@@ -46,7 +46,7 @@ export const CTA_TYPES = [
     look: 'ticket',
     name: 'The country guides’ index',
     about: `${MAP_PHOTO} Signed in: “Back to your map”, “Open your map”. Signed out: “Start your map”. The words don’t change when signed in (“free to start”). Component: CountryStartMap.`,
-    places: [{ label: 'The country guides’ index', to: `${COUNTRIES_PAGE_URL}#country-start-heading` }],
+    places: [{ label: 'The country guides’ index', to: `${TRAVEL_PAGE_URL}#country-start-heading` }],
   },
   {
     id: 'faq',

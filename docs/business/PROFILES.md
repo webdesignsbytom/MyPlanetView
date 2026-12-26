@@ -151,9 +151,28 @@ left: the product page ('Add a product', from the url) and a Products section on
 
 ### BetaList
 
+`betalist.com/submissions/213862` (your account, made 26 Dec 2026). The listing is a finished draft, not submitted: BetaList has no free queue any more (its help page: every submission is paid, refunded if not selected). The choices at the last step are Lite $39 (a random day within about two weeks, no newsletter), Standard $99 (featured before Friday, newsletter) and Premium $299 (featured Monday, newsletter). You said no paying (26 Dec 2026).
+
 ```
-account: none yet (skipped 26 Dec 2026)
-left: sign up and submit the startup weeks before launch, as the free queue is slow (GO-LIVE.md section 3)
+name: 'My Planet View'
+icon: 'web-app-manifest-512x512.png'
+pitch: 'Your travel photo album, on your own world map.'  (no product name allowed)
+website: 'https://myplanetview.me'
+description: (about 700 characters at most, so the long one doesn't fit)
+  'My Planet View is a travel photo album, organised on your own map of the world. Every photo finds its country and its trip, so your travels are always sorted.
+
+  Share the whole album privately with the people you choose, by a link they open straight away: nothing to install, and no account needed to look. Couples and families can keep one map together.
+
+  Your album is private until you share it: no feed, no followers, no public profile. Plan trips and a bucket list on the same map, and fill a passport with stamps as you go.
+
+  Economy is free for good.'
+topics: 'Travel', 'Photo Sharing'
+gallery: from 'Design Files/MyPlanetView/Page Images', the 1440x900 shots, in this order:
+  'Map/map-style-world', 'Map/Panels/photo-album', 'Map/Panels/country-japan', 'Passport/passport-book-france', 'Home page/home'
+maker: '@myplanetview' (name 'My Planet View', photo 'web-app-manifest-512x512.png')
+promotion: 'Founding members' price: the first 250 members to pay for Business or First Class, or start a free trial, get a quarter off for as long as they stay subscribed. No code needed; the Pricing page shows how many places are left.'
+video, partner offers: empty
+left: nothing unless you decide to pay; the draft stays in the dashboard ('Your startups')
 ```
 
 ## Not for us

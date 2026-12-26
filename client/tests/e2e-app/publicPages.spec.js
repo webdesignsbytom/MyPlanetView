@@ -451,32 +451,83 @@ test.describe('Public pages', () => {
     await expect(page.locator('#faq-polarsteps').getByRole('link', { name: 'Import from Polarsteps' })).toBeFocused();
   });
 
-  test('the country guides are listed by continent, each linking to its guide', async ({ page }) => {
-    await page.goto('/countries');
-    await expect(page.getByRole('heading', { level: 1, name: 'Countries' })).toBeVisible();
-    const europe = page.getByRole('region', { name: 'Europe', exact: true });
-    await expect(europe).toBeVisible();
-    const france = europe.getByRole('link', { name: 'France', exact: true });
-    await expect(france).toHaveAttribute('href', '/countries/france');
-    // The guides are drafts on the dev server, but no card says so (the user's wish)
-    await expect(europe.getByText('Draft', { exact: true })).toHaveCount(0);
-    await expect(page.getByRole('region', { name: 'Asia', exact: true }).getByRole('link', { name: 'Japan', exact: true })).toBeVisible();
+  // 26 Dec 2026, the user's wish: /travel shows the continents, each opening a page of its own
+  // guides, so a visit draws seven shapes and loads no poster (it loaded all 220 as you scrolled)
+  test('the travel page shows the continents, each opening its own guides, each linking to its guide', async ({ page }) => {
+    await page.goto('/travel');
+    await expect(page.getByRole('heading', { level: 1, name: 'Travel' })).toBeVisible();
+    const continents = page.locator('[data-travel-continents]');
+    await expect(continents.locator('[data-continent-card]')).toHaveCount(7);
+    await expect(continents.locator('[data-continent-card="europe"] [data-continent-shape]')).toBeVisible();
+    await expect(page.locator('[data-country-guide]')).toHaveCount(0);
+    await expect(page.locator('[data-guide-poster]')).toHaveCount(0);
 
     // Signed in, the foot of the page goes back to the map
     const start = page.getByRole('region', { name: 'Back to your map' });
     await expect(start.getByRole('link', { name: 'Open your map' })).toHaveAttribute('href', '/map');
 
+    await continents.getByRole('link', { name: 'Europe', exact: true }).click();
+    await expect(page).toHaveURL(/\/travel\/europe$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Europe', exact: true })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link')).toHaveText(['Travel']);
+    const europe = page.getByRole('region', { name: 'Countries in Europe', exact: true });
+    const france = europe.getByRole('link', { name: 'France', exact: true });
+    await expect(france).toHaveAttribute('href', '/travel/europe/france');
+    // The guides are drafts on the dev server, but no card says so (the user's wish)
+    await expect(europe.getByText('Draft', { exact: true })).toHaveCount(0);
+    // Europe's guides only
+    await expect(page.locator('[data-country-guide="japan"]')).toHaveCount(0);
+
     await france.click();
-    await expect(page).toHaveURL(/\/countries\/france$/);
+    await expect(page).toHaveURL(/\/travel\/europe\/france$/);
     // France is France in French too: its title says it once
     await expect(page.getByRole('heading', { level: 1, name: 'France', exact: true })).toBeVisible();
+    // Its trail back: Travel › Europe › France
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link')).toHaveText(['Travel', 'Europe']);
+  });
+
+  // 26 Dec 2026: the guides moved from /countries/<country> to /travel/<continent>/<country>
+  test('the old countries addresses take you to their travel pages', async ({ page }) => {
+    await page.goto('/countries');
+    await expect(page).toHaveURL(/\/travel$/);
+    await page.goto('/countries/japan');
+    await expect(page).toHaveURL(/\/travel\/asia\/japan$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Japan');
+  });
+
+  test('Antarctica’s guide is its continent’s page, its trail straight back to /travel', async ({ page }) => {
+    await page.goto('/travel');
+    await page.locator('[data-continent-card="antarctica"] a').click();
+    await expect(page).toHaveURL(/\/travel\/antarctica$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Antarctica');
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link')).toHaveText(['Travel']);
+  });
+
+  test('a continent’s page: its shape drawn large, its own guides, a search among them, no sideways scroll', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/travel/south-america');
+    await expect(page.getByRole('heading', { level: 1, name: 'South America' })).toBeVisible();
+    await expect(page.locator('[data-continent-hero-shape]')).toBeVisible();
+    const guides = page.locator('[data-country-guide]');
+    await expect(page.locator('[data-country-guide="peru"]')).toBeVisible();
+    const all = await guides.count();
+    const finder = page.getByRole('search', { name: 'Find a country guide' });
+    const count = finder.locator('[data-country-finder-count]');
+    await expect(count).toHaveText(`Showing all ${all} countries`);
+    await finder.getByLabel('Search by name').fill('peru');
+    await expect(guides).toHaveCount(1);
+    await expect(count).toHaveText(`Showing 1 of ${all} countries`);
+    // Another continent's guide isn't found here
+    await finder.getByLabel('Search by name').fill('france');
+    await expect(guides).toHaveCount(0);
+    await expect(page.locator('[data-country-finder-empty]')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
   // 19 Dec 2026, the user's wish: "match the cool new style and probably needs some more text
   // info to help with seo"
-  test('the guides’ index: About’s top, what a guide tells you, the months’ key, cards with posters, the questions, no sideways scroll', { tag: '@phone' }, async ({ page }) => {
-    await page.goto('/countries');
-    await expect(page.getByRole('heading', { level: 1, name: 'Countries' })).toBeVisible();
+  test('the travel page: About’s top, what a guide tells you, the continents, the questions; a continent’s months’ key and cards with posters; no sideways scroll', { tag: '@phone' }, async ({ page }) => {
+    await page.goto('/travel');
+    await expect(page.getByRole('heading', { level: 1, name: 'Travel' })).toBeVisible();
     const hero = page.locator('[data-countries-hero]');
     await expect(hero.locator('[data-countries-print] img')).toHaveCount(3);
     await expect(hero.locator('[data-countries-postmark]')).toHaveCount(3);
@@ -499,14 +550,11 @@ test.describe('Public pages', () => {
     await expect(stub).toContainText('No. 01');
     await expect(stub).toHaveCSS(page.viewportSize().width < 640 ? 'border-bottom-style' : 'border-right-style', 'dashed');
 
-    // The months' key, once, before the guides
-    const key = page.locator('[data-countries-month-key]');
-    await expect(key.locator('[data-month-rating]')).toHaveText(['Best', 'Good', 'Avoid']);
-
-    // Each guide a card with its poster, loaded as it nears the screen; a press on its words opens it
-    const france = page.locator('[data-country-guide="france"]');
-    await france.scrollIntoViewIfNeeded();
-    await expect.poll(() => france.locator('[data-guide-poster] img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    // The continents' cards, no guide's (26 Dec 2026, the user's wish)
+    const continents = page.locator('[data-travel-continents]');
+    await continents.scrollIntoViewIfNeeded();
+    await expect(continents.locator('[data-continent-card] [data-continent-shape]')).toHaveCount(7);
+    await expect(page.locator('[data-countries-month-key]')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
     // The questions, every answer in the page while closed
@@ -521,17 +569,27 @@ test.describe('Public pages', () => {
     const closing = page.locator('[data-call-to-action-photo="world-map"] img');
     await closing.scrollIntoViewIfNeeded();
     await expect.poll(() => closing.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+
+    // A continent's page: the months' key, once, before its guides
+    await page.goto('/travel/europe');
+    const key = page.locator('[data-countries-month-key]');
+    await expect(key.locator('[data-month-rating]')).toHaveText(['Best', 'Good', 'Avoid']);
+    // Each guide a card with its poster, loaded as it nears the screen; a press on its words opens it
+    const france = page.locator('[data-country-guide="france"]');
+    await france.scrollIntoViewIfNeeded();
+    await expect.poll(() => france.locator('[data-guide-poster] img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const summary = france.locator('p.text-sm').first();
     await summary.scrollIntoViewIfNeeded();
     const spot = await summary.boundingBox();
     await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
-    await expect(page).toHaveURL(/\/countries\/france$/);
+    await expect(page).toHaveURL(/\/travel\/europe\/france$/);
   });
 
   // 19 Dec 2026, the user's wish: "these pages need a full on glow up and restyling. too much text
   // is in blue boxes. we need a cross between the about page and bucket list page"
   test('a country guide: the bucket list’s top, its words on the page, the months, food and facts on cards, no sideways scroll', { tag: '@phone' }, async ({ page }) => {
-    await page.goto('/countries/cambodia');
+    await page.goto('/travel/asia/cambodia');
     const hero = page.locator('header[data-guide-hero]');
     await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Cambodia – កម្ពុជា');
     await expect(hero.locator('[data-guide-glance] dd').first()).toHaveText('Nov–Feb');
@@ -628,7 +686,7 @@ test.describe('Public pages', () => {
   // The SEO review of 26 Dec 2026: a published guide is shared as an article (2.3), and its byline
   // leads to the About page's words on who writes the guides (2.4), scrolled to
   test('a published guide is an article, and its byline leads to who writes the guides on About', async ({ page }) => {
-    await page.goto('/countries/japan');
+    await page.goto('/travel/asia/japan');
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
     await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute('content', /^\d{4}-\d{2}-\d{2}T/);
     await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', 'Travel poster of Japan');
@@ -644,7 +702,7 @@ test.describe('Public pages', () => {
     await expect(words).toContainText('Tom Harrison writes and checks the country guides');
     await expect(words).toBeInViewport();
     await words.getByRole('link', { name: 'country guides' }).click();
-    await expect(page).toHaveURL(/\/countries$/);
+    await expect(page).toHaveURL(/\/travel$/);
   });
 
   // 13 Dec 2026, the user's wishes: a guide's title gives the country's own name after the
@@ -652,7 +710,7 @@ test.describe('Public pages', () => {
   // 20 Dec 2026, the user's wish: these parts "need a bit better style and layout" on a phone
   test('a country guide’s months, menu and facts on a phone: four months a row, each rating and fact in a box, a dashed line between dishes', { tag: '@phone' }, async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 915 });
-    await page.goto('/countries/turkey');
+    await page.goto('/travel/asia/turkey');
     await page.evaluate(() => document.fonts.ready);
     // The months four to a row, each name inside its tile, a best month with its star
     const months = page.locator('[data-guide-months] [data-month-strip] > li');
@@ -692,7 +750,7 @@ test.describe('Public pages', () => {
   // Audit 2 (22 Dec 2026), D1: WCAG 2.2's 24 px target size, on a phone too
   test('the footer’s links and a guide’s trail are 24 px tall at least', { tag: '@phone' }, async ({ page }) => {
     const height = async (locator) => (await locator.boundingBox()).height;
-    await page.goto('/countries/germany');
+    await page.goto('/travel/europe/germany');
     // Germany's top takes another arrangement of its stamps than Cambodia's (23 Dec 2026, the user's
     // wish: no pattern from guide to guide): the brown postmark on the photo's lower left corner
     await expect(page.locator('[data-guide-postmark]')).toHaveClass(/postmark-brown/);
@@ -705,7 +763,7 @@ test.describe('Public pages', () => {
   });
 
   test('a country guide’s title gives the English name, then the country’s own on a second row, in its language', async ({ page }) => {
-    await page.goto('/countries/germany');
+    await page.goto('/travel/europe/germany');
     const title = page.getByRole('heading', { level: 1, name: 'Germany – Deutschland', exact: true });
     await expect(title).toBeVisible();
     await expect(title.locator('bdi')).toHaveAttribute('lang', 'de');
@@ -716,17 +774,46 @@ test.describe('Public pages', () => {
     // The trail keeps the English
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).locator('[aria-current="page"]')).toHaveText('Germany');
 
-    await page.goto('/countries/japan');
+    await page.goto('/travel/asia/japan');
     const japan = page.getByRole('heading', { level: 1, name: 'Japan – 日本', exact: true });
     await expect(japan).toBeVisible();
     await expect(japan.locator('bdi')).toHaveAttribute('lang', 'ja');
 
     // 19 Dec 2026, the user's wish: where the main own name is spelt as in English (French
     // "Djibouti"), the next language's that isn't
-    await page.goto('/countries/djibouti');
+    await page.goto('/travel/africa/djibouti');
     const djibouti = page.getByRole('heading', { level: 1, name: 'Djibouti – جيبوتي', exact: true });
     await expect(djibouti).toBeVisible();
     await expect(djibouti.locator('bdi')).toHaveAttribute('lang', 'ar');
+  });
+
+  // 26 Dec 2026, the user: "yes we need one for antartica": a guide for a place that isn't a
+  // country, with no towns, no language of its own and no Wikidata for most of its facts
+  test('Antarctica has a guide: its facts, the visitors’ rules and the words heard on board', async ({ page }) => {
+    await page.goto('/travel/antarctica');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Antarctica', { timeout: 30_000 });
+    await expect(page.locator('[data-guide-fact="currency"]')).toContainText('None of its own');
+    await expect(page.locator('[data-guide-fact="callingCode"]')).toContainText('+672');
+    await expect(page.getByText('Keep at least 5 m from penguins', { exact: false })).toBeVisible();
+    await expect(page.getByText('A few words of expedition talk')).toBeVisible();
+    await expect(page.getByText('Drake Shake', { exact: true })).toBeVisible();
+  });
+
+  // 26 Dec 2026, the user: "check the facts on the flagged 20 items. find multiple reputatable
+  // sources for each fact": two of the corrections, as a visitor reads them; and the same day,
+  // "say South Africa on the stamp, not Mzansi"
+  test('the fact-checked guides say what the sources say: a Czech word, a Cypriot carnival and South Africa’s stamp', async ({ page }) => {
+    await page.goto('/travel/europe/czechia');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Czechia', { timeout: 30_000 });
+    await expect(page.getByText('PROH-mihny-teh', { exact: true })).toBeVisible();
+    await page.goto('/travel/europe/cyprus');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Cyprus', { timeout: 30_000 });
+    await expect(page.getByText('About ten days before Orthodox Lent, in February or March')).toBeVisible();
+    await page.goto('/travel/africa/south-africa');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('South Africa', { timeout: 30_000 });
+    const stamp = page.locator('[data-guide-overview] [data-guide-stamp]');
+    await expect(stamp.locator('[data-stamp-foot]')).toHaveText('SAWUBONA');
+    await expect(stamp).not.toContainText(/mzansi/i);
   });
 
   // The user's wish: "dont split any word mid word". DEUTSCHLAND was split on a phone, and FRANCE
@@ -771,10 +858,11 @@ test.describe('Public pages', () => {
   // 3 Dec 2026, the user's wish: a search, the first letter and when to go (CountryFinder)
   test('the country guides are found by name, first letter and when they’re good to visit', { tag: '@phone' }, async ({ page }) => {
     await page.clock.setFixedTime(new Date(2027, 0, 15, 12));
-    await page.goto('/countries');
+    await page.goto('/travel');
     const finder = page.getByRole('search', { name: 'Find a country guide' });
     const count = finder.locator('[data-country-finder-count]');
-    await expect(count).toHaveText(/^Showing all \d+ countries$/);
+    // None listed until a filter finds some (26 Dec 2026: the continents' cards instead)
+    await expect(count).toHaveText(/^\d+ countries to find$/);
     const link = (name) => page.getByRole('link', { name, exact: true });
 
     // By name: anywhere in it, and the continents with none go
@@ -811,15 +899,16 @@ test.describe('Public pages', () => {
     await expect(count).toHaveText(/^Showing 1 of \d+ countries$/);
 
     await finder.getByRole('button', { name: 'Clear the filters' }).click();
-    await expect(count).toHaveText(/^Showing all \d+ countries$/);
-    await expect(link('France')).toBeVisible();
+    await expect(count).toHaveText(/^\d+ countries to find$/);
+    await expect(page.locator('[data-country-guide]')).toHaveCount(0);
+    await expect(page.locator('[data-continent-card]')).toHaveCount(7);
     await expect(finder.getByLabel('Any month')).toBeChecked();
   });
 
   // 26 Nov 2026, the user's wish: the published guides' festivals with no photo were found one
   // by hand on Commons (images/src/tools/festival-photos.mjs OVERRIDES)
   test('a guide’s festivals show their photos, credited', async ({ page }) => {
-    await page.goto('/countries/mexico');
+    await page.goto('/travel/north-america/mexico');
     const festivals = page.locator('section[aria-labelledby="country-festivals-heading"]');
     const carnaval = festivals.locator('li').filter({ hasText: 'Carnaval' }).first();
     await carnaval.scrollIntoViewIfNeeded();
@@ -828,7 +917,7 @@ test.describe('Public pages', () => {
     await expect.poll(() => photo.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
     await expect(carnaval.locator('figcaption')).toContainText('Photo: ANGELOUX');
 
-    await page.goto('/countries/portugal');
+    await page.goto('/travel/europe/portugal');
     const saoJoao = page.locator('section[aria-labelledby="country-festivals-heading"] li').filter({ hasText: 'São João' }).first();
     await saoJoao.scrollIntoViewIfNeeded();
     await expect(saoJoao.locator('img')).toHaveAttribute('src', /pt-sao-joao-\d+\.webp/);
@@ -918,7 +1007,7 @@ test.describe('Public pages', () => {
   // apart, and the lower print on the challenges and the guides' index hung clear of the others)
   test('a hero’s prints have a thinner white edge on a phone, and overlap there', { tag: '@phone' }, async ({ page }) => {
     const phone = page.viewportSize().width < 768 || page.viewportSize().height < 500;
-    const pages = ['/faq', '/about', '/pricing', '/countries', '/countries/cambodia', '/bucket-list', '/challenges', '/travel-showdown', '/passport'];
+    const pages = ['/faq', '/about', '/pricing', '/travel', '/travel/asia/cambodia', '/bucket-list', '/challenges', '/travel-showdown', '/passport'];
     for (const address of pages) {
       await page.goto(address);
       const prints = page.locator('.deckle-print-hero');
@@ -1098,7 +1187,7 @@ test('a photo’s white edge is a little thinner from lg to xl only', async ({ p
 });
 
 test.describe('The atlas look', () => {
-  const PAGES = ['/about', '/faq', '/pricing', '/contact', '/user-agreements', '/countries', '/countries/france', '/where-to-go/january', '/no-such-page-here'];
+  const PAGES = ['/about', '/faq', '/pricing', '/contact', '/user-agreements', '/travel', '/travel/europe/france', '/where-to-go/january', '/no-such-page-here'];
   const NAVY_PANEL = 'rgb(5, 35, 63)'; // --atlas-panel
   const RAISED = 'rgb(10, 44, 80)'; // --atlas-raised, the poster look's parchment there
 
@@ -1124,7 +1213,7 @@ test.describe('The atlas look', () => {
 
   test('the cards are navy, and the cookie choice and a dialog opened on the page take the look', async ({ page }) => {
     // A guide's cards since its redesign (19 Dec 2026): the practical facts
-    await page.goto('/countries/france');
+    await page.goto('/travel/europe/france');
     const facts = page.locator('[data-guide-facts]');
     await expect(facts).toHaveCSS('background-color', NAVY_PANEL);
 
@@ -1517,7 +1606,7 @@ test.describe('The atlas look', () => {
 
     // On a guide: the facts card, the cookie choice and the Travel Desk navy in light mode, cream in dark
     await page.emulateMedia({ colorScheme: 'light' });
-    await page.goto('/countries/france');
+    await page.goto('/travel/europe/france');
     await expect(page.locator('main h1').first()).toBeVisible({ timeout: 30_000 });
     const overview = page.locator('[data-guide-facts]');
     const cookies = page.getByRole('dialog', { name: 'Cookie choices' });

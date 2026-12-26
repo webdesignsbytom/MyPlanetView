@@ -10,7 +10,7 @@ import usePromoCodeCheck from '@/hooks/usePromoCodeCheck';
 import { forgetMapLists } from '@/utils/map/mapListCache';
 import { PASSWORD_RULE } from '@/utils/regex/regex';
 import { PROMO_CODE_INVALID, promoOfferText } from '@/utils/plans/promoCodes';
-import { WELCOME_PLAN_PAGE_URL, mapPath, tripPath } from '@/utils/constants/routes';
+import { PRIVACY_POLICIES_PAGE_URL, WELCOME_PLAN_PAGE_URL, mapPath, tripPath } from '@/utils/constants/routes';
 import { OFFER_EMAILS_SIGN_UP_LABEL } from '@/utils/account/offerEmails';
 
 const navigateToPage = vi.hoisted(() => vi.fn());
@@ -64,6 +64,17 @@ describe('RegisterForm', { timeout: 20000 }, () => {
     expect(document.getElementById('password-hint').textContent).toBe(PASSWORD_RULE);
     expect(field('password').getAttribute('autocomplete')).toBe('new-password');
     expect(field('country').value).toBe('United Kingdom');
+  });
+
+  // 26 Dec 2026, the user's wish: the privacy notice where the details are asked for
+  it('links the privacy policy in a line under the button, as a notice, with no box to tick', () => {
+    open();
+    const line = document.querySelector('[data-sign-up-privacy]');
+    expect(line.textContent).toBe('Our privacy policy says how we look after your details.');
+    expect(line.querySelector('a').getAttribute('href')).toBe(PRIVACY_POLICIES_PAGE_URL);
+    expect(line.querySelector('input')).toBeNull();
+    const button = screen.getByLabelText('Register your account');
+    expect(button.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('refuses a weak password with the one wording of the rule, sending nothing', async () => {

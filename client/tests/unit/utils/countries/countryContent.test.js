@@ -18,6 +18,7 @@ import {
   monthsRatedText,
 } from '@/utils/countries/countryContent';
 import { countryContentProblems } from '@/utils/countries/countryContentChecks';
+import { guideStampFoot } from '@/utils/countries/guideStamp';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 
 // A small file that passes every check, for the problems to start from
@@ -250,5 +251,97 @@ describe('every country guide in src/content/countries', () => {
       if (!COUNTRY_BY_CODE[content.code]) problems.push(`${file}: not a place on the map`);
     }
     expect(problems).toEqual([]);
+  });
+});
+
+// The user's words on the United Kingdom guide (26 Dec 2026): "we need to say tipping is not
+// compulsory in england at the top of this", and "its called the full english breakfast .. not
+// Full breakfast"
+describe('the United Kingdom guide', () => {
+  const uk = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'src/content/countries/gb.json'), 'utf8'));
+
+  it('starts its tipping by saying tipping isn’t compulsory', () => {
+    expect(uk.culture.tipping).toMatch(/^Tipping isn't compulsory in England or anywhere else in the UK\. /);
+  });
+
+  it('calls its breakfast the Full English', () => {
+    const dishes = uk.culture.food.map((dish) => dish.name);
+    expect(dishes).toContain('Full English breakfast');
+    expect(dishes).not.toContain('Full breakfast');
+  });
+});
+
+// 26 Dec 2026, the user: "yes we need one for antartica": a guide for a place that isn't a country,
+// so most of its practical facts have no Wikidata statement and say where they come from instead
+describe('the Antarctica guide', () => {
+  const antarctica = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'src/content/countries/aq.json'), 'utf8'));
+
+  it('is the map’s Antarctica, a draft until it’s read', () => {
+    expect(antarctica.code).toBe('AQ');
+    expect(antarctica.slug).toBe(COUNTRY_BY_CODE.AQ.slug);
+    expect(antarctica.status).toBe('draft');
+    expect(countryContentProblems(antarctica)).toEqual([]);
+  });
+
+  it('rates the southern summer, when the ships sail, and no month from April to October', () => {
+    const { months } = antarctica.whenToGo;
+    expect([months[11], months[0], months[1]]).toEqual(['best', 'best', 'best']);
+    expect(months.slice(3, 10)).toEqual(Array(7).fill('avoid'));
+  });
+
+  it('notes where each fact without a Wikidata statement comes from', () => {
+    const bare = antarctica.facts.items.filter((item) => item.sources.length === 0);
+    expect(bare.map((item) => item.key)).toEqual(['currency', 'languages', 'plugs', 'driving', 'emergency']);
+    for (const item of bare) expect(item.note, item.key).toMatch(/^Wikidata has no/);
+  });
+});
+
+// 26 Dec 2026, the user: "check the facts on the flagged 20 items. find multiple reputatable sources
+// for each fact": what the sources showed to be wrong stays put right (docs/guides/FACT-CHECKS.md)
+describe('the fact checks of the twenty guides', () => {
+  const guide = (code) =>
+    JSON.parse(fs.readFileSync(path.resolve(process.cwd(), `src/content/countries/${code}.json`), 'utf8'));
+  const festival = (code, name) => guide(code).whenToGo.festivals.find((item) => item.name.startsWith(name));
+  const phrase = (code, words) => guide(code).culture.phrases.items.find((item) => item.phrase === words);
+
+  it('leaves every corrected guide free of format problems', () => {
+    for (const code of ['at', 'cz', 'pl', 'dk', 'no', 'se', 'cy', 'in', 'kr', 'cn', 'ar', 'za']) {
+      expect(countryContentProblems(guide(code)), code).toEqual([]);
+    }
+  });
+
+  it('dates the festivals as their organisers run them', () => {
+    expect(festival('no', 'Pepperkakebyen')).toMatchObject({
+      when: 'Usually from mid-November into early January',
+      months: [11, 12, 1],
+    });
+    expect(festival('kr', 'Boryeong')).toMatchObject({ when: 'Usually from late July into early August', months: [7, 8] });
+    expect(festival('ar', 'Tango BA').when).toMatch(/^Usually from late August into early September/);
+    expect(festival('ar', 'Tango BA').months).toEqual([8, 9]);
+    expect(festival('cn', 'Harbin').when).toBe('Usually from mid-December into February');
+    expect(festival('cy', 'Limassol').when).toBe('About ten days before Orthodox Lent, in February or March');
+  });
+
+  it('spells the phrases as they are said', () => {
+    expect(phrase('cz', 'Promiňte').say).toBe('PROH-mihny-teh');
+    expect(phrase('cz', 'Děkuji').say).toBe('DYEH-koo-yih');
+    expect(guide('cz').culture.phrases.intro).toContain('ň is "ny"');
+    expect(phrase('se', 'Ursäkta').say).toBe('oo-SHEK-tah');
+  });
+
+  // 26 Dec 2026, the user: "say South Africa on the stamp, not Mzansi". The band already
+  // carries the name, so the foot keeps the greeting alone
+  it('names South Africa on its stamp, never Mzansi', () => {
+    expect(guide('za').stamp).toEqual(['Sawubona', 'South Africa']);
+    expect(guideStampFoot('ZA', guide('za').stamp)).toBe('SAWUBONA');
+    expect(JSON.stringify(guide('za'))).not.toMatch(/mzansi/i);
+  });
+  it('says what the sources say', () => {
+    expect(guide('at').overview[0]).toContain('around three-fifths of the country');
+    expect(JSON.stringify(guide('pl'))).toContain('free at set times of day');
+    expect(guide('dk').culture.food.map((dish) => dish.text).join(' ')).toContain('voted the national dish in 2014');
+    expect(guide('in').whenToGo.regions[0].text).toContain('from about May to November');
+    const emergency = guide('ar').facts.items.find((item) => item.key === 'emergency');
+    expect(emergency.text).not.toContain('across the country');
   });
 });

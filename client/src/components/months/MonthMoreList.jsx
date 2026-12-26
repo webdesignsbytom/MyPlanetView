@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 // Constants
-import { countryPagePath } from '@/utils/constants/routes';
+import { countryPagePath } from '@/utils/countries/countryPages';
 // Components
 import GuideSection from '@/components/countries/GuideSection';
 import CountryFlag from '@/components/countryMap/CountryFlag';

@@ -2,6 +2,7 @@ import React from 'react';
 import SiteHeader from './SiteHeader';
 import { SiteLookContext, useAtlasDocument } from './siteLook';
 import FooterComponent from '@/components/footer/FooterComponent';
+import FooterSlimLine from '@/components/footer/FooterSlimLine';
 
 // The main's three layouts: one card centred in the room below the bar (the sign-in pages; on
 // phones under the bar, the page's edges as its margin), one card in the middle of its room at
@@ -27,6 +28,7 @@ const LAYOUTS = {
  * straight on the ground reads the ground-* colours.
  * `layout` is 'centred' (one card), 'middle' (one card in the middle of the room on every
  * screen) or 'column' (a column of cards `width` wide at most).
+ * `footer` true draws the site's footer, 'slim' its one line (the sign-in pages: FooterSlimLine).
  * `mainProps` carries the page's own aria-labelledby / aria-describedby / aria-busy. `bar`
  * false leaves the bar out (the error screen, drawn outside the router and the sign-in).
  */
@@ -40,7 +42,7 @@ export default function SitePage({ children, mainProps = {}, backdrop = null, la
           {backdrop}
           {children}
         </main>
-        {footer ? <FooterComponent /> : null}
+        {footer === 'slim' ? <FooterSlimLine /> : footer ? <FooterComponent /> : null}
       </div>
     </SiteLookContext.Provider>
   );

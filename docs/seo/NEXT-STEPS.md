@@ -42,7 +42,7 @@ The pre-rendered pages carry the pictures' addresses in their HTML, so set these
 
 ## 4. Optional, once Cloudflare is in front (6)
 
-- **Edge cache for the public pages.** The old test host took 600 to 840 ms to send a page's HTML. A Cloudflare Cache Rule can keep the pre-rendered pages at Cloudflare's edge, which is much faster for visitors far from InMotion. Cache only the indexed pages (home, About, FAQ, Pricing, Contact, the daily landmark game, the user agreements, `/countries` and the guides, `/where-to-go/…`), and purge the cache after each upload. Never cache the share links' pages: their answer depends on who asks (the preview bots get `link-preview.php`).
+- **Edge cache for the public pages.** The old test host took 600 to 840 ms to send a page's HTML. A Cloudflare Cache Rule can keep the pre-rendered pages at Cloudflare's edge, which is much faster for visitors far from InMotion. Cache only the indexed pages (home, About, FAQ, Pricing, Contact, the daily landmark game, the user agreements, `/travel`, its continents and the guides, `/where-to-go/…`), and purge the cache after each upload. Never cache the share links' pages: their answer depends on who asks (the preview bots get `link-preview.php`).
 
 ## 5. Words only you can write
 

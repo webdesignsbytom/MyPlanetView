@@ -14,12 +14,14 @@ import {
   PUBLIC_STATIC_ROUTES,
 } from '../src/utils/constants/routes.js';
 // Country guides: the checked ones only, as the build has (none checked: none at all)
-import { publishedCountryRoutes } from './country-pages.mjs';
+import { publishedCountryContent, publishedCountryRoutes } from './country-pages.mjs';
+import { countryGuideMoves } from '../src/utils/countries/countryRoutes.js';
 import { publishedMonthRoutes } from './month-pages.mjs';
 // Link previews: the chat apps' bots on a share link get its own title and picture
 import { htaccessPreviewRules, linkPreviewApiOrigin } from '../src/utils/seo/linkPreviewBots.js';
-// Public pages that moved: a permanent redirect from each old address (/daily, 19 Dec 2026)
-import { htaccessMoveRules } from '../src/utils/seo/movedPages.js';
+// Public pages that moved: a permanent redirect from each old address (/daily, 19 Dec 2026; /countries
+// and each guide's /countries/<slug>, 26 Dec 2026)
+import { ALL_MOVES, htaccessMoveRules } from '../src/utils/seo/movedPages.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
@@ -61,7 +63,7 @@ async function writeHostingRules(shell, apiUrl) {
     : `${htaccessPreviewRules(LINK_PREVIEW_PHP)}\n\n  RewriteRule ^(${prefixes.map(escapeRegex).join('|')})(/.*)?$ /${shell} [L]`;
   // The moved pages' 301s go before the page rules, so an old page file left on the host by an
   // earlier upload (cPanel keeps what isn't replaced) is never served in their place
-  await writeFile(htaccessPath, htaccess.replace(HTACCESS_MOVED_MARKER, htaccessMoveRules() || '# (none)').replace(HTACCESS_MARKER, rule));
+  await writeFile(htaccessPath, htaccess.replace(HTACCESS_MOVED_MARKER, htaccessMoveRules([...ALL_MOVES, ...countryGuideMoves(publishedCountryContent())]) || '# (none)').replace(HTACCESS_MARKER, rule));
   if (!spaOnly) {
     const php = await readFile(resolve(root, 'scripts', LINK_PREVIEW_PHP), 'utf8');
     await writeFile(resolve(dist, LINK_PREVIEW_PHP), php.replace('__API_ORIGIN__', linkPreviewApiOrigin(apiUrl, API_URL)));

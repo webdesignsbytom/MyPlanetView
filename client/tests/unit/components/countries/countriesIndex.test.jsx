@@ -136,7 +136,7 @@ describe('the guides’ index', () => {
     expect(poster.dataset.guidePoster).toBe('poster');
     expect(poster.querySelector('img').getAttribute('loading')).toBe('lazy');
     const link = card.querySelector('a');
-    expect(link.getAttribute('href')).toBe('/countries/france');
+    expect(link.getAttribute('href')).toBe('/travel/europe/france');
     expect(link.className).toContain('after:inset-0');
     expect(card.textContent).toContain('Best: Apr–Jun, Sep–Oct');
   });

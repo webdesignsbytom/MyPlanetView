@@ -237,3 +237,78 @@ test.describe('Links opened directly', () => {
     await expect(page.getByRole('status').filter({ hasText: 'It’s yours: First Class until' })).toBeVisible();
   });
 });
+
+// 26 Dec 2026, the user's pick: the sign-in pages end in one slim line (FooterSlimLine), never
+// the footer band, and the sign-up form links the privacy policy under its button
+test.describe('The sign-in pages’ footer line', () => {
+  test('login, sign-up and forgotten password end in Privacy · Terms · Contact and the ©, inside the screen', { tag: '@phone' }, async ({ page }) => {
+    await signOut(page);
+    for (const [path, heading] of [
+      ['/login', 'Welcome back'],
+      ['/sign-up', 'Join My Planet View'],
+      ['/forgot-password', 'Forgotten your password?'],
+    ]) {
+      await goInApp(page, path);
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      await expect(page.locator('footer[data-atlas-footer]'), path).toHaveCount(0);
+      const line = page.getByRole('contentinfo');
+      await expect(line, path).toHaveAttribute('data-slim-footer', '');
+      const links = line.getByRole('navigation', { name: 'Privacy, terms and contact' }).getByRole('link');
+      await expect(links, path).toHaveText(['Privacy', 'Terms', 'Contact']);
+      expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute('href'))), path).toEqual([
+        '/user-agreements#privacy-policy',
+        '/user-agreements#terms-and-conditions',
+        '/contact',
+      ]);
+      await expect(line.getByText(/^© \d{4} My Planet View$/), path).toBeVisible();
+      // the three links on one row, and nothing in the line wider than the screen
+      const tops = await links.evaluateAll((all) => all.map((a) => Math.round(a.getBoundingClientRect().top)));
+      expect(new Set(tops).size, path).toBe(1);
+      expect(await line.evaluate((el) => el.scrollWidth <= el.clientWidth), path).toBe(true);
+    }
+  });
+
+  // 26 Dec 2026, the user's pick: as the pass's kicker, after plain underlined words were "really ugly"
+  test('the line’s capitals are the ground’s heading colour in light and dark mode, underlined only on hover, and Privacy opens the privacy policy', async ({ page }) => {
+    await signOut(page);
+    await goInApp(page, '/login');
+    const link = page.getByRole('contentinfo').getByRole('link', { name: 'Privacy', exact: true });
+    const colour = () => link.evaluate((a) => getComputedStyle(a).color);
+    // the page's --ground-title as a colour: navy on the cream paper, gold-cream on the navy (the
+    // gold is the lines' and dots' only: on the paper it reads at 2.6:1)
+    const groundTitle = () =>
+      page.locator('[data-site-page]').evaluate((el) => {
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--ground-title)';
+        el.append(probe);
+        const value = getComputedStyle(probe).color;
+        probe.remove();
+        return value;
+      });
+    await page.emulateMedia({ colorScheme: 'light' });
+    const light = await groundTitle();
+    await expect.poll(colour).toBe(light);
+    expect(await link.evaluate((a) => getComputedStyle(a).textTransform)).toBe('uppercase');
+    expect(await link.evaluate((a) => getComputedStyle(a).textDecorationLine)).toBe('none');
+    await link.hover();
+    await expect.poll(() => link.evaluate((a) => getComputedStyle(a).textDecorationLine)).toBe('underline');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect.poll(groundTitle).not.toBe(light);
+    await expect.poll(colour).toBe(await groundTitle());
+
+    await link.click();
+    await expect(page).toHaveURL(/\/user-agreements#privacy-policy$/);
+    await expect(page.locator('#privacy-policy')).toBeInViewport();
+  });
+
+  test('the sign-up form links the privacy policy under its button', { tag: '@phone' }, async ({ page }) => {
+    await signOut(page);
+    await goInApp(page, '/sign-up');
+    const note = page.locator('[data-sign-up-privacy]');
+    await expect(note).toHaveText('Our privacy policy says how we look after your details.');
+    await expect(note.getByRole('link', { name: 'Go to privacy policy' })).toHaveAttribute('href', '/user-agreements#privacy-policy');
+    const button = await page.getByRole('button', { name: 'Register your account' }).boundingBox();
+    const box = await note.boundingBox();
+    expect(box.y).toBeGreaterThan(button.y + button.height);
+  });
+});

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 // Constants
 import { FULL_BUSINESS_URL } from '../src/utils/constants/constants.js';
-import { CLIENT_ONLY_ROUTE_PREFIXES, COUNTRIES_PAGE_URL, WHERE_TO_GO_URL } from '../src/utils/constants/routes.js';
+import { CLIENT_ONLY_ROUTE_PREFIXES, TRAVEL_PAGE_URL, WHERE_TO_GO_URL } from '../src/utils/constants/routes.js';
 import { MAX_TITLE } from '../src/utils/seo/metaText.js';
 // Country guides: only the checked ones are pages
 import { draftLeaksIn, publishedCountryRoutes } from './country-pages.mjs';
@@ -257,7 +257,7 @@ function checkRobots(where, text, origin) {
   }
 }
 
-const isCountryRoute = (route) => route === COUNTRIES_PAGE_URL || route.startsWith(`${COUNTRIES_PAGE_URL}/`);
+const isCountryRoute = (route) => route === TRAVEL_PAGE_URL || route.startsWith(`${TRAVEL_PAGE_URL}/`);
 
 // dist/ after the build
 async function checkDist() {
@@ -290,7 +290,7 @@ async function checkDist() {
   }
   checkUnique(pages);
 
-  // The sitemap's country guides are exactly the checked ones (and /countries only with them)
+  // The sitemap's travel pages are exactly the checked guides and their continents' pages (and /travel only with them)
   const countryRoutes = new Set(publishedCountryRoutes());
   for (const route of routes) {
     if (isCountryRoute(route) && !countryRoutes.has(route)) fail(route, 'in the sitemap but not a checked country guide');

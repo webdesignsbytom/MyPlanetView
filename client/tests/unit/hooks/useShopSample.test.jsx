@@ -20,19 +20,19 @@ import useShopSample from '@/hooks/useShopSample';
 const CLIENT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const has = (rel) => existsSync(join(CLIENT, rel));
 
-// 26 Dec 2026, the user's wish: the products wear the Louvre's fountain (CC0), and the old home
-// pictures and the tools that made them are gone
+// 26 Dec 2026, the user's wish: the products wear a picture of the map page, and the old home
+// pictures, the photo before the map and the tools that made them are gone
 describe('useShopSample', () => {
   beforeEach(() => productPicture.mockReset());
 
-  it('loads the Louvre picture once and hands it back', async () => {
-    const image = { width: 1600, height: 1038 };
+  it('loads the map page’s picture once and hands it back', async () => {
+    const image = { width: 1600, height: 817 };
     productPicture.mockReturnValue(image);
     const { result } = renderHook(() => useShopSample());
     expect(result.current).toBeNull();
     await waitFor(() => expect(result.current).toBe(image));
     expect(productPicture).toHaveBeenCalledTimes(1);
-    expect(productPicture.mock.calls[0][0]).toMatch(/louvre-sample/);
+    expect(productPicture.mock.calls[0][0]).toMatch(/map-sample/);
   });
 
   it('stays empty if the picture can’t load', async () => {
@@ -43,8 +43,9 @@ describe('useShopSample', () => {
   });
 
   it('keeps its picture in the repo, and none of the old home pictures or their tools', () => {
-    expect(has('src/assets/shop/louvre-sample.webp')).toBe(true);
+    expect(has('src/assets/shop/map-sample.webp')).toBe(true);
     for (const file of [
+      'src/assets/shop/louvre-sample.webp',
       'src/assets/home/hero-1683.webp',
       'src/assets/home/hero-1683.avif',
       'src/assets/images/pages/home',

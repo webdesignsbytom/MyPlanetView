@@ -1,6 +1,9 @@
 // @vitest-environment node
 // The country posters (src/utils/map/posterData.js): every entry a known place, the UK's
 // nations' fallbacks, and the files' addresses. The media address is mocked.
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { POSTERS_BY_CODE, posterUrl, postersFor } from '@/utils/map/posterData';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
@@ -23,6 +26,20 @@ describe('the posters', () => {
       }
     }
     expect(new Set(names).size).toBe(names.length);
+  });
+
+  // The public bucket's copy holds no poster nothing shows (26 Dec 2026, the user's wish: the repo
+  // cleaned of old pictures; Goa's, from when it was a region, was the last): each file is a
+  // poster's here or one the seeded offers show
+  it('leave no file in the posters’ folder that nothing shows', () => {
+    const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../../..');
+    const offers = JSON.parse(readFileSync(join(repo, 'server/prisma/seed/data/offers.example.json'), 'utf8'));
+    const offerKeys = new Set(JSON.stringify(offers).match(/visitCountryPosters\/[a-z0-9-]+\.(avif|webp)/g).map((k) => k.split('/')[1].replace(/\.\w+$/, '')));
+    const posterNames = new Set(Object.values(POSTERS_BY_CODE).flat().map(({ name }) => `${name}-800`));
+    const files = readdirSync(join(repo, 'assets/media/visitCountryPosters'));
+    expect(files.length).toBeGreaterThan(400);
+    const leftover = files.filter((f) => !posterNames.has(f.replace(/\.\w+$/, '')) && !offerKeys.has(f.replace(/\.\w+$/, '')));
+    expect(leftover).toEqual([]);
   });
 });
 

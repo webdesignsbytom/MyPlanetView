@@ -233,3 +233,41 @@ describe('CountryFinder', () => {
     expect(container.innerHTML).toBe('');
   });
 });
+
+// /travel (26 Dec 2026, the user's wish): no guide listed until a filter finds some, so no poster
+// loads; a continent's page lists all of its own, under its own heading
+describe('CountryFinder: listing', () => {
+  const travel = (props) =>
+    render(
+      <MemoryRouter>
+        <CountryFinder pages={PAGES} listAll={false} {...props}>
+          <p data-months-key=''>Key</p>
+        </CountryFinder>
+      </MemoryRouter>,
+    );
+
+  it('lists nothing, not even the months’ key, until a filter is set, then only its finds', async () => {
+    const { container } = travel();
+    expect(container.querySelector('[data-country-results]')).toBeNull();
+    expect(container.querySelector('[data-months-key]')).toBeNull();
+    expect(links(container)).toEqual([]);
+    expect(container.querySelector('[data-country-finder-count]').textContent).toBe(`${PAGES.length} countries to find`);
+    fireEvent.click(letter(container, 'F'));
+    await waitFor(() => expect(links(container)).toEqual(['France', 'Finland']));
+    expect(container.querySelector('[data-country-finder-count]').textContent).toBe(`Showing 2 of ${PAGES.length} countries`);
+    expect(container.querySelector('[data-months-key]')).toBeTruthy();
+    // All letters again: nothing listed
+    fireEvent.click(letter(container, 'all'));
+    await waitFor(() => expect(container.querySelector('[data-country-results]')).toBeNull());
+  });
+
+  it('names the guides’ heading for their continent when told to', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <CountryFinder pages={PAGES.slice(0, 2)} listTitle={(continent) => `Countries in ${continent}`} />
+      </MemoryRouter>,
+    );
+    expect(continents(container)).toEqual(['Countries in Europe']);
+    expect(links(container)).toEqual(['France', 'Finland']);
+  });
+});

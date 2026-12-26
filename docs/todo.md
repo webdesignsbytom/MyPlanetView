@@ -54,7 +54,7 @@ Last updated: 26 Dec 2026.
 26. Check your own admin account is verified and active, so the daily jobs' failure emails reach you.
 
 ### Build and host
-54. **(Claude)** The site audit's open items ([audit.md](audit.md)), first B1: push `dev` when you say and get CI green, as merging into `master` needs it; then X1 (the FAQ's shut answers take the Tab key) and L1 (the privacy policy's page-speed line).
+54. **(Claude)** The site audit's open items ([audit.md](audit.md)): S1 and S2 wait on new releases of the Tailwind typography plugin and of Prisma 7, and P1 on the page-speed reports.
 27. Build the site and upload all of `client/dist/`, `.htaccess` included (LAUNCH-CHECKLIST section 4).
 28. Check every subdomain opens over https.
 29. Run `npm run check:seo -- --live https://myplanetview.me` until it passes.
@@ -80,13 +80,13 @@ Last updated: 26 Dec 2026.
 40. Once live, send every page to IndexNow once: `npm run indexnow -- --all`.
 41. Record a launch-day baseline: indexed pages, Lighthouse scores, brand searches. If the launch falls inside Google's January 2027 core update, take it once the update ends.
 
-### Promo material and the weeks before launch
+### Promo material, around launch (going live about 28 Dec 2026)
 42. Make the promo material: see [launch/PROMO-MATERIAL.md](launch/PROMO-MATERIAL.md). In the same session, take the pictures of the site that the site itself shows (the founding members' card's is a stand-in until then): see [design/SITE-PICTURES.md](design/SITE-PICTURES.md).
 43. Make the first 30 videos: see [launch/LAUNCH-VIDEOS.md](launch/LAUNCH-VIDEOS.md).
-44. Submit to BetaList 4 to 6 weeks before launch.
-45. Contact creator wave 1, 3 to 4 weeks before launch (PROMO-MATERIAL section 8), and link each creator's own account on their code (the admin's promo codes page, "Creator's account").
+44. Submit to BetaList as soon as the words and a screenshot are ready: its free queue takes weeks, so the listing comes after launch.
+45. Contact creator wave 1 in the first week after launch (PROMO-MATERIAL section 8), and link each creator's own account on their code (the admin's promo codes page, "Creator's account").
 46. Once the site is live on its domain, apply to the affiliate partners and import their offers: see [business/ADS-AND-AFFILIATES.md](business/ADS-AND-AFFILIATES.md). Affiliates fill the gallery's ad space until an advertiser books it (decided 19 Dec 2026). Card views are counted and shown on the admin's Ad Analytics page.
-47. (Optional) A beta group of 50 to 100 people with First Class free, four weeks before launch (section 5, "Getting the word out").
+47. When the beta group's first quotes go into `MEMBER_QUOTES` (`client/src/utils/data/membersSayData.js`), add a line under "What members say" saying they're friends and family who tested the site on free accounts, or a card's "First Class member" reads as someone who pays.
 
 ### Launch week
 48. Post on Product Hunt, Hacker News (Show HN), r/SideProject, Indie Hackers and AlternativeTo, and the daily landmark game on r/InternetIsBeautiful ([launch/GO-LIVE.md](launch/GO-LIVE.md) section 4).
@@ -111,7 +111,7 @@ None of these holds the launch up: each has a default in the code.
 
 ## 3. Your proofreading
 
-- **The next 20 country guides:** United Kingdom, Belgium, Austria, Czechia, Poland, Hungary, Denmark, Norway, Sweden, Finland, Malta, Cyprus, India, Indonesia, South Korea, China, South Africa, Kenya, Brazil and Argentina. Read them in `npm run dev` at `/countries/<name>` and say which pass. The facts worth your eye are in WAITING-ON-YOU.md section 1.
+- **The next 20 country guides:** United Kingdom, Belgium, Austria, Czechia, Poland, Hungary, Denmark, Norway, Sweden, Finland, Malta, Cyprus, India, Indonesia, South Korea, China, South Africa, Kenya, Brazil and Argentina. Read them in `npm run dev` at `/travel/<continent>/<name>` (each continent's page, such as `/travel/europe`, lists its guides) and say which pass. Their flagged facts were checked against sources on 26 Dec 2026 (docs/guides/FACT-CHECKS.md); what's left for you, and Antarctica's new draft guide, are in WAITING-ON-YOU.md section 1.
 - **The other 186 guides,** batch by batch (WAITING-ON-YOU.md section 1b), including the Israel and Palestine wording, read for neutrality.
 - **Before those 186 are published:** Claude runs the festival photo search for them (`festival-photos.mjs` hasn't been run on them yet).
 

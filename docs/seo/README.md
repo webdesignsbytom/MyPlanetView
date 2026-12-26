@@ -26,7 +26,7 @@ A client-rendered site whose public pages are pre-rendered at build (playbook **
 
 **The pages search engines may index** (`PUBLIC_STATIC_ROUTES` in `client/src/utils/constants/routes.js`, plus the published guides and months):
 - home, about, FAQ, pricing, the daily landmark game, contact and the legal page;
-- `/countries` and the country guides whose content file is checked (20 on 20 December 2026, of 226 written);
+- `/travel`, the continents' pages and the country guides whose content file is checked (20 on 20 December 2026, of 226 written);
 - the twelve "Where to go in <month>" pages.
 
 Everything a person makes (maps, trips, photos, share links) is private: never indexed, kept out of the sitemap, and blocked in robots.txt.

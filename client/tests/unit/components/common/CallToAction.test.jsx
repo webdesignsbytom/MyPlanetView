@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CallToAction, { CTA_KICKER } from '@/components/common/CallToAction';
@@ -98,6 +98,57 @@ describe('CallToAction', () => {
     const own = show({ picture }).container.querySelector('[data-call-to-action-photo="bay"]');
     expect(own.hasAttribute('data-photo-fits')).toBe(false);
     expect(own.querySelector('img').getAttribute('class')).not.toContain('lg:absolute');
+  });
+
+  // 26 Dec 2026, the user's wish on the home page's "Your map is free": its celebration "bigger so
+  // we have less empty black space"
+  it('from lg, zooms its cropped photo in on the part it’s told matters, whenever that part changes size', () => {
+    const picture = { key: 'bay', avif: 'bay-640.avif 640w', webp: 'bay-640.webp 640w', src: 'bay-640.webp' };
+    const photoFocus = { aspect: 1.5, x: 0.3, y: 0.3, width: 0.5, height: 0.4 };
+    const observed = [];
+    let wide = true;
+    const realMatchMedia = window.matchMedia;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(draw) {
+          this.draw = draw;
+        }
+        observe(el) {
+          observed.push([el, this.draw]);
+          this.draw();
+        }
+        disconnect() {}
+      },
+    );
+    window.matchMedia = () => ({
+      get matches() {
+        return wide;
+      },
+    });
+    try {
+      const part = show({ picture, photoFitsWords: true, photoFocus }).container.querySelector('[data-call-to-action-photo="bay"]');
+      const img = part.querySelector('img');
+      // Drawn over its own part only, clipped there
+      expect(part.getAttribute('class')).toContain('lg:overflow-hidden');
+      const [[el, draw]] = observed;
+      expect(el).toBe(part);
+      Object.defineProperties(part, { clientWidth: { value: 600, configurable: true }, clientHeight: { value: 400, configurable: true } });
+      draw();
+      expect([img.style.width, img.style.height, img.style.left, img.style.top, img.style.maxWidth]).toEqual(['960px', '640px', '-228px', '-120px', 'none']);
+      expect(img.hasAttribute('data-photo-focused')).toBe(true);
+      // Below lg, the photo as before
+      wide = false;
+      draw();
+      expect([img.style.width, img.style.left, img.style.maxWidth]).toEqual(['', '', '']);
+      expect(img.hasAttribute('data-photo-focused')).toBe(false);
+      // Only for a photo cropped to the words
+      show({ picture, photoFocus });
+      expect(observed).toHaveLength(1);
+    } finally {
+      vi.unstubAllGlobals();
+      window.matchMedia = realMatchMedia;
+    }
   });
 
   it('takes a quieter second button beside the first', () => {

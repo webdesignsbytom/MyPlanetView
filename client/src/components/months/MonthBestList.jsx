@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 // Icons
 import { FiCalendar } from 'react-icons/fi';
 // Constants
-import { countryPagePath } from '@/utils/constants/routes';
+import { countryPagePath } from '@/utils/countries/countryPages';
 // Data
 import { postersFor, posterUrl } from '@/utils/map/posterData';
 // Components

@@ -8,32 +8,11 @@ Started 16 Nov 2026. The one list of everything still to do, these included, is 
 
 **What this is:** the second batch of public country guides, written as drafts on 16 Nov in the same format as the first 20 (which you passed and are now published): United Kingdom, Belgium, Austria, Czechia, Poland, Hungary, Denmark, Norway, Sweden, Finland, Malta, Cyprus, India, Indonesia, South Korea, China, South Africa, Kenya, Brazil and Argentina (the popular countries that already have a poster). They're hidden from the live site until you pass them.
 
-**What you do:** run `npm run dev` in `client/`, open `/countries/<name>` (e.g. `/countries/united-kingdom`) and read each as a traveller would.
+**What you do:** run `npm run dev` in `client/`, open `/travel/<continent>/<name>` (e.g. `/travel/europe/united-kingdom`; every guide is listed on its continent's page, `/travel/europe`) and read each as a traveller would.
 
 **What to tell Claude:** which ones you pass (it sets `"status": "checked"` and the date), and any fact you know is wrong.
 
-**Facts worth your eye, least sure first in each country:**
-- **United Kingdom:** the languages line calls Gaelic, Scots, Irish, Ulster Scots and Cornish "recognised" (the Scottish Languages Act 2025 may have made Gaelic and Scots official in Scotland); NHS 111 in England, Scotland and Wales but not Northern Ireland; tipping 10–12.5%; midges worst June to August on the west coast; the Welsh and Gaelic pronunciations.
-- **Belgium:** Ommegang "usually two evenings in early July"; the Flower Carpet in even-numbered years; mussels about July to April; Brussels hotels cheaper at weekends; Sunday opening.
-- **Austria:** Slovene, Croatian and Hungarian official in parts of Carinthia and Burgenland (not from Wikidata); the Alps "around two-thirds" of the country; the ski season; November rated "avoid" in the Alps (lifts and huts shut between seasons).
-- **Czechia:** July and August rated "good", not "best", because of Prague's crowds (a judgement call); paper tickets to stamp in Prague; big shops shut by law on some holidays; the most beer per person; the ř and ň pronunciations.
-- **Poland:** Silesian not official (the 2024 bill was vetoed: check for later changes); "a handful of trading Sundays"; Auschwitz free on your own, guided tours paid, booking online; jaywalking fines; Chopin recitals in Łazienki Park on summer Sundays; saying "dziękuję" as you pay means "keep the change".
-- **Hungary:** Budapest Wine Festival "usually in September"; the light show on St Stephen's Basilica at the Christmas market; telling the waiter the total instead of leaving a tip on the table. Sziget and the Gellért baths are left out on purpose (2026 plans unclear).
-- **Denmark:** Aarhus Festuge late August to early September; "several hundred islands"; stegt flæsk "often called the national dish"; plugs C, E, F and K.
-- **Norway:** supermarket beer until 8 pm on weekdays and 6 pm on Saturdays (the national limit; some towns stop earlier); the right to roam (150 m from houses, two nights) and the fire ban 15 April to 15 September; Pepperkakebyen in Bergen; Svalbard keeping the same time.
-- **Sweden:** Medieval Week in Visby "usually early August"; lobster season from late September; the Jokkmokk market in early February; May rated "avoid" in Lapland (the thaw); the pronunciations.
-- **Finland:** "nearly 188,000 lakes"; alcohol sold 9 am to 9 pm; two candles in each window on Independence Day; May "avoid" in Lapland; the midnight sun and polar night dates.
-- **Malta:** Notte Bianca "usually one night in early October"; no stiletto heels in St John's Co-Cathedral; small shops closing after lunch; the Maltese pronunciations.
-- **Cyprus:** about the Republic only; the island's division since 1974, the UN buffer zone and the crossing points are described neutrally. 230–240 V (Wikidata says 240 V, noted); hire cars' red plates and their limits on crossing north; snow on Mount Olympus January to March; Limassol Carnival timing.
-- **India:** the older emergency numbers (100, 101, 102/108) still working beside 112; the monsoon dates; Ladakh's roads open about June to October; the regional month ratings, especially Tamil Nadu (November "avoid") and Ladakh (five "avoid" months).
-- **Indonesia:** the emergency numbers 110, 113 and 119 (not in Wikidata, noted); Rinjani closed to climbers early in the year; Sumatra driest June to August; Raja Ampat calmest October to April; Lebaran "usually in February or March in the late 2020s"; 230 V (Wikidata also lists 127 V, noted).
-- **South Korea:** the 1330 Korea Travel Hotline (not in Wikidata, noted); the festival timings (Jinhae cherry blossom, Boryeong Mud Festival, Busan film festival); cherry blossom late March in the south, early April in Seoul; restaurants that won't seat one diner.
-- **China:** the pinyin tone letters (ǎ, ǐ, ǒ, ǔ) and the characters show in a fallback font (the site's Poppins doesn't have them; Japan's page is the same); the Tibet permit rules; Alipay and WeChat Pay taking foreign cards; roaming data from a home SIM not blocked; international driving permits not recognised; Harbin's festival late December into February at around −20°C.
-- **South Africa:** the emergency numbers 10111 and 10177 added (Wikidata has only 112); the plug wording (Type M, Type N in newer buildings); festival timings (Minstrel Carnival around 2 January, Hermanus whales late September or early October, the Durban July); the stamp says "Mzansi" (the popular name): you may prefer "South Africa".
-- **Kenya:** the Lamu Cultural Festival "usually in November" (least sure); the plastic bag ban and bags taken from luggage on arrival; about 15 kg in a soft bag on small safari planes; no off-road driving in the Mara; M-Pesa with a local SIM.
-- **Brazil:** 127 V or 220 V "depending on the city"; Pix usually needing a Brazilian bank account; Parintins "usually the last weekend of June"; the Pantanal strip's January and February "avoid"; summer time ended in 2019 (Wikidata still lists it).
-- **Argentina:** 107 for an ambulance added and 117 left out (Wikidata doesn't say what it is); payment advice kept general (the exchange rules keep changing); Guaraní official in Corrientes since 2004; Tango BA "usually in August"; Patagonia's June to August "avoid".
-- **Everywhere:** the month ratings are judgement calls; the pronunciation guides.
+**Facts worth your eye:** every fact that was flagged here was checked against at least two sources on 26 Dec 2026, and the ones that were wrong or out of date were put right in the guides; each verdict and its sources are in [guides/FACT-CHECKS.md](guides/FACT-CHECKS.md). What only you can do: read each guide for sense; judge the wording on Cyprus's division and China's Tibet permit; look at China's pinyin tone letters and characters, which show in a fallback font; and agree or not with the month ratings and pronunciations, which are judgement calls. Antarctica has a draft guide now too (`/travel/antarctica`), to read with these.
 
 **Until then:** none of these 20 is built or listed on the live site.
 
@@ -43,7 +22,7 @@ Started 16 Nov 2026. The one list of everything still to do, these included, is 
 
 **What this is:** every other country on the map now has a guide, written as drafts on 18 Nov in the same format as the first 40, so all 226 have one. Each passes the build's checks (format, title, description). The practical facts come from one Wikidata query that day; where Wikidata had no statement (mostly a territory's plugs or emergency number), the fact carries a note saying where it comes from.
 
-**What you do:** as in section 1: `/countries` in `npm run dev` lists them all by continent, each marked Draft.
+**What you do:** as in section 1: in `npm run dev`, `/travel` has a card for each continent, and each continent's page lists its guides.
 
 **What to tell Claude:** which ones you pass (it sets `"status": "checked"` and the date). A passed guide goes into the sitemap, the pre-rendered pages and the installed app's pages by itself at the next build.
 

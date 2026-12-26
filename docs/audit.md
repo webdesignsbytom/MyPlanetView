@@ -14,26 +14,9 @@ Each item says **where** it is, **what** is wrong, the **fix**, and any **questi
 
 | ID | Severity | Area | Issue | Found by |
 | --- | --- | --- | --- | --- |
-| B1 | High | Bugs | CI on `dev` has failed on every run since 24 Dec, and the fixes since aren't on GitHub yet | audits 2 and 3 |
 | S1 | Low | Security | `npm audit`: 2 moderate issues in a build tool, waiting on the Tailwind typography plugin | audit 3 |
 | S2 | Low | Security | The server's `overrides` for the Prisma command-line tool stay until Prisma fixes its own dependencies | audit 2 |
 | P1 | Low | Speed | Every page's first download has grown to 263 KB compressed (240 KB on 23 Dec) | audit 4 |
-| A3 | Low | Server | The contact forms' admin list writes to the log on every view | audit 4 |
-| T1 | Low | Tests | A server integration test failed once in CI on a dropped connection | audit 4 |
-
----
-
-## Bugs
-
-### B1. CI on `dev` fails, and the fixes aren't pushed (High)
-
-- **Where:** GitHub Actions, CI on `dev`. The last run (25 Dec, 21:12 UTC, commit `d8fd42cd`) failed "Client checks and build" and "Server tests"; its three end-to-end parts passed. The runs on 24 and 25 Dec failed on end-to-end tests that have been fixed since.
-- **What:** the last run's failures:
-  - two client unit tests, both fixed on 26 Dec: `tests/unit/components/common/frames.test.jsx` still expected the old picture logo (the logo became the passport office stamp that morning and has its own test), and `tests/unit/pages/scan/ScanPage.test.jsx` read a button's new words before they were drawn;
-  - one server integration test, `tests/integration/sameMoment.test.js` (T1 below): a dropped connection, not a wrong answer.
-
-  `dev` on this computer is 7 commits ahead of GitHub, so CI hasn't run on any of the fixes. `master` has had nothing since 21 Dec, and a merge needs CI to pass.
-- **Fix:** push `dev` and watch the run (Claude pushes only when you ask). On 26 Dec the whole local suite passed: client lint, checks, unit tests and build, the app and models end-to-end suites, and the server's lint, unit and integration tests.
 
 ---
 
@@ -60,23 +43,3 @@ Each item says **where** it is, **what** is wrong, the **fix**, and any **questi
 - **Where:** the built `index.html`: its start-up script (129 KB compressed), React and the router (73 KB) and the styles (62 KB), on every page, 263 KB in all. Audit 3 measured 240 KB on 23 Dec.
 - **What:** the home page is part of every page's first download, by design (audit 2), so its growth since 23 Dec (the prints and their city stamps, which bring the stamp drawings and the list of countries with them) is paid for on every page. The largest single part of the start-up script is axios (58 KB of its 347 KB before compression). Everything bigger loads only where it's used: the world map's drawing data (245 KB) on the 10 pages that draw the map, a country's landmark facts, the video player and the flight log's airports and barcode reader on their own pages. The largest picture is 531 KB.
 - **Fix:** nothing needed before launch. If the page-speed reports show slow phones, the two biggest savings on every page are: load the home page's prints after it first shows, and swap axios for the browser's own `fetch` in `api/client.js` (keeping `error.friendlyMessage` and the payload at `res.data.data`).
-
----
-
-## Server
-
-### A3. The contact forms' admin list writes to the log on every view (Low)
-
-- **Where:** `server/src/controllers/contact.js`, `getAllContactFormsHandler` (`GET /api/contact/get-all-contact-forms`).
-- **What:** each time an admin opens the contact forms, two events are written to the audit log ("requested" and "success"), though the rule is that only changes are logged, never reads. Found on 26 Dec 2026 while writing the route up in API.md; no other read does it.
-- **Fix:** take the two `logEvent` calls out, and the two event makers in `server/src/event/contactUtils.js` if nothing else uses them, with their tests.
-
----
-
-## Tests
-
-### T1. A server integration test failed once in CI (Low)
-
-- **Where:** `server/tests/integration/sameMoment.test.js`, "photos of a country: two places left, four uploads at once, two get in".
-- **What:** in CI on 25 Dec the database connection dropped (`ECONNRESET`) during its four uploads at once. It passed in every earlier CI run and on 26 Dec locally.
-- **Fix:** watch it in the next CI runs (B1). If it fails again, find out why CI's database drops a connection under four uploads at once, rather than adding a retry.

@@ -19,8 +19,8 @@ const PAGES = [
   ['FAQ', '/faq', 'h1'],
   ['pricing', '/pricing', '[data-current-plan]'],
   ['forgot password', '/forgot-password', 'h1'],
-  ['countries', '/countries', '[data-country-finder]'],
-  ['a country guide', '/countries/japan', 'h1'],
+  ['countries', '/travel', '[data-country-finder]'],
+  ['a country guide', '/travel/asia/japan', 'h1'],
   ['a month', '/where-to-go/january', 'h1'],
   ['challenges', '/challenges', 'h1'],
   ['gifts', '/gifts', 'h1'],
@@ -82,7 +82,7 @@ test.describe('Accessibility', () => {
   // things on cards), in dark mode too (the light one is in PAGES)
   test('a country guide in dark mode has no WCAG AA problems', { tag: '@phone' }, async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
-    await page.goto('/countries/japan');
+    await page.goto('/travel/asia/japan');
     await expect(page.locator('[data-guide-hero] h1')).toBeVisible();
     await page.waitForLoadState('networkidle');
     await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);

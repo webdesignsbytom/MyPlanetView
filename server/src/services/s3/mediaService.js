@@ -5,6 +5,7 @@ import {
   MAX_UPLOAD_BYTES,
   ORPHAN_AGE_HOURS,
   ORPHAN_PHOTO_AGE_MINUTES,
+  PHOTO_CACHE_CONTROL,
   PHOTO_EXTENSIONS,
   PHOTO_UPLOAD_URL_TTL_SECONDS,
   PHOTO_URL_TTL_SECONDS,
@@ -801,7 +802,8 @@ export const headPrivateObject = (key) => {
 
 /**
  * A signed GET for a photo file. Signed at the start of the current hour and
- * valid for two, so the URL stays the same for at least an hour (cacheable).
+ * valid for two, so the URL stays the same for at least an hour, and its answer
+ * tells the browser to keep the file for two (PHOTO_CACHE_CONTROL).
  */
 export async function signPhotoUrl(key, { downloadAs } = {}) {
   const hourStart = new Date();
@@ -812,6 +814,7 @@ export async function signPhotoUrl(key, { downloadAs } = {}) {
     key,
     expiresIn: PHOTO_URL_TTL_SECONDS,
     signingDate: hourStart,
+    cacheControl: PHOTO_CACHE_CONTROL,
     // Only letters, digits, dots and dashes reach the header (callers build the name)
     downloadAs: downloadAs ? String(downloadAs).replace(/[^A-Za-z0-9._-]/g, '') || undefined : undefined,
   });

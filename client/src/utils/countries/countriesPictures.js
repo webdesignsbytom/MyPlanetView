@@ -1,4 +1,4 @@
-// The country guides' index photos (/countries; 19 Dec 2026, the user's wish: "match the cool new
+// The country guides' index photos (/travel; 19 Dec 2026, the user's wish: "match the cool new
 // style"): the Pyramids of Giza, the Paharpur Buddhist Vihara and a taxi in Tokyo at night (20 Dec
 // 2026, the user's wishes, in Big Ben's, Paraty's and Ayutthaya's places), as the header's three
 // prints (19 Dec 2026, the user's wish: "3 images ... all at different angles"). Virginia Falls in

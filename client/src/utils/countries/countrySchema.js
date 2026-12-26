@@ -11,7 +11,6 @@ import { SITE_LANGUAGE } from '@/utils/constants/constants';
 import { businessRef, collectionPageSchema, compact, guideAuthorRef, isoDate, websiteRef } from '@/utils/seo/schema';
 import getCanonical from '@/utils/seo/getCanonical';
 import { countrySharePicture } from '@/utils/seo/sharePictures';
-import { countryPagePath } from '@/utils/constants/routes';
 
 const CONTEXT = 'https://schema.org';
 
@@ -67,10 +66,16 @@ export const countryPageSchema = (page, meta) => {
   };
 };
 
+// A list of guides' page (a continent's, /travel/europe): its guides, each by its address (the
+// index's rows carry it, scripts/country-pages.mjs)
 export const countriesIndexSchema = (pages, meta) =>
   collectionPageSchema({
     path: meta.path,
     name: meta.title,
     description: meta.desc,
-    items: pages.map((page) => ({ name: page.name, path: countryPagePath(page.slug) })),
+    items: pages.map((page) => ({ name: page.name, path: page.path })),
   });
+
+// /travel: what it shows, its continents (`{ name, path }` each; 26 Dec 2026), never every guide
+export const travelIndexSchema = (continents, meta) =>
+  collectionPageSchema({ path: meta.path, name: meta.title, description: meta.desc, items: continents });

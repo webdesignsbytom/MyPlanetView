@@ -38,9 +38,9 @@ describe('CountryTicketStub', () => {
 
   it('links to the country’s guide, a UK nation to the UK’s', () => {
     const { container } = stub();
-    expect(container.querySelector('a').getAttribute('href')).toBe('/countries/france');
+    expect(container.querySelector('a').getAttribute('href')).toBe('/travel/europe/france');
     const { container: nation } = render(withProviders(<CountryTicketStub code='XC' countryName='Scotland' />));
-    expect(nation.querySelector('a').getAttribute('href')).toBe('/countries/united-kingdom');
+    expect(nation.querySelector('a').getAttribute('href')).toBe('/travel/europe/united-kingdom');
   });
 
   it('shows the placeholder card for a place with no poster, and no guide link for an unknown place', () => {

@@ -138,7 +138,7 @@ describe('AboutFeatures', () => {
     const links = container.querySelector('[data-about-feature="next"] [data-about-feature-links]');
     expect(linkNamed(links, 'Play the daily landmark').getAttribute('href')).toBe('/daily-landmark-game');
     const guides = linkNamed(links, 'Read the country guides');
-    if (HAS_CHECKED_COUNTRY_PAGES) expect(guides.getAttribute('href')).toBe('/countries');
+    if (HAS_CHECKED_COUNTRY_PAGES) expect(guides.getAttribute('href')).toBe('/travel');
     else expect(guides).toBeUndefined();
   });
 });
@@ -384,7 +384,7 @@ describe('AboutWhoRuns', () => {
     expect(writer.textContent).toBe(
       "Tom Harrison writes and checks the country guides for My Planet View: when to go, what to eat, the customs worth knowing, the places to see and the practical facts for each country. Every guide is written from scratch, not copied from other guide books or websites, and checked line by line before it's published. The day of its last check is at the top of each guide.",
     );
-    expect(linkNamed(container, 'country guides').getAttribute('href')).toBe('/countries');
+    expect(linkNamed(container, 'country guides').getAttribute('href')).toBe('/travel');
     // Clear of the page's top when a byline's link scrolls to it
     expect(writer.className).toContain('scroll-mt-6');
     const paragraphs = [...container.querySelectorAll('[data-about-who] p:not(header p)')];

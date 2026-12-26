@@ -7,7 +7,7 @@ import { landmarkPhotoInfo } from '@/utils/map/landmarkPhotoInfo';
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
 import { festivalGuidePhoto } from '@/utils/countries/guidePhotos';
 import { countryName } from '@/utils/map/countries';
-import { countryPagePath } from '@/utils/constants/routes';
+import { countryPagePath } from '@/utils/countries/countryPages';
 import { HOME_PAGE_PHOTOS, HOME_PLACES } from '@/utils/home/destinations';
 import {
   ABOUT_BAND_PHOTOS,

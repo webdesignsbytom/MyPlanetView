@@ -44,7 +44,7 @@ describe('TravelDeskWhenToGo', () => {
     expect(list.querySelectorAll('li').length).toBe(12);
     expect(list.textContent).toContain('April');
     const link = screen.getByText('Read our guide to France');
-    expect(link.getAttribute('href')).toBe('/countries/france');
+    expect(link.getAttribute('href')).toBe('/travel/europe/france');
     fireEvent.click(link);
     expect(onLeave).toHaveBeenCalled();
   });

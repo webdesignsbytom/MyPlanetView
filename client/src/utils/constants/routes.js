@@ -14,16 +14,30 @@ export const PRICING_PAGE_URL = '/pricing';
 export const DAILY_LANDMARK_PAGE_URL = '/daily-landmark-game';
 export const OLD_DAILY_LANDMARK_PAGE_URL = '/daily';
 
+// The travel guides (public, pre-rendered). At /countries until 26 Dec 2026 (the user's wish:
+// "the link in the nav is travel and the hero and url should say that as well"): /travel, the
+// continents' cards; a page per continent with guides (/travel/europe), its guides' cards; and
+// each guide under its continent's (/travel/europe/france), but a guide that is its continent
+// (Antarctica's) at the continent's own address (/travel/antarctica). Not in
+// PUBLIC_STATIC_ROUTES: they're built from the checked files in src/content/countries/
+// (scripts/country-pages.mjs), and with none checked there's no page at all. A guide's address
+// from its slug alone is countryPagePath (utils/countries/countryPages.js), which knows each
+// guide's continent
+export const TRAVEL_PAGE_URL = '/travel';
+export const continentPagePath = (continent) => `${TRAVEL_PAGE_URL}/${continent}`;
+export const countryGuidePath = (continent, slug) =>
+  slug === continent ? continentPagePath(continent) : `${continentPagePath(continent)}/${slug}`;
+// The old index; each old guide address (/countries/<slug>) moves too (countryGuideMoves in
+// utils/countries/countryRoutes.js)
+export const OLD_COUNTRIES_PAGE_URL = '/countries';
+
 // Public pages that moved: each old address goes on to the new one with a permanent redirect,
 // from the hosts (utils/seo/movedPages.js, written into the build by scripts/prerender.mjs) and
 // in the app (App.jsx, as on the dev server). Every link of ours names the new one.
-export const MOVED_PAGES = Object.freeze([Object.freeze({ from: OLD_DAILY_LANDMARK_PAGE_URL, to: DAILY_LANDMARK_PAGE_URL })]);
-
-// Country guides (public, pre-rendered). Not in PUBLIC_STATIC_ROUTES: they're built from
-// the checked files in src/content/countries/ (scripts/country-pages.mjs), and with none
-// checked there's no index and no country page at all
-export const COUNTRIES_PAGE_URL = '/countries';
-export const countryPagePath = (slug) => `${COUNTRIES_PAGE_URL}/${slug}`;
+export const MOVED_PAGES = Object.freeze([
+  Object.freeze({ from: OLD_DAILY_LANDMARK_PAGE_URL, to: DAILY_LANDMARK_PAGE_URL }),
+  Object.freeze({ from: OLD_COUNTRIES_PAGE_URL, to: TRAVEL_PAGE_URL }),
+]);
 
 // "Where to go in <month>" (public, pre-rendered): built from the checked files in
 // src/content/months/ and the checked country guides (scripts/month-pages.mjs); a month
@@ -348,5 +362,5 @@ export const ROUTE_SITEMAP_META = {
   [DAILY_LANDMARK_PAGE_URL]: { lastmod: '2026-12-26' },
   [CONTACT_PAGE_URL]: { lastmod: '2026-11-16' },
   [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2026-12-26' },
-  [COUNTRIES_PAGE_URL]: { lastmod: '2026-12-19' },
+  [TRAVEL_PAGE_URL]: { lastmod: '2026-12-26' },
 };

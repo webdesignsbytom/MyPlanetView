@@ -9,7 +9,7 @@ import { AuthContext } from '@/auth/AuthContext';
 import { DAILY_LANDMARK_PAGE_URL } from '@/utils/constants/routes';
 import { UNDER_HERO_GAPS } from '@/components/common/PrintsHero';
 import { MAP_SETTINGS_STORAGE_KEY } from '@/utils/map/mapSettings';
-import { COUNTRY_PAGES } from '@/utils/countries/countryPages';
+import { COUNTRY_PAGES, countryPagePath } from '@/utils/countries/countryPages';
 import { DAILY_ORDER } from '@/utils/daily/dailyOrder';
 import { authValue, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
@@ -122,13 +122,13 @@ describe('DailyLandmarkPage', () => {
     const links = [...part.querySelectorAll('[data-daily-guides] li a')];
     const published = COUNTRY_PAGES.filter((page) => page.status === 'checked');
     expect(published.length).toBeGreaterThan(0);
-    expect(links.map((link) => link.getAttribute('href')).sort()).toEqual(published.map((page) => `/countries/${page.slug}`).sort());
+    expect(links.map((link) => link.getAttribute('href')).sort()).toEqual(published.map((page) => countryPagePath(page.slug)).sort());
     const names = links.map((link) => link.textContent);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en')));
     expect(names).toContain('Japan');
     const all = [...part.querySelectorAll('a')].at(-1);
     expect(all.textContent).toBe('All the country guides');
-    expect(all.getAttribute('href')).toBe('/countries');
+    expect(all.getAttribute('href')).toBe('/travel');
   });
 
   it('closes with “Open your map” once signed in', () => {

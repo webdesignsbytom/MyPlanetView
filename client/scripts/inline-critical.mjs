@@ -28,7 +28,7 @@ const beasties = new Beasties({
   logLevel: 'warn',
 });
 
-// Every pre-rendered page, in subfolders too (the country guides are dist/countries/*.html)
+// Every pre-rendered page, in subfolders too (the travel guides are dist/travel/<continent>/*.html)
 async function htmlFiles(dir = dist, prefix = '') {
   const found = [];
   for (const entry of await fs.readdir(dir, { withFileTypes: true })) {

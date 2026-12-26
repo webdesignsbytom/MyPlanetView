@@ -98,7 +98,7 @@ test.describe('Screen sizes', () => {
 
   test('a guide’s month pills say three letters, clear of their arrows, on a 1024px tablet', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 768 });
-    await page.goto('/countries/australia');
+    await page.goto('/travel/oceania/australia');
     const pills = page.getByRole('navigation', { name: 'Where to go, month by month' }).getByRole('link');
     await expect(pills.first()).toBeVisible({ timeout: PAGE_MS });
     const looks = await pills.evaluateAll((links) =>
@@ -131,7 +131,7 @@ test.describe('Screen sizes', () => {
 
   test('the country finder’s letters take two rows from lg, A to M over N to Z, each letter inside its button', async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 768 });
-    await page.goto('/countries');
+    await page.goto('/travel');
     await expect(page.locator('[data-letter="Z"]')).toBeVisible({ timeout: PAGE_MS });
     const top = (value) => page.locator(`[data-letter="${value}"]`).evaluate((el) => Math.round(el.getBoundingClientRect().top));
     const first = await top('all');

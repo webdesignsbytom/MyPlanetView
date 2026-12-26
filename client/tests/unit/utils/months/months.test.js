@@ -135,8 +135,8 @@ describe('monthPageSchema', () => {
     expect(schema['@type']).toBe('CollectionPage');
     expect(schema.url).toBe('https://myplanetview.me/where-to-go/june');
     expect(schema.mainEntity.itemListElement.map((item) => item.url)).toEqual([
-      'https://myplanetview.me/countries/spain',
-      'https://myplanetview.me/countries/italy',
+      'https://myplanetview.me/travel/europe/spain',
+      'https://myplanetview.me/travel/europe/italy',
     ]);
     expect(schema.lastReviewed).toBe('2026-11-20');
     expect(monthPageSchema({ ...page, lastChecked: null }, meta)).not.toHaveProperty('lastReviewed');

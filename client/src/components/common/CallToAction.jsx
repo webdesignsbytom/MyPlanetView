@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 // Utils
 import { backToMapPicture } from '@/utils/layout/backToMapPhoto';
+import { focusFrame } from '@/utils/layout/photoFocus';
 // Components
 import AppLink from './AppLink';
 import PlaneArrow from './PlaneArrow';
@@ -36,6 +37,36 @@ const withArrow = (label) => (
 // The kicker over the title, unless a banner says otherwise
 export const CTA_KICKER = 'Your travel map';
 
+// From lg, where the photo has its own part beside the words
+const LG_UP = '(min-width: 1024px)';
+const UNFOCUSED = { width: '', height: '', left: '', top: '', maxWidth: '' };
+
+/**
+ * `photoFocus` with `photoFitsWords`: from lg, draws the photo zoomed in on its focus (utils/
+ * layout/photoFocus.js) whenever its part changes size, as the words' height sets that part's
+ * shape; below lg, the photo as before. Marks the photo `data-photo-focused` while zoomed.
+ */
+function usePhotoFocus(pictureRef, imgRef, focus) {
+  useEffect(() => {
+    const picture = pictureRef.current;
+    const img = imgRef.current;
+    if (!focus || !picture || !img || typeof ResizeObserver === 'undefined' || !window.matchMedia) return undefined;
+    const wide = window.matchMedia(LG_UP);
+    const draw = () => {
+      const frame = wide.matches ? focusFrame({ width: picture.clientWidth, height: picture.clientHeight }, focus.aspect, focus) : null;
+      Object.assign(img.style, frame ? { width: `${frame.width}px`, height: `${frame.height}px`, left: `${frame.left}px`, top: `${frame.top}px`, maxWidth: 'none' } : UNFOCUSED);
+      img.toggleAttribute('data-photo-focused', Boolean(frame));
+    };
+    const observer = new ResizeObserver(draw);
+    observer.observe(picture);
+    return () => {
+      observer.disconnect();
+      Object.assign(img.style, UNFOCUSED);
+      img.removeAttribute('data-photo-focused');
+    };
+  }, [pictureRef, imgRef, focus]);
+}
+
 /**
  * A page's closing banner (20 Dec 2026, the user's wish: the Pricing page's "photo on the right",
  * "for all the back to map ctas on every page", in "the same style of this choose your travel class
@@ -54,9 +85,14 @@ export const CTA_KICKER = 'Your travel map';
  * `photoFitsWords`: from lg the photo is cropped to the words' height instead of setting the
  * banner's own, so a tall photo leaves no empty room under the buttons (24 Dec 2026, the user's
  * report on the home page's "Your map is free"; `data-photo-fits`).
+ * `photoFocus` (`{ aspect, x, y, width, height }`, with `photoFitsWords`): the part of the photo
+ * that matters, drawn big from lg (usePhotoFocus above).
  */
-function CallToAction({ headingId, kicker = CTA_KICKER, title, text, link, secondLink = null, picture = null, name = 'call-to-action', photoFitsWords = false }) {
+function CallToAction({ headingId, kicker = CTA_KICKER, title, text, link, secondLink = null, picture = null, name = 'call-to-action', photoFitsWords = false, photoFocus = null }) {
   const photo = picture || backToMapPicture();
+  const pictureRef = useRef(null);
+  const imgRef = useRef(null);
+  usePhotoFocus(pictureRef, imgRef, photoFitsWords ? photoFocus : null);
   return (
     <section
       aria-labelledby={headingId}
@@ -101,12 +137,14 @@ function CallToAction({ headingId, kicker = CTA_KICKER, title, text, link, secon
         <span className={`${NOTCH} -bottom-2.5 -left-2.5`} />
         <span className={`${NOTCH} -bottom-2.5 -right-2.5 lg:-left-2.5 lg:-top-2.5 lg:bottom-auto lg:right-auto`} />
         <picture
+          ref={pictureRef}
           {...{ [`data-${name}-photo`]: photo.key || '' }}
           data-photo-fits={photoFitsWords || undefined}
-          className={`block aspect-[2/1] bg-atlas-deep lg:aspect-auto ${photoFitsWords ? 'lg:relative' : ''}`}
+          className={`block aspect-[2/1] bg-atlas-deep lg:aspect-auto ${photoFitsWords ? 'lg:relative lg:overflow-hidden' : ''}`}
         >
           <source type='image/avif' srcSet={photo.avif} sizes={PHOTO_SIZES} />
           <img
+            ref={imgRef}
             src={photo.src}
             srcSet={photo.webp}
             sizes={PHOTO_SIZES}

@@ -3,7 +3,7 @@
 // then good), reviewed on the month's "Last checked" date, which is also its date of publishing
 // and change once checked (the SEO review of 26 Dec 2026, section 2.3: Google reads those two).
 import { collectionPageSchema, isoDate } from '@/utils/seo/schema';
-import { countryPagePath } from '@/utils/constants/routes';
+import { countryPagePath } from '@/utils/countries/countryPages';
 
 export const monthPageSchema = (page, meta) => {
   const checked = page.status === 'checked' ? isoDate(page.lastChecked) : undefined;

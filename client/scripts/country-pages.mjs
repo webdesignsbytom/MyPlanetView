@@ -6,7 +6,7 @@
 //
 // Drafts are viewable on the dev server (npm run dev, dev:mock) and never built: in a
 // build, the virtual modules hold only checked pages, so a draft's route, its text and its
-// chunk never reach dist/. With nothing checked, there's no /countries and no country page.
+// chunk never reach dist/. With nothing checked, there's no /travel and no country page.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +15,9 @@ import { COUNTRY_BY_CODE, CONTINENT_LABELS } from '../src/utils/map/countries.js
 import { ownNameBeside } from '../src/utils/map/countryLocalNames.js';
 import { isCheckedContent } from '../src/utils/countries/countryContent.js';
 import { countryContentProblems } from '../src/utils/countries/countryContentChecks.js';
-import { countryRoutesFor } from '../src/utils/countries/countryRoutes.js';
+import { continentsWithPages, countryRoutesFor, guidePathOf } from '../src/utils/countries/countryRoutes.js';
+import { continentSlugOf } from '../src/utils/countries/continents.js';
+import { TRAVEL_PAGE_URL, continentPagePath } from '../src/utils/constants/routes.js';
 import { COUNTRY_LANDMARKS, LANDMARK_PHOTOS, LICENCES } from '../src/content/countries/landmarks.generated.js';
 import { FESTIVAL_PHOTOS, LICENCES as FESTIVAL_LICENCES } from '../src/content/countries/festivalPhotos.generated.js';
 import { TRAVEL_ADVICE } from '../src/content/countries/travelAdvice.generated.js';
@@ -49,8 +51,9 @@ export function readCountryFiles() {
     });
 }
 
-// Pages that can be shown: valid, and checked unless drafts are wanted (the dev server).
-// A checked page with problems stops the build; a broken draft is only left out.
+// Pages that can be shown: valid, and checked unless drafts are wanted (the dev server), each
+// with its continent's address word (`continentSlug`, as its address needs). A checked page
+// with problems stops the build; a broken draft is only left out.
 function usableContent({ includeDrafts, onSkip = () => {} }) {
   const usable = [];
   const slugs = new Map();
@@ -65,7 +68,7 @@ function usableContent({ includeDrafts, onSkip = () => {} }) {
     if (!checked && !includeDrafts) continue;
     if (slugs.has(content.slug)) throw new Error(`src/content/countries/${file}: slug "${content.slug}" is also in ${slugs.get(content.slug)}`);
     slugs.set(content.slug, file);
-    usable.push(content);
+    usable.push({ ...content, continentSlug: continentSlugOf(content.code) });
   }
   return usable.sort(byName);
 }
@@ -77,14 +80,18 @@ export const countryGuideContent = ({ includeDrafts = false, onSkip } = {}) => u
 export const publishedCountryRoutes = () => countryRoutesFor(publishedCountryContent());
 
 // Sitemap entries: { route, lastmod } for each checked guide (its lastChecked date: when it
-// was last checked, and so last changed) and the index (the newest of those), or none
+// was last checked, and so last changed), each continent's page and the index (the newest of
+// their guides'), or none
 export function publishedCountrySitemap(pages = publishedCountryContent()) {
-  const [index, ...guides] = countryRoutesFor(pages);
-  if (!index) return [];
-  const lastmods = pages.map((page) => page.lastChecked);
+  if (!pages.length) return [];
+  const newest = (list) => list.map((page) => page.lastChecked).sort().at(-1);
   return [
-    { route: index, lastmod: lastmods.slice().sort().at(-1) },
-    ...guides.map((route, i) => ({ route, lastmod: lastmods[i] })),
+    { route: TRAVEL_PAGE_URL, lastmod: newest(pages) },
+    ...continentsWithPages(pages).map((continent) => ({
+      route: continentPagePath(continent),
+      lastmod: newest(pages.filter((page) => page.continentSlug === continent)),
+    })),
+    ...pages.map((page) => ({ route: guidePathOf(page), lastmod: page.lastChecked })),
   ];
 }
 
@@ -116,8 +123,10 @@ export function draftLeaksIn(dir) {
   const drafts = readCountryFiles().filter(({ content }) => content && !isCheckedContent(content));
   const leaks = [];
   for (const { file, content } of drafts) {
-    if (content.slug && fs.existsSync(path.join(dir, 'countries', `${content.slug}.html`))) {
-      leaks.push(`countries/${content.slug}.html was built from the draft ${file}`);
+    // Its page's file: /travel/europe/france is travel/europe/france.html
+    const built = content.slug && COUNTRY_BY_CODE[content.code] ? `${guidePathOf({ slug: content.slug, continentSlug: continentSlugOf(content.code) }).slice(1)}.html` : null;
+    if (built && fs.existsSync(path.join(dir, ...built.split('/')))) {
+      leaks.push(`${built} was built from the draft ${file}`);
     }
   }
   const needles = drafts.flatMap(({ file, content }) => draftNeedles(content).map((needle) => ({ file, needle })));
@@ -133,9 +142,9 @@ export function draftLeaksIn(dir) {
 // --- The Vite plugin ------------------------------------------------------------------
 
 // virtual:country-pages    the list every page needs (routes, the footer link): code,
-//                          slug and status, plus loaders for the two below
+//                          slug, status and continent, plus loaders for the two below
 // virtual:country-page/xx  one country's whole page (content, name, landmarks)
-// virtual:country-index    the rows of the /countries index
+// virtual:country-index    the rows of the /travel index and the continents' pages
 // virtual:country-festival-photos  every festival with a photo on these guides, with its
 //                          guide and the photo's credit (the credits page)
 const PAGES_ID = 'virtual:country-pages';
@@ -184,7 +193,9 @@ export const pageData = (content) => {
   // The UK's and Canada's official travel advice for it, linked under the practical facts (20 Dec
   // 2026, the SEO review; scripts/generate-travel-advice.mjs)
   const travelAdvice = TRAVEL_ADVICE[content.code] ?? null;
-  return { ...content, whenToGo: { ...content.whenToGo, festivals }, name: country.name, ownName, landmarks, travelAdvice };
+  // Its continent's name, for the trail Travel › Europe › France (26 Dec 2026)
+  const continentName = CONTINENT_LABELS[country.continent];
+  return { ...content, whenToGo: { ...content.whenToGo, festivals }, name: country.name, ownName, continentName, landmarks, travelAdvice };
 };
 
 /**
@@ -213,14 +224,16 @@ const indexRow = (content) => {
     // Its own name, in its own language and script, where it's spelt otherwise (the index's cards
     // put it under the English one; 19 Dec 2026, the user's wish)
     ownName: ownNameBeside(content.code, country.name),
-    continent: CONTINENT_LABELS[country.continent] ?? 'Elsewhere',
+    continent: CONTINENT_LABELS[country.continent],
+    continentSlug: content.continentSlug,
+    path: guidePathOf(content),
     summary: content.summary,
     months: content.whenToGo.months,
   };
 };
 
 function pagesModule(pages) {
-  const list = pages.map(({ code, slug, status }) => ({ code, slug, status }));
+  const list = pages.map(({ code, slug, status, continentSlug }) => ({ code, slug, status, continentSlug }));
   const loaders = pages.map(({ code, slug }) => `  ${JSON.stringify(slug)}: () => import(${JSON.stringify(`${PAGE_PREFIX}${code.toLowerCase()}`)}),`);
   return [
     `export const COUNTRY_PAGES = ${JSON.stringify(list)};`,

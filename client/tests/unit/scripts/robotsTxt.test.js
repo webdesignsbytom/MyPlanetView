@@ -60,7 +60,7 @@ function allowed(agent, path) {
 const SEARCH = ['Googlebot', 'bingbot', 'OAI-SearchBot', 'GPTBot', 'ClaudeBot', 'PerplexityBot'];
 const PREVIEWS = ['Twitterbot', 'LinkedInBot', 'facebookexternalhit', 'Slackbot-LinkExpanding', 'Pinterestbot'];
 
-const PUBLIC = [...PUBLIC_STATIC_ROUTES, '/countries/france', '/where-to-go/june'];
+const PUBLIC = [...PUBLIC_STATIC_ROUTES, '/travel/europe/france', '/where-to-go/june'];
 const SHARE_LINKS = [
   '/shared/ABCD-EFGH-JKMN',
   '/show/ABCD-EFGH-JKMN',

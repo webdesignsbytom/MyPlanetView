@@ -8,7 +8,7 @@ import { NAV_TRIAL_STYLES, navTrialClass } from '@/components/nav/navStyleTrial'
 import { AuthContext } from '@/auth/AuthContext';
 import { prefetchRoute } from '@/utils/navigation/prefetchRoute';
 import { CompanyName } from '@/utils/constants/constants';
-import { BUCKET_LIST_PAGE_URL, CHALLENGES_PAGE_URL, COUNTRIES_PAGE_URL, MAP_PAGE_URL, PASSPORT_PAGE_URL } from '@/utils/constants/routes';
+import { BUCKET_LIST_PAGE_URL, CHALLENGES_PAGE_URL, TRAVEL_PAGE_URL, MAP_PAGE_URL, PASSPORT_PAGE_URL } from '@/utils/constants/routes';
 
 // Whether a country guide is checked: read when the nav's links are built
 const guides = vi.hoisted(() => ({ checked: false }));
@@ -45,7 +45,7 @@ describe('Navbar', () => {
     guides.checked = true;
     const { labels, desktop } = draw();
     expect(labels().slice(0, 3)).toEqual(['Home', 'About', 'Travel']);
-    expect(desktop.querySelector(`a[href="${COUNTRIES_PAGE_URL}"]`)).toBeTruthy();
+    expect(desktop.querySelector(`a[href="${TRAVEL_PAGE_URL}"]`)).toBeTruthy();
     guides.checked = false;
   });
 

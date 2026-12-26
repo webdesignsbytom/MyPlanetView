@@ -43,14 +43,6 @@ export const createContactCreateSuccessEvent = async ({ user, id }) => {
   await mk('Create Success', user, { id }, 201);
 };
 
-export const createContactGetAllRequestedEvent = async ({ user }) => {
-  await mk('Get All Requested', user, {}, 200);
-};
-
-export const createContactGetAllSuccessEvent = async ({ user, count }) => {
-  await mk('Get All Success', user, { count }, 200);
-};
-
 export const createContactDeleteRequestedEvent = async ({ user, id }) => {
   await mk('Delete Requested', user, { id }, 200);
 };

@@ -32,6 +32,16 @@ describe('the sign-in pages', () => {
     expect(main.querySelector('form')).toBeTruthy();
   });
 
+  // 26 Dec 2026, the user's pick: one slim line under the pass, never the footer band
+  it.each(pages)('%s ends in the slim footer line, not the footer band', (_, Page, path) => {
+    const at = path.replace(':userId', 'user-1').replace(':token', 'token-1');
+    renderPage(<Page />, { path, at });
+    const footers = document.querySelectorAll('footer');
+    expect(footers.length).toBe(1);
+    expect(footers[0].hasAttribute('data-slim-footer')).toBe(true);
+    expect(document.querySelector('footer[data-atlas-footer]')).toBeNull();
+  });
+
   it('labels the login form for screen readers', () => {
     renderPage(<LoginPage />, { path: LOGIN_PAGE_URL });
     expect(document.querySelector('section[aria-label="Login form"] form')).toBeTruthy();

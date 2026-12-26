@@ -95,7 +95,8 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
   ];
   return {
     ...Object.fromEntries(names.map((name) => [name, stub(name)])),
-    COUNTRY_GUIDE_PAGES: [{ slug: 'france', path: '/countries/france', Page: stub('CountryPage:france') }],
+    CONTINENT_GUIDE_PAGES: [{ continent: 'europe', path: '/travel/europe', Page: stub('ContinentPage:europe') }],
+    COUNTRY_GUIDE_PAGES: [{ slug: 'france', path: '/travel/europe/france', Page: stub('CountryPage:france') }],
     MONTH_GUIDE_PAGES: [{ slug: 'january', path: '/where-to-go/january', Page: stub('MonthPage:january') }],
   };
 });
@@ -136,6 +137,10 @@ const PUBLIC = [
   // Its old address (until 19 Dec 2026), sent on
   ['/daily', 'DailyLandmarkPage'],
   ['/contact', 'ContactPage'],
+  ['/travel', 'CountriesIndexPage'],
+  ['/travel/europe', 'ContinentPage:europe'],
+  ['/travel/europe/france', 'CountryPage:france'],
+  // The old addresses (until 26 Dec 2026), sent on
   ['/countries', 'CountriesIndexPage'],
   ['/countries/france', 'CountryPage:france'],
   ['/where-to-go/january', 'MonthPage:january'],

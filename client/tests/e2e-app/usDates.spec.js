@@ -24,7 +24,7 @@ test.describe('Dates for Americans', () => {
     test.use({ timezoneId: 'America/New_York' });
 
     test('a country guide says when it was last checked month first', async ({ page }) => {
-      await page.goto('/countries/japan');
+      await page.goto('/travel/asia/japan');
       await expect(lastChecked(page)).toHaveText(MM_DD_YYYY);
     });
 
@@ -39,7 +39,7 @@ test.describe('Dates for Americans', () => {
     test.use({ timezoneId: 'Europe/London' });
 
     test('a country guide says when it was last checked in words', async ({ page }) => {
-      await page.goto('/countries/japan');
+      await page.goto('/travel/asia/japan');
       await expect(lastChecked(page)).toHaveText(DAY_IN_WORDS);
     });
   });

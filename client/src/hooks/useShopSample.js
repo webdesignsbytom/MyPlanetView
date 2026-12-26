@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 // Utils
 import { productPicture } from '@/utils/shop/shopDrawing';
-// The sample on each product: the Louvre's fountain (26 Dec 2026, the user's wish; Jebulon on
-// Wikimedia Commons, "Aile Richelieu Louvre.jpg", CC0, so it needs no credit)
-import sample from '@/assets/shop/louvre-sample.webp';
+// The sample on each product: the map page, the whole world as the demo map draws it, the map
+// alone, every country in its colours and the places been to filled in the user's own visited
+// colour, #4c1d95, their badges on (26 Dec 2026, the user's wishes: "the print shop images should
+// be of the map page", "the map should have countries in all the colours. and then the visited
+// ones are fill in"; taken in mock mode with the map's visited look set to a colour and a badge,
+// everything over the map hidden, 1600 wide)
+import sample from '@/assets/shop/map-sample.webp';
 
 /**
  * The print shop's sample picture, loaded once a page: every

@@ -60,6 +60,6 @@ describe('the /<page>.html redirect in .htaccess', () => {
   it('leaves search engines’ verification files where they are', () => {
     const verification = apache(notVerification);
     for (const file of ['/google1a2b3c4d5e6f7a8b.html', '/yandex_0123abcd.html', '/pinterest-0a1b2c.html']) expect(verification.test(file), file).toBe(true);
-    for (const file of ['/about.html', '/countries/japan.html', '/googlefoo/x.html']) expect(verification.test(file), file).toBe(false);
+    for (const file of ['/about.html', '/travel/asia/japan.html', '/googlefoo/x.html']) expect(verification.test(file), file).toBe(false);
   });
 });

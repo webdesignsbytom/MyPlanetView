@@ -253,6 +253,19 @@ describe('what viewers see', () => {
     expect(data(await owner.agent.get(`/api/maps/${map.id}/stats`)).stats.photos).toBe(2);
   });
 
+  // 26 Dec 2026, the user's wish: the browser keeps a photo for as long as its link lives, so
+  // seeing it again doesn't fetch it (and count an R2 read) again
+  it('signs every photo link to be kept privately by the browser for two hours', async () => {
+    const keep = (url) => new URL(url).searchParams.get('response-cache-control');
+    const item = data(await viewer.agent.get(`/api/maps/${map.id}/photos`)).photos[0];
+    expect(keep(item.thumbUrl)).toBe('private, max-age=7200');
+    const opened = data(await viewer.agent.get(`/api/photos/${gpsPhoto.id}`)).photo;
+    expect(keep(opened.thumbUrl)).toBe('private, max-age=7200');
+    expect(keep(opened.displayUrl)).toBe('private, max-age=7200');
+    const own = data(await owner.agent.get(`/api/photos/${gpsPhoto.id}`)).photo;
+    expect(keep(own.originalUrl)).toBe('private, max-age=7200');
+  });
+
   it('shows confirmed landmarks to viewers once the owner confirms them', async () => {
     const eiffelId = gpsPhoto.landmarks[0].id;
     expect((await owner.agent.patch(`/api/photos/${gpsPhoto.id}/landmarks/${eiffelId}`).send({ confirmed: true })).status).toBe(200);

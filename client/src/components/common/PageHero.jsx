@@ -106,11 +106,13 @@ const TITLE_SIZES = {
  * A page may lay its prints out its own way: `printPlaces`, a class per print (left to right, as
  * the places above), and `printsBox`, the prints' box (the country guides' index scatters its three,
  * 19 Dec 2026, the user's wish: "dont use this shape have them random layout").
+ * A page with no photos may show a drawing there instead: `art` (a continent's page its continent's
+ * shape, 26 Dec 2026).
  * It stands on the page's ground, so its words are the ground's (navy on light mode's paper,
  * cream on dark mode's navy). `name` names its data-* attributes (data-<name>-hero, -prints,
  * -print), so each page's tests find their own; `className` adds to the header's.
  */
-function PageHero({ name, headingId, kicker, title, titleSize = 'large', tagline, intro, introId, pictures = [], postmarks = null, printPlaces = null, printsBox = null, className = '' }) {
+function PageHero({ name, headingId, kicker, title, titleSize = 'large', tagline, intro, introId, pictures = [], postmarks = null, printPlaces = null, printsBox = null, art = null, className = '' }) {
   const fit = TITLE_SIZES[titleSize] || TITLE_SIZES.large;
   return (
     // One column never wider than the page, so a title of someone's own with a long word wraps
@@ -133,6 +135,7 @@ function PageHero({ name, headingId, kicker, title, titleSize = 'large', tagline
         </p>
       ) : null}
       <HeroPrintsRow name={name} pictures={pictures} postmarks={postmarks} printPlaces={printPlaces} printsBox={printsBox} />
+      {art}
     </header>
   );
 }

@@ -216,6 +216,20 @@ describe('SitePage', () => {
     expect(document.querySelector('footer[data-atlas-footer]')).toBeTruthy();
   });
 
+  // 26 Dec 2026, the user's pick: the sign-in pages get one line, not the footer band
+  it('draws only the slim footer line, after the main, with the slim footer', () => {
+    renderPage(
+      <SitePage footer='slim'>
+        <p>Body</p>
+      </SitePage>,
+    );
+    const footers = document.querySelectorAll('footer');
+    expect(footers.length).toBe(1);
+    expect(footers[0].hasAttribute('data-slim-footer')).toBe(true);
+    expect(document.querySelector('footer[data-atlas-footer]')).toBeNull();
+    expect(document.querySelector('main').nextElementSibling).toBe(footers[0]);
+  });
+
   it('tells what it holds that it’s in the atlas look, and marks <html> while it’s open', () => {
     const Look = () => <p data-look={useAtlasLook() ? 'atlas' : 'poster'} />;
     const { unmount } = renderPage(

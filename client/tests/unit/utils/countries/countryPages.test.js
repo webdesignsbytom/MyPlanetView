@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { countriesIndexMeta, countryPageMeta, nameInSentence } from '@/utils/countries/countryMeta';
-import { COUNTRY_PAGES, COUNTRY_ROUTES, HAS_CHECKED_COUNTRY_PAGES, HAS_COUNTRY_PAGES, loadCountryPage } from '@/utils/countries/countryPages';
-import { COUNTRIES_SECTION, countryRoutesFor } from '@/utils/countries/countryRoutes';
-import { countriesIndexSchema, countryPageSchema, guideDates, guideHeadline } from '@/utils/countries/countrySchema';
+import { continentPageMeta, countriesIndexMeta, countryPageMeta, nameInSentence } from '@/utils/countries/countryMeta';
+import { CONTINENT_NAME_BY_SLUG, CONTINENT_SLUGS, continentSlugOf } from '@/utils/countries/continents';
+import { COUNTRY_GUIDE_MOVES, COUNTRY_PAGES, COUNTRY_ROUTES, HAS_CHECKED_COUNTRY_PAGES, HAS_COUNTRY_PAGES, countryPagePath, loadCountryPage } from '@/utils/countries/countryPages';
+import { COUNTRIES_SECTION, continentsOf, continentsWithPages, countryGuideMoves, countryRoutesFor, guidePathOf, guideTrail } from '@/utils/countries/countryRoutes';
+import { countriesIndexSchema, countryPageSchema, guideDates, guideHeadline, travelIndexSchema } from '@/utils/countries/countrySchema';
 import { businessRef } from '@/utils/seo/schema';
 import { festivalGuidePhoto, guidePhoto, landmarkGuidePhoto } from '@/utils/countries/guidePhotos';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
@@ -29,12 +30,12 @@ describe('nameInSentence', () => {
 });
 
 describe('countryPageMeta', () => {
-  const content = { slug: 'spain', summary: 'Sun, cities and tapas, from the Pyrenees to the Costa del Sol.', whenToGo: { months: months([3, 4, 5, 8, 9]) } };
+  const content = { slug: 'spain', continentSlug: 'europe', summary: 'Sun, cities and tapas, from the Pyrenees to the Costa del Sol.', whenToGo: { months: months([3, 4, 5, 8, 9]) } };
 
   it('opens the description with the best months, then the summary', () => {
     const meta = countryPageMeta(content, 'Spain');
     expect(meta.pageName).toBe('Spain');
-    expect(meta.path).toBe('/countries/spain');
+    expect(meta.path).toBe('/travel/europe/spain');
     expect(meta.title).toBe('Spain: Best Time to Visit and Local Customs | My Planet View');
     expect(meta.desc.startsWith('The best months to visit Spain are April to June and September to October. Sun, cities')).toBe(true);
     expect(descriptionProblems(meta.desc)).toEqual([]);
@@ -79,19 +80,91 @@ describe('countryPageMeta', () => {
 describe('countriesIndexMeta', () => {
   it('lists the guides by name within the limits', () => {
     const meta = countriesIndexMeta(['Australia', 'Canada', 'Germany', 'Japan', 'Spain']);
-    expect(meta.pageName).toBe('Countries');
-    expect(meta.path).toBe('/countries');
+    // "Travel" since 26 Dec 2026, as the nav's link says
+    expect(meta.pageName).toBe('Travel');
+    expect(meta.title).toBe('Travel Guides: When to Go and Local Customs | My Planet View');
+    expect(meta.path).toBe('/travel');
     expect(meta.title.length).toBeLessThanOrEqual(MAX_TITLE);
     expect(meta.desc).toContain('Guides include Australia');
     expect(descriptionProblems(meta.desc)).toEqual([]);
   });
 });
 
+describe('continentPageMeta', () => {
+  it('names the continent and lists its guides, every continent within the limits', () => {
+    const meta = continentPageMeta('Europe', 'europe', ['France', 'Germany', 'Italy', 'Spain']);
+    expect(meta).toMatchObject({ pageName: 'Europe', title: 'Europe Travel Guides: When to Go | My Planet View', path: '/travel/europe' });
+    expect(meta.desc).toMatch(/^Travel guides to Europe: .* Guides include France/);
+    for (const [slug, name] of Object.entries(CONTINENT_NAME_BY_SLUG)) {
+      const each = continentPageMeta(name, slug, ['Somewhere']);
+      expect(each.title.length).toBeLessThanOrEqual(MAX_TITLE);
+      expect(descriptionProblems(each.desc)).toEqual([]);
+    }
+  });
+});
+
+describe('continents', () => {
+  it('gives each country its continent’s address word, from the map’s continents', () => {
+    expect(continentSlugOf('FR')).toBe('europe');
+    expect(continentSlugOf('RU')).toBe('europe');
+    expect(continentSlugOf('TR')).toBe('asia');
+    expect(continentSlugOf('US')).toBe('north-america');
+    expect(continentSlugOf('AQ')).toBe('antarctica');
+    expect(() => continentSlugOf('ZZ')).toThrow(/no continent/);
+    expect(Object.values(CONTINENT_SLUGS)).toHaveLength(7);
+    expect(CONTINENT_NAME_BY_SLUG['south-america']).toBe('South America');
+  });
+});
+
 describe('countryRoutesFor', () => {
+  const spain = { slug: 'spain', continentSlug: 'europe' };
+  const japan = { slug: 'japan', continentSlug: 'asia' };
+  const antarctica = { slug: 'antarctica', continentSlug: 'antarctica' };
+
   it('gives the index and a page per guide, or nothing at all', () => {
     expect(countryRoutesFor([])).toEqual([]);
-    expect(countryRoutesFor([{ slug: 'spain' }, { slug: 'japan' }])).toEqual(['/countries', '/countries/spain', '/countries/japan']);
-    expect(COUNTRIES_SECTION).toEqual({ name: 'Travel', href: '/countries' });
+    expect(countryRoutesFor([spain, japan])).toEqual(['/travel', '/travel/asia', '/travel/europe', '/travel/europe/spain', '/travel/asia/japan']);
+    expect(COUNTRIES_SECTION).toEqual({ name: 'Travel', href: '/travel' });
+  });
+
+  it('puts a guide that is its continent at the continent’s own address, with no page of guides', () => {
+    expect(guidePathOf(antarctica)).toBe('/travel/antarctica');
+    expect(continentsWithPages([spain, antarctica])).toEqual(['europe']);
+    expect(countryRoutesFor([antarctica])).toEqual(['/travel', '/travel/antarctica']);
+  });
+
+  it('sends each guide’s old address on to its new one', () => {
+    expect(countryGuideMoves([spain, antarctica])).toEqual([
+      { from: '/countries/spain', to: '/travel/europe/spain' },
+      { from: '/countries/antarctica', to: '/travel/antarctica' },
+    ]);
+  });
+
+  it('gives a guide its trail: Travel, its continent, itself', () => {
+    expect(guideTrail({ ...spain, name: 'Spain', continentName: 'Europe' })).toEqual([
+      { name: 'Travel', href: '/travel' },
+      { name: 'Europe', href: '/travel/europe' },
+      { name: 'Spain', href: '/travel/europe/spain' },
+    ]);
+    expect(guideTrail({ ...antarctica, name: 'Antarctica', continentName: 'Antarctica' })).toEqual([
+      { name: 'Travel', href: '/travel' },
+      { name: 'Antarctica', href: '/travel/antarctica' },
+    ]);
+  });
+
+  it('lists the continents of the index’s rows A–Z, with their guides counted', () => {
+    const rows = [
+      { continent: 'Europe', continentSlug: 'europe' },
+      { continent: 'Asia', continentSlug: 'asia' },
+      { continent: 'Europe', continentSlug: 'europe' },
+      { continent: 'North America', continentSlug: 'north-america' },
+    ];
+    expect(continentsOf(rows)).toEqual([
+      { slug: 'asia', name: 'Asia', count: 1, path: '/travel/asia' },
+      { slug: 'europe', name: 'Europe', count: 2, path: '/travel/europe' },
+      { slug: 'north-america', name: 'North America', count: 1, path: '/travel/north-america' },
+    ]);
+    expect(continentsOf([])).toEqual([]);
   });
 });
 
@@ -100,7 +173,14 @@ describe('countryPages (the virtual module)', () => {
     expect(HAS_COUNTRY_PAGES).toBe(COUNTRY_PAGES.length > 0);
     expect(COUNTRY_ROUTES).toEqual(countryRoutesFor(COUNTRY_PAGES));
     expect(HAS_CHECKED_COUNTRY_PAGES).toBe(COUNTRY_PAGES.some((page) => page.status === 'checked'));
-    for (const page of COUNTRY_PAGES) expect(COUNTRY_BY_CODE[page.code].slug).toBe(page.slug);
+    for (const page of COUNTRY_PAGES) {
+      expect(COUNTRY_BY_CODE[page.code].slug).toBe(page.slug);
+      // Each with its continent, so its address is known from its slug alone
+      expect(page.continentSlug).toBe(continentSlugOf(page.code));
+      expect(countryPagePath(page.slug)).toBe(guidePathOf(page));
+    }
+    expect(countryPagePath('atlantis')).toBe('/travel');
+    expect(COUNTRY_GUIDE_MOVES).toEqual(countryGuideMoves(COUNTRY_PAGES));
   });
 
   it('has the checked guides, so the section is linked', () => {
@@ -116,7 +196,7 @@ describe('countryPages (the virtual module)', () => {
 });
 
 describe('countrySchema', () => {
-  const meta = { path: '/countries/spain', title: 'Spain | My Planet View', desc: 'About Spain.' };
+  const meta = { path: '/travel/europe/spain', title: 'Spain | My Planet View', desc: 'About Spain.' };
   const page = { name: 'Spain', slug: 'spain', lastChecked: '2026-11-16', facts: { wikidata: 'Q29' } };
 
   it('describes a guide as a page about the country, written and reviewed by its writer on its check', () => {
@@ -124,7 +204,7 @@ describe('countrySchema', () => {
       author: { '@type': 'Person', name: 'Tom Harrison' },
       reviewedBy: { '@type': 'Person', name: 'Tom Harrison' },
       '@type': 'WebPage',
-      url: 'https://myplanetview.me/countries/spain',
+      url: 'https://myplanetview.me/travel/europe/spain',
       name: meta.title,
       description: meta.desc,
       inLanguage: 'en-GB',
@@ -150,20 +230,20 @@ describe('countrySchema', () => {
   // The SEO review of 26 Dec 2026, section 2.3: Google takes dates and a picture from an Article
   it('makes a published guide’s words an Article on its page, dated the day it was last checked', () => {
     const japan = { ...page, name: 'Japan', slug: 'japan', status: 'checked', ownName: { name: '日本', lang: 'ja' }, facts: { wikidata: 'Q17' } };
-    const japanMeta = { ...meta, path: '/countries/japan', title: 'Japan | My Planet View' };
+    const japanMeta = { ...meta, path: '/travel/asia/japan', title: 'Japan | My Planet View' };
     const schema = countryPageSchema(japan, japanMeta);
     expect(schema['@context']).toBe('https://schema.org');
     const [webPage, article] = schema['@graph'];
     expect(webPage).toMatchObject({
       '@type': 'WebPage',
-      '@id': 'https://myplanetview.me/countries/japan',
+      '@id': 'https://myplanetview.me/travel/asia/japan',
       lastReviewed: '2026-11-16',
-      mainEntity: { '@id': 'https://myplanetview.me/countries/japan#guide' },
+      mainEntity: { '@id': 'https://myplanetview.me/travel/asia/japan#guide' },
     });
     expect(article).toEqual({
       '@type': 'Article',
-      '@id': 'https://myplanetview.me/countries/japan#guide',
-      mainEntityOfPage: { '@id': 'https://myplanetview.me/countries/japan' },
+      '@id': 'https://myplanetview.me/travel/asia/japan#guide',
+      mainEntityOfPage: { '@id': 'https://myplanetview.me/travel/asia/japan' },
       headline: 'Japan – 日本',
       description: meta.desc,
       inLanguage: 'en-GB',
@@ -183,12 +263,17 @@ describe('countrySchema', () => {
   });
 
   it('lists the guides on the index in the order shown', () => {
-    const schema = countriesIndexSchema([page, { name: 'Japan', slug: 'japan' }], { path: '/countries', title: 'Guides', desc: 'All.' });
+    const schema = countriesIndexSchema([{ ...page, path: '/travel/europe/spain' }, { name: 'Japan', slug: 'japan', path: '/travel/asia/japan' }], { path: '/travel', title: 'Guides', desc: 'All.' });
     expect(schema['@type']).toBe('CollectionPage');
     expect(schema.mainEntity.itemListElement).toEqual([
-      { '@type': 'ListItem', position: 1, url: 'https://myplanetview.me/countries/spain', name: 'Spain' },
-      { '@type': 'ListItem', position: 2, url: 'https://myplanetview.me/countries/japan', name: 'Japan' },
+      { '@type': 'ListItem', position: 1, url: 'https://myplanetview.me/travel/europe/spain', name: 'Spain' },
+      { '@type': 'ListItem', position: 2, url: 'https://myplanetview.me/travel/asia/japan', name: 'Japan' },
     ]);
+  });
+
+  it('lists /travel’s continents, what it shows, never every guide', () => {
+    const schema = travelIndexSchema([{ name: 'Asia', path: '/travel/asia' }], { path: '/travel', title: 'Travel', desc: 'All.' });
+    expect(schema.mainEntity.itemListElement).toEqual([{ '@type': 'ListItem', position: 1, url: 'https://myplanetview.me/travel/asia', name: 'Asia' }]);
   });
 });
 

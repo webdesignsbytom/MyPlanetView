@@ -26,14 +26,14 @@ describe('MapIconButton', () => {
   it('is a link to one of the site’s pages with `to`, in the same tab', () => {
     render(
       <MemoryRouter>
-        <MapIconButton quiet label='Country guide' to='/countries/france' data-country-guide=''>
+        <MapIconButton quiet label='Country guide' to='/travel/europe/france' data-country-guide=''>
           {icon}
         </MapIconButton>
       </MemoryRouter>,
     );
     const link = screen.getByLabelText('Country guide');
     expect(link.tagName).toBe('A');
-    expect(link.getAttribute('href')).toBe('/countries/france');
+    expect(link.getAttribute('href')).toBe('/travel/europe/france');
     expect(link.hasAttribute('target')).toBe(false);
     expect(link.getAttribute('title')).toBe('Country guide');
     expect(link.className).toContain('btn-paper');

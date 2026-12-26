@@ -84,8 +84,8 @@ describe('AppLink', () => {
 describe('Breadcrumbs', () => {
   const items = [
     { name: 'Home', href: '/' },
-    { name: 'Countries', href: '/countries' },
-    { name: 'France', href: '/countries/france' },
+    { name: 'Travel', href: '/travel' },
+    { name: 'France', href: '/travel/europe/france' },
   ];
 
   it('draws nothing for fewer than two usable crumbs', () => {
@@ -105,7 +105,7 @@ describe('Breadcrumbs', () => {
     );
     const nav = screen.getByLabelText('Breadcrumb');
     expect(nav.querySelectorAll('li').length).toBe(3);
-    expect(screen.getByText('Countries').getAttribute('href')).toBe('/countries');
+    expect(screen.getByText('Travel').getAttribute('href')).toBe('/travel');
     const current = screen.getByText('France');
     expect(current.tagName).toBe('SPAN');
     expect(current.getAttribute('aria-current')).toBe('page');
@@ -113,8 +113,8 @@ describe('Breadcrumbs', () => {
     expect(ld['@type']).toBe('BreadcrumbList');
     expect(ld.itemListElement.map((item) => [item.position, item.name, item.item])).toEqual([
       [1, 'Home', `${FULL_BUSINESS_URL}/`],
-      [2, 'Countries', `${FULL_BUSINESS_URL}/countries`],
-      [3, 'France', `${FULL_BUSINESS_URL}/countries/france`],
+      [2, 'Travel', `${FULL_BUSINESS_URL}/travel`],
+      [3, 'France', `${FULL_BUSINESS_URL}/travel/europe/france`],
     ]);
   });
 });

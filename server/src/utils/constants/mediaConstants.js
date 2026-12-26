@@ -48,6 +48,11 @@ export const VIDEO_MAX_BYTES = 500 * MB;
 // Signed photo URLs: signed at the start of the hour, valid for two, so a file
 // keeps the same URL for at least an hour and the browser cache works
 export const PHOTO_URL_TTL_SECONDS = 2 * 60 * 60;
+// The answer to a signed photo URL tells the browser to keep the file for as long as
+// the URL lives (26 Dec 2026, the user's wish), so a photo seen again within the hour
+// isn't fetched (and counted by R2) again; `private`, so no shared cache keeps it. Safe
+// as a photo's file is never rewritten at its key (a copy gets a key of its own)
+export const PHOTO_CACHE_CONTROL = `private, max-age=${PHOTO_URL_TTL_SECONDS}`;
 
 // Presigned upload URLs
 export const PHOTO_UPLOAD_URL_TTL_SECONDS = 10 * 60;

@@ -3,8 +3,6 @@ import { logEvent } from '../utils/events/logEvent.js';
 import {
   createContactCreateRequestedEvent,
   createContactCreateSuccessEvent,
-  createContactGetAllRequestedEvent,
-  createContactGetAllSuccessEvent,
   createContactDeleteRequestedEvent,
   createContactDeleteSuccessEvent,
   createContactDeleteAllRequestedEvent,
@@ -155,10 +153,9 @@ export const createNewContactFormHandler = async (req, res) => {
   }
 };
 
+// A read: nothing goes in the event log but a failure (26 Dec 2026)
 export const getAllContactFormsHandler = async (req, res) => {
   try {
-    logEvent(createContactGetAllRequestedEvent({ user: req.user }));
-
     const found = await findAllContactForms();
 
     if (!found) {
@@ -170,11 +167,6 @@ export const getAllContactFormsHandler = async (req, res) => {
       logEvent(createGenericErrorEvent(notFound));
       return sendMessageResponse(res, notFound.code, notFound.message);
     }
-
-    logEvent(createContactGetAllSuccessEvent({
-      user: req.user,
-      count: found.length,
-    }));
 
     return sendDataResponse(res, 200, { contactForms: found });
   } catch (err) {

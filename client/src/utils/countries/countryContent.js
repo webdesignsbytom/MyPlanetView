@@ -8,7 +8,7 @@
 //
 // {
 //   "code": "ES",                       ISO code, as in utils/map/countries.js
-//   "slug": "spain",                    the country's slug there: /countries/spain
+//   "slug": "spain",                    the country's slug there: /travel/europe/spain
 //   "status": "draft",                  'draft' | 'checked': only checked pages are built,
 //                                       linked, listed and in the sitemap
 //   "lastChecked": null,                'YYYY-MM-DD' once checked by hand (shown on the page)
