@@ -431,7 +431,7 @@ describe('an admin’s map transfer', () => {
   });
 });
 
-// Special offers for free members (JOBS.md job 22): as the server's, a running offer prices the
+// Special offers for free members (HISTORY.md job 22): as the server's, a running offer prices the
 // next plan; Checkout takes it (once the founding places are gone), and the subscription keeps it
 describe('special offers', () => {
   const DAY = 24 * 60 * 60 * 1000;

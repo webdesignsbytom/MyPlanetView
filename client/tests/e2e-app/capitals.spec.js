@@ -1,6 +1,6 @@
 import { test, expect, openMap, mapReady, openTool, pressTool, goInApp, toolbar, HOME_MAP, HOME_SHARE_CODE, sharedMapReady } from './fixtures.js';
 
-// The capital cities checklist (docs/API.md "Capital cities"; 10 Dec 2026, docs/JOBS.md job 19):
+// The capital cities checklist (docs/API.md "Capital cities"; 10 Dec 2026, docs/history/HISTORY.md job 19):
 // a place's capital on its ticket with a "Been here" tick, the statistics' count of the UN's 193,
 // the checklist with what the photos suggest, and a share link that sees the ticks but no boxes.
 // The seed's demo map has London, Dublin and Lisbon ticked (3 of 193) and Cape Town (1 more).

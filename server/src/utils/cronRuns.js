@@ -59,7 +59,7 @@ export function emailRunProblems({ trials, tripShare, deals, onThisDay }) {
   const warnings = [];
   if (trials === null) problems.push('Free trial reminders failed');
   if (!tripShare) problems.push('“Welcome home” emails failed');
-  // Special offers (JOBS.md job 22): null when they failed; offers not sent today wait for
+  // Special offers (HISTORY.md job 22): null when they failed; offers not sent today wait for
   // tomorrow, so a run that didn't reach everyone is no warning
   if (deals === null) problems.push('Special offers emails failed');
   if (!onThisDay) problems.push('“On this day” emails failed');

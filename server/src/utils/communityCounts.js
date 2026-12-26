@@ -1,5 +1,5 @@
 // What members have done on the site, said on its public pages (docs/API.md "Community counts";
-// docs/JOBS.md job 15, the user: "yes great idea about quotes and reviews on the pricing page"):
+// docs/history/HISTORY.md job 15, the user: "yes great idea about quotes and reviews on the pricing page"):
 // "48,210 countries coloured in on My Planet View", on the home and Pricing pages. Counted by
 // the server, kept an hour (services/community.js).
 //

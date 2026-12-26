@@ -90,10 +90,10 @@ describe('plan constants', () => {
     expect(formatPrice(11999, 'AUD')).toBe('A$119.99');
     // Anything else is the default currency's
     expect(formatPrice(799, 'JPY')).toBe('$7.99');
-    expect(extraMapPriceText('FREE', 'GBP')).toBe('An extra map costs £3.99 a month or £39.00 a year.');
-    expect(extraMapPriceText('REGULAR', 'GBP')).toBe('An extra map costs £3.99 a month or £39.00 a year.');
-    expect(extraMapPriceText('PREMIUM', 'GBP')).toBe('An extra map costs £5.99 a month or £59.00 a year.');
-    expect(extraMapPriceText('REGULAR', 'USD')).toBe('An extra map costs $4.99 a month or $49.00 a year.');
+    expect(extraMapPriceText('FREE', 'GBP')).toBe('An extra map costs £2.99 a month or £29.00 a year.');
+    expect(extraMapPriceText('REGULAR', 'GBP')).toBe('An extra map costs £2.99 a month or £29.00 a year.');
+    expect(extraMapPriceText('PREMIUM', 'GBP')).toBe('An extra map costs £3.99 a month or £39.00 a year.');
+    expect(extraMapPriceText('REGULAR', 'USD')).toBe('An extra map costs $3.99 a month or $39.00 a year.');
   });
 
   it('lists every price in a currency for GET /billing', () => {
@@ -101,7 +101,7 @@ describe('plan constants', () => {
     expect(prices.currency).toBe('GBP');
     expect(prices.plans.FREE).toEqual({ MONTH: 0, YEAR: 0 });
     expect(prices.plans.PREMIUM).toEqual({ MONTH: 799, YEAR: 6399 });
-    expect(prices.extraMap.PREMIUM).toEqual({ MONTH: 599, YEAR: 5900 });
+    expect(prices.extraMap.PREMIUM).toEqual({ MONTH: 399, YEAR: 3900 });
     expect(pricesView('usd').plans.REGULAR).toEqual({ MONTH: 799, YEAR: 5999 });
     expect(pricesView().currency).toBe(DEFAULT_CURRENCY);
     // A copy: changing it changes nothing
@@ -110,15 +110,15 @@ describe('plan constants', () => {
   });
 });
 
-// Prices in each visitor's currency (docs/API.md "Prices in your currency"; JOBS.md job 5)
+// Prices in each visitor's currency (docs/API.md "Prices in your currency"; HISTORY.md job 5)
 describe('prices in each currency', () => {
-  // The amounts the user approved on 19 Dec 2026, and the extra maps' set the same day
+  // The amounts the user approved on 19 Dec 2026; the extra maps' lowered on 26 Dec 2026
   const APPROVED = {
-    GBP: { REGULAR: [599, 4799], PREMIUM: [799, 6399], standard: [399, 3900], premium: [599, 5900] },
-    USD: { REGULAR: [799, 5999], PREMIUM: [999, 7999], standard: [499, 4900], premium: [799, 7900] },
-    EUR: { REGULAR: [699, 5499], PREMIUM: [899, 7499], standard: [499, 4900], premium: [699, 6900] },
-    CAD: { REGULAR: [999, 7999], PREMIUM: [1399, 10999], standard: [699, 6900], premium: [999, 9900] },
-    AUD: { REGULAR: [1199, 8999], PREMIUM: [1599, 11999], standard: [799, 7900], premium: [1199, 11900] },
+    GBP: { REGULAR: [599, 4799], PREMIUM: [799, 6399], standard: [299, 2900], premium: [399, 3900] },
+    USD: { REGULAR: [799, 5999], PREMIUM: [999, 7999], standard: [399, 3900], premium: [499, 4900] },
+    EUR: { REGULAR: [699, 5499], PREMIUM: [899, 7499], standard: [399, 3900], premium: [499, 4900] },
+    CAD: { REGULAR: [999, 7999], PREMIUM: [1399, 10999], standard: [599, 5900], premium: [699, 6900] },
+    AUD: { REGULAR: [1199, 8999], PREMIUM: [1599, 11999], standard: [699, 6900], premium: [799, 7900] },
   };
 
   it('has every plan and extra map in every currency, at the approved amounts', () => {

@@ -42,7 +42,7 @@ function Stub({ rank, medal }) {
 // those who reached it come first (the first there leads) with a chequered flag; equal places
 // share a rank and its medal, and nought earns none (once settled, the server's medals). "You" is
 // marked by a brighter gold edge, and someone whose map no longer counts says so. Since 20 Dec
-// 2026 (docs/JOBS.md job 23): each person's gain since you last looked ("+2"), how much of a
+// 2026 (docs/history/HISTORY.md job 23): each person's gain since you last looked ("+2"), how much of a
 // score counted from the map has a photo ("9 with a photo"), and distance in `unit`.
 function ChallengeLeaderboard({ challenge, measure = challenge?.measure, members, unit = 'km' }) {
   const settled = Boolean(challenge?.settled);

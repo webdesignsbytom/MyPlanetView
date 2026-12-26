@@ -67,7 +67,7 @@ test.describe('Plans', () => {
     await expect(page.getByRole('article', { name: 'Economy' }).getByRole('link', { name: 'Move to Economy' })).toBeVisible();
     await expect(page.getByRole('article', { name: 'First Class' }).getByRole('link', { name: 'Choose First Class' })).toBeVisible();
     await expect(page.getByText('Business and First Class members never see ad cards on a map.')).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Create extra maps' })).toContainText('£5.99 a month');
+    await expect(page.getByRole('region', { name: 'Create extra maps' })).toContainText('£3.99 a month');
     await expect(page.getByRole('region', { name: 'What every plan includes' })).toBeVisible();
     // In the footer's Explore links
     await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Pricing' })).toBeVisible();
@@ -208,8 +208,8 @@ test.describe('Plans', () => {
     const switcher = await newMap(page, 'City breaks', 'Family');
     const dialog = page.getByRole('dialog', { name: 'Pay for another map' });
     // The refusal is the same wait as a map being made (expectMapOpen's)
-    await expect(dialog.getByText('An extra map is £3.99 a month or £39.00 a year.')).toBeVisible({ timeout: 30_000 });
-    await dialog.getByRole('button', { name: 'Pay £3.99 a month' }).click();
+    await expect(dialog.getByText('An extra map is £2.99 a month or £29.00 a year.')).toBeVisible({ timeout: 30_000 });
+    await dialog.getByRole('button', { name: 'Pay £2.99 a month' }).click();
     await expect(dialog).toBeHidden();
     await expect(switcher).toBeHidden();
     await expectMapOpen(page, 'Family');
@@ -254,7 +254,7 @@ test.describe('Plans', () => {
 
     await banner.getByRole('button', { name: 'Pay for this map' }).click();
     const dialog = page.getByRole('dialog', { name: 'Pay for this map' });
-    await dialog.getByRole('button', { name: 'Pay £3.99 a month' }).click();
+    await dialog.getByRole('button', { name: 'Pay £2.99 a month' }).click();
     await expect(banner).toHaveCount(0);
     const unlocked = await openUploader(page);
     await expect(unlocked.getByLabel(/choose photos/i)).toBeAttached();

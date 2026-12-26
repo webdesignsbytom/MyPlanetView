@@ -1,6 +1,6 @@
 import { test, expect, HOME_TITLE } from './fixtures.js';
 
-// What members say, and the countries coloured in (docs/JOBS.md job 15; docs/API.md "Community
+// What members say, and the countries coloured in (docs/history/HISTORY.md job 15; docs/API.md "Community
 // counts"). Mock mode counts the store's maps and 48,173 more of other people's; the quotes and
 // reviews come from a file (src/utils/data/membersSayData.js), empty until there are real ones,
 // so a test that wants them serves the module with test entries in its place. In development the

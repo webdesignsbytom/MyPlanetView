@@ -1,4 +1,4 @@
-// The price numbers' rules (docs/JOBS.md job 21): how a trial ended, a subscription's own
+// The price numbers' rules (docs/history/HISTORY.md job 21): how a trial ended, a subscription's own
 // record, and the overview's counts.
 import { describe, expect, it } from 'vitest';
 import {

@@ -1,4 +1,4 @@
-// The admin overview's price numbers (docs/JOBS.md job 21): the server's counting
+// The admin overview's price numbers (docs/history/HISTORY.md job 21): the server's counting
 // (server/src/utils/priceNumbers.js membersNow, trialOutcomes, runMonths, priceNumbersView),
 // copied for mock mode, so its card shows what the server would. A test gives both the same
 // inputs and compares the answers: change both together.

@@ -9,7 +9,7 @@ import { getCapitalSuggestions } from '@/api/travelApi';
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { withProviders } from '../map/helpers';
 
-// The capital cities checklist (10 Dec 2026, docs/JOBS.md job 19): a place's capital on its
+// The capital cities checklist (10 Dec 2026, docs/history/HISTORY.md job 19): a place's capital on its
 // ticket, and the checklist panel
 vi.mock('@/api/travelApi', () => ({ getCapitalSuggestions: vi.fn() }));
 

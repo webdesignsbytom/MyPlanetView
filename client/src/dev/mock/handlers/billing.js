@@ -78,7 +78,7 @@ const notAdmin = () => (session.signedIn ? fail(403, 'Admins only.') : signedOut
  * Its plan line is at the founding members' price while the account has a place or one is left
  * (`claimPlace`, as the server's Checkout), and the place then follows the subscription at once
  * (`syncPlace`: paid, or held through the trial), as the server's webhook does. A running special
- * offer (`deal`, JOBS.md job 22) is taken by it, unless the founding price is. `currency`: the
+ * offer (`deal`, HISTORY.md job 22) is taken by it, unless the founding price is. `currency`: the
  * account's (`accountCurrency`), kept on the subscription as the webhook keeps Stripe's.
  */
 function subscribe(userId, { plan, interval, extraMaps, currency, trialDays = 0, deal = null }) {
@@ -189,7 +189,7 @@ export function registerBillingRoutes() {
     // before the subscription exists, as the server's Checkout does, since a live
     // subscription makes it unusable
     const inviteOffer = !trial && extraMaps === 0 && usableInviteOffer(me(), { plan: body.plan });
-    // A special offer (JOBS.md job 22), on a paid plan, never with the invite offer
+    // A special offer (HISTORY.md job 22), on a paid plan, never with the invite offer
     const deal = body.plan !== 'FREE' && !inviteOffer ? runningDealOf(me().id) : null;
     // A promo month on a card that had a free trial on another account: refused, as the webhook
     // refuses it, so nothing starts and the month isn't used (./trialCards.js)
@@ -247,7 +247,7 @@ export function registerBillingRoutes() {
   // says the trial has started (the server's `?billing=trial`). A
   // Business member's subscription moves to First Class in a trial of its own. Each plan is
   // recorded as tried (`db.planTrials`), as the server's webhook does.
-  // A special offer running (JOBS.md job 22), for the map's note
+  // A special offer running (HISTORY.md job 22), for the map's note
   route('GET', '/api/billing/deal', (req) =>
     session.signedIn
       ? ok({ deal: dealFor(me().id, { live: isLive(subscriptionOf(me().id)), currency: accountCurrency(me().id, currencyAsked(req)).currency }) })

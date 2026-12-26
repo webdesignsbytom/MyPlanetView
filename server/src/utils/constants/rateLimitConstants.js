@@ -174,7 +174,7 @@ export const CHALLENGE_LOOKUP_RATE_LIMIT = {
 };
 
 // A friends challenge's proofs added per user an hour (a list's thing done or a result, each a
-// photo: docs/JOBS.md job 23)
+// photo: docs/history/HISTORY.md job 23)
 export const CHALLENGE_PROOF_HOURLY_USER_LIMIT = {
   name: 'challenge-proof-user-hour',
   windowMs: 60 * MINUTE_MS,

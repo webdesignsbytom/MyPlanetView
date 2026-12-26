@@ -1,8 +1,8 @@
 # Prices and offers
 
-Written 7 Dec 2026, from the code as it is that day; the prices and the founding members' price changed on 15 Dec 2026 (the user's decision). Every price is in pounds; other currencies are planned (`docs/JOBS.md` job 5). In VS Code, press Ctrl+Shift+V to see the tables drawn.
+Written 7 Dec 2026, from the code as it is that day; the prices and the founding members' price changed on 15 Dec 2026 (the user's decision). Every price is in pounds; other currencies are planned (HISTORY.md job 5). In VS Code, press Ctrl+Shift+V to see the tables drawn.
 
-**Status:** **Built** means it works on the site now; **Planned** means it's in `docs/JOBS.md`, not built yet.
+**Status:** **Built** means it works on the site now; **Planned** means it's in `docs/todo.md`, not built yet.
 
 Keep this in step with `server/src/utils/constants/plans.js` and docs/API.md when anything changes.
 
@@ -22,9 +22,9 @@ Every account gets **3 maps free**, all on its own plan (25 Dec 2026, the user's
 
 | Plan of the account | An extra map, monthly | Yearly | What the extra map is                                                               |
 | ------------------- | --------------------- | ------ | ----------------------------------------------------------------------------------- |
-| Economy             | £3.99                 | £39    | A 4th map (and on), on Economy                                                      |
-| Business            | £3.99                 | £39    | One more map on Business: a 4th map, or one of the 2 free maps moved up to Business |
-| First Class         | £5.99                 | £59    | One more map on First Class, the same way                                           |
+| Economy             | £2.99                 | £29    | A 4th map (and on), on Economy                                                      |
+| Business            | £2.99                 | £29    | One more map on Business: a 4th map, or one of the 2 free maps moved up to Business |
+| First Class         | £3.99                 | £39    | One more map on First Class, the same way                                           |
 
 ## 3. What each plan gets
 

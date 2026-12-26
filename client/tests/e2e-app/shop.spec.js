@@ -1,6 +1,6 @@
 import { test, expect, goInApp, signOut } from './fixtures.js';
 
-// The print shop (JOBS.md job 20; docs/API.md "The print shop"; 11 Dec 2026, the user's wish:
+// The print shop (HISTORY.md job 20; docs/API.md "The print shop"; 11 Dec 2026, the user's wish:
 // "get the store going on its own pages"): your own photos printed by Printful as posters,
 // framed posters, canvases, mugs and postcards, posted anywhere. Anyone tries a photo on a
 // product; the sizes the photo has too few pixels for aren't offered; a signed-in member with a

@@ -1,5 +1,5 @@
 // @vitest-environment node
-// What members say (src/utils/members/membersSay.js; docs/JOBS.md job 15): the checks on each
+// What members say (src/utils/members/membersSay.js; docs/history/HISTORY.md job 15): the checks on each
 // quote, review and the review site, and the words the Pricing and home pages show.
 import { describe, expect, it } from 'vitest';
 import {

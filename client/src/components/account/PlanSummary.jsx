@@ -47,7 +47,7 @@ function PlanSummary({ billing }) {
     founding === 'MEMBER'
       ? `${foundingMemberText(billing.founding)}. You keep your price for as long as you keep paying.`
       : 'Founding member: your first payment is at the founding members’ price, and you keep it for as long as you keep paying.';
-  // A special offer this subscription took (JOBS.md job 22): kept for as long as it lives
+  // A special offer this subscription took (HISTORY.md job 22): kept for as long as it lives
   const dealKept = !founding && subscribed && billing.dealKept ? billing.dealKept : null;
   const renewal = !subscribed
     ? null

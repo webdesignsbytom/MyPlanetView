@@ -30,7 +30,7 @@ import { trackTrialCheckout, trackTrialStarted } from '@/utils/analytics/siteAct
 // (docs/API.md "Founding members' price") is asked for after the first render, for anyone: while
 // places are left, the paid cards show it with the usual price struck through, and a line says
 // how many are left; once they're gone, the usual prices, as the pre-rendered page has them.
-// Signed in with a special offer running (GET /billing's `deal`, JOBS.md job 22), its prices.
+// Signed in with a special offer running (GET /billing's `deal`, HISTORY.md job 22), its prices.
 // `currency` the prices' (DEFAULT_CURRENCY, as the page is pre-rendered), handed to the cards and the comparison.
 function PricingPlans({ currency = DEFAULT_CURRENCY }) {
   const { user } = useAuth();
@@ -75,7 +75,7 @@ function PricingPlans({ currency = DEFAULT_CURRENCY }) {
   // Paid ('STRIPE') or given ('COMPLIMENTARY'): a given plan has no "Move to" a lower one
   const planSource = mine ? current.source : null;
   const trials = mine ? current.trials : [];
-  // A special offer the account was sent (JOBS.md job 22): its prices, never with the founding ones
+  // A special offer the account was sent (HISTORY.md job 22): its prices, never with the founding ones
   const deal = mine && !offer ? current.deal : null;
 
   // A trial takes a card: Stripe's Checkout, or at once for a Business member trying First Class

@@ -51,7 +51,7 @@ const ROW_GAP = 'gap-2 min-[350px]:gap-3';
 // The founding members' price (docs/API.md "Founding members' price"): while GET /billing's
 // `founding.applies`, every plan is at it (the usual one struck through): a founding member's on
 // any plan, anyone else's while places are left (with how many). A special offer (`billing.deal`,
-// JOBS.md job 22, a free member's, sent by email): its price on every plan the same way, with
+// HISTORY.md job 22, a free member's, sent by email): its price on every plan the same way, with
 // what it is and its last day. Every price is in the account's currency (GET /billing's `currency`).
 // A yearly price shows as its month with the year's total ("£4.00 a month, paid yearly (£47.99 a
 // year)"; 19 Dec 2026, the user's wish: the yearly price first).
@@ -155,7 +155,7 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy, onSt
   const offer = !trial && !hasSubscription(billing) ? billing.inviteOffer : null;
   const founding = billing.founding?.applies ? billing.founding : null;
   const foundingMember = founding && hasFoundingPrice(founding);
-  // A special offer (JOBS.md job 22): its price on every paid plan, never with the founding one
+  // A special offer (HISTORY.md job 22): its price on every paid plan, never with the founding one
   const deal = dealApplies(billing) ? billing.deal : null;
 
   return (

@@ -1,4 +1,4 @@
-// What members say (docs/JOBS.md job 15; the user, 7 Dec 2026: "yes great idea about quotes and
+// What members say (docs/history/HISTORY.md job 15; the user, 7 Dec 2026: "yes great idea about quotes and
 // reviews on the pricing page"; 9 Dec 2026: "when we have reviews we will also post reviews").
 // The Pricing page shows them under the plans, and the home page one quote. Until there's one,
 // nothing shows: the lists start empty.

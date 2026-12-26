@@ -173,7 +173,7 @@ router.post('/admin/shop-orders/:orderId/refund', validateAuthentication, valida
 router.get('/admin/overview', validateAuthentication, validateAdminRole, getAdminOverviewHandler);
 // Where sign-ups come from, and how far each got (docs/API.md "Where sign-ups come from")
 router.get('/admin/sign-up-sources', validateAuthentication, validateAdminRole, getAdminSignupSourcesHandler);
-// The paying members, how free trials end and the months' joiners and leavers (docs/JOBS.md job 21)
+// The paying members, how free trials end and the months' joiners and leavers (docs/history/HISTORY.md job 21)
 router.get('/admin/price-numbers', validateAuthentication, validateAdminRole, getAdminPriceNumbersHandler);
 router.get('/admin/gifts', validateAuthentication, validateAdminRole, getAdminGiftsHandler);
 router.get('/admin/referrals', validateAuthentication, validateAdminRole, getAdminReferralsHandler);

@@ -248,7 +248,7 @@ vi.mock('../../src/services/shop/printfulApi.js', () => {
   };
 });
 
-// The day's exchange rates for the print shop's prices in other currencies (JOBS.md job 5):
+// The day's exchange rates for the print shop's prices in other currencies (HISTORY.md job 5):
 // fixed, never the European Central Bank's over the network (services/shop/exchangeRates.js has
 // its own test with a fake fetch)
 vi.mock('../../src/services/shop/exchangeRates.js', async () => {

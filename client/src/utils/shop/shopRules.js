@@ -1,4 +1,4 @@
-// The print shop's rules in the browser (docs/API.md "The print shop", JOBS.md job 20): the
+// The print shop's rules in the browser (docs/API.md "The print shop", HISTORY.md job 20): the
 // server's limits (copied; a test compares them), how sharp a picture prints at each size, the
 // part of it a print shows, and the print file's size. Pure, so tested on their own.
 import { currencyOf, formatPrice } from '../constants/plans';

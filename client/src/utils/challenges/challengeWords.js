@@ -1,4 +1,4 @@
-// Friends challenges' words (docs/API.md, "Friends challenges"; docs/JOBS.md job 23): the kinds,
+// Friends challenges' words (docs/API.md, "Friends challenges"; docs/history/HISTORY.md job 23): the kinds,
 // what each measure counts, a count in its words (distance in the viewer's unit), where a
 // challenge stands, its dates or all time, what changed since you last looked, and the page's
 // questions. Pure.

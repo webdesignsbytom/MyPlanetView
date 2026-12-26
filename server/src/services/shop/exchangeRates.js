@@ -1,4 +1,4 @@
-// The day's exchange rates for the print shop's prices in other currencies (docs/JOBS.md job 5;
+// The day's exchange rates for the print shop's prices in other currencies (docs/history/HISTORY.md job 5;
 // utils/shopCurrency.js): the European Central Bank's daily reference rates (free, no key, a new
 // file each working day about 16:00 CET), read at most every 12 hours per instance and shared by
 // every request; when they can't be read, the last good ones, else fixed rates a little above

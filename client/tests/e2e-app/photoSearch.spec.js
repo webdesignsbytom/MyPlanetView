@@ -1,7 +1,7 @@
 import { test, expect, MOCK_STORE_KEY, HOME_SHARE_CODE, openMap, openTool, mapReady, goInApp, signOut, sharedMapReady } from './fixtures.js';
 
 // The photo album's "Search by tag" (docs/API.md "Photo tags and search"; 15 Dec 2026, the user's
-// wish: "we need a search by tag button in here as well", and the rest of docs/JOBS.md job 11):
+// wish: "we need a search by tag button in here as well", and the rest of docs/history/HISTORY.md job 11):
 // the map's tags, a search over what the map knows, the filters, "Play these", and its editors'
 // "Tag photos", rename and delete. The test user's map gets a few tags through the mock's store:
 // the Eiffel Tower's photo "Evening by the Seine" (France), the Dam's "Canals at dusk" (the

@@ -1,4 +1,4 @@
-// Mock mode only: the admin overview's price numbers (docs/JOBS.md job 21), as the server's
+// Mock mode only: the admin overview's price numbers (docs/history/HISTORY.md job 21), as the server's
 // GET /api/users/admin/price-numbers gives them (utils/admin/priceNumberRules.js, the server's
 // counting copied). The store's own subscriptions and trials, plus a made-up year of other
 // members (the community count's way: `othersColouredIn`), so the card has something to show.

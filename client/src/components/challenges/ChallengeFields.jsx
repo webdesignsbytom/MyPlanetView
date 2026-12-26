@@ -98,7 +98,7 @@ function ThingsFields({ idPrefix, things, error, onChange, locked }) {
   );
 }
 
-// A challenge's fields, shared by "Start a challenge" and the starter's changes (docs/JOBS.md job
+// A challenge's fields, shared by "Start a challenge" and the starter's changes (docs/history/HISTORY.md job
 // 23): the title, what kind it is and what it counts (fixed once made: `existing`), its dates or
 // all time (fixed too), an optional target (a distance in the viewer's `unit`), whether only what
 // has a photo counts, a list's things (`thingsLocked` once someone has ticked one), and for a new

@@ -34,7 +34,7 @@ export function mockPrinterCosts(variant, quantity, countryCode) {
   return { items, shipping, taxes };
 }
 
-// The prices in other currencies, as the server's utils/shopCurrency.js (JOBS.md job 5): the
+// The prices in other currencies, as the server's utils/shopCurrency.js (HISTORY.md job 5): the
 // pounds' price at the day's rate with Stripe's conversion fee cushioned. Mock mode never asks the
 // ECB: it uses the server's fixed rates.
 export const SHOP_FX_CUSHION = 0.02;

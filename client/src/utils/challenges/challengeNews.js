@@ -1,4 +1,4 @@
-// Whether any friends challenge you're in has news since you last looked (docs/JOBS.md job 23):
+// Whether any friends challenge you're in has news since you last looked (docs/history/HISTORY.md job 23):
 // a tiny store the challenges list sets as it arrives (hooks/useMyChallenges.js, the signed-in
 // preloads too), read by the site bar's "Challenges" dot (components/site/SiteHeader.jsx). No
 // imports of its own, as the bar is on every page's first download. Never true in the first

@@ -1,4 +1,4 @@
-// The capital cities checklist (docs/API.md "Capital cities"; 10 Dec 2026, docs/JOBS.md job 19):
+// The capital cities checklist (docs/API.md "Capital cities"; 10 Dec 2026, docs/history/HISTORY.md job 19):
 // an editor ticks a capital "been here", which marks its place visited; everyone on the map, and
 // a share link, sees the ticks; only editors get what the photos suggest.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

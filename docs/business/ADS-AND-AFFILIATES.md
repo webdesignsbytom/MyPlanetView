@@ -13,6 +13,8 @@ Your split (19 Dec 2026):
 
 **Decided (19 Dec 2026, the user):** until an advertiser has booked the gallery space, affiliate cards fill it, so it earns something from day one. A booked advertiser always comes first in the slots they paid for.
 
+**Until any partner offer is live** (19 Dec 2026, widened 26 Dec 2026, the user: "showing a variety of things"): a free-plan owner's galleries show one of our own cards in their first slot, marked as ours, never "Ad": the plans (the founding members' price while places are left, then Business), the shop and gifts, the games (the daily landmark, Vs mode, challenges), or a part of their map they haven't opened yet. The other spots (the country guides' cards, the Travel Desk, the slideshow's end, "Print or download") stay empty until partners join. How it works: `client/src/utils/plans/houseCards.js`.
+
 ## 2. What's built
 
 Every card, an affiliate's or an advertiser's, is the same thing: an **offer**, with a picture, a title, a line of words, a link, the countries it's for (or none, for everywhere), start and end dates, a weight (how often it's picked against the others) and its **placements** (where it may show).

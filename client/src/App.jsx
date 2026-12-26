@@ -102,6 +102,7 @@ import { COOKIE_CONSENT_STYLE, COOKIE_TIMER } from './utils/constants/constants'
 import { initGA, sendPageView, stopGA, trackAddress } from './utils/analytics/initGA';
 import { onCookieSettings, readConsent } from './utils/analytics/consent';
 import { isAnalyticsExcluded } from './utils/analytics/privacy';
+import { markTriedPath } from './utils/plans/triedParts';
 // Guards
 import {
   AuthenticateAdmin,
@@ -290,6 +291,12 @@ function App() {
     trackAddress(GA_ID);
     sendPageView();
   }, [location.pathname, location.search]);
+
+  // A part of a map opened (the passport, the bucket list…): its gallery card to try it stops
+  // showing in this browser (utils/plans/triedParts.js)
+  useEffect(() => {
+    if (!IS_PRERENDER) markTriedPath(location.pathname);
+  }, [location.pathname]);
 
   // GA only after a yes, on idle, and never first loaded on a page with a secret address
   const excluded = isAnalyticsExcluded(location.pathname);

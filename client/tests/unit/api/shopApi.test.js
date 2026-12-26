@@ -34,7 +34,7 @@ describe('shopApi', () => {
     expect(client.post).toHaveBeenCalledWith('/api/shop/print-file/presign', { contentType: 'image/jpeg', bytes: 10 });
     const order = { productKey: 'poster', variantId: 8947, quantity: 1, printFileKey: 'k', recipient: {} };
     await quoteShopOrder(order);
-    // A price is in the account's currency, else this browser's pick or guess (JOBS.md job 5)
+    // A price is in the account's currency, else this browser's pick or guess (HISTORY.md job 5)
     expect(client.post).toHaveBeenCalledWith('/api/shop/quote', { ...order, ...currencyParams({ post: true }) });
     client.answerWith({ url: 'https://checkout.example.com', orderId: 'o1' });
     await expect(startShopCheckout({ ...order, giftNote: 'Hi' })).resolves.toMatchObject({ orderId: 'o1' });

@@ -36,7 +36,7 @@ import { ClassStamp, TICKET_LABEL as LABEL, TearLine } from '@/components/pricin
 // (the account may try it) adds "Try free for 30 days", `onTry(planId)`, and `trying` its answer.
 // `founding` (the founding members' offer while places are left): a paid plan's fares are its
 // founding ones, the usual monthly one struck through beside them. `deal` (a special offer the
-// signed-in account was sent, JOBS.md job 22) the same way, when there's no founding offer.
+// signed-in account was sent, HISTORY.md job 22) the same way, when there's no founding offer.
 // `currency` the prices' (docs/API.md "Prices in your currency"; DEFAULT_CURRENCY, as pre-rendered).
 // Navy in light mode, cream in dark (the paperwork's tokens).
 // Signed in, every button goes to the account page's plan card (#account-plan-heading), never its

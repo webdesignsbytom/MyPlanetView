@@ -30,7 +30,7 @@ export function storyItemName(story, item) {
   if (story.kind === 'oneShots') return ONE_SHOT_BY_KEY.get(item.itemKey)?.name || item.itemKey;
   if (story.kind === 'capitals') return capitalByKey(item.key)?.name || item.key;
   if (story.kind === 'bucket') return item.title;
-  // A friends challenge won: its title as it was when it finished (docs/JOBS.md job 23)
+  // A friends challenge won: its title as it was when it finished (docs/history/HISTORY.md job 23)
   if (story.kind === 'challenges') return item.title;
   return countryName(item.code);
 }
@@ -104,7 +104,7 @@ export function storyLabel(story, { name = null } = {}) {
     // A year's badge (10 Dec 2026): the first thing done that year
     case 'bucketYear':
       return `The first thing ticked off in ${story.year}`;
-    // Friends challenges won (docs/JOBS.md job 23)
+    // Friends challenges won (docs/history/HISTORY.md job 23)
     case 'challengeWins':
       return story.need === 1 ? 'Your first challenge won' : `${your} ${nth} challenge won`;
     default:

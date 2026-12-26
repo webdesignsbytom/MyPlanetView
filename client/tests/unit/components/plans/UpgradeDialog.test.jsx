@@ -339,7 +339,7 @@ describe('useUpgradeDialog', () => {
   });
 });
 
-// A special offer the account was sent (JOBS.md job 22)
+// A special offer the account was sent (HISTORY.md job 22)
 describe('an owner at a limit, with a special offer running', () => {
   const DEAL = { id: 'deal-1', percentOff: 25, endsAt: '2027-03-17T00:00:00.000Z', prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } };
 

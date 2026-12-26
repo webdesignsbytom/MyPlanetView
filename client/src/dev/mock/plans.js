@@ -385,7 +385,7 @@ export function billingView(userId, ask = {}) {
     grant: grant ? { plan: grant.plan, endsAt: grant.endsAt } : null,
     promoTrial: isLive(sub) ? null : promoTrialFor(getDb().users.find((u) => u.id === userId)),
     inviteOffer: usableInviteOffer(getDb().users.find((u) => u.id === userId)),
-    // A special offer (JOBS.md job 22): running, or the one the subscription took
+    // A special offer (HISTORY.md job 22): running, or the one the subscription took
     deal: dealFor(userId, { live: isLive(sub), currency }),
     dealKept: keptDealOf(sub, { live: isLive(sub) }),
     includedMaps: INCLUDED_MAPS,

@@ -29,7 +29,7 @@ const NOTCH = 'absolute -top-2.5 z-10 size-5 rounded-full border border-atlas-go
 const ticketNumber = (index) => `No. ${String(index + 1).padStart(2, '0')}`;
 
 /**
- * The print shop (JOBS.md job 20; docs/API.md "The print shop"; 11 Dec 2026, the user's wish:
+ * The print shop (HISTORY.md job 20; docs/API.md "The print shop"; 11 Dec 2026, the user's wish:
  * "get the store going on its own pages"): your own travel photos printed by Printful and posted
  * anywhere, each product shown wearing a sample, with its lowest price for one.
  */

@@ -276,7 +276,7 @@ Checked up to 7 Dec 2026. Check again before quoting a rival in public.
 | Polarsteps | Records trips as you go, with GPS; printed travel books; about 20 million travellers; Plus is €8.99 a month or €29.99 a year | The whole life's map; couples and families; the passport, postcards and models. We don't compete on recording trips. |
 | been | A countries-visited counter; about $9.99 a year | Every place and its states; looks, keepsakes, sharing |
 | Visited | A countries map; sells cities as a paid add-on | Country maps and pins on every plan |
-| Globe | A map made for a link in your bio | A link-in-bio address is planned (`docs/JOBS.md`) |
+| Globe | A map made for a link in your bio | A link-in-bio address is planned (`docs/todo.md`) |
 | mapchart.net | A free site for colouring in maps; about 1.6 million visits a month (Semrush, Dec 2025) | None planned: a free colour-in page was dropped (10 Dec 2026, your choice) |
 
 ## What we never say

@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Special offers for free members (src/utils/plans/dealOffers.js; JOBS.md job 22): the rules are
+// Special offers for free members (src/utils/plans/dealOffers.js; HISTORY.md job 22): the rules are
 // the server's (server/src/utils/dealOffers.js), compared here; the words are the site's.
 import { describe, expect, it } from 'vitest';
 import * as server from '../../../../../server/src/utils/dealOffers.js';

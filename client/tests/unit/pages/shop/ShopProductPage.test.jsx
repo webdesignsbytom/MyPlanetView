@@ -1,4 +1,4 @@
-// One product of the print shop (src/pages/shop/ShopProductPage.jsx; JOBS.md job 20): anyone
+// One product of the print shop (src/pages/shop/ShopProductPage.jsx; HISTORY.md job 20): anyone
 // tries a photo on it; only a signed-in member with a verified email orders, and the print
 // file is made and uploaded once for each photo, size and crop.
 import React from 'react';

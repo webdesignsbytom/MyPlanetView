@@ -20,6 +20,13 @@ vi.mock('@/components/offers/OfferTile', () => ({
 vi.mock('@/components/plans/FoundingCardTile', () => ({
   default: ({ founding }) => <a data-house-card='founding' href='/pricing'>{`${founding.left} left`}</a>,
 }));
+vi.mock('@/components/plans/HouseCardTile', () => ({
+  default: ({ cardKey, href }) => (
+    <a data-house-card={cardKey} href={href}>
+      {cardKey}
+    </a>
+  ),
+}));
 
 const photosOf = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, caption: `Photo ${i + 1}`, thumbUrl: `/t/${i + 1}.jpg` }));
 
@@ -280,6 +287,22 @@ describe('PhotoGrid', () => {
     expect(slot.querySelector('[data-offer-tile]')).toBeNull();
     expect(container.querySelector('[data-no-ads]')).toBeNull();
     expect(container.querySelectorAll('[data-offer-slot]')).toHaveLength(1);
+  });
+
+  // 26 Dec 2026, the user's wish: a variety of our own cards, each to its own page
+  it('draws our other own cards in their slot, to their own page, with no “No ads with Business” under them', () => {
+    const cardAt = (slot) => (slot === 0 ? { house: 'passport', founding: null, href: '/maps/m1/passport', placement: 'GALLERY' } : null);
+    const { container } = render(
+      <AuthContext.Provider value={{ user: { id: 'u1' } }}>
+        <UpgradeDialogContext.Provider value={vi.fn()}>
+          <PhotoGrid photos={photosOf(6)} offerSlots={{ every: 3, cardAt }} />
+        </UpgradeDialogContext.Provider>
+      </AuthContext.Provider>,
+    );
+    const card = container.querySelector('[data-offer-slot="0"] [data-house-card="passport"]');
+    expect(card.getAttribute('href')).toBe('/maps/m1/passport');
+    expect(container.querySelector('[data-house-card="founding"]')).toBeNull();
+    expect(container.querySelector('[data-no-ads]')).toBeNull();
   });
 
   it('leaves a slot empty when there is no card for it', () => {

@@ -1,4 +1,4 @@
-// Special offers for free members (JOBS.md job 22; docs/API.md "Special offers"): who is sent
+// Special offers for free members (HISTORY.md job 22; docs/API.md "Special offers"): who is sent
 // one and when, the email, the offer on GET /billing, Checkout's coupon, the webhook marking it
 // taken, the unsubscribe link and "Your data". Stripe is faked; webhooks are signed for real.
 import request from 'supertest';

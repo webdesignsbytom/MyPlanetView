@@ -1,5 +1,5 @@
 // The capital cities checklist (10 Dec 2026, the user's idea; docs/API.md "Capital cities",
-// docs/JOBS.md job 19): every place's capital, ticked "been here" on a map, as a landmark is.
+// docs/history/HISTORY.md job 19): every place's capital, ticked "been here" on a map, as a landmark is.
 // The list is src/data/capitals.json, written from Wikidata by images/src/tools/capitals.mjs
 // (the client's copy, client/src/utils/map/capitals.js, is compared by a test). Pure, so it's
 // unit-tested; the client keeps a copy of the rules (utils/map/capitalRules.js).

@@ -42,7 +42,7 @@ describe('the catalogue', () => {
     expect(res.data.products[0].variants[0]).toEqual({ id: 8947, pricePence: expect.any(Number), printFile: { width: 2480, height: 3543, dpi: 300 }, available: true });
   });
 
-  // JOBS.md job 5: the server's fixed rates, Stripe's conversion cushioned
+  // HISTORY.md job 5: the server's fixed rates, Stripe's conversion cushioned
   it('prices it in the visitor’s currency: US dollars when nothing says, the account’s own signed in', async () => {
     const pounds = (await get('/api/shop/products', { currency: 'GBP' })).data.products[0].variants[0].pricePence;
     signOut();

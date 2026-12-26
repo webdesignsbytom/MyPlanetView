@@ -185,7 +185,7 @@ describe('PlanSummary: a free trial', () => {
     }
   });
 
-  // A special offer the subscription took (JOBS.md job 22)
+  // A special offer the subscription took (HISTORY.md job 22)
   it('a special offer taken is the price paid, and says so', () => {
     const lines = textOf({ plan: 'PREMIUM', source: 'STRIPE', status: 'active', interval: 'YEAR', renewsAt: '2027-12-05', dealKept: { percentOff: 25, since: '2027-03-12T09:00:00.000Z' } });
     expect(lines[1]).toBe('Paid yearly, £47.99 a year');

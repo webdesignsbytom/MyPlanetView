@@ -1,4 +1,4 @@
-// The print shop's prices in the buyer's currency (docs/JOBS.md job 5, its second part; 19 Dec
+// The print shop's prices in the buyer's currency (docs/history/HISTORY.md job 5, its second part; 19 Dec
 // 2026, the user's wish: "The print shop's prices in each visitor's currency"; docs/API.md "The
 // print shop"). Printful charges us in pounds (the store's currency, SHOP_CURRENCY), so a price
 // in another of our currencies is its price in pounds (utils/shop.js, 35% left after Printful

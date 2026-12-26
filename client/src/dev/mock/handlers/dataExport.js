@@ -315,7 +315,7 @@ export function registerDataExportRoutes() {
         },
         signedUpWithPromoCode: db.promoCodes.find((p) => p.id === user.promoCodeId)?.code ?? null,
         promoFreeMonthUsedAt: iso(user.promoTrialUsedAt),
-        // Special offers they were sent (JOBS.md job 22), as the server's
+        // Special offers they were sent (HISTORY.md job 22), as the server's
         specialOffers: (db.dealOffers || [])
           .filter((d) => d.userId === user.id)
           .sort((x, y) => String(x.sentAt).localeCompare(String(y.sentAt)))
@@ -358,7 +358,7 @@ export function registerDataExportRoutes() {
           return { id: m.tripId, title: trip?.title ?? null, map: map?.name ?? null, owner: userName(map?.ownerId), role: m.role, since: iso(m.createdAt) };
         }),
       photosOnOtherMaps: db.photos.filter((p) => isUploadElsewhere(db, p, user.id)).length,
-      // Friends challenges (docs/JOBS.md job 23): those they're in, their proofs and results
+      // Friends challenges (docs/history/HISTORY.md job 23): those they're in, their proofs and results
       friendsChallenges: {
         in: (db.challengeEntries || [])
           .filter((e) => e.userId === user.id)

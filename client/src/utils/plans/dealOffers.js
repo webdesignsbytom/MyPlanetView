@@ -1,4 +1,4 @@
-// A special offer for a free member (JOBS.md job 22; docs/API.md "Special offers"): 25% off
+// A special offer for a free member (HISTORY.md job 22; docs/API.md "Special offers"): 25% off
 // Business or First Class for as long as they keep it, sent by email a few times a year to those
 // who said yes, 7 days to take it. The rules below are the server's
 // (server/src/utils/dealOffers.js, compared by a test; the mock uses them); the words are the

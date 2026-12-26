@@ -484,7 +484,7 @@ export async function seedShowcase({ photosFolder = DEFAULT_SHOWCASE_PHOTOS, aga
   // The friends challenges, one of every kind, each counting its people's maps
   const challenges = [];
   for (const spec of SHOWCASE_CHALLENGES) challenges.push(await makeChallenge(spec, { now, userOf, challengeMapOf, photosOn, joinCode: joinCodeOf(spec) }));
-  // Each board counted now, and those past their final count settled (docs/JOBS.md job 23), so
+  // Each board counted now, and those past their final count settled (docs/history/HISTORY.md job 23), so
   // a challenge Hannah has won earns its badge with the rest below, never as a first visit's pop-up
   for (const challenge of challenges) await challengeBoard(challenge, { now });
   for (const [i, spec] of SHOWCASE_CHALLENGES.entries()) await markHannahSeen(challenges[i], spec, { now, userOf, hannahId });

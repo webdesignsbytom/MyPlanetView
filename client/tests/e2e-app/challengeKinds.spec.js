@@ -1,6 +1,6 @@
 import { test, expect, MOCK_STORE_KEY, openMap } from './fixtures.js';
 
-// Challenges for almost anything (docs/JOBS.md job 23; docs/API.md "Friends challenges"). The mock
+// Challenges for almost anything (docs/history/HISTORY.md job 23; docs/API.md "Friends challenges"). The mock
 // seeds one of each kind besides "Two years on the road": "The Mongol Rally crew" (a list, the
 // test user's gondola ride ticked with a photo), "Most landmarks ever" (all time, the test user's
 // own), "1,000 miles in 2026" (distance) and "Summer of 2025" (finished, the test user's win).

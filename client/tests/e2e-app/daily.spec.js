@@ -1,7 +1,7 @@
 import { test, expect, goInApp, signOut } from './fixtures.js';
 import { MAP_SETTINGS_STORAGE_KEY } from '../../src/utils/map/mapSettings.js';
 
-// The daily landmark (9 Dec 2026, the user's wish, docs/JOBS.md job 16): one 3D model a day,
+// The daily landmark (9 Dec 2026, the user's wish, docs/history/HISTORY.md job 16): one 3D model a day,
 // its country guessed in six tries, a result in squares to paste into chats. Landmark #1 (9 Dec
 // 2026, UTC) is Verla Mill in Finland; #2 (10 Dec) the Orkhon Valley in Mongolia. Plays are kept
 // in the browser, so each test starts with none. On a phone too: there the open list of countries

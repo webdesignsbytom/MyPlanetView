@@ -1,4 +1,4 @@
-// Mock mode only: friends challenges' boards (docs/API.md "Friends challenges"; docs/JOBS.md job
+// Mock mode only: friends challenges' boards (docs/API.md "Friends challenges"; docs/history/HISTORY.md job
 // 23), as the server's services/travel/challenges.js: worked out from everyone's maps in the
 // store, kept on the entries ("since you last looked"), settled once finished. The rules are the
 // client's copy of the server's (utils/challenges/challengeRules.js) and ./challengeCounts.js.

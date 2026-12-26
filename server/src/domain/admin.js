@@ -16,7 +16,7 @@ import { DAY_MS } from '../utils/time.js';
 const since = (now, days) => ({ gte: new Date(now.getTime() - days * DAY_MS) });
 
 /**
- * The price numbers (docs/JOBS.md job 21; utils/priceNumbers.js priceNumbersView): the paid
+ * The price numbers (docs/history/HISTORY.md job 21; utils/priceNumbers.js priceNumbersView): the paid
  * plans' subscriptions by plan, interval, status and cancel flag; the trials by plan and outcome,
  * all time and those started in the last 30 days; and every subscription that ever paid.
  */

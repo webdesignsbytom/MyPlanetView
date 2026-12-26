@@ -1,4 +1,4 @@
-// What the Pricing and home pages show of what members say (docs/JOBS.md job 15): the real words in
+// What the Pricing and home pages show of what members say (docs/history/HISTORY.md job 15): the real words in
 // utils/data/membersSayData.js, and in development only, while that file has nothing, the test
 // site's samples (src/dev/memberSamples.js). Decided once, when the page's code loads: a build
 // compiles `import.meta.env.DEV` to false, so it keeps the file's words and leaves the samples out.

@@ -1,4 +1,4 @@
-// Mock mode only: special offers for free members (JOBS.md job 22; docs/API.md "Special offers").
+// Mock mode only: special offers for free members (HISTORY.md job 22; docs/API.md "Special offers").
 // `db.dealOffers` holds the offers sent, as the server's `deal_offer` rows; nothing sends them
 // here (no emails in mock mode), so a test or the store puts one in. The rules are the server's
 // (utils/plans/dealOffers.js). Checkout takes a running one at once, as the server's webhook does,

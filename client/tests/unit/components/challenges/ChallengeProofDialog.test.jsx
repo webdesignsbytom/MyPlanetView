@@ -1,4 +1,4 @@
-// Adding a result or ticking a list's thing off (docs/JOBS.md job 23): a photo from the map that
+// Adding a result or ticking a list's thing off (docs/history/HISTORY.md job 23): a photo from the map that
 // counts is needed, only photos taken in the challenge's dates are offered, and what's sent.
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

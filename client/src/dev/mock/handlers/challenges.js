@@ -1,4 +1,4 @@
-// Mock mode only: friends challenges (docs/API.md, "Friends challenges"; docs/JOBS.md job 23), as
+// Mock mode only: friends challenges (docs/API.md, "Friends challenges"; docs/history/HISTORY.md job 23), as
 // the server's controllers/challenges.js: the challenges you're in (from the kept standings,
 // with "since you last looked"), one's board (names, counts and the proofs people link), starting
 // one of any kind, joining by its link, the map that counts, proofs, "seen", finishing an all-time

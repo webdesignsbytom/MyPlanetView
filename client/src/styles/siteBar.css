@@ -338,7 +338,7 @@
   color: var(--atlas-gold-bright);
 }
 
-/* News in a friends challenge since you last looked (docs/JOBS.md job 23): a bright gold dot after
+/* News in a friends challenge since you last looked (docs/history/HISTORY.md job 23): a bright gold dot after
    "Challenges", and on the Menu button's corner while the menu is shut */
 [data-site-bar] .nav-dot {
   display: inline-block;

@@ -1,4 +1,4 @@
-// Special offers for free members (JOBS.md job 22; utils/dealOffers.js): the prices, the window,
+// Special offers for free members (HISTORY.md job 22; utils/dealOffers.js): the prices, the window,
 // when they may go, the coupon and the email's words.
 import { describe, expect, it } from 'vitest';
 import {

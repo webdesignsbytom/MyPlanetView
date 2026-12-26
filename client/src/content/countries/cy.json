@@ -26,7 +26,7 @@
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September and October stay warm, and the sea is at its warmest. The first rain usually arrives in late October or November, and the countryside starts to turn green again."
+        "text": "September and October stay warm, and the sea is still warm from the summer. The first rain usually arrives in late October or November, and the countryside starts to turn green again."
       },
       {
         "name": "Winter",
@@ -39,9 +39,9 @@
       {
         "name": "Limassol Carnival",
         "place": "Limassol",
-        "when": "About ten days before Orthodox Lent, in February or March",
+        "when": "The ten days or so before Orthodox Lent, in February or March",
         "months": [2, 3],
-        "text": "The island's liveliest carnival: costume parties and parades of floats, building up to a grand parade on the last Sunday."
+        "text": "The island's biggest carnival: costume parties and parades of floats, building up to a grand parade on the last Sunday."
       },
       {
         "name": "Green Monday (Kathara Deftera)",
@@ -67,7 +67,7 @@
       {
         "name": "Village saints' day fairs (panigyria)",
         "place": "Villages across the Republic",
-        "when": "Mostly in summer",
+        "when": "All year, many of them in summer",
         "months": [7, 8],
         "text": "Villages honour their church's saint with a service, then stalls of sweets and loukoumades, music and dancing in the square. 15 August, the Dormition of the Virgin Mary, is a public holiday with many of them."
       }
@@ -130,7 +130,7 @@
       },
       {
         "name": "Commandaria",
-        "text": "A sweet, dark dessert wine from the villages on the southern slopes of the Troodos, made for many centuries."
+        "text": "A sweet, amber-coloured dessert wine from the villages on the southern slopes of the Troodos, made for many centuries."
       }
     ],
     "phrases": {

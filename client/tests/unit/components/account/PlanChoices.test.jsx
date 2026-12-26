@@ -337,7 +337,7 @@ describe('PlanChoices: free trials', () => {
     }
   });
 
-  // A special offer (JOBS.md job 22): sent by email to a free member who said yes
+  // A special offer (HISTORY.md job 22): sent by email to a free member who said yes
   const DEAL = { id: 'deal-1', percentOff: 25, endsAt: '2027-03-17T00:00:00.000Z', prices: OFFER.prices };
 
   it('prices every plan at a running special offer, the usual one struck through', () => {

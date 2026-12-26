@@ -204,7 +204,7 @@ function priced(body) {
   if (taken) return { reply: fail(400, M.shopPrintFileInvalid) };
   if (order.recipient.countryCode === 'KP') return { reply: fail(400, CANT_POST) };
   const pounds = quoteFromCosts(mockPrinterCosts(order.variant, order.quantity, order.recipient.countryCode), order.quantity);
-  // In the buyer's currency (JOBS.md job 5), as the server converts Printful's pounds
+  // In the buyer's currency (HISTORY.md job 5), as the server converts Printful's pounds
   const { currency } = accountCurrency(me().id, currencyAsked({ body }));
   return { order, quote: quoteIn(pounds, currency, rateOf(currency)) };
 }

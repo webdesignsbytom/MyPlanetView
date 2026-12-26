@@ -1,4 +1,4 @@
-// Which currency the site shows prices in (docs/API.md "Prices in your currency"; JOBS.md job 5,
+// Which currency the site shows prices in (docs/API.md "Prices in your currency"; HISTORY.md job 5,
 // 19 Dec 2026): the one picked in this browser (the Pricing page's picker), else a guess from
 // the browser's time zone, else from its language's region, else US dollars. Signed in, GET
 // /billing's `currency` decides (the one the account is billed in, else this browser's pick,

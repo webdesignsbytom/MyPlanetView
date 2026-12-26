@@ -23,6 +23,6 @@ export const getAdminSignupSources = () => data(client.get(ADMIN_SIGNUP_SOURCES_
 
 /**
  * -> `{ priceNumbers: { members, trials: { recent, allTime }, months, leavingAim } }`: the paying
- * members, how free trials ended and the last 12 months (docs/JOBS.md job 21)
+ * members, how free trials ended and the last 12 months (docs/history/HISTORY.md job 21)
  */
 export const getAdminPriceNumbers = () => data(client.get(ADMIN_PRICE_NUMBERS_API));

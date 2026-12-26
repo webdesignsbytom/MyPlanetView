@@ -97,7 +97,8 @@ const ALBUM_CLOSED_KEY = 'mpv:albumClosed';
 // `ads.every`; null for none), and the Travel Desk for this country, on every plan.
 // `nextTrip` is the map's soonest planned trip (its list summary): where it goes is worked
 // out only when a card or the desk needs it (fetched unless `canFetchTrips` is false, as
-// through a share link). `mapKey` names the map in each card slot's seed.
+// through a share link). `mapKey` names the map in each card slot's seed; `mapId` (above) is also
+// where our own cards for a part of the map go (utils/plans/houseCards.js).
 // "Print or download" (docs/API.md, "Downloads"): the country's photos as a zip, for the
 // map's editors (verified or not), never through a share link.
 // "Send a postcard" (docs/API.md "Postcards"; 26 Nov 2026): a card from this place by a link of
@@ -113,7 +114,7 @@ const ALBUM_CLOSED_KEY = 'mpv:albumClosed';
 // nations prompt.
 function CountryPanel({
   code,
-  // A landmark's card to open at once (a friends challenge's "Add a photo of these", docs/JOBS.md job 23)
+  // A landmark's card to open at once (a friends challenge's "Add a photo of these", docs/history/HISTORY.md job 23)
   openLandmarkId = null,
   visit,
   // The map's visit for any place (the UK's ticket on a map that splits it asks about the nations)
@@ -188,7 +189,7 @@ function CountryPanel({
   const countryCount = groups.groups?.countries.find((folder) => folder.countryCode === code)?.count ?? null;
   const cardsDue = Boolean(adEvery) && photos.photos.length >= adEvery;
   const plannedTrip = usePlannedTripPlace(nextTrip, { enabled: cardsDue || deskOpened, canFetch: canFetchTrips });
-  const offerSlots = useGalleryOffers({ every: adEvery, slotKey: `${mapKey}:${code}`, country: code, plannedTrip });
+  const offerSlots = useGalleryOffers({ every: adEvery, slotKey: `${mapKey}:${code}`, country: code, plannedTrip, mapId });
   const deskCountries = useMemo(() => [parent ?? code], [parent, code]);
   // Its landmarks, for the round button that goes down to them (the list's own, kept for the visit)
   const hasLandmarks = useLandmarks(code).landmarks.length > 0;

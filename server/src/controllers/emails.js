@@ -65,7 +65,7 @@ export const onThisDayCronHandler = async (req, res) => {
   }
   // What "Welcome home" sent comes off the day's limit; none once the quota's reached
   const afterTripShare = tripShare?.quotaReached ? 0 : Math.max(0, afterTrials - (tripShare?.sent ?? 0));
-  // Special offers for free members who said yes (JOBS.md job 22): a few a day, none while a
+  // Special offers for free members who said yes (HISTORY.md job 22): a few a day, none while a
   // founding place is left; null if they failed ("On this day" still goes)
   let deals = null;
   try {

@@ -88,7 +88,7 @@ export function registerCollectingRoutes() {
       user.tripShareEmails = false;
       return ok({ tripShare: false });
     }
-    // Special offers: off, kept with when and "unsubscribe" as where (JOBS.md job 22)
+    // Special offers: off, kept with when and "unsubscribe" as where (HISTORY.md job 22)
     if (list === 'offers') {
       Object.assign(user, { offerEmails: false, offerEmailsAt: new Date().toISOString(), offerEmailsVia: 'unsubscribe' });
       return ok({ offers: false });

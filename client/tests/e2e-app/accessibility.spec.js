@@ -27,7 +27,7 @@ const PAGES = [
   // The bucket list's own page (10 Dec 2026): the list, its progress and the form
   ['bucket list', '/bucket-list', '[data-bucket-row]'],
   // The scrapbook page (15 Dec 2026): its little cards and the grey grid still to see (its pages: below)
-  // The print shop (11 Dec 2026, JOBS.md job 20): its products, and your orders
+  // The print shop (11 Dec 2026, HISTORY.md job 20): its products, and your orders
   ['print shop', '/shop', '[data-shop-from]'],
   ['print shop orders', '/shop/orders', '[data-shop-order-item]'],
   // A product's own page (19 Dec 2026, its redesign: the buying card, sizes and prices, questions)

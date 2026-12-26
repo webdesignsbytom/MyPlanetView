@@ -1,4 +1,4 @@
-// The print shop (docs/API.md "The print shop", JOBS.md job 20): the prices, the checks on what
+// The print shop (docs/API.md "The print shop", HISTORY.md job 20): the prices, the checks on what
 // a buyer sends, and what Printful is sent. Pure, so tested on its own (tests/shop.test.js).
 //
 // The prices (11 Dec 2026, the user's decision: "prices are 35% profit", after Printful and

@@ -54,9 +54,9 @@ Work through this before My Planet View goes live. Items marked **[block]** stop
 - [ ] Your own admin account is verified and active: the daily jobs email the admins when one fails (26 Nov 2026). After the first day live, the admin dashboard's "Daily jobs" shows both as "Ran fine".
 - [ ] `npm test` passes in `server/`.
 - [ ] **[block]** Payments (Stripe), tried end to end in **test mode** first, then repeated in live mode:
-  - **Products and prices** in GBP, matching `server/src/utils/constants/plans.js`: Business £5.99 a month and £47.99 a year; First Class £7.99 and £63.99 (15 Dec 2026: any prices made in Stripe before then are the old ones, so make new prices and set their ids); an extra map £3.99 and £39 (Economy and Business owners), and £5.99 and £59 (First Class owners). Each price's id goes in its `STRIPE_PRICE_*` key (`server/.env.example` lists them), set in Vercel with `STRIPE_SECRET_KEY`.
+  - **Products and prices** in GBP, matching `server/src/utils/constants/plans.js`: Business £5.99 a month and £47.99 a year; First Class £7.99 and £63.99 (15 Dec 2026: any prices made in Stripe before then are the old ones, so make new prices and set their ids); an extra map £2.99 and £29 (Economy and Business owners), and £3.99 and £39 (First Class owners; 26 Dec 2026). Each price's id goes in its `STRIPE_PRICE_*` key (`server/.env.example` lists them), set in Vercel with `STRIPE_SECRET_KEY`.
   - **The founding members' prices:** four more prices on the Business and First Class products, £4.49 and £35.99, £5.99 and £47.99, set as `STRIPE_PRICE_REGULAR_FOUNDING_MONTH`, `_YEAR`, `STRIPE_PRICE_PREMIUM_FOUNDING_MONTH` and `_YEAR`. Until all four are set, the offer is off.
-  - **The other currencies** (`docs/JOBS.md` job 5, approved 19 Dec 2026): once job 5 is built, each price gains the dollar, euro, Canadian and Australian amounts as its currency options.
+  - **The other currencies** (HISTORY.md job 5, approved 19 Dec 2026): once job 5 is built, each price gains the dollar, euro, Canadian and Australian amounts as its currency options.
   - **The webhook** points at `https://api.<domain>/api/billing/webhook`, with the `checkout.session.completed`, `customer.subscription.created`, `.updated` and `.deleted`, `invoice.paid` (creators' payouts: each payment by a creator's follower counts; docs/API.md "Creator payouts") and `charge.refunded` (a refunded gift stops working, and a refund cancels a creator's unpaid payout; docs/API.md "Gifts") events. Its signing secret goes in `STRIPE_WEBHOOK_SECRET` Pick the API version the server's `stripe` package (23.1.0) was built for, `2026-10-28.endive`.
   - **The customer portal** is set up in Stripe's dashboard: update the payment method, see invoices, cancel at the end of the period.
   - **VAT** is decided with an accountant, and its checklist is done: [docs/business/VAT.md](../business/VAT.md) (UK VAT not until £90,000 turnover; EU VAT from the first sale, through Stripe Tax and OSS or a merchant of record).
@@ -108,7 +108,7 @@ Test signed out, as a brand-new account, and on a phone in portrait:
 
 ### Payments, with a test card
 
-On the new Stripe account in test mode, before its live keys go in (to-do items 18 and 37; moved here from the old test-site page, 26 Dec 2026). Stripe's test card is `4242 4242 4242 4242`, any future date, any three digits.
+On the new Stripe account in test mode, before its live keys go in (GO-LIVE.md's steps "Stripe, live" and "Payments live"; moved here from the old test-site page, 26 Dec 2026). Stripe's test card is `4242 4242 4242 4242`, any future date, any three digits.
 
 - [ ] **A full round.** Pay for Business monthly, add an extra map, switch to yearly, then cancel in "Manage billing". The plan runs to the end of the period, then the extra maps lock: they can still be opened, take no new photos, and nothing is deleted.
 - [ ] **A free trial.** On a new Economy account, "Try First Class": Checkout asks for the card and shows 30 days free; the account page says how many days are left and the first payment's day. Cancel it in "Manage billing".

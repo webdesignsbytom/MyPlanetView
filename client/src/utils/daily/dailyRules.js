@@ -1,4 +1,4 @@
-// The daily landmark (docs/JOBS.md job 16; 9 Dec 2026, the user's wish: "one 3D model a day, guess
+// The daily landmark (docs/history/HISTORY.md job 16; 9 Dec 2026, the user's wish: "one 3D model a day, guess
 // the country in six tries, and a result in squares to paste into chats"). Everyone gets the same
 // model on the same UTC day, from a fixed order (dailyOrder.js), so no server picks it. Pure.
 import { DAILY_ORDER } from './dailyOrder';

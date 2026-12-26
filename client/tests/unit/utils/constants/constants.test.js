@@ -235,8 +235,8 @@ describe('plans', () => {
     expect(clientPlans.isPlanId('regular')).toBe(false);
     expect(clientPlans.isBillingInterval('YEAR')).toBe(true);
     expect(clientPlans.isBillingInterval(12)).toBe(false);
-    expect(clientPlans.extraMapPriceText('PREMIUM', 'GBP')).toBe('An extra map costs £5.99 a month or £59.00 a year.');
-    expect(clientPlans.extraMapPriceText('PREMIUM')).toBe('An extra map costs $7.99 a month or $79.00 a year.');
+    expect(clientPlans.extraMapPriceText('PREMIUM', 'GBP')).toBe('An extra map costs £3.99 a month or £39.00 a year.');
+    expect(clientPlans.extraMapPriceText('PREMIUM')).toBe('An extra map costs $4.99 a month or $49.00 a year.');
     expect(clientPlans.planView('REGULAR')).toMatchObject({ id: 'REGULAR', name: 'Business', photosPerCountry: 200, keepsOriginals: true });
   });
 

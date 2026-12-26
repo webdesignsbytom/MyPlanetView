@@ -145,7 +145,7 @@ export function photoLinkLive(expires, now = new Date()) {
 
 // The emails someone can stop, each its own unsubscribe link (`l`; none is "On this day", as
 // the first emails' links say): "On this day", the "Welcome home" reminder after a trip, and
-// special offers (JOBS.md job 22)
+// special offers (HISTORY.md job 22)
 export const EMAIL_LISTS = Object.freeze({ onThisDay: 'on-this-day', tripShare: 'trips', offers: 'offers' });
 export const unsubscribeToken = (userId, secret, list = EMAIL_LISTS.onThisDay) => sign(`unsubscribe:${list}`, userId, secret);
 

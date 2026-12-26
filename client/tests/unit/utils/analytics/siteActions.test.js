@@ -97,7 +97,7 @@ describe('analytics events', () => {
     expect(trackEvent).toHaveBeenLastCalledWith('select_promotion', expect.objectContaining({ promotion_id: 'videos', creative_slot: 'compare' }));
     trackTrialStarted('PREMIUM', 'dialog');
     expect(trackEvent).toHaveBeenLastCalledWith('start_trial', { plan: 'First Class', method: 'dialog' });
-    // Monthly or yearly when it's known (JOBS.md job 21)
+    // Monthly or yearly when it's known (HISTORY.md job 21)
     trackTrialStarted('REGULAR', 'account', 'YEAR');
     expect(trackEvent).toHaveBeenLastCalledWith('start_trial', { plan: 'Business', method: 'account', interval: 'YEAR' });
   });
@@ -142,7 +142,7 @@ describe('analytics events', () => {
     expect(trackEvent).toHaveBeenCalledTimes(3);
   });
 
-  // The print shop (11 Dec 2026, JOBS.md job 20): a print's checkout, with no plan
+  // The print shop (11 Dec 2026, HISTORY.md job 20): a print's checkout, with no plan
   it('a print’s checkout carries its price and nothing of what was printed', () => {
     trackCheckoutStarted({ item: 'print', pence: 3158, currency: 'gbp' });
     expect(trackEvent).toHaveBeenLastCalledWith('begin_checkout', { currency: 'GBP', value: 31.58, item: 'print' });

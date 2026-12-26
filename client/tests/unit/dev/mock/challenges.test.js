@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { canCountMap, challengeBoard, workOutBoard } from '@/dev/mock/challenges';
 import { challengeItems, rowsFromStore, unprovedRefs } from '@/dev/mock/challengeCounts';
 import { challengeWindow } from '@/utils/challenges/challengeRules';
-// The server's rules: mock mode copies them (docs/JOBS.md job 23)
+// The server's rules: mock mode copies them (docs/history/HISTORY.md job 23)
 import * as serverCounts from '../../../../../server/src/utils/challengeCounts.js';
 import { HOME_MAP, JO_MAP, SAM_MAP, db, freshStore } from './mockApi';
 

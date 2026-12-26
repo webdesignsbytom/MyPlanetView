@@ -1,4 +1,4 @@
-// The words of the admin overview's price numbers (docs/JOBS.md job 21; 19 Dec 2026, the user's
+// The words of the admin overview's price numbers (docs/history/HISTORY.md job 21; 19 Dec 2026, the user's
 // wish: "Price numbers on the admin overview: members by plan, how free trials end, and
 // cancellations by month"). The numbers are the server's (GET /api/users/admin/price-numbers).
 import { planOf } from '@/utils/constants/plans';

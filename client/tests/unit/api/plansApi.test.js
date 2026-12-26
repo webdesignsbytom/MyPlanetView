@@ -37,7 +37,7 @@ const CASES = [
   ['startTrial', () => api.startTrial('REGULAR', 'YEAR'), 'post', ['/api/billing/trials', { plan: 'REGULAR', interval: 'YEAR', ...SAY }]],
   ['startTrial', () => api.startTrial('PREMIUM', 'MONTH', { from: api.CHECKOUT_FROM_SIGN_UP }), 'post', ['/api/billing/trials', { plan: 'PREMIUM', interval: 'MONTH', from: 'sign-up', ...SAY }]],
   ['getTrial', () => api.getTrial(), 'get', ['/api/billing/trial', true, ASK]],
-  // A special offer running (JOBS.md job 22)
+  // A special offer running (HISTORY.md job 22)
   ['getDeal', () => api.getDeal(), 'get', ['/api/billing/deal', true, ASK]],
   // The founding members' price (docs/API.md "Founding members' price"): anyone may ask
   ['getFoundingOffer', () => api.getFoundingOffer(), 'get', ['/api/billing/founding']],

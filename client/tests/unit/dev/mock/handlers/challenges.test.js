@@ -17,7 +17,7 @@ describe('the challenges you’re in', () => {
   it('lists them with your count, and 401 signed out', async () => {
     const { data } = await get('/api/challenges');
     expect(data.perUserLimit).toBe(30);
-    // The seed has one of each kind (docs/JOBS.md job 23); the test user's count is France, Italy and Austria
+    // The seed has one of each kind (docs/history/HISTORY.md job 23); the test user's count is France, Italy and Austria
     expect(data.challenges.find((c) => c.id === SEEDED)).toEqual(expect.objectContaining({ memberCount: 3, myCount: 3, myRank: 1, counting: true, youStartedIt: false }));
     expect(data.challenges.map((c) => c.id)).toEqual(expect.arrayContaining(['challenge-summer-2025', 'challenge-rally-crew', 'challenge-landmarks-ever', 'challenge-miles-2026']));
     expect(data.challenges.find((c) => c.id === 'challenge-summer-2025')).toMatchObject({ medal: 'GOLD', resultSeen: true, settled: true });
@@ -130,7 +130,7 @@ describe('the starter’s changes, and leaving', () => {
   });
 });
 
-// Challenges for almost anything (docs/JOBS.md job 23)
+// Challenges for almost anything (docs/history/HISTORY.md job 23)
 describe('every kind, proofs, news and finishing', () => {
   it('starts an all-time challenge, and a list, and own results', async () => {
     const allTime = await post('/api/challenges', { title: 'Ever', measure: 'LANDMARKS', allTime: true, mapId: HOME_MAP });

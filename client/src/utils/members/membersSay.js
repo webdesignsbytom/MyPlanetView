@@ -1,4 +1,4 @@
-// What members say and the community count (docs/JOBS.md job 15; docs/API.md "Community counts"):
+// What members say and the community count (docs/history/HISTORY.md job 15; docs/API.md "Community counts"):
 // the checks on utils/data/membersSayData.js's entries, and the words the Pricing and home pages
 // show. Dates are fixed days, written in UTC, so the build and the browser draw the same words.
 import { CompanyName } from '../constants/constants.js';

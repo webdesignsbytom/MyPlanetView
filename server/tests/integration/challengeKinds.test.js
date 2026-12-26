@@ -1,4 +1,4 @@
-// Challenges for almost anything (docs/JOBS.md job 23; docs/API.md "Friends challenges"): the
+// Challenges for almost anything (docs/history/HISTORY.md job 23; docs/API.md "Friends challenges"): the
 // measures counted from the maps, all time, hand ticks with photos asked for, "since you last
 // looked", what people add with a photo as proof, settling, the win badges and the daily refresh.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

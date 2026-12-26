@@ -111,7 +111,7 @@ export function exportAccountView({
       friendRewards: referralRewards.map((r) => ({ kind: r.kind, amountPence: r.amountPence ?? null, currency: currencyOf(r.currency), given: iso(r.appliedAt), at: iso(r.createdAt) })),
       // The currency they see prices in until they're billed (docs/API.md "Prices in your currency")
       pricesShownIn: currencyOf(profile?.currency),
-      // Special offers they were sent (JOBS.md job 22), and the one they took
+      // Special offers they were sent (HISTORY.md job 22), and the one they took
       specialOffers: dealOffers.map((d) => ({ percentOff: d.percentOff, sent: iso(d.sentAt), ends: iso(d.endsAt), taken: iso(d.takenAt), plan: d.plan ?? null })),
     },
     plan: {

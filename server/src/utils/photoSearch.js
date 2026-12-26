@@ -1,5 +1,5 @@
 // Searching a map's photos (docs/API.md "Photo tags and search"; 15 Dec 2026, the user's wish:
-// "a search by tag button" in the photo album, and the rest of docs/JOBS.md job 11). Pure, so
+// "a search by tag button" in the photo album, and the rest of docs/history/HISTORY.md job 11). Pure, so
 // it's unit-tested; the tags themselves are utils/photoTags.js. The client keeps a copy of the
 // rules it needs (client/src/utils/photos/photoSearch.js; a test compares them).
 import { cleanPhotoTag } from './photoTags.js';

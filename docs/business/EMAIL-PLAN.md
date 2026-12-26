@@ -1,6 +1,6 @@
 # Email plan
 
-Written 7 Dec 2026 (the user: "we need a doc with email plan to get people to stay"). **What it's for:** more free accounts start a trial, more trials go on paying, fewer members leave, and some who left come back. The build is `docs/JOBS.md` job 13.
+Written 7 Dec 2026 (the user: "we need a doc with email plan to get people to stay"). **What it's for:** more free accounts start a trial, more trials go on paying, fewer members leave, and some who left come back. The build is `docs/todo.md` job 4.
 
 ## The rules for every email
 
@@ -29,7 +29,7 @@ After that, only "On this day" and "Welcome home" (both built), unless they star
 
 ## 2. A free trial
 
-A card is taken at the start (`docs/JOBS.md` job 12), and the plan is paid from day 31 unless cancelled.
+A card is taken at the start (HISTORY.md job 12), and the plan is paid from day 31 unless cancelled.
 
 | Day | Email | Its job |
 | --- | --- | --- |

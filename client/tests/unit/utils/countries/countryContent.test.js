@@ -319,7 +319,7 @@ describe('the fact checks of the twenty guides', () => {
     expect(festival('ar', 'Tango BA').when).toMatch(/^Usually from late August into early September/);
     expect(festival('ar', 'Tango BA').months).toEqual([8, 9]);
     expect(festival('cn', 'Harbin').when).toBe('Usually from mid-December into February');
-    expect(festival('cy', 'Limassol').when).toBe('About ten days before Orthodox Lent, in February or March');
+    expect(festival('cy', 'Limassol').when).toBe('The ten days or so before Orthodox Lent, in February or March');
   });
 
   it('spells the phrases as they are said', () => {

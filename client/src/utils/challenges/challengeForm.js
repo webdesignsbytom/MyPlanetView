@@ -1,4 +1,4 @@
-// The challenge form (docs/API.md, "Friends challenges"; docs/JOBS.md job 23): the inputs'
+// The challenge form (docs/API.md, "Friends challenges"; docs/history/HISTORY.md job 23): the inputs'
 // strings, checked as the server checks them (server/src/utils/challenges.js
 // parseChallengeInput, copied in ./challengeRules.js). Pure.
 import { CHALLENGE_LIMITS, DATED_ONLY_MEASURES, MAP_MEASURES, isValidDay, targetMax } from './challengeRules';

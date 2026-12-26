@@ -174,7 +174,7 @@ describe('GET /billing', () => {
       subscriptionPlan: null,
       promoTrial: null,
       inviteOffer: null,
-      // A special offer (JOBS.md job 22): none sent, none kept
+      // A special offer (HISTORY.md job 22): none sent, none kept
       deal: null,
       dealKept: null,
       // The founding members' price (docs/API.md "Founding members' price"): off here, as the
@@ -195,7 +195,7 @@ describe('GET /billing', () => {
       prices: {
         currency: 'GBP',
         plans: { FREE: { MONTH: 0, YEAR: 0 }, REGULAR: { MONTH: 599, YEAR: 4799 }, PREMIUM: { MONTH: 799, YEAR: 6399 } },
-        extraMap: { FREE: { MONTH: 399, YEAR: 3900 }, REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 599, YEAR: 5900 } },
+        extraMap: { FREE: { MONTH: 299, YEAR: 2900 }, REGULAR: { MONTH: 299, YEAR: 2900 }, PREMIUM: { MONTH: 399, YEAR: 3900 } },
       },
       paymentsEnabled: true,
     });
@@ -1072,7 +1072,7 @@ describe('prices in your currency', () => {
     expect(plain.prices.plans.REGULAR).toEqual({ MONTH: 799, YEAR: 5999 });
     expect(data(await none.agent.get('/api/billing?guess=AUD')).currency).toBe('AUD');
     const euros = data(await none.agent.get('/api/billing?currency=eur&guess=AUD'));
-    expect(euros).toMatchObject({ currency: 'EUR', prices: { currency: 'EUR', extraMap: { PREMIUM: { MONTH: 699, YEAR: 6900 } } } });
+    expect(euros).toMatchObject({ currency: 'EUR', prices: { currency: 'EUR', extraMap: { PREMIUM: { MONTH: 499, YEAR: 4900 } } } });
   });
 
   it('keeps a pick on the account, refusing one it doesn’t have', async () => {

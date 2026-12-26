@@ -54,7 +54,7 @@ test.describe('Admin pages', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Gifts and Referrals' })).toBeVisible();
   });
 
-  // The price numbers (JOBS.md job 21, 19 Dec 2026): who pays now by plan and monthly or yearly,
+  // The price numbers (HISTORY.md job 21, 19 Dec 2026): who pays now by plan and monthly or yearly,
   // how free trials end, and who joined and left each month (mock mode's are made up round the
   // store's own subscription, dev/mock/priceNumbers.js)
   test('the overview counts the paying members, how free trials end and who left each month', async ({ page }) => {

@@ -1,4 +1,4 @@
-// Mock mode only: what a friends challenge counts on a map (docs/JOBS.md job 23), the server's
+// Mock mode only: what a friends challenge counts on a map (docs/history/HISTORY.md job 23), the server's
 // utils/challengeCounts.js copied (a test compares them), over the mock store's rows read as the
 // server's domain/challengeCounts.js reads its tables (rowsFromStore).
 import { isSpecialPlace } from '@/utils/map/specialPlaces';

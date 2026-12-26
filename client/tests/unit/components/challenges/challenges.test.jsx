@@ -373,7 +373,7 @@ describe('ChallengeFields', () => {
     expect(document.getElementById('x-map')).toBeNull();
   });
 
-  // 20 Dec 2026 (docs/JOBS.md job 23): three kinds, dates or all time
+  // 20 Dec 2026 (docs/history/HISTORY.md job 23): three kinds, dates or all time
   it('offers the three kinds and all time, and changes by them', () => {
     const onChange = vi.fn();
     render(<ChallengeFields idPrefix='k' form={form} onChange={onChange} />);

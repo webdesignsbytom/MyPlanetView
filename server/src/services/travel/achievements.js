@@ -94,7 +94,7 @@ export async function loadMapFacts(mapId, { includeHidden }) {
     // but its year, a detail of its day, only for those who may see it: a badge for each year)
     bucket: { ...bucket, years: bucketYears(bucketTicks, { includeHidden }) },
     // Friends challenges won on this map (`wins`, oldest first), and whether it has counted in a
-    // finished one at all (their badges show then: docs/JOBS.md job 23)
+    // finished one at all (their badges show then: docs/history/HISTORY.md job 23)
     challenges: { wins: challengeWins, results: challengeResults },
   };
 }

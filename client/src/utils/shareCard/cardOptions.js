@@ -390,7 +390,7 @@ export function awardCardOptions(item, { badges = [], map = null, design = null,
  * it (the caller's row is `isYou`). Only offered once you have a medal.
  */
 /**
- * A finished friends challenge's result as a picture (docs/JOBS.md job 23): its medal on its
+ * A finished friends challenge's result as a picture (docs/history/HISTORY.md job 23): its medal on its
  * ribbon, its title, the place and the score ("1st of 6", "12 landmarks"). Null with no medal.
  */
 export function challengeCardOptions(challenge, { unit = 'km', person = null } = {}) {

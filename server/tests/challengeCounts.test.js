@@ -1,4 +1,4 @@
-// What a friends challenge counts on a map (utils/challengeCounts.js; docs/JOBS.md job 23):
+// What a friends challenge counts on a map (utils/challengeCounts.js; docs/history/HISTORY.md job 23):
 // each measure's items, their days, and what a photo backs.
 import { describe, expect, it } from 'vitest';
 import { challengeItems, unprovedRefs } from '../src/utils/challengeCounts.js';

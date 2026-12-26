@@ -1,6 +1,6 @@
 import { test, expect, MOCK_STORE_KEY, mapReady, openMap } from './fixtures.js';
 
-// Special offers for free members (JOBS.md job 22; docs/API.md "Special offers"): an offer sent by
+// Special offers for free members (HISTORY.md job 22; docs/API.md "Special offers"): an offer sent by
 // email (none are sent in mock mode, so it's put in the saved demo data) prices every paid plan at
 // 25% off for as long as they keep it, until its last day, on the account page, in the upgrade
 // dialog and on the Pricing page, with a note on the map. Taking it is a Checkout, which mock mode

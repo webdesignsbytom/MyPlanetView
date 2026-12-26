@@ -1,4 +1,4 @@
-// The paying members and free trials, on the admin page (docs/JOBS.md job 21; 19 Dec 2026, the
+// The paying members and free trials, on the admin page (docs/history/HISTORY.md job 21; 19 Dec 2026, the
 // user's wish: "members by plan, how free trials end, and cancellations by month").
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

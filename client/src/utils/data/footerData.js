@@ -35,7 +35,7 @@ export const FooterLinkGroups = [
       { name: 'FAQ', route: FAQ_PAGE_URL },
       { name: 'Pricing', route: PRICING_PAGE_URL },
       { name: 'Landmark game', route: DAILY_LANDMARK_PAGE_URL },
-      // The print shop (JOBS.md job 20): your photos as posters, canvases, mugs and postcards
+      // The print shop (HISTORY.md job 20): your photos as posters, canvases, mugs and postcards
       { name: 'Print shop', route: SHOP_PAGE_URL },
       // Only once a country guide is checked (before that, /travel doesn't exist)
       ...(HAS_CHECKED_COUNTRY_PAGES ? [{ name: COUNTRIES_SECTION.name, route: TRAVEL_PAGE_URL }] : []),

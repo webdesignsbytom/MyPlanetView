@@ -37,7 +37,7 @@
         "place": "Across Indonesia",
         "when": "The end of Ramadan, about 11 days earlier each year: usually in February or March in the late 2020s",
         "months": [2, 3],
-        "text": "The biggest holiday of the year. Millions travel home to their families, so planes, trains, ferries and roads are packed for a week or more around it, and many shops and offices close. Bali, mostly Hindu, is less affected but busy with visitors from other islands."
+        "text": "The biggest holiday of the year. Millions travel home to their families, so planes, trains, ferries and roads are packed for a week or more around it, and many shops and offices close. Bali, which is mostly Hindu, fills with holidaymakers from other islands instead."
       },
       {
         "name": "Nyepi (Day of Silence)",
@@ -51,14 +51,14 @@
         "place": "Borobudur, Central Java",
         "when": "Usually the full moon in May, sometimes early June",
         "months": [5, 6],
-        "text": "Buddhist monks walk in procession from the temple of Mendut to Borobudur and pray there through the night of the full moon. Visitors are welcome but should keep a respectful distance from the ceremonies."
+        "text": "Buddhist monks walk in procession from the temple of Mendut to Borobudur, where prayers mark the moment of the full moon, and lanterns are often released after dark. The temple closes to tourists before the ceremonies, so watch from a respectful distance."
       },
       {
         "name": "Bali Arts Festival (Pesta Kesenian Bali)",
         "place": "Denpasar, Bali",
         "when": "Usually mid-June to mid-July",
         "months": [6, 7],
-        "text": "A month of dance, music, puppetry and crafts from every part of Bali, opening with a long street parade."
+        "text": "A month of dance, music, theatre and crafts from every part of Bali, opening with a street parade."
       },
       {
         "name": "Independence Day",
@@ -72,7 +72,7 @@
       {
         "name": "Komodo and Flores",
         "months": ["good", "good", "good", "best", "best", "best", "best", "best", "best", "best", "good", "good"],
-        "text": "Drier than Bali, with a long dry season from about April to November, when the hills turn brown and the water is clear. Boats from Labuan Bajo to Komodo and Rinca run all year, but seas can be rough from December to February and some trips are cancelled."
+        "text": "Drier than Bali, with a long dry season from about April to October, when the hills turn brown. Boats from Labuan Bajo to Komodo and Rinca run all year, but seas can be rough from December to February and some trips are cancelled."
       },
       {
         "name": "Sumatra",
@@ -96,7 +96,7 @@
     "etiquette": [
       "Eat, and give and take things, with your right hand: the left is for the bathroom. Point with your right thumb rather than a finger.",
       "Indonesia has more Muslims than any other country. Outside Bali, dress modestly, and during Ramadan avoid eating, drinking and smoking in public in the daytime.",
-      "At Balinese temples, wear a sarong and sash, usually lent or hired at the gate. Women who are menstruating are asked not to enter. Don't step on the small offerings (canang sari) left on pavements and doorsteps.",
+      "At Balinese temples, wear a sarong and sash, usually lent or hired at the gate. Women who are menstruating are asked not to enter. Try not to step on the small offerings (canang sari) left on pavements and doorsteps.",
       "Take your shoes off when entering homes and mosques.",
       "Keep calm in a dispute: raising your voice embarrasses everyone and rarely helps. Bargaining is normal at markets, done with a smile.",
       "Drug laws are among the strictest in the world, with long prison terms for possession and the death penalty for trafficking."
@@ -126,7 +126,7 @@
       },
       {
         "name": "Tempeh",
-        "text": "A firm cake of fermented soybeans from Java, fried crisp or cooked in sauces, and a staple for vegetarians."
+        "text": "A firm cake of fermented soybeans from Java, fried crisp or cooked in sauces: a staple source of protein, though the sambal served with it often contains shrimp."
       }
     ],
     "phrases": {

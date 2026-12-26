@@ -1,4 +1,4 @@
-// Each Stripe subscription's start, first payment and end (docs/JOBS.md job 21), from the
+// Each Stripe subscription's start, first payment and end (docs/history/HISTORY.md job 21), from the
 // webhook's events (subscriptions.js applyStripeSubscription) and an account's deletion. The
 // rule is utils/priceNumbers.js runAfterEvent; the admin overview reads them (domain/admin.js
 // findPriceNumbers).

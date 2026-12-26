@@ -2,7 +2,7 @@ import { test, expect, goInApp, signOut } from './fixtures.js';
 
 // Friends challenges (docs/API.md, "Friends challenges"). The mock seeds "Two years on the
 // road" (countries been to in 2025–2026), started by Sam, with the test user (3: France, Italy
-// and Austria, two with a photo) and Jo (1: Portugal) in; and one of each other kind (docs/JOBS.md
+// and Austria, two with a photo) and Jo (1: Portugal) in; and one of each other kind (docs/history/HISTORY.md
 // job 23: challengeKinds.spec.js). Names and counts only.
 
 const SEEDED = 'Two years on the road';
@@ -153,7 +153,7 @@ test.describe('Friends challenges', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: SEEDED })).toBeVisible();
     const board = page.getByRole('list', { name: 'Leaderboard' }).getByRole('listitem');
-    // How much of each score has a photo (docs/JOBS.md job 23)
+    // How much of each score has a photo (docs/history/HISTORY.md job 23)
     await expect(board).toHaveText([
       /^1st\s*Charlie Reid \(you\)\s*2 with a photo\s*3\s*countries$/,
       /^2nd\s*Jo Patel\s*All with a photo\s*1\s*country$/,

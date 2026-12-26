@@ -1,4 +1,4 @@
-// Friends challenges (docs/API.md, "Friends challenges"; docs/JOBS.md job 23): the measures,
+// Friends challenges (docs/API.md, "Friends challenges"; docs/history/HISTORY.md job 23): the measures,
 // the dates a challenge counts (or all time), where it stands, checking an input, the
 // leaderboard's order and medals, and "since you last looked". Pure. Days are UTC, both ends
 // included. What each measure counts from a map is utils/challengeCounts.js.

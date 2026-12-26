@@ -8,7 +8,7 @@ export const GUIDE_AUTHOR_PAGE_URL = `${ABOUT_PAGE_URL}#${GUIDE_AUTHOR_ANCHOR}`;
 export const CONTACT_PAGE_URL = '/contact';
 export const FAQ_PAGE_URL = '/faq';
 export const PRICING_PAGE_URL = '/pricing';
-// The daily landmark game (docs/JOBS.md job 16): public, pre-rendered, played in the browser.
+// The daily landmark game (docs/history/HISTORY.md job 16): public, pre-rendered, played in the browser.
 // At /daily until 19 Dec 2026 (the user's wish: an address that says what the page is, for
 // search); MOVED_PAGES sends the old one on
 export const DAILY_LANDMARK_PAGE_URL = '/daily-landmark-game';
@@ -155,7 +155,7 @@ export function movedAppPath(pathname) {
 // Gifts of a year of a plan (docs/API.md "Gifts"): buying and yours (signed in), and a
 // gift's own page (anyone with its code)
 export const GIFTS_PAGE_URL = '/gifts';
-// The print shop (JOBS.md job 20; docs/API.md "The print shop"): the products and each one's
+// The print shop (HISTORY.md job 20; docs/API.md "The print shop"): the products and each one's
 // maker (anyone; ordering signed in), your orders and one order (signed in)
 export const SHOP_PAGE_URL = '/shop';
 export const SHOP_PRODUCT_PAGE_URL = '/shop/:productKey';

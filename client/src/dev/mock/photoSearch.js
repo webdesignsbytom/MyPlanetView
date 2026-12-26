@@ -1,6 +1,6 @@
 // Mock mode only: a map's photo tags and the photo album's search (docs/API.md "Photo tags and
 // search"; 15 Dec 2026, the user's wish: "a search by tag button" in the album, and the rest of
-// docs/JOBS.md job 11). The server's rules copied (server/src/utils/photoSearch.js; a test
+// docs/history/HISTORY.md job 11). The server's rules copied (server/src/utils/photoSearch.js; a test
 // compares them), then its queries over the store (domain/photoTags.js). One difference: the
 // store's photo ids aren't UUIDs, so any id goes where the server wants a UUID.
 import { MOMENT_KINDS, MOMENT_KIND_LABELS } from '@/utils/moments/momentKinds';

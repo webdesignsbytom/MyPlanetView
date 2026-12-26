@@ -1,4 +1,4 @@
-// What a friends challenge counts on a map (docs/API.md "Friends challenges"; docs/JOBS.md job
+// What a friends challenge counts on a map (docs/API.md "Friends challenges"; docs/history/HISTORY.md job
 // 23): each measure turns the map's rows (domain/challengeCounts.js loadChallengeRows) into
 // items, `{ key, at, amount, proved, ref }`: `at` the item's own day (for the dates and the race
 // to a target; null when it has none), `amount` 1 or km, `proved` when a photo backs it (or a

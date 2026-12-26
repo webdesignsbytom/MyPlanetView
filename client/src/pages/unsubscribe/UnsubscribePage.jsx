@@ -25,7 +25,7 @@ const LISTS = {
     ask: 'Stop the “Welcome home” emails, the reminder to share a trip the day after it ends?',
     done: 'Done: no more “Welcome home” emails. You can switch them back on from your account page.',
   },
-  // Special offers (JOBS.md job 22): sent only to those who said yes
+  // Special offers (HISTORY.md job 22): sent only to those who said yes
   offers: {
     title: 'Special offers',
     stub: 'A few times a year',

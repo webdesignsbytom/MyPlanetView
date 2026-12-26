@@ -118,7 +118,7 @@ async function billingView(userId, ask = {}) {
     promoTrial: hasLiveSubscription(sub) ? null : await promoTrialFor(userId),
     // The invite offer, `{ plan, endsAt }`: half price for 3 months on that plan or a lower paid one
     inviteOffer: await inviteOfferFor(userId, { hasSubscription: hasLiveSubscription(sub) }),
-    // A special offer (JOBS.md job 22), `{ id, percentOff, endsAt, prices }`: its percentage off a
+    // A special offer (HISTORY.md job 22), `{ id, percentOff, endsAt, prices }`: its percentage off a
     // paid plan for as long as they keep it, if they subscribe before `endsAt`
     deal: await dealViewFor(userId, { hasSubscription: hasLiveSubscription(sub), currency }),
     // The offer this subscription took, `{ percentOff, since }`: what they pay is that much off
@@ -155,7 +155,7 @@ async function billingView(userId, ask = {}) {
  * for it (docs/API.md "Founding members' price"): claimed here and held while the Checkout is
  * open, which then expires after an hour instead of Stripe's usual day, so a Checkout never
  * finished gives its place back soon. Extra maps are always their usual price.
- * A special offer (`deal`, JOBS.md job 22) is a coupon off the plan line for as long as the
+ * A special offer (`deal`, HISTORY.md job 22) is a coupon off the plan line for as long as the
  * subscription lives, never with the founding price or the invite offer; the subscription carries
  * its id, so the webhook marks it taken.
  * `currency`: the account's (services/billing/currency.js). Each Price has every currency as a
@@ -263,7 +263,7 @@ export const getTrialHandler = handler(D, 'Get trial', async (req, res) => {
   return sendDataResponse(res, 200, { trial: trialView(trials.running, founding, state.subscription?.currency), trialRefused });
 });
 
-// GET /billing/deal -> `{ deal }`: the account's running special offer (JOBS.md job 22), or null
+// GET /billing/deal -> `{ deal }`: the account's running special offer (HISTORY.md job 22), or null
 // (the map's note reads this alone, not the whole of GET /billing)
 export const getDealHandler = handler(D, 'Get special offer', async (req, res) => {
   const sub = await findSubscription(req.user.id);
@@ -323,7 +323,7 @@ export const startTrialHandler = handler(D, 'Start trial', async (req, res) => {
   // A promo code's free days not yet used are this trial, marked used with it: a creator's code
   // gives 60, longer than the trial's 30 (9 Dec 2026, the user's decision), a member's 30
   const promo = await promoTrialFor(req.user.id, plan);
-  // A trial started while a special offer runs ends in the offer's price (JOBS.md job 22)
+  // A trial started while a special offer runs ends in the offer's price (HISTORY.md job 22)
   const deal = await dealFor(req.user.id);
   const { currency } = await accountCurrency(req.user.id, { ...currencyAsked(req), subscription: sub });
   const checkout = await createCheckout(req.user, {
@@ -362,7 +362,7 @@ export const checkoutHandler = handler(D, 'Checkout', async (req, res) => {
   // The invite offer, on its plan or a lower paid one, likewise not with extra maps (a coupon
   // would halve them too) and never with a free month (utils/inviteOffer.js)
   const inviteOffer = extraMaps > 0 || trial ? null : await inviteOfferFor(req.user.id, { plan: body.plan });
-  // A special offer (JOBS.md job 22) on a paid plan: off the plan line only, so extra maps in the
+  // A special offer (HISTORY.md job 22) on a paid plan: off the plan line only, so extra maps in the
   // same Checkout stay at their usual price
   const deal = body.plan === 'FREE' ? null : await dealFor(req.user.id);
   const { currency } = await accountCurrency(req.user.id, { ...currencyAsked(req), subscription: sub });

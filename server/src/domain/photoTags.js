@@ -1,5 +1,5 @@
 // A map's photo tags and what its search can find (docs/API.md "Photo tags and search"; 15 Dec
-// 2026, the user's wish, docs/JOBS.md job 11). Thin queries; the rules are utils/photoSearch.js
+// 2026, the user's wish, docs/history/HISTORY.md job 11). Thin queries; the rules are utils/photoSearch.js
 // and utils/photoTags.js, the views controllers/photoTags.js. A photo's tags are its own column
 // (`Photo.tags`, words as typed, at most PHOTO_TAGS_MAX: CHECK photo_tags); a tag is the same
 // tag whatever its capitals, so every comparison here is in lower case.

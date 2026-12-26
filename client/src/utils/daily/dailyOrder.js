@@ -1,4 +1,4 @@
-// The daily landmark's models, in the order the days take them (docs/JOBS.md job 16; 9 Dec 2026):
+// The daily landmark's models, in the order the days take them (docs/history/HISTORY.md job 16; 9 Dec 2026):
 // day 1 the first, day 2 the second, and round again after the last. Every model drawn on the
 // country maps (landmarkModels.js, not `onMap: false`) but the ones in DAILY_GIVEAWAYS, shuffled
 // once with a fixed seed. Never reorder it or take one out, or past days change: a new model

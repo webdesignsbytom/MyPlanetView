@@ -60,7 +60,7 @@ function settledVariant(product, priced, picture, choice) {
 }
 
 /**
- * One product of the print shop (docs/API.md "The print shop", JOBS.md job 20): anyone tries
+ * One product of the print shop (docs/API.md "The print shop", HISTORY.md job 20): anyone tries
  * their photo on it; a signed-in member with a verified email orders it. The photo is read in
  * the browser and drawn on Printful's photo of the product; ordering makes the print file from
  * the photo itself, uploads it, asks the printer's price for that address, then opens Stripe.

@@ -1,4 +1,4 @@
-// Friends challenges' rules (docs/API.md "Friends challenges"; docs/JOBS.md job 23): the
+// Friends challenges' rules (docs/API.md "Friends challenges"; docs/history/HISTORY.md job 23): the
 // server's utils/challenges.js copied (a test compares them), for the start form and mock mode.
 // Days are "YYYY-MM-DD" strings here (the server's are Dates); UTC, both ends included. Pure.
 import { ONE_SHOT_BY_KEY, ONE_SHOT_LISTS } from '@/utils/oneShots/oneShotItems';

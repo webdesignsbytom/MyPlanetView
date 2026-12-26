@@ -1,4 +1,4 @@
-// Special offers for free members (JOBS.md job 22; docs/API.md "Special offers"; 17 Dec 2026, the
+// Special offers for free members (HISTORY.md job 22; docs/API.md "Special offers"; 17 Dec 2026, the
 // user's wish: "our free members should get emails about deals just for them to sign up and get
 // huge discounts. once every few months"). Pure rules: who gets one, the prices, the Stripe
 // coupon and the email's words. The client's copy is client/src/utils/plans/dealOffers.js

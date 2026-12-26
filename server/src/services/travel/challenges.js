@@ -1,4 +1,4 @@
-// Friends challenges' boards (docs/API.md "Friends challenges"; docs/JOBS.md job 23): worked
+// Friends challenges' boards (docs/API.md "Friends challenges"; docs/history/HISTORY.md job 23): worked
 // out from everyone's maps at once, kept on the entries (the list's ranks, "since you last
 // looked"), settled once finished (each person's result, the win badges), and refreshed every
 // day by the clean-up run, so ranks move even when nobody looks.

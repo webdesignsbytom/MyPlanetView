@@ -36,7 +36,7 @@ router.use(validateAuthentication);
 router.get('/', getBillingHandler);
 // Free trials (docs/API.md "Free trials"): the running one, and starting one (with a card, through Stripe)
 router.get('/trial', getTrialHandler);
-// A special offer for a free member (JOBS.md job 22): the running one, for the map's note
+// A special offer for a free member (HISTORY.md job 22): the running one, for the map's note
 router.get('/deal', getDealHandler);
 // The currency the account sees prices in (docs/API.md "Prices in your currency"): a setting, no
 // payment, so no verified email needed

@@ -46,13 +46,13 @@ export async function findAccountForExport(userId) {
       select: { kind: true, amountPence: true, currency: true, appliedAt: true, createdAt: true },
       orderBy: { createdAt: 'asc' },
     }),
-    // Special offers they were sent (JOBS.md job 22)
+    // Special offers they were sent (HISTORY.md job 22)
     prisma.dealOffer.findMany({
       where: { userId },
       select: { percentOff: true, sentAt: true, endsAt: true, takenAt: true, plan: true },
       orderBy: { sentAt: 'asc' },
     }),
-    // Friends challenges they're in, the proofs they added and their results (docs/JOBS.md job 23)
+    // Friends challenges they're in, the proofs they added and their results (docs/history/HISTORY.md job 23)
     prisma.friendChallengeEntry.findMany({
       where: { userId },
       select: { joinedAt: true, count: true, rank: true, map: { select: { name: true } }, challenge: { select: { title: true, measure: true, startsOn: true, endsOn: true, createdById: true } } },

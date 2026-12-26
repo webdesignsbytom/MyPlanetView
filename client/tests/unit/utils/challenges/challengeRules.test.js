@@ -1,4 +1,4 @@
-// The client's copy of the friends challenges' rules (docs/JOBS.md job 23), compared with the
+// The client's copy of the friends challenges' rules (docs/history/HISTORY.md job 23), compared with the
 // server's: the same answers for the same inputs, the client's days as "YYYY-MM-DD".
 import { describe, expect, it } from 'vitest';
 import * as client from '@/utils/challenges/challengeRules';

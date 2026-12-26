@@ -61,7 +61,7 @@ const introOf = (challenge, unit) => {
 // challenges list), the leaderboard with its own loading stamp until the challenge is in, then
 // its other cards. With nothing known (a link opened straight away), the top says it's opening.
 // Once the server's answer is in, what changed since you last looked has been shown, so it's
-// marked seen (docs/JOBS.md job 23); a medal not yet seen opens its celebration first.
+// marked seen (docs/history/HISTORY.md job 23); a medal not yet seen opens its celebration first.
 function ChallengeDetail({ challengeId }) {
   const mustVerify = useMustVerifyEmail();
   const unit = useViewerDistanceUnit();

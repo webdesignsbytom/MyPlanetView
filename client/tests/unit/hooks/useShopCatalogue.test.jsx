@@ -52,7 +52,7 @@ describe('useShopCatalogue', () => {
     expect(await loadShopCatalogue()).toBe(first);
   });
 
-  // JOBS.md job 5: its prices are the visitor's currency's
+  // HISTORY.md job 5: its prices are the visitor's currency's
   it('asks again for another account or another currency picked', async () => {
     getShopProducts.mockResolvedValue(CATALOGUE);
     await loadShopCatalogue();

@@ -1,5 +1,5 @@
 // @vitest-environment node
-// The capital cities checklist (src/utils/map/capitalRules.js; 10 Dec 2026, docs/JOBS.md job 19):
+// The capital cities checklist (src/utils/map/capitalRules.js; 10 Dec 2026, docs/history/HISTORY.md job 19):
 // the client's list and rules are copies of the server's, and the checklist's groups and search.
 import { describe, expect, it } from 'vitest';
 import SERVER_LIST from '../../../../../server/src/data/capitals.json';

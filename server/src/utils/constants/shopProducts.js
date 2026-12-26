@@ -1,4 +1,4 @@
-// The print shop's products (docs/API.md "The print shop", JOBS.md job 20; 11 Dec 2026, the
+// The print shop's products (docs/API.md "The print shop", HISTORY.md job 20; 11 Dec 2026, the
 // user's choice: posters, framed posters, canvases, mugs and postcards, each printed with the
 // customer's own picture and posted by Printful). Each product is one of Printful's catalogue
 // products; each variant one of its catalogue variants (`id`, never changed: an order keeps

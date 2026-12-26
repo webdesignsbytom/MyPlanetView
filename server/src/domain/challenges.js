@@ -1,4 +1,4 @@
-// Friends challenges (docs/API.md, "Friends challenges"; docs/JOBS.md job 23): the challenges,
+// Friends challenges (docs/API.md, "Friends challenges"; docs/history/HISTORY.md job 23): the challenges,
 // who's in them and the map that counts for each, a list's things, the proofs people add, the
 // kept standings and the results once settled. Thin Prisma queries; the rules are
 // utils/challenges.js, the counting domain/challengeCounts.js and utils/challengeCounts.js.
@@ -87,7 +87,7 @@ export const joinChallengeInDB = ({ challengeId, userId, mapId, memberCap, perUs
 export const setEntryMap = (challengeId, userId, mapId) =>
   prisma.friendChallengeEntry.update({ where: { challengeId_userId: { challengeId, userId } }, data: { mapId } });
 
-/** Leave a challenge: their place and the proofs they added go (docs/JOBS.md job 23). -> true if they were in it */
+/** Leave a challenge: their place and the proofs they added go (docs/history/HISTORY.md job 23). -> true if they were in it */
 export const deleteChallengeEntry = async (challengeId, userId) => {
   const [, left] = await prisma.$transaction([
     prisma.friendChallengeProof.deleteMany({ where: { challengeId, userId } }),

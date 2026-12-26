@@ -1,4 +1,4 @@
-// Special offers for free members (JOBS.md job 22; docs/API.md "Special offers"): thin queries.
+// Special offers for free members (HISTORY.md job 22; docs/API.md "Special offers"): thin queries.
 // The rules are utils/dealOffers.js's.
 import { prisma } from '../prisma.js';
 

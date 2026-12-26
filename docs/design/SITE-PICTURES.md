@@ -28,6 +28,30 @@ Some places on the site show a picture of the site itself. Until the site is fin
 
 Claude replaces them and sets `temporary` to false in `FOUNDING_CARD_PICTURE` (`client/src/utils/plans/houseCards.js`).
 
+### 1b. Our other gallery cards (26 Dec 2026)
+
+**Where they show:** the same slot as the founding card, taking turns with it (`client/src/utils/plans/houseCards.js`): one card a gallery, for the map's owner on the free plan, while no travel offer is live.
+
+**Shape:** the same as the founding card's: square, drawn about 100 to 200 pixels across, a stamp in the top left corner and a strip of words over the bottom fifth. At least 960 × 960, one clear subject in the middle and top.
+
+**What each could show, and its stand-in now** (each stand-in is a screenshot of its page in development mode, cropped square):
+
+| Card | Opens | Could show |
+| --- | --- | --- |
+| `business` | Pricing | A country's album full of photos |
+| `shop` | The shop | A framed poster of travel photos on a wall |
+| `gift` | Gifts | A gift card with a ribbon |
+| `dailyGame` | The daily landmark game | A landmark half hidden, a question mark |
+| `compare` | Vs mode | Two maps side by side |
+| `challenges` | Challenges | Friends with a trophy |
+| `passport` | The map's passport | The passport open on its stamps |
+| `bucketList` | The map's bucket list | A ticked list beside a view |
+| `scrapbook` | The map's scrapbook | A scrapbook page of landmark photos |
+| `trips` | The map's trips | A trip's tickets and a planned route |
+| `import` | Bringing trips from Polarsteps | Trip photos moving onto the world map |
+
+**Files:** `client/src/assets/houseCards/<card>-temp-480.avif` and `.webp`. Claude replaces them and sets each card's `temporary` to false (`stand()` in `houseCards.js`).
+
 ## Already pictures of the site: retake once it's finished
 
 These are screenshots of the site in development mode. They work, but should show the finished site and the demo map.

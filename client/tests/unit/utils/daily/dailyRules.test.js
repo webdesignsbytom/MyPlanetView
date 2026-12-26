@@ -1,4 +1,4 @@
-// The daily landmark's rules (utils/daily/dailyRules.js; docs/JOBS.md job 16): the day's number and
+// The daily landmark's rules (utils/daily/dailyRules.js; docs/history/HISTORY.md job 16): the day's number and
 // model, the countries a guess can be, judging a guess, the squares, a day's play and the record.
 import { describe, expect, it } from 'vitest';
 import {

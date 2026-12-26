@@ -95,7 +95,7 @@ const NavArrow = () => <SvgIcon icon={CHEVRON_RIGHT_ICON} className='nav-arrow' 
 // `end`: the link is the page you're on only at its own address, not the pages under it (the
 // admin's Dashboard, /admin). `icon`: the menu's ring before its words (none for the Admin pages).
 // `news`: a gold dot after its words, "new" for screen readers (a friends challenge with news
-// since you last looked, docs/JOBS.md job 23)
+// since you last looked, docs/history/HISTORY.md job 23)
 function SiteNavLink({ path, label, current, end = false, icon = null, news = false, onChoose }) {
   const prefetch = () => prefetchRoute(path);
   return (

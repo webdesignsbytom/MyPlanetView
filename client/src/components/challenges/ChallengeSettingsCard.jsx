@@ -20,7 +20,7 @@ import { CHANGE_CHALLENGE, challengeName } from '@/utils/challenges/challengeWor
 // with it. "Edit the challenge" (the user's word), its delete button named for it ("Delete Sdacs")
 // and on the save button's row, at its other end (the user: "its weird on a row on its own");
 // pressed, the question whether to delete it takes that row's place. An all-time challenge also
-// has "Finish the challenge" (docs/JOBS.md job 23), which fixes its results; a list's things
+// has "Finish the challenge" (docs/history/HISTORY.md job 23), which fixes its results; a list's things
 // change only until someone has ticked one.
 
 function ChallengeSettingsCard({ challenge, onChanged }) {

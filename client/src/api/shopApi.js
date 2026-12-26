@@ -6,7 +6,7 @@ import { currencyParams } from '@/utils/plans/currency';
 
 const data = (promise) => promise.then((res) => res.data?.data ?? {});
 
-// Each says which currency this browser picked or guesses (JOBS.md job 5): the server prices in
+// Each says which currency this browser picked or guesses (HISTORY.md job 5): the server prices in
 // the account's own, else that one
 
 /** -> `{ products: [{ key, variants: [{ id, pricePence, printFile }] }], currency, live, open }` */

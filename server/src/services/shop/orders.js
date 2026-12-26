@@ -34,7 +34,7 @@ export const shopOrderUrl = (orderId) => `${siteOrigin()}/shop/orders/${orderId}
 const log = (action, order, extra = {}) =>
   logEvent(createShopEvent({ user: { id: order.userId ?? null }, action, id: order.id, ...extra }));
 
-// An order's money in its own currency (JOBS.md job 5): "£12.99", "$16.99"
+// An order's money in its own currency (HISTORY.md job 5): "£12.99", "$16.99"
 const money = (pence, currency) => formatPrice(pence, currency ?? 'GBP');
 
 // The address as its lines (the email), its country by code, its state by name

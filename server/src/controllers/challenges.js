@@ -1,4 +1,4 @@
-// Friends challenges (docs/API.md, "Friends challenges"; docs/JOBS.md job 23): starting one,
+// Friends challenges (docs/API.md, "Friends challenges"; docs/history/HISTORY.md job 23): starting one,
 // the challenges someone's in, a challenge's board, joining by its link, picking the map that
 // counts, the proofs people add, "since you last looked", finishing an all-time one, leaving,
 // and the starter's changes. Rules in utils/challenges.js, boards in services/travel/challenges.js.

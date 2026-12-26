@@ -17,7 +17,7 @@ const NO_PHOTOS = [];
 const TAG_CHOICES = 12;
 
 /**
- * "Tag photos" (docs/API.md "Photo tags and search"; docs/JOBS.md job 11): a tag, new or one the
+ * "Tag photos" (docs/API.md "Photo tags and search"; docs/history/HISTORY.md job 11): a tag, new or one the
  * map has (offered as it's typed), and the photos to give it, chosen from the album's list as it
  * stands (`source`: the search's, else the whole album; hidden photos too, for the map's editors).
  * `onDone(reply)` has the map's tags as they are now. `startWith`: photos ticked to start with.

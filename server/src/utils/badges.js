@@ -58,7 +58,7 @@ export const BADGES = Object.freeze([
   ...[1, 5, 10, 25, 50, 100].map((need) => ({ key: `bucket-${need}`, group: 'bucket', measure: 'bucketDone', need })),
   { key: 'bucket-half', group: 'bucket', measure: 'bucketHalf', need: 1 },
   { key: 'bucket-all', group: 'bucket', measure: 'bucketAll', need: 1 },
-  // Friends challenges won (20 Dec 2026, docs/JOBS.md job 23, the user's wish: "badges for
+  // Friends challenges won (20 Dec 2026, docs/history/HISTORY.md job 23, the user's wish: "badges for
   // challenges won"): first place in a finished challenge, on the map that counted. Listed only
   // once the map has counted in a finished challenge (services/travel/achievements.js mapBadges)
   ...[1, 3, 10, 25].map((need) => ({ key: `challenge-wins-${need}`, group: 'challenges', measure: 'challengeWins', need })),

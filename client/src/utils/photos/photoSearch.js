@@ -1,5 +1,5 @@
 // The photo album's search (docs/API.md "Photo tags and search"; 15 Dec 2026, the user's wish: "a
-// search by tag button" in the album, and the rest of docs/JOBS.md job 11): what a search finds
+// search by tag button" in the album, and the rest of docs/history/HISTORY.md job 11): what a search finds
 // becomes a filter on the album's list, several at once ("France" and "sunset"), one of each kind.
 // The server's rules are server/src/utils/photoSearch.js; the numbers here are copies of its
 // (compared by a test), and the mock's copy of the rules is dev/mock/photoSearch.js.

@@ -151,7 +151,7 @@ describe('the print shop', () => {
     expect(res.headers['cache-control']).toBe('public, max-age=600');
   });
 
-  // 19 Dec 2026, JOBS.md job 5: the prices in the visitor's currency, at the day's rate (setup.js
+  // 19 Dec 2026, HISTORY.md job 5: the prices in the visitor's currency, at the day's rate (setup.js
   // fixes the rates) with Stripe's conversion cushioned, an item up to .99
   it('shows the products in the visitor’s currency: dollars by default, a signed-in account’s own', async () => {
     const dollars = data(await anon().get('/api/shop/products'));

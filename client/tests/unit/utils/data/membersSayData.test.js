@@ -1,5 +1,5 @@
 // @vitest-environment node
-// What members say (src/utils/data/membersSayData.js; docs/JOBS.md job 15): every quote, review
+// What members say (src/utils/data/membersSayData.js; docs/history/HISTORY.md job 15): every quote, review
 // and the review site as the checks want them, so a quote without the person's yes in writing,
 // or a review without its link, fails here before it can reach the site.
 import { describe, expect, it } from 'vitest';

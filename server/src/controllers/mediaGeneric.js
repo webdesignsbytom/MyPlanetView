@@ -92,7 +92,7 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
   // (docs/API.md "The print shop"): orders never paid, after two days; the address, gift note
   // and print file of orders finished 60 days ago; paid orders Printful doesn't have yet, sent again.
   // And maps deleted over 30 days ago, with their files (the bin: docs/API.md "Deleting a map"),
-  // and every friends challenge's board worked out again, the finished ones settled (docs/JOBS.md
+  // and every friends challenge's board worked out again, the finished ones settled (docs/history/HISTORY.md
   // job 23: ranks move even when nobody looks)
   const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldTripOffers, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent, binnedMapsDeleted, challengesRefreshed] =
     await Promise.all([

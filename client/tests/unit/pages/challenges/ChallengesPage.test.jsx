@@ -89,7 +89,7 @@ describe('ChallengesPage', () => {
   it('ends with Vs mode: its stamp inside it, the ticket’s dashed lines, and a proper button to open it', () => {
     renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
     const card = document.querySelector('main [data-vs-card]');
-    // Then two photos (21 Dec 2026), then "How challenges work" (docs/JOBS.md job 23)
+    // Then two photos (21 Dec 2026), then "How challenges work" (docs/history/HISTORY.md job 23)
     const content = document.querySelector('main [data-challenges-content]');
     expect(content.lastElementChild.matches('[data-challenge-questions]')).toBe(true);
     expect(content.lastElementChild.previousElementSibling.matches('[data-challenges-band-prints]')).toBe(true);

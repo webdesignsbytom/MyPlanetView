@@ -170,7 +170,7 @@ const photoIdOf = (slug) => PHOTO_IDS[slug] ?? `photo-${slug}`;
 const photoTrip = (slug) => (seedPhotoBySlug(slug).trip ? `trip-${seedPhotoBySlug(slug).trip}` : null);
 const photoTaken = (slug) => seedPhotoBySlug(slug).takenAt;
 
-// The seed's other friends challenges (docs/JOBS.md job 23), one of each kind; their ids are
+// The seed's other friends challenges (docs/history/HISTORY.md job 23), one of each kind; their ids are
 // fixed, so an older store gains them (store.js)
 export const SEEDED_CHALLENGES = {
   challenges: ({ USER_ID, SAM_ID }) => [
@@ -755,7 +755,7 @@ function buildBaseSeed() {
       { challengeId: 'challenge-two-years', userId: JO_ID, mapId: joMap, joinedAt: daysAgo(40) },
       ...SEEDED_CHALLENGES.entries({ USER_ID, SAM_ID, JO_ID, homeMap, samMap, joMap }),
     ],
-    // Every other kind of challenge (docs/JOBS.md job 23): a list to do with a thing ticked, an
+    // Every other kind of challenge (docs/history/HISTORY.md job 23): a list to do with a thing ticked, an
     // all-time one, a distance with a target, and one finished last summer that the test user won
     // (its win badge awarded quietly, as the seed's others are)
     challengeItems: SEEDED_CHALLENGES.items(),

@@ -485,7 +485,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // to the photo album (its "My photos", 16 Dec 2026), and the email about a map deleted opens
   // Your maps (`/map?open=maps`, its "Recently deleted"; 14 Dec 2026): the panel opens once the
   // loading screen lifts, once (the address loses its `?open`). A friends challenge's "Add a photo
-  // of these" (docs/JOBS.md job 23) opens a place's ticket (`openPanel: 'country'`, its `code`,
+  // of these" (docs/history/HISTORY.md job 23) opens a place's ticket (`openPanel: 'country'`, its `code`,
   // and a landmark's card with `landmarkId`) or Life's One Shots at an item (`itemKey`)
   const location = useLocation();
   const [openLandmarkId, setOpenLandmarkId] = useState(null);
@@ -1978,10 +1978,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               {/* A free trial running, on the maps the viewer owns: days left, and keeping it
                   (docs/API.md "Free trials"; 7 Dec 2026) */}
               {isOwner && signedIn ? <TrialTag key='trial' /> : null}
-              {/* A special offer the account was sent, while it runs (JOBS.md job 22) */}
+              {/* A special offer the account was sent, while it runs (HISTORY.md job 22) */}
               {isOwner && signedIn ? <DealTag key='deal' /> : null}
               {/* A friends challenge with news since the viewer last looked: their place, new
-                  results (docs/JOBS.md job 23) */}
+                  results (docs/history/HISTORY.md job 23) */}
               {signedIn ? <ChallengeNewsTag key='challenge' /> : null}
               {/* The day after a trip ends, for two weeks: "Welcome home", share it (23 Nov
                   2026, the user's wish: word of mouth). Its editors only; the map's link for

@@ -20,7 +20,7 @@ import { PROOF_WORDS, challengeName } from '@/utils/challenges/challengeWords';
 import { trackChallengeProof } from '@/utils/analytics/siteActions';
 
 /**
- * Adding a result, or ticking a list's thing off, with its photo as proof (docs/JOBS.md job 23,
+ * Adding a result, or ticking a list's thing off, with its photo as proof (docs/history/HISTORY.md job 23,
  * the user's wish: "they should have to have a photo as proof on their map they can link to"):
  * one photo from the map that counts for you (its albums, or one uploaded there and then, as a
  * moment's form adds them), a result's number, and a few words. It says everyone in the

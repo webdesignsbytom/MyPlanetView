@@ -74,7 +74,7 @@ export const BADGES = Object.freeze([
   ...[1, 5, 10, 25, 50, 100].map((need) => ({ key: `bucket-${need}`, group: 'bucket', measure: 'bucketDone', need })),
   { key: 'bucket-half', group: 'bucket', measure: 'bucketHalf', need: 1 },
   { key: 'bucket-all', group: 'bucket', measure: 'bucketAll', need: 1 },
-  // Friends challenges won (docs/JOBS.md job 23); listed once the map has counted in a finished one
+  // Friends challenges won (docs/history/HISTORY.md job 23); listed once the map has counted in a finished one
   ...[1, 3, 10, 25].map((need) => ({ key: `challenge-wins-${need}`, group: 'challenges', measure: 'challengeWins', need })),
 ]);
 
@@ -400,7 +400,7 @@ export function loadMapFacts(mapId, { includeHidden }) {
   const ticks = db.moments.filter((m) => m.mapId === mapId && m.bucketItemId);
   const bucket = { ...bucketCounts(mapId), years: bucketYears(ticks, { includeHidden }) };
   // Friends challenges won on the map, oldest first, and whether it counted in a finished one
-  // (the server's findChallengeWins; docs/JOBS.md job 23)
+  // (the server's findChallengeWins; docs/history/HISTORY.md job 23)
   const results = (db.challengeResults || []).filter((r) => r.mapId === mapId);
   const challenges = {
     wins: results

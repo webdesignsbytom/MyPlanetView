@@ -1,4 +1,4 @@
-// The print shop (docs/API.md "The print shop", JOBS.md job 20; 11 Dec 2026, the user's wish:
+// The print shop (docs/API.md "The print shop", HISTORY.md job 20; 11 Dec 2026, the user's wish:
 // "get the store going on its own pages"): posters, framed posters, canvases, mugs and
 // postcards printed with the buyer's own picture and posted by Printful. Anyone browses the
 // products; a signed-in member with a verified email orders: the browser makes the print file
@@ -59,7 +59,7 @@ const siteOrigin = () => FRONTEND_ORIGINS[0] ?? FrontendUrl;
 const log = (req, action, id, extra = {}) => logEvent(createShopEvent({ user: req.user, action, id, ...extra }));
 const shopClosed = (req, res) => reply(res, new OtherErrorEvent(req.user, D, 503, EVENT_MESSAGES.shopNotOpen, 'shop-closed'));
 
-// The currency a request's prices are in (docs/API.md "Prices in your currency"; JOBS.md job 5): a
+// The currency a request's prices are in (docs/API.md "Prices in your currency"; HISTORY.md job 5): a
 // signed-in account's own (the one it's billed in, which Stripe fixes, else its choice), anyone
 // else's by what the page asks for and guesses, else US dollars
 const shopCurrencyOf = async (req) =>

@@ -27,7 +27,7 @@
       {
         "name": "Monsoon",
         "months": [6, 7, 8, 9],
-        "text": "The south-west monsoon reaches Kerala around the start of June and most of the country by early July, then pulls back from the north-west during September. Rain falls in heavy bursts with sunny spells between, and the land turns green, but floods and landslides can disrupt travel, above all in the mountains and on the west coast. Ladakh, behind the Himalaya, stays mostly dry."
+        "text": "The south-west monsoon reaches Kerala around the start of June and most of the country by early July, then pulls back from the north-west during September. Rain often comes in heavy downpours, and the land turns green, but floods and landslides can disrupt travel, above all in the mountains and on the west coast. Ladakh, behind the Himalaya, stays mostly dry."
       },
       {
         "name": "After the monsoon",
@@ -42,7 +42,7 @@
         "place": "New Delhi",
         "when": "26 January",
         "months": [1],
-        "text": "A parade of soldiers, bands and floats from every state along Kartavya Path in the capital. Seats need tickets, and security is tight around it for several days."
+        "text": "A parade of soldiers, bands and floats from many of the states along Kartavya Path in the capital. Seats need tickets, and security is tight around it for several days."
       },
       {
         "name": "Holi",
@@ -63,7 +63,7 @@
         "place": "Kolkata and West Bengal",
         "when": "Usually late September or October",
         "months": [9, 10],
-        "text": "Kolkata builds hundreds of elaborate temporary shrines (pandals) for the goddess Durga, and the city stays out late visiting them. On the last day the images are carried to the river."
+        "text": "Kolkata builds thousands of elaborate temporary shrines (pandals) for the goddess Durga, and the city stays out late visiting them. On the last day the images are carried to the river."
       },
       {
         "name": "Diwali",
@@ -89,7 +89,7 @@
       {
         "name": "The Himalayan hill states",
         "months": ["good", "good", "good", "best", "best", "good", "avoid", "avoid", "good", "best", "best", "good"],
-        "text": "Shimla, Manali, Rishikesh, Darjeeling and Sikkim. Spring and autumn bring clear mountain views and the best trekking; October and November are the clearest. The monsoon, from about July to mid-September, brings heavy rain and landslides that close roads. Winters are cold, with snow higher up."
+        "text": "Shimla, Manali, Rishikesh, Darjeeling and Sikkim. Spring and autumn bring clear mountain views and the best trekking; October and November are the clearest. The monsoon, from about July to mid-September (June to September in Darjeeling and Sikkim), brings heavy rain and landslides that close roads. Winters are cold, with snow higher up."
       },
       {
         "name": "Goa and Mumbai",
@@ -111,19 +111,19 @@
   "culture": {
     "greetings": "\"Namaste\", with palms pressed together at chest height and a slight nod, is the respectful greeting everywhere. Men often shake hands with men; with women, wait to see whether a hand is offered, and a namaste is always safe. Greet older people first, and add \"ji\" to a name to show respect (Sharma-ji).",
     "etiquette": [
-      "Eat, and give and take things, with your right hand: the left is thought unclean. Eating with your fingers is normal for many dishes, especially in the south.",
+      "Eat, and give and take things, with your right hand: the left is thought unclean. Eating with your fingers is normal for many dishes.",
       "Take your shoes off before entering a temple, a mosque, a gurdwara and most homes. At a gurdwara, cover your head too; scarves are lent at the door. A few temples admit Hindus only, and some don't allow leather inside.",
       "Many Indians are vegetarian, some don't drink alcohol, and beef is off most menus. Cows wander many streets and are sacred to Hindus: leave them be.",
       "Kissing and close embraces in public are frowned on almost everywhere.",
       "Bargaining is normal in markets and with auto-rickshaws that have no meter: agree the fare before you set off, or book a ride through an app.",
       "Drink bottled or filtered water, and be careful with ice and raw salad at street stalls."
     ],
-    "tipping": "Not obligatory, but widely expected for good service. Leave around 10% in restaurants that haven't added a service charge, and give drivers, guides and hotel porters something at the end. Small tips in rupees go a long way.",
+    "tipping": "Not obligatory, but welcome for good service. Leave around 10% in restaurants that haven't added a service charge, and give drivers, guides and hotel porters something at the end. Small tips in rupees go a long way.",
     "dress": "Modest clothes are respected everywhere, especially away from the big cities and Goa's beaches: cover your shoulders and knees, and avoid tight or see-through clothes. Light, loose cotton suits the heat, and a scarf is useful for covering your head in gurdwaras and some mosques. Bring warm layers for northern winter nights and the mountains.",
     "food": [
       {
         "name": "Thali",
-        "text": "A round platter of small bowls (dal, vegetables, rice, bread, pickle, yoghurt and something sweet), often refilled until you say stop. Every region has its own."
+        "text": "A round platter of small bowls (dal, vegetables, rice, bread, pickle, yoghurt and something sweet), which many restaurants refill until you say stop. Every region has its own."
       },
       {
         "name": "Dosa",

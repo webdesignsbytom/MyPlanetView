@@ -151,7 +151,7 @@ export function registerAdminRoutes() {
   route('GET', '/api/users/admin/sign-up-sources', () =>
     isAdmin() ? ok({ signupSources: signupSourcesView(signupFunnelRows(getDb())) }) : forbidden(),
   );
-  // The paying members, how free trials end and the months (docs/JOBS.md job 21; ../priceNumbers.js)
+  // The paying members, how free trials end and the months (docs/history/HISTORY.md job 21; ../priceNumbers.js)
   route('GET', '/api/users/admin/price-numbers', () => (isAdmin() ? ok({ priceNumbers: mockPriceNumbers(getDb()) }) : forbidden()));
   route('GET', '/api/users/admin/gifts', ({ query }) => {
     if (!isAdmin()) return forbidden();

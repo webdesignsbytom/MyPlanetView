@@ -97,7 +97,7 @@ describe('mock mode’s prices', () => {
     }
   });
 
-  // JOBS.md job 5: the prices in other currencies
+  // HISTORY.md job 5: the prices in other currencies
   it('converts prices into other currencies as the server does, at its fixed rates', () => {
     expect(mock.SHOP_FX_CUSHION).toBe(serverCurrency.SHOP_FX_CUSHION);
     expect(mock.FALLBACK_RATES).toEqual(serverCurrency.FALLBACK_RATES);

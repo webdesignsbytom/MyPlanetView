@@ -49,7 +49,7 @@ export async function endSubscriptionOfDeletedAccount(userId) {
     if (err?.code === 'resource_missing') return false;
     throw err;
   }
-  // A member leaving, for the admin's numbers (docs/JOBS.md job 21): Stripe's notice that it
+  // A member leaving, for the admin's numbers (docs/history/HISTORY.md job 21): Stripe's notice that it
   // ended finds no account to write it on
   await endSubscriptionRun(sub.stripeSubscriptionId);
   return true;
@@ -162,7 +162,7 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
   if (!row) {
     const userId = sub.metadata?.userId;
     if (!(await userExists(userId))) {
-      // Its account is gone: an ending still ends its record (docs/JOBS.md job 21)
+      // Its account is gone: an ending still ends its record (docs/history/HISTORY.md job 21)
       if (deleted) await endSubscriptionRun(sub.id);
       return null;
     }
@@ -193,12 +193,12 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
     return null;
   }
   const state = subscriptionStateFrom(sub, priceKind, { deleted });
-  // A Checkout with a special offer (JOBS.md job 22): taken, once, on the plan it started
+  // A Checkout with a special offer (HISTORY.md job 22): taken, once, on the plan it started
   if (!deleted && sub.metadata?.deal && state.plan !== 'FREE') {
     await markDealOfferTakenInDB({ id: String(sub.metadata.deal), userId: row.userId, plan: state.plan, subscriptionRef: sub.id });
   }
   const subscription = await saveSubscriptionState(row.userId, state);
-  // Its start, first payment and end, and how a trial on it ended (docs/JOBS.md job 21: the
+  // Its start, first payment and end, and how a trial on it ended (docs/history/HISTORY.md job 21: the
   // admin overview's price numbers)
   const now = new Date();
   await recordSubscriptionRun(row.userId, sub, state, { deleted, now });

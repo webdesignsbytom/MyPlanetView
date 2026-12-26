@@ -39,7 +39,7 @@ const GROUP_ICONS = {
   oneShots: FaBinoculars,
   capitals: FaCity,
   bucket: FaClipboardCheck,
-  // Friends challenges won (docs/JOBS.md job 23)
+  // Friends challenges won (docs/history/HISTORY.md job 23)
   challenges: FaTrophy,
   photos: FaCamera,
 };

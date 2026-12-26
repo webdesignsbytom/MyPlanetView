@@ -77,8 +77,8 @@ const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'
 
 /**
  * What paying yearly saves, in whole months of the monthly price: "about four months free" for
- * £5.99 a month or £47.99 a year (3.99 months), "about two months free" for an extra map's £3.99
- * or £39.00. Null when a year saves less than half a month, or the prices aren't known.
+ * £5.99 a month or £47.99 a year (3.99 months), "about two months free" for an extra map's £2.99
+ * or £29.00. Null when a year saves less than half a month, or the prices aren't known.
  */
 export function monthsFreeWords(prices) {
   const month = prices?.MONTH;
@@ -98,7 +98,7 @@ export const planPrice = (billing, planId, interval) => {
 /**
  * The price the account's next plan is at (a Checkout, a trial, a change of plan): the founding
  * members' price while GET /billing's `founding.applies` (docs/API.md "Founding members'
- * price"), else a special offer's while one runs (`deal`, JOBS.md job 22; the server never sends
+ * price"), else a special offer's while one runs (`deal`, HISTORY.md job 22; the server never sends
  * one with a subscription), else the usual one.
  */
 export const choicePrice = (billing, planId, interval) =>
@@ -120,7 +120,7 @@ export function plansMonthsFreeWords(billing) {
 
 /**
  * The price the account pays for its plan now: a founding member's (or a founding trial's), else
- * a special offer's it took (GET /billing's `dealKept`, JOBS.md job 22), else the usual one.
+ * a special offer's it took (GET /billing's `dealKept`, HISTORY.md job 22), else the usual one.
  */
 export const currentPrice = (billing, interval = billing?.interval || 'MONTH') =>
   (hasFoundingPrice(billing?.founding) && foundingPrice(billing.founding, billing.plan, interval, billingCurrency(billing))) ||
@@ -134,7 +134,7 @@ export const extraMapPrice = (billing, interval) => {
   return sentPrice(billing?.prices, currency, (prices) => prices.extraMap?.[plan]?.[interval]) ?? extraMapPriceIn(plan, interval, currency);
 };
 
-/** "An extra map is £3.99 a month or £39.00 a year." for the account's plan. */
+/** "An extra map is £2.99 a month or £29.00 a year." for the account's plan. */
 export const extraMapSentence = (billing) => {
   const currency = billingCurrency(billing);
   return `An extra map is ${priceText(extraMapPrice(billing, 'MONTH'), 'MONTH', currency)} or ${priceText(extraMapPrice(billing, 'YEAR'), 'YEAR', currency)}.`;

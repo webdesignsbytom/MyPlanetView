@@ -50,7 +50,7 @@ export async function recordTrialFromStripe(userId, sub, state, now = new Date()
 
 /**
  * The account's trials that have ended, by what its subscription now is (`state`,
- * subscriptionStateFrom's; docs/JOBS.md job 21): PAID once its first payment is taken, CANCELLED
+ * subscriptionStateFrom's; docs/history/HISTORY.md job 21): PAID once its first payment is taken, CANCELLED
  * once it ended or left the plan (utils/priceNumbers.js trialEnding). -> `[{ plan, outcome }]`
  * of those closed now
  */

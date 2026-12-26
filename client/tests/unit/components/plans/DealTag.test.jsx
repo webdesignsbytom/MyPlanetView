@@ -1,4 +1,4 @@
-// A special offer's note in the map's notes (components/plans/DealTag.jsx; JOBS.md job 22): what
+// A special offer's note in the map's notes (components/plans/DealTag.jsx; HISTORY.md job 22): what
 // it is, its last day, "See my offer", read again when the plan changes in this tab, closed for
 // the day.
 import React from 'react';

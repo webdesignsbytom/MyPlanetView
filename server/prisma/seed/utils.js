@@ -71,7 +71,7 @@ export async function wipeDatabase() {
     prisma.mediaItem.deleteMany(),
     prisma.appEvent.deleteMany(),
     prisma.contactForm.deleteMany(),
-    // Kept when an account goes (SET NULL), so wiped on its own (docs/JOBS.md job 21)
+    // Kept when an account goes (SET NULL), so wiped on its own (docs/history/HISTORY.md job 21)
     prisma.subscriptionRun.deleteMany(),
     // So are the cards free trials were started on (one free trial per card, 26 Dec 2026): left
     // behind, a re-seeded account trying Stripe's test card again would be refused

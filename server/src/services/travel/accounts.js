@@ -42,7 +42,7 @@ export { heirOf };
  * 3. Its other maps are deleted.
  * 4. Then the files of 2 and 3, in batches (one DeleteObjects per 1,000 files).
  * 5. Each friends challenge it started passes to the longest-standing person left in it, or
- *    goes when nobody else is (docs/JOBS.md job 23: an all-time one would otherwise never be
+ *    goes when nobody else is (docs/history/HISTORY.md job 23: an all-time one would otherwise never be
  *    finished). Its entries, proofs and results go with the account; win badges stay on the maps.
  * Rows always go before files: a failure leaves unused files for the daily clean-up,
  * never a photo pointing at a deleted file.

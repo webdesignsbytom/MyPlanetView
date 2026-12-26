@@ -65,7 +65,7 @@ async function catalogueData() {
 
 /**
  * The products as the shop's pages show them: each variant's price for one (a UK buyer's,
- * before postage) in `currency` (19 Dec 2026, JOBS.md job 5: its price in pounds at the day's
+ * before postage) in `currency` (19 Dec 2026, HISTORY.md job 5: its price in pounds at the day's
  * rate, utils/shopCurrency.js), its print file, whether it can be had, and whether the prices are Printful's
  * own today. Once Printful has answered, a variant it gave no price for isn't offered
  * (`available: false`, no price): Printful no longer makes it, or not for this store (its oak

@@ -18,7 +18,7 @@ import { COUNTRIES } from '../prisma/seed/data/countries.js';
 
 const keyOf = (name) => CAPITALS.find((capital) => capital.name === name)?.key;
 
-// The capital cities checklist (10 Dec 2026, docs/API.md "Capital cities", docs/JOBS.md job 19)
+// The capital cities checklist (10 Dec 2026, docs/API.md "Capital cities", docs/history/HISTORY.md job 19)
 describe('the capital cities list', () => {
   it('has each capital once, every one in a real place, with a real position', () => {
     expect(CAPITALS.length).toBeGreaterThan(220);

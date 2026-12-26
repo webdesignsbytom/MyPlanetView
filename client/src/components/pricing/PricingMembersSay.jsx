@@ -11,7 +11,7 @@ import { colouredInText, reviewSiteLine } from '@/utils/members/membersSay';
 import { SHOWN_MEMBER_WORDS } from '@/utils/members/shownMemberWords';
 
 /**
- * Under the plans (docs/JOBS.md job 15): how many countries members have coloured in (docs/API.md
+ * Under the plans (docs/history/HISTORY.md job 15): how many countries members have coloured in (docs/API.md
  * "Community counts"), then "What members say": the review site's rating, members' quotes and
  * their reviews (utils/data/membersSayData.js). Each part shows only once there's something
  * real: no quotes, reviews or review site, no card; a count below the server's minimum, no line.

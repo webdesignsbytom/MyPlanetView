@@ -32,11 +32,11 @@ const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[co
 // 1.17.0 (17 Dec 2026): special offers emails, only with a yes, and the record of that answer;
 // the terms' "Special offers"
 // 1.18.0 (19 Dec 2026): offer cards seen are counted as clicks are, by offer, day and place
-// 1.19.0 (19 Dec 2026): prices in five currencies, the account's kept once it pays (JOBS.md job 5);
+// 1.19.0 (19 Dec 2026): prices in five currencies, the account's kept once it pays (HISTORY.md job 5);
 // the founding members' card among a member's own photos, and its analytics; a free trial's and a
-// payment's analytics say monthly or yearly (JOBS.md job 21)
+// payment's analytics say monthly or yearly (HISTORY.md job 21)
 // 1.20.0 (20 Dec 2026): friends challenges count much more from the map, show the photos people add
-// as proof to the others in them, and keep each person's final place (JOBS.md job 23)
+// as proof to the others in them, and keep each person's final place (HISTORY.md job 23)
 // 1.21.0 (21 Dec 2026): your content is never used in our own marketing, said plainly (the user's
 // wish, for the home page's promise; docs/business/SELLING-POINTS.md "Your photos are yours")
 // 1.22.0 (25 Dec 2026): First Class videos are kept by Mux, no longer Cloudflare Stream
@@ -47,9 +47,11 @@ const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[co
 // (the user: not a limited company; Byte Toast Studio is only the developer credit)
 // 1.26.0 (26 Dec 2026): the page-speed reports (utils/seo/vitals.js, sent since 14 Nov) named among
 // what Google Analytics counts (audit 4, L1; the user's wording)
+// 1.27.0 (26 Dec 2026): our own cards among your photos while no partner offer runs, and the
+// record of the parts of your map opened, kept in your browser only (utils/plans/houseCards.js)
 export const LEGAL_VERSION = {
   lastUpdated: '2026-12-26',
-  version: '1.26.0',
+  version: '1.27.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -77,7 +79,7 @@ export const ANALYTICS_EVENT_WORDS = [
   {
     events: ['view_promotion', 'select_promotion'],
     words:
-      'seeing and choosing what a bigger plan would give when you reach a plan’s limit or ask under an ad (which limit, or that it was the ads, never the place), and seeing and pressing our own card about the founding members’ price among your photos (that it was that card)',
+      'seeing and choosing what a bigger plan would give when you reach a plan’s limit or ask under an ad (which limit, or that it was the ads, never the place), and seeing and pressing our own cards among your photos, such as the founding members’ price, the shop or a part of the site to try (which card)',
   },
   { events: ['begin_checkout', 'purchase'], words: 'starting and completing a payment (the plan and whether monthly or yearly, or that it was a print from the print shop, its price and currency)' },
   { events: ['redeem_gift'], words: 'redeeming a gift (the plan)' },
@@ -157,7 +159,7 @@ export const TermsSectionsArray = [
     group: 'agreements',
     content: [
       `${PLANS.FREE.name} is free. ${PAID} are paid plans, by the month or by the year, and you can add extra maps to any plan. The prices are on the Pricing page, and the price shown at checkout, including any VAT that applies, is what you pay.`,
-      // Prices in each visitor's currency (docs/API.md "Prices in your currency"; JOBS.md job 5)
+      // Prices in each visitor's currency (docs/API.md "Prices in your currency"; HISTORY.md job 5)
       `Our prices are set in ${CURRENCY_LIST}, each its own amount rather than a conversion. We show the one that suits where you are, and you can choose another on the Pricing page. Once you pay for anything, your account keeps that currency for every later payment, as our payment provider allows one currency per customer.`,
       'A map follows its owner’s plan: everyone who edits or views it gets that plan’s limits.',
       'Payments are handled by Stripe. Your card details go straight to them: we never see or store them.',
@@ -176,7 +178,7 @@ export const TermsSectionsArray = [
     ],
   },
   {
-    // Special offers for free members (JOBS.md job 22, 17 Dec 2026)
+    // Special offers for free members (HISTORY.md job 22, 17 Dec 2026)
     id: 'special-offers',
     title: 'Special offers',
     group: 'agreements',
@@ -243,7 +245,7 @@ export const TermsSectionsArray = [
     ],
   },
   {
-    // The print shop (JOBS.md job 20, 11 Dec 2026; docs/API.md "The print shop")
+    // The print shop (HISTORY.md job 20, 11 Dec 2026; docs/API.md "The print shop")
     id: 'print-shop',
     title: 'The print shop',
     group: 'agreements',
@@ -438,6 +440,7 @@ export const PrivacySectionsArray = [
       'Opening an offer goes through our server, which adds one to a count for that offer, that day and where the card was (a photo gallery, a slideshow, a country guide or the Travel Desk). We record nothing about who clicked: no account, map, share link or time of day.',
       'In the same way, a card that has been on your screen for a second adds one to a count of how often it was seen, for that offer, that day and where it was. Your browser sends only the offer and where it showed: nothing about you, your map or the page, and no cookie.',
       'The partner sees the place and, for a trip you are planning, the dates in the link, so their search starts there, but not the page you came from. What happens on their site is covered by their own privacy policy.',
+      'Until partner offers are running, the first card among your own photos on the free plan may be one of our own instead, marked as ours rather than “Ad”: our plans, the shop, gifts, the daily landmark game, or a part of your map you haven’t opened yet. Which parts you have opened is remembered in your browser only and never sent to us.',
     ],
   },
   {

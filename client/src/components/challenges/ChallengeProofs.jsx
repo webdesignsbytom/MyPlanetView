@@ -11,7 +11,7 @@ import { countWords } from '@/utils/challenges/challengeWords';
 import { formatDay } from '@/utils/functions/dates';
 
 /**
- * The photos people added as proof, newest first (docs/JOBS.md job 23, the user's wish: "the proof
+ * The photos people added as proof, newest first (docs/history/HISTORY.md job 23, the user's wish: "the proof
  * should be added to the challenge as a photo"): each photo as a share link's viewer sees it
  * (never where it was taken), who added it, the thing it ticks or the result's number, their few
  * words and the day it was taken. Your own, or any for the challenge's starter, can be taken off

@@ -41,7 +41,7 @@ export async function recordTrialInDB({ userId, plan, startedAt, endsAt }) {
 }
 
 /**
- * A trial ended (docs/JOBS.md job 21): `outcome` PAID or CANCELLED, once. -> true when written
+ * A trial ended (docs/history/HISTORY.md job 21): `outcome` PAID or CANCELLED, once. -> true when written
  */
 export async function endTrialInDB({ id, endedAt, outcome }) {
   const { count } = await prisma.planTrial.updateMany({ where: { id, endedAt: null }, data: { endedAt, outcome } });

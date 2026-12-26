@@ -1,5 +1,5 @@
 // Which currency an account sees prices in and pays in (docs/API.md "Prices in your currency";
-// JOBS.md job 5, 19 Dec 2026): the one it's billed in once it has paid (fixed for good: Stripe
+// HISTORY.md job 5, 19 Dec 2026): the one it's billed in once it has paid (fixed for good: Stripe
 // won't change a customer's currency), else the one it asks for (the picker's choice, or what the
 // page showed it), else the one its profile keeps, else the browser's guess, else US dollars
 // (utils/constants/plans.js chooseCurrency).

@@ -11,7 +11,7 @@ const ANY = '';
 
 /**
  * "Tagged": narrows a photo picker to one of the map's tags (docs/API.md "Photo tags and search";
- * 15 Dec 2026, docs/JOBS.md job 11: making a slideshow, a postcard's own photo). `source` is the
+ * 15 Dec 2026, docs/history/HISTORY.md job 11: making a slideshow, a postcard's own photo). `source` is the
  * picker's list (`{ mapId }` or `{ shareCode }` among its filters); `value` the tag chosen, '' for
  * any (`wide`: the whole width of its column, as in the postcard maker). Nothing shows on a map with no tags yet, nor for a list that isn't a map's (a trip's alone).
  */

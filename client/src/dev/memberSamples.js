@@ -1,6 +1,6 @@
 // Sample members' words for the test site (the user, 9 Dec 2026: "just add some samples data for
 // this test site"): made-up quotes, reviews, a review site's rating and a count, so the Pricing
-// and home pages can be seen with what members say on them (docs/JOBS.md job 15; docs/API.md
+// and home pages can be seen with what members say on them (docs/history/HISTORY.md job 15; docs/API.md
 // "Community counts").
 //
 // Development only (`npm run dev`, `npm run dev:mock`), and only while

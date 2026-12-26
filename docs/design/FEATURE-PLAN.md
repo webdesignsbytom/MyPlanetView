@@ -1,6 +1,6 @@
 # My Planet View: feature plan
 
-What's still to build or decide: what's left of features already built, the ideas not built yet, the open decisions and the risks. Every open item is also on [todo.md](todo.md), the one list of everything left; this file keeps their background. A job being built has its plan in [JOBS.md](JOBS.md). When something here is built, its entry moves to [HISTORY.md](HISTORY.md).
+What's still to build or decide: what's left of features already built, the ideas not built yet, the open decisions and the risks. An idea agreed becomes a job on [todo.md](../todo.md), with its plan there. When something here is built, its entry moves to [HISTORY.md](../history/HISTORY.md).
 
 Everything built is in [HISTORY.md](HISTORY.md): the build log, the plans and decisions the features were built from (the tiers, ads, the passport, moments, sharing links and the rest) and the ideas built. Code and docs that cite this file's old sections ("FEATURE-PLAN.md, "Ads by tier"") find them there under the same headings. How the site works now is [design/site-design.md](design/site-design.md) and [API.md](API.md); what to say about it, [business/SELLING-POINTS.md](business/SELLING-POINTS.md); the launch and the year after it, [launch/GO-LIVE.md](launch/GO-LIVE.md).
 
@@ -11,7 +11,7 @@ Last updated: 10 December 2026.
 - **The visited-country animation on the map itself:** a country marked visited or lived in fills in with its colour (or is scratched off) and its star sticker is pressed on like a stamp, a plain change with reduced motion. ("Where have you been?" celebrates each country it adds in turn since 22 Dec 2026, the user's choice, instead of one summary screen.) The celebration screen and the map reveal video are built (HISTORY.md, "A visited-country animation").
 - **The 3D landmark models on the world map,** once zoomed in really far (the user's wish: not before), and perhaps on the landmark cards and passport stamps.
 - **Collector's counts:** the Travelers' Century Club's 330 places and NomadMania's regions, once each says we may use its list. The UN's 193 are built.
-- **Capital cities:** Israel's, Palestine's and Western Sahara's wait on the guides' wording (todo.md, section 3).
+- **Capital cities:** Israel's, Palestine's and Western Sahara's wait on the guides' wording (WAITING-ON-YOU.md, proofreading).
 - **The passport's travellers page:** a count of countries for each traveller, and a photo uploaded just for the passport (today it's one of the map's photos).
 - **Life's One Shots:** a photo per traveller on a family's map, and the share picture of the lists using your own photos (drawing the private bucket's photos on a canvas needs its CORS checked for real first).
 - **Vs mode:** the travellers of a family's map against each other, inviting by email, and the starter removing someone. **Friends challenges:** inviting by email, and the starter removing someone.
@@ -29,6 +29,93 @@ Last updated: 10 December 2026.
 ## Ideas not built yet
 
 From the talks on what else could compete (21 and 22 Nov 2026), a look at the competition (23 Nov 2026), the talk on reaching 1,000 paying members (7 Dec 2026) and the user's own additions. The ones being built as jobs say so; the rest wait for the user's go-ahead.
+
+**The short list** (moved from todo.md, 26 Dec 2026; none agreed or scheduled):
+
+**The map's look**
+- Quick colour options for the map's countries: Scandi soft and Sunset first, picked in one press ("Quick colour options for the map's countries"; pictures in `Design Files/MyPlanetView/Quick map colours/`).
+
+**Selling and keeping members**
+- Count who reaches a limit: the admin overview counts the free accounts that hit a plan limit, and how many then paid.
+- More of our own cards in the gallery's empty ad slots (the founding members' card is built): "No ads with Business", a gift year, the print shop or the poster.
+- Selling the gallery's ad space to anyone who pays (affiliates kept for the Travel Desk): count how often each card is seen, a report for the advertiser, a page with the prices, and an agreement ([business/ADS-AND-AFFILIATES.md](../business/ADS-AND-AFFILIATES.md) section 4).
+- The Pricing page saying "Business keeps your original photos, as you took them".
+- A creator's own page: their code's sign-ups, free months, paying followers and payouts.
+- R2's cheaper Infrequent Access storage for originals, which are rarely opened.
+- An unlimited plan above First Class, or First Class with no photo cap and storage sold as an add-on.
+- Gift codes in bulk for travel agents, tour operators and wedding planners.
+- Flight deals for your "want to go" countries, a monthly email through a flights affiliate.
+- Reviews collected on the site, every one shown, so review markup could earn stars in search (below).
+- Sponsored challenges paid for by tourism boards.
+- A honeymoon fund on a couple's planned trip.
+
+**Sharing**
+- Share links that stop working on a date, or ask for a password.
+- A travel goals card ("My travel goals for 2027") and a countdown card ("23 days until Japan"), in the story shape too.
+- Your life in travel by age ("20 countries by 30"), as a chart and a share card.
+- A fly-through video of a trip or a year.
+- The travel videos with the turning 3D models, and music.
+- A map made as a present: children build their parents' map, then hand it over.
+
+**The map**
+- The visited-country animation on the map itself (the country filling in, its star pressed on), and one summary screen after "Where have you been?".
+- The 3D models on the world map when zoomed in really far; the hidden ones on the country maps once zoomed in far enough not to overlap; perhaps on the landmark cards and passport stamps.
+- Christmas map extras: a bow instead of the star; the poster, share card and year recap in a Christmas look; snow "pillows" on each country, if they can be made fast; other seasons later.
+- Photos on the country maps: a photo's location marks its state, and shows as a dot (editors only).
+
+**Photos, trips and keepsakes**
+- Photo albums by place inside a country, so Bali's photos aren't just Indonesia's: by state or province, by town, or the pins as albums (below).
+- A pin's visit on a trip, its photos joining the trip.
+- "How your photos are organised" in the photo album's empty state or the tips (the FAQ answer is built).
+- A photo with no position taking the country of its trip's stop that day.
+- A note when a photo's trip never went to its country, offering to add the stop.
+- A trip's photos by day, beside its moments.
+- More in the "Plan a trip" panel (a panel of its own since 15 Dec 2026, with room to spare; it asks only the name, dates and who's going, then opens the trip page): the stops added there, so a trip is planned in one place, and under each place when to go, from its country guide's best months. Your call on these or others.
+- Copy or move photos between maps you own.
+- Picking photos from a gallery for a print order, and videos as MP4 downloads if people ask.
+- Time capsules: a note sealed on the map until a date.
+- Then and now: two photos of one spot years apart, with a slider between them.
+- Write my trip's story: an AI draft from the stops, dates and moments.
+- A legacy contact, and memorial maps.
+- A calendar feed of planned trips.
+- Life's One Shots: a photo per traveller on a family's map, and the lists' share picture using your own photos.
+- The passport's travellers page: countries per traveller, and a photo uploaded just for it.
+
+**Collecting and counting**
+- National parks as a collection, the US's 63 first.
+- The Travelers' Century Club's 330 and NomadMania's regions as counts, once they say we may.
+- The bucket list's maybe ideas (below, "A bucket list").
+- Vs mode: a family map's travellers against each other, inviting by email, and the starter removing someone.
+- Friends challenges: inviting by email, and the starter removing someone.
+- Editors seeing who else has access to a map.
+- Child logins a parent manages, with no email address, if asked for.
+
+**Bringing travels in**
+- Import from Google Maps Timeline.
+- Switch from other map apps: Visited, Been, or a pasted list of countries.
+- The photo scan of a whole photo library, beyond job 17's folder.
+- The photo scan on phones, once we've checked what each phone's photo picker keeps of the location.
+- The photo scan suggesting trips from photos close together in time.
+- Other languages: Spanish, French, German and Dutch.
+
+**The look**
+- The "This map can't be opened" screen's look for a map not found: the lost luggage tag, to judge (a dev page for each of its three reasons: `/dev/map-error/session`, `/not-found`, `/offline`; the boarding pass and the departures board are liked; more ideas in below, "Left from features already built").
+- Ivory cards on the atlas pages, or your own direction: keep the blue page and change the bar's and footer's colours.
+- An animated world map on the home page (from before the globe; you mentioned "that humming bird").
+
+**Things to sell** ([business/PRINT-SHOP.md](../business/PRINT-SHOP.md))
+- Later in the print shop (job 20, after the poster, postcards and photo products): prints of the country posters, photo books (Gelato), a child's travel book, and the map on a tote bag or fridge magnet.
+- A logo shop, which needs a simple one-colour mark first.
+- Scratch-off maps with no stock: an affiliate link, a dropshipper, or our own printed poster of your map.
+
+**Getting the word out** (GO-LIVE sections 8 and 10)
+- A beta group of 50 to 100 people with First Class free, four weeks before launch. It also gives the Pricing and home pages their quotes: each one's words, first name, where they're from and plan go in `client/src/utils/data/membersSayData.js` with the day and way they said yes (the file says how). Nothing shows until there's one.
+- Instagram's "Add Yours" sticker: "How many countries have you been to?" with the story card.
+- Free printable checklists for Pinterest: every country, the US states, the World Heritage Sites.
+- A yearly travel report from all maps, with nobody named (needs a line in the privacy policy first).
+- A short email each week to travel agents and wedding planners, once bulk gift codes are built.
+- Guest spots on travel podcasts and indie-founder podcasts.
+- Seasonal pushes: Valentine's Day, Mother's and Father's Day, World Heritage Day, Black Friday.
 
 **Quick**
 - **The home page's top on a phone, less blue** (25 Dec 2026, the user: "its all a bit blue heavy and boring on phones", as a phone's first screen shows only the words and tickets, the photos further down; Claude's ideas, none picked yet):
@@ -52,14 +139,14 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
 - **A photo on a trip that never went there** (15 Dec 2026, the same talk): a photo's trip and its country aren't checked against each other, so a photo of Rome can sit on a trip whose only stop is Paris. When they differ, say so in the photo's edit form and offer to add the country as a stop.
 - **The hidden landmark models when zoomed in** (25 Nov 2026, from the user's question "why are 211 hidden?"): the models kept off a country map (`onMap: false`, as their picture overlaps a more famous one's in the opening view) drawn once the map is zoomed in far enough that they no longer overlap, as small places' names appear by zoom. Check the overlaps again after the HQ remake: its pictures are shaped differently.
 - **Ivory cards on the atlas pages** (3 Dec 2026, Claude's suggestion when the user found the atlas look too blue; 4 Dec 2026, the user: likes it, may come back to it later): the cards (the boarding pass, `PaperCard`, `PageTitleCard`) as clean ivory paper with navy lettering, a deeper gold for edges and small print, and the burgundy button, on the navy, so a card looks like a postcard on a dark desk. Mocked up on the contact page: the user's `Design Files/MyPlanetView/My Planet View contact colours` folder, with the CSS that drew it (`1-ivory-cards.css`). A big job: every card, dialog and form on the atlas pages changes, and their contrast needs checking again. Turned down the same day: the navy cards on a chestnut ground (the user: "hate chestnut") or a bottle-green one. The user's own direction instead: keep the blue page and change the bar's and footer's colours.
-- **A link-in-bio address** (7 Dec 2026, Claude's suggestion while talking over the goal of 1,000 paying members): `myplanetview.me/@name`, a short public address for a map that's shared by link, made for Instagram and TikTok bios: the map, its counts and "Make your own map". People already put their country count in their bios, and apps such as Globe exist only to make that link. Builds on the share link (`/shared/:code`), with a chosen name in place of the code. **The plan: [JOBS.md](JOBS.md) job 9.**
-- **Prices in the visitor's own money** (7 Dec 2026; the user: "worldwide always"): the site charges and shows pounds only. Stripe's Adaptive Pricing shows Checkout in the customer's currency and covers new subscriptions (a Dashboard setting; the customer pays about 2 to 4% for the conversion; Stripe's test over 1.5M subscription checkouts reported 17.7% more lifetime value per subscription). Check it works with the free month's trial and the invite offer's coupon. Then the Pricing page in the visitor's currency too, as an estimate from the same rates. **Decided 7 Dec 2026 (the user):** our own round prices in each currency instead (Stripe's `currency_options` on each price, not Adaptive Pricing), chosen by where the visitor is, with a currency picker on the Pricing page. **The plan: [JOBS.md](JOBS.md) job 5.**
+- **A link-in-bio address** (7 Dec 2026, Claude's suggestion while talking over the goal of 1,000 paying members): `myplanetview.me/@name`, a short public address for a map that's shared by link, made for Instagram and TikTok bios: the map, its counts and "Make your own map". People already put their country count in their bios, and apps such as Globe exist only to make that link. Builds on the share link (`/shared/:code`), with a chosen name in place of the code. **The plan: [todo.md](../todo.md) job 3.**
+- **Prices in the visitor's own money** (7 Dec 2026; the user: "worldwide always"): the site charges and shows pounds only. Stripe's Adaptive Pricing shows Checkout in the customer's currency and covers new subscriptions (a Dashboard setting; the customer pays about 2 to 4% for the conversion; Stripe's test over 1.5M subscription checkouts reported 17.7% more lifetime value per subscription). Check it works with the free month's trial and the invite offer's coupon. Then the Pricing page in the visitor's currency too, as an estimate from the same rates. **Decided 7 Dec 2026 (the user):** our own round prices in each currency instead (Stripe's `currency_options` on each price, not Adaptive Pricing), chosen by where the visitor is, with a currency picker on the Pricing page. **The plan: [HISTORY.md](HISTORY.md) job 5.**
 - **The yearly price first** (7 Dec 2026, the talk on reaching 1,000 paying members): the Pricing page shows the monthly price big and the yearly one under it, and the account page's choice starts on monthly (`AccountPlanSection`, `ExtraMapDialog`). Show the yearly price as a month ("£4.00 a month, paid yearly") with "about four months free" (15 Dec 2026: the new prices), and start the choice on yearly. Yearly members leave less often, which matters for keeping 1,000.
 - **Our own cards in the gallery's ad slots until advertisers join** (19 Dec 2026, Claude's suggestion when the user asked about ads in the gallery): the gallery's ad slots (`PhotoGrid`'s offer slots, every 12 photos on Economy, and the slideshow's end card) stay empty until an offer is imported. Meanwhile each slot could show one of our own cards instead: "No ads with Business", a gift year, the print shop or the poster, in the offer card's look and marked as ours, never "Ad".
 - **Selling the gallery's ad space directly** (19 Dec 2026, the user: "i thought the ads in the gallery were just supposed to be anyone we could get to pay us for ad space. the travel desk and stuff would be affiliates"): as built, the gallery cards, the slideshow's end card, the Travel Desk and the guides' cards all show the same travel offers (`AffiliateOffer`, each with its placements), and only affiliate partners are planned. An advertiser who pays for space can already be entered as an offer with only the `GALLERY` and `SLIDESHOW` placements: a picture, words, a link, its countries, start and end dates and a weight, with clicks counted per day. Missing for selling space: counting how often each card is seen (advertisers pay per thousand views), a report to send them, a page saying the space is for sale with its prices, and an advertiser's agreement (invoicing needs nothing built: Stripe's one-off invoices). Never anything about the person or their photos sent to the advertiser. The plan, the partners and the rules: [business/ADS-AND-AFFILIATES.md](business/ADS-AND-AFFILIATES.md).
 - **Count who reaches a limit** (7 Dec 2026, the talk on reaching 1,000 paying members, on whether to lower Economy's 30 photos a country): the admin overview counts the free accounts that have hit a plan limit (a country's photos, saved slideshows, a locked postcard tab) in the last 30 days, and how many of them then paid. If few reach 30, a lower number won't sell more plans either. Fits beside the admin overview's "Where sign-ups come from" funnel (built, job 3).
-- **Emails that keep people** (7 Dec 2026, Claude's suggestion when the user asked what else could help reach 1,000 paying members; the user: "we need a doc with email plan to get people to stay"): the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md), built as [JOBS.md](JOBS.md) job 13.
-- **Pause instead of cancel, and ask why** (7 Dec 2026, the talk on reaching 1,000 paying members; the user agreed members must be kept, and **agreed** this, 7 Dec 2026: "yes offer pause instead of cancel"): people travel in bursts. Before the cancel goes through, offer a pause of 1 to 3 months (Stripe can pause payments) or a move to yearly, and ask one question: why. A trial cancelled gets one offer to stay. In [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md) section 4, built as [JOBS.md](JOBS.md) job 13.
+- **Emails that keep people** (7 Dec 2026, Claude's suggestion when the user asked what else could help reach 1,000 paying members; the user: "we need a doc with email plan to get people to stay"): the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md), built as [todo.md](../todo.md) job 4.
+- **Pause instead of cancel, and ask why** (7 Dec 2026, the talk on reaching 1,000 paying members; the user agreed members must be kept, and **agreed** this, 7 Dec 2026: "yes offer pause instead of cancel"): people travel in bursts. Before the cancel goes through, offer a pause of 1 to 3 months (Stripe can pause payments) or a move to yearly, and ask one question: why. A trial cancelled gets one offer to stay. In [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md) section 4, built as [todo.md](../todo.md) job 4.
 - **Reviews collected on the site, for stars in search** (9 Dec 2026, Claude's suggestion when the user asked why the quotes have no review markup): members rate the site from their account page, and every review is shown, none picked out. Only then could review markup earn stars in Google (on the plans as a product, not the business: Google gives no stars to a business's reviews of itself on its own site, nor to reviews copied from Trustpilot). Check Google's review snippet rules at the time.
 - **A travel goals card, and a countdown card** (7 Dec 2026, the talk on reaching 1,000 paying members): "My travel goals for 2027" from the wish list and planned trips, for January's posts, and "23 days until Japan" from the trip countdown; both in the story shape too (the share card's `format: 'story'`, built 10 Dec 2026).
 
@@ -119,7 +206,7 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
 - **Copy or move photos between maps** (25 Nov 2026, the user's wish): travel copies (built 19 Nov) only take photos from a family's map to your own, with approval. Wanted: copy or move chosen photos between maps you own or co-own (no approval: you manage both), and copy to a map you edit (you could upload there anyway). Sending copies to someone else's map would be travel copies the other way round, approved by them. Reuses the travel copies' R2 copy, caps and `copiedFromId`. A move is a copy then a delete (a photo never changes map), so its theme entries, moment links, pin visits and stamp choices on the old map go; videos could move by changing their row alone, as Stream isn't keyed by map. To decide: a paid map's original copied onto an Economy map (Economy keeps a print copy instead; today's travel copies copy every size as it is). **Later** (the user, 26 Nov 2026: kept as a note for another time).
 - **Friends: what's left after sending a trip** (25 Dec 2026, the user's idea: "Friends list. Approved people. Tag a friend in a photo. Say you're on a trip together. They just have to login and press accept and get a copy saved on their account"). The core is built: "Send a copy" on a trip (docs/API.md "Sending a trip"). Still ideas: a "your people" picker in that dialog, built from who you already share with (map and trip members, accepted invites), with no friend requests and no social list. Also photo tags ("who's in this photo"), to choose which photos go. Never searchable by name (email only), nothing public, declining is silent.
 - **An unlimited plan** (25 Nov 2026, the user's wish: "a tier for adding any amount of anything"): a fourth plan above First Class (a name in the theme: "Private Jet"?), about twice its price: no photo cap per country, unlimited maps, no storage cap, under a fair-use line in the terms. The real cost is video (Cloudflare Stream bills stored minutes); photos are cheap on R2. Or instead: First Class with no photo cap, and storage sold as an add-on like extra maps. A top plan also makes First Class look the sensible choice.
-- **Tags on photos and videos, and a search of them** (7 Dec 2026, the user's question: "should we add tags to images and videos? so people could search by tags for images that match a theme"): a search box on the photo album that finds photos by what the map already knows about them (country, landmark, trip, year, a moment's kind such as a safari, dive or beach day, a One Shot's animal, the caption's words, the monthly themes entered), plus tags an editor adds: free text with suggestions (sunset, food, beach, family…), on one photo in the viewer or on many at once in the album. The results feed what's made from photos: "Play these" as a slideshow, a shared slideshow, a postcard's "Your photo", and the monthly theme's photo picker (photos tagged with the theme's word first). Tags are the map's, seen by whoever can see the photo (never hidden ones by viewers), and go with "Your data" and travel copies. Labels read from the picture itself (on the device, or a paid service) only later, if people don't tag. Claude's suggestion: free on every plan, as it makes a big map more worth keeping. **The plan: [JOBS.md](JOBS.md) job 11** (7 Dec 2026, the user: tags in a menu of their own that opens, never taking room in a gallery; visitors search them too; only owners, co-owners and editors change them; talked over as it's built).
+- **Tags on photos and videos, and a search of them** (7 Dec 2026, the user's question: "should we add tags to images and videos? so people could search by tags for images that match a theme"): a search box on the photo album that finds photos by what the map already knows about them (country, landmark, trip, year, a moment's kind such as a safari, dive or beach day, a One Shot's animal, the caption's words, the monthly themes entered), plus tags an editor adds: free text with suggestions (sunset, food, beach, family…), on one photo in the viewer or on many at once in the album. The results feed what's made from photos: "Play these" as a slideshow, a shared slideshow, a postcard's "Your photo", and the monthly theme's photo picker (photos tagged with the theme's word first). Tags are the map's, seen by whoever can see the photo (never hidden ones by viewers), and go with "Your data" and travel copies. Labels read from the picture itself (on the device, or a paid service) only later, if people don't tag. Claude's suggestion: free on every plan, as it makes a big map more worth keeping. **The plan: [HISTORY.md](HISTORY.md) job 11** (7 Dec 2026, the user: tags in a menu of their own that opens, never taking room in a gallery; visitors search them too; only owners, co-owners and editors change them; talked over as it's built).
 - **The Schengen counter as a public page** (7 Dec 2026, the talk on reaching 1,000 paying members; widening "A Schengen and visa days counter"): a free page with no sign-up counting the days used in any 180 from dates typed in; signing up keeps them as trips. The EU's new border checks keep it a common search for British, American and Australian travellers.
 - **National parks as a collection** (7 Dec 2026, the talk on reaching 1,000 paying members): the US's 63 national parks as a ticked list with stamps and badges, a big hobby in America; other countries' parks later. Never use the name of the parks' own stamp-book programme.
 - **Gift codes in bulk for businesses** (7 Dec 2026, the talk on reaching 1,000 paying members): travel agents, tour operators and wedding planners buy 10 to 500 years of Business or First Class at a lower price per code, to give their customers ("a year of your travel map with every honeymoon booked"). Every code redeemed is a paying member. A one-off Checkout with a quantity, the codes emailed as a list, and the admin's gifts page listing them.
@@ -156,7 +243,7 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
   - **Only the customer's own pictures:** never the landmark photos from Commons, whose licences ask for credit and share-alike.
   - **To check first:** the terms (you own what you print, refunds and reprints for misprints), the privacy policy (a chosen photo goes to the printer), physical goods' VAT (docs/business/VAT.md, question 8), and the poster art's rights (the launch checklist) before the country posters go on products.
 
-  It covers most of this list: the poster, prints of the country posters, the logo shop, printed postcards and the map on more things. **The plan: [PRINT-SHOP.md](business/PRINT-SHOP.md)** (29 Nov 2026, the user's request), built as [JOBS.md](JOBS.md) job 20 (11 Dec 2026).
+  It covers most of this list: the poster, prints of the country posters, the logo shop, printed postcards and the map on more things. **The plan: [PRINT-SHOP.md](business/PRINT-SHOP.md)** (29 Nov 2026, the user's request), built as job 20 (11 Dec 2026, [HISTORY.md](../history/HISTORY.md)).
   - **Ideas from the talk of 10 Dec 2026** (Claude's suggestions): send it as a gift (another address, a gift note, no prices in the parcel; the user, the same day: people abroad sending little travel gifts to their parents); "Get it printed" at the end of January's look-back and the year card; a country map poster (one country's own map with its states visited, from the country maps: US states posters sell well).
 - **The map as a printed poster, printed and posted:** the print-ready file is built (22 Nov 2026); ordering it through the site needs a print partner.
 - **Photo books** of a trip, a country, a year or a life.

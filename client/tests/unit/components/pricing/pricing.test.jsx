@@ -671,7 +671,7 @@ describe('PricingQuestions', () => {
   });
 });
 
-// A special offer the signed-in account was sent (JOBS.md job 22)
+// A special offer the signed-in account was sent (HISTORY.md job 22)
 describe('a special offer on the Pricing page', () => {
   const DEAL = { id: 'deal-1', percentOff: 25, endsAt: '2027-03-17T00:00:00.000Z', prices: FOUNDING.prices };
 

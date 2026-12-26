@@ -1,4 +1,4 @@
-// Friends challenges (docs/API.md, "Friends challenges"; docs/JOBS.md job 23): the challenges
+// Friends challenges (docs/API.md, "Friends challenges"; docs/history/HISTORY.md job 23): the challenges
 // you're in, one's leaderboard, starting, joining by a link, the map that counts, the proofs you
 // add, "seen", finishing an all-time one, leaving, and the starter's changes. Each function
 // returns the payload (`res.data.data`); errors keep the client's `friendlyMessage`.

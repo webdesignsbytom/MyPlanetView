@@ -1,5 +1,5 @@
 // @vitest-environment node
-// The price numbers (docs/JOBS.md job 21): the card's words, the mock's copy of the server's
+// The price numbers (docs/history/HISTORY.md job 21): the card's words, the mock's copy of the server's
 // counting (the same inputs give the same answers), and the mock's made-up year.
 import { describe, expect, it } from 'vitest';
 import * as server from '../../../../../server/src/utils/priceNumbers.js';
