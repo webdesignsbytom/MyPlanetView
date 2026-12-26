@@ -1,5 +1,6 @@
 // Shared by the integration tests: signed-in agents, photo uploads, clean-up.
 import request from 'supertest';
+import { afterAll } from 'vitest';
 
 // Every integration test imports this file, so the guard holds whichever config
 // runs them: they create and delete real rows, so never against a real database.
@@ -22,6 +23,15 @@ const { prisma } = await import('../../src/prisma.js');
 
 export { prisma };
 
+// One server for all of a file's agents, listening from the start (26 Dec 2026). Given the app,
+// supertest wraps it in one server per agent, and the request that starts it listening closes it
+// when that request ends: requests at the same moment on one agent (sameMoment.test.js) then had
+// a kept-alive connection cut under them (ECONNRESET in CI, 25 and 26 Dec). A server that is
+// already listening is never closed by a request.
+const server = app.listen(0);
+server.unref();
+afterAll(() => new Promise((resolve) => server.close(() => resolve())));
+
 // A trusted origin (better-auth checks it on cookie requests; CORS allows it)
 export const ORIGIN = 'http://localhost:5173';
 // Meets the password rules (src/utils/passwordRules.js)
@@ -36,7 +46,7 @@ export const testEmail = (label) =>
   `it-${RUN}-${++counter}-${String(label).replace(/[^a-z0-9]+/gi, '-')}@example.test`.toLowerCase();
 
 /** An anonymous visitor. */
-export const anon = () => request.agent(app).set('Origin', ORIGIN);
+export const anon = () => request.agent(server).set('Origin', ORIGIN);
 
 /** The payload of a `{ status, data }` reply. */
 export const data = (res) => res.body?.data;
@@ -49,7 +59,7 @@ export const data = (res) => res.body?.data;
 // "Prices in your currency"); `currency: null` sends none, as a browser that guessed nothing
 export async function signUp(label = 'user', { verified = true, currency = 'GBP' } = {}) {
   const email = testEmail(label);
-  const agent = request.agent(app).set('Origin', ORIGIN);
+  const agent = request.agent(server).set('Origin', ORIGIN);
   const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label, ...(currency ? { currency } : {}) });
   if (res.status !== 200) throw new Error(`Sign-up failed (${res.status}): ${JSON.stringify(res.body)}`);
   let user = await prisma.user.findUniqueOrThrow({ where: { email } });

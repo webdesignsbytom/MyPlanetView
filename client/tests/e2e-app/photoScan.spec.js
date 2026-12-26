@@ -137,7 +137,9 @@ test('on Economy, a full country meets the upgrade dialog', async ({ page }, tes
   await page.locator('[data-scan-folder]').setInputFiles(folder);
   // France is on the map already, with a first visit later than the photos: they date it
   await page.getByRole('button', { name: 'Make 10 Apr 2009 its first visit' }).click();
-  await expect(page.locator('[data-scan-saved]')).toBeVisible();
+  // Its words, not that they show: the page goes on to the upload by itself once the map has
+  // reloaded, closing this step (26 Dec 2026: toBeVisible missed that moment in CI)
+  await expect(page.locator('[data-scan-saved]')).toContainText('1 country given its first visit from your photos');
 
   // Room for one: the older goes, the other stays on the device
   await expect(upload(page, 'FR')).toHaveAttribute('data-scan-sends', '1');
