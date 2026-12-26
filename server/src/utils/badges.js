@@ -47,8 +47,9 @@ export const BADGES = Object.freeze([
   ...[1, 5, 15].map((need) => ({ key: `oneshots-wonders-${need}`, group: 'oneShots', measure: 'oneShotsWonders', need })),
   ...[1, 5, 15].map((need) => ({ key: `oneshots-journeys-${need}`, group: 'oneShots', measure: 'oneShotsJourneys', need })),
   { key: 'big-five', group: 'oneShots', measure: 'bigFive', need: 5 },
-  // Capital cities ticked "been here" (10 Dec 2026, docs/API.md "Capital cities"): every one
-  // ticked, a country's other capitals and territories' too
+  // Capital cities ticked "been here" (10 Dec 2026, docs/API.md "Capital cities"): each place
+  // once however many of its capitals are ticked, territories' too, the UK's four nations apart
+  // (26 Dec 2026, the user's rule)
   ...[5, 25, 50, 100].map((need) => ({ key: `capitals-${need}`, group: 'capitals', measure: 'capitals', need })),
   ...[100, 1000].map((need) => ({ key: `photos-${need}`, group: 'photos', measure: 'photos', need })),
   // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish: "1st item done, half

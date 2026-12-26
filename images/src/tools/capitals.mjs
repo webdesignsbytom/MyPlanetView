@@ -39,17 +39,18 @@ const cacheDir = resolve(argValue('--cache') || join(os.tmpdir(), 'mpv-capitals'
 // The UK's nations: their capitals are listed under the nation on a map that splits the UK
 const NATION_ITEMS = { XE: 'Q21', XC: 'Q22', XW: 'Q25', XI: 'Q26' };
 
-// Held back (the plan's default): the capitals of Israel and Palestine, and Western Sahara's,
-// wait on the country guides' Israel and Palestine wording (docs/todo.md section 3).
-const HELD_BACK = new Set(['IL', 'PS', 'EH']);
-
 // Place code -> the capitals to use instead of Wikidata's, main first (items): the Caribbean
-// Netherlands' item has none, so Bonaire's
-const OVERRIDES = { BQ: ['Q331584'] };
+// Netherlands' item has none, so Bonaire's; Western Sahara's has none either, so Laayoune (26 Dec
+// 2026, the user's choice, with Israel's Jerusalem and Palestine's East Jerusalem and Ramallah,
+// which come from Wikidata)
+const OVERRIDES = { BQ: ['Q331584'], EH: ['Q47837'] };
 // Capital items never to list (found wrong in the report)
 const LEAVE_OUT = new Set([]);
 // Item -> the name to show instead of Wikidata's English label (Oslo's had none on 10 Dec 2026)
 const NAMES = { Q585: 'Oslo', Q31026: 'Yaren' };
+// Item -> the position to use instead of Wikidata's: Jerusalem's falls in the city's east, which
+// the map draws as Palestine (East Jerusalem is Palestine's own capital), so Israel's is Zion Square
+const POSITIONS = { Q1218: { lat: 31.7821, lng: 35.2196 } };
 
 const UA = 'MyPlanetViewCapitals/1.0 (one-off build script)';
 const WIKIDATA = 'https://www.wikidata.org/w/api.php';
@@ -127,7 +128,7 @@ async function build() {
   for (const file of (await readdir(GUIDES)).filter((name) => name.endsWith('.json')).sort()) {
     const guide = JSON.parse(await readFile(join(GUIDES, file), 'utf8'));
     const item = guide.facts?.wikidata;
-    if (!item || HELD_BACK.has(guide.code)) continue;
+    if (!item) continue;
     places.push({ code: guide.code, item, nation: null });
   }
   for (const [nation, item] of Object.entries(NATION_ITEMS)) places.push({ code: 'GB', item, nation });
@@ -146,7 +147,7 @@ async function build() {
       if (byKey.has(key)) return; // London: the UK's (listed first) and England's
       const entity = entityOf.get(key);
       const name = NAMES[key] ?? entity?.labels?.en?.value;
-      const position = positionOf(entity);
+      const position = POSITIONS[key] ?? positionOf(entity);
       if (!name || !position) {
         problems.push(`${place.nation ?? place.code} ${key}: no ${name ? 'position' : 'name'}`);
         return;

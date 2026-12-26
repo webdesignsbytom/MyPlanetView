@@ -12,7 +12,7 @@ import { COUNTED_VISIT_STATUSES } from './travelValidation.js';
 import { isSpecialPlace } from './specialPlaces.js';
 import { countedCountryCodes } from './ukNations.js';
 import { inWindow, proofPhotoCounts } from './challenges.js';
-import { CAPITAL_SUGGESTION_KM, capitalByKey, capitalPlace } from './capitals.js';
+import { CAPITAL_SUGGESTION_KM, capitalByKey, capitalCountKey, capitalPlace } from './capitals.js';
 import { ONE_SHOT_BY_KEY } from './constants/oneShots.js';
 import { homeOf, tripDays, tripDistanceKm, untrippedKm } from './travelStats.js';
 import { DAY_MS } from './time.js';
@@ -73,17 +73,30 @@ function landmarkItems(measure, rows, window, unesco) {
     .map((id) => ({ key: id, at: earliest([shots.get(id), ticks.get(id)]), amount: 1, proved: shots.has(id), ref: { kind: 'landmark', landmarkId: id } }));
 }
 
-/** Capital cities ticked, backed by a photo within CAPITAL_SUGGESTION_KM of it. */
+/**
+ * Capital cities ticked, backed by a photo within CAPITAL_SUGGESTION_KM of it. A place counts once
+ * (capitalCountKey, 26 Dec 2026, the user's rule): on its first capital ticked in the window, and
+ * proved when a photo backs any of its capitals ticked.
+ */
 function capitalItems(rows, window) {
   const squares = rows.photoSquares ?? [];
   const near = (capital) =>
     squares.some((square) => distanceMeters(Number(square.lat), Number(square.lng), capital.lat, capital.lng) / 1000 <= CAPITAL_SUGGESTION_KM);
-  return (rows.capitalTicks ?? []).flatMap((tick) => {
+  const byPlace = new Map();
+  for (const tick of rows.capitalTicks ?? []) {
     const capital = capitalByKey(tick.capitalKey);
-    if (!capital || !inWindow(tick.createdAt, window)) return [];
+    if (!capital || !inWindow(tick.createdAt, window)) continue;
+    const at = new Date(tick.createdAt);
+    const kept = byPlace.get(capitalCountKey(capital));
+    if (kept) {
+      kept.proved = kept.proved || near(capital);
+      if (at < kept.at) kept.at = at;
+      continue;
+    }
     const ref = { kind: 'capital', capitalKey: capital.key, code: capitalPlace(capital, Boolean(rows.map?.splitUk)), name: capital.name };
-    return [{ key: capital.key, at: new Date(tick.createdAt), amount: 1, proved: near(capital), ref }];
-  });
+    byPlace.set(capitalCountKey(capital), { key: capital.key, at, amount: 1, proved: near(capital), ref });
+  }
+  return [...byPlace.values()];
 }
 
 /** Life's One Shots ticked (one list, or all): their "seen" day, else the day ticked. */

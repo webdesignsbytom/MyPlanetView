@@ -3,7 +3,7 @@
 // server's domain/challengeCounts.js reads its tables (rowsFromStore).
 import { isSpecialPlace } from '@/utils/map/specialPlaces';
 import { countedCountryCodes } from '@/utils/map/ukNations';
-import { capitalByKey, capitalPlace } from '@/utils/map/capitalRules';
+import { capitalByKey, capitalCountKey, capitalPlace } from '@/utils/map/capitalRules';
 import { ONE_SHOT_BY_KEY } from '@/utils/oneShots/oneShotItems';
 import { inWindow, proofPhotoCounts } from '@/utils/challenges/challengeRules';
 import { CAPITAL_SUGGESTION_KM, photoSquares } from './capitals';
@@ -68,12 +68,21 @@ function capitalItems(rows, window) {
   const squares = rows.photoSquares ?? [];
   const near = (capital) =>
     squares.some((s) => distanceKm({ latitude: Number(s.lat), longitude: Number(s.lng) }, { latitude: capital.lat, longitude: capital.lng }) <= CAPITAL_SUGGESTION_KM);
-  return (rows.capitalTicks ?? []).flatMap((tick) => {
+  const byPlace = new Map();
+  for (const tick of rows.capitalTicks ?? []) {
     const capital = capitalByKey(tick.capitalKey);
-    if (!capital || !inWindow(tick.createdAt, window)) return [];
+    if (!capital || !inWindow(tick.createdAt, window)) continue;
+    const at = new Date(tick.createdAt);
+    const kept = byPlace.get(capitalCountKey(capital));
+    if (kept) {
+      kept.proved = kept.proved || near(capital);
+      if (at < kept.at) kept.at = at;
+      continue;
+    }
     const ref = { kind: 'capital', capitalKey: capital.key, code: capitalPlace(capital, Boolean(rows.map?.splitUk)), name: capital.name };
-    return [{ key: capital.key, at: new Date(tick.createdAt), amount: 1, proved: near(capital), ref }];
-  });
+    byPlace.set(capitalCountKey(capital), { key: capital.key, at, amount: 1, proved: near(capital), ref });
+  }
+  return [...byPlace.values()];
 }
 
 function oneShotItems(rows, window, list) {

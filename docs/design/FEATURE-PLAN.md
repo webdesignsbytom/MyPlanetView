@@ -4,36 +4,10 @@ What's still to build or decide: what's left of features already built, the idea
 
 Everything built is in [HISTORY.md](HISTORY.md): the build log, the plans and decisions the features were built from (the tiers, ads, the passport, moments, sharing links and the rest) and the ideas built. Code and docs that cite this file's old sections ("FEATURE-PLAN.md, "Ads by tier"") find them there under the same headings. How the site works now is [design/site-design.md](design/site-design.md) and [API.md](API.md); what to say about it, [business/SELLING-POINTS.md](business/SELLING-POINTS.md); the launch and the year after it, [launch/GO-LIVE.md](launch/GO-LIVE.md).
 
-Last updated: 10 December 2026.
-
-## Left from features already built
-
-- **The visited-country animation on the map itself:** a country marked visited or lived in fills in with its colour (or is scratched off) and its star sticker is pressed on like a stamp, a plain change with reduced motion. ("Where have you been?" celebrates each country it adds in turn since 22 Dec 2026, the user's choice, instead of one summary screen.) The celebration screen and the map reveal video are built (HISTORY.md, "A visited-country animation").
-- **The 3D landmark models on the world map,** once zoomed in really far (the user's wish: not before), and perhaps on the landmark cards and passport stamps.
-- **Collector's counts:** the Travelers' Century Club's 330 places and NomadMania's regions, once each says we may use its list. The UN's 193 are built.
-- **Capital cities:** Israel's, Palestine's and Western Sahara's wait on the guides' wording (WAITING-ON-YOU.md, proofreading).
-- **The passport's travellers page:** a count of countries for each traveller, and a photo uploaded just for the passport (today it's one of the map's photos).
-- **Life's One Shots:** a photo per traveller on a family's map, and the share picture of the lists using your own photos (drawing the private bucket's photos on a canvas needs its CORS checked for real first).
-- **Vs mode:** the travellers of a family's map against each other, inviting by email, and the starter removing someone. **Friends challenges:** inviting by email, and the starter removing someone.
-- **Creators:** a page of their own, with their code's sign-ups, free months, paying followers and payouts (the payouts are built, job 6; the admin's promo codes page has the counts).
-- **Travel videos:** the turning 3D models in a video, and music (none for now, for the licences).
-- **Print or download:** picking photos for a print order from a gallery, rather than a whole country or trip; videos as MP4 downloads from Mux (static renditions, at a cost), if people ask.
-- **Say what Economy does with originals on the Pricing page:** "Business keeps your original photos, as you took them". The uploader's and "Print or download"'s notes are built.
-- **The "This map can't be opened" screen:** ideas not used yet (its three looks are built: the expired boarding pass, the lost luggage tag and the departures board):
-  - a red rubber stamp slammed across the card at a tilt, "ENTRY REFUSED" or "RETURN TO SENDER", with the celebration's `stamp-slam` (motion-safe only);
-  - the loading screen's stamps behind it, still and faded, on the navy the other atlas pages have;
-  - something to do instead of a dead end: a random country's poster with "While you're here: where next?".
-- **Children:** child logins a parent creates and manages, without an email address, if asked for.
-- **Storage:** R2's Infrequent Access class ($0.01 per GB a month) for originals, which are rarely opened. It adds a fee each time a file is read and bills each file for at least 30 days.
-
 ## Ideas not built yet
 
 From the talks on what else could compete (21 and 22 Nov 2026), a look at the competition (23 Nov 2026), the talk on reaching 1,000 paying members (7 Dec 2026) and the user's own additions. The ones being built as jobs say so; the rest wait for the user's go-ahead.
 
-**The short list** (moved from todo.md, 26 Dec 2026; none agreed or scheduled):
-
-**The map's look**
-- Quick colour options for the map's countries: Scandi soft and Sunset first, picked in one press ("Quick colour options for the map's countries"; pictures in `Design Files/MyPlanetView/Quick map colours/`).
 
 **Selling and keeping members**
 - Count who reaches a limit: the admin overview counts the free accounts that hit a plan limit, and how many then paid.
@@ -57,12 +31,6 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
 - The travel videos with the turning 3D models, and music.
 - A map made as a present: children build their parents' map, then hand it over.
 
-**The map**
-- The visited-country animation on the map itself (the country filling in, its star pressed on), and one summary screen after "Where have you been?".
-- The 3D models on the world map when zoomed in really far; the hidden ones on the country maps once zoomed in far enough not to overlap; perhaps on the landmark cards and passport stamps.
-- Christmas map extras: a bow instead of the star; the poster, share card and year recap in a Christmas look; snow "pillows" on each country, if they can be made fast; other seasons later.
-- Photos on the country maps: a photo's location marks its state, and shows as a dot (editors only).
-
 **Photos, trips and keepsakes**
 - Photo albums by place inside a country, so Bali's photos aren't just Indonesia's: by state or province, by town, or the pins as albums (below).
 - A pin's visit on a trip, its photos joining the trip.
@@ -81,14 +49,6 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
 - Life's One Shots: a photo per traveller on a family's map, and the lists' share picture using your own photos.
 - The passport's travellers page: countries per traveller, and a photo uploaded just for it.
 
-**Collecting and counting**
-- National parks as a collection, the US's 63 first.
-- The Travelers' Century Club's 330 and NomadMania's regions as counts, once they say we may.
-- The bucket list's maybe ideas (below, "A bucket list").
-- Vs mode: a family map's travellers against each other, inviting by email, and the starter removing someone.
-- Friends challenges: inviting by email, and the starter removing someone.
-- Editors seeing who else has access to a map.
-- Child logins a parent manages, with no email address, if asked for.
 
 **Bringing travels in**
 - Import from Google Maps Timeline.
@@ -98,10 +58,6 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
 - The photo scan suggesting trips from photos close together in time.
 - Other languages: Spanish, French, German and Dutch.
 
-**The look**
-- The "This map can't be opened" screen's look for a map not found: the lost luggage tag, to judge (a dev page for each of its three reasons: `/dev/map-error/session`, `/not-found`, `/offline`; the boarding pass and the departures board are liked; more ideas in below, "Left from features already built").
-- Ivory cards on the atlas pages, or your own direction: keep the blue page and change the bar's and footer's colours.
-- An animated world map on the home page (from before the globe; you mentioned "that humming bird").
 
 **Things to sell** ([business/PRINT-SHOP.md](../business/PRINT-SHOP.md))
 - Later in the print shop (job 20, after the poster, postcards and photo products): prints of the country posters, photo books (Gelato), a child's travel book, and the map on a tote bag or fridge magnet.
@@ -260,19 +216,3 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
 
   Never call ours a "Scratch Map": it's Luckies' trademark.
 
-## Open decisions
-
-Still to decide (each is also in [WAITING-ON-YOU.md](WAITING-ON-YOU.md), with what the code does until then):
-- **Partners:** which affiliate partners and which print partner.
-- **VAT:** UK VAT decided (29 Nov 2026: not registered until £90,000 turnover). Still open: EU sales, handled yourself through the EU's non-Union OSS scheme or by a merchant of record.
-
-## Risks
-
-- **Small affiliate income at first.** Traffic has to come from the country pages, and SEO takes months.
-- **Affiliate programmes may turn down a new site.** Apply once the first country pages are live.
-- **The no-tracking promise is part of the pitch.** Adding an ad network script later would need a consent banner and would break that promise, so revisit the pitch before ever doing it.
-- **Writing culture and seasons for ~200 countries is a lot of work,** and errors are public. Publish in checked batches, each page with a "last checked" date.
-- **Video costs** grow with First Class use (Mux bills per minute stored, and per minute watched past 100,000 a month); each minute belongs to a paying member, but watch the bill.
-- **Unlabelled influencer posts** are the site's problem as well as theirs. Make labelling part of every agreement.
-- **VAT on EU sales** applies from the first sale. Sort it out before taking EU payments.
-- **Friends challenges show counts to other people.** Keep them opt-in, counts only.

@@ -10,7 +10,7 @@ import { earliestOf, passportPageOrder } from './passportOrder.js';
 import { isSpecialPlace, withParentPlaces } from './specialPlaces.js';
 import { countedCountryCodes } from './ukNations.js';
 import { COUNTED_VISIT_STATUSES, toDateOnly } from './travelValidation.js';
-import { capitalByKey, capitalPlace } from './capitals.js';
+import { capitalByKey, capitalCountKey, capitalPlace } from './capitals.js';
 import { tickYear } from './bucketList.js';
 
 const BADGE_BY_KEY = new Map(BADGES.map((badge) => [badge.key, badge]));
@@ -111,13 +111,18 @@ export const oneShotItems = (ticks) =>
 
 /**
  * The capital cities in the order ticked, as a story's items: `ticks` `[{ capitalKey, createdAt }]`
- * in that order; each in its place on the map (a UK capital in its nation on a split map).
+ * in that order; each in its place on the map (a UK capital in its nation on a split map). A place
+ * counts once (capitalCountKey, 26 Dec 2026): its first capital ticked stands for it.
  */
-export const capitalItems = (ticks, splitUk = false) =>
-  ticks.flatMap((t) => {
+export function capitalItems(ticks, splitUk = false) {
+  const counted = new Set();
+  return ticks.flatMap((t) => {
     const capital = capitalByKey(t.capitalKey);
-    return capital ? [{ key: capital.key, code: capitalPlace(capital, splitUk), on: toDateOnly(t.createdAt) }] : [];
+    if (!capital || counted.has(capitalCountKey(capital))) return [];
+    counted.add(capitalCountKey(capital));
+    return [{ key: capital.key, code: capitalPlace(capital, splitUk), on: toDateOnly(t.createdAt) }];
   });
+}
 
 /**
  * The bucket list's ticks in the order done, as a story's items: by the day done, else the day

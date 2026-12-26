@@ -1,33 +1,12 @@
 # To do
 
-The site's jobs, to build or fix. Going live: [launch/GO-LIVE.md](launch/GO-LIVE.md). Ideas: [design/FEATURE-PLAN.md](design/FEATURE-PLAN.md). Your decisions and proofreading: [WAITING-ON-YOU.md](WAITING-ON-YOU.md). When a job is done it comes off, and a line goes in [history/HISTORY.md](history/HISTORY.md).
-
 1. Add a pet to the passport?
 2. Guess a visitor's currency from their country (by address), not their time zone.
 3. Build a link-in-bio address: `myplanetview.me/@name` for a map shared by link.
-4. Build the emails that keep people, and pause instead of cancel. Waits on the legal review's email questions.
-5. Build reviews on Trustpilot: every paying member asked the same way, a link on the account page, the reviews on the Pricing page.
 6. Join the print shop to the map: the map's poster as a print, printed postcards, a photo ordered from the map. When you say.
-7. **(Claude)** Fix the site audit's open items ([audit.md](audit.md)): S1 and S2 wait on new releases of the Tailwind typography plugin and of Prisma 7, P1 on the page-speed reports.
 8. **(Claude)** After the promo photos, put the map's own country colours back: `node scripts/swap-country-colours.mjs classic` in `client/` (the site wears "promo", 05f, only for the photos; 23 Dec 2026, the user: "we dont want it on the site for real yet").
-9. **(Claude)** Every month, `npm audit` on both sides. The client's 2 moderate issues (audit.md S1) wait on the Tailwind typography plugin, which pins `postcss-selector-parser` at 6.0.10 (fixed in 6.1.6): update the plugin once a release moves past it.
-10. **(Claude)** The capital cities checklist's new count (26 Dec 2026, the user's decisions): one total of every place with a capital, 229 (plan below).
-
-Every job gets client unit tests, server unit and integration tests, and end-to-end tests; the mock mode gets its handler, and docs/API.md and docs/design/site-design.md are kept in step.
 
 ## Plans
-
-### 10. The capital cities checklist's count (job 19's defaults, decided 26 Dec 2026)
-
-The user's words: "as many check boxes there are for capital cities is how many a person should be able to get to. but some countries have multiple capitals and they should only count as 1. but the 4 uk countries should count as 1 each cos they are official capital cities." Then: Israel and Palestine "are both countries with their own capitals, we should have all working".
-
-- **One total, 229, in place of "of 193" plus "more":** every place with a capital counts once, territories included (Greenland, Puerto Rico, Taiwan, Vatican City…), and the UK as four (London, Edinburgh, Cardiff, Belfast).
-- **A country with several capitals keeps a box for each** (South Africa's Pretoria, Cape Town and Bloemfontein; Bolivia; Malaysia; Sri Lanka; Benin; Eswatini; Yemen; Montserrat; the Canaries), and ticking any of them counts the country once.
-- **Israel, Palestine and Western Sahara added:** Jerusalem; East Jerusalem and Ramallah (two boxes, either counts); Laayoune. Take `HELD_BACK` out of `images/src/tools/capitals.mjs` (Palestine's two need an override, and Jerusalem's item must not be dropped as a duplicate), then run it to write the server's and the client's lists.
-- **Never in the passport** (the user: "that's not how passports work").
-- Change together: `server/src/utils/capitals.js` `capitalCounts` and the client's `utils/map/capitalRules.js` (`countsForUn`, `unCapitalsToGo`, `capitalCountWords`), the badges' capital counts, the panel and `CollectorCounts` words, docs/API.md "Capital cities", the mock and its seed counts.
-
-**Tests:** both sides' rules (a place counted once whichever of its capitals is ticked, the UK's four apart, the total 229), the panel and counts in unit tests, and `tests/e2e-app/capitals.spec.js`.
 
 ### 2. The visitor's currency from their country (job 5)
 
