@@ -220,7 +220,7 @@ def dolerite(name, base, light):
     tint(mat, fac(mat, 5.0, 1.0, 3.0, 4.0), 0.54, 0.66, 0.45, '#76664f')
     tint(mat, fac(mat, 1.1, 1.0, 4.0, 5.0), 0.58, 0.66, 0.6, '#a3a58f')
     tint(mat, fac(mat, 0.6, 9.0, 2.0, 6.0), 0.6, 0.7, 0.5, '#3d3b38')
-    return cavity(mat, 0.02, 0.35)
+    return cavity(mat, 0.02, 0.45)
 
 
 def sandstone(name, base, light, ao=0.55):
@@ -1155,8 +1155,8 @@ PINE = [[], [], []]
 prr = random.Random(23)
 stand = []
 for _ in range(2000):
-    u, v = prr.uniform(-35.0, -25.0), prr.uniform(-24.0, -6.0)
-    if math.hypot(u, v) > 34.5 or lough_q(u, v) < 1.25 or busy(u, v, 0.5) or any(math.hypot(u - a, v - b) < 1.9 for a, b, _h in stand):
+    u, v = prr.uniform(-35.0, -26.0), prr.uniform(-25.0, -10.0)
+    if math.hypot(u, v) > 34.5 or lough_q(u, v) < 1.25 or busy(u, v, 0.5) or v > VF(u) - talus_len(u) - 1.5 or any(math.hypot(u - a, v - b) < 1.9 for a, b, _h in stand):
         continue
     stand.append((u, v, prr.uniform(7.5, 11.0)))
     if len(stand) >= 14:
