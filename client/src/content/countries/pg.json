@@ -8,8 +8,7 @@
   "overview": [
     "Papua New Guinea covers the eastern half of the island of New Guinea and some 600 smaller islands, with a population estimated at well over ten million and more than 800 languages, more than any other country. Most people live in rural villages, many reachable only on foot or by small plane, and clan and custom shape daily life. Port Moresby, the capital, has no road link to most of the country, the Highlands included.",
     "The Highlands, around Goroka and Mount Hagen, are cool valleys of gardens and coffee where, each August and September, clans gather for the great shows in face paint, pearls and the feathers of the bird-of-paradise, the bird on the national flag. The Sepik River, in the north, winds past villages with tall haus tambaran (spirit houses) and master carvers. Trekkers walk the Kokoda Track, about 96 km over the Owen Stanley Range, where Australian and Japanese troops fought in 1942; most take between six and twelve days.",
-    "On the coasts and islands, Milne Bay and Kimbe Bay have some of the world's most biodiverse coral reefs, and Madang is known for its diving; Rabaul sits beside an active volcano whose 1994 eruption buried much of the old town; and the Trobriand Islands keep their yam-harvest celebrations and the kula ring, an ancient exchange of shell valuables between islands. Domestic flights are the only practical link between many towns.",
-    "The UK government advises against all but essential travel to Hela and Southern Highlands provinces and to Enga Province outside Wabag District, because of tribal fighting, and warns of a high risk of serious crime in Port Moresby, Lae and Mount Hagen. Conditions change, so check your own government's current advice before you go, and travel with a reputable local guide or tour operator where you can."
+    "On the coasts and islands, Milne Bay and Kimbe Bay have some of the world's most biodiverse coral reefs, and Madang is known for its diving; Rabaul sits beside an active volcano whose 1994 eruption buried much of the old town; and the Trobriand Islands keep their yam-harvest celebrations and the kula ring, an ancient exchange of shell valuables between islands. Domestic flights are the only practical link between many towns."
   ],
   "whenToGo": {
     "stripLabel": "A compromise across very different climates. Port Moresby and the Kokoda Track, the Highlands, and Lae and the islands each have their own section below.",
@@ -73,7 +72,7 @@
       {
         "name": "The Highlands",
         "months": ["good", "good", "good", "good", "best", "best", "best", "best", "best", "good", "good", "good"],
-        "text": "Goroka and Mount Hagen have warm days and cool nights all year. Rain falls in every month, mostly in the afternoon, and is heaviest from about December to March. August and September bring the big shows."
+        "text": "Goroka, Mount Hagen and Tari have warm days and cool nights all year. Rain falls in every month, mostly in the afternoon, and is heaviest from about December to March. August and September bring the big shows."
       },
       {
         "name": "Lae, the north coast and the islands",
@@ -86,9 +85,8 @@
     "etiquette": [
       "Almost all land belongs to clans under custom. Ask before walking onto land, and expect to pay the landowners.",
       "Ask before photographing people, even in their finest show dress.",
-      "A wrong can bring a demand for payback or compensation. After a road accident, crowds can quickly turn on whoever they hold responsible, so the advice is not to stay at the scene but to go to the nearest safe place and report it to the police from there.",
-      "On treks, take a guide from the area: the land belongs to the clans along the route.",
-      "Women travellers should avoid going out alone, especially after dark."
+      "A wrong can bring a demand for payback or compensation.",
+      "On treks, take a guide from the area: the land belongs to the clans along the route."
     ],
     "tipping": "Not required, though a small tip for good service is a kind gesture.",
     "dress": "Thin cotton for the lowlands, a fleece or jumper for Highland nights. Good boots and rain gear for any trek, and insect repellent: malaria is present throughout the country below 2,000 m.",

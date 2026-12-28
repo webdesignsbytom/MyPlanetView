@@ -8,8 +8,7 @@
   "overview": [
     "The Philippines is an archipelago of more than 7,000 islands in three main groups: Luzon in the north, with the capital, Manila; the Visayas in the centre; and Mindanao in the south. More than three centuries of Spanish rule, then nearly fifty years under the United States, left a mostly Catholic country where English is widely spoken, every town has a fiesta for its patron saint, and Christmas decorations go up in September.",
     "The sea is the main draw. Palawan has El Nido's limestone islands and lagoons, Coron's lakes and Second World War wrecks, and an underground river that runs through a cave into the sea near Puerto Princesa. In the Visayas, Boracay's White Beach, Bohol's Chocolate Hills and its tiny, big-eyed tarsiers, and the reefs around Cebu are the best-known sights. Inland in northern Luzon, the Ifugao rice terraces climb the mountainsides around Banaue and Batad, and Vigan keeps a Spanish colonial town of cobbled streets. In Manila, the walled old city of Intramuros holds San Agustin, the oldest stone church in the country.",
-    "Island-hopping means domestic flights from Manila and Cebu, ferries, and outrigger boats called bangkas; in towns, jeepneys and motorised tricycles do the work, and Grab covers the cities. Leave spare days in any plan, as typhoons and rough seas often cancel boats and flights, and allow plenty of time to cross Manila, where traffic is heavy at almost any hour.",
-    "The UK government advises against all travel to western and central Mindanao and the Sulu archipelago, and against all but essential travel to the rest of Mindanao, except the islands of Camiguin, Dinagat and Siargao. Conditions change, so check your own government's current advice."
+    "Island-hopping means domestic flights from Manila and Cebu, ferries, and outrigger boats called bangkas; in towns, jeepneys and motorised tricycles do the work, and Grab covers the cities. Leave spare days in any plan, as typhoons and rough seas often cancel boats and flights, and allow plenty of time to cross Manila, where traffic is heavy at almost any hour."
   ],
   "whenToGo": {
     "stripLabel": "The country taken together, a compromise. Luzon, Palawan, the Visayas and Mindanao differ in their rains and typhoon risk, and each has a strip of its own below.",
@@ -95,7 +94,7 @@
       {
         "name": "Mindanao and Siargao",
         "months": ["good", "best", "best", "best", "good", "good", "good", "good", "good", "good", "good", "good"],
-        "text": "Mostly south of the typhoon belt, with rain spread through the year and a drier spell from about February to April. Siargao, off the north-east coast, is a surfing island, best known for its Cloud 9 break, with the best surf from about August to December. Camiguin has volcanoes and hot springs. Check travel advice for the rest of the island before you go."
+        "text": "Mostly south of the typhoon belt, with rain spread through the year and a drier spell from about February to April. Siargao, off the north-east coast, is a surfing island, best known for its Cloud 9 break, with the best surf from about August to December. Camiguin has volcanoes and hot springs."
       }
     ]
   },

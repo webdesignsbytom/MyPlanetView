@@ -930,7 +930,12 @@ for sx in (-1, 1):
                 face('wall', tx0, y0, tx1, y0, -0.2, 57.0, 1.2,
                      [(4.0, 2.4, 20.0, 27.6, 'pointed', 'lancet', {'lights': 1}), (4.0, 3.0, 42.0, 51.0, 'pointed', 'louvre', {'lights': 2, 'order': 0.22})])
         else:
-            K.box('wall', tx0, y0, tx1, y1, -0.2, 56.97)
+            # the south towers show only their belfry stage over the roofs: louvred bays on the faces turned to us
+            K.box('wall', tx0 + 1.2, y0 + (1.2 if first else 0.0), tx1, y1, -0.2, 56.97)
+            face('wall', tx0, y1, tx0, y0 + (1.26 if first else 0.0), -0.2, 57.0, 1.2,
+                 [(y1 - ym, 3.0, 42.0, 51.0, 'pointed', 'louvre', {'lights': 2, 'order': 0.22})])
+            if first:
+                face('wall', tx0, y0, tx1, y0, -0.2, 57.0, 1.2, [(4.0, 3.0, 42.0, 51.0, 'pointed', 'louvre', {'lights': 2, 'order': 0.22})])
         ol = [(tx0, y0), (tx1, y0), (tx1, y1), (tx0, y1)]
         K.plinth('trim', ol, h=1.2, out=0.35)
         for z in (16.0, 40.0):
@@ -1189,7 +1194,9 @@ for k, (lx, ly) in enumerate(((-30.0, -66.0), (-46.0, -36.0), (-52.0, -18.0), (-
 
 # plane trees in groups: pale trunks and grouped smooth crowns
 TREES = [(-36.0, 30.0), (-42.0, 36.0), (-34.0, 41.0), (-46.0, 26.0), (-26.0, 52.0), (-18.0, 60.0), (34.0, 4.0), (42.0, 10.0), (36.0, 20.0),
-         (27.0, 38.0), (33.0, 30.0)]
+         (27.0, 38.0), (33.0, 30.0),
+         (-55.0, -25.0), (-60.0, -15.0), (-51.5, -15.5),              # two groups along the north side of the square
+         (-58.5, 1.0), (-53.0, 9.0), (-61.5, 9.5)]
 LEAF = [[], [], []]
 for k, (tx, ty) in enumerate(TREES):
     if PL.r(tx, ty) > PL.reach - 6.0:

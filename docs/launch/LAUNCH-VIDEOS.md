@@ -344,19 +344,21 @@ For each style in turn: Map settings → Map style → press the style → close
 
 ### 17. Scan your boarding pass. Collect the airport.
 
-**How:** B. **Before:** put a picture of a boarding pass's barcode on the phone. Don't use a real pass: its barcode holds the passenger's name and booking code. Claude can make one for Hannah: a made-up flight from Tromsø to London, with no real name or booking on it.
+**How:** B. **Before:** put Hannah's demo boarding pass on the phone: `WorkTop/Design Files/MyPlanetView/launch-videos/hannah-boarding-pass.png`. Never use a real pass: its barcode holds the passenger's name and booking code.
+
+The demo pass is made up, with no airline's name or logo, and says "not valid for travel" at its foot. Its barcode holds her two flights home from the Lofoten Islands on 22 December 2026, the last day of her Tromsø trip: SK 4127 Evenes to Oslo, then SK 805 Oslo to London Heathrow. It was checked with the site's own barcode reader and boarding pass reader, which read both flights as 22 December 2026 whether scanned in December or January.
 
 | Time | On screen | Words |
 | --- | --- | --- |
 | 0–2 s | The map | Scan your boarding pass. Collect the airport. |
 | 2–5 s | Menu → Travel statistics → "Flight log" | – |
 | 5–8 s | "Scan a boarding pass" → pick the picture | – |
-| 8–11 s | "Reading the barcode…", then the flight added (confirm it if asked) | Tromsø → London |
-| 11–16 s | "Airports collected": the airport stamps | Every airport, stamped |
+| 8–12 s | "Reading the barcode…", then her two flights, with "Northern lights in Tromsø" as the trip they were part of → "Save to my flight log" | Two flights home, one scan |
+| 12–16 s | "Airports collected": the airport stamps, Evenes among them | Every airport, stamped |
 | 16–18 s | The totals at the top | – |
 | 18–20 s | End card | myplanetview.me · Make your own map, free |
 
-**After:** nothing: the flight fits her Tromsø trip.
+**After:** nothing: the flights fit her Tromsø trip.
 **Post:** Scan your boarding pass. Collect the airport. Free to start: link in bio. `#flightlog #avgeek #travel #boardingpass`
 
 ### 18. 180 things to see once in your life
@@ -570,7 +572,7 @@ The demo map is shared publicly, so set these back straight after recording:
 | 13 | Visited places to what you noted (the badge and the deep purple) |
 | 27 | Your own phone's lock screen |
 
-These are left as they are, as they fit Hannah's story: the postcard (9), "Carbonara in Rome" (14), the flight (17), the sea turtle (18), the Trevi Fountain (21), Guatemala City (25) and Sam on the guess game's board (26). Video 11 ends as it began.
+These are left as they are, as they fit Hannah's story: the postcard (9), "Carbonara in Rome" (14), the two flights home (17), the sea turtle (18), the Trevi Fountain (21), Guatemala City (25) and Sam on the guess game's board (26). Video 11 ends as it began.
 
 ## 8. How every video is made
 
@@ -598,7 +600,7 @@ These are left as they are, as they fit Hannah's story: the postcard (9), "Carbo
 
 - Only Hannah's account and her made-up friends are on screen: no real names, email addresses, phone numbers or other people's maps (the WhatsApp contact in 15 is "Mum").
 - Every photo shown is yours or public domain (PROMO-MATERIAL.md section 12).
-- No real boarding pass barcode (17).
+- No real boarding pass barcode: only Hannah's demo one (17).
 - The address is the real one.
 - It never says "app" (except "No app") or "Scratch Map".
 
