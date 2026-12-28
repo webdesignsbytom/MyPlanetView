@@ -7,9 +7,8 @@
   "summary": "Baalbek's Roman temples, old Byblos, mountain cedars and long Beirut dinners.",
   "overview": [
     "Lebanon is a small country, with a coastline of about 225 km, where mountains climb steeply from the Mediterranean: snow lies on the high peaks into late spring while people swim off the coast below. Beirut, the capital, is a city of seafront walks along the Corniche to the Pigeon Rocks, a fine National Museum, and restaurants and bars in the old streets of Gemmayzeh and Mar Mikhael that stay busy far into the night.",
-    "Byblos (Jbeil), about 35–42 km north, is one of the oldest towns in the world still lived in, with a small harbour, a Crusader castle and ruins going back to the Phoenicians. Inland are the Jeita Grotto's limestone caverns, explored partly by boat; the Qadisha Valley, where monasteries cling to the cliffs; and, above the town of Bsharri, a grove of the ancient cedars that are the country's emblem. Across the mountains in the Bekaa Valley, Baalbek has some of the largest temples the Romans ever built, and wineries among the vineyards. The UK's FCDO advises against all travel to parts of the Baalbek-Hermel Governorate, where Baalbek lies, and against all but essential travel to the rest of it. South of Beirut are the Beiteddine palace in the Chouf hills and the seafront souks and Crusader sea castle of Sidon, but the FCDO advises against all travel to the South Governorate, Sidon included, and against all but essential travel to Mount Lebanon south of a road through Boqaata, Moukhtara and Maaser El Chouf.",
-    "There are no trains. Shared taxis called \"service\" run along fixed routes and minibuses link the towns, but GOV.UK advises against shared taxis and taxis hailed in the street, after robberies and attacks on passengers, and suggests taxis from recognised companies or, for inexperienced drivers, a car with a driver; Beirut's traffic is heavy. The army runs checkpoints on major and minor roads, so carry ID at all times. Since the financial crisis that began in 2019, cash rules: US dollars circulate alongside Lebanese pounds, and cards aren't taken everywhere.",
-    "Since March 2026 Lebanon has been caught up in fighting between Israel and Hizballah, with airstrikes mainly in the south, the Bekaa and Beirut's southern suburbs, and demonstrations since December have blocked roads, the airport road included. The UK's FCDO advises against all travel to the South and Nabatiyeh governorates, parts of Beirut's southern suburbs, parts of the Bekaa, Baalbek-Hermel and Akkar governorates, and the 12 Palestinian refugee camps, and against all but essential travel to other parts, including some Beirut districts, the south of Mount Lebanon Governorate and eastern Tripoli. Advice is updated often as things change, so check what your own government says now, not what it said when you first started planning."
+    "Byblos (Jbeil), about 35–42 km north, is one of the oldest towns in the world still lived in, with a small harbour, a Crusader castle and ruins going back to the Phoenicians. Inland are the Jeita Grotto's limestone caverns, explored partly by boat; the Qadisha Valley, where monasteries cling to the cliffs; and, above the town of Bsharri, a grove of the ancient cedars that are the country's emblem. Across the mountains in the Bekaa Valley, Baalbek has some of the largest temples the Romans ever built, and wineries among the vineyards. South of Beirut are the Beiteddine palace in the Chouf hills and the seafront souks and castle of Sidon.",
+    "There are no trains. Shared taxis called \"service\" pick up and drop off along fixed routes, and minibuses link the towns; Beirut's traffic is heavy. The army runs checkpoints on major and minor roads, so carry ID at all times. Since the financial crisis that began in 2019, cash rules: US dollars circulate alongside Lebanese pounds, and cards aren't taken everywhere."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "best", "best", "best", "good", "good", "best", "best", "good", "good"],
@@ -42,7 +41,7 @@
         "place": "Across Lebanon",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "Kept by Lebanon's Muslims; GOV.UK asks visitors to take care over eating, drinking or smoking in public in the daytime, and to check shops' and restaurants' hours. Eid al-Fitr is a public holiday."
+        "text": "Kept by Lebanon's Muslims. Eid al-Fitr is a public holiday."
       },
       {
         "name": "Easter",
@@ -56,7 +55,7 @@
         "place": "Baalbek",
         "when": "Usually in July and August",
         "months": [7, 8],
-        "text": "Classical music, opera, dance, theatre, jazz and world music among the Roman temples. Running since 1955, with a break during the civil war. The UK's FCDO advises against all or all but essential travel across the Baalbek-Hermel Governorate, where Baalbek lies."
+        "text": "Classical music, opera, dance, theatre, jazz and world music among the Roman temples. Running since 1955, with a break during the civil war."
       },
       {
         "name": "Beiteddine and Byblos festivals",
@@ -80,15 +79,15 @@
       },
       {
         "name": "The Bekaa Valley",
-        "text": "The broad plain between Lebanon's two mountain ranges, home to Baalbek, Anjar's Umayyad ruins and the wineries. Hot by day and cool at night in summer, cold in winter, and best in spring and autumn, though April and October nights are cold. The UK's FCDO advises against all or all but essential travel to large parts of the valley, Baalbek included."
+        "text": "The broad plain between Lebanon's two mountain ranges, home to Baalbek, Anjar's Umayyad ruins and the wineries. Hot by day and cool at night in summer, cold in winter, and best in spring and autumn, though April and October nights are cold."
       }
     ]
   },
   "culture": {
     "greetings": "Lebanese greetings slip between languages: \"Hi, kifak, ça va?\" mixes English, Arabic and French in one breath.",
     "etiquette": [
-      "Lebanon has 18 officially recognised religious communities. Respect each community's faith and customs; politics is often discussed, but keep away from demonstrations and political gatherings.",
-      "Take photos only at tourist sites: photographing military sites or soldiers can lead to arrest, photos in Hizballah areas such as Beirut's southern suburbs can get you detained, and flying a drone without permission is illegal.",
+      "Lebanon has 18 officially recognised religious communities. Respect each community's faith and customs, though politics is freely discussed.",
+      "Never photograph soldiers or military buildings.",
       "Mezze is for sharing: small dishes are set before everyone to share, and not every dish needs finishing.",
       "Dress modestly at churches and mosques and in villages, and women should dress conservatively in Tripoli's old city and the traditional souks."
     ],

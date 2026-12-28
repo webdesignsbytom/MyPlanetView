@@ -1249,10 +1249,10 @@ for t in range(15000):
     a = rng.uniform(-45.0, 128.0)
     r = rng.uniform(27.0, 43.5)
     x, y = r * math.sin(math.radians(a)), r * math.cos(math.radians(a))
-    rad = rng.uniform(2.0, 3.0)
-    if hill(x, y) < 0.8 or d_compound(x, y) < 4.5 or r + 1.7 * rad > 46.8:
+    rad = rng.uniform(1.5, 3.0)
+    if hill(x, y) < 0.8 or d_compound(x, y) < 1.0 + 1.2 * rad or r + 1.7 * rad > 46.8:
         continue
-    if any(math.hypot(x - px, y - py) < 0.82 * (rad + pr) for px, py, pr in HILL_WOOD) or any(math.hypot(x - px, y - py) < rad + 1.4 for px, py in HILL_PINES):
+    if any(math.hypot(x - px, y - py) < 0.72 * (rad + pr) for px, py, pr in HILL_WOOD) or any(math.hypot(x - px, y - py) < 0.5 * rad + 0.5 for px, py in HILL_PINES):
         continue
     HILL_WOOD.append((x, y, rad))
     hz = min(hg(x + dx, y + dy) for dx, dy in ((0, 0), (rad, 0), (-rad, 0), (0, rad), (0, -rad)))
