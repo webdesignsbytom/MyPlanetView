@@ -8,11 +8,13 @@ import useShownCurrency from '@/hooks/useShownCurrency';
 // Components
 import PlaneArrow from '@/components/common/PlaneArrow';
 import HouseShopArt, { HouseShopPrice } from './HouseShopArt';
+import HouseCardPassport from './HouseCardPassport';
+import HouseCardScrap from './HouseCardScrap';
 import HouseCardTicket from './HouseCardTicket';
 import HousePhotos from './HousePhotos';
 // Utils
 import { trackHouseCardChosen, trackHouseCardShown } from '@/utils/analytics/siteActions';
-import { HOUSE_CARDS, houseCardWords, houseTicket } from '@/utils/plans/houseCards';
+import { HOUSE_CARDS, houseCardWords, houseScrap, houseTicket } from '@/utils/plans/houseCards';
 import { planPrice } from '@/utils/constants/plans';
 import { perMonthPrice } from '@/utils/plans/billing';
 // Styles
@@ -124,15 +126,24 @@ function PriceTag({ amount, note = null }) {
 
 /**
  * One of HOUSE_CARDS (`cardKey`), going to `href`, in the words for `audience` (useGalleryOffers'
- * card's), its prices in the currency shown. A card with a `ticket` is drawn as a share card's
- * ticket (HouseCardTicket; 29 Dec 2026, the user's wish), unless `look` is 'navy', which keeps the
- * navy banner ticket (/dev/house-cards shows Business's that way, the first version).
+ * card's), its prices in the currency shown. The passport's is drawn as a page of the passport
+ * (`passportPage`, HouseCardPassport); a card with a `scrap` as a scrapbook page
+ * (HouseCardScrap), else one with a `ticket` as a share card's ticket (HouseCardTicket; 29 Dec 2026,
+ * the user's wishes), else as the navy banner ticket. `look` picks one of them where a card has
+ * several ('ticket', or 'navy' for the first version; /dev/house-cards shows them).
  */
-function HouseCardTile({ cardKey, href, audience = 'owner', look = 'ticket', onOpen = null }) {
+function HouseCardTile({ cardKey, href, audience = 'owner', look = 'auto', onOpen = null }) {
   const currency = useShownCurrency();
   const card = HOUSE_CARDS[cardKey];
   if (!card) return null;
   const words = houseCardWords(cardKey, { audience, currency });
+  if (look === 'auto' && card.passportPage) {
+    return <HouseCardPassport cardKey={cardKey} to={href} label={words.label} hook={words.hook} info={words.info} cta={words.cta} onOpen={onOpen} {...card.passportPage} />;
+  }
+  const scrap = look === 'auto' ? houseScrap(cardKey, currency) : null;
+  if (scrap) {
+    return <HouseCardScrap cardKey={cardKey} to={href} label={words.label} hook={words.hook} info={words.info} cta={words.cta} onOpen={onOpen} {...scrap} />;
+  }
   const ticket = look === 'navy' ? null : houseTicket(cardKey, currency);
   if (ticket) {
     return <HouseCardTicket cardKey={cardKey} to={href} label={words.label} hook={words.hook} info={words.info} cta={words.cta} onOpen={onOpen} {...ticket} />;

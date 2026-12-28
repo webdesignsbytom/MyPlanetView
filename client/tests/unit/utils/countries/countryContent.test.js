@@ -262,6 +262,24 @@ describe('every country guide in src/content/countries', () => {
     }
     expect(problems).toEqual([]);
   });
+
+  // The user's words (28 Dec 2026): "we dont care about advice about not visiting places. our
+  // site is not about that." The facts box's notes and sources may still name where a fact came from.
+  it('gives no government travel advice anywhere a reader sees it', () => {
+    const strings = (value) =>
+      typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
+    const shown = (item) => Object.fromEntries(Object.entries(item).filter(([key]) => key !== 'note' && key !== 'sources'));
+    const found = [];
+    for (const file of files) {
+      const { facts, ...rest } = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+      for (const s of [...strings(rest), ...strings((facts?.items ?? []).map(shown))]) {
+        if (/advises? against|UK government|your (own )?government|governments? (tell|advise|warn)|travel advice|FCDO|GOV\.UK/i.test(s)) {
+          found.push(`${file}: ${s}`);
+        }
+      }
+    }
+    expect(found).toEqual([]);
+  });
 });
 
 // The user's words on the United Kingdom guide (26 Dec 2026): "we need to say tipping is not

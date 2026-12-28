@@ -23,6 +23,9 @@ const AUDIENCE_TITLES = Object.freeze({
   visitor: 'Someone signed out, on a share link',
 });
 
+// The features drawn as scrapbook pages, each for a viewer who's shown it
+const SCRAP_CARDS = Object.freeze([['passport', 'owner']]);
+
 // The plans and deals drawn as share cards, each for a viewer who's shown it (the deals aren't an owner's)
 const TICKET_CARDS = Object.freeze([
   ['business', 'owner'],
@@ -31,6 +34,7 @@ const TICKET_CARDS = Object.freeze([
   ['yearly', 'member'],
   ['trial', 'visitor'],
   ['gift', 'owner'],
+  ['passport', 'owner'],
 ]);
 
 const SECTION_HEADING = 'ground-inset text-xl uppercase tracking-wide text-ground-title sm:text-2xl';
@@ -56,6 +60,7 @@ function HouseCardLabPage() {
   const scenesId = useId();
   const versionsId = useId();
   const ticketsId = useId();
+  const scrapsId = useId();
   // Business's first version, as its owner sees it on a free map
   const businessCard = { house: 'business', founding: FOUNDING, audience: 'owner', href: houseCardHref('business', { mapId: 'demo', audience: 'owner' }), placement: 'GALLERY' };
   const sceneKeys = ['founding', ...Object.keys(HOUSE_CARDS)];
@@ -74,6 +79,20 @@ function HouseCardLabPage() {
           </p>
         </div>
 
+        <section aria-labelledby={scrapsId} className='grid gap-4' data-house-lab-scraps=''>
+          <h2 id={scrapsId} className={SECTION_HEADING}>
+            The features, each in its own look
+          </h2>
+          <p className='ground-inset max-w-3xl'>Each at a country panel’s width on the gallery’s navy, drawn as the part of the site it’s for (the passport as a page of the passport).</p>
+          <ul className='grid max-w-[43.25rem] gap-6 rounded-xl bg-atlas-night p-4'>
+            {SCRAP_CARDS.map(([house, audience]) => (
+              <li key={house} className='grid'>
+                <HouseSlotCard card={{ house, founding: FOUNDING, audience, href: houseCardHref(house, { mapId: 'demo', audience }), placement: 'GALLERY' }} />
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section aria-labelledby={ticketsId} className='grid gap-4' data-house-lab-tickets=''>
           <h2 id={ticketsId} className={SECTION_HEADING}>
             The plans and deals, as share cards
@@ -82,7 +101,7 @@ function HouseCardLabPage() {
           <ul className='grid max-w-[41.25rem] gap-6'>
             {TICKET_CARDS.map(([house, audience]) => (
               <li key={house} className='grid'>
-                <HouseSlotCard card={{ house, founding: FOUNDING, audience, href: house === 'founding' ? houseCardHref('founding', { audience }) : houseCardHref(house, { mapId: 'demo', audience }), placement: 'GALLERY' }} />
+                <HouseSlotCard look='ticket' card={{ house, founding: FOUNDING, audience, href: house === 'founding' ? houseCardHref('founding', { audience }) : houseCardHref(house, { mapId: 'demo', audience }), placement: 'GALLERY' }} />
               </li>
             ))}
           </ul>

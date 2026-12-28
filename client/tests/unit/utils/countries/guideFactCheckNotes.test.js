@@ -74,7 +74,7 @@ describe('the line-by-line fact checks of the draft guides', () => {
       const { facts, ...rest } = guide;
       const shown = (item) => Object.fromEntries(Object.entries(item).filter(([key]) => key !== 'note' && key !== 'sources'));
       const read = [...strings(rest), ...strings((facts?.items ?? []).map(shown))];
-      for (const s of read) expect(s, s).not.toMatch(/advises? against|UK government|your own government|governments? (tell|advise|warn)|FCDO|GOV\.UK/i);
+      for (const s of read) expect(s, s).not.toMatch(/advises? against|UK government|your (own )?government|governments? (tell|advise|warn)|travel advice|FCDO|GOV\.UK/i);
     });
   });
 });

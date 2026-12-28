@@ -43,6 +43,7 @@ import { DEFAULT_CURRENCY, FOUNDING_PLACES, PLANS, formatPrice, planPrice } from
 import { FOUNDING_NAME, foundingOffered, foundingPrice, placesLeftText } from '@/utils/plans/foundingPlaces';
 import { monthsFreeWords, perMonthPrice } from '@/utils/plans/billing';
 import { TRIAL_DAYS } from '@/utils/plans/trials';
+import { ABOUT_NUMBERS } from '@/utils/data/aboutData';
 import { signUpPath } from '@/utils/plans/signUpPlan';
 import { slotHash } from '@/utils/offers/chooseOffer';
 import foundingWebp from '@/assets/houseCards/founding-480.webp';
@@ -181,6 +182,17 @@ const FIRST_CLASS_PHOTOS = Object.freeze([
   Object.freeze({ ...art(photo484Webp, photo484Avif), video: true }),
   art(photo818Webp, photo818Avif),
   Object.freeze({ ...art(photo554Webp, photo554Avif), video: true }),
+]);
+
+// The passport's country stamps (the map's loading screen's, as the passport page's top has them;
+// none of that top's four), no two side by side in one ink
+const PASSPORT_STAMPS = Object.freeze([
+  { code: 'JP', ink: 'deep', rotate: -8 },
+  { code: 'IT', ink: 'green', rotate: 6 },
+  { code: 'BR', ink: 'orange', rotate: -4 },
+  { code: 'KE', ink: 'deep', rotate: 8 },
+  { code: 'PE', ink: 'orange', rotate: -6 },
+  { code: 'IS', ink: 'green', rotate: 5 },
 ]);
 
 /** A plan's yearly price a month, in `currency` ("£4.00"), as the pricing card gives it. */
@@ -466,6 +478,44 @@ export const HOUSE_CARDS = Object.freeze({
     to: (mapId) => (mapId ? mapPassportPath(mapId) : PASSPORT_PAGE_URL),
     needsAccount: true,
     picture: art(passportWebp, passportAvif),
+    // As About's "A passport that fills itself" says (utils/data/aboutData.js), with a row of the
+    // site's own country stamps (the map's loading screen's, as the passport page's top has them;
+    // none of that top's four), no two side by side in one ink
+    ticket: () => ({
+      theme: 'cream',
+      corner: 'Free on every plan',
+      art: { stamps: PASSPORT_STAMPS },
+      points: [
+        'A page and an entry stamp for every country you visit',
+        'A stamp for every landmark you photograph or tick off',
+        'Bronze, silver and gold medals for a country’s set',
+        'Everyone on the map in the one book, its cover in your colour',
+      ],
+      stats: [
+        { value: ABOUT_NUMBERS.landmarks.toLocaleString('en-GB'), label: 'Landmarks' },
+        { value: ABOUT_NUMBERS.heritageSites.toLocaleString('en-GB'), label: 'UNESCO sites' },
+        { value: '3', label: 'Medals a country' },
+      ],
+    }),
+    // Drawn as a page of the passport itself (components/plans/HouseCardPassport.jsx; 29 Dec 2026,
+    // the user's wish: the features "a different style", then "a passport has nothing to do with the
+    // scrap book"): Japan's visa page, its entry stamp and three of its landmarks ticked "been here"
+    // (their ids pick their inks, as the book's own do: blue, purple and green, never the red)
+    passportPage: Object.freeze({
+      note: 'Free on every plan',
+      entry: Object.freeze({ countryCode: 'JP', enteredOn: '2025-04-12' }),
+      stamps: Object.freeze([
+        Object.freeze({ landmarkId: 'house-card-fuji', name: 'Mount Fuji', stampedOn: '2025-04-13', ticked: true, isUnesco: true }),
+        Object.freeze({ landmarkId: 'house-card-himeji-castle', name: 'Himeji Castle', stampedOn: '2025-04-16', ticked: true, isUnesco: true }),
+        Object.freeze({ landmarkId: 'house-card-itsukushima', name: 'Itsukushima Shrine', stampedOn: '2025-04-17', ticked: true, isUnesco: true }),
+      ]),
+      points: Object.freeze([
+        'A page and an entry stamp for every country you visit',
+        'A stamp for every landmark you photograph or tick off',
+        `${ABOUT_NUMBERS.landmarks.toLocaleString('en-GB')} landmarks to collect, all ${ABOUT_NUMBERS.heritageSites.toLocaleString('en-GB')} UNESCO sites among them`,
+        'Bronze, silver and gold medals for a country’s set',
+      ]),
+    }),
   }),
   bucketList: Object.freeze({
     kind: 'try',
@@ -603,6 +653,12 @@ export function houseCardHref(key, { mapId = null, audience = 'owner' } = {}) {
 export function houseCardDay(now = new Date()) {
   const pad = (n) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** A card's scrapbook page (`scrap`, HouseCardScrap's) in `currency`, or null for one drawn another way. */
+export function houseScrap(key, currency = DEFAULT_CURRENCY) {
+  const scrap = HOUSE_CARDS[key]?.scrap;
+  return scrap ? scrap(currency) : null;
 }
 
 /** A card's share-card ticket (`ticket`, HouseCardTicket's) in `currency`, or null for one drawn as the navy banner. */

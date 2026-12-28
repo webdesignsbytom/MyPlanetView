@@ -6,6 +6,7 @@ import { FiCheck } from 'react-icons/fi';
 import useSeenOnce from '@/hooks/useSeenOnce';
 // Components
 import PlaneArrow from '@/components/common/PlaneArrow';
+import CountryStamp from '@/components/common/CountryStamp';
 import Postmark from '@/components/common/Postmark';
 import PassportOfficeStamp from '@/components/passport/PassportOfficeStamp';
 import HousePhotos from './HousePhotos';
@@ -64,9 +65,21 @@ const TICKET_THEMES = Object.freeze({
 // A punched notch where the perforation meets the ticket's edge, showing the ground
 const NOTCH = 'absolute -top-2.5 z-[2] size-5 rounded-full border border-atlas-gold-muted';
 
-/** The ticket's picture (`art`): little photos, a postmark (`{ top, bottom, middle }`) or the passport office's stamp, in the look's ink. */
+/**
+ * The ticket's picture (`art`): little photos, a row of country stamps (`stamps`, each
+ * `{ code, ink, rotate }`, CountryStamp's; three across, as big as they read), a postmark (`{ top, bottom, middle }`) or the passport
+ * office's stamp, the last two in the look's ink.
+ */
 function TicketArt({ art, look }) {
   const id = useId();
+  if (art.stamps)
+    return (
+      <span className='grid grid-cols-3 items-center gap-x-6 gap-y-3 px-4 sm:gap-x-10 sm:gap-y-4 sm:px-16' data-house-art='stamps'>
+        {art.stamps.map((stamp) => (
+          <CountryStamp key={stamp.code} id={`house-stamp-${stamp.code}${id}`} code={stamp.code} ink={stamp.ink} rotate={stamp.rotate} className='block h-auto w-full' />
+        ))}
+      </span>
+    );
   if (art.photos) return <HousePhotos photos={art.photos} className={art.photos.length > 4 ? 'grid-cols-4 gap-3 px-1 py-1 sm:grid-cols-8 sm:gap-4' : 'grid-cols-4 gap-3 px-1 py-1 sm:gap-5 sm:px-10'} />;
   if (art.postmark)
     return (
@@ -114,7 +127,7 @@ function HouseCardTicket({ cardKey, to, label, theme = 'cream', corner, hook, in
       aria-label={label}
       data-house-card={cardKey}
       data-house-look={theme}
-      className={`relative isolate grid w-full overflow-hidden rounded-2xl p-3 sm:p-5 ${look.ground}`}
+      className={`relative isolate grid w-full overflow-hidden p-3 sm:p-5 ${look.ground}`}
     >
       <span aria-hidden='true' className={`house-world inset-0 -z-[1] ${look.groundWorld}`} />
       <span aria-hidden='true' className={`${look.ticket} relative isolate grid overflow-hidden text-center`}>
