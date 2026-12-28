@@ -71,7 +71,7 @@ function TicketArt({ art, look }) {
   if (art.postmark)
     return (
       <span className='grid justify-items-center' data-house-art='postmark'>
-        <Postmark id={`house-postmark${id}`} top={art.postmark.top} bottom={art.postmark.bottom} middle={art.postmark.middle} className={`block h-auto w-32 -rotate-6 sm:w-40 ${look.ink}`} />
+        <Postmark id={`house-postmark${id}`} worn={false} top={art.postmark.top} bottom={art.postmark.bottom} middle={art.postmark.middle} className={`block h-auto w-32 -rotate-6 sm:w-40 ${look.ink}`} />
       </span>
     );
   return (
