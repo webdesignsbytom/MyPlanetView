@@ -25,7 +25,7 @@ from parts import *
 from mathutils import noise as mnoise
 
 setup(base=False)
-S = 0.03                                              # metres to the tile's units
+S = 0.0285                                            # metres to the tile's units
 PL = Plan(S)
 K = Kit(PL)
 MAIN = K
@@ -197,7 +197,7 @@ def ground_m(x, y):
     return Z0 * smooth(-w / BS)
 
 
-PATHS = [([(-9.2, -31.5), (-6.5, -38.0), (3.0, -44.0), (15.5, -46.0), (26.0, -41.0), (29.5, -31.0), (33.0, -26.0), (35.8, -23.2)], 1.25),
+PATHS = [([(-9.2, -31.5), (-6.5, -38.0), (3.0, -44.0), (15.5, -46.0), (26.0, -41.0), (29.5, -31.0), (33.0, -29.6), (36.6, -28.2)], 1.25),
          ([(-9.6, -21.0), (-10.0, -5.0)], 1.1), ([(-24.0, -4.5), (15.0, -4.5)], 1.1), ([(-16.0, -4.5), (-16.0, -1.0)], 1.0),
          ([(9.5, -4.5), (9.5, 0.0)], 1.0), ([(5.0, -4.5), (6.0, 14.5)], 1.0)]
 
@@ -958,7 +958,7 @@ walk = lambda e_, t_, d: (e_[0] + e_[2] * t_ * e_[6] - e_[4] * d, e_[1] + e_[3] 
 spots = [(*walk(B, 0.25, 7.4), ZR), (*walk(B, 0.42, 7.6), ZR), (*walk(A_, 0.5, 7.4), ZR), (*walk(edge(4), 0.3, 7.5), ZR),
          (*qp(-17.0, 1.5), QZ), (*qp(-12.5, 1.3), QZ),
          (-12.0, -8.0, Z0), (-6.5, -4.0, Z0), (3.0, -6.0, Z0), (8.0, -2.5, Z0), (-17.5, -3.0, Z0), (0.5, 4.0, Z0),
-         (-7.0, -36.0, ground_m(-7.0, -36.0)), (1.0, -42.5, ground_m(1.0, -42.5)), (30.5, -9.0, Z0), (31.0, 0.0, Z0), (37.0, 13.0, Z0), (34.5, -24.8, Z0), (36.8, -25.0, Z0),
+         (-7.0, -36.0, ground_m(-7.0, -36.0)), (1.0, -42.5, ground_m(1.0, -42.5)), (30.5, -9.0, Z0), (31.0, 0.0, Z0), (37.0, 13.0, Z0), (35.0, -29.6, Z0), (38.6, -30.6, Z0),
          (-15.0, -36.5, ground_m(-15.0, -36.5)), (30.5, -24.0, Z0)]
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=5307)
 
@@ -967,9 +967,9 @@ K.build(MATS)
 # ------------------------------------------------------------------ the Giddy House: the brick artillery store, tilted half into the sand
 KG = Kit(PL)
 use(KG)
-HX, HY = 36.0, -17.5                                   # built square to the plan, then turned to face the camera and tipped
+HX, HY = 37.0, -22.5                                   # built square to the plan, then turned to face the camera and tipped
 GX0, GX1, GY0, GY1 = HX - 6.5, HX + 6.5, HY - 3.75, HY + 3.75
-GT = Z0 + 4.8
+GT = Z0 + 5.0
 gw = lambda u: (u - 1.0, u + 1.0, [(u, 1.2, Z0 + 1.2, Z0 + 2.8, 'round', 'closed', {'frame': 'brickR', 'sill': 'stone', 'key': 'stone', 'b': 0.24})])
 block('brickG', GX0, GY0, GX1, GY1, Z0 - 4.5, GT, 0.45,
       {'S': [gw(u) for u in (-4.9, -1.9, 5.3)] + [(1.1, 3.3, [(2.2, 1.5, Z0 + 0.05, Z0 + 2.4, 'round', 'door', {'frame': 'stone', 'b': 0.26, 'plaque': True})])]})

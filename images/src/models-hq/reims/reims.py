@@ -31,7 +31,7 @@ BEFORE = set(bpy.data.objects)
 S = 0.021                                             # metres to the tile's units
 PL = Plan(S, origin=(0.0, -2.0))
 K = Kit(PL)
-TURN = math.radians(6.0)                              # the scene turned on the tile at the end
+TURN = math.radians(10.0)                             # the scene turned on the tile at the end
 _ca = math.atan2(-math.cos(math.radians(32.0)), -math.sin(math.radians(32.0))) - TURN
 CAMX, CAMY = math.cos(_ca), math.sin(_ca)             # towards the camera, in the plan
 rng = random.Random(1211)
@@ -163,11 +163,14 @@ def spin(uc, zc, a, pts):
 
 
 # ------------------------------------------------------------------ walls pierced by real openings
-STATUES = []                                          # (kind, x, y, z, height, facing) in metres
+STATUES = []                                          # (kind, x, y, z, height, facing, slim) in metres
+SPAN = {'saint': 0.45, 'angel': 0.78, 'gilt': 0.78}  # each figure's width (its widest, wings and all) to its height
 
 
-def statue(x, y, z, h, facing, kind='saint'):
-    STATUES.append((kind, x, y, z, h, facing))
+def statue(x, y, z, h, facing, kind='saint', fit=None):
+    """A figure h tall; `fit` the width it must stand in (a niche's, a tabernacle's), slimmed to it."""
+    slim = 1.0 if fit is None else min(1.0, fit / (SPAN[kind] * h))
+    STATUES.append((kind, x, y, z, h, facing, slim))
 
 
 def face(role, ax, ay, bx, by, zb, zt, t, holes, ext=0.05):
@@ -328,7 +331,7 @@ def f_niche(x, y, nx, ny, t, o):
     h = opt.get('statue', min(h1 + rise(w, shape) * 0.4 - h0 - 0.45, 3.6 * w))
     if h > 0.6:
         px, py = at(x, y, nx, ny, uc, -t + 0.36)
-        statue(px, py, h0 + 0.3, h, math.atan2(ny, nx), opt.get('kind', 'saint'))
+        statue(px, py, h0 + 0.3, h, math.atan2(ny, nx), opt.get('kind', 'saint'), fit=w - 0.15)
 
 
 def f_win(x, y, nx, ny, t, o):
@@ -453,7 +456,7 @@ def gable_front(x, y, nx, ny, hw, z0, apex, depth, role='wall', recess=0.9, grou
             K.blob('trim', *at(x, y, nx, ny, sgn * 0.42, 0.1), apex + 0.35 * s + 0.55, 0.28)
     for u, hh, kind in group:
         px, py = at(x, y, nx, ny, u, -recess + 0.42)
-        statue(px, py, zi0 + 0.3, hh, math.atan2(ny, nx), kind)
+        statue(px, py, zi0 + 0.3, hh, math.atan2(ny, nx), kind, fit=1.2)
 
 
 def oct_pts(cx, cy, r, a0=math.pi / 8):
@@ -499,7 +502,7 @@ def tabernacle(cx, cy, z0, w, d, h, facing, pin_h, kind='angel', sh=None):
             crocket_rake(ex, ey, nx, ny, 0.02, sgn * g, z0 + h + 0.45, 0.0, z0 + h + 0.4 + g * 1.1, 2, 0.17)
         K.blob('trim', *at(ex, ey, nx, ny, 0.0, -0.1), z0 + h + 0.55 + g * 1.1, 0.2, 1.4)
     K.pinnacle(cx, cy, z0 + h + 0.45, pin_h, min(w, d) * 0.62, shaft='pier', top='trim', crockets='trim')
-    statue(cx, cy, z0 + 0.15, sh or h * 0.72, facing, kind)
+    statue(cx, cy, z0 + 0.15, sh or h * 0.72, facing, kind, fit=min(w, d) - 0.3)
 
 
 def stepped_pier(x, y, nx, ny, w, prof, role='pier'):
@@ -695,7 +698,7 @@ def porch(cx, bw, w0, wn, n, s0, sn, z_top, apex, group, angel=None, figures=7, 
             R('trim', df - 0.1, df + 0.7, [(u - 0.42, 6.1), (u + 0.42, 6.1), (u, 6.95)])
             px, py = at(fx, fy, nx, ny, u, df + 0.42)
             kind = 'angel' if (angel is not None and k == angel and sgn < 0) else 'saint'
-            statue(px, py, 2.0, 3.55, math.atan2(ny, nx) - sgn * 0.32, kind)
+            statue(px, py, 2.0, 3.55, math.atan2(ny, nx) - sgn * 0.32, kind, fit=0.95)
     lz = s0 - 1.1
     R('door', -depth - 0.08, -depth + 0.06, quad(-w0 / 2 - 0.02, -0.2, w0 / 2 + 0.02, lz))
     for sgn in (-1, 1):
@@ -707,7 +710,7 @@ def porch(cx, bw, w0, wn, n, s0, sn, z_top, apex, group, angel=None, figures=7, 
     R('trim', -depth - 0.02, -depth + 0.7, quad(-0.38, -0.2, 0.38, lz))
     R('trim', -depth - 0.02, -depth + 1.0, quad(-0.5, 2.1, 0.5, 2.4))
     px, py = at(fx, fy, nx, ny, 0.0, -depth + 0.62)
-    statue(px, py, 2.4, 3.3, math.atan2(ny, nx), trumeau)
+    statue(px, py, 2.4, 3.3, math.atan2(ny, nx), trumeau, fit=0.95)
     R('trim', -depth - 0.02, -depth + 1.0, quad(-0.5, 5.8, 0.5, 6.15))
     R('trim', -depth - 0.02, -depth + 0.4, quad(-w0 / 2 - 0.02, lz, w0 / 2 + 0.02, lz + 0.6))
     for j in range(figures):
@@ -748,7 +751,7 @@ for x0, x1 in ((-25.3, -21.5), (-10.0, -7.0), (7.0, 10.0), (21.5, 25.3)):
     K.relief('trim', xm, BF, 0.0, -1.0, -0.1, 0.8, quad(-0.45, -0.2, 0.45, 1.9))
     K.relief('trim', xm, BF, 0.0, -1.0, -0.1, 0.9, quad(-0.5, 5.75, 0.5, 6.15))
     K.relief('trim', xm, BF, 0.0, -1.0, -0.1, 0.75, [(-0.45, 6.1), (0.45, 6.1), (0.0, 6.95)])
-    statue(xm, BF - 0.42, 2.0, 3.55, -math.pi / 2)
+    statue(xm, BF - 0.42, 2.0, 3.55, -math.pi / 2, fit=0.95)
     if x0 < 0 and seen(-1.0, 0.0):
         panel(x0, FY - 4.0, -1.0, 0.0, 0.0, 3.0, 2.2, 9.5)
         panel(x0, FY - 4.0, -1.0, 0.0, 0.0, 16.0, 2.2, 10.0)
@@ -859,7 +862,7 @@ for sx in (-1, 1):
         K.box('wall', XC - 0.05, NB0 - 0.3, XA, TV0, -0.2, AISLE - 0.03)
     # the clerestory
     if north:
-        bays = [(Y_TR - (NB0 + BAY * (k + 0.5)), 3.8, 4.2, 10.6, 'pointed', 'lancet', {'lights': 2}) for k in range(6)]
+        bays = [(Y_TR - (NB0 + BAY * (k + 0.5) + 0.5), 3.4, 4.2, 10.6, 'pointed', 'lancet', {'lights': 2}) for k in range(6)]
         face('wall', -XA, Y_TR, -XA, NB0 - 0.3, -0.2, AISLE, 1.0, bays)
         cornice(-XA, Y_TR, -XA, NB0 - 0.3, AISLE - 0.05, out=0.45)
         openwork('trim', -XA - 0.15, Y_TR - 1.4, -XA - 0.15, NB0 - 0.3, AISLE - 0.05, 1.35, t=0.45, step=1.05)
@@ -875,16 +878,15 @@ for sx in (-1, 1):
     # the piers, the angels' tabernacles and the flyers
     for k in range(1, 7):
         y = NB0 + BAY * k
-        stepped_pier(sx * XA, y, float(sx), 0.0, 2.6, [(-0.4, -0.2), (5.2, -0.2), (5.2, 1.2), (5.0, 1.5), (5.0, 15.2), (4.6, 16.4), (4.6, 33.4), (-0.4, 33.4)])
+        stepped_pier(sx * XA, y, float(sx), 0.0, 2.0, [(-0.4, -0.2), (4.0, -0.2), (4.0, 1.2), (3.8, 1.5), (3.8, 15.2), (3.2, 16.4), (3.2, 33.4), (-0.4, 33.4)])
         if north:
-            K.relief('trim', -XA - 5.2, y, -1.0, 0.0, -0.2, 0.22, quad(-1.5, -0.2, 1.5, 1.1))
+            K.relief('trim', -XA - 4.0, y, -1.0, 0.0, -0.2, 0.22, quad(-1.2, -0.2, 1.2, 1.1))
             for z in (8.6, 15.2):
-                K.relief('trim', -XA - (5.0 if z < 15 else 4.6), y, -1.0, 0.0, -0.2, 0.2, quad(-1.45, z, 1.45, z + 0.4))
-            panel(-XA - 5.0, y, -1.0, 0.0, 0.0, 2.0, 1.6, 5.4)
-            panel(-XA - 4.6, y, -1.0, 0.0, 0.0, 18.0, 1.6, 12.5)
-            panel(-XA - 2.2, y - 1.3, 0.0, -1.0, 0.0, 18.5, 1.9, 11.5)
-        tabernacle(sx * (XA + 2.3), y, 33.4, 2.6, 2.2, 5.6, math.atan2(0.0, sx), 8.0, kind='angel', sh=3.3)
-        flyers(sx * (XA + 1.8), y, sx * (XC - 0.15), y, 31.6, 24.6, 36.0, 29.0)
+                K.relief('trim', -XA - (3.8 if z < 15 else 3.2), y, -1.0, 0.0, -0.2, 0.2, quad(-1.15, z, 1.15, z + 0.4))
+            panel(-XA - 3.8, y, -1.0, 0.0, 0.0, 2.0, 1.2, 5.4)
+            panel(-XA - 3.2, y, -1.0, 0.0, 0.0, 18.0, 1.2, 12.5)
+        tabernacle(sx * (XA + 1.5), y, 33.4, 2.4, 1.9, 5.6, math.atan2(0.0, sx), 8.0, kind='angel', sh=3.3)
+        flyers(sx * (XA + 1.4), y, sx * (XC - 0.15), y, 31.6, 24.6, 36.0, 29.0)
     if north:
         K.flying_buttress(-XA - 2.4, Y_TR + 0.9, 31.6, -XA - 2.4, TV0 + 0.15, 36.0, w=1.0, thick=1.2, drop=3.0, role='pier')
     # the aisle's lean-to roof
@@ -972,19 +974,19 @@ for sx in (-1, 1):
     if north:
         K.box('wall', -XA + 1.0, Y_CH, -XC + 0.05, AY + 0.3, -0.2, AISLE - 0.03)
         face('wall', -XA, AY + 0.3, -XA, Y_CH, -0.2, AISLE, 1.0,
-             [(AY + 0.3 - (Y_CH + BAY * (k + 0.5)), 3.8, 4.2, 10.6, 'pointed', 'lancet', {'lights': 2}) for k in range(2)])
+             [(AY + 0.3 - (Y_CH + BAY * (k + 0.5) + 0.5), 3.4, 4.2, 10.6, 'pointed', 'lancet', {'lights': 2}) for k in range(2)])
         cornice(-XA, AY + 0.3, -XA, Y_CH, AISLE - 0.05, out=0.45)
         openwork('trim', -XA - 0.15, AY + 0.3, -XA - 0.15, Y_CH, AISLE - 0.05, 1.35, t=0.45, step=1.05)
     else:
         K.box('wall', XC - 0.05, Y_CH, XA, AY + 0.3, -0.2, AISLE - 0.03)
     lean_roof('y', TV1, AY + 0.05, sx * (XA + 0.1), AISLE + 0.7, sx * (XC - 0.05), 22.2, rolls=north)
     for y in (Y_CH, Y_CH + BAY):
-        stepped_pier(sx * XA, y, float(sx), 0.0, 2.6, [(-0.4, -0.2), (5.2, -0.2), (5.2, 1.2), (5.0, 1.5), (5.0, 15.2), (4.6, 16.4), (4.6, 33.4), (-0.4, 33.4)])
+        stepped_pier(sx * XA, y, float(sx), 0.0, 2.0, [(-0.4, -0.2), (4.0, -0.2), (4.0, 1.2), (3.8, 1.5), (3.8, 15.2), (3.2, 16.4), (3.2, 33.4), (-0.4, 33.4)])
         if north:
-            panel(-XA - 5.0, y, -1.0, 0.0, 0.0, 2.0, 1.6, 5.4)
-            panel(-XA - 4.6, y, -1.0, 0.0, 0.0, 18.0, 1.6, 12.5)
-        tabernacle(sx * (XA + 2.3), y, 33.4, 2.6, 2.2, 5.6, math.atan2(0.0, sx), 8.0, kind='angel', sh=3.3)
-        flyers(sx * (XA + 1.8), y, sx * (XC - 0.15), y, 31.6, 24.6, 36.0, 29.0)
+            panel(-XA - 3.8, y, -1.0, 0.0, 0.0, 2.0, 1.2, 5.4)
+            panel(-XA - 3.2, y, -1.0, 0.0, 0.0, 18.0, 1.2, 12.5)
+        tabernacle(sx * (XA + 1.5), y, 33.4, 2.4, 1.9, 5.6, math.atan2(0.0, sx), 8.0, kind='angel', sh=3.3)
+        flyers(sx * (XA + 1.4), y, sx * (XC - 0.15), y, 31.6, 24.6, 36.0, 29.0)
 
 # the apse: five faces of a decagon at the clerestory, its windows, its half-pyramid roof
 AP = [(7.5 * math.cos(math.radians(a)), AY + 7.5 * math.sin(math.radians(a))) for a in (0, 36, 72, 108, 144, 180)]
@@ -1060,7 +1062,7 @@ for k in range(8):
 K.band('roll', fr, f0 + 4.3, f0 + 4.7, 0.3)
 for k in range(8):
     a = math.pi / 8 + k * math.pi / 4
-    statue(FX + 2.05 * math.cos(a), FYE + 2.05 * math.sin(a), f0 + 4.7, 1.7, a, 'saint')
+    statue(FX + 2.05 * math.cos(a), FYE + 2.05 * math.sin(a), f0 + 4.7, 1.7, a, 'saint', fit=0.6)
 lathe('rmFlecheSpire', MATS['lead'], [(1.55 * S, 0.0), (1.55 * S, 0.5 * S), (0.05 * S, 10.5 * S)], PL.p(FX, FYE, f0 + 4.7), segs=8,
       matrix=None)
 for k in range(8):
@@ -1246,10 +1248,10 @@ MESHES['gilt'] = MESHES['angel'].copy()
 MESHES['gilt'].materials.clear()
 MESHES['gilt'].materials.append(MATS['gilt'])
 TURNS = {'saint': math.pi / 2, 'angel': math.pi / 2, 'gilt': math.pi / 2}
-for k, (kind, x, y, z, h, facing) in enumerate(STATUES):
+for k, (kind, x, y, z, h, facing, slim) in enumerate(STATUES):
     ob = bpy.data.objects.new(f'rmStatue{k}', MESHES[kind])
     bpy.context.scene.collection.objects.link(ob)
-    ob.matrix_world = Matrix.Translation(PL.p(x, y, z)) @ Matrix.Rotation(facing + TURNS[kind], 4, 'Z') @ Matrix.Scale(h * S, 4)
+    ob.matrix_world = Matrix.Translation(PL.p(x, y, z)) @ Matrix.Rotation(facing + TURNS[kind], 4, 'Z') @ Matrix.Scale(h * S, 4) @ Matrix.Diagonal((slim, slim, 1.0, 1.0))
 
 R = Matrix.Rotation(TURN, 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:
