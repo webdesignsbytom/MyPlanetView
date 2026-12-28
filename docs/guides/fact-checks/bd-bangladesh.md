@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/bd.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 39 small fixes.
 
-- **The stamp, 'Salam / Bangladesh / Shagotom'.** With a small fix (29 Dec 2026, at the user's word): 'Shagotom' couldn't be backed by two sources, so the stamp now reads 'Salam / Bangladesh', using only the guide's checked greeting.
+- **The stamp, 'Salam / Bangladesh / Shagotom'.** With a small fix (29 Dec 2026, at the user's word): 'Salam' and 'Shagotom' couldn't be backed by two sources, so the stamp now reads 'Assalamu / Bangladesh', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the boats and river ferries, the Sundarbans mangrove forest, Old Dhaka and the tea country round Srimangal and Sylhet.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Bangladesh is a flat, green delta where the Ganges, the Brahmaputra and the Meghna run into the Bay of Bengal: a…** Confirmed. Sources: [Wikivoyage, Bangladesh](https://en.wikivoyage.org/wiki/Bangladesh), [Wikipedia, Bangladesh](https://en.wikipedia.org/wiki/Bangladesh), [Wikipedia, Geography of Bangladesh](https://en.wikipedia.org/wiki/Geography_of_Bangladesh).
