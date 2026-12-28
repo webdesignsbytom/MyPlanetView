@@ -13,7 +13,16 @@ Your split (19 Dec 2026):
 
 **Decided (19 Dec 2026, the user):** until an advertiser has booked the gallery space, affiliate cards fill it, so it earns something from day one. A booked advertiser always comes first in the slots they paid for.
 
-**Until any partner offer is live** (19 Dec 2026, widened 26 Dec 2026, the user: "showing a variety of things"): a free-plan owner's galleries show one of our own cards in their first slot, marked as ours, never "Ad": the plans (the founding members' price while places are left, then Business), the shop and gifts, the games (the daily landmark, Vs mode, challenges), or a part of their map they haven't opened yet. The other spots (the country guides' cards, the Travel Desk, the slideshow's end, "Print or download") stay empty until partners join. How it works: `client/src/utils/plans/houseCards.js`.
+**No empty ad slots** (19 Dec 2026, widened 26 Dec 2026, the user: "showing a variety of things"; every slot since 29 Dec 2026, the user: "we need to have no empty ad slots for going live"): every gallery slot and slideshow end card that no partner offer fills shows one of our own cards, marked as ours, never "Ad". A partner offer comes first in any slot it fits.
+
+| Who's looking | Our cards |
+| --- | --- |
+| The map's owner, on the free plan | The shop's products (poster, framed poster, canvas, mug, postcard) and gifts half the time; then the plans (the founding members' price while places are left, else Business; First Class), the games (the daily landmark, Vs mode, challenges), or a part of their map they haven't opened yet |
+| Someone signed in, on another person's free map (or a Business owner's, not paying) | The plans, deals (paying yearly, a gift) and things to try on their own map, a third each |
+| Someone signed out, on a share link | The plans, deals (paying yearly, the free trial, a gift) and what the site does, a third each; anything needing an account opens the sign-up page |
+| Anyone paying | Nothing: no ad slots, so nobody on Business is shown Business's card (29 Dec 2026, the user's rule) |
+
+The other spots (the country guides' cards, the Travel Desk, "Print or download") stay empty until partners join. How it works: `client/src/utils/plans/houseCards.js`.
 
 ## 2. What's built
 

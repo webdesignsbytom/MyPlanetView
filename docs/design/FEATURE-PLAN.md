@@ -12,7 +12,6 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
 **Selling and keeping members**
 - Count who reaches a limit: the admin overview counts the free accounts that hit a plan limit, and how many then paid.
 - A card for the map poster in the gallery's ad slots, once the shop sells it (our own cards for the plans, the shop's photo prints, gifts, games and unopened parts are built: `utils/plans/houseCards.js`).
-- Cards that win new members in the ad slots of a shared map (29 Dec 2026, the user: "if shared we should use adverts tailored to getting new business"): someone looking at another person's Economy map (a slot every 12 photos) or a Business owner's map without paying (every 24) gets the slots, but sees nothing in them until partner ads are live, as our own cards go to the owner only. Fill them instead: "Make your own map" (free) and the daily landmark game for someone signed out or on a share link; the plans (the founding price while places are left) for a signed-in member who doesn't pay.
 - Selling the gallery's ad space to anyone who pays (affiliates kept for the Travel Desk): count how often each card is seen, a report for the advertiser, a page with the prices, and an agreement ([business/ADS-AND-AFFILIATES.md](../business/ADS-AND-AFFILIATES.md) section 4).
 - The Pricing page saying "Business keeps your original photos, as you took them".
 - A creator's own page: their code's sign-ups, free months, paying followers and payouts.

@@ -12,7 +12,7 @@ Some places on the site show a picture of the site itself. Until the site is fin
 
 ### 1. The founding members' card
 
-**Where it shows:** in a member's photo galleries (a country's album, a trip's photos), in the first ad slot, only while no travel offer is live and founding places are left. Only the map's owner sees it, and only on the free plan. It opens the Pricing page.
+**Where it shows:** in the ad slots of photo galleries (a country's album, a trip's photos) and at a slideshow's end, wherever no travel offer fills the slot, while founding places are left, taking turns with the other cards (1b). Anyone who doesn't pay may see it: the map's owner on the free plan, and the people a free map is shared with. It opens the Pricing page.
 
 **Shape:** square. It's drawn small, about 100 to 200 pixels across, with a strip of words over its bottom fifth ("Business £4.49 a month", "112 of 250 places left") and a "Founding" stamp in its top left corner. So the picture needs one clear subject in its middle and top, readable at thumbnail size.
 
@@ -28,18 +28,26 @@ Some places on the site show a picture of the site itself. Until the site is fin
 
 Claude replaces them and sets `temporary` to false in `FOUNDING_CARD_PICTURE` (`client/src/utils/plans/houseCards.js`).
 
-### 1b. Our other gallery cards (26 Dec 2026)
+### 1b. Our other gallery cards (26 Dec 2026; more on 29 Dec 2026)
 
-**Where they show:** the same slot as the founding card, taking turns with it (`client/src/utils/plans/houseCards.js`): one card a gallery, for the map's owner on the free plan, while no travel offer is live.
+**Where they show:** every ad slot no travel offer fills, taking turns with the founding card (`client/src/utils/plans/houseCards.js`). The map's owner on the free plan gets the shop's products half the time; the people a map is shared with get the plans, deals and features.
 
 **Shape:** the same as the founding card's: square, drawn about 100 to 200 pixels across, a stamp in the top left corner and a strip of words over the bottom fifth. At least 960 × 960, one clear subject in the middle and top.
 
-**What each could show, and its stand-in now** (each stand-in is a screenshot of its page in development mode, cropped square):
+**What each could show, and its stand-in now** (each stand-in is a screenshot of its page in development mode, cropped square; the shop's are the shop page's own pictures of each product wearing its sample, the plans' and deals' the Pricing page's tickets with their prices hidden, `ownMap` the shop's sample map):
 
 | Card | Opens | Could show |
 | --- | --- | --- |
 | `business` | Pricing | A country's album full of photos |
-| `shop` | The shop | A framed poster of travel photos on a wall |
+| `firstClass` | Pricing | A trip's video playing on the map |
+| `yearly` | Pricing | A calendar with four months crossed off as free |
+| `trial` | Pricing | A boarding pass marked "free" |
+| `ownMap` | Sign-up | A world map with its countries filled in and photos on them |
+| `shopPoster` | The shop's poster | A poster of a travel photo on a wall |
+| `shopFramed` | The shop's framed poster | A framed travel photo on a wall |
+| `shopCanvas` | The shop's canvas | A canvas of a travel photo above a sofa |
+| `shopMug` | The shop's mug | A mug with a travel photo, on a table |
+| `shopPostcard` | The shop's postcard | A postcard of a travel photo, written on |
 | `gift` | Gifts | A gift card with a ribbon |
 | `dailyGame` | The daily landmark game | A landmark half hidden, a question mark |
 | `compare` | Vs mode | Two maps side by side |

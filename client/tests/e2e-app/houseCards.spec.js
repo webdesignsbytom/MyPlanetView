@@ -59,11 +59,23 @@ async function openFrance(page) {
   return panel;
 }
 
+/** Press "Show more photos" until the album's photos are all drawn. */
+async function showAllPhotos(panel) {
+  const more = panel.getByRole('button', { name: 'Show more photos' });
+  for (let i = 0; i < 5 && (await more.isVisible()); i++) {
+    const drawn = await photoGallery(panel).locator('li').count();
+    await more.click();
+    await expect.poll(() => photoGallery(panel).locator('li').count()).toBeGreaterThan(drawn);
+  }
+  await expect(more).toHaveCount(0);
+}
+
 test.describe('Our own cards among the photos', () => {
   test('a free member’s gallery has one of our own cards in every ad slot, marked as ours, opening its page', async ({ page }) => {
     // 25 photos: a slot after the 12th and the 24th
     await economyWithNoOffers(page, { more: 22 });
     const panel = await openFrance(page);
+    await showAllPhotos(panel);
     const cards = panel.locator(HOUSE_CARD);
     await expect(cards).toHaveCount(2);
     await expect(panel.locator('[data-offer-slot]')).toHaveCount(2);
@@ -92,6 +104,7 @@ test.describe('Our own cards among the photos', () => {
     expect(new Set(tried)).toEqual(new Set(TRY_CARDS));
     await openMap(page);
     const panel = await openFrance(page);
+    await showAllPhotos(panel);
     const cards = panel.locator(HOUSE_CARD);
     await expect(cards).toHaveCount(2);
     for (const key of await cards.evaluateAll((all) => all.map((card) => card.dataset.houseCard))) expect(TRY_CARDS).not.toContain(key);
