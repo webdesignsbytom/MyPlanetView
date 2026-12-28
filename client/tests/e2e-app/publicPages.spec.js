@@ -1252,6 +1252,8 @@ test.describe('The atlas look', () => {
   }
 
   test('the passport’s book keeps its own look on its atlas page', { tag: '@phone' }, async ({ page }) => {
+    // Watched from the start: the book's titles may fetch it as the page draws
+    const travelFont = page.waitForResponse((res) => /SFComicScript-Bold\.woff2(\?|$)/.test(res.url()));
     await page.goto('/maps/map-home/passport');
     // A poster-look island, its titles in its own type, while the page around it is the atlas's;
     // its text in the site's Gelasio, as the map's (4 Dec 2026, the user's wish: it was Poppins)
@@ -1259,6 +1261,10 @@ test.describe('The atlas look', () => {
     await expect(book).toHaveCount(1, { timeout: 30_000 });
     expect(await book.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"?Gelasio"?, Georgia/);
     expect(await book.evaluate((el) => getComputedStyle(el).getPropertyValue('--font-travel').trim())).toMatch(/^'?"?TravelFont/);
+    // Its titles' face loads, from its woff2 (28 Dec 2026: the TTF it was is only the source now)
+    const loaded = await page.evaluate(async () => (await document.fonts.load('20px TravelFont')).length);
+    expect(loaded).toBe(1);
+    expect((await travelFont).ok()).toBe(true);
     const bar = page.getByRole('navigation', { name: 'Passport pages' });
     expect(await bar.evaluate((el) => el.closest('.poster-look'))).toBeNull();
   });

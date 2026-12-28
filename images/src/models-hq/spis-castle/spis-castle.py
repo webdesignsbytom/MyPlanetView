@@ -1542,7 +1542,7 @@ def deck(name, ks, width, lift):
 
 
 deck('spRoad', range(len(ROAD)), RW, 0.08)
-log(f'DEBUGROAD gate {GX:.1f},{GY:.1f} n {gnx:.2f},{gny:.2f} rmax ' + str(max((round(PL.r(*road_edges(k, o)[:2]), 1), k, round(ROAD[k][0], 1), round(ROAD[k][1], 1)) for k in range(len(ROAD)) for o in (-RW / 2, RW / 2))))
+log('DEBUGROAD ' + repr([(k, ROAD[k], road_edges(k, 1.5), road_edges(k, -1.5)) for k in (len(ROAD) - 2, len(ROAD) - 1)]) + ' ' + repr((PL.ox, PL.oy, PL.S)))
 # the ramp out of the gate: rubble walls rising from the slope, a parapet each side with its coping, buttresses
 # against its outer side where it stands high
 runs, cur = [], []

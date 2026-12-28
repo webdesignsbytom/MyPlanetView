@@ -92,6 +92,21 @@ describe('the poster look’s faces (the map and the passport’s book)', () => 
     expect(token('--face-travel')).toBe(`'TravelFont', var(--font-atlas)`);
   });
 
+  // 28 Dec 2026, the user: TravelFont (SF Comic Script) is the site's for good, so it ships as
+  // woff2, half the TTF's size, every glyph kept
+  it('ships TravelFont as one real woff2 file, half the TTF it was made from', () => {
+    const [travel, ...more] = faces('TravelFont');
+    expect(more).toEqual([]);
+    const url = travel.match(/url\('([^']+)'\) format\('woff2'\)/)?.[1];
+    expect(url).toBe('../assets/fonts/TravelFont/SFComicScript-Bold.woff2');
+    const bytes = fs.readFileSync(path.resolve(STYLES, url));
+    expect(bytes.subarray(0, 4).toString('latin1')).toBe('wOF2');
+    const ttf = fs.readFileSync(path.resolve(STYLES, url.replace(/\.woff2$/, '.ttf')));
+    // A woff2 header's totalSfntSize: the font it unpacks to is the TTF's own size
+    expect(bytes.readUInt32BE(16)).toBe(ttf.length);
+    expect(bytes.length).toBeLessThan(ttf.length * 0.6);
+  });
+
   it('names Poppins nowhere a page’s text could take it from, only in its own faces', () => {
     for (const name of fs.readdirSync(STYLES).filter((file) => file.endsWith('.css'))) {
       const css = read(name).replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\s*\{[^}]*\}/g, '');

@@ -133,7 +133,8 @@ ErrorDocument 404 /404.html
 
 # 6) Compression (Brotli, Gzip fallback) + Vary
 # The types must match what section 8 serves: .js and .mjs go out as text/javascript, and
-# TravelFont is a .ttf (font/ttf), which compresses by about a third (woff2 is already compressed).
+# a .ttf (font/ttf) compresses by about a third; the fonts are all woff2 now (TravelFont since
+# 28 Dec 2026), already compressed, so font/ttf is only there in case one comes back.
 <IfModule mod_brotli.c>
   BrotliCompressionQuality 5
   AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/xml text/css application/javascript text/javascript application/json application/manifest+json image/svg+xml font/ttf

@@ -194,7 +194,7 @@ def ground_m(x, y):
 
 
 PATHS = [([(-9.2, -31.5), (-6.5, -38.0), (3.0, -44.0), (15.5, -46.0), (26.0, -41.0), (29.5, -31.0), (29.8, -15.0), (31.5, -5.0)], 1.25),
-         ([(-9.6, -21.0), (-10.0, -5.0)], 1.1), ([(-24.0, -4.5), (15.0, -4.5)], 1.1), ([(-14.5, -4.5), (-14.5, -1.0)], 1.0),
+         ([(-9.6, -21.0), (-10.0, -5.0)], 1.1), ([(-24.0, -4.5), (15.0, -4.5)], 1.1), ([(-16.0, -4.5), (-16.0, -1.0)], 1.0),
          ([(9.5, -4.5), (9.5, 0.0)], 1.0), ([(5.0, -4.5), (6.0, 14.5)], 1.0)]
 
 
@@ -320,7 +320,7 @@ def fill(x, y, nx, ny, t, o):
             zt_ = h1 if shape == 'rect' else h1 + 0.25 * w
             for s in (-1, 1):
                 u0 = uc + s * (w / 2 + bw + 0.05)
-                u1 = u0 + s * (w / 2)
+                u1 = u0 + s * (0.45 * w)
                 R('shutter', 0.02, 0.09, rect(min(u0, u1), h0 + 0.02, max(u0, u1), zt_))
                 R('shutter', 0.02, 0.12, rect(min(u0, u1), h0 + 0.02, max(u0, u1), h0 + 0.1))
                 R('shutter', 0.02, 0.12, rect(min(u0, u1), zt_ - 0.08, max(u0, u1), zt_))
@@ -459,7 +459,7 @@ def quoins(x0, y0, x1, y1, corners, z0, z1, role='stone', h=0.55, gap=0.06, out=
     k = 0
     z = z0
     while z + h <= z1 + 0.01:
-        lng, sht = (1.0, 0.55) if k % 2 == 0 else (0.55, 1.0)
+        lng, sht = (0.75, 0.42) if k % 2 == 0 else (0.42, 0.75)
         for c in corners:
             sx, sy = (1 if c in ('SW', 'NW') else -1), (1 if c in ('SW', 'SE') else -1)
             cx, cy = (x0 if sx > 0 else x1), (y0 if sy > 0 else y1)
@@ -688,7 +688,7 @@ for k in range(NV):
         cannon(tx - nx * 1.66, ty - ny * 1.66, math.atan2(ny, nx), ZR + 0.08)
 
 # ------------------------------------------------------------------ the ramparts' inner faces: brick skins with casemate doors
-CASEMATES = {4: [0.3, 0.5, 0.7], 7: [0.35, 0.68], 6: [0.43]}
+CASEMATES = {4: [0.3, 0.5, 0.68], 7: [0.55, 0.8], 6: [0.577]}
 CW, CH = 2.0, Z0 + 2.1
 for k in range(NV):
     ax, ay, ex, ey, nx, ny, L = edge(k, INNER)
@@ -746,9 +746,9 @@ px, py = at(GF[0], GF[1], gnx, gny, 0.0, -0.3)
 K.blob('stone', px, py, GZT + 2.25, 0.36, 1.2)
 
 # ------------------------------------------------------------------ Nelson's Quarterdeck: the timber walk on the north rampart
-QX0, QX1 = -21.0, -7.0
+QX0, QX1 = -16.0, -6.0
 yq = lambda x_: 26.0 + 3.0 * (21.0 - x_) / 41.0 - 9.0   # the north rampart's inner edge
-QD0, QD1 = 0.35, 2.75                                  # its depth back from that edge
+QD0, QD1 = 0.35, 2.55                                  # its depth back from that edge
 QZ = ZR + 1.3
 
 
@@ -786,14 +786,14 @@ for i in range(5):                                    # its steps down at the ea
 
 # ------------------------------------------------------------------ the museum: brick, arched windows with shutters, a pedimented door, a tiled hip roof
 def arched(uc, w, h0, h1, **opt):
-    return (uc - w / 2 - 0.7, uc + w / 2 + 0.7, [(uc, w, h0, h1, 'round', 'arched', dict({'shutters': True}, **opt))])
+    return (uc - w / 2 - 0.25, uc + w / 2 + 0.25, [(uc, w, h0, h1, 'round', 'arched', dict({'shutters': True}, **opt))])
 
 
-MX0, MX1, MY0, MY1 = -22.0, -7.0, -1.0, 7.0
+MX0, MX1, MY0, MY1 = -25.0, -7.0, -1.0, 7.0
 MT = Z0 + 4.6
-mcols_s = [arched(u, 1.3, Z0 + 1.0, Z0 + 2.75) for u in (-5.6, -2.9, 2.9, 5.6)]
-mcols_s.append((-1.4, 1.4, [(0.0, 1.6, Z0 + 0.2, Z0 + 2.7, 'round', 'door', {'hood': 'pediment'})]))
-mcols_w = [arched(u, 1.3, Z0 + 1.0, Z0 + 2.75) for u in (-1.9, 1.9)]
+mcols_s = [arched(u, 1.3, Z0 + 1.0, Z0 + 2.75) for u in (-6.5, -3.2, 3.2, 6.5)]
+mcols_s.append((-1.0, 1.0, [(0.0, 1.6, Z0 + 0.2, Z0 + 2.7, 'round', 'door', {'hood': 'pediment'})]))
+mcols_w = [arched(u, 1.3, Z0 + 1.0, Z0 + 2.75) for u in (-1.6, 1.6)]
 block('brickM', MX0, MY0, MX1, MY1, Z0 - 0.4, MT, 0.45, {'S': mcols_s, 'W': mcols_w})
 mol = [(MX0 + 0.05, MY0 + 0.05), (MX1 - 0.05, MY0 + 0.05), (MX1 - 0.05, MY1 - 0.05), (MX0 + 0.05, MY1 - 0.05)]
 K.band('stone', mol, Z0 - 0.4, Z0 + 0.55, 0.17)
@@ -807,18 +807,17 @@ coursed_hip('tile', MX0, MY0, MX1, MY1, MT, pitch=28.0, ov=0.55, course=0.62, li
 # ------------------------------------------------------------------ the old quarters: brick below, rendered above, sash windows with shutters, a shingle hip roof
 QQX0, QQX1, QQY0, QQY1 = 3.0, 16.0, 0.0, 9.0
 Q1, QT = Z0 + 3.7, Z0 + 7.3
-qs_lo = [arched(u, 1.2, Z0 + 0.9, Z0 + 2.55) for u in (-5.2, -2.6, 2.6, 5.2)]
-qs_lo.append((-1.3, 1.3, [(0.0, 1.5, Z0 + 0.2, Z0 + 2.6, 'round', 'door', {'b': 0.22})]))
-qw_lo = [arched(u, 1.2, Z0 + 0.9, Z0 + 2.55) for u in (-2.2, 2.2)]
+qs_lo = [arched(u, 1.2, Z0 + 0.9, Z0 + 2.55, shutters=False) for u in (-4.8, -1.9, 1.9, 4.8)]
+qs_lo.append((-0.95, 0.95, [(0.0, 1.5, Z0 + 0.2, Z0 + 2.6, 'round', 'door', {'b': 0.22})]))
+qw_lo = [arched(u, 1.2, Z0 + 0.9, Z0 + 2.55, shutters=False) for u in (-2.0, 2.0)]
 sash = lambda u: (u - 1.3, u + 1.3, [(u, 1.15, Q1 + 0.75, Q1 + 2.65, 'rect', 'sash', {'shutters': True, 'hood': 'cornice', 'b': 0.16})])
 block('brickM', QQX0, QQY0, QQX1, QQY1, Z0 - 0.4, Q1, 0.45, {'S': qs_lo, 'W': qw_lo})
-block('render', QQX0, QQY0, QQX1, QQY1, Q1, QT, 0.45, {'S': [sash(u) for u in (-5.2, -2.6, 0.0, 2.6, 5.2)], 'W': [sash(u) for u in (-2.2, 2.2)]},
+block('render', QQX0, QQY0, QQX1, QQY1, Q1, QT, 0.45, {'S': [sash(u) for u in (-4.8, -1.9, 1.9, 4.8)], 'W': [sash(u) for u in (-2.0, 2.0)]},
       core_z0=Q1 - 0.1)
 qol = [(QQX0 + 0.05, QQY0 + 0.05), (QQX1 - 0.05, QQY0 + 0.05), (QQX1 - 0.05, QQY1 - 0.05), (QQX0 + 0.05, QQY1 - 0.05)]
 K.band('stone', qol, Z0 - 0.4, Z0 + 0.5, 0.17)
 K.band('stone', qol, Q1 - 0.17, Q1 + 0.17, 0.2)
 quoins(QQX0, QQY0, QQX1, QQY1, ('SW', 'SE', 'NW'), Z0 + 0.5, Q1 - 0.2)
-quoins(QQX0, QQY0, QQX1, QQY1, ('SW', 'SE', 'NW'), Q1 + 0.2, QT - 0.6)
 K.band('stone', qol, QT - 0.6, QT - 0.38, 0.14)
 K.band('stone', qol, QT - 0.4, QT - 0.18, 0.3)
 K.band('stone', qol, QT - 0.2, QT + 0.02, 0.46)
@@ -874,7 +873,7 @@ def palm(x, y, h, lean_a, lean, prng):
 
 
 prng = random.Random(77)
-PALMS = [(-27.0, -5.0, 10.5, 2.4), (-26.0, 28.5, 9.5, 2.0), (-10.0, 33.0, 10.0, 1.6), (16.0, 37.5, 9.5, 1.3), (27.0, 33.0, 10.5, 0.8),
+PALMS = [(-27.0, -10.5, 10.5, 0.5), (-26.0, 28.5, 9.5, 2.0), (-10.0, 33.0, 10.0, 1.6), (16.0, 37.5, 9.5, 1.3), (27.0, 33.0, 10.5, 0.8),
          (33.5, 24.0, 9.0, 0.3), (41.0, 9.0, 10.0, 0.2), (34.0, 14.0, 9.0, 2.6), (26.0, -36.0, 9.0, -0.7), (40.5, -13.5, 8.5, -0.3)]
 for x, y, h, la in PALMS:
     palm(x, y, h, la, prng.uniform(0.18, 0.3), prng)
@@ -928,7 +927,6 @@ spots = [(*walk(B, 0.25, 7.4), ZR), (*walk(B, 0.42, 7.6), ZR), (*walk(A_, 0.5, 7
          (-15.0, -36.5, ground_m(-15.0, -36.5)), (30.5, -24.0, Z0)]
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=5307)
 
-MATS['frondA'], MATS['frondB'] = MATS['frondA'], MATS['frondB']
 K.build(MATS)
 
 # ------------------------------------------------------------------ the Giddy House: the brick artillery store, tilted half into the sand
