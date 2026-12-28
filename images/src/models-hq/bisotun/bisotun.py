@@ -103,17 +103,27 @@ def limestone(name, base, light):
     return cavity(mat, 0.014, 0.38)
 
 
+def dressed(name, base, light, size=5.0):
+    """Rock dressed smooth for carving: the cliff's own limestone a shade lighter and quieter, the water still streaking it."""
+    mat = material(name, base, 0.85, vary=light, vary_scale=1.0 / (size * S), bump=0.18, bump_scale=1.0 / (0.6 * S))
+    tint(mat, times(mat, ranged(mat, tex(mat, 1.6, 11.0, 2.0, 3.0), 0.56, 0.66, 0.4),
+                    ranged(mat, tex(mat, 11.0, 2.0, 2.0, 4.0), 0.45, 0.58, 1.0)), '#6a665e')
+    tint(mat, ranged(mat, tex(mat, 7.0, 2.5, 2.0, 6.0), 0.6, 0.7, 0.2), '#9a8164')
+    return cavity(mat, 0.01, 0.45)
+
+
 def plain(name, base, light, rough=0.8, size=5.0, bump=0.12, grain=0.4, ao=0.45):
     return cavity(material(name, base, rough, vary=light, vary_scale=1.0 / (size * S), bump=bump, bump_scale=1.0 / (grain * S)), 0.01, ao)
 
 
 ROCK = [limestone('biLimeA', '#8f8a80', '#9b968b'), limestone('biLimeB', '#9a958a', '#a5a094'), limestone('biLimeC', '#837e75', '#8f8a81')]
-SMOOTH = plain('biSmoothed', '#b6b0a3', '#aca699')
+SMOOTH = dressed('biSmoothed', '#a19b8f', '#9a9488')
 LEDGE = plain('biLedge', '#938f78', '#838465', rough=0.95, size=4.0, bump=0.5, grain=0.5)
-INSCR = plain('biInscribed', '#a19b8e', '#989285', size=3.0, grain=0.3)
-FIELD = plain('biReliefField', '#a39d90', '#9a9487', size=3.0, grain=0.3, ao=0.5)
-FARHAD = banded(plain('biFarhad', '#bbb5a7', '#b0aa9c', rough=0.75, size=8.0), 'Z', 0.314 / (0.9 * S), 0.12)
-CARVED = cavity(material('biCarved', '#cdc7ba', 0.72, vary='#c3bdb0', vary_scale=1.0 / (2.0 * S)), 0.006, 0.38)
+INSCR = dressed('biInscribed', '#9a9488', '#948e82', size=3.0)
+FIELD = dressed('biReliefField', '#9c968a', '#958f83', size=3.0)
+FARHAD = banded(dressed('biFarhad', '#a39d91', '#9b9589', size=8.0), 'Z', 0.314 / (0.9 * S), 0.2)
+TOOLMARK = dressed('biToolMarks', '#999387', '#928c80', size=8.0)
+CARVED = cavity(material('biCarved', '#bfb9ac', 0.72, vary='#b7b1a4', vary_scale=1.0 / (2.0 * S)), 0.006, 0.38)
 SCRUB = material('biScrub', '#7c7f4a', 0.9, vary='#6c7241', vary_scale=1.0 / (2.0 * S), bump=0.4, bump_scale=1.0 / (0.3 * S))
 BOULDER = [cavity(material('biBoulderA', '#928d83', 0.92, vary='#868178', vary_scale=1.0 / (0.8 * S), bump=0.6, bump_scale=1.0 / (0.25 * S)), 0.01, 0.5),
            cavity(material('biBoulderB', '#a09b90', 0.92, vary='#938e84', vary_scale=1.0 / (0.8 * S), bump=0.6, bump_scale=1.0 / (0.25 * S)), 0.01, 0.5)]
@@ -234,8 +244,8 @@ class Panel:
     """A smoothed or cut face in the cliff over arc lengths s0..s1 and heights z0..z1: a plane leaning back as the cliff
     does, set behind all the rock round it (or `depth` behind its parent's)."""
 
-    def __init__(self, s0, s1, z0, z1, kind, parent=None, depth=0.0):
-        self.s0, self.s1, self.z0, self.z1, self.kind, self.parent, self.depth = s0, s1, z0, z1, kind, parent, depth
+    def __init__(self, s0, s1, z0, z1, kind, parent=None, depth=0.0, rag=0.0):
+        self.s0, self.s1, self.z0, self.z1, self.kind, self.parent, self.depth, self.rag = s0, s1, z0, z1, kind, parent, depth, rag
 
     def settle(self, margin=0.4):
         if self.parent:
@@ -285,11 +295,14 @@ class Panel:
         return (px + ty * t - self.cx) * self.tx + (py - tx * t - self.cy) * self.ty
 
     def inside(self, s, z):
-        return self.s0 < s < self.s1 and self.z0 < z < self.z1
+        """Within the cut; a ragged cut's edge wanders where the dressed face meets the rough rock."""
+        e = self.rag
+        return (self.s0 + e * nz(z / 1.3, 1.1, self.s0) < s < self.s1 + e * nz(z / 1.3, 2.3, self.s1)
+                and self.z0 + e * nz(s / 1.2, 3.1, self.z0) < z < self.z1 + e * nz(s / 1.2, 4.7, self.z1))
 
 
-DP = Panel(SD - 11.0, SD + 11.0, 8.0, 31.0, 'smooth')
-FT = Panel(SF0, SF1, -1.5, 13.5, 'farhad')
+DP = Panel(SD - 11.0, SD + 11.0, 8.0, 31.0, 'smooth', rag=0.8)
+FT = Panel(SF0, SF1, -1.5, 13.5, 'farhad', rag=0.9)
 ST = Panel(SH - 2.0, SH + 2.0, 4.9, 8.3, 'smooth')
 RF = Panel(SD - 4.6, SD + 9.6, 20.6, 30.0, 'field', DP, 0.7)
 OPC = [Panel(SD - 4.6 + 2.9 * k, SD - 2.3 + 2.9 * k, 9.4, 19.8, 'inscr', DP, 0.28) for k in range(5)]
@@ -362,7 +375,7 @@ def panel_at(s, z):
 
 
 for _p in TOPS:
-    _p.settle(0.6 if _p is FT else 0.4)
+    _p.settle(1.0 if _p is FT else (0.8 if _p is DP else 0.4))
 for _p in SUBS:
     _p.settle()
 
@@ -381,6 +394,13 @@ def face_rows():
         rows += [lo + (hi - lo) * j / (m + 1) for j in range(1, m + 1)]
         rows.append(hi)
     rows.append(H0)
+    fine = []                                       # close rows round the dressed faces, so their ragged edges are fine
+    for p in (DP, FT):
+        z = max(-1.4, p.z0 - 1.6)
+        while z < p.z1 + 1.6:
+            fine.append(z)
+            z += 0.4
+    rows += [f for f in fine if all(abs(f - r) > 0.18 for r in rows)]
     must = []
     for p in PANELS:
         for z in (p.z0, p.z1):
@@ -447,9 +467,17 @@ def build_cliff():
         for j in range(1, NBK + 1):
             t = j / NBK
             col.append((dpk + (-db - dpk) * t + 1.2 * nz(s / 7.0, j, 2.0), zpk - (zpk + 2.2) * t ** 1.3, 'back'))
+        # towards its ends the cliff comes down in steps, each broken off along a bed, its top drawn back as a ledge
+        top = H0 + hr + 2.5 - (H0 + hr + 4.7) * (1.0 - T) ** 0.8 + 2.5 * (1.0 - T) * nz(s / 4.0, 3.3, 0.7)
+        if top < H0:
+            top = BEDS[bed(max(0.0, top))] if top > 1.5 else top
         for d, z, kind in col:
+            over = z - (top - 2.0)
+            if over > 0.0:
+                z = top - 2.0 + 2.0 * (1.0 - math.exp(-over / 2.0))
+                d -= 0.45 * over
             dd = d * sc
-            zz = z * T + (T - 1.0) * 2.2
+            zz = z
             x, y = px + nx * dd, py + ny * dd
             r = math.hypot(x, y)
             if r > LIM:
@@ -649,6 +677,13 @@ def lines(p, gap=0.5):
 
 for _p in OPC + ELC:
     lines(_p)
+# the Farhad Tarash: faint horizontal courses where the dressing stopped and started again
+_rt = random.Random(118)
+_z = 0.9
+while _z < FT.z1 - 0.9:
+    _a, _b = FT.u(FT.s0) + 1.3 + _rt.uniform(0.0, 2.0), FT.u(FT.s1) - 1.3 - _rt.uniform(0.0, 2.0)
+    panel_relief('toolmark', FT, -0.05, 0.05, [(_a, _z), (_b, _z), (_b, _z + 0.14), (_a, _z + 0.14)])
+    _z += _rt.uniform(0.85, 1.35)
 # the stele behind Herakles: its frame, an olive tree, the lines of the Greek text
 su0, su1 = ST.u(ST.s0) + 0.25, ST.u(ST.s1) - 0.25
 for a, b, c, d in ((su0, ST.z0 + 0.25, su1, ST.z0 + 0.45), (su0, ST.z1 - 0.45, su1, ST.z1 - 0.25), (su0, ST.z0 + 0.25, su0 + 0.2, ST.z1 - 0.25),
@@ -739,7 +774,7 @@ def scree_top(s):
     h = 2.0 + 0.9 * nz(s / 9.0, 0.3, 5.1)
     for cg, w, D, fz, cone in GULLIES:
         h += cone * max(0.0, 1.0 - abs(s - cg) / (2.4 * w)) ** 1.5
-    return max(0.0, h * quiet(s) * taper(s))
+    return max(0.0, h * quiet(s) * taper(s) ** 0.4)
 
 
 HS = [scree_top(k * 0.5) for k in range(int(LEN / 0.5) + 2)]
@@ -1033,9 +1068,10 @@ def shaft(name, x, y, z0, z1, r):
 
 
 def vault(F, d0, d1, half, z):
-    """An iwan's barrel vault showing over the roof behind its pishtaq, its brick laid in stepped courses."""
-    for k, f in enumerate((1.0, 0.9, 0.72, 0.44)):
-        lbox('brick', F, -half * f, half * f, d0, d1, z + 0.34 * k - 0.03, z + 0.34 * (k + 1))
+    """An iwan's barrel vault showing over the roof behind its pishtaq: a brick half-cylinder on a low wall."""
+    lbox('brick', F, -half, half, d0, d1, z - 0.1, z + 0.35)
+    r = half - 0.1
+    rel('brick', F, d0 + 0.15, d1 - 0.05, [(r * math.cos(math.pi * k / 12), z + 0.3 + 0.32 * r * math.sin(math.pi * k / 12)) for k in range(13)])
 
 
 def court_side(F, lh, cornered, iwd, outer, mid_from=None):
@@ -1378,7 +1414,7 @@ for u, d in ((-2.4, 2.2), (1.6, 2.6)):
 K.people(spots, PL.people_scale(1.5), seed=6547)
 
 K.build({'brick': BRICK, 'brick2': BRICK2, 'trim': TRIM, 'stone': STONE, 'tile': TILE, 'tile2': TILE2, 'letter': LETTER, 'door': DOOR,
-         'dark': DARK, 'iron': IRON, 'roof': ROOF, 'pave': PAVE, 'kerb': STONE, 'water': WATER, 'carved': CARVED, 'trunk': TRUNK,
+         'dark': DARK, 'iron': IRON, 'roof': ROOF, 'pave': PAVE, 'kerb': STONE, 'water': WATER, 'carved': CARVED, 'toolmark': TOOLMARK, 'trunk': TRUNK,
          'rug': material('biRug', '#3f6d8c', 0.85), 'bundle': material('biBundle', '#c8963e', 0.85)})
 
 R_TURN = Matrix.Rotation(math.radians(-24.0), 4, 'Z')   # the cliff nearly square to the camera, the caravanserai's west side just showing
