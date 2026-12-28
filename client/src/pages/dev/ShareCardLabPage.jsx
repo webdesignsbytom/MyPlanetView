@@ -15,17 +15,14 @@ const TRIP_SAMPLES = [
 
 // The first year covers (the four site tickets) were deleted 22 Dec 2026 at the user's word: the
 // year cover's layouts are its own section below
-const KINDS = [
-  { id: 'medal', name: 'Medal card' },
-  { id: 'map', name: 'Map card' },
-];
+// The map card's own section is its bigger-map tickets (the boxed ones deleted, 29 Dec 2026)
+const KINDS = [{ id: 'medal', name: 'Medal card' }];
 
 // The buttons at the top, one for each section, in the page's order
 const SECTIONS = [
   { id: 'map-designs', name: 'Map designs' },
   { id: 'medal', name: 'Medal card' },
-  { id: 'map', name: 'Map card' },
-  { id: 'map-open', name: 'Map card · new' },
+  { id: 'map-open', name: 'Map card' },
   { id: 'year-layouts', name: 'Year cover' },
   { id: 'trip', name: 'Trip card' },
   ...EXTRA_KINDS.map((kind) => ({ id: `extra-${kind.id}`, name: kind.short })),
@@ -133,25 +130,23 @@ function ShareCardLabPage() {
                 ))}
               </div>
             </section>
-            {kind.id === 'map' ? (
-              <section id='map-open' className='grid scroll-mt-4 gap-4'>
-                <h2 className='font-atlas text-2xl'>Map card · bigger map, new sea, site colours, pins</h2>
-                <div className='grid grid-cols-2 gap-6 xl:grid-cols-4'>
-                  {DESIGNS.filter((design) => design.section === 'mapOpen').map((design) => (
-                    <figure key={design.id} className='grid content-start gap-2'>
-                      <CardPicture design={design.id} kind='map' format={format} />
-                      <figcaption>
-                        <strong>Map card · {design.name}</strong>
-                        <br />
-                        <span className='text-sm opacity-80'>{design.note}</span>
-                      </figcaption>
-                    </figure>
-                  ))}
-                </div>
-              </section>
-            ) : null}
           </React.Fragment>
         ))}
+        <section id='map-open' className='grid scroll-mt-4 gap-4'>
+          <h2 className='font-atlas text-2xl'>Map card · bigger map, new sea, site colours, pins</h2>
+          <div className='grid grid-cols-2 gap-6 xl:grid-cols-4'>
+            {DESIGNS.filter((design) => design.section === 'mapOpen').map((design) => (
+              <figure key={design.id} className='grid content-start gap-2'>
+                <CardPicture design={design.id} kind='map' format={format} />
+                <figcaption>
+                  <strong>Map card · {design.name}</strong>
+                  <br />
+                  <span className='text-sm opacity-80'>{design.note}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
         <section id='year-layouts' className='grid scroll-mt-4 gap-4'>
           <h2 className='font-atlas text-2xl'>Year cover</h2>
           <div className='grid grid-cols-2 gap-6 xl:grid-cols-4'>

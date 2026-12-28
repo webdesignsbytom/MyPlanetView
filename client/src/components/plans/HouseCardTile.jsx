@@ -8,12 +8,13 @@ import useShownCurrency from '@/hooks/useShownCurrency';
 // Components
 import PlaneArrow from '@/components/common/PlaneArrow';
 import HouseShopArt, { HouseShopPrice } from './HouseShopArt';
+import HouseCardTicket from './HouseCardTicket';
+import HousePhotos from './HousePhotos';
 // Utils
 import { trackHouseCardChosen, trackHouseCardShown } from '@/utils/analytics/siteActions';
-import { HOUSE_CARDS, houseCardWords } from '@/utils/plans/houseCards';
+import { HOUSE_CARDS, houseCardWords, houseTicket } from '@/utils/plans/houseCards';
 import { planPrice } from '@/utils/constants/plans';
 import { perMonthPrice } from '@/utils/plans/billing';
-import { PHOTO_FRAME } from '@/utils/photos/photoTile';
 // Styles
 import '@/styles/stubTicket.css';
 
@@ -121,36 +122,21 @@ function PriceTag({ amount, note = null }) {
   );
 }
 
-// Each print's tilt, a little either way, as photos dropped on a desk
-const TILTS = ['-rotate-3', 'rotate-2', 'rotate-3', '-rotate-2', 'rotate-2', '-rotate-3', '-rotate-1', 'rotate-3'];
-
-/**
- * Lots of little travel photos (`photos`, each `{ webp, avif }`), each in the site's white photo
- * frame, as the gallery's, and tilted a little: four across on a phone, two on the ticket's stub.
- * (Not the heroes' deckle-edged prints: this small, their scallops read as a stamp's perforations.)
- */
-function HousePhotos({ photos }) {
-  return (
-    <span className='grid grid-cols-4 content-center gap-3 p-4 sm:grid-cols-2 sm:gap-4 sm:p-6' data-house-art='photos'>
-      {photos.map((photo, at) => (
-        <picture key={photo.webp} className={`block aspect-[3/2] overflow-hidden border-4 shadow-lift ${PHOTO_FRAME} ${TILTS[at % TILTS.length]}`}>
-          <source type='image/avif' srcSet={photo.avif} />
-          <img src={photo.webp} alt='' loading='lazy' decoding='async' draggable={false} className='block size-full object-cover' />
-        </picture>
-      ))}
-    </span>
-  );
-}
-
 /**
  * One of HOUSE_CARDS (`cardKey`), going to `href`, in the words for `audience` (useGalleryOffers'
- * card's), its prices in the currency shown.
+ * card's), its prices in the currency shown. A card with a `ticket` is drawn as a share card's
+ * ticket (HouseCardTicket; 29 Dec 2026, the user's wish), unless `look` is 'navy', which keeps the
+ * navy banner ticket (/dev/house-cards shows Business's that way, the first version).
  */
-function HouseCardTile({ cardKey, href, audience = 'owner', onOpen = null }) {
+function HouseCardTile({ cardKey, href, audience = 'owner', look = 'ticket', onOpen = null }) {
   const currency = useShownCurrency();
   const card = HOUSE_CARDS[cardKey];
   if (!card) return null;
   const words = houseCardWords(cardKey, { audience, currency });
+  const ticket = look === 'navy' ? null : houseTicket(cardKey, currency);
+  if (ticket) {
+    return <HouseCardTicket cardKey={cardKey} to={href} label={words.label} hook={words.hook} info={words.info} cta={words.cta} onOpen={onOpen} {...ticket} />;
+  }
   return (
     <HouseCardFrame
       cardKey={cardKey}

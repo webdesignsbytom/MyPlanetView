@@ -85,7 +85,8 @@ test('the share dialog fits the screen, nothing to scroll, with Post and Story s
 
 // 22 Dec 2026, the user's wish: "people will have the option of which one they share… shows the
 // first image and there are arrows to switch to the next one… save their preference… for each
-// share option it loads the previous style first"
+// share option it loads the previous style first"; the map's only on the bigger map since 29 Dec
+// 2026 ("dont use the orginals anywhere and delete them")
 test('the picture comes in each of its designs, the arrows going through them, the one chosen offered first next time', async ({ page }) => {
   await openMap(page);
   const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
@@ -93,20 +94,21 @@ test('the picture comes in each of its designs, the arrows going through them, t
   const dialog = page.getByRole('dialog', { name: 'Share a picture of your map' });
   const card = dialog.locator('img[data-share-card]');
   const shown = dialog.locator('[data-card-design-name]');
-  await expect(card).toHaveAttribute('data-card-design', 'ticketNavy');
-  await expect(shown).toHaveText('Design 1 of 6: Navy ticket');
+  await expect(card).toHaveAttribute('data-card-design', 'ticketNavyOpen');
+  await expect(shown).toHaveText('Design 1 of 3: Navy ticket');
 
   await dialog.getByRole('button', { name: 'Next design' }).click();
-  await expect(card).toHaveAttribute('data-card-design', 'ticketCream');
-  await expect(shown).toHaveText('Design 2 of 6: Cream ticket');
+  await expect(card).toHaveAttribute('data-card-design', 'ticketCreamOpen');
+  await expect(shown).toHaveText('Design 2 of 3: Cream ticket');
   await expect.poll(() => card.evaluate((img) => [img.naturalWidth, img.naturalHeight].join('×'))).toBe('1080×1350');
   // Round from the start to the end
   await dialog.getByRole('button', { name: 'Previous design' }).click();
   await dialog.getByRole('button', { name: 'Previous design' }).click();
   await expect(card).toHaveAttribute('data-card-design', 'ticketWindowOpen');
+  await expect(shown).toHaveText('Design 3 of 3: Admit one ticket');
   await dialog.getByRole('button', { name: 'Next design' }).click();
   await dialog.getByRole('button', { name: 'Next design' }).click();
-  await expect(card).toHaveAttribute('data-card-design', 'ticketCream');
+  await expect(card).toHaveAttribute('data-card-design', 'ticketCreamOpen');
   const download = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Save picture' }).click();
   expect((await download).suggestedFilename()).toBe('my-planet-view-map.png');
@@ -115,8 +117,8 @@ test('the picture comes in each of its designs, the arrows going through them, t
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(dialog).toBeHidden();
   await stats.getByRole('button', { name: 'Share a picture of my map' }).click();
-  await expect(card).toHaveAttribute('data-card-design', 'ticketCream');
-  await expect(shown).toHaveText('Design 1 of 6: Cream ticket');
+  await expect(card).toHaveAttribute('data-card-design', 'ticketCreamOpen');
+  await expect(shown).toHaveText('Design 1 of 3: Cream ticket');
 });
 
 test('a design with a map takes any of the map styles, kept for next time', async ({ page }) => {

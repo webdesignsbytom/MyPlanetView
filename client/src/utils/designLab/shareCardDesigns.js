@@ -83,12 +83,9 @@ export const EXTRA_KINDS = Object.freeze([
 const NOT_BADGE = EXTRA_KINDS.map((kind) => kind.id).filter((id) => id !== 'badge');
 
 export const DESIGNS = Object.freeze([
-  { id: 'ticketNavy', name: 'Site ticket: navy', note: 'The site’s navy ticket: side punches, dashed gold line inside a fine gold edge, barcode, a stub for the numbers.', group: 'ticket', kinds: ['map'] },
-  { id: 'ticketCream', name: 'Site ticket: cream', note: 'The same ticket in cream with navy words, laid on navy.', group: 'ticket', kinds: ['map'] },
   { id: 'ticketWindowMap', name: 'Map ticket: admit one', note: 'The admit one ticket with the world in gold outline across its face, with the medal straight on the navy. Medal card only.', group: 'ticket', kinds: ['medal'] },
   { id: 'ticketCreamMap', name: 'Map ticket: cream', note: 'The cream site ticket with the world in navy outline across its face. Medal card only.', group: 'ticket', kinds: ['medal'] },
   { id: 'ticketNavyMap', name: 'Map ticket: navy', note: 'The navy site ticket with the world in gold outline across its face, under the medal and words. Medal card only: the map and year cards already have a map.', group: 'ticket', kinds: ['medal'] },
-  { id: 'ticketWindow', name: 'Site ticket: admit one', note: 'Navy ticket with an ADMIT ONE band, the picture straight on the navy.', group: 'ticket', kinds: ['map'] },
   { id: 'tripRouteNavy', name: 'Trip route: navy', note: 'A close-up map of the trip’s places with a dotted route, the stops listed like boarding-pass legs with their dates and nights, and a strip of the trip’s days with the arrival days stamped.', section: 'tripJourney', kinds: ['trip', 'tripLong'] },
   { id: 'tripRouteCream', name: 'Trip route: cream', note: 'The same trip layout as a cream ticket with navy words, laid on navy, the map in navy and gold.', section: 'tripJourney', kinds: ['trip', 'tripLong'] },
   { id: 'tripRouteBurgundy', name: 'Trip route: burgundy', note: 'The same trip layout as a burgundy ticket on navy, the map in cream.', section: 'tripJourney', kinds: ['trip', 'tripLong'] },

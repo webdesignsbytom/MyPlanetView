@@ -1,0 +1,19 @@
+/* The faint world across an advert drawn as a share card's ticket (components/plans/
+   HouseCardTicket.jsx; 29 Dec 2026, the user's wish: the share cards' three looks, "the world in
+   gold outline across its face"): the home page's every-country-edge picture (scripts/
+   generate-home-world.mjs) laid on as a mask, so its colour is a token the look's class gives. One
+   across the ground, one across the ticket's face, the same size and place, so their lines meet. */
+.house-world {
+  position: absolute;
+  pointer-events: none;
+  mask-image: url('../assets/home/world-edges.svg');
+  mask-repeat: no-repeat;
+  mask-position: center 40%;
+  /* On a phone the card is tall and narrow: the world bigger, its middle kept */
+  mask-size: 260% auto;
+}
+@media (width >= 40rem) {
+  .house-world {
+    mask-size: 150% auto;
+  }
+}

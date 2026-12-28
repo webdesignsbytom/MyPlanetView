@@ -23,6 +23,16 @@ const AUDIENCE_TITLES = Object.freeze({
   visitor: 'Someone signed out, on a share link',
 });
 
+// The plans and deals drawn as share cards, each for a viewer who's shown it (the deals aren't an owner's)
+const TICKET_CARDS = Object.freeze([
+  ['business', 'owner'],
+  ['firstClass', 'owner'],
+  ['founding', 'owner'],
+  ['yearly', 'member'],
+  ['trial', 'visitor'],
+  ['gift', 'owner'],
+]);
+
 const SECTION_HEADING = 'ground-inset text-xl uppercase tracking-wide text-ground-title sm:text-2xl';
 
 /** Every card an audience may be shown (the founding one and Business's both), as useGalleryOffers hands it out. */
@@ -44,6 +54,10 @@ function HouseCardLabPage() {
   const { catalogue } = useShopCatalogue(user?.id);
   const headingId = useId();
   const scenesId = useId();
+  const versionsId = useId();
+  const ticketsId = useId();
+  // Business's first version, as its owner sees it on a free map
+  const businessCard = { house: 'business', founding: FOUNDING, audience: 'owner', href: houseCardHref('business', { mapId: 'demo', audience: 'owner' }), placement: 'GALLERY' };
   const sceneKeys = ['founding', ...Object.keys(HOUSE_CARDS)];
 
   return (
@@ -59,6 +73,30 @@ function HouseCardLabPage() {
             photographed from.
           </p>
         </div>
+
+        <section aria-labelledby={ticketsId} className='grid gap-4' data-house-lab-tickets=''>
+          <h2 id={ticketsId} className={SECTION_HEADING}>
+            The plans and deals, as share cards
+          </h2>
+          <p className='ground-inset max-w-3xl'>Each at a country panel’s width, in the share cards’ three looks in turn, for the viewer who’s shown it.</p>
+          <ul className='grid max-w-[41.25rem] gap-6'>
+            {TICKET_CARDS.map(([house, audience]) => (
+              <li key={house} className='grid'>
+                <HouseSlotCard card={{ house, founding: FOUNDING, audience, href: house === 'founding' ? houseCardHref('founding', { audience }) : houseCardHref(house, { mapId: 'demo', audience }), placement: 'GALLERY' }} />
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby={versionsId} className='grid gap-4' data-house-lab-versions=''>
+          <h2 id={versionsId} className={SECTION_HEADING}>
+            Other versions
+          </h2>
+          <p className='ground-inset max-w-3xl'>Business’s first version, the navy banner ticket, at a country panel’s width on the gallery’s navy.</p>
+          <div className='grid max-w-[44.25rem] rounded-xl bg-atlas-night p-2 sm:p-6'>
+            <HouseSlotCard card={businessCard} look='navy' />
+          </div>
+        </section>
 
         {HOUSE_AUDIENCES.map((audience) => (
           <section key={audience} aria-label={AUDIENCE_TITLES[audience]} className='grid gap-4' data-house-lab-audience={audience}>

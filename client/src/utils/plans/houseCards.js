@@ -39,9 +39,9 @@ import {
   mapTripsPath,
   shopProductPath,
 } from '@/utils/constants/routes';
-import { DEFAULT_CURRENCY, PLANS, formatPrice, planPrice } from '@/utils/constants/plans';
+import { DEFAULT_CURRENCY, FOUNDING_PLACES, PLANS, formatPrice, planPrice } from '@/utils/constants/plans';
 import { FOUNDING_NAME, foundingOffered, foundingPrice, placesLeftText } from '@/utils/plans/foundingPlaces';
-import { monthsFreeWords } from '@/utils/plans/billing';
+import { monthsFreeWords, perMonthPrice } from '@/utils/plans/billing';
 import { TRIAL_DAYS } from '@/utils/plans/trials';
 import { signUpPath } from '@/utils/plans/signUpPlan';
 import { slotHash } from '@/utils/offers/chooseOffer';
@@ -49,8 +49,8 @@ import foundingWebp from '@/assets/houseCards/founding-480.webp';
 import foundingAvif from '@/assets/houseCards/founding-480.avif';
 import businessWebp from '@/assets/houseCards/business-480.webp';
 import businessAvif from '@/assets/houseCards/business-480.avif';
-// Eight of the site's own travel photos, small (images/src/tools/house-card-photos.mjs; credited in
-// utils/home/destinations.js), for the Business advert's spread
+// The site's own travel photos, small (images/src/tools/house-card-photos.mjs; credited in
+// utils/home/destinations.js): eight for the Business advert's spread, four for First Class's
 import photo804Webp from '@/assets/houseCards/photos/804-300.webp';
 import photo804Avif from '@/assets/houseCards/photos/804-300.avif';
 import photo512Webp from '@/assets/houseCards/photos/512-300.webp';
@@ -67,6 +67,14 @@ import photo504Webp from '@/assets/houseCards/photos/504-300.webp';
 import photo504Avif from '@/assets/houseCards/photos/504-300.avif';
 import photo250Webp from '@/assets/houseCards/photos/250-300.webp';
 import photo250Avif from '@/assets/houseCards/photos/250-300.avif';
+import photo360Webp from '@/assets/houseCards/photos/360-300.webp';
+import photo360Avif from '@/assets/houseCards/photos/360-300.avif';
+import photo484Webp from '@/assets/houseCards/photos/484-300.webp';
+import photo484Avif from '@/assets/houseCards/photos/484-300.avif';
+import photo818Webp from '@/assets/houseCards/photos/818-300.webp';
+import photo818Avif from '@/assets/houseCards/photos/818-300.avif';
+import photo554Webp from '@/assets/houseCards/photos/554-300.webp';
+import photo554Avif from '@/assets/houseCards/photos/554-300.avif';
 import firstClassWebp from '@/assets/houseCards/firstClass-480.webp';
 import firstClassAvif from '@/assets/houseCards/firstClass-480.avif';
 import yearlyWebp from '@/assets/houseCards/yearly-480.webp';
@@ -156,6 +164,29 @@ const yearlyInfo = (currency) =>
  * card needing an account (`needsAccount`) JOIN_ACTION and the sign-up page. A `try` card's key is
  * its part in utils/plans/triedParts.js.
  */
+// Lots of little photos, each tilted a little (29 Dec 2026, the user's wish), as the room a plan
+// gives: Business's eight; First Class's four, two of them its videos
+const BUSINESS_PHOTOS = Object.freeze([
+  art(photo804Webp, photo804Avif),
+  art(photo512Webp, photo512Avif),
+  art(photo410Webp, photo410Avif),
+  art(photo882Webp, photo882Avif),
+  art(photo840Webp, photo840Avif),
+  art(photo740Webp, photo740Avif),
+  art(photo504Webp, photo504Avif),
+  art(photo250Webp, photo250Avif),
+]);
+const FIRST_CLASS_PHOTOS = Object.freeze([
+  art(photo360Webp, photo360Avif),
+  Object.freeze({ ...art(photo484Webp, photo484Avif), video: true }),
+  art(photo818Webp, photo818Avif),
+  Object.freeze({ ...art(photo554Webp, photo554Avif), video: true }),
+]);
+
+/** A plan's yearly price a month, in `currency` ("£4.00"), as the pricing card gives it. */
+const monthOfYear = (planId, currency) => perMonthPrice(money(planId, 'YEAR', currency), currency);
+const PAID_YEARLY = 'a month, paid yearly';
+
 export const HOUSE_CARDS = Object.freeze({
   business: Object.freeze({
     kind: 'plan',
@@ -174,19 +205,31 @@ export const HOUSE_CARDS = Object.freeze({
     to: () => PRICING_PAGE_URL,
     visitor: Object.freeze({ cta: `Get ${BUSINESS.name}`, to: () => signUpPath('REGULAR') }),
     picture: art(businessWebp, businessAvif),
-    // Lots of little photos, each tilted a little (29 Dec 2026, the user's wish), as the room it gives
-    photos: [
-      art(photo804Webp, photo804Avif),
-      art(photo512Webp, photo512Avif),
-      art(photo410Webp, photo410Avif),
-      art(photo882Webp, photo882Avif),
-      art(photo840Webp, photo840Avif),
-      art(photo740Webp, photo740Avif),
-      art(photo504Webp, photo504Avif),
-      art(photo250Webp, photo250Avif),
-    ],
+    photos: BUSINESS_PHOTOS,
     // Its price beside the button, as the pricing page gives it: a month, paid yearly
     pricePlan: BUSINESS.id,
+    // Drawn as a share card's ticket (components/plans/HouseCardTicket.jsx; 29 Dec 2026, the user's
+    // wish: "try another version ... in this style", then the set in the three looks in turn): its
+    // look, its class in the top corner, its picture, the points the stub's numbers don't give, the
+    // numbers, as the share card's, and its price
+    ticket: (currency) => ({
+      theme: 'cream',
+      corner: `${BUSINESS.name} class`,
+      art: { photos: BUSINESS_PHOTOS },
+      points: [
+        'Your full-size originals, untouched, for posters and canvases',
+        'Postcards of landmarks, and of your own photos',
+        'Silver lettering and a pressed frame on your passport’s cover',
+        'Fewer ad cards for the people you share your map with',
+      ],
+      stats: [
+        { value: String(BUSINESS.limits.photosPerCountry), label: 'Photos a country' },
+        { value: String(BUSINESS.limits.photoShows), label: 'Slideshows' },
+        { value: '0', label: 'Ads for you' },
+      ],
+      amount: monthOfYear(BUSINESS.id, currency),
+      note: PAID_YEARLY,
+    }),
   }),
   firstClass: Object.freeze({
     kind: 'plan',
@@ -197,6 +240,25 @@ export const HOUSE_CARDS = Object.freeze({
     to: () => PRICING_PAGE_URL,
     visitor: Object.freeze({ cta: `Get ${FIRST_CLASS.name}`, to: () => signUpPath('PREMIUM') }),
     picture: art(firstClassWebp, firstClassAvif),
+    // The pricing page's list for First Class (utils/data/pricingData.js)
+    ticket: (currency) => ({
+      theme: 'admit',
+      corner: FIRST_CLASS.name,
+      art: { photos: FIRST_CLASS_PHOTOS },
+      points: [
+        'Videos of your trips, beside the photos',
+        `${FIRST_CLASS.limits.photoShows} saved slideshows on each map, each with a link to share`,
+        'A gold foil frame and gilt page edges on your passport',
+        `Everything in ${BUSINESS.name}, with your full-size originals`,
+      ],
+      stats: [
+        { value: FIRST_CLASS.limits.photosPerCountry.toLocaleString('en-GB'), label: 'Photos a country' },
+        { value: String(FIRST_CLASS.limits.videosPerCountry), label: 'Videos a country' },
+        { value: '0', label: 'Ads for anyone' },
+      ],
+      amount: monthOfYear(FIRST_CLASS.id, currency),
+      note: PAID_YEARLY,
+    }),
   }),
   yearly: Object.freeze({
     kind: 'deal',
@@ -207,6 +269,22 @@ export const HOUSE_CARDS = Object.freeze({
     to: () => PRICING_PAGE_URL,
     visitor: Object.freeze({ cta: 'See the prices', to: () => PRICING_PAGE_URL }),
     picture: art(yearlyWebp, yearlyAvif),
+    ticket: (currency) => {
+      const month = money(BUSINESS.id, 'MONTH', currency);
+      const year = money(BUSINESS.id, 'YEAR', currency);
+      const yearOf = (plan) => `${plan.name}: ${formatPrice(money(plan.id, 'YEAR', currency), currency)} a year, not ${formatPrice(money(plan.id, 'MONTH', currency) * 12, currency)}`;
+      return {
+        theme: 'cream',
+        corner: 'Pay yearly',
+        art: { postmark: { top: 'PAY YEARLY', bottom: 'AND SAVE', middle: 'plane' } },
+        points: [yearOf(BUSINESS), yearOf(FIRST_CLASS), 'One payment a year, nothing to remember each month', 'Your full-size originals and no ad cards for you, on either plan'],
+        stats: [
+          { value: formatPrice(year, currency), label: 'A year' },
+          { value: monthOfYear(BUSINESS.id, currency), label: 'A month' },
+          { value: String(Math.round((month * 12 - year) / month)), label: 'Months free' },
+        ],
+      };
+    },
   }),
   trial: Object.freeze({
     kind: 'deal',
@@ -216,6 +294,23 @@ export const HOUSE_CARDS = Object.freeze({
     cta: 'Sign up free',
     to: () => SIGN_UP_PAGE_URL,
     picture: art(trialWebp, trialAvif),
+    // As the pricing page's question about trying a plan says (utils/data/pricingData.js)
+    ticket: () => ({
+      theme: 'admit',
+      corner: 'Free trial',
+      art: { postmark: { top: 'FREE FOR', bottom: `${TRIAL_DAYS} DAYS`, middle: 'compass' } },
+      points: [
+        `Try ${BUSINESS.name} or ${FIRST_CLASS.name}, each once`,
+        `A trial takes a card; nothing is charged for ${TRIAL_DAYS} days`,
+        `Cancel on your account page before the ${TRIAL_DAYS} days end`,
+        `${ECONOMY.name}, the free plan, is always free`,
+      ],
+      stats: [
+        { value: String(TRIAL_DAYS), label: 'Days free' },
+        { value: '2', label: 'Plans to try' },
+        { value: '0', label: 'To pay today' },
+      ],
+    }),
   }),
   ownMap: Object.freeze({
     kind: 'join',
@@ -315,6 +410,23 @@ export const HOUSE_CARDS = Object.freeze({
     cta: 'Buy a gift',
     to: () => GIFTS_PAGE_URL,
     picture: art(giftWebp, giftAvif),
+    // As the pricing page's gifts say (utils/data/pricingData.js giftsFor)
+    ticket: (currency) => ({
+      theme: 'navy',
+      corner: 'A gift',
+      art: { postmark: { top: 'A YEAR OF', bottom: 'TRAVEL', middle: 'globe' } },
+      points: [
+        `A year of ${BUSINESS.name} or ${FIRST_CLASS.name}, paid once`,
+        'For Christmas, a wedding or a birthday',
+        'Its code comes to you, with a page to print or send on',
+        'Their year starts the day they redeem it',
+      ],
+      stats: [
+        { value: '12', label: 'Months' },
+        { value: formatPrice(money(BUSINESS.id, 'YEAR', currency), currency), label: BUSINESS.name },
+        { value: formatPrice(money(FIRST_CLASS.id, 'YEAR', currency), currency), label: FIRST_CLASS.name },
+      ],
+    }),
   }),
   dailyGame: Object.freeze({
     kind: 'play',
@@ -491,6 +603,41 @@ export function houseCardHref(key, { mapId = null, audience = 'owner' } = {}) {
 export function houseCardDay(now = new Date()) {
   const pad = (n) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** A card's share-card ticket (`ticket`, HouseCardTicket's) in `currency`, or null for one drawn as the navy banner. */
+export function houseTicket(key, currency = DEFAULT_CURRENCY) {
+  const ticket = HOUSE_CARDS[key]?.ticket;
+  return ticket ? ticket(currency) : null;
+}
+
+/**
+ * The founding card's ticket (HouseCardTicket's) in `currency`: the navy look, the passport
+ * office's stamp, as the pricing page's founding banner has it, and its numbers: what it takes off
+ * Business, the places left and the places in all.
+ */
+export function foundingTicket(founding, currency = DEFAULT_CURRENCY) {
+  const price = foundingPrice(founding, BUSINESS.id, 'MONTH', currency);
+  const usual = money(BUSINESS.id, 'MONTH', currency);
+  const places = founding?.places ?? FOUNDING_PLACES;
+  return {
+    theme: 'navy',
+    corner: 'Founding member',
+    art: { office: true },
+    points: [
+      `${BUSINESS.limits.photosPerCountry} photos of each country, instead of ${ECONOMY.limits.photosPerCountry}`,
+      'Your full-size originals, untouched, for posters and canvases',
+      'No ad cards for you, on any map',
+      'Your price stays the same for as long as you keep paying',
+    ],
+    stats: [
+      { value: `${Math.round(100 * (1 - price / usual))}%`, label: `Off ${BUSINESS.name}` },
+      { value: String(founding?.left ?? places), label: 'Places left' },
+      { value: String(places), label: 'Places in all' },
+    ],
+    amount: formatPrice(price, currency),
+    note: 'a month',
+  };
 }
 
 /**

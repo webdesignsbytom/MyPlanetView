@@ -121,16 +121,6 @@ function drawWorld(ctx, box, card, shown, t, radius = 28, sea = 'water', mapStyl
 }
 
 // What goes in the picture box for each kind of card
-function picture(ctx, kind, box, card, extras, t, opts = {}) {
-  if (kind === 'medal') {
-    drawMedalIn(ctx, box, extras.medalPicture);
-    return;
-  }
-  const mapBox = { ...box, height: Math.min(box.height, ((box.width / 1000) * 470)) };
-  mapBox.y = box.y + (box.height - mapBox.height) / 2;
-  drawWorld(ctx, mapBox, card, extras.shown, t, opts.radius ?? 28, opts.sea ?? 'water', extras.mapStyle);
-}
-
 function pictureSlot(layout, kind) {
   const story = layout.id === 'story';
   return { top: layout.contentTop + (story ? 150 : 40) + (kind === 'year' ? 160 : 0), height: kind === 'medal' ? (story ? 780 : 600) : 470 };
@@ -268,7 +258,10 @@ function mapOnTicket(ctx, L, { x, y, w, h, py, pr }) {
   ctx.restore();
 }
 
-function ticketCard(ctx, layout, kind, card, extras, look, { openMap = false } = {}) {
+// A map card (the bigger map: the world across the ticket, no box; the boxed map, the first
+// design, deleted at the user's word, 29 Dec 2026: "dont use the orginals anywhere and delete
+// them") or a medal card on the site's ticket
+function ticketCard(ctx, layout, kind, card, extras, look) {
   const L = TICKET_LOOKS[look];
   const { width: w, height: h } = layout;
   const story = layout.id === 'story';
@@ -311,15 +304,14 @@ function ticketCard(ctx, layout, kind, card, extras, look, { openMap = false } =
     const win = { x: x + 50, y: winTop, width: tw - 100, height: winH };
     // No cream window and no glow: the medal or the map sits straight on the navy ticket
     if (kind === 'medal') drawMedalIn(ctx, { x: win.x, y: win.y, width: win.width, height: win.height }, extras.medalPicture);
-    else if (openMap) openWorld(ctx, { x: x + 16, y: headBottom + 30, width: tw - 32, height: perf - 30 - (headBottom + 30) }, card, false, extras.mapStyle);
-    else drawWorld(ctx, { x: win.x, y: win.y + (win.height - (win.width / 1000) * 470) / 2, width: win.width, height: (win.width / 1000) * 470 }, card, extras.shown, t, 18, 'water', extras.mapStyle);
+    else openWorld(ctx, { x: x + 16, y: headBottom + 30, width: tw - 32, height: perf - 30 - (headBottom + 30) }, card, false, extras.mapStyle);
   } else {
     const headBottom = heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: top + 130, ...(kind === 'year' ? YEAR_HEAD : { titleDy: 72 }) });
     const slot = pictureSlot(layout, kind);
     const sTop = Math.max(slot.top + 20, top + (kind === 'year' ? 350 : kind === 'medal' ? 285 : 240));
     const avail = perf - 40 - sTop - nameRoom;
-    if (openMap && kind === 'map') openWorld(ctx, { x: x + 16, y: headBottom + 30, width: tw - 32, height: perf - 30 - (headBottom + 30) }, card, look.startsWith('cream'), extras.mapStyle);
-    else picture(ctx, kind, { x: x + 50, y: sTop, width: tw - 100, height: Math.min(slot.height, avail) }, card, extras, t, { radius: 18 });
+    if (kind === 'medal') drawMedalIn(ctx, { x: x + 50, y: sTop, width: tw - 100, height: Math.min(slot.height, avail) }, extras.medalPicture);
+    else openWorld(ctx, { x: x + 16, y: headBottom + 30, width: tw - 32, height: perf - 30 - (headBottom + 30) }, card, look.startsWith('cream'), extras.mapStyle);
   }
   if (nameRoom) nameLine(ctx, t, { x: w / 2, y: perf - 36, width: tw - 140, name: card.person });
   stats(ctx, layout, t, { top: statsTop, items: card.stats, figure: 100 });
@@ -1228,18 +1220,15 @@ const DRAW = {
   extraCreamCircles: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'cream'),
   extraWindowCircles: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'window'),
   extraWindow: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'window'),
-  ticketNavyOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navy', { openMap: true }),
-  ticketCreamOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'cream', { openMap: true }),
-  ticketWindowOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'window', { openMap: true }),
-  ticketNavy: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navy'),
-  ticketCream: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'cream'),
+  ticketNavyOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navy'),
+  ticketCreamOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'cream'),
+  ticketWindowOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'window'),
   ticketWindowMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'windowMap'),
   ticketNavyMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navyMap'),
   ticketCreamMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'creamMap'),
   tripRouteNavy: (ctx, layout, kind, card, extras) => tripRouteCard(ctx, layout, card, extras, 'navy'),
   tripRouteCream: (ctx, layout, kind, card, extras) => tripRouteCard(ctx, layout, card, extras, 'cream'),
   tripRouteBurgundy: (ctx, layout, kind, card, extras) => tripRouteCard(ctx, layout, card, extras, 'burgundy'),
-  ticketWindow: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'window'),
 };
 
 // The year cover's layouts, each in the four looks
@@ -1296,13 +1285,11 @@ const THREE_LOOKS = [
 ];
 const ticketsOf = (prefix, { map = false, after = '' } = {}) => THREE_LOOKS.map((look) => ({ id: `${prefix}${look.suffix}${after}`, name: look.name, map }));
 export const CARD_DESIGNS = Object.freeze({
+  // The bigger map only: the boxed map's three deleted at the user's word (29 Dec 2026)
   map: [
-    { id: 'ticketNavy', name: 'Navy ticket', map: true },
-    { id: 'ticketCream', name: 'Cream ticket', map: true },
-    { id: 'ticketWindow', name: 'Admit one ticket', map: true },
-    { id: 'ticketNavyOpen', name: 'Navy ticket, bigger map', map: true },
-    { id: 'ticketCreamOpen', name: 'Cream ticket, bigger map', map: true },
-    { id: 'ticketWindowOpen', name: 'Admit one ticket, bigger map', map: true },
+    { id: 'ticketNavyOpen', name: 'Navy ticket', map: true },
+    { id: 'ticketCreamOpen', name: 'Cream ticket', map: true },
+    { id: 'ticketWindowOpen', name: 'Admit one ticket', map: true },
   ],
   medal: [
     { id: 'ticketNavyMap', name: 'Navy ticket', map: false },
