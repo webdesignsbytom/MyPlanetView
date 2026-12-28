@@ -132,7 +132,6 @@ WHITE = material('htWhite', '#f0ece3', 0.6)
 SLATE = cavity(material('htSlate', '#4e555f', 0.6, vary='#444a53', vary_scale=1.0 / (3.0 * S), bump=0.12, bump_scale=1.0 / (0.3 * S)), 0.012, 0.6)
 LEAD = material('htLead', '#6b7179', 0.5, metallic=0.2)
 ROOFW = cavity(material('htTiles', '#a14f37', 0.74, vary='#8e432f', vary_scale=1.0 / (4.0 * S), bump=0.1, bump_scale=1.0 / (0.2 * S)), 0.012, 0.6)
-RIDGEW = material('htRidgeW', '#86402e', 0.7)
 DOOR = material('htDoor', '#5b3a24', 0.7, vary='#4a2e1c', vary_scale=1.0 / (0.4 * S))
 DOORG = material('htDoorG', '#3e5f4b', 0.7, vary='#355343', vary_scale=1.0 / (0.5 * S))
 WOOD = material('htWood', '#6b4a31', 0.75)
@@ -143,7 +142,7 @@ WATER = material('htWater', '#3c6c85', 0.12, vary='#477990', vary_scale=1.0 / (8
 HULL = material('htHull', '#2b3a4f', 0.5)
 ROLES = {'brick': GBRICK, 'glaze': GLAZE_F, 'terra': TERRA, 'tile': TILE, 'terraL': TERRAL, 'stone': STONE, 'coping': COPING,
          'granite': GRANITE, 'glass': GLASS, 'shade': SHADE, 'leaded': LEADED, 'white': WHITE, 'slate': SLATE, 'lead': LEAD,
-         'roofW': ROOFW, 'ridgeW': RIDGEW, 'door': DOOR, 'doorG': DOORG, 'wood': WOOD, 'rope': ROPE, 'plaster': PLASTER,
+         'roofW': ROOFW, 'ridgeW': ROOFW, 'door': DOOR, 'doorG': DOORG, 'wood': WOOD, 'rope': ROPE, 'plaster': PLASTER,
          'gold': M['gold'], 'iron': M['iron'], 'wb0': WB[0], 'wb1': WB[1], 'wb2': WB[2], 'hull': HULL,
          'lampGlass': material('htLampGlass', '#f2e6c2', 0.4)}
 
