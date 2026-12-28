@@ -23,7 +23,7 @@ from hq import *
 from parts import *
 
 setup()
-S = 0.036
+S = 0.0414
 PL = Plan(S)
 K = Kit(PL)
 BEFORE = set(bpy.data.objects)
@@ -40,7 +40,7 @@ def link(ob):
 
 
 # ------------------------------------------------------------------ the plan, in metres (y runs from the field side to the Trave)
-GX, GY = -17.0, -18.0           # the gate's middle
+GX, GY = -15.5, -7.5            # the gate's middle
 TR = 6.4                        # its towers' radius
 ZE = 20.9                       # the walls' top
 FY, BY, MX = GY - 5.2, GY + 6.0, 7.4   # the middle block's field and city faces, its half-width
@@ -142,10 +142,15 @@ LAWN = material('htLawn', '#5d8d3a', 0.9, vary='#679743', vary_scale=1.0 / (2.0 
 LEAVES = [material(f'htLeaf{k}', c, 0.85, vary=v, vary_scale=1.0 / (1.6 * S), bump=0.35, bump_scale=1.0 / (0.35 * S))
           for k, (c, v) in enumerate((('#3d6a2b', '#48762f'), ('#4a7832', '#55843a'), ('#355e27', '#3f6a2d')))]
 HULL = material('htHull', '#2b3a4f', 0.5)
+BRONZE = material('htBronze', '#76603f', 0.45, vary='#5f6a52', vary_scale=1.0 / (0.9 * S), bump=0.15, bump_scale=1.0 / (0.15 * S), metallic=0.3)
+SOIL = material('htSoil', '#6a4d36', 0.95, vary='#5c422e', vary_scale=1.0 / (0.3 * S), bump=0.3, bump_scale=1.0 / (0.1 * S))
+HEDGE = material('htHedge', '#3f6a2e', 0.85, vary='#4a7634', vary_scale=1.0 / (0.6 * S), bump=0.4, bump_scale=1.0 / (0.15 * S))
+BLOOMS = [material(f'htBloom{k}', c, 0.8, vary=v, vary_scale=1.0 / (0.3 * S)) for k, (c, v) in
+          enumerate((('#e6c548', '#d9b33a'), ('#efe9da', '#e2dccb'), ('#8b70b3', '#7a62a1'), ('#e39a43', '#d68a35')))]
 ROLES = {'brick': GBRICK, 'glaze': GLAZE_F, 'terra': TERRA, 'tile': TILE, 'terraL': TERRAL, 'stone': STONE, 'coping': COPING,
          'granite': GRANITE, 'glass': GLASS, 'shade': SHADE, 'leaded': LEADED, 'white': WHITE, 'slate': SLATE, 'lead': LEAD,
          'roofW': ROOFW, 'ridgeW': ROOFW, 'door': DOOR, 'doorG': DOORG, 'wood': WOOD, 'rope': ROPE, 'plaster': PLASTER,
-         'gold': M['gold'], 'iron': M['iron'], 'wb0': WB[0], 'wb1': WB[1], 'wb2': WB[2], 'hull': HULL,
+         'gold': M['gold'], 'iron': M['iron'], 'wb0': WB[0], 'wb1': WB[1], 'wb2': WB[2], 'hull': HULL, 'bronze': BRONZE,
          'lampGlass': material('htLampGlass', '#f2e6c2', 0.4)}
 
 
@@ -620,8 +625,8 @@ def fits(poly, u, w, z0, z1, m=0.3):
     return True
 
 
-WH = [(1.0, 6.2, -19.0, 8.6, 11.2, 'stepped', 0), (7.2, 5.8, -19.35, 8.4, 10.3, 'curved', 1), (13.0, 6.4, -18.9, 8.2, 11.8, 'stepped', 2),
-      (19.4, 6.6, -19.25, 8.0, 10.0, 'gothic', 0), (26.0, 5.6, -19.0, 7.6, 10.75, 'curved', 2), (31.6, 5.6, -17.2, 7.0, 10.55, 'stepped', 1)]
+WH = [(2.6, 5.4, -10.6, 8.6, 11.2, 'stepped', 0), (8.0, 5.0, -10.9, 8.4, 10.3, 'curved', 1), (13.0, 5.6, -10.5, 8.2, 11.8, 'stepped', 2),
+      (18.6, 5.6, -10.8, 8.0, 10.0, 'gothic', 0), (24.2, 4.8, -10.3, 7.6, 10.75, 'curved', 2), (29.0, 4.6, -9.2, 7.0, 10.55, 'stepped', 1)]
 SL = 1.55
 for k, (x0, w, yf, depth, e, style, bi) in enumerate(WH):
     key, role = f'wh{bi}', f'wb{bi}'
@@ -629,7 +634,7 @@ for k, (x0, w, yf, depth, e, style, bi) in enumerate(WH):
     hw, xc, yb = w / 2, x0 + w / 2, yf + depth
     apex = e + (hw - 0.03) * SL
     if style == 'stepped':
-        poly, sw, tops, top = stepped_gable(w, e, SL, 5 if w > 6.1 else 4)
+        poly, sw, tops, top = stepped_gable(w, e, SL, 5 if w > 5.5 else 4)
     elif style == 'curved':
         poly, (h1, L1, h2, L2) = curved_gable(w, e, 2.15 * hw)
     else:
@@ -647,15 +652,16 @@ for k, (x0, w, yf, depth, e, style, bi) in enumerate(WH):
         K.chimney(xc - 1.1, yf + depth * 0.6, apex - 1.1 * SL - 0.6, 2.4, 0.8, role=role, cap='coping')
 
     # the ground floor's doorway and windows, the floors' loading doors and windows, plinth and eaves course
+    off = min(1.75, hw - 0.62)
     W_(hw, 0.15, 1.8, 2.85, 'seg', 'door', 0.55, arch='coping')
     for s in (-1, 1):
-        W_(hw + s * 1.75, 1.1, 0.8, 1.4, 'seg', 'gwin', 0.42)
+        W_(hw + s * off, 1.1, 0.8, 1.4, 'seg', 'gwin', 0.42)
         WR('granite', -0.1, 0.1, hquad(hw + s * 1.25, hw + s * (hw - 0.02), -0.3, 0.5))
     z = 3.9
     while z + 1.35 <= e - 0.5:
         W_(hw, z - 0.1, 1.0, 1.7, 'rect', 'hatch', 0.45)
         for s in (-1, 1):
-            W_(hw + s * 1.75, z, 0.8, 1.35, 'seg', 'gwin', 0.42)
+            W_(hw + s * off, z, 0.8, 1.35, 'seg', 'gwin', 0.42)
         z += 2.6
     WR(role, -0.1, 0.13, quad(0.02, e - 0.14, w - 0.02, e + 0.13))
 
@@ -701,39 +707,199 @@ for k, (x0, w, yf, depth, e, style, bi) in enumerate(WH):
                 W_(hw + s * 1.45, e + 0.7, 0.62, 1.9, 'pointed', 'niche', 0.3, frame=role, fw=0.1, plaster=True)
         pinnacle(xc, yf - 0.05, apex + 0.6, 1.4, role)
 
-# ------------------------------------------------------------------ the square, the street, the quay and the Trave
+# ------------------------------------------------------------------ the square, the gardens, the quay and the Trave
 Q = lambda pts: [(x * S, y * S) for x, y in pts]
-for name, pts in (('htSquare', [(-60, -60), (60, -60), (60, -12), (-60, -12)]), ('htStreet', [(-60, -12), (-11.5, -12), (-11.5, 2), (-60, 2)]),
-                  ('htYard', [(-11.5, -12), (60, -12), (60, 2), (-11.5, 2)]), ('htQuayside', [(-60, 2), (60, 2), (60, 7.0), (-60, 7.0)])):
-    slab(name, SETTS, Q(pts), G - 0.002, G + 0.0012, margin=0.005)
-slab('htTrave', WATER, Q([(-60, 7.0), (60, 7.0), (60, 60), (-60, 60)]), G - 0.0008, G + 0.0004, margin=0.005)
-slab('htQuayEdge', GRANITE, Q([(-60, 6.7), (60, 6.7), (60, 7.7), (-60, 7.7)]), G - 0.001, G + 0.33 * S, margin=0.075, ground=False)
+QY = 7.5                                    # the quay's edge, the Trave behind it
+RC = 33.4                                   # how far out the gardens reach
+slab('htSquare', SETTS, Q([(-60, -60), (60, -60), (60, QY), (-60, QY)]), G - 0.002, G + 0.0012, margin=0.005)
+slab('htTrave', WATER, Q([(-60, QY), (60, QY), (60, 60), (-60, 60)]), G - 0.0008, G + 0.0004, margin=0.005)
+slab('htQuayEdge', GRANITE, Q([(-60, QY - 0.3), (60, QY - 0.3), (60, QY + 0.7), (-60, QY + 0.7)]), G - 0.001, G + 0.33 * S, margin=0.075, ground=False)
 for k in range(13):
     bx = -36.0 + 6.0 * k
-    if math.hypot(bx, 7.2) < PL.reach - 3.0:
-        K.box('iron', bx - 0.16, 7.04, bx + 0.16, 7.36, 0.28, 0.95)
-        K.blob('iron', bx, 7.2, 0.98, 0.2, 0.7)
-# a boat moored at the quay: its hull, deck and cabin, the cabin's windows set in under its roof
-BXc, BYc = -29.5, 10.8
-K.solid('hull', [(BXc + u, BYc + v) for u, v in ((-4.8, -1.35), (3.4, -1.35), (5.2, 0.0), (3.4, 1.35), (-4.8, 1.35))], -0.4, 0.85)
-K.solid('white', [(BXc + u, BYc + v) for u, v in ((-4.7, -1.25), (3.3, -1.25), (5.0, 0.0), (3.3, 1.25), (-4.7, 1.25))], 0.83, 1.0)
-K.box('white', BXc - 3.4, BYc - 0.95, BXc + 2.2, BYc + 0.95, 0.98, 1.5)
-K.box('glass', BXc - 3.34, BYc - 0.89, BXc + 2.14, BYc + 0.89, 1.48, 2.06)
-for k in range(6):
-    xx = BXc - 3.36 + 5.52 * k / 5
-    K.box('white', xx - 0.07, BYc - 0.93, xx + 0.07, BYc + 0.93, 1.48, 2.06)
-K.box('white', BXc - 3.6, BYc - 1.1, BXc + 2.45, BYc + 1.1, 2.04, 2.22)
+    if math.hypot(bx, QY + 0.2) < PL.reach - 3.0:
+        K.box('iron', bx - 0.16, QY + 0.04, bx + 0.16, QY + 0.36, 0.28, 0.95)
+        K.blob('iron', bx, QY + 0.2, 0.98, 0.2, 0.7)
 
-# lamps, people, and a few lime trees as accents
-for x, y in ((GX - 9.0, -30.0), (GX + 9.0, -30.0), (6.0, -23.5), (24.0, -23.5), (GX - 9.0, 4.0)):
+
+def motor_boat(x, y, a, ln, top='white'):
+    """A small boat moored at the quay: its pointed hull, the white gunwale, a cabin with its glass band set in
+    under the roof."""
+    c, s_ = math.cos(a), math.sin(a)
+    P = lambda u, v: (x + c * u - s_ * v, y + s_ * u + c * v)
+    hw = ln * 0.17
+    K.solid('hull', [P(u, v) for u, v in ((-ln / 2, -hw), (ln * 0.28, -hw), (ln / 2, 0.0), (ln * 0.28, hw), (-ln / 2, hw))], -0.4, 0.7)
+    K.solid(top, [P(u, v) for u, v in ((-ln / 2 + 0.08, -hw + 0.08), (ln * 0.27, -hw + 0.08), (ln / 2 - 0.12, 0.0), (ln * 0.27, hw - 0.08),
+                                       (-ln / 2 + 0.08, hw - 0.08))], 0.68, 0.84)
+    K.turned_box('white', *P(-ln * 0.08, 0.0), ln * 0.34, hw * 1.3, 0.82, 1.3, a)
+    K.turned_box('glass', *P(-ln * 0.08, 0.0), ln * 0.33, hw * 1.24, 1.28, 1.72, a)
+    K.turned_box('white', *P(-ln * 0.08, 0.0), ln * 0.38, hw * 1.42, 1.7, 1.86, a)
+
+
+motor_boat(-28.0, 13.6, 0.62, 6.2)
+motor_boat(-31.4, 10.4, 0.38, 4.6, top='wood')
+
+
+def rounded(x0, y0, x1, y1, rr):
+    """A rounded rectangle's outline, counter-clockwise, cut by the circle RC (Sutherland-Hodgman against a
+    many-sided circle), its long sides broken into short steps for the kerb."""
+    pts = []
+    for cx, cy, a0 in ((x1 - rr, y0 + rr, -90), (x1 - rr, y1 - rr, 0), (x0 + rr, y1 - rr, 90), (x0 + rr, y0 + rr, 180)):
+        for k in range(7):
+            a = math.radians(a0 + 15 * k)
+            pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    n = 180
+    circ = [(RC * math.cos(2 * math.pi * k / n), RC * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    for k in range(n):
+        (ax, ay), (bx, by) = circ[k], circ[(k + 1) % n]
+        side = lambda p: (bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)
+        out = []
+        for j in range(len(pts)):
+            p, q = pts[j], pts[(j + 1) % len(pts)]
+            sp, sq = side(p), side(q)
+            if sp >= 0:
+                out.append(p)
+            if (sp >= 0) != (sq >= 0):
+                t = sp / (sp - sq)
+                out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+        pts = out
+    dense = []
+    for k in range(len(pts)):
+        (ax, ay), (bx, by) = pts[k], pts[(k + 1) % len(pts)]
+        m = max(1, math.ceil(math.hypot(bx - ax, by - ay) / 1.4))
+        dense += [(ax + (bx - ax) * j / m, ay + (by - ay) * j / m) for j in range(m)]
+    return dense
+
+
+def kerb(pts, w=0.26, h=0.24):
+    """Granite kerb stones along a closed counter-clockwise outline, just outside it."""
+    for k in range(len(pts)):
+        (ax, ay), (bx, by) = pts[k], pts[(k + 1) % len(pts)]
+        ln = math.hypot(bx - ax, by - ay)
+        if ln < 0.05:
+            continue
+        nx, ny = (by - ay) / ln, -(bx - ax) / ln
+        K.turned_box('granite', (ax + bx) / 2 + nx * w / 2, (ay + by) / 2 + ny * w / 2, ln + 0.06, w, 0.0, h, math.atan2(by - ay, bx - ax))
+
+
+def lawn(pts):
+    slab(nm('htLawn'), LAWN, Q(pts), G + 0.0006, G + 0.14 * S, margin=0.06, ground=False)
+    kerb(pts)
+
+
+BLOOM = [[] for _ in BLOOMS]
+HEDGES = []
+
+
+def flowerbed(cx, cy, rx, ry, seed):
+    """A bed of flowers on the lawn: the raised soil, a clipped box edge round it, and the flowers set in bands
+    of colour."""
+    rr = random.Random(seed)
+    pts = [(cx + rx * math.cos(2 * math.pi * k / 36), cy + ry * math.sin(2 * math.pi * k / 36)) for k in range(36)]
+    slab(nm('htBedSoil'), SOIL, Q(pts), G + 0.1 * S, G + 0.3 * S, margin=0.06, ground=False)
+    n = max(16, round(2 * math.pi * math.hypot(rx, ry) / 0.75 / 1.2))
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        HEDGES.append((PL.p(cx + (rx - 0.05) * math.cos(a), cy + (ry - 0.05) * math.sin(a), 0.42), 0.36 * S, 0.8))
+    order = rr.sample(range(len(BLOOMS)), len(BLOOMS))
+    y = -ry + 0.6
+    while y < ry - 0.5:
+        x = -rx + 0.6
+        while x < rx - 0.5:
+            if (x / (rx - 0.55)) ** 2 + (y / (ry - 0.55)) ** 2 < 1.0:
+                band = min(len(order) - 1, int((math.hypot(x / rx, y / ry)) * 3))
+                BLOOM[order[band]].append((PL.p(cx + x + rr.uniform(-0.1, 0.1), cy + y + rr.uniform(-0.1, 0.1), 0.4 + rr.uniform(0.0, 0.08)),
+                                           rr.uniform(0.27, 0.34) * S, 0.75))
+            x += 0.5
+        y += 0.5
+
+
+def bench(x, y, a):
+    """A park bench: its slatted seat and back on iron ends, its back on the +v side."""
+    c, s_ = math.cos(a), math.sin(a)
+    for u in (-1.5, 1.5):
+        K.turned_box('iron', x + c * u, y + s_ * u, 0.18, 1.0, 0.0, 0.9, a)
+    for k in range(3):
+        d = -0.36 + k * 0.32
+        K.turned_box('wood', x - s_ * d, y + c * d, 3.8, 0.24, 0.86, 0.98, a)
+    for k in range(2):
+        K.turned_box('wood', x - s_ * 0.52, y + c * 0.52, 3.8, 0.12, 1.25 + k * 0.4, 1.45 + k * 0.4, a)
+
+
+# ------------------------------------------------------------------ the two bronze lions on their plinths
+LIONB = bmesh.new()
+LS = 1.5                                    # drawn half as big again, as the people are
+
+
+def lion(cx, cy, z0, heading, awake):
+    """A lion lying on its plinth, after Rauch's pair: the long body low on its belly, the haunch rolled to one side
+    with the hind leg folded under, the forelegs stretched out in front with their paws, the deep chest and the
+    mane in heavy locks; the one awake holds its head up, the sleeping one rests its head on its paws; the tail
+    laid round beside it."""
+    fx, fy = math.sin(heading), -math.cos(heading)
+    lx, ly = fy, -fx
+
+    def E(u, v, w, a, b, c, tilt=0.0):
+        m = Matrix.Translation(PL.p(cx + (fx * u + lx * v) * LS, cy + (fy * u + ly * v) * LS, z0 + w * LS)) @ \
+            Matrix.Rotation(math.atan2(-fx, fy), 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X') @ Matrix.Diagonal((b * LS * S, a * LS * S, c * LS * S, 1.0))
+        bmesh.ops.create_icosphere(LIONB, subdivisions=3, radius=1.0, matrix=m)
+
+    E(-0.05, 0.0, 0.4, 0.8, 0.36, 0.32, 0.04)                   # the body
+    E(-0.66, 0.06, 0.42, 0.44, 0.4, 0.36)                       # the haunch
+    E(-0.5, 0.36, 0.2, 0.5, 0.15, 0.17)                         # the folded hind leg and its paw
+    E(-0.06, 0.4, 0.08, 0.2, 0.12, 0.08)
+    E(0.52, 0.0, 0.5, 0.36, 0.36, 0.42, 0.2)                    # the chest
+    for s in (-1, 1):
+        E(1.0, s * 0.2, 0.12, 0.46, 0.12, 0.11)                 # the forelegs stretched out, the paws
+        E(1.44, s * 0.2, 0.08, 0.17, 0.13, 0.08)
+    if awake:
+        hu, hw_, ht = 1.0, 1.08, 0.2
+    else:
+        hu, hw_, ht = 1.32, 0.42, -0.1
+    E(hu - 0.3, 0.0, hw_ - 0.14, 0.38, 0.42, 0.46, 0.5 if awake else 0.1)       # the mane's mass and its locks
+    for j in range(14):
+        a = 2 * math.pi * j / 14
+        E(hu - 0.2, 0.4 * math.cos(a), hw_ - 0.1 + 0.4 * math.sin(a), 0.14, 0.13, 0.13)
+    E(hu, 0.0, hw_, 0.3, 0.24, 0.25, ht)                         # the head, its muzzle, nose and ears
+    E(hu + 0.28, 0.0, hw_ - 0.07, 0.17, 0.15, 0.13, ht)
+    E(hu + 0.4, 0.0, hw_ - 0.02, 0.06, 0.07, 0.05)
+    for s in (-1, 1):
+        E(hu - 0.12, s * 0.18, hw_ + 0.22, 0.06, 0.05, 0.08)
+    for k in range(6):                                          # the tail laid round beside the haunch
+        t = k / 5
+        E(-1.05 + 0.75 * t, 0.42 + 0.12 * math.sin(t * math.pi), 0.07, 0.17, 0.065, 0.065)
+    E(-0.25, 0.52, 0.08, 0.12, 0.1, 0.09)
+
+
+for sx, awake in ((-1, True), (1, False)):
+    lx_, ly_ = GX + sx * 5.6, -19.0
+    hd = -sx * 0.32
+    K.turned_box('granite', lx_, ly_, 2.2, 4.8, 0.0, 0.3, hd)
+    K.turned_box('stone', lx_, ly_, 1.9, 4.5, 0.3, 1.4, hd)
+    K.turned_box('granite', lx_, ly_, 2.1, 4.7, 1.4, 1.58, hd)
+    lion(lx_ - math.sin(hd) * 0.35, ly_ + math.cos(hd) * 0.35, 1.58, hd, awake)
+finish('htLions', LIONB, BRONZE, smooth_all=True)
+
+# ------------------------------------------------------------------ the gardens: lawns, flowerbeds, benches, lime trees
+lawn(rounded(-40.0, -40.0, GX - 4.1, -15.4, 1.6))
+lawn(rounded(GX + 4.1, -40.0, 1.0, -15.4, 1.6))
+lawn(rounded(4.6, -40.0, 15.4, -15.8, 1.6))
+lawn(rounded(18.2, -40.0, 40.0, -15.8, 1.6))
+flowerbed(-25.4, -19.2, 1.4, 2.6, 1)
+flowerbed(-4.8, -22.8, 3.4, 1.9, 2)
+flowerbed(9.8, -19.6, 3.0, 1.7, 3)
+flowerbed(23.0, -18.6, 2.6, 1.5, 4)
+for x, y, a in ((GX - 3.3, -24.8, math.pi / 2), (GX + 3.3, -24.8, -math.pi / 2), (10.0, -14.6, math.pi), (23.0, -14.6, math.pi),
+                (GX + 3.3, -30.6, -math.pi / 2)):
+    bench(x, y, a)
+for x, y in ((GX - 3.6, -28.6), (GX + 3.6, -28.6), (GX - 4.6, -14.6), (GX + 4.6, -14.6), (3.4, -14.6), (16.8, -14.6), (16.8, -27.0),
+             (GX - 8.0, 4.0)):
     K.lamp(x, y, 4.2, 'iron')
-SPOTS = [(GX + rng_x, rng_y) for rng_x, rng_y in ((-1.2, -18.5), (0.9, -20.0), (-0.4, -23.5), (1.8, -25.0), (-2.6, -27.0), (3.4, -21.5),
-                                                   (-5.5, -19.5), (-7.2, -24.0), (6.5, -19.0), (8.8, -26.0), (-10.5, -21.0), (12.5, -22.5),
-                                                   (0.3, -12.5), (-0.8, -9.0), (1.0, -5.5), (-13.5, -27.5), (4.6, -30.0), (-3.8, -31.0))]
-SPOTS += [(5.0, -13.0), (9.5, -15.5), (14.0, -12.5), (18.5, -17.0), (23.0, -13.5), (28.5, -16.5), (31.0, -12.0), (16.0, -18.0), (-26.0, 12.0),
-          (-22.5, 11.0), (2.0, 11.5), (11.0, 12.0)]
-K.people([(x, y - 8.0, 0.04) for x, y in SPOTS], PL.people_scale(1.5), seed=1478)
 
+SPOTS = [(GX - 1.2, -16.5), (GX + 0.9, -18.0), (GX - 0.4, -21.5), (GX + 1.8, -23.0), (GX - 2.6, -25.0), (GX + 2.4, -27.5),
+         (GX - 1.4, -31.0), (GX + 0.3, -11.5), (GX - 0.8, -8.0), (GX + 1.0, -4.5), (GX + 3.6, -19.6), (GX - 3.4, -14.2),
+         (2.6, -12.5), (6.5, -13.2), (12.5, -12.0), (15.5, -13.4), (19.5, -12.2), (23.0, -13.0), (27.5, -12.4), (30.5, -11.5),
+         (16.9, -19.5), (16.4, -23.0), (-27.0, 4.5), (-23.5, 5.6), (-31.0, 3.0), (5.0, 3.5)]
+K.people([(x, y, 0.04) for x, y in SPOTS], PL.people_scale(1.5), seed=1478)
 
 CROWNS = [[], [], []]
 
@@ -741,7 +907,7 @@ CROWNS = [[], [], []]
 def lime(x, y, h, r, seed):
     """A lime tree: its trunk, and a lumpy crown of a few smooth blobs grouped round the main one."""
     rr = random.Random(seed)
-    cylinder(nm('htTrunk'), M['trunk'], 0.24 * S, 0.62 * h * S, PL.p(x, y, 0.0), segs=8, r2=0.15 * S)
+    cylinder(nm('htTrunk'), M['trunk'], 0.24 * S, 0.62 * h * S, PL.p(x, y, 0.1), segs=8, r2=0.15 * S)
     cz, crowns = 0.68 * h, CROWNS[seed % 3]
     crowns.append((PL.p(x, y, cz), r * S, 0.84))
     crowns.append((PL.p(x, y, cz + 0.4 * r), 0.62 * r * S, 0.8))
@@ -750,27 +916,16 @@ def lime(x, y, h, r, seed):
         crowns.append((PL.p(x + o * math.cos(a), y + o * math.sin(a), cz - rr.uniform(0.1, 0.4) * r), rr.uniform(0.5, 0.66) * r * S, rr.uniform(0.72, 0.86)))
 
 
-def bed(cx, cy, rx, ry, seed):
-    """A lawn bed in the setts, raised in its granite kerb."""
-    pts = [(cx + rx * math.cos(2 * math.pi * k / 40), cy + ry * math.sin(2 * math.pi * k / 40)) for k in range(40)]
-    slab(nm('htBed'), LAWN, Q(pts), G + 0.0006, G + 0.14 * S, margin=0.06, ground=False)
-    for k in range(40):
-        a = 2 * math.pi * (k + 0.5) / 40
-        px, py = cx + (rx + 0.14) * math.cos(a), cy + (ry + 0.14) * math.sin(a)
-        tx, ty = -(rx + 0.14) * math.sin(a), (ry + 0.14) * math.cos(a)
-        K.turned_box('granite', px, py, 2 * math.pi / 40 * math.hypot(tx, ty) + 0.04, 0.26, 0.0, 0.24, math.atan2(ty, tx))
-
-
-bed(-32.6, -2.3, 5.4, 6.0, 1)
-for k, (x, y, h, r) in enumerate(((-31.0, -6.6, 8.2, 2.5), (-35.4, -4.0, 7.4, 2.3), (-30.2, -2.0, 8.8, 2.6), (-35.6, 0.8, 7.8, 2.3),
-                                  (-31.8, 2.2, 8.4, 2.5), (-27.8, 2.6, 7.6, 2.3))):
+for k, (x, y, h, r) in enumerate(((-8.2, -29.6, 6.6, 2.2), (-3.0, -30.4, 6.2, 2.0), (7.6, -27.6, 6.6, 2.1), (12.0, -28.0, 6.2, 2.0),
+                                  (21.0, -24.2, 6.8, 2.1))):
     lime(x, y, h, r, 11 + k)
-bed(12.3, -31.0, 3.9, 3.4, 2)
-for k, (x, y, h, r) in enumerate(((10.4, -31.4, 7.6, 2.2), (13.6, -29.6, 8.2, 2.3), (13.8, -32.8, 7.2, 2.0))):
-    lime(x, y, h, r, 21 + k)
 for k, blobs in enumerate(CROWNS):
     if blobs:
         blob_cloud(f'htCrowns{k}', LEAVES[k], blobs, subdivisions=2)
+blob_cloud('htHedges', HEDGE, HEDGES, subdivisions=2)
+for k, blobs in enumerate(BLOOM):
+    if blobs:
+        blob_cloud(f'htBlooms{k}', BLOOMS[k], blobs, subdivisions=1)
 
 K.build(ROLES, 'ht')
 build_groups()

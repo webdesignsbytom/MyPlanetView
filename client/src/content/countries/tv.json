@@ -4,11 +4,11 @@
   "status": "draft",
   "lastChecked": null,
   "stamp": ["Tālofa", "Tuvalu"],
-  "summary": "Nine low atolls, a runway that doubles as the town's playing field, and a lagoon at every door.",
+  "summary": "Nine low islands, a runway that doubles as the town's playing field, and a lagoon at every door.",
   "overview": [
-    "Tuvalu is one of the world's smallest countries: nine low islands, six of them atolls, with about 26 km² of land and around 11,000 people. The highest ground is under 5 m above the sea and most of it far lower, so rising seas, salt water seeping into gardens and king tides that flood the land are the nation's great concern.",
-    "Almost every visitor stays on Funafuti, the capital atoll, whose main islet, Fongafale, is in places only a few dozen metres wide, with the lagoon on one side and the ocean on the other. The runway runs down its middle; when no plane is due, which is most of the time, it becomes the island's football pitch, volleyball court and, on hot nights, a cool place to sleep. The Funafuti Conservation Area, on the western islets across the lagoon, has the clearest water and the best snorkelling, reached by boat.",
-    "The outer islands are reached only by government ships that call every few weeks, so a visit means days at sea and staying with families or in very simple guesthouses. Tuvalu earns much of its income from fishing licences and from leasing its internet domain, .tv."
+    "Tuvalu is one of the world's smallest countries: nine low islands, six of them atolls, with about 26 km² of land and around 10,600 people. The highest ground is only a few metres above the sea, so rising seas, salt water seeping into gardens and king tides that flood the land are the nation's great concern.",
+    "Visitors arrive on Funafuti, the capital atoll, whose main islet, Fongafale, is in places only about 10 metres wide, with the lagoon on one side and the ocean on the other. The runway runs along its widest part; when no plane is due, it's used for sport and other recreation. The Funafuti Conservation Area, on the western islets across the lagoon, has some of the best snorkelling, reached by boat.",
+    "The outer islands are reached only by boat, on government-run ships. Tuvalu earns much of its income from fishing licences and from leasing its internet domain, .tv."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "good", "best", "best", "best", "best", "best", "best", "good", "good"],
@@ -16,50 +16,49 @@
       {
         "name": "Wet season",
         "months": [11, 12, 1, 2, 3, 4],
-        "text": "Westerly winds bring heavy rain and squalls, peaking from December to March, and cyclones are possible. King tides around February and March can push seawater up through the porous ground on Funafuti, leaving pools between the houses."
+        "text": "Westerly winds bring heavy rain and squalls, peaking from December to March, and cyclones are possible. King tides in the wet season can push seawater up through the porous ground on Funafuti, leaving pools."
       },
       {
         "name": "Drier season",
         "months": [5, 6, 7, 8, 9, 10],
-        "text": "South-easterly trade winds, somewhat less rain and calmer water, which makes the crossing to the conservation area easier. Still hot, around 30–31°C."
+        "text": "Easterly trade winds, somewhat less rain and calmer seas. Still hot, around 31–32°C."
       }
     ],
-    "weather": "Tuvalu barely cools down: days reach 30–31°C year-round, nights stay near 26°C and the lagoon is 29°C or more. It's wet too: Funafuti's yearly rainfall is around 3,500 mm, with no truly dry month and the heaviest falls from about December to March. Cyclones are not frequent, but their storm surges can wash right over the low land, as Cyclone Pam's did in 2015.",
+    "weather": "Tuvalu barely cools down: days reach 31–32°C year-round, nights stay near 26°C and the sea is 29–30°C. It's wet too: Funafuti's yearly rainfall is around 3,400 mm, with no truly dry month and the heaviest falls from about December to March. Cyclones are not frequent, but their storm surges can wash right over the low land, as Cyclone Pam's did in 2015.",
     "festivals": [
       {
         "name": "Gospel Day (Te Aso o te Tala Lei)",
         "place": "Churches across Tuvalu",
         "when": "The second Monday of May",
         "months": [5],
-        "text": "Marks the arrival of Christianity in 1861, with services, choirs and feasts."
+        "text": "Marks the arrival of Christianity in 1861, with church services and feasts."
       },
       {
         "name": "National Children's Day (Aso Tamaliki)",
         "place": "Across Tuvalu",
         "when": "The first Monday of August",
         "months": [8],
-        "text": "A public holiday for children, with games, sports and church events."
+        "text": "A public holiday for children."
       },
       {
         "name": "Tuvalu Day",
         "place": "Funafuti and every island",
         "when": "1 October, with the holiday running on into 2 October",
         "months": [10],
-        "text": "The national day, for the end of British rule on 1 October 1978: two days of fatele (dance) in the meeting houses, sports between the islands' communities, and feasts."
+        "text": "The national day, for the end of British rule on 1 October 1978: two days of fatele (dance), canoe races and sports, and feasts in decorated meeting halls."
       }
     ]
   },
   "culture": {
-    "greetings": "\"Tālofa\" is hello; Tuvaluan is a close cousin of Samoan, and a few words carry over. On an island this small, everyone soon knows who you are and where you're staying. Each island has its own community and its own falekaupule, the meeting house where the elders decide local matters, and on Funafuti the people of each outer island keep a meeting hall of their own.",
+    "greetings": "\"Tālofa\" is hello; Tuvaluan is related to Samoan and has borrowed many words from it. Each island has its own community and its own falekaupule, the meeting house where the elders decide local matters.",
     "etiquette": [
-      "If you're invited into a falekaupule, sit cross-legged on the mats round the edge, where you're shown, and wait for the elders to speak first.",
       "The runway is shared ground: when the siren sounds before a flight, clear off it at once.",
-      "Sunday belongs to church and family; keep things quiet and save swimming and fishing for another day.",
-      "Fatele dances start slowly and speed up song by song; if you're pulled in to dance, join in: it's meant as a welcome.",
+      "Sunday belongs to church and family, as a day of rest.",
+      "Fatele songs start slowly and grow louder and quicker as others join in; if you're pulled in to dance, join in.",
       "Ask before photographing people, and leave shells and coral in the conservation area where they are."
     ],
-    "tipping": "Not part of Tuvaluan custom and not expected.",
-    "dress": "Light, modest clothes: knee-length shorts and T-shirts are fine, but bikinis and very short shorts stand out away from the water, and local people swim in T-shirts and shorts or a wrap. Church calls for skirts well below the knee.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Light, modest clothes: knee-length shorts and T-shirts are fine, but bikinis and very short shorts stand out away from the water.",
     "food": [
       {
         "name": "Pulaka",
@@ -67,15 +66,11 @@
       },
       {
         "name": "Raw fish",
-        "text": "Tuna or reef fish cut small and 'cooked' in citrus juice, with coconut cream stirred through; flying fish, caught at night by torchlight, are fried or grilled."
-      },
-      {
-        "name": "Kaleve",
-        "text": "Coconut sap, collected morning and evening by men who climb the palms: sweet and fresh, poured over food, or boiled down into a thick syrup."
+        "text": "Fish 'cooked' in citrus juice, with coconut milk stirred through."
       },
       {
         "name": "Feast pork",
-        "text": "Pigs are kept for celebrations, and a whole roast pig, with breadfruit and pulaka, is the centre of a wedding or Tuvalu Day feast."
+        "text": "Pork is eaten mostly at fateles, the parties with dancing that celebrate special events."
       }
     ],
     "phrases": {
@@ -83,11 +78,9 @@
       "intro": "Officials and teachers use English, but Tuvaluan is what you'll hear in the street, and on Nui people speak a form of Gilbertese.",
       "items": [
         { "phrase": "Tālofa", "say": "tah-LOH-fah", "meaning": "Hello" },
-        { "phrase": "Tālofa koutou", "say": "tah-LOH-fah koh-OO-toh", "meaning": "Hello, everyone" },
         { "phrase": "E ā koe?", "say": "eh AH koh-eh", "meaning": "How are you?" },
-        { "phrase": "Au e mālosi, fakafetai", "say": "ow eh mah-LOH-see, fah-kah-feh-TAI", "meaning": "I'm well, thank you" },
-        { "phrase": "Fakafetai lasi", "say": "fah-kah-feh-TAI LAH-see", "meaning": "Thank you very much" },
-        { "phrase": "Tōfā", "say": "toh-FAH", "meaning": "Goodbye" }
+        { "phrase": "Fakafetai", "say": "fah-kah-feh-TAI", "meaning": "Thank you" },
+        { "phrase": "Tōfa", "say": "toh-FAH", "meaning": "Goodbye" }
       ]
     }
   },
@@ -107,7 +100,7 @@
       },
       {
         "key": "plugs",
-        "text": "Type I (angled flat pins, as in Australia), 220 V",
+        "text": "Type I (angled flat pins, as in Australia), 220–240 V",
         "sources": [
           { "property": "P2853", "values": ["Q2335539"] },
           { "property": "P2884", "values": ["220"] }
@@ -125,7 +118,7 @@
       },
       {
         "key": "emergency",
-        "text": "911 for police, fire and ambulance",
+        "text": "911 for police, fire and ambulance; 999 for an ambulance and 000 for fire are also listed",
         "sources": [{ "property": "P2852", "values": ["Q533806"] }]
       },
       {

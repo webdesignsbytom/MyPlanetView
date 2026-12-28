@@ -96,10 +96,10 @@ def limestone(name, base, light):
     """Bisotun's grey limestone: paler in broad weathered sheets, streaked dark where the water runs down, rusty in places,
     dark in its hollows."""
     mat = material(name, base, 0.9, vary=light, vary_scale=1.0 / (15.0 * S), bump=0.45, bump_scale=1.0 / (1.1 * S))
-    tint(mat, ranged(mat, tex(mat, 24.0, 1.4, 2.0, 1.0), 0.53, 0.66, 0.38), '#d3cec3')
-    tint(mat, times(mat, ranged(mat, tex(mat, 1.6, 11.0, 2.0, 3.0), 0.55, 0.66, 0.7),
-                    ranged(mat, tex(mat, 11.0, 2.0, 2.0, 4.0), 0.45, 0.58, 1.0)), '#6f6b63')
-    tint(mat, ranged(mat, tex(mat, 7.0, 2.5, 2.0, 6.0), 0.6, 0.7, 0.3), '#a8916f')
+    tint(mat, ranged(mat, tex(mat, 24.0, 1.4, 2.0, 1.0), 0.53, 0.66, 0.3), '#b4aea2')
+    tint(mat, times(mat, ranged(mat, tex(mat, 1.6, 11.0, 2.0, 3.0), 0.55, 0.66, 0.75),
+                    ranged(mat, tex(mat, 11.0, 2.0, 2.0, 4.0), 0.45, 0.58, 1.0)), '#57534c')
+    tint(mat, ranged(mat, tex(mat, 7.0, 2.5, 2.0, 6.0), 0.6, 0.7, 0.35), '#9a8164')
     return cavity(mat, 0.014, 0.38)
 
 
@@ -107,16 +107,16 @@ def plain(name, base, light, rough=0.8, size=5.0, bump=0.12, grain=0.4, ao=0.45)
     return cavity(material(name, base, rough, vary=light, vary_scale=1.0 / (size * S), bump=bump, bump_scale=1.0 / (grain * S)), 0.01, ao)
 
 
-ROCK = [limestone('biLimeA', '#a9a59b', '#b6b2a7'), limestone('biLimeB', '#b5b0a4', '#c1bcb0'), limestone('biLimeC', '#9a968c', '#a7a398')]
-SMOOTH = plain('biSmoothed', '#c3bdb0', '#b8b2a5')
-LEDGE = plain('biLedge', '#a7a38d', '#939272', rough=0.95, size=4.0, bump=0.5, grain=0.5)
-INSCR = plain('biInscribed', '#aca699', '#a29c8f', size=3.0, grain=0.3)
-FIELD = plain('biReliefField', '#aea89b', '#a59f92', size=3.0, grain=0.3, ao=0.5)
-FARHAD = banded(plain('biFarhad', '#c8c2b4', '#bdb7a9', rough=0.75, size=8.0), 'Z', 0.314 / (0.9 * S), 0.12)
-CARVED = cavity(material('biCarved', '#d4cec1', 0.72, vary='#cac4b7', vary_scale=1.0 / (2.0 * S)), 0.006, 0.38)
+ROCK = [limestone('biLimeA', '#8f8a80', '#9b968b'), limestone('biLimeB', '#9a958a', '#a5a094'), limestone('biLimeC', '#837e75', '#8f8a81')]
+SMOOTH = plain('biSmoothed', '#b6b0a3', '#aca699')
+LEDGE = plain('biLedge', '#938f78', '#838465', rough=0.95, size=4.0, bump=0.5, grain=0.5)
+INSCR = plain('biInscribed', '#a19b8e', '#989285', size=3.0, grain=0.3)
+FIELD = plain('biReliefField', '#a39d90', '#9a9487', size=3.0, grain=0.3, ao=0.5)
+FARHAD = banded(plain('biFarhad', '#bbb5a7', '#b0aa9c', rough=0.75, size=8.0), 'Z', 0.314 / (0.9 * S), 0.12)
+CARVED = cavity(material('biCarved', '#cdc7ba', 0.72, vary='#c3bdb0', vary_scale=1.0 / (2.0 * S)), 0.006, 0.38)
 SCRUB = material('biScrub', '#7c7f4a', 0.9, vary='#6c7241', vary_scale=1.0 / (2.0 * S), bump=0.4, bump_scale=1.0 / (0.3 * S))
-BOULDER = [cavity(material('biBoulderA', '#a5a196', 0.92, vary='#97938a', vary_scale=1.0 / (0.8 * S), bump=0.6, bump_scale=1.0 / (0.25 * S)), 0.01, 0.5),
-           cavity(material('biBoulderB', '#b3aea2', 0.92, vary='#a39f94', vary_scale=1.0 / (0.8 * S), bump=0.6, bump_scale=1.0 / (0.25 * S)), 0.01, 0.5)]
+BOULDER = [cavity(material('biBoulderA', '#928d83', 0.92, vary='#868178', vary_scale=1.0 / (0.8 * S), bump=0.6, bump_scale=1.0 / (0.25 * S)), 0.01, 0.5),
+           cavity(material('biBoulderB', '#a09b90', 0.92, vary='#938e84', vary_scale=1.0 / (0.8 * S), bump=0.6, bump_scale=1.0 / (0.25 * S)), 0.01, 0.5)]
 
 
 # ------------------------------------------------------------------ the cliff's foot: a line across the back of the tile (x east, y north; the camera looks north)
@@ -207,7 +207,7 @@ H0 = 34.0                                           # the brow
 BEDS = [0.0, 3.1, 6.4, 8.9, 12.6, 15.2, 18.8, 21.4, 25.1, 27.9, 31.0, H0]
 NB = len(BEDS) - 1
 _r = random.Random(5521)
-A = [_r.gauss(0.0, 0.75) + (1.5 if _r.random() < 0.3 else 0.0) for _ in range(NB)]
+A = [_r.gauss(0.0, 0.6) + (1.2 if _r.random() < 0.3 else 0.0) for _ in range(NB)]
 J = [_r.uniform(0.45, 1.0) for _ in range(NB)]
 SHADE = [_r.choice((0, 0, 1, 2)) for _ in range(NB)]
 JOINTS = []
@@ -221,8 +221,8 @@ JIT = [[_r.gauss(0.0, 0.4) for _ in range(len(JOINTS) + 1)] for _ in range(NB)]
 GULLIES = [(s_at_x(-1.06), 3.5, 3.2, 3.0, 2.5), (s_at_x(-0.69), 3.0, 3.0, 9.0, 1.5), (s_at_x(0.05), 4.0, 4.2, 2.5, 3.0),
            (s_at_x(0.64), 3.2, 3.0, 16.5, 0.0), (s_at_x(1.06), 3.6, 3.4, 3.0, 2.5)]       # (s, half width, depth, foot, cone)
 BUTTS = [(s_at_x(-0.86), 4.5, 2.4), (s_at_x(0.27), 4.0, 2.0), (s_at_x(0.99), 4.0, 2.0)]
-PEAKS = [(s_at_x(-1.0), 7.0, 12.0), (s_at_x(-0.62), 13.0, 16.0), (s_at_x(-0.24), 19.0, 20.0), (s_at_x(0.16), 11.0, 13.0),
-         (s_at_x(0.52), 16.0, 16.0), (s_at_x(0.9), 10.0, 13.0)]
+PEAKS = [(s_at_x(-1.0), 6.0, 9.0), (s_at_x(-0.62), 10.0, 11.0), (s_at_x(-0.24), 14.0, 13.0), (s_at_x(0.16), 8.0, 9.0),
+         (s_at_x(0.52), 12.0, 11.0), (s_at_x(0.9), 7.0, 9.0)]
 
 SD = s_at_x(-0.30)                                  # the Darius panel's middle
 SF0, SF1 = s_at_x(0.40), s_at_x(0.93)               # the Farhad Tarash
@@ -290,7 +290,7 @@ class Panel:
 
 DP = Panel(SD - 11.0, SD + 11.0, 8.0, 31.0, 'smooth')
 FT = Panel(SF0, SF1, -1.5, 13.5, 'farhad')
-ST = Panel(SH - 2.0, SH + 2.0, 3.3, 6.7, 'smooth')
+ST = Panel(SH - 2.0, SH + 2.0, 4.9, 8.3, 'smooth')
 RF = Panel(SD - 4.6, SD + 9.6, 20.6, 30.0, 'field', DP, 0.7)
 OPC = [Panel(SD - 4.6 + 2.9 * k, SD - 2.3 + 2.9 * k, 9.4, 19.8, 'inscr', DP, 0.28) for k in range(5)]
 ELC = [Panel(SD - 10.2, SD - 7.75, 11.0, 29.6, 'inscr', DP, 0.28), Panel(SD - 7.35, SD - 4.95, 11.0, 29.6, 'inscr', DP, 0.28)]
@@ -317,10 +317,10 @@ def rock(s, z):
     """How far out from the foot line the rock face stands at s and height z (metres)."""
     k = bed(z)
     c = calm(s, z)
-    o = (-LEAN * z + c * (A[k] + JIT[k][bisect.bisect_right(JPOS, s)] + 1.1 * nz(s / 24.0, k * 3.1, 1.7) + 0.45 * nz(s / 7.0, k * 1.3, 4.2))
+    o = (-LEAN * z + c * (A[k] + JIT[k][bisect.bisect_right(JPOS, s)] + 1.6 * nz(s / 14.0, k * 3.1, 1.7) + 0.55 * nz(s / 5.0, k * 1.3, 4.2))
          + 0.22 * nz(s / 2.4, z / 2.4, 7.7))
     if k > 0 and z - BEDS[k] < 0.3:
-        o -= J[k] * (0.5 + 0.5 * c)                 # the undercut at the bed's foot
+        o -= J[k] * (0.5 + 0.5 * c) * (0.3 + 0.7 * sst(-0.3, 0.3, nz(s / 9.0, k * 2.3, 6.1)))   # the undercut at the bed's foot, deep in places
     for cj, w, dep, k0, k1 in JOINTS:
         a = abs(s - cj)
         if a < w and k0 <= k < k1:
@@ -347,8 +347,8 @@ def gully_cut(s):
 
 def peak(s):
     """The ridge's height above the brow."""
-    h = max(hh * max(0.0, 1.0 - abs(s - c) / w) for c, hh, w in PEAKS)
-    return max(3.0, 4.0 + h + 2.0 * nz(s / 8.0, 2.2, 0.4) + 0.8 * nz(s / 2.6, 5.5, 1.1))
+    h = max(hh * math.exp(-((s - c) / w) ** 2) for c, hh, w in PEAKS)
+    return max(2.5, 3.5 + h + 2.6 * nz(s / 9.0, 2.2, 0.4) + 1.4 * nz(s / 3.5, 5.5, 1.1) + 0.6 * nz(s / 1.4, 1.5, 2.1))
 
 
 def panel_at(s, z):
@@ -399,7 +399,7 @@ def columns():
 
 
 FROWS = face_rows()
-NT = 7                                              # the terraces stepping back above the brow
+NT = 6                                              # the terraces stepping back above the brow
 UP = []
 for _i in range(NT):
     UP.append(((_i + 0.82) / NT, (_i + 0.12) / NT))  # up a riser, a little back
@@ -440,8 +440,8 @@ def build_cliff():
         cut = gully_cut(s)
         for i, (fz, fd) in enumerate(UP):
             ti = i // 2
-            z = H0 + hr * min(1.0, fz + 0.03 * nz(s / 6.0, ti * 1.7, 3.3))
-            d = ob - dp * fd + 0.6 * nz(s / 5.0, ti * 0.9, 9.1) - cut * (1.0 - 0.5 * fz)
+            z = H0 + hr * min(1.0, fz + 0.06 * nz(s / 6.0, ti * 1.7, 3.3))
+            d = ob - dp * fd + 1.3 * nz(s / 5.0, ti * 0.9, 9.1) + 0.5 * nz(s / 1.7, ti * 2.3, 4.4) - cut * (1.0 - 0.5 * fz)
             col.append((d, z, 'rock'))
         dpk, zpk = col[-1][0], col[-1][1]
         for j in range(1, NBK + 1):
@@ -459,6 +459,7 @@ def build_cliff():
             zrel.append(z)
     nr = len(FROWS) + len(UP) + NBK
     faces, mats, scrub = [], [], []
+    rs = random.Random(415)
     for i in range(len(cols) - 1):
         for j in range(nr - 1):
             a, b, c, d = i * nr + j, (i + 1) * nr + j, (i + 1) * nr + j + 1, i * nr + j + 1
@@ -469,9 +470,10 @@ def build_cliff():
                 mats.append(MAT_OF[best])
                 continue
             n = (verts[c] - verts[a]).cross(verts[d] - verts[b])
-            if n.length > 0 and n.normalized().z > 0.55:
+            up = j >= len(FROWS)
+            if n.length > 0 and n.normalized().z > 0.55 and (not up or nz(cols[i] / 9.0, j * 0.37, 8.8) > 0.05):
                 mats.append(4)
-                if j < len(FROWS) + len(UP) and ((i * 7 + j * 13) % 9 == 0):
+                if j < len(FROWS) + len(UP) and nz(cols[i] / 6.0, j * 0.7, 2.6) > 0.2 and rs.random() < 0.45:
                     scrub.append((verts[a] + verts[c]) / 2)
             elif j < len(FROWS):
                 mats.append(SHADE[bed(zrel[a])])
@@ -671,11 +673,11 @@ def hp_(u, d):
     return hx + htx * u + hnx * (HO + d), hy + hty * u + hny * (HO + d)
 
 
-LEDGE_TOP = 2.4
+LEDGE_TOP = 3.9
 ledge_out = [(-4.4, -7.0), (4.2, -7.0), (4.6, -2.0), (3.9, -0.2), (1.6, 0.35), (-1.2, 0.2), (-3.6, -0.3), (-4.8, -2.2)]
 bm = bmesh.new()
 rings = []
-for z, inset, wob in ((-1.5, 0.0, 0.0), (0.8, -0.1, 0.22), (LEDGE_TOP - 0.25, 0.08, 0.12), (LEDGE_TOP, 0.28, 0.0)):
+for z, inset, wob in ((-1.5, 0.0, 0.0), (1.2, -0.1, 0.22), (2.6, 0.05, 0.3), (LEDGE_TOP - 0.25, 0.08, 0.12), (LEDGE_TOP, 0.28, 0.0)):
     ring = []
     for k, (u, d) in enumerate(ledge_out):
         cu, cd = sum(p[0] for p in ledge_out) / len(ledge_out), sum(p[1] for p in ledge_out) / len(ledge_out)
@@ -704,7 +706,7 @@ HERAKLES = [('ell', (0.6, 0.0, 0.42), 0.42, (1.25, 1.0, 0.85)), ('cap', (0.3, 0.
             ('cap', (0.7, -0.2, 0.35), (1.7, -0.25, 0.32), 0.21), ('cap', (1.7, -0.25, 0.32), (2.6, -0.3, 0.2), 0.14),
             ('ell', (2.8, -0.3, 0.12), 0.11, (2.0, 1.0, 0.8)),
             ('ell', (0.3, 0.0, 0.08), 0.6, (3.2, 1.3, 0.22)), ('ball', (-1.95, -0.25, 0.22), 0.27)]
-meta('herakles', CARVED, HERAKLES, basis((htx, hty, 0.0), (hnx, hny, 0.0), (0.0, 0.0, 1.0), PL.p(*hp_(0.0, -2.0), LEDGE_TOP - 0.05)), res=0.05)
+meta('herakles', CARVED, HERAKLES, basis((htx, hty, 0.0), (hnx, hny, 0.0), (0.0, 0.0, 1.0), PL.p(*hp_(0.0, -2.2), LEDGE_TOP - 0.05), (1.3, 1.3, 1.3)), res=0.05)
 
 
 # ------------------------------------------------------------------ the caravanserai's plan, in metres
@@ -908,7 +910,7 @@ for _k in range(2):
     blob_cloud(f'biBoulders{_k}', BOULDER[_k], _bl[_k], subdivisions=1)
 
 # the spring pool: level, matte water in its kerb of stone blocks
-WATER = material('biSpring', '#5d8a84', 0.42, vary='#527d78', vary_scale=1.0 / (5.0 * S))
+WATER = material('biSpring', '#4d6f69', 0.62, vary='#466660', vary_scale=1.0 / (5.0 * S))
 slab('biSpringWater', WATER, [(x * S, y * S) for x, y in (pool_pt(2 * math.pi * k / 64, PA + 0.25, PB + 0.25) for k in range(64))],
      G - 0.9 * S, G - 0.12 * S, ground=False)
 for _k in range(44):
@@ -1029,6 +1031,12 @@ def shaft(name, x, y, z0, z1, r):
           PL.p(x, y, z1 - 0.02), segs=16, smooth=True)
 
 
+def vault(F, d0, d1, half, z):
+    """An iwan's barrel vault showing over the roof behind its pishtaq, its brick laid in stepped courses."""
+    for k, f in enumerate((1.0, 0.9, 0.72, 0.44)):
+        lbox('brick', F, -half * f, half * f, d0, d1, z + 0.34 * k - 0.03, z + 0.34 * (k + 1))
+
+
 def court_side(F, lh, cornered, iwd, outer, mid_from=None):
     """One side of the court in frame F (d = 0 on the court's face, out into the court): the range's mass, the cells' wall
     with their doors and windows, the arcade of pointed arches on its raised floor in front of them, each arch framed with
@@ -1067,10 +1075,12 @@ def court_side(F, lh, cornered, iwd, outer, mid_from=None):
                 rel('trim', F, -0.08, 0.12, q)
             K.blob('letter', *W(F, b, 0.08), pz + 0.3, 0.17, 0.9)
     # the iwan: its vault through the pishtaq, the pishtaq's face with its niches, the back wall with its door and window
-    holed('brick', F, -iwd, 0.0, quad(-PW / 2, PW / 2, -0.4, PH), [arch(IW, IH, 0.0, FL)])
+    holed('brick', F, -iwd, -1.0, quad(-PW / 2, PW / 2, -0.4, WH + 0.5), [arch(IW, IH, 0.0, FL)])
+    holed('brick', F, -1.0, 0.0, quad(-PW / 2, PW / 2, -0.4, PH), [arch(IW, IH, 0.0, FL)])
+    vault(F, -iwd - CELL, -0.9, IW / 2 + 0.7, WH + 0.5)
     holed('brick', F, 0.0, 0.55, quad(-PW / 2, PW / 2, -0.4, PH),
           [arch(IW, IH, 0.0, FL)] + [arch(0.62, 1.9, sg * 3.95, zz) for sg in (-1.0, 1.0) for zz in (1.4, 4.4)])
-    holed('brick2', F, -iwd - CELL, -iwd, quad(-PW / 2, PW / 2, -0.4, PH), [arch(1.6, 2.8, 0.0, FL), arch(1.3, 1.5, 0.0, FL + 3.55)])
+    holed('brick2', F, -iwd - CELL, -iwd, quad(-PW / 2, PW / 2, -0.4, WH + 0.5), [arch(1.6, 2.8, 0.0, FL), arch(1.3, 1.5, 0.0, FL + 3.55)])
     door(F, -iwd - CELL, 0.0, FL, 1.6, 2.8)
     window(F, -iwd - CELL, 0.0, FL + 3.55, 1.3, 1.5, 'pointed', 4)
     lbox('brick', F, -PW / 2, PW / 2, -RD + outer if mid_from is None else mid_from, -iwd - CELL, -0.4, WH)
@@ -1087,7 +1097,7 @@ def court_side(F, lh, cornered, iwd, outer, mid_from=None):
     rel('trim', F, 0.45, 0.74, quad(-PW / 2 + 0.3, PW / 2 - 0.3, zb - 0.18, zb))
     rel('trim', F, 0.45, 0.74, quad(-PW / 2 + 0.3, PW / 2 - 0.3, zb + 0.85, zb + 1.03))
     letters(F, 0.62, -PW / 2 + 0.75, PW / 2 - 0.75, zb + 0.12, 0.62, 15)
-    rel('trim', F, -iwd - CELL - 0.1, 0.75, quad(-PW / 2 - 0.15, PW / 2 + 0.15, PH - 0.05, PH + 0.3))
+    rel('trim', F, -1.1, 0.75, quad(-PW / 2 - 0.15, PW / 2 + 0.15, PH - 0.05, PH + 0.3))
     for sg in (-1.0, 1.0):
         shaft(f'iwanShaft{F[0]:.0f}{F[1]:.0f}{sg:+.0f}', *W(F, sg * PW / 2, 0.55), -0.4, PH + 0.9, 0.26)
     return bays
@@ -1114,7 +1124,9 @@ BAYS['W'] = court_side(CW, 12.5, False, 5.0, 0.5)
 BAYS['E'] = court_side(CE, 12.5, False, 5.0, 0.0)
 
 # the entrance: the pishtaq's vault, its face with its niches, the gate in the wall at the back of the iwan
-holed('brick', FS, -3.9, PRJ - 0.6, quad(-PWE / 2, PWE / 2, -0.4, PHE), [arch(IWE, IHE, 0.0, 0.2)])
+holed('brick', FS, -3.9, PRJ - 1.6, quad(-PWE / 2, PWE / 2, -0.4, 11.4), [arch(IWE, IHE, 0.0, 0.2)])
+holed('brick', FS, PRJ - 1.6, PRJ - 0.6, quad(-PWE / 2, PWE / 2, -0.4, PHE), [arch(IWE, IHE, 0.0, 0.2)])
+vault(FS, -3.9, PRJ - 1.5, IWE / 2 + 0.8, 11.4)
 holed('brick', FS, PRJ - 0.6, PRJ, quad(-PWE / 2, PWE / 2, -0.4, PHE),
       [arch(IWE, IHE, 0.0, 0.2)] + [arch(1.25, h, sg * 5.8, z) for sg in (-1.0, 1.0) for z, h in ((1.4, 4.2), (6.4, 4.0))])
 holed('brick2', FS, -3.9, -3.5, arch(IWE + 0.3, IHE + 0.15, 0.0, 0.1), [arch(2.6, 4.4, 0.0, 0.24), arch(2.0, 2.3, 0.0, 5.3)])
@@ -1144,7 +1156,7 @@ rel('tile', FS, PRJ - 0.1, PRJ + 0.1, quad(-PWE / 2 + 0.45, PWE / 2 - 0.45, zbE,
 rel('trim', FS, PRJ - 0.1, PRJ + 0.22, quad(-PWE / 2 + 0.3, PWE / 2 - 0.3, zbE - 0.2, zbE))
 rel('trim', FS, PRJ - 0.1, PRJ + 0.22, quad(-PWE / 2 + 0.3, PWE / 2 - 0.3, zbE + 1.1, zbE + 1.3))
 letters(FS, PRJ + 0.1, -PWE / 2 + 0.8, PWE / 2 - 0.8, zbE + 0.14, 0.82, 27)
-rel('trim', FS, -4.0, PRJ + 0.22, quad(-PWE / 2 - 0.2, PWE / 2 + 0.2, PHE - 0.05, PHE + 0.32))
+rel('trim', FS, PRJ - 1.7, PRJ + 0.22, quad(-PWE / 2 - 0.2, PWE / 2 + 0.2, PHE - 0.05, PHE + 0.32))
 for sg in (-1.0, 1.0):
     shaft(f'guldasta{sg:+.0f}', *W(FS, sg * PWE / 2, PRJ), -0.4, PHE + 1.8, 0.45)
     rel('stone', FS, PRJ - 0.3, PRJ + 0.25, quad(min(sg * 3.3, sg * (PWE / 2 + 0.25)), max(sg * 3.3, sg * (PWE / 2 + 0.25)), -0.4, 0.95))
@@ -1302,8 +1314,7 @@ for xs, y_top in (((0.88, 0.97, 1.06, 1.15), -0.42), ((-1.08, -1.17, -1.26), -0.
             if free(x, y, 2.0):
                 poplar(x, y, _rr.uniform(12.5, 16.0), int(_rr.random() * 3), _rr)
             yt -= 0.075
-for xt, yt, h in ((-0.36, -0.07, 9.5), (-0.49, -0.13, 8.5), (-0.8, -0.1, 8.5), (-1.1, 0.12, 10.0), (-1.18, -0.02, 9.0), (-0.62, -1.05, 9.5),
-                  (-0.86, -0.86, 9.0)):
+for xt, yt, h in ((-0.32, 0.06, 9.0), (-0.84, 0.02, 8.0), (-1.1, 0.12, 10.0), (-1.18, -0.02, 9.0), (-0.62, -1.05, 9.5), (-0.86, -0.86, 9.0)):
     if free(xt / S, yt / S, 1.0):
         willow(xt / S, yt / S, h, int(_rr.random() * 2), _rr)
 for k in range(3):

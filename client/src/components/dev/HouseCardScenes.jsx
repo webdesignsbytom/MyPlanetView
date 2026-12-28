@@ -101,7 +101,7 @@ function ProductShot({ catalogue, productKey, photo, orientation = 'portrait', c
 /** A shop scene: the product big on a white wall, the photo it's made from beside it, a flight between. */
 function ShopScene({ id, catalogue, productKey, photo, orientation }) {
   return (
-    <Scene id={id} tone='bg-linear-to-b from-photo-white to-paper-cream'>
+    <Scene id={id} tone='bg-photo-white'>
       <ProductShot catalogue={catalogue} productKey={productKey} photo={photo} orientation={orientation} className='inset-y-2 -right-6 left-24' />
       <Print src={photo} tilt='-rotate-6' className='bottom-8 left-5 h-36 w-32' />
       <FlightPath className='bottom-44 left-14 h-24 w-36' />
@@ -123,7 +123,7 @@ function Ticket({ title, className = '', children }) {
 /** One month on the yearly scene's calendar, stamped "Free" for the months a year saves. */
 function Month({ name, free }) {
   return (
-    <span className='relative grid h-20 place-items-center rounded-md border-2 border-poster-brown bg-photo-white font-atlas text-lg font-bold uppercase text-poster-ink'>
+    <span className='relative grid h-20 place-items-center rounded-md border-2 border-atlas-gold-muted bg-atlas-cream font-atlas text-lg font-bold uppercase text-atlas-deep'>
       {name}
       {free ? (
         <span className='absolute inset-1 grid -rotate-12 place-items-center rounded-full border-4 border-double border-poster-green text-sm font-bold uppercase tracking-wider text-poster-green'>
@@ -179,8 +179,8 @@ function scenesFor(catalogue) {
       <Scene id='founding'>
         <Print src={montSaintMichel} tilt='rotate-6' className='right-6 top-10 h-52 w-64' />
         <Print src={santorini} tilt='-rotate-6' className='bottom-14 right-24 h-44 w-56' />
-        <GoldSeal big='25%' small='off' className='left-8 top-24 size-52' />
-        <span className='absolute bottom-8 left-10 grid gap-1 text-atlas-gold'>
+        <GoldSeal big='25%' small='off' className='left-8 top-28 size-52' />
+        <span className='absolute left-10 top-8 grid gap-1 text-atlas-gold'>
           <span className='font-atlas text-2xl font-bold uppercase tracking-wider'>Founding</span>
           <span className='text-sm uppercase tracking-[0.3em] text-atlas-gold-muted'>member</span>
         </span>
@@ -212,7 +212,7 @@ function scenesFor(catalogue) {
       </Scene>
     ),
     yearly: (
-      <Scene id='yearly' tone={PAPER}>
+      <Scene id='yearly'>
         <span className='absolute inset-8 grid grid-cols-4 gap-3 content-center'>
           {MONTHS.map((name, i) => (
             <Month key={name} name={name} free={i >= 8} />
@@ -263,13 +263,13 @@ function scenesFor(catalogue) {
       <Scene id='challenges'>
         <FaTrophy className='absolute left-1/2 top-16 size-60 -translate-x-1/2 text-atlas-gold drop-shadow-xl' />
         <span className='absolute bottom-8 left-8 w-24 -rotate-12'>
-          <PostageStamp code='FR' />
+          <PostageStamp code='FR' loading='eager' />
         </span>
         <span className='absolute bottom-6 left-1/2 w-24 -translate-x-1/2 rotate-3'>
-          <PostageStamp code='JP' />
+          <PostageStamp code='JP' loading='eager' />
         </span>
         <span className='absolute bottom-8 right-8 w-24 rotate-12'>
-          <PostageStamp code='BR' />
+          <PostageStamp code='BR' loading='eager' />
         </span>
       </Scene>
     ),
@@ -281,10 +281,10 @@ function scenesFor(catalogue) {
           <span className='text-sm uppercase tracking-[0.3em] text-atlas-gold-muted'>My Planet View</span>
         </span>
         <span className='absolute right-6 top-14 w-28 rotate-12'>
-          <PostageStamp code='IT' />
+          <PostageStamp code='IT' loading='eager' />
         </span>
         <span className='absolute bottom-10 right-10 w-28 -rotate-6'>
-          <PostageStamp code='PE' />
+          <PostageStamp code='PE' loading='eager' />
         </span>
       </Scene>
     ),
@@ -309,7 +309,7 @@ function scenesFor(catalogue) {
         <Print src={alhambra} tilt='-rotate-3' className='bottom-8 left-20 h-44 w-36' />
         <Tape className='bottom-48 left-24 rotate-3' />
         <span className='absolute bottom-10 right-12 w-28 rotate-6'>
-          <PostageStamp code='ES' />
+          <PostageStamp code='ES' loading='eager' />
         </span>
       </Scene>
     ),
