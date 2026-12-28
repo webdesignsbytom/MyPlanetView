@@ -7,8 +7,7 @@
   "summary": "Rainforest, Foumban's royal palace, and beaches at Kribi where a waterfall meets the sea.",
   "overview": [
     "Cameroon is often called \"Africa in miniature\" for the range it holds: rainforest in the south and east, beaches of black volcanic sand below Mount Cameroon, an active volcano over 4,000 m high; green, cool highlands in the west with old kingdoms and chiefdoms; and savanna and dry hills towards Lake Chad in the far north. Around 250 languages are spoken, and the country is officially bilingual, in French and English.",
-    "Douala, the port and largest city, and Yaoundé, the capital in the hills, are the usual starting points. Kribi, on the south coast, has sandy beaches and the Lobé Falls, where a river tumbles straight into the sea; Foumban, in the west, is the seat of the Bamoun sultans, with a palace, a museum of royal treasures and a street of craftsmen; Bandjoun has one of the largest Bamileke chiefdoms, with a great hut 17 m high. The south-eastern rainforest, around the Dja Faunal Reserve, a UNESCO World Heritage Site, is nearly all undisturbed. Coaches run between the main cities, an overnight train goes north from Yaoundé to Ngaoundéré, and motorbike taxis are a common way to get about.",
-    "Governments such as the UK's advise against travel to the Far North region, to the North-West and South-West regions (which include Mount Cameroon, Buea and Limbe), and to areas near the borders with Nigeria, Chad and the Central African Republic. Conditions change, so check your own government's current advice before you plan a trip."
+    "Douala, the port and largest city, and Yaoundé, the capital in the hills, are the usual starting points. Kribi, on the south coast, has sandy beaches and the Lobé Falls, where a river tumbles straight into the sea; Foumban, in the west, is the seat of the Bamoun sultans, with a palace, a museum of royal treasures and a street of craftsmen; Bandjoun has one of the largest Bamileke chiefdoms, with a great hut 17 m high. The south-eastern rainforest, around the Dja Faunal Reserve, a UNESCO World Heritage Site, is nearly all undisturbed. Coaches run between the main cities, an overnight train goes north from Yaoundé to Ngaoundéré, and motorbike taxis are a common way to get about."
   ],
   "whenToGo": {
     "stripLabel": "Douala, Yaoundé and the south taken together, where most visits go. The coast is wetter and the north drier; see below.",
@@ -69,7 +68,7 @@
     "regions": [
       {
         "name": "Douala and the coast",
-        "text": "Hot and humid, with very heavy rain from about May to October. Kribi's beaches and the Lobé Falls are best in the dry months, December to February. The Mount Cameroon area, around Buea and Limbe, lies in the South-West region: see the travel advice above."
+        "text": "Hot and humid, with very heavy rain from about May to October. Kribi's beaches and the Lobé Falls are best in the dry months, December to February. The Mount Cameroon area, around Buea and Limbe, lies in the South-West region."
       },
       {
         "name": "Yaoundé and the forest south",
@@ -81,7 +80,7 @@
       },
       {
         "name": "The north",
-        "text": "Savanna, rocky hills and the Mandara Mountains, hot and dry most of the year, with a short rainy season from about May or June to September. Much of it is covered by travel warnings."
+        "text": "Savanna, rocky hills and the Mandara Mountains, hot and dry most of the year, with a short rainy season from about May or June to September."
       }
     ]
   },

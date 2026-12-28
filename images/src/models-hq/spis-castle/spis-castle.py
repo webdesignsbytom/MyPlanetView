@@ -30,7 +30,7 @@ setup(base=False)
 BEFORE = set(bpy.data.objects)
 rng = random.Random(1209)
 S = 0.018
-OX, OY = -4.0, 2.0                                                    # room all round for the hill's slopes
+OX, OY = -6.0, 6.6                                                    # room all round for the hill's slopes
 PL = Plan(S, origin=(OX, OY))
 K = Kit(PL)
 UID = itertools.count()
@@ -56,6 +56,7 @@ M['spDark'] = material('spDark', '#51473c', 0.9)
 M['spDoor'] = boarded(material('spDoor', '#6a4a2f', 0.75, vary='#5b3e27', vary_scale=40), 0.3 * S)
 M['spTile'] = cavity(material('spTile', '#a5553b', 0.72, vary='#924a32', vary_scale=9, bump=0.12, bump_scale=300), 0.02, 0.5)
 M['spRidge'] = material('spRidge', '#8f4631', 0.7, vary='#80402c', vary_scale=20)
+M['spRoad'] = material('spRoad', '#bcae8f', 0.92, vary='#a99b7c', vary_scale=40, bump=0.3, bump_scale=400)
 M['spPath'] = material('spPath', '#d2c5a6', 0.9, vary='#c3b593', vary_scale=40, bump=0.25, bump_scale=400)
 M['spGrass'] = material('spGrass', '#7aab48', 0.9, vary='#6a9a3f', vary_scale=6, bump=0.15, bump_scale=320)
 M['spCourt'] = material('spCourt', '#86b452', 0.9, vary='#78a448', vary_scale=7, bump=0.12, bump_scale=320)
@@ -218,7 +219,7 @@ HG = np.maximum(stack.max(axis=0), meadow)
 win = stack.argmax(axis=0)
 ROCKG = np.choose(win, [ru, rm, rl]) & (HG > meadow + 0.2)
 INSIDE = (pu.d <= 0.0) | (pm.d <= 0.0) | (pl_.d <= 0.0)
-lim = 1.2 * (RIM_M - RR)
+lim = 1.45 * (RIM_M - RR)
 kk = 2.0
 hh = np.clip(kk - np.abs(HG - lim), 0.0, None) / kk
 HG = np.maximum(np.minimum(HG, lim) - hh * hh * kk * 0.25, 0.0)
@@ -257,9 +258,9 @@ for a_, b_ in ((GR[5], GR[6]), (GR[6], GR[7])):
 gnx, gny = GN[0][0] + GN[1][0], GN[0][1] + GN[1][1]
 gnx, gny = gnx / math.hypot(gnx, gny), gny / math.hypot(gnx, gny)
 GX, GY = GR[6]
-RW = 3.6                                                                # the road's width between its edges
+RW = 3.0                                                                # the road's width between its edges
 ROAD = spline([(GX + gnx * 5.6, GY + gny * 5.6), (GX + gnx * 8.8, GY + gny * 8.8), (62.0, -13.5), (61.0, -19.5), (58.6, -25.5),
-               (55.0, -32.0), (50.1, -37.6), (42.0, -43.5), (34.0, -50.0), (26.0, -56.0), (18.0, -62.0), (12.5, -70.0), (8.5, -76.5)])
+               (55.0, -32.0), (50.1, -37.6), (42.0, -43.5), (34.0, -50.0), (26.0, -56.0), (18.5, -62.5), (13.5, -69.5), (12.0, -71.5)])
 RCUM = [0.0]
 for (ax_, ay_), (bx_, by_) in zip(ROAD, ROAD[1:]):
     RCUM.append(RCUM[-1] + math.hypot(bx_ - ax_, by_ - ay_))
@@ -1537,7 +1538,7 @@ def deck(name, ks, width, lift):
     for a, b in zip(rows, rows[1:]):
         bm.faces.new((a[0], a[1], b[1], b[0]))
         bm.faces.new((a[1], a[2], b[2], b[1]))
-    return finish(name, bm, M['spPath'], smooth_sides=False)
+    return finish(name, bm, M['spRoad'], smooth_sides=False)
 
 
 deck('spRoad', range(len(ROAD)), RW, 0.08)
@@ -1596,7 +1597,7 @@ def keep_clear(x, y, r):
 # the tree stands, placed in metres on the plan: below the summit's and the middle castle's cliffs, on the left
 # flank, behind, and on the east slope above the road
 for k, (px_, py_, pr_, cap) in enumerate(((-24.0, -44.0, 12.0, 40), (0.0, -54.0, 10.0, 30), (-60.0, -16.0, 10.0, 26),
-                                          (62.0, 12.0, 8.0, 18), (28.0, 42.0, 12.0, 30), (-38.0, 40.0, 10.0, 24))):
+                                          (62.0, 12.0, 8.0, 18), (28.0, 42.0, 12.0, 30), (-38.0, 40.0, 10.0, 24), (-46.0, -44.0, 9.0, 22))):
     wood(land, ((px_ - OX) * S, (py_ - OY) * S, pr_ * S), kind='broadleaf', size=0.045, cap=cap, seed=40 + k, avoid=keep_clear, gaps=0.15)
 log('trees placed')
 

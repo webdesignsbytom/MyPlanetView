@@ -192,7 +192,7 @@ class Site:
         if in_compound(xm, ym, 0.8) or in_rect(xm, ym, GATE_P, 0.8):
             return 1
         hh = hill(xm, ym)
-        if hh > 1.2 and nzv < 0.5:
+        if hh > 2.8 and nzv < 0.25:
             return ROCK
         if hh > 0.8 and math.hypot(xm, ym) < 46.5:
             return HILLG
@@ -1139,6 +1139,24 @@ for t in range(400):
     hz = min(hg(x + dx, y + dy) for dx, dy in ((0, 0), (0.8, 0), (-0.8, 0), (0, 0.8), (0, -0.8)))
     pine(x, y, hz, rng.uniform(9.0, 13.0), 200 + t, tone=rng.randrange(2))
     land.occupy(*PL.xy(x, y), 3.0 * S)
+# on the slopes: clumps of broadleaf wood round the pines, over the steep faces too, a few glades left open
+HILL_WOOD = []
+for t in range(5000):
+    if len(HILL_WOOD) >= 170:
+        break
+    a = rng.uniform(-45.0, 128.0)
+    r = rng.uniform(27.0, 43.5)
+    x, y = r * math.sin(math.radians(a)), r * math.cos(math.radians(a))
+    rad = rng.uniform(2.0, 3.0)
+    if hill(x, y) < 1.1 or d_compound(x, y) < 4.5 or r + 1.7 * rad > 46.8 or scenery._nz(x * 0.08, y * 0.08, 3.3) > 0.38:
+        continue
+    if any(math.hypot(x - px, y - py) < 0.9 * (rad + pr) for px, py, pr in HILL_WOOD) or any(math.hypot(x - px, y - py) < rad + 1.4 for px, py in HILL_PINES):
+        continue
+    HILL_WOOD.append((x, y, rad))
+    hz = min(hg(x + dx, y + dy) for dx, dy in ((0, 0), (rad, 0), (-rad, 0), (0, rad), (0, -rad)))
+    limb([(x, y, hz - 0.3), (x, y, hz + rad * 1.0)], 0.26, 0.16)
+    crown(rng.choice((0, 1, 3)), x, y, hz + rad * 1.15, rad, 0.8, 4, rad * 1.1, rng)
+    land.occupy(*PL.xy(x, y), rad * S)
 for tone, blobs in TREE_BLOBS.items():
     if blobs:
         blob_cloud(f'slCrowns{tone}', FOL[tone], blobs, subdivisions=2)
@@ -1150,10 +1168,10 @@ def avoid(x, y, r):
 
 
 def hill_mask(x, y):
-    return (hill(x / S, y / S) - 1.6) / 5.0
+    return (hill(x / S, y / S) - 1.0) / 4.0
 
 
-wood(land, hill_mask, kind='broadleaf', size=0.06, density=1.8, cap=190, seed=57, avoid=avoid, gaps=0.15, edge=0.2,
+wood(land, hill_mask, kind='broadleaf', size=0.06, density=1.8, cap=480, seed=57, avoid=avoid, gaps=0.15, edge=0.2,
      colours=('#3f6a2f', '#4b7534', '#365a2b'))
 grass_drifts(land, lambda x, y: 0.3 if forest_zone(x / S, y / S) or hill(x / S, y / S) > 0.5 else -1.0, size=0.022, density=0.55, cap=160, seed=37,
              avoid=avoid, colours=('#748a44', '#82944d', '#6a823e'))
@@ -1171,4 +1189,7 @@ K.people(SPOTS, SC, seed=4953)
 K.build(ROLES, 'sl')
 for ob in list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = Matrix.Rotation(TURN, 4, 'Z') @ ob.matrix_world
+for ob in bpy.data.objects:
+    if ob.type == 'CURVE':
+        ob.data.use_fill_caps = True
 render('shaolin')
