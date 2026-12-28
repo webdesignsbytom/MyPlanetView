@@ -727,7 +727,19 @@ def convent_tops(side, ua, ub):
 
 
 walls4(CW, CY0, CX1, CY1, -0.2, ZT_C, 'convent', 0.7, convent, convent_tops)
-walls4(PX0, PY0, PX1, PY1, -0.2, ZT_C, 'convent', 0.4)
+# the patio's walls, their faces turned in on it, the upper windows cut into the two sides we look down on, its flags
+PE, PN = Face(PX1, PY1, PX1, PY0), Face(PX0, PY1, PX1, PY1)
+for f_ in (PE, PN):
+    n_ = max(2, int(f_.L / 2.4))
+    for k in range(n_):
+        framed_window(f_, f_.L * (k + 0.5) / n_, 5.9, 1.0, 2.0, 'shG', hood='cornice')
+PE.build('convent', quad(-0.4, -0.2, PE.L + 0.4, ZT_C), 0.4)
+PN.build('convent', quad(0.0, -0.2, PN.L, ZT_C), 0.4)
+PW = Face(PX0, PY0, PX0, PY1)
+PW.build('convent', quad(-0.4, -0.2, PW.L + 0.4, ZT_C), 0.4)
+PS = Face(PX1, PY0, PX0, PY0)
+PS.build('convent', quad(0.0, -0.2, PS.L, ZT_C), 0.4)
+K.box('flag', PX0 - 0.1, PY0 - 0.1, PX1 + 0.1, PY1 + 0.1, -0.05, 0.06)
 K.cornice('trim', [(CW, CY0), (CX1, CY0), (CX1, CY1), (CW, CY1)], 9.62, out=0.55, h=0.75)
 # the gallery behind the arcade: its floor and step, beamed ceiling, back wall with doors and rejas, and its north end
 K.box('flag', CW - 0.6, CY0 + 0.2, 2.25, ARC0, -0.05, 0.24)
@@ -813,6 +825,7 @@ HY = [-12.0, -18.8, -24.2]                            # the right-hand houses' p
 house(CW, HY[1], 6.0, HY[0], 'W', 5.95, 0, 31, [('win', 1.3), ('door', 3.4), ('win', 5.5)])
 house(CW, HY[2], 6.0, HY[1], 'W', 5.55, 1, 37, [('door', 1.75), ('win', 4.1)], side_plan=[('win', 3.4)], skip=(2,))
 house(-24.4, BF, -17.6, BF + 7.0, 'S', 6.05, 2, 43, [('win', 1.3), ('door', 3.4), ('win', 5.5)], side_plan=[('win', 3.0)])
+house(7.2, -20.8, 12.8, -14.8, 'S', 5.4, 3, 47, [('win', 1.35), ('door', 3.85)])
 # the pavements before the houses, with their kerbs
 K.box('flag', CW - 1.75, HY[2] - 0.3, CW + 0.05, HY[0] + 0.3, -0.05, 0.2)
 K.box('stone', CW - 1.95, HY[2] - 0.3, CW - 1.7, HY[0] + 0.3, -0.05, 0.24)
@@ -945,7 +958,7 @@ def laurel(x, y, h, r, tone, pit=True):
 TREES = [(-19.4, -13.1, 4.0, 1.75, 0, True), (-20.95, -11.05, 3.7, 1.6, 1, True),          # the square's front corners, kept low
          (-13.1, -19.4, 4.0, 1.75, 2, True), (-11.05, -20.95, 3.7, 1.6, 0, True),
          (-21.6, 6.8, 7.5, 2.3, 1, False), (-20.0, 10.6, 8.0, 2.3, 0, False),               # behind the house on the left
-         (10.2, -19.6, 7.4, 2.4, 2, False), (12.6, -16.6, 8.0, 2.4, 0, False),              # behind the houses on the right
+         (15.2, -15.6, 7.4, 2.2, 2, False), (17.8, -12.4, 8.0, 2.3, 0, False),              # beyond the houses on the right
          (19.6, -6.0, 8.0, 2.6, 1, False), (21.0, -1.6, 7.2, 2.5, 2, False)]                # beyond the convent
 for tx, ty, th, tr, tone, pit in TREES:
     laurel(tx, ty, th, tr, tone, pit)

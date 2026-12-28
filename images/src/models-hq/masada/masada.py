@@ -596,6 +596,7 @@ Z = np.where(SEA, np.where(SALT, 0.32, 0.0), Z)
 CLS = np.zeros(X.shape, dtype=np.int64)                            # 0 desert
 CLS[wav(18.0, 11) + 0.4 * wav(6.0, 12) > 0.42] = 1                 # gravel
 CLS[TALUS | SNAKE_SLOPE] = 2                                       # scree
+CLS[(Z_SPUR > Z_PLAIN + 1.5) & (Z_SPUR > Z - 4.0)] = 2             # the white spur's flanks
 CLS[TALUS & (T_AP > 0.04) & (T_AP < 0.6) & (TRI > 0.78)] = 3       # rock ribs
 CLS[RAMP] = 6
 CLS[(DA > 0.0) & (DA < RAMP_LEN) & (PWD < 2.2)] = 5                 # the path up the ramp

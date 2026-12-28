@@ -7988,9 +7988,9 @@ export const LANDMARK_MODELS = [
     longitude: 19.93688,
     maps: ['PL'],
     landmark: 'Q652634',
-    aspect: 1.5162,
-    size: 0.72,
-    anchor: [0.5, 0.5637],
+    aspect: 1.6835,
+    size: 0.648,
+    anchor: [0.5, 0.515],
     images: {
       160: new URL('../../assets/map/landmarkModels/krakow-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/krakow-320.webp', import.meta.url).href,
