@@ -1220,7 +1220,7 @@ def bank_wood(seed=41, cap=170):
         if placed >= cap:
             break
         x, y = r_.uniform(-1.5, 0.3), r_.uniform(-0.6, 1.5)
-        if toompea_slope(x, y) <= 0.0 or any(math.hypot(x / S - cx, y / S - cy) < rr for cx, cy, rr in TOP_PAVED):
+        if toompea_slope(x, y) <= 0.0 or (land.z(x, y) > 0.2 and any(math.hypot(x / S - cx, y / S - cy) < rr for cx, cy, rr in TOP_PAVED)):
             continue
         r = 0.05 * (0.6 + 0.7 * r_.random())
         xm, ym, rm = x / S, y / S, r / S + 0.8

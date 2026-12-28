@@ -170,13 +170,12 @@ def line_tree(pts):
     return t
 
 
-STREAM_UV = ((-110, -16), (-86, -38), (-60, -57), (-34, -66), (-6, -72), (20, -70), (46, -64), (68, -61), (90, -48), (112, -28))
+STREAM_UV = ((-112, -12), (-86, -34), (-60, -48), (-34, -52), (-16, -54), (-6, -62), (0, -72), (12, -78), (36, -76), (60, -70), (84, -56), (110, -34))
 STREAM = catmull([XY(u, v) for u, v in STREAM_UV], 0.5)
 FLOW = line_tree(STREAM)
-MAIN_UV = ((-104, -6), (-84, -28), (-60, -47), (-34, -55.5), (-6, -61.5), (20, -59.5), (46, -53.5), (68, -50.5), (88, -37.5), (106, -17))
-BRANCH_UV = ((40, -52), (42, -40), (45.5, -28), (47, -18.5))
-FRONT_UV = ((-0.7, -81.5), (-2.2, -90), (-3.6, -98))
-PATHS = [catmull([XY(u, v) for u, v in MAIN_UV], 0.4), catmull([XY(u, v) for u, v in BRANCH_UV], 0.4), catmull([XY(u, v) for u, v in FRONT_UV], 0.4)]
+MAIN_UV = ((-104, -30), (-86, -46), (-60, -60), (-36, -63.5), (-15.5, -64.6), (5.5, -63.4), (24, -62), (46, -60), (66, -56), (86, -43), (104, -24))
+BRANCH_UV = ((40, -60.5), (42, -46), (45.5, -30), (47, -18.5))
+PATHS = [catmull([XY(u, v) for u, v in MAIN_UV], 0.4), catmull([XY(u, v) for u, v in BRANCH_UV], 0.4)]
 PATH_PTS = [q for p in PATHS for q in p]
 PATH_TREE = line_tree(PATH_PTS)
 
@@ -184,7 +183,7 @@ PATH_TREE = line_tree(PATH_PTS)
 def wet(x, y):
     """How far (x, y) stands from the stream's water, in metres; below 0 in it."""
     co, i, d = FLOW.find((x, y, 0.0))
-    return d - 4.3 - 0.9 * math.sin(i / 37.0)
+    return d - 4.8 - 0.8 * math.sin(i / 37.0)
 
 
 def path_gap(x, y):
@@ -202,7 +201,7 @@ PILLARS = [
     ('Slender star', -8, 40, 13, 12, 140, 5, 2, 1, 0.12),
     ('East star', 72, 24, 17, 15, 128, 10, 2, 2, 0.10),
     ('West front pillar', -62, -24, 15, 13, 70, 40, 2, 1, 0.12),
-    ('Low pillar by the path', -36, -40, 12, 11, 52, 15, 1, 2, 0.10),
+    ('Low pillar by the stream', -40, -30, 12, 11, 52, 15, 1, 2, 0.10),
     ('East front pillar', 62, -22, 14, 12, 80, -20, 2, 1, 0.14),
     ('East edge pillar', 80, 2, 11, 10, 96, 5, 1, 1, -0.05),
     ('Middle pillar', -28, 0, 11, 10, 84, -12, 1, 2, 0.10),
@@ -300,9 +299,12 @@ def rock_column(tw, rect, beds, seams, top, ext, rr, clamp=None, crown='rough', 
     prev = None
     for k in range(nb):
         zb, zt = zs[k], zs[k + 1]
+        merged = k > 0 and ss[k] == 0.0              # no joint here: the face runs on unbroken from the bed below
         new = []
         for i in range(4):
-            if ext[i]:
+            if merged:
+                new.append(prev[i])
+            elif ext[i]:
                 o = 0.7 * off[i] + 0.3 * 0.25 + rr.gauss(0.0, 0.26)
                 if rr.random() < 0.07:
                     o += rr.uniform(0.7, 1.3)          # a bed standing out: a ledge on it, an overhang under it
@@ -323,7 +325,7 @@ def rock_column(tw, rect, beds, seams, top, ext, rr, clamp=None, crown='rough', 
         cut = [None if c is None else (c[0], c[1], c[2] if c[3] <= (zb + zt) / 2 <= c[4] else 0.0) for c in cuts]
         if k == 0:
             ring(zb, off, ch, jit, cut, 0.0)
-        else:
+        elif not merged:
             s = ss[k]
             sh = min(0.3 + s * 0.6, (zt - zb) * 0.3)
             ring(zb + 0.05, off, ch, jit, cut, s, 0.1)
@@ -399,11 +401,11 @@ def bedding(rr, h):
     z = rr.uniform(1.5, 4.0)
     while z < h + 6.0:
         beds.append(z)
-        z += rr.uniform(4.0, 10.5)
+        z += rr.uniform(3.5, 9.5)
     seams = [0.0]
     for _ in beds[1:]:
         p = rr.random()
-        seams.append(0.1 if p < 0.45 else (rr.uniform(0.25, 0.45) if p < 0.85 else rr.uniform(0.6, 0.9)))
+        seams.append(0.0 if p < 0.35 else (0.1 if p < 0.6 else (rr.uniform(0.25, 0.45) if p < 0.88 else rr.uniform(0.6, 0.9))))
     return beds, seams
 
 
@@ -686,7 +688,7 @@ for (ax, ay), (bx, by) in zip(TERRACE_RAIL, TERRACE_RAIL[1:]):
 
 
 # ------------------------------------------------------------------ paths of flagstones, and the stone bridge
-BR0, BR1 = XY(0.2, -62.5), XY(-0.7, -81.5)
+BR0, BR1 = XY(-15.5, -64.6), XY(5.5, -63.4)
 
 
 def on_bridge(x, y, pad=0.6):
@@ -733,7 +735,6 @@ def flagstones(pts, width, seed):
 
 flagstones(PATHS[0], 2.6, 11)
 flagstones(PATHS[1], 2.4, 12)
-flagstones(PATHS[2], 2.4, 13)
 for x in (-6.0, -2.0, 2.0, 6.0):                                       # the flagged step before the station's doors
     for k in range(3):
         y = -33.7 - k * 1.1
@@ -749,10 +750,10 @@ def stone_bridge():
     nx, ny = -dy, dx
     mx, my = (ax + bx) / 2, (ay + by) / 2
     zend = max(H(ax, ay), H(bx, by)) + 0.15
-    hw, a, rise, spring = 1.8, 5.6, 2.5, -0.3
+    hw, a, rise, spring = 1.8, 6.6, 2.8, -0.3
 
     def deck(s):
-        return zend + 1.4 * (1.0 - (2 * s / L) ** 2)
+        return zend + 1.8 * (1.0 - (2 * s / L) ** 2)
 
     def at(s, t, z):
         return PL.p(mx + dx * s + nx * t, my + dy * s + ny * t, z)
@@ -771,7 +772,7 @@ def stone_bridge():
             for t in (t0, t1):
                 ring_.append((a * math.cos(t), spring + rise * math.sin(t)))
             for t in (t1, t0):
-                ring_.append(((a + 0.75) * math.cos(t), spring + (rise + 0.75) * math.sin(t)))
+                ring_.append(((a + 0.65) * math.cos(t), spring + (rise + 0.65) * math.sin(t)))
             tt0, tt1 = side * (hw - 0.05), side * (hw + 0.09)
             f = [bm.verts.new(at(s, tt0, z)) for s, z in ring_]
             b = [bm.verts.new(at(s, tt1, z)) for s, z in ring_]
@@ -883,15 +884,15 @@ def leafy(x, y, h, r, rr, trunk=True):
     """A broadleaf tree of the valley forest: grouped smooth crowns on a short trunk."""
     z0 = H(x, y)
     tone = rr.randrange(4)
-    cz = z0 + h - r * 0.6
+    cz = z0 + h - r * 0.7
     if trunk:
-        limb([(x, y, z0 - 0.4), (x + rr.uniform(-0.4, 0.4), y + rr.uniform(-0.4, 0.4), cz - r * 0.2)], 0.32, 0.2, 5)
+        limb([(x, y, z0 - 0.4), (x + rr.uniform(-0.4, 0.4), y + rr.uniform(-0.4, 0.4), cz - r * 0.3)], 0.32, 0.2, 5)
     out = CROWNS[tone]
     out.append((PL.p(x, y, cz), r * 0.62 * S, 0.86))
-    for k in range(rr.randint(6, 9)):
+    for k in range(rr.randint(7, 10)):
         a = rr.uniform(0.0, math.tau)
-        d = r * rr.uniform(0.3, 0.6)
-        out.append((PL.p(x + d * math.cos(a), y + d * math.sin(a), cz + r * rr.uniform(-0.25, 0.3)), r * rr.uniform(0.38, 0.55) * S, 0.84))
+        d = r * rr.uniform(0.3, 0.62)
+        out.append((PL.p(x + d * math.cos(a), y + d * math.sin(a), cz + r * rr.uniform(-0.45, 0.3)), r * rr.uniform(0.38, 0.55) * S, 0.84))
 
 
 ROCK.normal_update()
@@ -971,7 +972,7 @@ def tree_room(x, y, r):
         return 3.5 if v < -27.0 else 0.0
     sv = UV(*STREAM[FLOW.find((x, y, 0.0))[1]].xy)[1]
     if v < sv:                                                          # on the stream's near bank, low
-        return 7.0
+        return 6.0
     return 16.0
 
 
@@ -992,10 +993,17 @@ for k in range(15000):
     if any(math.hypot(x - tx, y - ty) < 0.62 * (r + tr) for tx, ty, tr in near):
         continue
     trees.setdefault(key, []).append((x, y, r))
-    h = min(cap, rng.uniform(10.0, 16.0)) if cap > 8.0 else rng.uniform(cap * 0.6, cap)
-    placed.append((x, y, max(h, r * 1.3), r))
-for x, y, h, r in placed:
+    h = min(cap, rng.uniform(10.0, 15.0)) if cap > 8.0 else rng.uniform(cap * 0.7, cap)
+    placed.append((x, y, max(h, r * 1.5), r, cap))
+for x, y, h, r, cap in placed:
     leafy(x, y, h, r, rng)
+    if cap > 8.0:                                                       # the understory hiding the trunks
+        for k in range(2):
+            a = rng.uniform(0.0, math.tau)
+            d = rng.uniform(0.6, 1.1) * r
+            ux, uy = x + d * math.cos(a), y + d * math.sin(a)
+            if tree_room(ux, uy, 1.6) > 0.0:
+                shrub(ux, uy, H(ux, uy), rng.uniform(1.4, 2.4), rng)
 for k in range(140):                                                    # undergrowth along the banks and the paths
     q = PATH_PTS[rng.randrange(len(PATH_PTS))]
     a = rng.uniform(0.0, math.tau)
