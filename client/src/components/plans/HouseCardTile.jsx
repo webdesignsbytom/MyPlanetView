@@ -5,33 +5,33 @@ import useSeenOnce from '@/hooks/useSeenOnce';
 import useShownCurrency from '@/hooks/useShownCurrency';
 // Components
 import PlaneArrow from '@/components/common/PlaneArrow';
+import HouseShopArt from './HouseShopArt';
 // Utils
 import { trackHouseCardChosen, trackHouseCardShown } from '@/utils/analytics/siteActions';
 import { HOUSE_CARDS, houseCardWords } from '@/utils/plans/houseCards';
+// Styles
+import '@/styles/stubTicket.css';
 
-// Each kind's stamp, in the site's own shades (the founding card's keeps its deep red)
-const STAMP_TONES = Object.freeze({
-  plan: 'border-poster-ink text-poster-ink',
-  shop: 'border-poster-green text-poster-green',
-  play: 'border-poster-gold-dark text-poster-gold-dark',
-  try: 'border-poster-brown text-poster-brown',
-  deal: 'border-poster-orange text-poster-orange',
-  join: 'border-poster-ink text-poster-ink',
-});
+// A punched notch where the perforation meets the ticket's edge, showing the ground, over the
+// ticket's dashed line drawn across the picture (as components/common/CallToAction.jsx's)
+const NOTCH = 'absolute z-[2] size-5 rounded-full border border-atlas-gold atlas-navy';
 
 /**
- * Our own advert in an ad slot (utils/plans/houseCards.js), drawn as a proper advert (29 Dec 2026,
- * the user: "a little info, a hook, good language and call to action buttons"): a banner across
- * the gallery's row, its picture beside a stamp of its kind and "From My Planet View" (never "Ad"),
- * the hook, a line or two of what you get, and its button. The whole card is one link, named
- * "From My Planet View: …", opening its page in the same tab; the button is drawn, not a second
- * link. Seen (half on screen for a second) and pressed, it tells analytics which card it was,
- * nothing more. FoundingCardTile draws the founding card through it too. `onOpen`: called as it's
- * pressed, before the page changes (a slideshow closes itself first). It's a cream card
- * (atlas-tokens-cream) wherever it sits: on the map page's navy the poster colours turn cream,
- * which hid its words.
+ * Our own advert in an ad slot (utils/plans/houseCards.js), across the gallery's row, drawn as the
+ * site's banner tickets are (components/common/CallToAction.jsx, the user's design; styles/
+ * stubTicket.css: navy, cream in dark mode on a site page; 29 Dec 2026, the user: "the words and
+ * buttons should be the easy part to see so people know what ... is going on"): "From My Planet
+ * View" and the card's kind over its hook in large capitals, a barcode beside them, a dashed line
+ * across, the line of what you get and the button (btn-atlas, the plane after its words); the
+ * picture on its own part at the right, behind a perforation punched at both ends (on a phone
+ * under the words, so they come first, the perforation over it). `art`: the picture drawn (a shop card's product,
+ * HouseShopArt), else `picture` (`{ webp, avif }`) filling its part. The whole card is one link,
+ * named "From My Planet View: …", opening its page in the same tab; the button is drawn, not a
+ * second link. Seen (half on screen for a second) and pressed, it tells analytics which card it
+ * was, nothing more. FoundingCardTile draws the founding card through it too. `onOpen`: called as
+ * it's pressed, before the page changes (a slideshow closes itself first).
  */
-export function HouseCardFrame({ cardKey, to, label, stamp, stampTone = 'border-poster-red-deep text-poster-red-deep', hook, info, cta, picture, onOpen = null }) {
+export function HouseCardFrame({ cardKey, to, label, stamp, hook, info, cta, picture = null, art = null, onOpen = null }) {
   const seen = useCallback(() => trackHouseCardShown(cardKey), [cardKey]);
   const seenRef = useSeenOnce(seen);
 
@@ -45,30 +45,46 @@ export function HouseCardFrame({ cardKey, to, label, stamp, stampTone = 'border-
       }}
       aria-label={label}
       data-house-card={cardKey}
-      className='atlas-tokens-cream grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 rounded-md border-2 border-poster-brown bg-poster-cream p-2 text-left text-poster-ink shadow-paper focus-visible:outline-2 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-4 sm:p-3'
+      className='stub-ticket relative grid w-full overflow-hidden text-left sm:grid-cols-[minmax(0,1fr)_13rem]'
     >
-      <picture className='block aspect-square overflow-hidden rounded-sm'>
-        <source type='image/avif' srcSet={picture.avif} />
-        <img src={picture.webp} alt='' loading='lazy' decoding='async' draggable={false} className='h-full w-full object-cover' />
-      </picture>
-      <span aria-hidden='true' className='grid content-center justify-items-start gap-1.5'>
-        <span className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2'>
-          <span data-house-stamp='' className={`-rotate-3 border-2 bg-poster-cream px-1.5 font-travel text-2xs uppercase leading-tight tracking-wide ${stampTone}`}>
-            {stamp}
+      <span aria-hidden='true' className='grid content-start'>
+        <span className='grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 px-6 pb-4 pt-6 sm:px-8 sm:pt-7'>
+          <span className='grid justify-items-start gap-3'>
+            <span data-house-kicker='' className='text-2xs font-bold uppercase tracking-xl text-atlas-gold'>
+              From My Planet View · {stamp}
+            </span>
+            <span data-house-hook='' className='text-xl font-bold uppercase leading-tight tracking-wide text-atlas-title sm:text-2xl'>
+              {hook}
+            </span>
           </span>
-          <span className='truncate text-2xs uppercase tracking-wider text-poster-brown'>From My Planet View</span>
+          <span data-barcode='' className='atlas-barcode hidden h-8 w-14 sm:block' />
         </span>
-        <span className='font-atlas text-base font-bold leading-tight sm:text-lg' data-house-hook=''>
-          {hook}
-        </span>
-        <span className='text-xs leading-snug sm:text-sm' data-house-info=''>
-          {info}
-        </span>
-        <span className='btn-poster grid-flow-col gap-1.5 [--btn-leading:1.25rem] [--btn-pad-x:0.9rem] [--btn-pad-y:0.35rem] [--btn-size:0.95rem]' data-house-cta=''>
-          <span>{cta}</span>
-          <PlaneArrow />
+        <span className='border-t-2 border-dashed border-atlas-gold-muted' />
+        <span className='grid justify-items-start gap-5 px-6 pb-7 pt-4 sm:px-8'>
+          <span data-house-info='' className='max-w-prose leading-relaxed'>
+            {info}
+          </span>
+          <span data-house-cta='' className='btn-atlas grid-flow-col gap-2 [--btn-pad-x:1.75rem] [--btn-size:1rem]'>
+            <span>{cta}</span>
+            <PlaneArrow />
+          </span>
         </span>
       </span>
+      <span
+        aria-hidden='true'
+        data-house-picture=''
+        className='relative grid border-t-2 border-dashed border-atlas-gold-muted sm:border-l-2 sm:border-t-0'
+      >
+        <span className={`${NOTCH} -left-2.5 -top-2.5`} />
+        <span className={`${NOTCH} -right-2.5 -top-2.5 sm:-bottom-2.5 sm:-left-2.5 sm:right-auto sm:top-auto`} />
+        {art || (
+          <picture className='block aspect-[2/1] bg-atlas-deep sm:aspect-auto'>
+            <source type='image/avif' srcSet={picture.avif} />
+            <img src={picture.webp} alt='' loading='lazy' decoding='async' draggable={false} className='block size-full object-cover' />
+          </picture>
+        )}
+      </span>
+      <span aria-hidden='true' data-ticket-line='' className='stub-ticket-line' />
     </Link>
   );
 }
@@ -88,11 +104,11 @@ function HouseCardTile({ cardKey, href, audience = 'owner', onOpen = null }) {
       to={href}
       label={words.label}
       stamp={words.stamp}
-      stampTone={STAMP_TONES[card.kind]}
       hook={words.hook}
       info={words.info}
       cta={words.cta}
       picture={card.picture}
+      art={card.product ? <HouseShopArt product={card.product} /> : null}
       onOpen={onOpen}
     />
   );

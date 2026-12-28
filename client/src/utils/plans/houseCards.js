@@ -190,16 +190,18 @@ export const HOUSE_CARDS = Object.freeze({
   }),
   shopPoster: Object.freeze({
     kind: 'shop',
-    stamp: 'Shop',
+    stamp: 'Print shop',
     hook: 'Turn your memories into memorabilia',
     info: 'Pick any photo on your map. We print it as a poster and post it to your door, or to someone you love.',
     cta: 'Shop posters',
     to: () => shopProductPath('poster'),
     picture: art(shopPosterWebp, shopPosterAvif),
+    // Drawn as the shop page shows it (components/plans/HouseShopArt.jsx), not `picture`
+    product: 'poster',
   }),
   shopFramed: Object.freeze({
     kind: 'shop',
-    stamp: 'Shop',
+    stamp: 'Print shop',
     hook: 'Your best trip, framed and ready to hang',
     info: 'Choose a photo from your albums. It comes printed, framed and posted, for you or as a gift.',
     cta: 'Shop framed prints',
@@ -208,7 +210,7 @@ export const HOUSE_CARDS = Object.freeze({
   }),
   shopCanvas: Object.freeze({
     kind: 'shop',
-    stamp: 'Shop',
+    stamp: 'Print shop',
     hook: 'Hang your travels on the wall',
     info: 'Any photo from your map on a canvas, stretched round a wooden frame and posted to you.',
     cta: 'Shop canvases',
@@ -217,7 +219,7 @@ export const HOUSE_CARDS = Object.freeze({
   }),
   shopMug: Object.freeze({
     kind: 'shop',
-    stamp: 'Shop',
+    stamp: 'Print shop',
     hook: 'Your travels with every cup of tea',
     info: 'Put a favourite trip photo on a mug, all the way round. One for you, one for the family.',
     cta: 'Shop mugs',
@@ -226,7 +228,7 @@ export const HOUSE_CARDS = Object.freeze({
   }),
   shopPostcard: Object.freeze({
     kind: 'shop',
-    stamp: 'Shop',
+    stamp: 'Print shop',
     hook: 'A postcard from your own trip',
     info: 'Your photo on a thick card, with room on the back to write. Printed and posted.',
     cta: 'Shop postcards',
