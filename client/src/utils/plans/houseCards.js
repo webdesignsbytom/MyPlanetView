@@ -49,6 +49,24 @@ import foundingWebp from '@/assets/houseCards/founding-480.webp';
 import foundingAvif from '@/assets/houseCards/founding-480.avif';
 import businessWebp from '@/assets/houseCards/business-480.webp';
 import businessAvif from '@/assets/houseCards/business-480.avif';
+// Eight of the site's own travel photos, small (images/src/tools/house-card-photos.mjs; credited in
+// utils/home/destinations.js), for the Business advert's spread
+import photo804Webp from '@/assets/houseCards/photos/804-300.webp';
+import photo804Avif from '@/assets/houseCards/photos/804-300.avif';
+import photo512Webp from '@/assets/houseCards/photos/512-300.webp';
+import photo512Avif from '@/assets/houseCards/photos/512-300.avif';
+import photo410Webp from '@/assets/houseCards/photos/410-300.webp';
+import photo410Avif from '@/assets/houseCards/photos/410-300.avif';
+import photo882Webp from '@/assets/houseCards/photos/882-300.webp';
+import photo882Avif from '@/assets/houseCards/photos/882-300.avif';
+import photo840Webp from '@/assets/houseCards/photos/840-300.webp';
+import photo840Avif from '@/assets/houseCards/photos/840-300.avif';
+import photo740Webp from '@/assets/houseCards/photos/740-300.webp';
+import photo740Avif from '@/assets/houseCards/photos/740-300.avif';
+import photo504Webp from '@/assets/houseCards/photos/504-300.webp';
+import photo504Avif from '@/assets/houseCards/photos/504-300.avif';
+import photo250Webp from '@/assets/houseCards/photos/250-300.webp';
+import photo250Avif from '@/assets/houseCards/photos/250-300.avif';
 import firstClassWebp from '@/assets/houseCards/firstClass-480.webp';
 import firstClassAvif from '@/assets/houseCards/firstClass-480.avif';
 import yearlyWebp from '@/assets/houseCards/yearly-480.webp';
@@ -143,12 +161,32 @@ export const HOUSE_CARDS = Object.freeze({
     kind: 'plan',
     stamp: BUSINESS.name,
     hook: 'More room for every trip',
-    // Its viewers who don't pay still see ads (every 24 photos), so "for you"
-    info: `${BUSINESS.limits.photosPerCountry} photos a country instead of ${ECONOMY.limits.photosPerCountry}, your full-size originals kept, and no ads for you.`,
+    info: `${BUSINESS.name} keeps up to ${BUSINESS.limits.photosPerCountry} photos of every country on your map, with your full-size originals.`,
+    // The pricing page's own list for Business (utils/data/pricingData.js); its viewers who don't
+    // pay still see ads (every 24 photos), so "for you"
+    points: [
+      `${BUSINESS.limits.photosPerCountry} photos of each country, instead of ${ECONOMY.limits.photosPerCountry}`,
+      'Your full-size originals, untouched, for posters and canvases',
+      'No ad cards for you, on any map',
+      'Postcards of landmarks, and of your own photos',
+    ],
     cta: UPGRADE_ACTION,
     to: () => PRICING_PAGE_URL,
     visitor: Object.freeze({ cta: `Get ${BUSINESS.name}`, to: () => signUpPath('REGULAR') }),
     picture: art(businessWebp, businessAvif),
+    // Lots of little photos, each tilted a little (29 Dec 2026, the user's wish), as the room it gives
+    photos: [
+      art(photo804Webp, photo804Avif),
+      art(photo512Webp, photo512Avif),
+      art(photo410Webp, photo410Avif),
+      art(photo882Webp, photo882Avif),
+      art(photo840Webp, photo840Avif),
+      art(photo740Webp, photo740Avif),
+      art(photo504Webp, photo504Avif),
+      art(photo250Webp, photo250Avif),
+    ],
+    // Its price beside the button, as the pricing page gives it: a month, paid yearly
+    pricePlan: BUSINESS.id,
   }),
   firstClass: Object.freeze({
     kind: 'plan',
@@ -192,7 +230,13 @@ export const HOUSE_CARDS = Object.freeze({
     kind: 'shop',
     stamp: 'Print shop',
     hook: 'Turn your memories into memorabilia',
-    info: 'Pick any photo on your map. We print it as a poster and post it to your door, or to someone you love.',
+    info: 'Choose any photo from your map and we’ll print it as a poster and post it to you, or straight to someone you love.',
+    points: [
+      'Thick matte paper, posted rolled in a tube',
+      'Six sizes, from 21 × 30 cm up to 70 × 100 cm',
+      'A gift for the family, sent with your own note',
+      'Posted anywhere in the world, with tracking',
+    ],
     cta: 'Shop posters',
     to: () => shopProductPath('poster'),
     picture: art(shopPosterWebp, shopPosterAvif),
@@ -203,37 +247,65 @@ export const HOUSE_CARDS = Object.freeze({
     kind: 'shop',
     stamp: 'Print shop',
     hook: 'Your best trip, framed and ready to hang',
-    info: 'Choose a photo from your albums. It comes printed, framed and posted, for you or as a gift.',
+    info: 'Choose any photo from your map and we’ll print it, frame it and post it to you, or straight to someone you love.',
+    points: [
+      'Matte paper in a wooden frame, behind a clear front',
+      'Black, white or oak frames, in five sizes',
+      'A gift for the family, sent with your own note',
+      'Posted anywhere in the world, with tracking',
+    ],
     cta: 'Shop framed prints',
     to: () => shopProductPath('framed-poster'),
     picture: art(shopFramedWebp, shopFramedAvif),
+    product: 'framed-poster',
   }),
   shopCanvas: Object.freeze({
     kind: 'shop',
     stamp: 'Print shop',
     hook: 'Hang your travels on the wall',
-    info: 'Any photo from your map on a canvas, stretched round a wooden frame and posted to you.',
+    info: 'Choose any photo from your map and we’ll print it on a canvas and post it to you, or straight to someone you love.',
+    points: [
+      'Stretched round a wooden frame, ready to hang',
+      'Seven sizes, from 8 × 10 up to 24 × 36 inches',
+      'A gift for the family, sent with your own note',
+      'Posted anywhere in the world, with tracking',
+    ],
     cta: 'Shop canvases',
     to: () => shopProductPath('canvas'),
     picture: art(shopCanvasWebp, shopCanvasAvif),
+    product: 'canvas',
   }),
   shopMug: Object.freeze({
     kind: 'shop',
     stamp: 'Print shop',
     hook: 'Your travels with every cup of tea',
-    info: 'Put a favourite trip photo on a mug, all the way round. One for you, one for the family.',
+    info: 'Choose any photo from your map and we’ll print it on a mug and post it to you, or straight to someone you love.',
+    points: [
+      'A white glossy mug, your photo all the way round or on both sides',
+      '11 oz for a normal cup of tea, 15 oz for a big one',
+      'A gift for the family, sent with your own note',
+      'Posted anywhere in the world, with tracking',
+    ],
     cta: 'Shop mugs',
     to: () => shopProductPath('mug'),
     picture: art(shopMugWebp, shopMugAvif),
+    product: 'mug',
   }),
   shopPostcard: Object.freeze({
     kind: 'shop',
     stamp: 'Print shop',
     hook: 'A postcard from your own trip',
-    info: 'Your photo on a thick card, with room on the back to write. Printed and posted.',
+    info: 'Choose any photo from your map and we’ll print it on a postcard and post it to you, or straight to someone you love.',
+    points: [
+      'Your photo on the front of a thick 4 × 6 inch card',
+      'Room on the back to write your own message',
+      'Send it to yourself, or straight to the family',
+      'Posted anywhere in the world',
+    ],
     cta: 'Shop postcards',
     to: () => shopProductPath('postcard'),
     picture: art(shopPostcardWebp, shopPostcardAvif),
+    product: 'postcard',
   }),
   gift: Object.freeze({
     kind: 'shop',
@@ -342,7 +414,8 @@ export function houseCardWords(key, { audience = 'owner', currency = DEFAULT_CUR
   const hook = say(card.hook);
   const info = say(card.info);
   const cta = audience === 'visitor' ? (card.visitor?.cta ?? (card.needsAccount ? JOIN_ACTION : card.cta)) : card.cta;
-  return { stamp: card.stamp, hook, info, cta, label: `From My Planet View: ${hook}. ${info} ${cta}` };
+  const points = card.points ?? [];
+  return { stamp: card.stamp, hook, info, points, cta, label: `From My Planet View: ${hook}. ${info} ${points.map((point) => `${point}.`).join(' ')} ${cta}`.replace(/\s+/g, ' ') };
 }
 
 /**

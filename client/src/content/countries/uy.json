@@ -6,9 +6,9 @@
   "stamp": ["¡Hola, bo!", "Uruguay"],
   "summary": "Montevideo's long rambla, cobbled Colonia del Sacramento and Atlantic beach towns for summer.",
   "overview": [
-    "Uruguay is a small, easy-going country between Argentina and Brazil, with about 3.5 million people, nearly half of them in Montevideo. The capital stretches along the wide brown estuary of the Río de la Plata. Its old town, the Ciudad Vieja, has the Teatro Solís, the towering Palacio Salvo on Plaza Independencia, and the Mercado del Puerto, an old iron market hall full of smoky grill restaurants. The rambla, a seafront promenade over 20 km long, is where Montevideo walks, jogs, fishes and sits with a flask of hot water and a gourd of mate, above all at sunset.",
-    "Colonia del Sacramento, a short ferry ride from Buenos Aires across the estuary, was founded by the Portuguese in 1680, and its old quarter of cobbled lanes, low stone houses and a lighthouse is a World Heritage Site. To the east, the Atlantic coast is Uruguay's summer playground: Punta del Este, with high-rise hotels and a giant concrete hand rising from the sand of Playa Brava; quiet, expensive José Ignacio; and the surf villages of Rocha, among them Cabo Polonio, a cluster of cabins and a lighthouse among the dunes with no road in, reached by 4×4 trucks, and a colony of sea lions on the rocks.",
-    "Inland, the rolling grasslands are cattle country, where estancias (working ranches) take in guests for riding with gauchos, and wineries around Montevideo and Carmelo make Tannat, the country's signature red. Comfortable buses link every town, and distances are short: Montevideo to Punta del Este takes about two hours. Uruguay is one of the steadiest and safest countries in Latin America, and also one of the dearer ones."
+    "Uruguay is a small, easy-going country between Argentina and Brazil, with about 3.5 million people, over half of them in and around Montevideo. The capital stretches along the wide brown estuary of the Río de la Plata. Its old town, the Ciudad Vieja, has the Teatro Solís and the Mercado del Puerto, an old iron market hall full of smoky grill restaurants, and the towering Palacio Salvo stands on Plaza Independencia at its edge. The rambla, a seafront promenade over 20 km long, is where Montevideo walks, jogs, fishes and sits with a flask of hot water and a gourd of mate, above all at sunset.",
+    "Colonia del Sacramento, a short ferry ride from Buenos Aires across the estuary, was founded by the Portuguese in 1680, and its old quarter of cobbled lanes, low stone houses and a lighthouse is a World Heritage Site. To the east, the Atlantic coast is Uruguay's summer playground: Punta del Este, with high-rise hotels and a giant hand rising from the sand; the small resort of José Ignacio; and the surf villages of Rocha, among them Cabo Polonio, a cluster of cabins and a lighthouse among the dunes with no road in, reached by 4×4 trucks, and a colony of sea lions on the rocks.",
+    "Inland, the rolling grasslands are cattle country, where visitors can tour estancias (ranches), and wineries around Montevideo and Carmelo make Tannat, the country's signature red. Comfortable buses link every town, and distances are short: Montevideo to Punta del Este takes about two hours. Uruguay is one of the steadiest countries in Latin America."
   ],
   "whenToGo": {
     "stripLabel": "Montevideo, Colonia and the country taken together. The Atlantic beach towns live for summer, and have a strip of their own below.",
@@ -17,46 +17,46 @@
       {
         "name": "Summer",
         "months": [12, 1, 2],
-        "text": "Warm, sunny days around 28°C and the beach season in full swing. In January Punta del Este fills with visitors from Argentina and Brazil and prices peak. Carnival runs from late January through February."
+        "text": "Warm, sunny days around 28°C and the beach season in full swing. In summer Punta del Este fills with visitors from Argentina and Brazil. Carnival runs from late January into March."
       },
       {
         "name": "Autumn",
         "months": [3, 4, 5],
-        "text": "March is still warm and the sea at its warmest, with the beaches emptying. Holy Week, called Tourism Week here, is a holiday for everyone. By May the days are cool and the beach towns close up."
+        "text": "March is still warm, and so is the sea, with the beaches emptying. Holy Week, called Tourism Week here, is a holiday for everyone. By May the days are cool and the beach towns are quiet."
       },
       {
         "name": "Winter",
         "months": [6, 7, 8],
-        "text": "Cool, damp and windy, with days around 12–15°C and nights near freezing; old buildings can feel cold inside. A fine time for Montevideo's theatres and grills, and southern right whales start to appear off the east coast from about July."
+        "text": "Cool, damp and windy, with days around 15–17°C and nights of about 5–8°C. A fine time for Montevideo's theatres and grills, and southern right whales come to breed off the east coast."
       },
       {
         "name": "Spring",
         "months": [9, 10, 11],
-        "text": "Mild, often breezy days, with whales offshore into November and jacaranda trees flowering purple in Montevideo's streets in late spring. Heritage Day opens historic buildings in October."
+        "text": "Mild days, though the weather is often unsettled. Heritage Day opens historic buildings in October."
       }
     ],
-    "weather": "Uruguay has a temperate climate with four seasons and no mountains or deserts to vary it much. Summers, from December to February, are warm and fairly humid, around 26–30°C. From June to August it's cool and damp, with days around 12–15°C and occasional frost inland; the cold, gusty pampero wind can blow up from the south-west. Rain falls fairly evenly through the year, often in short storms. The Atlantic is only warm enough for most swimmers from about January to March.",
+    "weather": "Uruguay has a temperate climate with four seasons and no mountains or deserts to vary it much. Summers, from December to February, are warm and fairly humid, around 26–30°C. From June to August it's cool and damp, with days around 15–17°C and occasional frost inland; the cold, gusty pampero wind can blow up from the south-west. Rain falls fairly evenly through the year, often in short storms. The Atlantic is only warm enough for most swimmers from about January to March.",
     "festivals": [
       {
         "name": "Carnaval",
         "place": "Montevideo and across Uruguay",
-        "when": "From late January to early March",
+        "when": "From late January to mid-March",
         "months": [1, 2, 3],
-        "text": "The longest carnival in the world, around 40 days. Murgas, choirs that sing sharp, satirical songs, perform on neighbourhood stages (tablados) every night, and at Las Llamadas, usually in early February, hundreds of drummers play candombe, the Afro-Uruguayan rhythm, through the streets of Barrio Sur and Palermo."
+        "text": "It lasts more than 40 days. Murgas, choirs that sing sharp, satirical songs, perform on neighbourhood stages (tablados) every night, and at Las Llamadas, usually in early February, hundreds of drummers play candombe, the Afro-Uruguayan rhythm, through the streets of Barrio Sur and Palermo."
       },
       {
         "name": "Fiesta de la Patria Gaucha",
         "place": "Tacuarembó",
-        "when": "Usually early March, for about five days",
+        "when": "Usually early March, for about nine days",
         "months": [3],
-        "text": "The great gaucho gathering: horsemen and women in traditional dress, rodeo, folk music and asado by the lake of Laguna de las Lavanderas."
+        "text": "The great gaucho gathering: horsemen and women in traditional dress, rodeo and folk music."
       },
       {
         "name": "Semana Criolla",
         "place": "The Prado, Montevideo",
         "when": "Tourism Week, the week before Easter (Easter Sunday is 28 March in 2027)",
         "months": [3, 4],
-        "text": "During Holy Week, which Uruguay calls Tourism Week, the old park of the Prado hosts a week of gaucho rodeo, with riders trying to stay on unbroken horses, plus folk concerts, crafts and grills."
+        "text": "During Holy Week, which Uruguay calls Tourism Week, the old park of the Prado hosts a week of gaucho traditions."
       },
       {
         "name": "Noche de la Nostalgia and Independence Day",
@@ -70,7 +70,7 @@
         "place": "Across Uruguay, mainly Montevideo",
         "when": "Usually a weekend in early October",
         "months": [10],
-        "text": "Government buildings, private houses, theatres and churches normally closed to the public open their doors for free, each year around a different theme."
+        "text": "Government buildings, private houses and other historic places normally closed to the public open their doors for free."
       }
     ],
     "regions": [
@@ -81,7 +81,7 @@
       {
         "name": "The Atlantic coast",
         "months": ["best", "best", "best", "good", "avoid", "avoid", "avoid", "avoid", "good", "good", "good", "best"],
-        "text": "Punta del Este, José Ignacio, La Paloma, Cabo Polonio and Punta del Diablo. Lively from late December to February, calm and pleasant in March. From about May to August many hotels and restaurants close and the wind is cold; from September, whale-watching brings some life back."
+        "text": "Punta del Este, José Ignacio, La Paloma, Cabo Polonio and Punta del Diablo. Lively from late December to February, calm and pleasant in March. From about May to August the towns empty and the wind is cold, though southern right whales come to breed offshore."
       },
       {
         "name": "The interior",
@@ -90,21 +90,19 @@
     ]
   },
   "culture": {
-    "greetings": "Uruguayans greet with one kiss on the right cheek, women and men alike, and men who are friends or family often kiss each other too. In business, a handshake. Friends say \"vos\" rather than \"tú\", and you'll hear \"bo\", roughly \"mate\", at the start of half the sentences on the street.",
+    "greetings": "Uruguayans greet with a kiss on the cheek, women and men alike, and men often greet each other this way too. Friends say \"vos\" rather than \"tú\", and you'll hear \"bo\", roughly \"mate\", at the start of half the sentences on the street.",
     "etiquette": [
       "Mate is shared from one gourd: the person who prepares it drinks first, then refills and hands it to each person in turn. Drink it all, hand it back, don't stir the metal straw, and say \"gracias\" only when you want no more.",
-      "Dinner starts late, often after 9 pm, and Sunday lunch is a long family asado.",
       "Uruguayans are proud of being their own country: don't treat them as Argentines.",
-      "You can drink the tap water.",
-      "Many shops close on Sunday, and much of the country shuts down during Tourism Week.",
-      "People are understated and polite; loud complaints get you less than a quiet word."
+      "You can drink the tap water in the main cities.",
+      "Much of the country shuts down during Tourism Week."
     ],
-    "tipping": "About 10% in restaurants, where service is usually not included; some add a small cover charge (cubierto) for bread and cutlery. Round up for taxis.",
-    "dress": "Casual and neat. A warm coat for winter, when damp cold gets into old buildings, and a windproof layer for the rambla in any season. Beach towns are relaxed in summer, but Punta del Este dresses up at night.",
+    "tipping": "About 10% in restaurants, and many also add a cover charge. Tipping taxi drivers is optional.",
+    "dress": "Casual and neat. A sweater, a warm jacket and a raincoat for winter, and a sweatshirt for summer evenings. Beach towns are relaxed in summer, but Punta del Este dresses up at night.",
     "food": [
       {
         "name": "Chivito",
-        "text": "The national sandwich: thin steak with ham, cheese, a fried egg, lettuce, tomato, olives and mayonnaise, in a bun or served \"al plato\" with chips and salad."
+        "text": "The national sandwich: sliced steak with ham, cheese, an egg, lettuce, tomato, olives and mayonnaise, in a bun or served \"al plato\" with chips."
       },
       {
         "name": "Asado",
@@ -129,7 +127,7 @@
     ],
     "phrases": {
       "language": "Spanish (Uruguayan)",
-      "intro": "Uruguayans pronounce \"ll\" and \"y\" as \"sh\": \"calle\" sounds like \"CAH-sheh\". Hotels and tourist businesses speak English.",
+      "intro": "Uruguayans pronounce \"ll\" and \"y\" as \"sh\": \"calle\" sounds like \"CAH-sheh\". Hotels and tourist businesses often have someone who speaks English.",
       "items": [
         { "phrase": "¿Todo bien?", "say": "TOH-doh BYEN", "meaning": "All good? (a common hello)" },
         { "phrase": "Gracias", "say": "GRAH-see-ahs", "meaning": "Thank you" },
@@ -147,7 +145,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Uruguayan peso ($, UYU). Cards are widely taken, and US dollars are accepted in many tourist businesses.",
+        "text": "Uruguayan peso ($, UYU). Cards are less widely taken than in Europe, with smaller places often cash only, and US dollars are accepted in many tourist businesses.",
         "sources": [{ "property": "P38", "values": ["Q209272"] }]
       },
       {

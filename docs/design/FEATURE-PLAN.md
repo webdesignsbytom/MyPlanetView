@@ -62,6 +62,7 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
 
 **Things to sell** ([business/PRINT-SHOP.md](../business/PRINT-SHOP.md))
 - Later in the print shop (job 20, after the poster, postcards and photo products): prints of the country posters, photo books (Gelato), a child's travel book, and the map on a tote bag or fridge magnet.
+- **Print the site's postcard designs** (29 Dec 2026, Claude's idea while making the shop's postcard advert, which shows a "Greetings from Norway" card): the shop's printed postcard prints only a photo today; it could print a card made in the postcard maker instead, its front as drawn (lettering, ribbon, border style) and its back with the message, so what people send online can come through the letterbox too.
 - A logo shop, which needs a simple one-colour mark first.
 - Scratch-off maps with no stock: an affiliate link, a dropshipper, or our own printed poster of your map.
 

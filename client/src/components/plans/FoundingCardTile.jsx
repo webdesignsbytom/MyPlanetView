@@ -21,7 +21,6 @@ function FoundingCardTile({ founding, audience = 'owner', onOpen = null }) {
       cardKey='founding'
       to={houseCardHref('founding', { audience })}
       label={words.label}
-      stamp={words.stamp}
       hook={words.hook}
       info={words.info}
       cta={words.cta}

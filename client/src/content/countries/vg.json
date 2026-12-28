@@ -6,81 +6,73 @@
   "stamp": ["Good day", "BVI", "Welcome"],
   "summary": "Sixty sailing islands, the boulders of The Baths and beach bars reached by dinghy.",
   "overview": [
-    "The British Virgin Islands are some 60 islands, cays and rocks, most of them steep, green and empty, gathered around the Sir Francis Drake Channel. That sheltered stretch of water, with a steady easterly breeze and anchorages a short sail apart, has made the territory one of the world's favourite places to charter a yacht, and many visitors sleep on a boat for the whole stay. Tortola, the largest island, holds most of the people, the capital Road Town and the beach at Cane Garden Bay; Sage Mountain, about 520 m, keeps a patch of old forest at the top.",
-    "Each island has its own draw. On Virgin Gorda, The Baths is a beach piled with house-sized granite boulders, with pools and tunnels between them and a trail through to Devil's Bay. Jost Van Dyke has White Bay, where the Soggy Dollar Bar takes its name from the wet notes of customers who swim ashore, and Foxy's at Great Harbour. Anegada, flat and made of coral, is ringed by Horseshoe Reef, one of the largest barrier reefs in the Caribbean, and is known for lobster and the flamingos in its salt ponds. Off Salt Island lies the wreck of the RMS Rhone, sunk in a hurricane in 1867 and now a favourite dive.",
+    "The British Virgin Islands are some 60 islands, cays and rocks, most of them steep and uninhabited, with the Sir Francis Drake Channel running between Tortola and a string of smaller islands to the south. That sheltered stretch of water, with a steady easterly breeze and anchorages a short sail apart, has made the territory one of the world's favourite places to charter a yacht, and many visitors sleep on a boat for the whole stay. Tortola, the largest island, holds most of the people, the capital Road Town and the beach at Cane Garden Bay; Sage Mountain, about 520–530 m, keeps a patch of old rainforest at the top.",
+    "Each island has its own draw. On Virgin Gorda, The Baths is a beach piled with house-sized granite boulders, with pools and tunnels between them and a trail through to Devil's Bay. Jost Van Dyke has White Bay, home of the Soggy Dollar Bar, and Foxy's at Great Harbour. Anegada, flat and made of coral, is ringed by Horseshoe Reef, one of the largest barrier reefs in the Caribbean, and is known for lobster and the flamingos in its salt ponds. Off Salt Island lies the wreck of the RMS Rhone, sunk in a hurricane in 1867 and now a favourite dive.",
     "Ferries link Tortola with Virgin Gorda, Jost Van Dyke and Anegada, and with the US Virgin Islands next door. On land, taxis are often open-sided safari buses, and hire cars face steep, twisting roads, driving on the left. The territory uses the US dollar."
   ],
   "whenToGo": {
-    "months": ["best", "best", "best", "best", "best", "good", "good", "good", "avoid", "avoid", "good", "good"],
+    "months": ["best", "best", "best", "best", "good", "good", "good", "good", "avoid", "avoid", "good", "best"],
     "seasons": [
       {
-        "name": "Christmas winds",
+        "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Dry and sunny but often very breezy: strong easterlies, known as the Christmas winds, can blow for days around the turn of the year, making crossings lively and some snorkelling spots choppy. Charters and moorings are in heavy demand over Christmas and New Year."
+        "text": "The least hot months, and from January among the driest, with the trade winds blowing. The high season starts in mid-December, when prices are at their highest."
       },
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Settled sunshine, gentler wind and calm, clear water: the easiest sailing for most people. The Spring Regatta fills Nanny Cay in late March or early April, and May is quieter and cheaper."
+        "text": "March is among the driest and sunniest months, and the rain picks up a little in April and May. The Spring Regatta comes in the first week of April, and May, after the high season, is quieter and cheaper."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Hotter, with lighter winds, warm water and uncrowded anchorages. The chance of a tropical storm grows through August, so keep an eye on forecasts. The Emancipation Festival runs into early August."
+        "text": "Hotter and more humid, with warm water. The chance of a tropical storm grows through August, so keep an eye on forecasts. The Emancipation Festival comes in early August."
       },
       {
         "name": "Hurricane season's height",
         "months": [9, 10, 11],
-        "text": "The riskiest weeks fall in September and October, and many beach bars, restaurants and some hotels close for weeks. Things reopen through November, ready for the new sailing season."
+        "text": "Hurricanes are most likely from August to October, and on Virgin Gorda many restaurants, shops and some hotels close from mid-August to October. Things reopen by November, still one of the wettest months."
       }
     ],
-    "weather": "Winter afternoons are about 28°C and summer ones 31°C, with nights of 23°C to 26°C, with the sea between 26°C and 29°C. Rain comes mostly as brief showers, more of them from late summer into November; Anegada is drier and the heights of Tortola wetter. Most days, a steady breeze comes in from the east. Hurricane Irma struck the islands directly in September 2017, doing great damage.",
+    "weather": "Winter afternoons are about 29°C and summer ones 31–32°C, with nights of 21–25°C in winter and 24–27°C in summer, and the sea between 26°C and 29°C. Rain comes mostly as brief showers, more of them from late summer into November; the hills get more rain than the coast. Most days, a steady breeze comes in from the east. Hurricane Irma struck the islands directly in September 2017, doing great damage.",
     "festivals": [
       {
         "name": "BVI Spring Regatta",
-        "place": "Nanny Cay, Tortola",
-        "when": "Usually late March or early April",
-        "months": [3, 4],
-        "text": "A week of racing for everything from fast race boats to family cruising yachts, with parties at the marina every night."
+        "place": "Around the islands",
+        "when": "Usually the first week of April",
+        "months": [4],
+        "text": "A week of races for everything from big yachts to dinghies: part race, part party, part festival."
       },
       {
         "name": "Emancipation Festival",
-        "place": "Road Town and villages on Tortola",
-        "when": "Usually from mid-July to the first week of August",
-        "months": [7, 8],
-        "text": "The territory's party for emancipation, with food fairs, music in the festival village, the early-morning Rise and Shine Tramp behind a band, and a parade through Road Town on the August holidays."
-      },
-      {
-        "name": "Old Year's Night",
-        "place": "Great Harbour, Jost Van Dyke",
-        "when": "31 December",
-        "months": [12],
-        "text": "Hundreds of yachts crowd the bay, and the beach bars, Foxy's above all, throw one of the Caribbean's biggest New Year's Eve parties."
+        "place": "Across the territory",
+        "when": "The first Monday, Tuesday and Wednesday of August",
+        "months": [8],
+        "text": "The territory's most important holiday, marking the abolition of slavery, with three days of public holidays."
       }
     ]
   },
   "culture": {
-    "greetings": "Virgin Islanders can seem reserved at first, and they set great store by manners. A \"Good day\" as you get into a taxi or step up to a bar or counter, before anything else, is expected, and makes everything after it easier. Shake hands on meeting.",
+    "greetings": "Virgin Islanders set great store by manners. Begin any conversation, even a quick question, with \"Good morning\" or the greeting for the time of day; launching straight in is taken as rude.",
     "etiquette": [
       "In the marine parks, such as at the Rhone and The Baths, tie up to a mooring buoy rather than dropping anchor on the coral.",
       "Many evenings end with a dinghy ride back to the boat in the dark: go easy on the rum, and carry a torch.",
-      "Never stand on coral or touch it, and leave conch and shells where they are.",
-      "Photographing people at markets and in villages is fine once you've asked."
+      "Never stand on coral or touch it, and leave conch and shells where they are."
     ],
-    "tipping": "Bills often include 10–15% for service; if yours doesn't, add about that. On a crewed yacht charter the crew is usually tipped at the end of the trip, and taxi drivers and dive guides get something too.",
-    "dress": "Boat clothes: swimsuits, a long-sleeved rash vest or shirt against the sun, light cover-ups and sandals or deck shoes that grip. Casual shirts and shorts in town and for most evenings.",
+    "tipping": "On Virgin Gorda, restaurant bills almost always include a service charge, usually 15%, though it may not be obvious; ask if you're not sure.",
+    "dress": "Light clothes, with something to cover up against the sun and a sweatshirt for winter evenings.",
     "food": [
       {
         "name": "Fish and fungi",
-        "text": "The national dish. Fungi, cornmeal and okra worked into a firm mound, sits beside stewed or boiled fish in a light, peppery broth."
+        "text": "The national dish. Fungi, cornmeal and okra cooked until thick and firm, comes with boiled fish or saltfish."
       },
       {
         "name": "Anegada lobster",
-        "text": "Spiny lobster caught off Anegada and grilled over open fires on the beach in the evening, usually ordered ahead in the afternoon."
+        "text": "Lobster landed on Anegada, whose fishermen supply most of the fresh fish and lobster for the rest of the islands."
       },
       {
         "name": "Pate",
-        "text": "Fried pastry turnovers filled with saltfish, conch, chicken or spiced beef, sold from snack vans and roadside stalls."
+        "text": "Fried pastries filled with saltfish, conch, chicken or beef, a popular snack."
       },
       {
         "name": "Painkiller",
@@ -88,18 +80,17 @@
       },
       {
         "name": "Callwood rum",
-        "text": "Rum made at Cane Garden Bay in an old stone distillery, worked by the Callwood family with equipment that has hardly changed in generations."
+        "text": "Rum from the Callwood Rum Distillery, a historic rum maker at Cane Garden Bay."
       }
     ],
     "phrases": {
       "language": "English (Virgin Islands Creole)",
       "intro": "Officially the territory speaks English; among themselves, islanders use a Creole English shared with the US Virgin Islands. Some words worth knowing:",
       "items": [
-        { "phrase": "Good day", "meaning": "The greeting for a shop, a taxi or a bar, at any hour" },
-        { "phrase": "Belonger", "say": "bee-LONG-er", "meaning": "A Virgin Islander by birth or descent, with the rights that go with it" },
-        { "phrase": "Fungi", "say": "FUN-ghee", "meaning": "Cornmeal and okra; also the islands' music, played by bands on washboard, gourd, guitar and ukulele" },
-        { "phrase": "Down island", "meaning": "Any island further south in the Eastern Caribbean" },
-        { "phrase": "Mash up", "meaning": "Broken or wrecked" },
+        { "phrase": "Good day", "meaning": "A formal greeting, used between sunrise and sunset" },
+        { "phrase": "Belonger", "say": "bih-LONG-er", "meaning": "A Virgin Islander by birth or descent, with the rights that go with it" },
+        { "phrase": "Fungi", "say": "FOON-jee", "meaning": "Cornmeal and okra; also the islands' music, played by bands on washboard, gourd, guitar and ukulele" },
+        { "phrase": "Mash up", "meaning": "To wreck or destroy" },
         { "phrase": "The Valley", "meaning": "Spanish Town, Virgin Gorda's main settlement" }
       ]
     }
@@ -120,7 +111,7 @@
       },
       {
         "key": "plugs",
-        "text": "Types A and B (two flat pins, as in North America), 110 V",
+        "text": "Types A and B (two flat pins, as in North America), 110–120 V",
         "sources": [
           { "property": "P2853", "values": ["Q24288454", "Q24288456"] },
           { "property": "P2884", "values": ["110"] }
