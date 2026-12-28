@@ -16670,9 +16670,9 @@ export const LANDMARK_MODELS = [
     longitude: 19.28787,
     maps: ['BA'],
     landmark: 'Q210055',
-    aspect: 2.0686,
-    size: 0.528,
-    anchor: [0.5, 0.4042],
+    aspect: 1.9567,
+    size: 0.558,
+    anchor: [0.5, 0.4365],
     images: {
       160: new URL('../../assets/map/landmarkModels/visegrad-bridge-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/visegrad-bridge-320.webp', import.meta.url).href,
