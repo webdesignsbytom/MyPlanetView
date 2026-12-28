@@ -355,7 +355,8 @@ def field(u, v):
 def cliffness(u):
     """1 where the crag breaks off in a cliff, 0 where its face is a grass slope (in the nicks, and at both ends,
     where the cliff dies away into the slope as the crest comes down)."""
-    return sst(2.0, 5.5, crest(u) - ZF0 - talus_h(u)) * (1.0 - sst(22.5, 30.0, abs(u)))
+    ends = sst(16.5, 26.0, u) if u > 0.0 else sst(18.0, 27.5, -u)
+    return sst(2.0, 5.5, crest(u) - ZF0 - talus_h(u)) * (1.0 - ends)
 
 
 # Milecastle 39: its frame on the Wall's line in Castle Nick (a along the Wall, b south from its middle)
@@ -672,7 +673,7 @@ for row, (dlo, dhi, drop_lo, drop_hi, skip) in enumerate(((0.0, 0.8, 0.2, 4.2, 0
         top_ref = height(uc, VF(uc) + 2.9)
         foot = height(uc, VF(uc) - 0.5) - 0.9
         top = top_ref - (drop_lo + (drop_hi - drop_lo) * crr.random() ** 1.8)
-        top = foot + 0.9 + (top - foot - 0.9) * sst(0.12, 0.8, cg) * crr.uniform(0.75, 1.0) ** (1.0 - cg)   # dying away at the crag's ends
+        top = foot + 0.9 + (top - foot - 0.9) * sst(0.12, 0.95, cg) * crr.uniform(0.6, 1.0) ** (1.0 - cg)   # dying away at the crag's ends
         if top - foot < 1.7:
             continue
         COLS.append((uc, vc, w, foot, top, crr.random()))
