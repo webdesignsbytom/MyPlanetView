@@ -6,10 +6,9 @@
   "stamp": ["Salaam", "Pakistan", "Khush amdeed"],
   "summary": "Lahore's Mughal fort and mosques, and the Karakoram Highway to Hunza's peaks.",
   "overview": [
-    "Pakistan runs from the Arabian Sea to some of the highest mountains on earth: five of the world's fourteen peaks above 8,000 m, K2 among them, stand in its north. The Karakoram Highway climbs from near Islamabad along the Indus and Hunza rivers to the Khunjerab Pass on the Chinese border, passing Hunza, a valley of apricot orchards and old stone forts below snowy peaks, and Attabad Lake, formed by a landslide in 2010; the UK government advises against all travel on its stretch between Mansehra and Chilas. From Skardu, treks lead towards K2, and a jeep ride and a hike from the highway reach Fairy Meadows, below the face of Nanga Parbat.",
-    "Lahore is the country's cultural capital, with its Mughal fort, the vast courtyard of the Badshahi Mosque, the tiled Wazir Khan Mosque in the walled city and the Shalimar Gardens. Near it, at the Wagah crossing, Pakistani and Indian border guards perform a flag-lowering ceremony each evening before cheering crowds. Islamabad, a planned capital at the foot of the Margalla Hills, has the Faisal Mosque, and the Buddhist ruins of Taxila lie about 25 km to the north-west. In Sindh, Mohenjo-daro, built around 2500 BCE, is one of the great cities of the Indus civilisation, though the UK government advises against all but essential travel to Sindh from Nawabshah northwards, where it lies.",
-    "Motorways link the big cities, and flights to Gilgit and Skardu save long drives, though they're often cancelled in bad weather. Hospitality is a point of pride, and guests are treated extremely well.",
-    "The UK government advises against all travel to Balochistan, to within 10 miles of the Afghan border or the Line of Control, and to much of Khyber Pakhtunkhwa, including Peshawar, Swat, the Kalash valleys and the Karakoram Highway between Mansehra and Chilas, and against all but essential travel to Azad Kashmir, Sindh from Nawabshah northwards, Dera Ghazi Khan and within 5 miles of the Indian border, Wagah excepted; conditions there can change quickly. Read your own government's latest advice before planning a route, and again just before you travel."
+    "Pakistan runs from the Arabian Sea to some of the highest mountains on earth: five of the world's fourteen peaks above 8,000 m, K2 among them, stand in its north. The Karakoram Highway climbs from near Islamabad along the Indus and Hunza rivers to the Khunjerab Pass on the Chinese border, passing Hunza, a valley of apricot orchards and old stone forts below snowy peaks, and Attabad Lake, formed by a landslide in 2010. From Skardu, treks lead towards K2, and a jeep ride and a hike from the highway reach Fairy Meadows, below the face of Nanga Parbat.",
+    "Lahore is the country's cultural capital, with its Mughal fort, the vast courtyard of the Badshahi Mosque, the tiled Wazir Khan Mosque in the walled city and the Shalimar Gardens. Near it, at the Wagah crossing, Pakistani and Indian border guards perform a flag-lowering ceremony each evening before cheering crowds. Islamabad, a planned capital at the foot of the Margalla Hills, has the Faisal Mosque, and the Buddhist ruins of Taxila lie about 25 km to the north-west. In Sindh, Mohenjo-daro, built around 2500 BCE, is one of the great cities of the Indus civilisation.",
+    "Motorways and trains link the big cities, and flights to Gilgit and Skardu save long drives, though they're often cancelled in bad weather. Hospitality is a point of pride, and guests are treated extremely well."
   ],
   "whenToGo": {
     "stripLabel": "Lahore, Islamabad and the plains of Punjab. The northern mountains follow almost the opposite calendar, shown in their own strip below.",
@@ -62,7 +61,7 @@
         "place": "The Kalash valleys, Chitral",
         "when": "Usually in mid-May, over several days",
         "months": [5],
-        "text": "The Kalash, a small community with their own religion, welcome the spring with days of singing and dancing in their valleys, the women in long black robes embroidered with cowrie shells. The UK government advises against all travel to the Kalash valleys."
+        "text": "The Kalash, a small community with their own religion, welcome the spring with days of singing and dancing in their valleys, the women in long black robes embroidered with cowrie shells."
       },
       {
         "name": "Eid al-Adha",
@@ -94,11 +93,11 @@
       },
       {
         "name": "Swat and Chitral",
-        "text": "Green valleys in the north-west, cooler than the plains, with orchards, rivers and the Kalash villages near Chitral. The main season runs from April to October. The UK government advises against all travel to Swat, the Kalash valleys and the N45 highway to Chitral."
+        "text": "Green valleys in the north-west, cooler than the plains, with orchards, rivers and the Kalash villages near Chitral. The main season runs from April to October, and the Lowari tunnel keeps Chitral reachable in winter."
       },
       {
         "name": "Karachi and Sindh",
-        "text": "Hot almost all year, with humid sea air in Karachi and dry heat inland. December to February is the time for Mohenjo-daro and the great necropolis of Makli, though the UK government advises against all but essential travel to Sindh from Nawabshah northwards, Mohenjo-daro included; from April to October the heat is draining."
+        "text": "Hot almost all year, with humid sea air in Karachi and dry heat inland. December to February is the time for Mohenjo-daro and the great necropolis of Makli; from April to October the heat is draining."
       }
     ]
   },

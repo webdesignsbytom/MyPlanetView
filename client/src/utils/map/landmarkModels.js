@@ -11925,9 +11925,9 @@ export const LANDMARK_MODELS = [
     longitude: -76.84139,
     maps: ['JM'],
     landmark: 'Q685357',
-    aspect: 2.2407,
-    size: 0.487,
-    anchor: [0.5, 0.356],
+    aspect: 2.0191,
+    size: 0.541,
+    anchor: [0.5, 0.419],
     images: {
       160: new URL('../../assets/map/landmarkModels/port-royal-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/port-royal-320.webp', import.meta.url).href,

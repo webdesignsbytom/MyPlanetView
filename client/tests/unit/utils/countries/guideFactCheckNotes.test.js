@@ -65,5 +65,16 @@ describe('the line-by-line fact checks of the draft guides', () => {
     it('leaves out of the guide every line it took out', () => {
       for (const phrase of cut) expect(has(phrase), phrase).toBe(false);
     });
+
+    it('never shows a placeholder such as {NB} in place of words', () => {
+      expect(text).not.toMatch(/\{[A-Za-z_]+\}/);
+    });
+
+    it('gives no travel advice: no government warnings, and the facts box notes only name sources', () => {
+      const { facts, ...rest } = guide;
+      const shown = (item) => Object.fromEntries(Object.entries(item).filter(([key]) => key !== 'note' && key !== 'sources'));
+      const read = [...strings(rest), ...strings((facts?.items ?? []).map(shown))];
+      for (const s of read) expect(s, s).not.toMatch(/advises? against|UK government|your own government|governments? (tell|advise|warn)|FCDO|GOV\.UK/i);
+    });
   });
 });

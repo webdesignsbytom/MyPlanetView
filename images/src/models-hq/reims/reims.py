@@ -31,7 +31,7 @@ BEFORE = set(bpy.data.objects)
 S = 0.021                                             # metres to the tile's units
 PL = Plan(S, origin=(0.0, -2.0))
 K = Kit(PL)
-TURN = math.radians(10.0)                             # the scene turned on the tile at the end
+TURN = math.radians(14.0)                             # the scene turned on the tile at the end
 _ca = math.atan2(-math.cos(math.radians(32.0)), -math.sin(math.radians(32.0))) - TURN
 CAMX, CAMY = math.cos(_ca), math.sin(_ca)             # towards the camera, in the plan
 rng = random.Random(1211)
@@ -180,6 +180,8 @@ def face(role, ax, ay, bx, by, zb, zt, t, holes, ext=0.05):
     L = math.hypot(bx - ax, by - ay)
     nx, ny = (by - ay) / L, -(bx - ax) / L
     x, y = (ax + bx) / 2, (ay + by) / 2
+    for o in holes:
+        assert o[1] / 2 <= o[0] <= L - o[1] / 2, ('a hole off its wall', ax, ay, bx, by, o[:2])
     ops = [(o[0] - L / 2,) + tuple(o[1:]) for o in holes]
     d0 = -t - ext
 
@@ -801,7 +803,7 @@ kings = [(x + 25.7, 1.5, 48.4, 55.0, 'pointed', 'niche', {'statue': 4.4}) for x 
 kings += [(sx * (11.65 + 2.45 * k) + 25.7, 1.5, 48.4, 55.0, 'pointed', 'niche', {'statue': 4.4}) for sx in (-1, 1) for k in range(6)]
 face('wall', -25.7, FY - 1.2, 25.7, FY - 1.2, G0, G1, 1.2, kings)
 side_n = 5
-L_side = (FY + 0.06) - NB0
+L_side = NB0 - (FY + 0.06)
 face('wall', -25.7, NB0, -25.7, FY + 0.06, G0, G1, 1.2, [(L_side * (k + 0.5) / side_n, 1.5, 48.4, 55.0, 'pointed', 'niche', {'statue': 4.4}) for k in range(side_n)])
 cornice(-25.9, FY - 1.2, 25.9, FY - 1.2, G1 + 0.3, out=0.5)
 cornice(-25.7, NB0, -25.7, FY - 1.2, G1 + 0.3, out=0.5)
@@ -855,6 +857,21 @@ for sx in (-1, 1):
         spirelet(cx, cy, B1 + 1.9, r * 0.92, 6.4)
 
 # ================================================================== the nave, its aisles, piers and flyers
+def aisle_pier(sx, y, north):
+    """A pier of the aisle's wall: its foot stepping in under the aisle's roof, the slim upright over it carrying the
+    angel's tabernacle, the two flyers across to the clerestory, blind arches on the faces we see."""
+    stepped_pier(sx * XA, y, float(sx), 0.0, 2.0, [(-0.4, -0.2), (3.0, -0.2), (3.0, 1.2), (2.8, 1.5), (2.8, 15.2), (2.4, 16.4), (-0.4, 16.4)])
+    stepped_pier(sx * XA, y, float(sx), 0.0, 1.3, [(-0.4, 16.0), (2.2, 16.0), (2.2, 33.4), (-0.4, 33.4)])
+    if north:
+        K.relief('trim', -XA - 3.0, y, -1.0, 0.0, -0.2, 0.22, quad(-1.2, -0.2, 1.2, 1.1))
+        for z, d in ((8.6, 2.8), (15.2, 2.8)):
+            K.relief('trim', -XA - d, y, -1.0, 0.0, -0.2, 0.2, quad(-1.15, z, 1.15, z + 0.4))
+        panel(-XA - 2.8, y, -1.0, 0.0, 0.0, 2.0, 1.2, 5.4)
+        panel(-XA - 2.2, y, -1.0, 0.0, 0.0, 18.0, 0.75, 12.5, d=0.16)
+    tabernacle(sx * (XA + 1.0), y, 33.4, 2.0, 1.5, 5.6, math.atan2(0.0, sx), 8.0, kind='angel', sh=3.3)
+    flyers(sx * (XA + 0.9), y, sx * (XC - 0.15), y, 31.6, 24.6, 36.0, 29.0)
+
+
 for sx in (-1, 1):
     north = sx < 0
     # the aisle
@@ -862,7 +879,7 @@ for sx in (-1, 1):
         K.box('wall', XC - 0.05, NB0 - 0.3, XA, TV0, -0.2, AISLE - 0.03)
     # the clerestory
     if north:
-        bays = [(Y_TR - (NB0 + BAY * (k + 0.5) + 0.5), 3.4, 4.2, 10.6, 'pointed', 'lancet', {'lights': 2}) for k in range(6)]
+        bays = [(Y_TR - (NB0 + BAY * (k + 0.5) + 0.55), 3.0, 4.2, 10.6, 'pointed', 'lancet', {'lights': 2}) for k in range(6)]
         face('wall', -XA, Y_TR, -XA, NB0 - 0.3, -0.2, AISLE, 1.0, bays)
         cornice(-XA, Y_TR, -XA, NB0 - 0.3, AISLE - 0.05, out=0.45)
         openwork('trim', -XA - 0.15, Y_TR - 1.4, -XA - 0.15, NB0 - 0.3, AISLE - 0.05, 1.35, t=0.45, step=1.05)
@@ -878,17 +895,9 @@ for sx in (-1, 1):
     # the piers, the angels' tabernacles and the flyers
     for k in range(1, 7):
         y = NB0 + BAY * k
-        stepped_pier(sx * XA, y, float(sx), 0.0, 2.0, [(-0.4, -0.2), (4.0, -0.2), (4.0, 1.2), (3.8, 1.5), (3.8, 15.2), (3.2, 16.4), (3.2, 33.4), (-0.4, 33.4)])
-        if north:
-            K.relief('trim', -XA - 4.0, y, -1.0, 0.0, -0.2, 0.22, quad(-1.2, -0.2, 1.2, 1.1))
-            for z in (8.6, 15.2):
-                K.relief('trim', -XA - (3.8 if z < 15 else 3.2), y, -1.0, 0.0, -0.2, 0.2, quad(-1.15, z, 1.15, z + 0.4))
-            panel(-XA - 3.8, y, -1.0, 0.0, 0.0, 2.0, 1.2, 5.4)
-            panel(-XA - 3.2, y, -1.0, 0.0, 0.0, 18.0, 1.2, 12.5)
-        tabernacle(sx * (XA + 1.5), y, 33.4, 2.4, 1.9, 5.6, math.atan2(0.0, sx), 8.0, kind='angel', sh=3.3)
-        flyers(sx * (XA + 1.4), y, sx * (XC - 0.15), y, 31.6, 24.6, 36.0, 29.0)
+        aisle_pier(sx, y, north)
     if north:
-        K.flying_buttress(-XA - 2.4, Y_TR + 0.9, 31.6, -XA - 2.4, TV0 + 0.15, 36.0, w=1.0, thick=1.2, drop=3.0, role='pier')
+        K.flying_buttress(-XA - 1.0, Y_TR + 0.3, 31.6, -XA - 1.0, TV0 + 0.15, 36.0, w=1.0, thick=1.2, drop=3.0, role='pier')
     # the aisle's lean-to roof
     lean_roof('y', NB0 - 0.3, TV0, sx * (XA + 0.1), AISLE + 0.7, sx * (XC - 0.05), 22.2, rolls=north)
 
@@ -979,19 +988,14 @@ for sx in (-1, 1):
     if north:
         K.box('wall', -XA + 1.0, Y_CH, -XC + 0.05, AY + 0.3, -0.2, AISLE - 0.03)
         face('wall', -XA, AY + 0.3, -XA, Y_CH, -0.2, AISLE, 1.0,
-             [(AY + 0.3 - (Y_CH + BAY * (k + 0.5) + 0.5), 3.4, 4.2, 10.6, 'pointed', 'lancet', {'lights': 2}) for k in range(2)])
+             [(AY + 0.3 - (Y_CH + BAY * (k + 0.5) + 0.55), 3.0, 4.2, 10.6, 'pointed', 'lancet', {'lights': 2}) for k in range(2)])
         cornice(-XA, AY + 0.3, -XA, Y_CH, AISLE - 0.05, out=0.45)
         openwork('trim', -XA - 0.15, AY + 0.3, -XA - 0.15, Y_CH, AISLE - 0.05, 1.35, t=0.45, step=1.05)
     else:
         K.box('wall', XC - 0.05, Y_CH, XA, AY + 0.3, -0.2, AISLE - 0.03)
     lean_roof('y', TV1, AY + 0.05, sx * (XA + 0.1), AISLE + 0.7, sx * (XC - 0.05), 22.2, rolls=north)
     for y in (Y_CH, Y_CH + BAY):
-        stepped_pier(sx * XA, y, float(sx), 0.0, 2.0, [(-0.4, -0.2), (4.0, -0.2), (4.0, 1.2), (3.8, 1.5), (3.8, 15.2), (3.2, 16.4), (3.2, 33.4), (-0.4, 33.4)])
-        if north:
-            panel(-XA - 3.8, y, -1.0, 0.0, 0.0, 2.0, 1.2, 5.4)
-            panel(-XA - 3.2, y, -1.0, 0.0, 0.0, 18.0, 1.2, 12.5)
-        tabernacle(sx * (XA + 1.5), y, 33.4, 2.4, 1.9, 5.6, math.atan2(0.0, sx), 8.0, kind='angel', sh=3.3)
-        flyers(sx * (XA + 1.4), y, sx * (XC - 0.15), y, 31.6, 24.6, 36.0, 29.0)
+        aisle_pier(sx, y, north)
 
 # the apse: five faces of a decagon at the clerestory, its windows, its half-pyramid roof
 AP = [(7.5 * math.cos(math.radians(a)), AY + 7.5 * math.sin(math.radians(a))) for a in (0, 36, 72, 108, 144, 180)]
@@ -1194,8 +1198,8 @@ for k, (lx, ly) in enumerate(((-30.0, -66.0), (-46.0, -36.0), (-52.0, -18.0), (-
 
 # plane trees in groups: pale trunks and grouped smooth crowns
 # a row along the north rim, clear of the cathedral as we see it (each crown below the walls behind it)
-TREES = [(-57.0, -32.0), (-55.0, -25.0), (-61.0, -17.0), (-63.0, -6.0), (-60.0, 4.0), (-56.0, 12.0), (-48.0, 24.0), (-42.0, 36.0),
-         (-36.0, 44.0), (-26.0, 52.0), (-18.0, 60.0), (34.0, 4.0), (42.0, 10.0), (36.0, 20.0), (27.0, 38.0), (33.0, 30.0)]
+TREES = [(-57.0, -32.0), (-60.0, -25.0), (-61.0, -17.0), (-63.0, -6.0), (-60.0, 4.0), (-56.0, 12.0), (-55.0, 25.0), (-48.5, 33.0),
+         (-41.5, 40.0)]
 LEAF = [[], [], []]
 for k, (tx, ty) in enumerate(TREES):
     if PL.r(tx, ty) > PL.reach - 6.0:
