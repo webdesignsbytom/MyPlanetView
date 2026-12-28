@@ -25,6 +25,9 @@ export function forgetCharges(userId) {
 
 export const hasRefund = (userId) => refunds().some((r) => r.userId === userId);
 
+/** Whether the account was ever charged (a friend who paid counts as joined). */
+export const wasCharged = (userId) => Boolean(firstCharges()[userId]);
+
 /** GET /billing's `refund`: `{ until }`, or null. */
 export function refundOfferOf(userId, sub, now = new Date()) {
   if (sub?.status !== 'active' || !sub.chargedAt || hasRefund(userId)) return null;

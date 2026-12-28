@@ -149,7 +149,7 @@
       },
       {
         "key": "emergency",
-        "text": "911 or 999 for all emergencies, as Wikipedia lists them; other lists differ",
+        "text": "911 or 999 for all emergencies",
         "sources": [{ "property": "P2852", "values": ["Q3086706", "Q533806"] }]
       },
       {

@@ -13,4 +13,5 @@
   statues between the scaenae frons's columns and in the garden's shrine), ../../palermo/ (in white
   stone, the saints on the posts of the cathedral piazza's balustrade) and ../../cesky-krumlov/ (in
   stone, St John of Nepomuk on the Lazebnický bridge, the saints on the Cloak Bridge and the castle's
-  moat bridge, and round the Marian plague column). No credit is required; it's kept here all the same.
+  moat bridge, and round the Marian plague column) and ../../st-gall/ (in stone, the statues on the
+  rotunda portal and the east front's niches and gable). No credit is required; it's kept here all the same.

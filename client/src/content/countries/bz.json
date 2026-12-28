@@ -166,7 +166,7 @@
       },
       {
         "key": "emergency",
-        "text": "911 for police, fire and ambulance, as Wikipedia lists it; Wikidata also gives 90",
+        "text": "911 for police, fire and ambulance; 90 is also listed",
         "sources": [{ "property": "P2852", "values": ["Q533806", "Q25743491"] }]
       },
       {

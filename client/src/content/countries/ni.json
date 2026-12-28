@@ -6,10 +6,10 @@
   "stamp": ["¡Buenas!", "Nicaragua", "¡Dale pues!"],
   "summary": "Colonial Granada and León, a twin-volcano island in a vast lake, and surf on the Pacific.",
   "overview": [
-    "Nicaragua is the largest country in Central America, with a string of volcanoes along its Pacific side and two great lakes inland. Most trips follow that western strip. Granada, on the shore of Lake Nicaragua, has brightly painted colonial streets and boat trips among Las Isletas, hundreds of small islands just offshore. León, the old university city, has the largest cathedral in Central America, whose white roof you can walk on, and is the base for sliding down the black gravel of Cerro Negro on a board. At Masaya, you can drive to the rim of an active crater, and the Laguna de Apoyo, a crater lake between Granada and Masaya, is warm and clear for swimming.",
-    "Ometepe, an island in Lake Nicaragua made of two volcanoes, Concepción and Maderas, is reached by ferry from San Jorge and is best explored by scooter or bicycle. On the Pacific coast, San Juan del Sur and the beaches around it are the surf centre. The cooler northern hills around Matagalpa and Estelí grow coffee and tobacco, and the Caribbean coast is another world, English-speaking and Afro-Caribbean, with the Corn Islands reached by small plane from Managua and then, for Little Corn, a fast boat.",
-    "Old school buses and minibuses run between all the western towns cheaply, and tourist shuttles link Granada, León and San Juan del Sur. Distances on the Pacific side are short: Granada to León is about three hours by road.",
-    "Some governments advise their citizens to reconsider travel to Nicaragua, or to take particular care there. As conditions can change quickly, read your own government's latest advice before you travel, and keep away from demonstrations."
+    "Nicaragua is the largest country in Central America, with a string of volcanoes along its Pacific side and two great lakes inland. Most trips follow that western strip. Granada, on the shore of Lake Nicaragua, has brightly painted colonial streets and boat trips among Las Isletas, hundreds of small islands just offshore. León, the old university city, has the largest cathedral in Central America, whose rooftop you can visit, and is the base for sliding down the black gravel of Cerro Negro on a board. At Masaya, you can drive up an active volcano when it is considered safe, and the Laguna de Apoyo, a crater lake between Granada and Masaya, has dark-sand beaches for swimming.",
+    "Ometepe, an island in Lake Nicaragua made of two volcanoes, Concepción and Maderas, is reached by ferry from San Jorge and is best explored by motorbike or bicycle. On the Pacific coast, San Juan del Sur and the beaches around it are the surf centre. The cooler northern hills around Matagalpa and Estelí grow coffee and tobacco, and the Caribbean coast is another world, English-speaking and Afro-Caribbean, with the Corn Islands reached by small plane from Managua and then, for Little Corn, a fast boat.",
+    "Old school buses run cheaply between the western towns, and tourist shuttles link Granada, León and San Juan del Sur. Distances on the Pacific side are short: Granada to León is about three and a half hours by shuttle.",
+    "The UK government doesn't advise against travel to Nicaragua, but warns that demonstrations can turn violent. As conditions can change quickly, read your own government's latest advice before you travel, and keep away from demonstrations."
   ],
   "whenToGo": {
     "stripLabel": "The Pacific side, where most visitors go. The Caribbean coast and the Corn Islands are wetter, with a pattern of their own described below.",
@@ -18,62 +18,62 @@
       {
         "name": "Dry season (verano)",
         "months": [12, 1, 2, 3],
-        "text": "Sunny and dry, with fresh breezes off the lakes and steady offshore winds on the Pacific beaches. The hills turn brown, the volcano trails are firm, and Christmas and New Year are busy."
+        "text": "Sunny and dry, with sea breezes on the Pacific coast. Christmas and New Year are busy, and room prices rise a little."
       },
       {
         "name": "Hot season",
         "months": [4, 5],
-        "text": "The hottest weeks, often above 35°C in León and Managua, with hazy skies. Semana Santa sends much of the country to the beach. The first rains usually arrive in late May."
+        "text": "The hottest weeks, when Managua's average highs reach about 35°C and the hottest days 37–38°C. Semana Santa is when most Nicaraguans take their holiday, and the beaches fill up. The first rains usually arrive in May."
       },
       {
         "name": "Rainy season (invierno)",
         "months": [6, 7, 8, 9, 10, 11],
-        "text": "Afternoon thunderstorms and green countryside, usually with a drier spell in July or August. The Pacific surf is at its biggest. September and October are the wettest months, when tropical storms can bring floods, and Ometepe's volcano trails become slippery mud."
+        "text": "Showers, thunderstorms and sudden downpours, with a pause in the rains, the canícula, between July and August. June, September and October are the wettest months, and tropical storms and floods are possible."
       }
     ],
-    "weather": "The Pacific lowlands are hot all year, with days of 30–35°C; León is one of the hottest cities in the region. The northern highlands around Matagalpa and Estelí, at about 700–900 m, are fresher, with cool nights. On the Pacific side the dry season runs from about December to April and the rains from May to November. The Caribbean side is far wetter, with rain in most months and the most from about June to December; hurricanes are possible there from June to November.",
+    "weather": "The Pacific lowlands are hot all year, with days of about 30–35°C. The northern highlands around Matagalpa and Estelí, at about 700–900 m, are fresher, with cool nights. On the Pacific side the dry season runs from about December to April and the rains from May to November. The Caribbean side is far wetter, with rain in most months and the most from about May to December; hurricanes are possible there from June to November.",
     "festivals": [
       {
         "name": "Semana Santa (Holy Week)",
         "place": "Across Nicaragua",
         "when": "Palm Sunday to Easter Sunday (21–28 March in 2027)",
         "months": [3, 4],
-        "text": "Processions in León, Granada and the villages, and beaches and buses crowded all week. Offices and many shops close from Thursday."
+        "text": "Processions through León, said to be the best place in Nicaragua for Holy Week, and crowded beaches. Holy Thursday and Good Friday are national holidays."
       },
       {
         "name": "Palo de Mayo",
         "place": "Bluefields and the Caribbean coast",
         "when": "All of May",
         "months": [5],
-        "text": "The Afro-Caribbean maypole festival: a month of dancing, parades and music around ribbon-hung maypoles, ending in a big street carnival."
+        "text": "The Afro-Caribbean maypole festival: a month of dancing and music around maypoles hung with long coloured ribbons."
       },
       {
         "name": "Fiestas de Santo Domingo",
         "place": "Managua",
         "when": "1–10 August",
         "months": [8],
-        "text": "A small image of Santo Domingo is carried through the city with dancers, some painted black with oil or dressed as devils and bulls, and the crowds follow it all day."
+        "text": "An old statue of Santo Domingo is carried across the city on 1 August and back on 10 August, followed by dancing crowds in costumes, masks and body paint, some covered in grease and motor oil."
       },
       {
         "name": "National holidays",
         "place": "Across Nicaragua",
         "when": "14 and 15 September",
         "months": [9],
-        "text": "14 September marks the battle of San Jacinto in 1856 and 15 September independence from Spain in 1821. School bands march in every town."
+        "text": "14 September marks the battle of San Jacinto in 1856 and 15 September independence from Spain in 1821."
       },
       {
         "name": "Fiestas de San Jerónimo",
         "place": "Masaya",
-        "when": "From 30 September into December",
-        "months": [9, 10, 11, 12],
-        "text": "One of the longest festivals in the Americas, in a town proud of its folk dance: processions for the patron saint, marimba music and the Torovenado, a masked parade that mocks the powerful."
+        "when": "From 30 September",
+        "months": [9, 10],
+        "text": "An autumn fiesta in the town known as the cradle of Nicaraguan folklore: folk dances, street processions and the carnival-like Torovenado, which sends up local and national politicians."
       },
       {
         "name": "La Purísima and La Gritería",
         "place": "Across Nicaragua, biggest in León",
         "when": "The evening of 7 December",
         "months": [12],
-        "text": "Families build altars to the Virgin Mary in their doorways. Crowds go from house to house shouting \"¿Quién causa tanta alegría?\" (\"Who causes so much joy?\"), answer \"¡La concepción de María!\", and are given sweets, fruit or small gifts."
+        "text": "Families build altars to the Virgin Mary in their homes. Crowds go from house to house shouting \"¿Quién causa tanta alegría?\" (\"Who causes so much joy?\"), are answered \"¡La concepción de María!\", and are given sweets."
       }
     ],
     "regions": [
@@ -83,30 +83,27 @@
       },
       {
         "name": "The northern highlands",
-        "text": "Matagalpa, Jinotega and Estelí, with coffee farms, cigar factories and the cloud forest of Miraflor. Cooler and greener than the lowlands, with rain from about May to October and misty mornings in the coffee harvest, from about November to February."
+        "text": "Matagalpa, Jinotega and Estelí, with coffee farms, cigar factories and the cloud forest of Miraflor. Cooler and greener than the lowlands, with a longer, wetter rainy season than the Pacific side."
       },
       {
         "name": "The Caribbean coast and the Corn Islands",
-        "text": "Wet and green, with rain in most months and the heaviest from about June to December. The Corn Islands are at their sunniest and calmest from about February to May, the best months for snorkelling."
+        "text": "Wet and green, with rain in most months and the heaviest from about May to December. The Corn Islands have their least rainy months from about February to April."
       }
     ]
   },
   "culture": {
-    "greetings": "Nicaraguans, who call themselves Nicas, greet with a handshake and \"¡Buenas!\", and female friends exchange a kiss on the cheek. \"Vos\" replaces \"tú\" between friends, and \"usted\" is used with older people and strangers. Don't be surprised to be called \"chele\" or \"chela\": it's an everyday, friendly name for anyone fair-skinned.",
+    "greetings": "Nicaraguans, often called Nicas, greet each other with an informal \"¡Buenas!\" at any time of day. \"Vos\" replaces \"tú\" between friends, and \"usted\" is used with older people and strangers. Don't be surprised to be called \"chele\" if you are fair-skinned: nicknames based on looks are common and not meant to offend.",
     "etiquette": [
-      "People often point with their lips, a quick pout towards whatever they mean; a wrinkled nose means \"What?\"",
-      "Keep cameras away from police, soldiers and government buildings, and stay clear of any demonstration.",
-      "Market stallholders and villagers usually agree to a photo if you ask, and mind if you don't.",
-      "Haggle gently at Masaya's craft market, but not in shops.",
-      "Refill from big jugs of purified water rather than the tap, and use the bin beside the toilet for paper.",
+      "Stay clear of any demonstration: foreigners can be arrested, detained or deported for taking part.",
+      "Drink bottled water rather than water from the tap.",
       "Carry a copy of your passport and the page with your entry stamp."
     ],
-    "tipping": "Many restaurants add a 10% \"propina\" to the bill; check before adding more. Tip guides, drivers and boat crews.",
-    "dress": "Light clothes for the hot lowlands, with a fleece for the northern hills and the boat to Ometepe. Long trousers and sturdy shoes for the volcano climbs; for Cerro Negro, boarding operators lend overalls and goggles. Cover up away from the beach.",
+    "tipping": "Midrange and upscale restaurants often add a \"propina voluntaria\" of about 10% to the bill; there is no need to tip more. Tour guides, taxi drivers and hotel staff appreciate a tip.",
+    "dress": "Light clothes for the hot lowlands, with a warm layer for chilly nights and mornings in the northern hills. Long trousers and sturdy shoes for the volcano climbs; for Cerro Negro, tour companies provide the equipment, and protective clothing and goggles keep the ash off your face. Cover up away from the beach.",
     "food": [
       {
         "name": "Gallo pinto",
-        "text": "Rice fried with small red beans, onion and sweet pepper, eaten with almost every breakfast, often alongside eggs, fresh cheese and sweet plantain."
+        "text": "Rice fried with small red beans and onion, usually eaten at breakfast, often with eggs, cheese and fried plantains."
       },
       {
         "name": "Nacatamal",
@@ -118,7 +115,7 @@
       },
       {
         "name": "Indio viejo",
-        "text": "A thick stew of shredded beef cooked with corn dough, onion, tomato and sour orange, finished with mint."
+        "text": "A thick stew of shredded meat cooked with corn dough, tomato and onion, flavoured with mint."
       },
       {
         "name": "Quesillo",
@@ -136,10 +133,9 @@
         { "phrase": "¡Buenas!", "say": "BWEH-nahs", "meaning": "Hello (morning, noon or night)" },
         { "phrase": "Gracias", "say": "GRAH-see-ahs", "meaning": "Thank you" },
         { "phrase": "¿Cuánto cuesta?", "say": "KWAHN-toh KWES-tah", "meaning": "How much is it?" },
-        { "phrase": "¿Me regala la cuenta?", "say": "meh reh-GAH-lah lah KWEN-tah", "meaning": "Could I have the bill? (\"Would you give me the bill?\")" },
-        { "phrase": "¡Dale pues!", "say": "DAH-leh PWEHS", "meaning": "OK then; go ahead" },
-        { "phrase": "¡Chocho!", "say": "CHOH-choh", "meaning": "Wow! Goodness! (slang)" },
-        { "phrase": "Chele / chela", "say": "CHEH-leh / CHEH-lah", "meaning": "A fair-skinned person (friendly)" }
+        { "phrase": "La cuenta, por favor", "say": "lah KWEHN-tah, pohr fah-BOHR", "meaning": "The bill, please" },
+        { "phrase": "¡Dale pues!", "say": "DAH-leh PWEH", "meaning": "Alright then (when wrapping up a conversation)" },
+        { "phrase": "Chele", "say": "CHEH-leh", "meaning": "A fair-skinned person (friendly)" }
       ]
     }
   },
@@ -154,7 +150,7 @@
       },
       {
         "key": "languages",
-        "text": "Spanish. On the Caribbean coast, English creole, Miskito, Mayangna and Garifuna are spoken and have official use in their regions.",
+        "text": "Spanish. On the Caribbean coast, Creole English, Miskito, Garifuna and Rama are spoken too.",
         "sources": [{ "property": "P37", "values": ["Q1321"] }]
       },
       {
@@ -177,7 +173,7 @@
       },
       {
         "key": "emergency",
-        "text": "118 for police; 128 for an ambulance; 115 or 120 for the fire service",
+        "text": "118 for police; 128 for an ambulance; 115 for the fire service",
         "sources": [{ "property": "P2852", "values": ["Q11185210", "Q25648801", "Q25648805", "Q25648851"] }]
       },
       {

@@ -74,6 +74,47 @@ describe('the currency', () => {
 // Free trials (docs/API.md "Free trials"; 7 Dec 2026, the user's wishes, and a trial takes a
 // card): 30 days of a paid plan through Checkout, then its price unless cancelled, once per plan
 // per account, as the server's
+// "Cancel and refund" (docs/API.md "Refunds"; 28 Dec 2026), as the server's
+describe('"Cancel and refund"', () => {
+  it('in the 14 days after the first payment: gives it back, ends the plan now and gives the founding place back, once', async () => {
+    noSubscription();
+    expect((await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'MONTH', currency: 'GBP' })).status).toBe(200);
+    expect(db().foundingPlaces.some((p) => p.userId === USER)).toBe(true);
+    const before = (await get('/api/billing')).data;
+    const { refund } = before;
+    // A founding member's price, as Checkout charged it (£4.49 a month)
+    expect(before.founding.standing).toBe('MEMBER');
+    expect(new Date(refund.until).getTime()).toBeGreaterThan(Date.now() + 13.9 * 86400000);
+
+    const res = await post('/api/billing/refund', {});
+    expect(res.status).toBe(200);
+    expect(res.data.refunded).toEqual({ amount: 449, currency: 'GBP' });
+    expect(res.data.billing).toMatchObject({ plan: 'FREE', status: 'canceled', extraMapsPaid: 0, refund: null });
+    expect(db().foundingPlaces.some((p) => p.userId === USER)).toBe(false);
+    expect((await post('/api/billing/refund', {})).status).toBe(409);
+    // Subscribed again: not the first payment, and the account had its refund
+    await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'MONTH' });
+    expect((await get('/api/billing')).data).toMatchObject({ plan: 'REGULAR', refund: null });
+  });
+
+  it('none in a free trial, nor after the 14 days; the trial’s end starts them', async () => {
+    // The seeded plan was never charged here
+    expect((await get('/api/billing')).data.refund).toBeNull();
+    setMockPlan(USER, 'FREE', 0);
+    await post('/api/billing/trials', { plan: 'PREMIUM' });
+    expect((await get('/api/billing')).data.refund).toBeNull();
+    expect((await post('/api/billing/refund', {})).status).toBe(409);
+    await post('/api/billing/change-plan', { plan: 'REGULAR', interval: 'MONTH' });
+    expect((await get('/api/billing')).data.refund).toEqual({ until: expect.any(String) });
+    const late = new Date(Date.now() - 15 * 86400000).toISOString();
+    subscriptionOf(USER).chargedAt = late;
+    db().firstCharges[USER] = late;
+    expect((await get('/api/billing')).data.refund).toBeNull();
+    signOut();
+    expect((await post('/api/billing/refund', {})).status).toBe(401);
+  });
+});
+
 describe('free trials', () => {
   const DAY = 24 * 60 * 60 * 1000;
 

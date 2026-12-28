@@ -185,7 +185,7 @@ describe('pricingData', () => {
     const notes = pricing.pricingNotes.map((note) => note.text).join(' ');
     expect(notes).toContain(`${Math.round(PLANS.REGULAR.limits.storageCapBytes / GB)} GB`);
     expect(notes).toContain(`${Math.round(PLANS.PREMIUM.limits.storageCapBytes / GB)} GB`);
-    expect(notes).toContain(`within ${REFUND_DAYS} days`);
+    expect(notes).toContain(`Within ${REFUND_DAYS} days of your first payment, “Cancel and refund” on your account page gives it all back.`);
     expect(allText).toContain(`up to ${EDITORS_PER_MAP} editors on each map`);
   });
 
@@ -372,7 +372,11 @@ describe('termsData', () => {
     expect(text('free-memberships-and-promo-codes')).toContain(`your first two months of Business and First Class free, once per account and once per card, in place of the ${TRIAL_DAYS}-day trial`);
     // One free trial per card (26 Dec 2026): said where trials are, and the code kept for it
     expect(text('free-memberships-and-promo-codes')).toMatch(/Each card has one free trial: .* is cancelled straight away, before anything is charged, and we email you to say so\./);
-    expect(text('retention')).toContain('The scrambled code of a card that started a free trial is kept after you close your account');
+    expect(text('retention')).toContain('The scrambled code of a card that started a free trial, or had a first payment refunded, is kept after you close your account');
+    // "Cancel and refund" (28 Dec 2026): the button, once per account and card; the invite's month after the friend's 14 days
+    expect(text('refunds')).toContain(`Within ${REFUND_DAYS} days of that first payment, press “Cancel and refund” on your account page`);
+    expect(text('refunds')).toContain('It is once per account and once per card.');
+    expect(text('invite-a-friend')).toContain(`once their ${REFUND_DAYS} days to change their mind are over (none if they took their refund)`);
     expect(text('free-memberships-and-promo-codes')).toContain(`within the ${CREATOR_TRIAL_DAYS} days`);
     expect(text('invite-a-friend')).toContain(`their first month of Business and First Class free (${FRIEND_TRIAL_DAYS} days, with a card at checkout`);
     // Free trials (7 Dec 2026): once per plan, with a card, charged when they end unless cancelled

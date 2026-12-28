@@ -1,10 +1,10 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import AccountPlanSection from '@/components/account/AccountPlanSection';
 import { AuthContext } from '@/auth/AuthContext';
-import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial, syncBilling } from '@/api/plansApi';
+import { changePlan, getBilling, openBillingPortal, refundPlan, setExtraMaps, startCheckout, startTrial, syncBilling } from '@/api/plansApi';
 import { createMap } from '@/api/travelApi';
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
 import { goToUrl, readPendingMap, savePendingMap } from '@/utils/plans/billing';
@@ -16,6 +16,7 @@ vi.mock('@/api/plansApi', () => ({
   changePlan: vi.fn(),
   getBilling: vi.fn(),
   openBillingPortal: vi.fn(),
+  refundPlan: vi.fn(),
   setExtraMaps: vi.fn(),
   startCheckout: vi.fn(),
   startTrial: vi.fn(),
@@ -80,7 +81,7 @@ const flush = () =>
   });
 
 beforeEach(() => {
-  for (const fn of [changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial, syncBilling, createMap, forgetMapLists, myMaps.load, goToUrl, goToAccountSection]) fn.mockReset();
+  for (const fn of [changePlan, getBilling, openBillingPortal, refundPlan, setExtraMaps, startCheckout, startTrial, syncBilling, createMap, forgetMapLists, myMaps.load, goToUrl, goToAccountSection]) fn.mockReset();
   myMaps.load.mockResolvedValue([]);
   // Back from Checkout the first read records what Stripe has (POST /billing/sync): as a read here
   syncBilling.mockImplementation(() => getBilling());
@@ -237,6 +238,49 @@ describe('AccountPlanSection', () => {
     open();
     expect(await screen.findByText('Payments aren’t set up yet.')).toBeTruthy();
     expect(screen.queryByText('Manage billing')).toBeNull();
+  });
+
+  // 28 Dec 2026, the user's wish (docs/API.md "Refunds")
+  it('offers "Cancel and refund" in the 14 days: asks first, then says how much is on its way back', async () => {
+    const heard = vi.fn();
+    const stop = onPlanChanged(heard);
+    getBilling.mockResolvedValue({ ...BASE, plan: 'REGULAR', status: 'active', interval: 'MONTH', refund: { until: '2027-01-11T10:00:00.000Z' } });
+    refundPlan.mockResolvedValue({ billing: { ...BASE, status: 'canceled', refund: null }, refunded: { amount: 599, currency: 'GBP' } });
+    open();
+    expect(await screen.findByText('Changed your mind?')).toBeTruthy();
+    expect(screen.getByText(/^Until 11 Jan 2027, you can have your first payment back in full\./)).toBeTruthy();
+    // Asked first: nothing happens on a cancel
+    await act(async () => fireEvent.click(screen.getByText('Cancel and refund')));
+    let dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(/Your plan ends now and you move to Economy\./)).toBeTruthy();
+    await act(async () => fireEvent.click(within(dialog).getByText('Cancel')));
+    expect(refundPlan).not.toHaveBeenCalled();
+    // Confirmed
+    await act(async () => fireEvent.click(screen.getByText('Cancel and refund')));
+    dialog = screen.getByRole('dialog');
+    await act(async () => fireEvent.click(within(dialog).getByText('Cancel and refund')));
+    expect(refundPlan).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('Done: £5.99 is on its way back to your card, and you’re on Economy. Your bank may take a few days to show it.')).toBeTruthy();
+    expect(screen.queryByText('Changed your mind?')).toBeNull();
+    expect(heard).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it('offers no refund outside the 14 days', async () => {
+    getBilling.mockResolvedValue({ ...BASE, plan: 'REGULAR', status: 'active', refund: null });
+    open();
+    await screen.findByText('Manage billing');
+    expect(screen.queryByText('Cancel and refund')).toBeNull();
+  });
+
+  it('says why a refund is refused', async () => {
+    getBilling.mockResolvedValue({ ...BASE, plan: 'REGULAR', status: 'active', refund: { until: '2027-01-11T10:00:00.000Z' } });
+    refundPlan.mockRejectedValue({ friendlyMessage: 'That card has already had a refund on another account.' });
+    open();
+    const button = await screen.findByText('Cancel and refund');
+    await act(async () => fireEvent.click(button));
+    await act(async () => fireEvent.click(within(screen.getByRole('dialog')).getByText('Cancel and refund')));
+    expect(await screen.findByText('That card has already had a refund on another account.')).toBeTruthy();
   });
 
   // 24 Dec 2026, the user's wish: Economy as a ticket (PlanChoices asks first)

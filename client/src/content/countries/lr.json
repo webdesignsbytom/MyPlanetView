@@ -123,7 +123,7 @@
       },
       {
         "key": "plugs",
-        "text": "Types A and B (flat pins, as in the US), as Wikipedia lists them; Wikidata also gives Types C, E and F (two round pins). Wikidata gives 120 V and 220 V and Wikipedia 230 V, so check before you plug anything in.",
+        "text": "Types A and B (flat pins, as in the US), and possibly Types C, E and F (two round pins). The voltage is given as 120 V, 220 V or 230 V, so check before you plug anything in.",
         "sources": [
           { "property": "P2853", "values": ["Q24288454", "Q24288456", "Q1378312", "Q2335536", "Q1123613"] },
           { "property": "P2884", "values": ["120", "220"] }
@@ -141,7 +141,7 @@
       },
       {
         "key": "emergency",
-        "text": "911, as Wikipedia lists it; Wikidata also gives 114",
+        "text": "911; 114 is also listed",
         "sources": [{ "property": "P2852", "values": ["Q533806", "Q2945964"] }]
       },
       {

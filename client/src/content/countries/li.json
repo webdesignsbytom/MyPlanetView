@@ -127,7 +127,7 @@
       },
       {
         "key": "emergency",
-        "text": "117 for police, 118 for fire and 144 for an ambulance, as Wikipedia lists them; Wikidata also gives 112",
+        "text": "117 for police, 118 for fire and 144 for an ambulance; 112 is also listed",
         "sources": [{ "property": "P2852", "values": ["Q1061257", "Q4547615", "Q11185210", "Q25648814"] }]
       },
       {

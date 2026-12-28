@@ -155,7 +155,7 @@
       },
       {
         "key": "emergency",
-        "text": "999, or 199 for police, 192 for ambulance and 191 for fire, as Wikipedia lists them",
+        "text": "999, or 199 for police, 192 for ambulance and 191 for fire",
         "sources": [{ "property": "P2852", "values": ["Q25648881", "Q25648834", "Q25648876"] }]
       },
       {

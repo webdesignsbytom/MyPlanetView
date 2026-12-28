@@ -168,7 +168,7 @@
       },
       {
         "key": "emergency",
-        "text": "17 for police, 15 for ambulance and 18 for fire, as Wikipedia lists them, with 112 also listed for ambulance and fire",
+        "text": "17 for police, 15 for ambulance and 18 for fire, with 112 also listed for ambulance and fire",
         "sources": [{ "property": "P2852", "values": ["Q25648842", "Q25648869", "Q25648843", "Q1061257"] }]
       },
       {

@@ -157,7 +157,7 @@
       },
       {
         "key": "emergency",
-        "text": "110 for the police and 122 or 123 for the fire brigade; Wikidata also lists 120 for the police and 128 for an ambulance",
+        "text": "110 for the police and 122 or 123 for the fire brigade; 120 for the police and 128 for an ambulance are also listed",
         "sources": [{ "property": "P2852", "values": ["Q25648823", "Q25648851", "Q25648825", "Q25648801"] }]
       },
       {

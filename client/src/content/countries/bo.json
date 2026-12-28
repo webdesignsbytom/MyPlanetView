@@ -178,7 +178,7 @@
       },
       {
         "key": "emergency",
-        "text": "911; or 110 for police, 119 for the fire service and 118 for an ambulance, as Wikipedia lists them",
+        "text": "911; or 110 for police, 119 for the fire service and 118 for an ambulance",
         "sources": [{ "property": "P2852", "values": ["Q533806", "Q25648823", "Q2807090", "Q25648824"] }]
       },
       {

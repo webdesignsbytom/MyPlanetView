@@ -203,6 +203,26 @@ test.describe('Plans', () => {
     await expect(planCard(page).getByText('Paid yearly, £47.99 a year')).toBeVisible();
   });
 
+  // 28 Dec 2026 (docs/API.md "Refunds"): the first payment back in its 14 days, asked first
+  test('in the 14 days after the first payment, “Cancel and refund” gives it back and moves to Economy', async ({ page }) => {
+    await page.goto('/account');
+    await chooseInBadge(page, 'Plan', 'Economy');
+    await chooseInBadge(page, 'Extra maps paid', '0');
+    await expect(planCard(page).getByRole('button', { name: 'Cancel and refund' })).toHaveCount(0);
+    await planCard(page).getByRole('button', { name: 'Upgrade to Business' }).click();
+    await expect(page).toHaveURL(/\/account\?billing=success$/);
+
+    const card = planCard(page);
+    await expect(card.getByText(/^Until .+, you can have your first payment back in full\./)).toBeVisible();
+    await card.getByRole('button', { name: 'Cancel and refund' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText(/^Your plan ends now and you move to Economy\./)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cancel and refund' }).click();
+    await expect(card.getByText(/^Done: £\d+\.\d\d is on its way back to your card, and you’re on Economy\./)).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Cancel and refund' })).toHaveCount(0);
+    await expect(card.getByText('Free', { exact: true })).toBeVisible();
+  });
+
   test('a map beyond the free and paid ones asks to pay for an extra map, then is made', async ({ page }) => {
     // Five map loads in one test: 60 s ran out under load (26 Dec 2026)
     test.slow();

@@ -12,6 +12,7 @@ describe('give a month, get a month', () => {
       perYear: 12,
       friendsJoined: 0,
       friendsPaid: 0,
+      monthsWaiting: 0,
       monthsEarned: 0,
       monthsLeftThisYear: 12,
     });
@@ -46,6 +47,18 @@ describe('give a month, get a month', () => {
     // A friend who paid before verifying their address joined too
     db().referralRewards[0].friendId = 'f2';
     expect((await get('/api/users/referral')).data.referral).toMatchObject({ friendsJoined: 2, friendsPaid: 3 });
+  });
+
+  it('a paying friend’s month waits out their 14 days, and never comes if they took their refund', async () => {
+    const { data } = await post('/api/users/referral');
+    const code = db().promoCodes.find((p) => p.code === data.referral.code);
+    db().users.push({ id: 'f1', promoCodeId: code.id, emailVerified: false }, { id: 'f2', promoCodeId: code.id, emailVerified: true });
+    const daysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString();
+    db().firstCharges = { f1: daysAgo(3), f2: daysAgo(20) };
+    // f1 paid 3 days ago (joined, though unverified, and their month on its way); f2 three weeks ago, no month given
+    expect((await get('/api/users/referral')).data.referral).toMatchObject({ friendsJoined: 2, friendsPaid: 1, monthsWaiting: 1, monthsEarned: 0 });
+    db().planRefunds = [{ userId: 'f1', amount: 599, currency: 'GBP' }];
+    expect((await get('/api/users/referral')).data.referral).toMatchObject({ friendsJoined: 2, friendsPaid: 0, monthsWaiting: 0 });
   });
 
   it('needs a verified email to make the code', async () => {

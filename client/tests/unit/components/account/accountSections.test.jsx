@@ -259,6 +259,18 @@ describe('AccountReferralSection', () => {
     expect(fact('paid')).toEqual(['Went on to pay', '1']);
     expect(fact('earned')).toEqual(['Free months earned', '1']);
     expect(fact('left')).toEqual(['Still to earn this year', '11']);
+    // None on their way: no such field
+    expect(counts.querySelector('[data-account-fact="waiting"]')).toBeNull();
+  });
+
+  // 28 Dec 2026: a paying friend's month waits out their 14 days to change their mind
+  it('says how many months are on their way, and when they come', async () => {
+    getReferral.mockResolvedValue({ referral: { ...REFERRAL, friendsPaid: 3, monthsWaiting: 2 } });
+    render(<AccountReferralSection />);
+    await screen.findByLabelText('Your invite link');
+    expect(screen.getByText(/when they go on to\s+pay and their 14 days to change their mind are over, you get a month too/)).toBeTruthy();
+    const waiting = document.querySelector('[data-account-fact="waiting"]');
+    expect([waiting.querySelector('dt').textContent, waiting.querySelector('dd').textContent]).toEqual(['On their way', '2']);
   });
 
   it('asks an unverified member to verify before making a link', async () => {

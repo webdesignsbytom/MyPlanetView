@@ -184,7 +184,7 @@ When a friend who joined with a member's invite link makes their first payment, 
 | Doesn't pay by card | A month of Business free | No money: a month's storage |
 | Has a plan for life | Nothing | – |
 
-The credit is always the usual monthly price, even for a founding member, and in the currency they pay in. A member gets 12 at most a year. The friend's own free month is in the tables above.
+The credit is always the usual monthly price, even for a founding member, and in the currency they pay in. A member gets 12 at most a year. It comes once the friend's 14 days to change their mind are over, so a friend who takes their refund earns the member nothing. The friend's own free month is in the tables above.
 
 ### Creator payouts: what they cost us
 
@@ -216,13 +216,15 @@ Since 28 Dec 2026 every change is charged at once. A founding member keeps the f
 | --- | --- | --- |
 | They cancel | Nothing more is charged; nothing is refunded | Kept to the end of the time paid for, then Economy |
 | A payment fails | Stripe tries again | Kept while Stripe tries; Economy if Stripe gives up |
-| They ask for a refund within 14 days of their first payment for a plan or extra maps | You refund that payment in full, by hand in Stripe | **Carries on until you cancel it too**: in Stripe, cancel the subscription immediately, not at the end of the period, and they're on Economy at once |
+| They press "Cancel and refund" within 14 days of their first payment for a plan or extra maps | Refunded in full straight away, with anything else charged on that plan in those days. Nobody has to approve it | Cancelled at once: Economy from then. A founding place goes back to the 250 |
+| The same card had a refund on another account, or this account had one before | The button refuses it; they can email you | Carries on as before |
+| They ask by email within the 14 days (the button refused, or they deleted their account) | You decide; if you refund, do it in Stripe's dashboard | **Carries on until you cancel it too**: in Stripe, cancel the subscription immediately |
 | They ask after those 14 days, or about a renewal | Not refunded (the terms), unless consumer law says otherwise | Runs to the end of the time paid for, if they cancel |
 | A gift, within 14 days of buying it and not yet redeemed | You refund it in full, by hand in Stripe | The code stops working at once. A redeemed gift isn't refunded |
 | They delete their account | The subscription is cancelled at once; nothing is refunded | Gone with the account |
 | A founding member leaves | – | Their place stays counted; if they come back, they pay the usual price |
 
-The refund rules are in the terms ("Refunds"). Members can't refund themselves: they ask by email or the contact page, and you refund in Stripe's dashboard. Stripe keeps its fee on a refunded payment.
+The refund rules are in the terms ("14 days to change your mind"). The button is on the account page's plan card for the 14 days after an account's first payment, once per account and once per card. Cancelling on Stripe's billing page doesn't refund anything. Stripe keeps its fee on a refunded payment. An invite's free month waits until the friend's 14 days are over, and a creator's payout already waited.
 
 Pausing gets turned off in the live Stripe account (GO-LIVE.md, step 32), so members can't pause. If a plan ever is paused, it counts as Economy until it's resumed.
 

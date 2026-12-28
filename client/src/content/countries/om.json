@@ -4,11 +4,11 @@
   "status": "draft",
   "lastChecked": null,
   "stamp": ["Hayyak Allah", "Uman"],
-  "summary": "Forts and date-palm oases, turquoise wadis, desert camps and the green monsoon hills of Dhofar.",
+  "summary": "Forts and date-palm oases, wadi pools, desert camps and the green monsoon hills of Dhofar.",
   "overview": [
-    "Oman has kept more of old Arabia than its neighbours: mud-brick forts and watchtowers on the hilltops, villages of date palms watered by ancient channels (aflaj), and a capital with no skyscrapers. Muscat is a long, low, white city strung between rocky hills and the sea. The Sultan Qaboos Grand Mosque has one of the largest hand-woven carpets in the world beneath a vast chandelier; Mutrah has a seafront promenade and a covered souq of frankincense, silver and textiles; and the old walled town of Muscat sits in a cove guarded by two Portuguese-era forts.",
-    "Inland, Nizwa has a great round fort and a Friday morning livestock market, Bahla a ring of mud walls, and the terraced villages of Jebel Akhdar grow roses, pomegranates and walnuts 2,000 m up. Jebel Shams, the highest mountain, looks down into the deep canyon of Wadi Ghul. Wadi Shab and Wadi Bani Khalid have clear green pools for swimming between canyon walls, the Wahiba Sands have desert camps among orange dunes, and green turtles come ashore to nest at Ras al Jinz. Far to the south, Dhofar has frankincense trees and a summer monsoon, and to the north, cut off by the UAE, the Musandam peninsula has fjord-like inlets explored by dhow.",
-    "Most visitors hire a car: the roads are excellent and well signed, but the mountain tracks and dunes need a 4×4, and the police at the foot of the Jebel Akhdar road turn back anything else. Buses link the main towns, and flights cover the long distances to Salalah, about 1,000 km from Muscat, and to Khasab in Musandam. Offices close on Fridays and Saturdays. Alcohol is served only in licensed hotels and some restaurants."
+    "Oman has kept more of old Arabia than its neighbours: mud-brick forts and watchtowers on the hilltops, villages of date palms watered by ancient channels (aflaj), and a capital with no skyscrapers. Muscat is a long, low, white city strung between rocky hills and the sea. The Sultan Qaboos Grand Mosque has one of the largest hand-woven carpets in the world beneath a vast chandelier; Mutrah has a seafront promenade and a maze-like souq of frankincense, silver and textiles; and the old walled town of Muscat sits in a cove guarded by two Portuguese-era forts.",
+    "Inland, Nizwa has a great round fort and a goat market on Thursday and Friday mornings, Bahla a ring of mud walls, and the terraced villages of Jebel Akhdar grow roses, pomegranates and walnuts 2,000 m up. Jebel Shams, the highest mountain, looks down into the deep canyon of Wadi Ghul. Wadi Shab and Wadi Bani Khalid have pools for swimming, the Wahiba Sands have desert camps among high dunes, and green turtles come ashore to nest at Ras al Jinz. Far to the south, Dhofar has frankincense trees and a summer monsoon, and to the north, cut off by the UAE, the Musandam peninsula has fjord-like inlets explored by dhow.",
+    "Driving a hire car is easy: the roads are generally good, but the mountain tracks and dunes need a 4×4, and the police checkpoint on the Jebel Akhdar road turns back anything else. Buses link the main towns, and flights cover the long distances to Salalah, about 12 hours' drive from Muscat, and to Khasab in Musandam. Offices close on Fridays and Saturdays. Alcohol is served only in licensed hotels and some restaurants."
   ],
   "whenToGo": {
     "stripLabel": "Muscat and the north, from the mountains to the Wahiba Sands. Dhofar, in the south, has a monsoon of its own and a strip below.",
@@ -22,55 +22,55 @@
       {
         "name": "Spring",
         "months": [4, 5],
-        "text": "Heating up fast: the low 30s in April, near 40°C in May. The roses bloom on Jebel Akhdar, and the mountain villages stay pleasant when the coast is too hot."
+        "text": "Heating up fast: the mid-30s in April, near 40°C in May. The roses bloom on Jebel Akhdar, and the mountain villages stay pleasant when the coast is too hot."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8, 9],
-        "text": "Very hot in the north, often above 45°C inland, and humid on the coast. Omanis and Gulf visitors head south to Dhofar for the monsoon, or up to Jebel Akhdar, which stays in the 20s."
+        "text": "Very hot in the north, often above 40°C inland, and humid on the coast. Omanis and Gulf visitors head south to Dhofar for the monsoon, or up to Jebel Akhdar, which stays much cooler."
       },
       {
         "name": "Autumn",
         "months": [10],
-        "text": "Still hot in early October, easing through the month. The season reopens: desert camps, boat trips and mountain walks start again."
+        "text": "Still hot in early October, easing through the month. The season reopens: mountain walks and diving start again."
       }
     ],
-    "weather": "A hot, dry climate in most of the country, with mild winters and fierce summers, and very little rain, falling mainly in short winter storms that can fill the wadis in minutes. The Hajar Mountains are much cooler, and get some summer thunderstorms. Dhofar, in the far south, is different: from about mid-June to mid-September the south-west monsoon (khareef) wraps the coast round Salalah in mist and drizzle, keeping it near 25°C and turning the hills green.",
+    "weather": "A hot, dry climate in most of the country, with mild winters and fierce summers, and very little rain, falling mainly in short winter storms that can fill the wadis in minutes. The Hajar Mountains are much cooler, and get some rain in summer. Dhofar, in the far south, is different: from about mid-June to mid-September the south-west monsoon (khareef) wraps the coast round Salalah in mist and drizzle, keeping days near 27–28°C and turning the hills green.",
     "festivals": [
       {
         "name": "Ramadan and Eid al-Fitr",
         "place": "Across Oman",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "Business hours are short and most restaurants close in daylight, but hotels serve visitors. After sunset, families gather for iftar and the souqs open late. Eid al-Fitr brings several days of holiday, visits and new clothes."
+        "text": "Working hours are shorter and opening hours restricted, but hotels serve visitors. After sunset, families gather for iftar. Eid al-Fitr brings a public holiday, visits and new clothes."
       },
       {
         "name": "Rose harvest",
         "place": "Jebel Akhdar",
-        "when": "Usually late March to May, at its height in April",
-        "months": [3, 4, 5],
-        "text": "Villagers pick damask roses on the terraces at dawn and distil them into rosewater over wood fires in clay pots, a centuries-old craft. Visitors can walk the terraces and watch."
+        "when": "In spring",
+        "months": [4, 5],
+        "text": "The terraced rose gardens bloom, and the villages make rosewater from them, a traditional craft. Visitors can walk the terraces."
       },
       {
         "name": "Eid al-Adha",
         "place": "Across Oman",
         "when": "About ten weeks after Ramadan ends: in 2027, in May",
         "months": [5],
-        "text": "Families slow-roast shuwa in underground pits, and in the days before, the Eid markets (habta) sell goats, cattle and clothes."
+        "text": "Families slow-roast shuwa in underground pits."
       },
       {
         "name": "Khareef season and festival",
         "place": "Salalah, Dhofar",
         "when": "Usually from mid-June to mid-September, with the festival in July and August",
         "months": [7, 8],
-        "text": "Visitors from across the Gulf drive south to enjoy the cool mist, waterfalls and green hills. Salalah holds a festival of concerts, markets and Dhofari folk dance, and hotels fill up."
+        "text": "Visitors from across the Gulf come south to enjoy the cool mist, waterfalls and green hills. Salalah holds a festival of Dhofari music, food and traditions, and hotels fill up."
       },
       {
         "name": "National Day",
         "place": "Across Oman",
         "when": "20 November",
         "months": [11],
-        "text": "A public holiday, often joined by a second day, with flags along the roads, buildings lit up in red, white and green, and fireworks in Muscat."
+        "text": "A public holiday, with parades, fireworks and camel races."
       }
     ],
     "regions": [
@@ -81,55 +81,52 @@
       },
       {
         "name": "Jebel Akhdar and Jebel Shams",
-        "text": "Cool when the lowlands are scorching: in the 20s in summer, and around freezing on winter nights. Spring brings the roses; late summer the pomegranates. Bring warm layers in any season."
+        "text": "Cool when the lowlands are scorching: around 20–30°C in summer, and around freezing on winter nights. Spring brings the roses. Bring warm layers in any season."
       }
     ]
   },
   "culture": {
-    "greetings": "Omanis are known across the Gulf for their courtesy and calm. Greetings are unhurried: after \"as-salamu alaykum\" come questions about health, family and news, and it's polite to ask in return. A man shakes hands with other men and waits for a woman to offer hers. Guests are welcomed with kahwa (coffee), dates and halwa; take a little, and shake the cup gently when you've had enough.",
+    "greetings": "Omanis are known as friendly and very helpful to visitors. Greet with \"as-salamu alaykum\" (peace be with you). Guests are welcomed with kahwa (coffee), dates and halwa; shake the cup gently when you've had enough.",
     "etiquette": [
-      "When swimming in wadis and village pools, keep shorts and a T-shirt on over swimwear: they're used by local families, and bikinis offend.",
+      "When swimming in wadis and village pools, keep shorts and a T-shirt on over swimwear: away from tourist beaches and pools, bikinis offend.",
       "Don't wash, swim or throw anything into a falaj: the channels carry drinking water and water for the fields.",
       "Never drive into a wadi with flowing water: flash floods after rain sweep away cars every year.",
-      "Wild camping is common on beaches and in the desert: stay well away from villages and farms, and take your rubbish with you.",
-      "Women in villages may not want to be photographed: always ask first. The Grand Mosque asks women to cover their hair, and everyone their arms and legs."
+      "Wild camping is common on beaches and in the desert, away from villages and farms.",
+      "Always ask before photographing people. The Grand Mosque asks women to cover their heads, wrists and ankles."
     ],
-    "tipping": "Not traditional, but welcome in tourism. In hotels and tourist restaurants about 10% is generous where no service charge is added. Tip drivers and guides at the end of a trip, and desert camp staff.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
     "dress": "Modest: cover shoulders and knees in towns, souqs and villages, men as well as women. Many Omani men wear the dishdasha, a long white robe, with an embroidered cap (kumma). Bikinis and trunks stay at hotel beaches. Pack sturdy shoes for wadi walks, and a fleece for the mountains and desert nights in winter.",
     "food": [
       {
         "name": "Shuwa",
-        "text": "Lamb or goat rubbed with spices, wrapped in palm fronds or banana leaves and cooked for a day or more in an underground oven, the feast dish of Eid."
+        "text": "Lamb or goat rubbed with spices, wrapped in palm fronds or banana leaves and cooked overnight or longer in an underground oven, the feast dish of Eid."
       },
       {
         "name": "Mashuai",
-        "text": "A whole kingfish roasted on a spit and served with lemony rice, found in seaside restaurants."
+        "text": "A whole kingfish roasted on a spit and served with lemony rice."
       },
       {
         "name": "Mishkak",
-        "text": "Skewers of marinated beef or chicken grilled over charcoal at evening street stalls, especially along the corniches."
+        "text": "Skewers of marinated meat grilled at street stalls, especially along the beaches."
       },
       {
         "name": "Khubz rakhal",
-        "text": "Paper-thin bread cooked on a hot iron plate, eaten at breakfast with honey, eggs or cheese."
+        "text": "Thin, round bread, eaten with honey at breakfast."
       },
       {
         "name": "Halwa and kahwa",
-        "text": "Omani halwa is a sticky, glossy sweet of sugar, ghee, saffron, rosewater and nuts, stirred for hours in big copper pans. It comes with kahwa, a light coffee spiced with cardamom, in every home and office."
+        "text": "Omani halwa is a sticky sweet of cooked sugar and nuts, often flavoured with saffron. It comes with kahwa, a coffee spiced with cardamom and served as a sign of welcome."
       }
     ],
     "phrases": {
       "language": "Arabic (Omani Arabic)",
       "intro": "English is widely spoken in hotels and towns. In Dhofar many people also speak Jibbali or Mehri, old languages of southern Arabia.",
       "items": [
-        { "phrase": "Hayyak Allah (حياك الله)", "say": "HAY-yak al-LAH", "meaning": "Welcome (\"God greet you\")" },
-        { "phrase": "Ish al-akhbar? (ايش الأخبار)", "say": "eesh al-akh-BAAR", "meaning": "What's the news? (how are you?)" },
         { "phrase": "Bikhair (بخير)", "say": "bi-KHAYR", "meaning": "Well; fine" },
         { "phrase": "Shukran (شكرا)", "say": "SHOOK-ran", "meaning": "Thank you" },
-        { "phrase": "Kam si'r hatha? (كم سعر هذا)", "say": "kam SI-er HAA-tha", "meaning": "What's the price of this?" },
+        { "phrase": "Bikam hatha? (بكم هذا)", "say": "bi-KAM HAA-tha", "meaning": "How much is this?" },
         { "phrase": "Wayn al-wadi? (وين الوادي)", "say": "wayn al-WAA-dee", "meaning": "Where's the wadi?" },
-        { "phrase": "Shway shway (شوي شوي)", "say": "SHWAY SHWAY", "meaning": "Slowly; a little" },
-        { "phrase": "Allah yisallimak (الله يسلمك)", "say": "al-LAH yi-SAL-li-mak", "meaning": "God keep you safe (a goodbye, to a man)" }
+        { "phrase": "Shway shway (شوي شوي)", "say": "SHWAY SHWAY", "meaning": "Slowly; a little" }
       ]
     }
   },
@@ -139,7 +136,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Omani rial (RO, OMR), divided into 1,000 baisa. Cards are widely taken in towns; carry cash for villages, souqs and fuel in remote areas.",
+        "text": "Omani rial (RO, OMR), divided into 1,000 baisa. Cards are hit or miss in shops, so carry cash.",
         "sources": [{ "property": "P38", "values": ["Q272290"] }]
       },
       {

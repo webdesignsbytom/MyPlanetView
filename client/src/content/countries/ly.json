@@ -163,7 +163,7 @@
       },
       {
         "key": "emergency",
-        "text": "1515 for all emergencies and 193 for an ambulance, as Wikipedia lists them; other lists differ",
+        "text": "1515 for all emergencies and 193 for an ambulance",
         "sources": [{ "property": "P2852", "values": ["Q25648835", "Q25648876", "Q25648833"] }]
       },
       {

@@ -7,7 +7,7 @@ import { ok, route } from '../mockAdapter';
 import { getDb, me, newId, saveStore } from '../store';
 import { FRIEND_TRIAL_DAYS } from '@/utils/plans/promoCodes';
 import { DAY_MS } from '@/utils/functions/time';
-import { friendsWaiting } from '../planRefunds';
+import { friendsWaiting, wasCharged } from '../planRefunds';
 
 const PER_YEAR = 12;
 const YEAR_MS = 365 * DAY_MS;
@@ -74,7 +74,7 @@ function referralView(code) {
     perYear: PER_YEAR,
     // Verified, or went on to pay (unverified is allowed: the plan page pays before the email link)
     friendsJoined: code
-      ? db.users.filter((u) => u.promoCodeId === code.id && (u.emailVerified !== false || (db.referralRewards || []).some((r) => r.friendId === u.id))).length
+      ? db.users.filter((u) => u.promoCodeId === code.id && (u.emailVerified !== false || wasCharged(u.id) || (db.referralRewards || []).some((r) => r.friendId === u.id))).length
       : 0,
     // A friend's month waits out their first payment's 14 days (docs/API.md "Give a month, get a month")
     friendsPaid: rewards.length + waiting,

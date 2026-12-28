@@ -129,7 +129,7 @@
       },
       {
         "key": "emergency",
-        "text": "1300 for an ambulance, 1730 for police and 18 for fire, as Wikipedia lists them; other lists give 1722 for police",
+        "text": "1300 for an ambulance, 1730 or 1722 for police and 18 for fire",
         "sources": [{ "property": "P2852", "values": ["Q25648870", "Q25648875", "Q25648843"] }]
       },
       {

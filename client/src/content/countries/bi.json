@@ -140,7 +140,7 @@
       },
       {
         "key": "emergency",
-        "text": "117 for police, 112 for ambulance and 118 for fire, as Wikipedia lists them; the UK government gives 112 for the police",
+        "text": "117 for police, 112 for ambulance and 118 for fire; the UK government gives 112 for the police",
         "sources": [{ "property": "P2852", "values": ["Q1061257", "Q25648804", "Q4547615"] }]
       },
       {

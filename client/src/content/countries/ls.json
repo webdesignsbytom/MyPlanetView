@@ -148,7 +148,7 @@
       },
       {
         "key": "emergency",
-        "text": "123 for police, 121 for an ambulance and 122 for fire, as Wikipedia lists them; other lists differ",
+        "text": "123 for police, 121 for an ambulance and 122 for fire",
         "sources": [{ "property": "P2852", "values": ["Q1061257", "Q2945964", "Q25648805"] }]
       },
       {
