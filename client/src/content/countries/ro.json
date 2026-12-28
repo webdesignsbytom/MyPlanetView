@@ -6,9 +6,9 @@
   "stamp": ["Bună ziua", "România"],
   "summary": "Painted monasteries, Saxon fortified churches, Carpathian bears and Danube Delta pelicans.",
   "overview": [
-    "The Carpathians bend through the middle of Romania in a great arc, and inside it lies Transylvania: the old Saxon towns of Brașov, Sibiu and Sighișoara, whose walled hilltop citadel is said to be the birthplace of Vlad the Impaler; villages such as Biertan and Viscri, gathered round fortified churches; and Bran Castle, sold as Dracula's, though its link with Vlad is thin. To the north, Maramureș keeps wooden churches with tall shingled spires, carved gateways and the Merry Cemetery at Săpânța, whose painted crosses tell the lives of the dead in pictures and verse. Bucovina, to the north-east, has monasteries such as Voroneț and Sucevița, painted inside and out in the 15th and 16th centuries.",
+    "The Carpathians bend through the middle of Romania in a great arc, and inside it lies Transylvania: the old Saxon towns of Brașov, Sibiu and Sighișoara, whose walled hilltop citadel is said to be the birthplace of Vlad the Impaler; villages such as Biertan and Viscri, gathered round fortified churches; and Bran Castle, sold as Dracula's, though its link with Vlad is thin. To the north, Maramureș keeps wooden churches with tall, slim bell towers and the Merry Cemetery at Săpânța, whose painted crosses tell the lives of the dead in pictures and verse. Bucovina, to the north-east, has monasteries such as Voroneț and Sucevița, painted inside and out in the 15th and 16th centuries.",
     "Bucharest, the capital, mixes grand boulevards, the Palace of the Parliament, one of the largest buildings in the world, and the bars of its small Old Town. In the south-east the Danube spreads into a delta of reed beds and channels, Europe's second largest after the Volga's, where boats from Tulcea go looking for pelicans and hundreds of other kinds of birds; beyond it, the Black Sea coast has busy summer resorts around Constanța. The Carpathians hold more brown bears than any other European country outside Russia, and high mountain roads such as the Transfăgărășan and the Transalpina, which snow closes for much of the year.",
-    "Trains reach most cities but are slow, and buses and minibuses fill the gaps; to see the villages, a car or a driver helps. Cards are widely taken. Bears do wander to roadsides and the edges of mountain towns: never feed them, and keep food packed away."
+    "Trains reach most cities but are slow, and buses and minibuses fill the gaps; to see the villages, a car or a driver helps. Cards are taken in the big cities and in most hotels and restaurants, but much is still paid in cash. Bears do wander to the edges of mountain towns: never feed them."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "good", "best", "best", "good", "good", "best", "good", "good", "good"],
@@ -16,38 +16,38 @@
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Frosty nights and snow in the hills. Skiing at Poiana Brașov and Sinaia, Christmas markets in Sibiu, Brașov and Bucharest, and carol singers and masked processions in the villages of the north-east around New Year."
+        "text": "Frosty nights and snow in the hills. Skiing at Poiana Brașov and Sinaia, Christmas markets in Sibiu and other cities, and carol singers and masked folk plays around Christmas and New Year."
       },
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "A changeable March, then green and warm from April. Orthodox Easter is the year's great feast, with painted eggs in Bucovina, and the Delta's birds arrive in April and May. Snow lingers on the high ridges into May."
+        "text": "Still cool in March, milder in April, and in bloom by May. Orthodox Easter brings midnight services and painted eggs. Snow lingers on the high ridges into May."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Hot on the plains, often above 30°C and sometimes near 40°C in Bucharest, with thunderstorms. The mountains are the place to be, for hiking and the high roads, while the Black Sea resorts fill in July and August."
+        "text": "Hot on the plains, often above 30°C and sometimes near 40°C in Bucharest, with thunderstorms. The mountains are the place to be, for hiking and the high roads, while the Black Sea resorts fill in summer."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September is warm and settled, the best month for many trips. October brings forest colours and cold nights; November is grey, damp and short of daylight."
+        "text": "September is warm and settled, the best month for many trips. October turns cooler, with cold nights, and November is colder still."
       }
     ],
-    "weather": "A continental climate, with hot summers, cold winters and short seasons in between. Bucharest's summer days usually reach 29–31°C, with heatwaves near 40°C; in January, days are around 2°C and nights fall to −5°C or lower. The Carpathians are cooler all year, with deep snow in winter. Rain falls mostly in late spring and early summer, often as thunderstorms. Along the Black Sea it's milder, and the water reaches about 24°C in August.",
+    "weather": "A continental climate, with hot summers and cold winters. Bucharest's summer days usually reach 30–31°C, with heatwaves near 40°C; in January, days are around 3°C and nights fall to −5°C or lower. The Carpathians are cooler all year, with frequent snow in winter. Rain falls mostly in late spring and early summer, often as thunderstorms. Along the Black Sea it's milder, and the water reaches about 24°C in August.",
     "festivals": [
       {
         "name": "Orthodox Easter",
         "place": "Across Romania",
         "when": "Usually in April or early May (2 May in 2027)",
         "months": [4, 5],
-        "text": "Midnight services end with candles carried home still lit and the greeting “Hristos a înviat!” (“Christ is risen!”). The meal that follows has red-dyed eggs, lamb and cozonac."
+        "text": "Midnight services are held by candlelight, with the greeting “Christ is risen!”. The meal that follows has dyed eggs, lamb and cozonac."
       },
       {
         "name": "Sibiu International Theatre Festival",
         "place": "Sibiu",
-        "when": "Usually in June, for about ten days",
-        "months": [6],
+        "when": "Usually in late May or June, for about ten days",
+        "months": [5, 6],
         "text": "One of Europe's biggest performing-arts festivals, filling the old town's squares and streets with theatre, dance and music, much of it free and outdoors."
       },
       {
@@ -55,51 +55,48 @@
         "place": "Sighișoara",
         "when": "Usually in late July",
         "months": [7],
-        "text": "Knights, jugglers, archers and musicians in costume take over the lanes inside the citadel walls."
+        "text": "Three days of theatre, music and craft displays inside the old citadel."
       },
       {
         "name": "Untold",
         "place": "Cluj-Napoca",
         "when": "Usually in early August",
         "months": [8],
-        "text": "One of Europe's largest electronic music festivals, held over four days around the city's Central Park and stadium."
+        "text": "Romania's largest electronic music festival, held over four days around the city's Central Park and stadium."
       },
       {
         "name": "George Enescu Festival",
         "place": "Bucharest",
-        "when": "Late August to September, in odd-numbered years",
+        "when": "Usually from late August into September",
         "months": [8, 9],
-        "text": "A month of classical concerts by leading orchestras and soloists, named after Romania's best-known composer. The next one is in 2027."
+        "text": "A month of classical concerts by leading orchestras and soloists, named after Romania's best-known composer."
       },
       {
         "name": "Great Union Day",
         "place": "Across Romania",
         "when": "1 December",
         "months": [12],
-        "text": "Romania's national day, for the union of Transylvania with Romania in 1918, with a military parade under Bucharest's Arc de Triomphe."
+        "text": "Romania's national day, for the union of Transylvania with Romania in 1918, with a military parade in Bucharest, by the Arc de Triomphe or in Constitution Square."
       }
     ],
     "regions": [
       {
         "name": "Transylvania and the Carpathians",
-        "text": "Hiking runs from about June, once the high trails are clear of snow, to September, and skiing from December to March. In Brașov and Sibiu, July and August are pleasant, around 22–25°C by day, with cool nights."
+        "text": "Hiking runs from about June, once the high trails are clear of snow, to September, and skiing from December to March. In Brașov and Sibiu, July and August are pleasant, around 23–27°C by day, with cool nights."
       },
       {
         "name": "The Danube Delta and the Black Sea",
-        "text": "Birdwatching is best in April and May and again in September and October. The beach resorts are open in summer and busiest in July and August, and mosquitoes in the Delta are fierce on summer evenings."
+        "text": "In summer, more than 320 kinds of birds are found in the Delta. The beach resorts are busiest in summer, when the sea is warmest in July and August."
       }
     ]
   },
   "culture": {
-    "greetings": "A handshake with eye contact is the usual greeting, and good friends kiss on both cheeks. Older men sometimes greet a woman with “Sărut mâna” (“I kiss your hand”), now said rather than done. Use “Domnule” (sir) and “Doamnă” (madam) with surnames until you're invited to use first names.",
+    "greetings": "A handshake is the usual greeting, and friends and family kiss on both cheeks. Older men sometimes greet a woman with “Sărut mâna” (“I kiss your hand”), and some still kiss it.",
     "etiquette": [
-      "Bring flowers in an odd number: even numbers are for funerals.",
-      "In monasteries, women are expected to wear a skirt and cover their shoulders, sometimes their hair too. Wraps are lent at the gate in Bucovina.",
-      "Saying “mulțumesc” as you hand over money can be taken to mean “keep the change”, so wait for it first if you want it.",
-      "Never feed a bear, however tame it looks by the road: it's dangerous, and it teaches them to come back.",
+      "Never feed a bear, however tame it looks: it's dangerous.",
       "Take your shoes off when you enter a home."
     ],
-    "tipping": "Waiters expect about 10%, in cash even when the bill goes on a card. Round up for taxis.",
+    "tipping": "Waiters expect about 5–10%. Round up for taxis.",
     "dress": "Layers and good walking shoes for cobbled old towns and the hills, modest clothes for churches and monasteries, and a warm jacket for mountain evenings, even in summer.",
     "food": [
       {
@@ -116,7 +113,7 @@
       },
       {
         "name": "Papanași",
-        "text": "Fried cheese doughnuts topped with sour cream and berry jam, the favourite dessert."
+        "text": "Fried cheese doughnuts topped with sour cream and jam, a traditional dessert."
       },
       {
         "name": "Cozonac",
@@ -124,7 +121,7 @@
       },
       {
         "name": "Țuică and pălincă",
-        "text": "Plum brandies. Țuică is distilled once; pălincă, from Transylvania and Maramureș, is distilled twice and much stronger."
+        "text": "Plum brandies. Țuică is distilled once or more; pălincă, from Transylvania, is distilled twice and much stronger."
       }
     ],
     "phrases": {
@@ -133,9 +130,9 @@
       "items": [
         { "phrase": "Bună!", "say": "BOO-nuh", "meaning": "Hi" },
         { "phrase": "Bună dimineața", "say": "BOO-nuh dee-mee-NYAH-tsah", "meaning": "Good morning" },
-        { "phrase": "Mersi", "say": "MER-see", "meaning": "Thanks" },
+        { "phrase": "Mersi", "say": "mer-SEE", "meaning": "Thanks" },
         { "phrase": "Te rog / Vă rog", "say": "teh ROHG / vuh ROHG", "meaning": "Please (to a friend / politely)" },
-        { "phrase": "Scuzați-mă", "say": "skoo-ZAHTS-uh-muh", "meaning": "Excuse me" },
+        { "phrase": "Scuzați-mă", "say": "skoo-ZAH-tsee-muh", "meaning": "Excuse me" },
         { "phrase": "Nu înțeleg", "say": "noo uhn-tseh-LEG", "meaning": "I don't understand" },
         { "phrase": "Poftă bună!", "say": "POF-tuh BOO-nuh", "meaning": "Enjoy your meal" },
         { "phrase": "Nota, vă rog", "say": "NOH-tah vuh ROHG", "meaning": "The bill, please" }

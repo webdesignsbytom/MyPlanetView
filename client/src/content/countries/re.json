@@ -4,11 +4,11 @@
   "status": "draft",
   "lastChecked": null,
   "stamp": ["Koman i lé ?", "La Réunion", "Bienvenue"],
-  "summary": "A French island of volcanic peaks, roadless cirques and an active volcano, made for hiking.",
+  "summary": "A French island of volcanic peaks, vast cirques and an active volcano, made for hiking.",
   "overview": [
-    "Réunion is an overseas department of France, about 175 km south-west of Mauritius, and it runs like a piece of France in the Indian Ocean: the euro, French road signs, bakeries and supermarkets. It is almost all mountain. Piton des Neiges, an extinct volcano of 3,070 m, is the highest point in the Indian Ocean, and around it lie three huge collapsed basins, the cirques of Cilaos, Salazie and Mafate, whose villages are reached by hairpin roads or, in Mafate's case, by footpaths alone. The peaks, cirques and cliffs are a World Heritage Site.",
-    "In the south-east, Piton de la Fournaise is one of the most active volcanoes in the world, erupting most years; when it's quiet, a marked path crosses its lava plain to the rim of the summit crater. Walking is what most visitors come for, on hundreds of kilometres of waymarked trails, including the long-distance GR R1 and GR R2, with mountain gîtes to sleep in. The west coast, around Saint-Gilles and L'Hermitage, has the beaches and the coral lagoons; the east is green, wet and full of waterfalls.",
-    "A hire car is the easiest way around, and the yellow Car Jaune buses link the main towns. Roads into the cirques are slow, and the one up to Cilaos has hundreds of bends. Sharks are a real danger off this coast: outside the lagoons and the supervised bathing areas, swimming and surfing are banned."
+    "Réunion is an overseas department of France, about 175–200 km south-west of Mauritius, and it runs like a piece of France in the Indian Ocean, with the euro as its currency. It is almost all mountain. Piton des Neiges, an old volcano of 3,069 m, is the island's highest point, and around it lie three huge collapsed basins, the cirques of Cilaos, Salazie and Mafate, whose villages are reached by hairpin roads or, in Mafate's case, only on foot or by helicopter. The peaks, cirques and cliffs are a World Heritage Site.",
+    "In the south-east, Piton de la Fournaise is one of the most active volcanoes in the world, erupting most years; when it's quiet, a marked path crosses its lava plain to the rim of the summit crater. Walking is one of the main draws, on almost 1,000 km of trails, including the long-distance GR R1 and GR R2, with mountain gîtes to sleep in. The west coast, around Saint-Gilles and L'Hermitage, has the beaches and the coral lagoons; the east is green and wet.",
+    "Hire cars are available, and the yellow Car Jaune buses link the main towns. Roads into the cirques are slow, and the one up to Cilaos has hundreds of bends. Sharks are a real danger off this coast, and in 2013 swimming and surfing were banned off more than half of it."
   ],
   "whenToGo": {
     "months": ["good", "avoid", "avoid", "good", "best", "best", "best", "best", "best", "best", "best", "good"],
@@ -16,99 +16,84 @@
       {
         "name": "Dry season",
         "months": [5, 6, 7, 8, 9, 10, 11],
-        "text": "Sunny days, little rain on the sheltered west coast, and the best walking weather. The coast is about 25°C; in the cirques the nights are chilly, and on the high peaks it can freeze before dawn. September to November are the driest months, and the Grand Raid runs in October."
+        "text": "Sunny days, little rain on the sheltered west coast, and the best walking weather. The coast is about 25–28°C by day; in the cirques the nights are chilly, and on the high peaks it can freeze before dawn. September to November are the driest months, and the Grand Raid runs in October."
       },
       {
         "name": "Hot, wet season",
         "months": [12, 1, 2, 3, 4],
-        "text": "Hot and humid, around 30°C on the coast, with heavy afternoon rain in the mountains and on the east side. Cyclones are a risk from about January to March, and Réunion holds world records for the most rain in a day and in a few days; trails and roads close after storms, sometimes for weeks. December and April are gentler, and the lagoon is at its warmest."
+        "text": "Hot and humid, around 30°C on the coast, with heavy afternoon rain in the mountains and on the east side. Cyclones are a risk from about December to April, and Réunion holds world records for the most rain in a day and in a few days. December and April are transition months, and the sea is at its warmest, about 27–28.5°C."
       }
     ],
-    "weather": "Tropical, but height and slope change everything. The west and south-west, sheltered from the trade winds, are dry and sunny, while the east and north-east catch the wind and get several times as much rain. The coast stays between about 25°C in winter and 30°C in summer; Cilaos, at about 1,200 m, is roughly 10°C cooler, and the high peaks see frost in winter. In most months cloud builds over the mountains by late morning, so walkers set off at dawn.",
+    "weather": "Tropical, but height and slope change everything. The west and south-west, sheltered from the trade winds, are dry and sunny, while the east and north-east catch the wind and get several times as much rain. The coast stays between about 25°C in winter and 30°C in summer; Cilaos, at about 1,200 m, averages about 12–22°C, and the high peaks see frost in winter. In most months cloud builds over the mountains by late morning, so walkers set off at dawn.",
     "festivals": [
-      {
-        "name": "Sakifo Musik Festival",
-        "place": "Saint-Pierre",
-        "when": "Usually late May or early June",
-        "months": [5, 6],
-        "text": "A weekend of music by the sea, from maloya and séga to bands from France, Africa and the other Indian Ocean islands."
-      },
       {
         "name": "Bastille Day (Fête nationale)",
         "place": "Across Réunion",
         "when": "14 July",
         "months": [7],
-        "text": "France's national day, with parades, dances and fireworks in the towns."
+        "text": "France's national day, a public holiday here as in the rest of France."
       },
       {
         "name": "Grand Raid (Diagonale des Fous)",
         "place": "Across the island",
         "when": "Usually in October",
         "months": [10],
-        "text": "A mountain race across the island of about 170 km with close to 10,000 m of climbing, which the fastest runners finish in about a day. Thousands take part, and villages turn out to cheer them through the night."
-      },
-      {
-        "name": "Dipavali",
-        "place": "Saint-André",
-        "when": "Usually in October or November",
-        "months": [10, 11],
-        "text": "The island's Tamil community celebrates the festival of light with a long parade of floats, dancers and lamps through the streets of Saint-André."
+        "text": "A mountain race across the island of about 165 km with close to 10,000 m of climbing."
       },
       {
         "name": "Fèt Kaf (Abolition of Slavery Day)",
         "place": "Across Réunion",
         "when": "20 December",
         "months": [12],
-        "text": "A public holiday kept only in Réunion, for the day in 1848 when slavery ended here, with maloya music, dancing and gatherings across the island."
+        "text": "A public holiday kept only in Réunion, for the day in 1848 when slavery ended here."
       }
     ],
     "regions": [
       {
         "name": "The west coast",
-        "text": "Saint-Gilles, L'Hermitage and La Saline: the sunny side, with the lagoons, surf schools, restaurants and most of the hotels. Very little rain from May to November."
+        "text": "Saint-Gilles and L'Hermitage: the sunny side, with the lagoons, white-sand beaches, bars and nightclubs. Very little rain from May to November."
       },
       {
         "name": "The cirques and the high peaks",
-        "text": "Cilaos for its spa, canyoning and the climb to Piton des Neiges; Salazie for waterfalls and the old Creole houses of Hell-Bourg; Mafate, reached only on foot or by helicopter, for days of walking between hamlets. Best from May to November; in the wet season, rain and landslides close trails."
+        "text": "Cilaos for its old spa and the climb to Piton des Neiges; Salazie for waterfalls and the old spa village of Hell-Bourg; Mafate, reached only on foot or by helicopter, for days of walking between hamlets. Best in the dry season, from May to November."
       },
       {
         "name": "The east, the south and the volcano",
-        "text": "The windward side: rainforest, sugar cane and waterfalls such as the Anse des Cascades. In the wild south-east, the coast road crosses the lava flows of Piton de la Fournaise down to the sea, and the road up to the Pas de Bellecombe gives the classic view over the crater. The summit paths close during eruptions."
+        "text": "The windward side: green, and wet even in the dry season. In the wild south-east, the coast road crosses the lava flows of Piton de la Fournaise down to the sea, and the road up to the Pas de Bellecombe gives the classic view over the crater. The summit paths close during eruptions."
       }
     ]
   },
   "culture": {
-    "greetings": "As in France, say \"bonjour\" when you walk into a shop, a café or a bus; friends greet each other with a kiss on each cheek. Among themselves people speak Réunion Creole, and \"Koman i lé ?\" (how are you?), answered with \"Lé la\" (fine), will earn a smile.",
+    "greetings": "As in France, greet people with \"bonjour\". Among themselves people speak Réunion Creole.",
     "etiquette": [
       "Swim only in the lagoons and supervised bathing areas: sharks have killed several people off the island.",
       "Start walks at dawn: cloud and rain usually close in over the mountains by midday, and night falls early all year.",
-      "Book mountain gîtes well ahead, above all in Mafate and below the summit of Piton des Neiges: they fill up.",
+      "Book mountain gîtes well ahead, above all the one below the summit of Piton des Neiges.",
       "When the volcano erupts, the road and trails to the crater close; check the official announcements before you go.",
-      "Take your shoes off at Tamil temples, and ask before photographing ceremonies.",
-      "Sunday is for family picnics: forest parks and beaches fill up early, and many shops close."
+      "Most shops close on Sunday."
     ],
-    "tipping": "Service is included in French bills, so a tip is never required. Leaving a few euros for good service, or rounding up a taxi fare, is appreciated.",
-    "dress": "Proper walking boots, a waterproof and a warm layer: the peaks can be near freezing at dawn when the coast is 25°C. Sun protection matters at altitude. Casual clothes in town; beachwear stays on the beach.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Proper walking boots, a waterproof and a warm layer: the peaks can be near freezing at dawn when the coast is 25°C. Sun protection matters at altitude.",
     "food": [
       {
         "name": "Cari",
-        "text": "The everyday dish: chicken, pork, fish or octopus cooked slowly with onion, garlic, ginger and turmeric (called safran here), served with rice, beans or lentils and a fiery rougail on the side."
+        "text": "One of the most common dishes: meat or fish cooked with onion, garlic, turmeric (called safran here) and often ginger, served with rice, beans or lentils and a rougail on the side."
       },
       {
         "name": "Rougail saucisses",
-        "text": "Smoked sausages simmered with tomato, onion and chilli, one of the island's best-loved meals."
+        "text": "Sausages cooked in a tomato sauce with chilli and ginger, a popular dish."
       },
       {
         "name": "Bouchons and samoussas",
-        "text": "Steamed pork dumplings from the Chinese community and crisp samosas, sold by the bagful at snack bars and eaten before dinner."
+        "text": "Steamed meat dumplings of Chinese origin and fried samosas, sold at snack bars and eaten as an aperitif."
       },
       {
         "name": "Achards",
-        "text": "Cabbage, carrots and green beans pickled with turmeric, vinegar and chilli, served with almost everything."
+        "text": "Cabbage, carrots and green beans pickled with turmeric, vinegar and chilli, a common side dish."
       },
       {
         "name": "Bourbon vanilla",
-        "text": "Vanilla was first pollinated by hand here, in 1841, by Edmond Albius, an enslaved boy of 12, and the method spread round the world. Buy pods from the farms in the east."
+        "text": "In 1841 Edmond Albius, an enslaved boy of 12, found a quick way to pollinate vanilla by hand here, and the method spread round the world. Buy pods from the farms in the east."
       },
       {
         "name": "La Dodo",
@@ -117,16 +102,13 @@
     ],
     "phrases": {
       "language": "French and Réunion Creole",
-      "intro": "French is the official language and everyone speaks it; Creole is the language of home and the street. English is limited outside the bigger hotels.",
+      "intro": "French is the official language and everyone speaks it; Creole is the language of home and the street. Few people understand English.",
       "items": [
-        { "phrase": "Bonjour", "say": "bon-ZHOOR", "meaning": "Hello (say it on entering a shop)" },
+        { "phrase": "Bonjour", "say": "bon-ZHOOR", "meaning": "Hello" },
         { "phrase": "Merci", "say": "mair-SEE", "meaning": "Thank you" },
         { "phrase": "S'il vous plaît", "say": "seel voo PLAY", "meaning": "Please" },
         { "phrase": "Pardon", "say": "par-DON", "meaning": "Sorry; excuse me" },
-        { "phrase": "Où est le sentier ?", "say": "oo ay luh sahn-TYAY", "meaning": "Where is the path?" },
-        { "phrase": "C'est loin ?", "say": "say LWAN", "meaning": "Is it far?" },
-        { "phrase": "Koman i lé ?", "say": "koh-MAHN ee LAY", "meaning": "How are you? (Creole)" },
-        { "phrase": "Lé la", "say": "lay LAH", "meaning": "I'm fine (Creole: \"it's there\")" }
+        { "phrase": "C'est loin ?", "say": "say LWAN", "meaning": "Is it far?" }
       ]
     }
   },

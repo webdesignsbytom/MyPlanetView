@@ -1169,7 +1169,7 @@ for tx, ty in ((12.5, -6.5), (47.5, -6.5), (12.5, 28.5), (47.5, 28.5)):
                 K.relief('alcTrim', fx, fy, nx, ny, -0.05, 0.13, rect(min(u0, u1), z, max(u0, u1), z + 0.62))
                 z += 0.7
                 j += 1
-    coursed_spire('slate', tx, ty, ZA0 + 25.9, 4.85, 9.5, n=10, lip=0.13, flare=1.45, rot=math.pi / 4)
+    coursed_spire('slate', tx, ty, ZA0 + 25.9, 4.85, 9.5, n=9, lip=0.24, flare=1.45, rot=math.pi / 4)
     sz = ZA0 + 25.9 + 9.5
     K.box('slate', tx - 0.28, ty - 0.28, tx + 0.28, ty + 0.28, sz - 0.6, sz + 1.4)
     lathe(f'alcBall{tx}{ty}', MATS['gilt'], [(0.0, 0.0), (0.42 * S, 0.14 * S), (0.42 * S, 0.56 * S), (0.0, 0.72 * S)], PL.p(tx, ty, sz + 1.3), segs=12, smooth=True)
@@ -1506,7 +1506,7 @@ K.people(SPOTS, PL.people_scale(1.5), seed=11)
 K.build(MATS)
 R = Matrix.Rotation(TURN, 4, 'Z')
 for ob in bpy.data.objects:
-    if ob.type == 'MESH':
+    if ob.type in ('MESH', 'CURVE'):                 # the olive trunks are curves
         ob.matrix_world = R @ ob.matrix_world
 print('HOUSES', NBIG, len(HOUSES), 'OLIVES', len(OLV), 'BOULDERS', nb)
 render('toledo')

@@ -1506,12 +1506,5 @@ R = Matrix.Rotation(TURN, 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:
     if ob.parent is None:
         ob.matrix_world = R @ ob.matrix_world
-CARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-if len(CARGS) > 4:                                                  # CHECKCROP (temporary)
-    x0_, y0_, x1_, y1_, big_ = map(float, CARGS[4].split(','))
-    rs_ = bpy.context.scene.render
-    rs_.resolution_x = rs_.resolution_y = int(big_)
-    rs_.use_border, rs_.use_crop_to_border = True, True
-    rs_.border_min_x, rs_.border_min_y, rs_.border_max_x, rs_.border_max_y = x0_, y0_, x1_, y1_
 render('spis-castle')
 log('rendered')

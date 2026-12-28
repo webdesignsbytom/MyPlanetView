@@ -1206,9 +1206,12 @@ def toompea_slope(x, y):
 wood(land, area=toompea_slope, kind='broadleaf', size=0.05, cap=150, seed=21, colours=GREENS, gaps=0.08, avoid=near_built)
 
 
+BUILT_TIGHT = [(HX0, HY0, CX1 + 1.0, CY1), (NX0 - 5.0, NYA, NX1, NYB), (DNX0, DY0, DX1, DY1), (-58.0, 19.0, -45.0, 27.0), (-35.5, 13.5, -24.0, 21.0)] + [(x0, yf, x1, yb) for x0, x1, yf, yb, *_ in HOUSES]
+
+
 def bank_wood(seed=41, cap=170):
-    """Crowns grouped down Toompea's steep bank to the rim, where the woods leave a bare lawn (they keep off slopes that steep):
-    the same soft lumpy crowns, in the same three greens, each set on the lowest ground under it."""
+    """Crowns grouped over Toompea's slopes down to the rim, where the woods leave a bare lawn (they keep off ground that steep),
+    clear of its paving: the same soft lumpy crowns, in the same three greens, each set on the lowest ground under it."""
     r_ = random.Random(seed)
     mats = [material(nm('tlBank'), c, 0.85, vary=scenery._shade(c, 0.9), vary_scale=40.0, bump=0.35, bump_scale=120.0) for c in GREENS]
     blobs = [[] for _ in GREENS]
@@ -1217,10 +1220,13 @@ def bank_wood(seed=41, cap=170):
         if placed >= cap:
             break
         x, y = r_.uniform(-1.5, 0.3), r_.uniform(-0.6, 1.5)
-        if toompea_slope(x, y) <= 0.0 or land.slope(x, y) < 0.25:
+        if toompea_slope(x, y) <= 0.0 or any(math.hypot(x / S - cx, y / S - cy) < rr for cx, cy, rr in TOP_PAVED):
             continue
         r = 0.05 * (0.6 + 0.7 * r_.random())
-        if math.hypot(x, y) + 1.35 * r > scenery.REACH - 0.02 or not land.clear(x, y, 0.5 * r) or near_built(x, y, r):
+        xm, ym, rm = x / S, y / S, r / S + 0.8
+        if any(x0 - rm < xm < x1 + rm and y0 - rm < ym < y1 + rm for x0, y0, x1, y1 in BUILT_TIGHT):
+            continue
+        if math.hypot(x, y) + 1.35 * r > scenery.REACH - 0.02 or not land.clear(x, y, 0.5 * r):
             continue
         ti = int(1.5 * (math.sin(x * 9.0 + 1.3) + math.cos(y * 7.0)) + 3.0 + r_.uniform(-0.6, 0.6)) % 3
         cz = land.ground(x, y, 0.5 * r) + r * r_.uniform(1.1, 1.35)

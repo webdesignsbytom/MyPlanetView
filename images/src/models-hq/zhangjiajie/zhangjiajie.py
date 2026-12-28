@@ -90,9 +90,9 @@ def mossy(mat, colour, amount):
     return mat
 
 
-M['zjRock'] = cavity(mossy(streaked(material('zjRock', '#ab9f89', 0.9, vary='#bdb29d', vary_scale=0.12 / S, bump=0.55, bump_scale=0.8 / S),
-                                    (('#5c5851', 2.2, 26.0, 0.52, 0.70, 0.62), ('#cbc3b0', 3.2, 14.0, 0.50, 0.68, 0.5),
-                                     ('#a98761', 9.0, 22.0, 0.60, 0.74, 0.32), ('#474b3c', 1.5, 9.0, 0.63, 0.76, 0.42))),
+M['zjRock'] = cavity(mossy(streaked(material('zjRock', '#a6987f', 0.9, vary='#bbae96', vary_scale=0.12 / S, bump=0.6, bump_scale=0.8 / S),
+                                    (('#5a554d', 2.0, 24.0, 0.46, 0.66, 0.8), ('#cfc7b3', 3.0, 12.0, 0.50, 0.66, 0.55),
+                                     ('#a7825a', 8.0, 20.0, 0.56, 0.72, 0.45), ('#3f4436', 1.3, 8.0, 0.58, 0.74, 0.6))),
                              '#617241', 0.75), 1.6 * S, 0.5)
 
 
@@ -132,7 +132,7 @@ SHRUB = [material(f'zjShrub{k}', c, 0.85, vary=v, vary_scale=0.25 / S, bump=0.4,
          for k, (c, v) in enumerate((('#54803c', '#5d8943'), ('#6a9446', '#729c4c')))]
 M['zjBoulder'] = cavity(material('zjBoulder', '#a7a092', 0.85, vary='#b8b2a5', vary_scale=0.5 / S, bump=0.4, bump_scale=1.5 / S), 0.6 * S, 0.6)
 ROLES = {
-    'steel': material('zjSteel', '#b6bbbd', 0.42, vary='#a9aeb0', vary_scale=0.3 / S, metallic=0.3),
+    'steel': material('zjSteel', '#8e979b', 0.42, vary='#858e92', vary_scale=0.3 / S, metallic=0.35),
     'glass': material('zjGlass', '#4f7487', 0.22, vary='#5b8296', vary_scale=0.2 / S, metallic=0.15, coat=0.35),
     'car': material('zjCar', '#efefea', 0.5),
     'carGlass': material('zjCarGlass', '#8fb5c6', 0.18, vary='#a3c4d2', vary_scale=0.6 / S, metallic=0.1, coat=0.4),
@@ -237,13 +237,13 @@ def outline(rect, off, ch, jit, cut, inset):
         span = L - ca - cb
         row = [(ca, 0.0)]
         if cut[i] is None:
-            row += [(ca + span * 0.33, jit[i][0]), (ca + span * 0.67, jit[i][1])]
+            row += [(ca + span * f, j) for f, j in zip((0.2, 0.4, 0.6, 0.8), jit[i])]
         else:
             f, hw, dep = cut[i]
             hw = min(hw, span * 0.12)
             t = ca + span * f
-            row += [(ca + span * 0.17, jit[i][0]), (t - hw, 0.0), (t - hw * 0.3, -dep), (t + hw * 0.3, -dep), (t + hw, 0.0),
-                    (ca + span * 0.83, jit[i][1])]
+            row += [(ca + span * 0.1, jit[i][0]), (ca + span * 0.25, jit[i][1]), (t - hw, 0.0), (t - hw * 0.3, -dep), (t + hw * 0.3, -dep),
+                    (t + hw, 0.0), (ca + span * 0.75, jit[i][2]), (ca + span * 0.9, jit[i][3])]
         row.append((L - cb, 0.0))
         pts += [(ax + dx * t + nx * n_, ay + dy * t + ny * n_) for t, n_ in row]
     return pts
@@ -275,8 +275,8 @@ def rock_column(tw, rect, beds, seams, top, ext, rr, clamp=None, crown='rough', 
     cj = [rr.uniform(1.0, 2.1) for _ in range(4)]
     cuts = []
     for i in range(4):
-        if clefts and ext[i] and i not in clamp and Ls[i] > 7.0 and rr.random() < 0.8:
-            cuts.append((rr.uniform(0.4, 0.6), rr.uniform(0.6, 1.1), rr.uniform(1.0, 2.0), rr.uniform(-6.0, top * 0.35), rr.uniform(top * 0.55, top + 6.0)))
+        if clefts and ext[i] and i not in clamp and Ls[i] > 6.0 and rr.random() < 0.85:
+            cuts.append((rr.uniform(0.4, 0.6), rr.uniform(0.6, 1.1), rr.uniform(1.3, 2.4), rr.uniform(-6.0, top * 0.3), rr.uniform(top * 0.6, top + 6.0)))
         else:
             cuts.append(None)
     zs, ss = [], []
@@ -303,14 +303,14 @@ def rock_column(tw, rect, beds, seams, top, ext, rr, clamp=None, crown='rough', 
         new = []
         for i in range(4):
             if ext[i]:
-                o = 0.55 * off[i] + 0.45 * 0.25 + rr.gauss(0.0, 0.45)
-                if rr.random() < 0.13:
+                o = 0.7 * off[i] + 0.3 * 0.25 + rr.gauss(0.0, 0.26)
+                if rr.random() < 0.07:
                     o += rr.uniform(0.7, 1.3)          # a bed standing out: a ledge on it, an overhang under it
                 new.append(lim(i, o))
             else:
                 new.append(rr.gauss(0.0, 0.05))
         off = new
-        oc = [lim(i, off[i] + rr.uniform(-0.3, 0.3)) if ext[i] else off[i] for i in range(4)]
+        oc = [lim(i, off[i] + rr.uniform(-0.2, 0.2)) if ext[i] else off[i] for i in range(4)]
         ch = []
         for c in range(4):
             if kind[c] == 'outer':
@@ -319,7 +319,7 @@ def rock_column(tw, rect, beds, seams, top, ext, rr, clamp=None, crown='rough', 
                 ch.append(max(0.5, cj[c] + rr.gauss(0.0, 0.15)))
             else:
                 ch.append(0.3)
-        jit = [(rr.gauss(0.0, 0.2), rr.gauss(0.0, 0.2)) if ext[i] and i not in clamp else (0.0, 0.0) for i in range(4)]
+        jit = [tuple(rr.gauss(0.0, 0.24) for _ in range(4)) if ext[i] and i not in clamp else (0.0,) * 4 for i in range(4)]
         cut = [None if c is None else (c[0], c[1], c[2] if c[3] <= (zb + zt) / 2 <= c[4] else 0.0) for c in cuts]
         if k == 0:
             ring(zb, off, ch, jit, cut, 0.0)
@@ -337,13 +337,20 @@ def rock_column(tw, rect, beds, seams, top, ext, rr, clamp=None, crown='rough', 
                     wx, wy = tw(lx, ly, zb)
                     qx, qy = tw(lx + nx, ly + ny, zb)
                     LEDGES.append((wx, wy, zb, qx - wx, qy - wy, prev[i] - off[i]))
-        if zt - zb > 5.0:
-            jit2 = [(a + rr.gauss(0.0, 0.12), b + rr.gauss(0.0, 0.12)) if ext[i] and i not in clamp else (a, b) for i, (a, b) in enumerate(jit)]
+        if zt - zb > 3.0:
+            jit2 = [tuple(a + rr.gauss(0.0, 0.16) for a in j) if ext[i] and i not in clamp else j for i, j in enumerate(jit)]
             ring((zb + zt) / 2, [(off[i] + oc[i]) / 2 for i in range(4)], ch, jit2, cut, 0.0, 0.08)
         ring(zt, oc, ch, jit, cut, 0.0)
         for i, c in enumerate(cut):
-            if c is not None and c[2] > 0.0 and plants[i] and zt > 6.0 and rr.random() < 0.14:
+            if c is not None and c[2] > 0.0 and plants[i] and zt > 6.0 and rr.random() < 0.25:
                 lx, ly = side_point(rect, i, cuts[i][0], -c[2] * 0.3)
+                nx, ny = SIDE[i][2]
+                z = rr.uniform(zb + 0.5, zt - 0.3)
+                wx, wy = tw(lx, ly, z)
+                qx, qy = tw(lx + nx, ly + ny, z)
+                CLEFTS.append((wx, wy, z, qx - wx, qy - wy))
+            if ext[i] and plants[i] and zt > 8.0 and rr.random() < 0.06:  # a tuft rooted in a crack of the face
+                lx, ly = side_point(rect, i, rr.uniform(0.15, 0.85), off[i] - 0.15)
                 nx, ny = SIDE[i][2]
                 z = rr.uniform(zb + 0.5, zt - 0.3)
                 wx, wy = tw(lx, ly, z)
@@ -392,11 +399,11 @@ def bedding(rr, h):
     z = rr.uniform(1.5, 4.0)
     while z < h + 6.0:
         beds.append(z)
-        z += rr.uniform(3.2, 8.5)
+        z += rr.uniform(4.0, 10.5)
     seams = [0.0]
     for _ in beds[1:]:
         p = rr.random()
-        seams.append(0.12 if p < 0.3 else (rr.uniform(0.3, 0.55) if p < 0.8 else rr.uniform(0.7, 1.0)))
+        seams.append(0.1 if p < 0.45 else (rr.uniform(0.25, 0.45) if p < 0.85 else rr.uniform(0.6, 0.9)))
     return beds, seams
 
 
@@ -913,9 +920,9 @@ for x, y, z, nx, ny, width in LEDGES:                                   # plants
     if not keep_clear(x, y, z):
         continue
     p = vr.random()
-    if p < 0.1 and width > 0.8:
+    if p < 0.16 and width > 0.7:
         pine(x, y, z, vr.uniform(3.0, 5.5), nx, ny, vr.randrange(10 ** 6))
-    elif p < 0.5:
+    elif p < 0.8:
         shrub(x, y, z - 0.15, vr.uniform(0.6, 1.2) * min(1.6, 0.6 + width), vr)
 for x, y, z, nx, ny in CLEFTS:                                          # and to the clefts
     if keep_clear(x, y, z):
@@ -1013,4 +1020,9 @@ K.people(spots, PL.people_scale(1.5), seed=5150)
 K.build(ROLES)
 print('ZJ counts: ledges', len(LEDGES), 'clefts', len(CLEFTS), 'tops', len(TOPS), 'trees', len(placed),
       'pads', sum(len(p) for p in PADS), 'crowns', sum(len(c) for c in CROWNS))
+CROP = os.environ.get('ZJ_CROP')
+if CROP:
+    sc = bpy.context.scene
+    sc.render.use_border, sc.render.use_crop_to_border = True, True
+    sc.render.border_min_x, sc.render.border_min_y, sc.render.border_max_x, sc.render.border_max_y = (float(q) for q in CROP.split(','))
 render('zhangjiajie')

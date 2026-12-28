@@ -15727,9 +15727,9 @@ export const LANDMARK_MODELS = [
     longitude: 175.58333,
     maps: ['NZ'],
     landmark: 'Q202845',
-    aspect: 1.7983,
-    size: 0.607,
-    anchor: [0.5, 0.4815],
+    aspect: 1.9182,
+    size: 0.569,
+    anchor: [0.5, 0.4474],
     images: {
       160: new URL('../../assets/map/landmarkModels/tongariro-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/tongariro-320.webp', import.meta.url).href,

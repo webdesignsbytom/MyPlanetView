@@ -518,20 +518,44 @@ def cut(bm, cutter):
     return out
 
 
-def clothe(bm, h, R, off, cave=None):
-    """Clothes a tower in forest: a velvety shell of small crowns following the rock, and bare limestone,
-    fluted by the rain, on its sheerest faces in tall streaks, under every overhang and in a band over the
-    water; with `cave` (its mouth (x, y), width, height) the tunnel's walls bare and untouched."""
+def clump(p, nrm, r, rnd, hang=False):
+    """A clump of shrubs and small trees clinging to the rock at p (metres), facing nrm: a soft blob with
+    lesser ones round it along the face, each sunk a little into the rock."""
+    tone = rnd.randrange(3)
+    t1 = nrm.cross(Vector((0.0, 0.0, 1.0)))
+    t1 = t1.normalized() if t1.length > 0.3 else Vector((1.0, 0.0, 0.0))
+    t2 = nrm.cross(t1).normalized()
+    CROWNS[tone].append((PL.p(*(p + nrm * 0.22 * r)), 0.62 * r * S, 0.9))
+    for _ in range(rnd.randint(4, 6)):
+        a, o = rnd.uniform(0, TAU), rnd.uniform(0.4, 0.85) * r
+        q = p + (t1 * math.cos(a) + t2 * math.sin(a)) * o + nrm * rnd.uniform(0.0, 0.2) * r
+        CROWNS[(tone + rnd.choice((0, 0, 1))) % 3].append((PL.p(*q), rnd.uniform(0.4, 0.58) * r * S, rnd.uniform(0.8, 0.95)))
+    if hang:                                                                 # on a sheer face a short broken drape below it
+        for o, rr in ((0.85, 0.46), (1.5, 0.34))[:rnd.randint(1, 2)]:
+            q = p + t2 * o * r + t1 * rnd.uniform(-0.2, 0.2) * r + nrm * 0.05 * r
+            CROWNS[tone].append((PL.p(*q), rr * r * S, 0.95))
+
+
+def clothe(bm, h, R, off, seed, cave=None):
+    """Clothes a tower in what grows on it: a low velvety cover of small crowns on its tops and the tops of
+    its ledges, in broken patches clinging in the cracks of the sheer walls, and clumps of shrubs and small
+    trees sitting on them all; between them bare limestone, fluted by the rain, under every overhang and
+    in a band over the water. With `cave` (its mouth (x, y), width, height) the tunnel's walls stay bare."""
     bm.normal_update()
     lay = {k: bm.verts.layers.float.new(k) for k in ('forest', 'wet', 'cave')}
-    moves = []
+    small = sst(11.0, 5.0, R)                                                    # slim towers show more of their rock
+    sp = 4.6 - 1.2 * small                                                       # the clumps' spacing
+    moves, spots = [], {}
+    cr = random.Random(seed * 31 + 7)
     for v in bm.verts:
         X, Y, Z = v.co.x / S, v.co.y / S, (v.co.z - G) / S
         n = v.normal
-        steep = sst(0.5, 0.15, n.z)
-        streak = noise.noise(Vector((X / 4.0, Y / 4.0, Z / 40.0)) + off)
-        small = sst(11.0, 5.0, R)                                                # slim towers show more of their rock
-        bare = sst(-0.08 - 0.3 * small, 0.12 - 0.3 * small, streak) * steep * sst(0.9 + 0.06 * small, 0.55 + 0.2 * small, Z / h)
+        up = sst(0.3, 0.62, n.z)                                                 # the tops, and the ledges' tops
+        summit = sst(0.84, 0.95, Z / h)
+        gully = flutes(X, Y, Z, off * 1.3, 2.4, 9.0)
+        patch = noise.noise(Vector((X / 4.2, Y / 4.2, Z / 6.0)) + off * 1.9) + 0.3 * gully
+        cling = sst(0.16 + 0.1 * small, 0.3 + 0.1 * small, patch)              # broken patches in the cracks
+        bare = 1.0 - max(up, cling, summit)
         zf = 2.8 + 4.5 * max(0.0, noise.noise(Vector((X / 11.0, Y / 11.0, 0.5)) + off))
         c = max(sst(zf + 1.2, zf - 0.3, Z), sst(-0.08, -0.35, n.z), bare)
         inside, damp = 0.0, 1.0
@@ -546,15 +570,28 @@ def clothe(bm, h, R, off, cave=None):
             else:
                 damp = sst(0.8, 3.5, max(edge, -s - 2.0))
             c = max(c, 1.0 - sst(3.0, 8.0, max(edge, -s)))
-        forest, thick = 1.0 - sst(0.4, 0.6, c), 1.0 - sst(0.15, 0.85, c)
-        crowns = 0.62 * dome(X, Y, Z, 3.0, off) + 0.38 * dome(X, Y, Z, 1.5, off * 1.7)
+        forest, thick = 1.0 - sst(0.4, 0.6, c), 1.0 - sst(0.3, 0.7, c)
+        crowns = 0.62 * dome(X, Y, Z, 2.6, off) + 0.38 * dome(X, Y, Z, 1.3, off * 1.7)
         rock = -0.75 * flutes(X, Y, Z, off, 2.0, 24.0) - 1.1 * flutes(X, Y, Z, off * 0.6, 5.5, 40.0)
-        moves.append(n * (thick * (0.35 + 1.15 * crowns) + (1.0 - thick) * rock) * damp * S)
+        moves.append(n * (thick * (0.2 + 0.85 * crowns) + (1.0 - thick) * rock) * damp * S)
         v[lay['forest']] = forest
         v[lay['wet']] = sst(1.7, 0.4, Z) * (1.0 - inside)
         v[lay['cave']] = inside * 0.35
+        if forest > 0.9 and max(up, summit, cling) > 0.95 and damp > 0.9 and Z > zf + 2.0:                        # one clump at most in each cell, picked at random
+            key = (round(X / sp), round(Y / sp), round(Z / sp))
+            cnt, _ = spots.get(key, (0, None))
+            if cr.random() * (cnt + 1) < 1.0:
+                spots[key] = (cnt + 1, (v, n.copy(), max(up, summit)))
+            else:
+                spots[key] = (cnt + 1, spots[key][1])
     for v, mv in zip(bm.verts, moves):
         v.co += mv
+    for key in sorted(spots):
+        v, n, flat = spots[key][1]
+        if cr.random() > 0.35 + 0.3 * flat:                                    # fewer on the sheer faces than on the ledges and tops
+            continue
+        p = Vector((v.co.x / S, v.co.y / S, (v.co.z - G) / S))
+        clump(p, n, cr.uniform(1.6, 2.6) * (1.0 - 0.3 * small), cr, hang=n.z < 0.3)
 
 
 CAVE = None
@@ -569,7 +606,7 @@ for k, (cx, cy, R, h, ex, rot, wall, lean, seed) in enumerate(TOWERS):
         cave = ((mx, my), 11.0, 6.0)
         CAVE = cave
         bm = cut(bm, cave_cutter(mx, my, 11.0, 6.0))
-    clothe(bm, h, R, off, cave)
+    clothe(bm, h, R, off, seed, cave)
     multi(f'taTower{k}', bm, [M['taKarst']], smooth=True)
 
 
@@ -1017,4 +1054,8 @@ for role, bm in ROUND.items():
 for k, blobs in enumerate(CROWNS):
     if blobs:
         blob_cloud(f'taCrowns{k}', TONES[k], blobs, subdivisions=2)
+if os.environ.get('TA_CROP'):  # TEMP
+    SCENE.render.use_border = True  # TEMP
+    SCENE.render.use_crop_to_border = True  # TEMP
+    (SCENE.render.border_min_x, SCENE.render.border_min_y, SCENE.render.border_max_x, SCENE.render.border_max_y) = map(float, os.environ['TA_CROP'].split(','))  # TEMP
 render('trang-an')
