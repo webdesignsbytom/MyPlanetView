@@ -1081,9 +1081,4 @@ K.people(spots, PL.people_scale(1.5), seed=5150)
 K.build(ROLES)
 print('ZJ counts: ledges', len(LEDGES), 'clefts', len(CLEFTS), 'tops', len(TOPS), 'trees', len(placed),
       'pads', sum(len(p) for p in PADS), 'crowns', sum(len(c) for c in CROWNS))
-CROP = os.environ.get('ZJ_CROP')
-if CROP:
-    sc = bpy.context.scene
-    sc.render.use_border, sc.render.use_crop_to_border = True, True
-    sc.render.border_min_x, sc.render.border_min_y, sc.render.border_max_x, sc.render.border_max_y = (float(q) for q in CROP.split(','))
 render('zhangjiajie')

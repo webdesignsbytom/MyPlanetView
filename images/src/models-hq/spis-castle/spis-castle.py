@@ -29,8 +29,8 @@ T0 = time.time()
 setup(base=False)
 BEFORE = set(bpy.data.objects)
 rng = random.Random(1209)
-S = 0.021
-OX, OY = 1.0, 14.0                                                    # the plan sits a little forward of the tile's middle
+S = 0.018
+OX, OY = -4.0, 2.0                                                    # room all round for the hill's slopes
 PL = Plan(S, origin=(OX, OY))
 K = Kit(PL)
 UID = itertools.count()
@@ -48,6 +48,7 @@ def log(msg):
 # ------------------------------------------------------------------ materials
 M['spStone'] = cavity(rubble('spStone', '#d9d1be', '#a99f8a', 0.8, 0.4, S, vary='#c8bfa9', joint=0.07), 0.025, 0.5)
 M['spRuin'] = cavity(rubble('spRuin', '#d4cab4', '#a29781', 0.7, 0.36, S, vary='#c2b8a0', joint=0.08), 0.025, 0.5)
+M['spQuoin'] = cavity(material('spQuoin', '#d5ccb8', 0.8, vary='#cac0ab', vary_scale=30, bump=0.05, bump_scale=200), 0.025, 0.5)
 M['spDress'] = cavity(material('spDress', '#ebe5d6', 0.7, vary='#dfd8c6', vary_scale=30, bump=0.05, bump_scale=200), 0.02, 0.55)
 M['spReveal'] = cavity(material('spReveal', '#c2b8a3', 0.85, vary='#b5ab95', vary_scale=25, bump=0.05, bump_scale=200), 0.02, 0.55)
 M['spGlass'] = material('spGlass', '#3d4a56', 0.35, vary='#495866', vary_scale=8)
@@ -60,7 +61,7 @@ M['spGrass'] = material('spGrass', '#7aab48', 0.9, vary='#6a9a3f', vary_scale=6,
 M['spCourt'] = material('spCourt', '#86b452', 0.9, vary='#78a448', vary_scale=7, bump=0.12, bump_scale=320)
 
 ROLES = {'stone': M['spStone'], 'ruin': M['spRuin'], 'dress': M['spDress'], 'reveal': M['spReveal'], 'glass': M['spGlass'],
-         'dark': M['spDark'], 'door': M['spDoor'], 'tile': M['spTile'], 'ridge': M['spRidge'], 'path': M['spPath']}
+         'dark': M['spDark'], 'door': M['spDoor'], 'tile': M['spTile'], 'ridge': M['spRidge'], 'path': M['spPath'], 'quoin': M['spQuoin']}
 ORDER = list(ROLES)
 MATS = [ROLES[r] for r in ORDER]
 
@@ -75,14 +76,17 @@ U = ccw([(-51.5, 3.0), (-42.0, -20.0), (-32.0, -24.0), (-23.0, -20.0), (-20.0, -
 MC = ccw([(-23.0, -20.0), (-12.0, -27.0), (-1.0, -24.0), (1.0, -18.0), (1.0, 12.0), (-3.0, 17.5), (-25.0, 17.5), (-21.0, 8.0), (-20.0, -8.0)])
 LW = ccw([(1.0, -18.0), (7.0, -29.0), (19.0, -35.0), (33.0, -36.0), (45.0, -31.0), (51.5, -21.0), (54.0, -8.0), (52.0, 4.0), (47.0, 13.0),
           (37.0, 19.0), (24.0, 20.0), (11.0, 17.0), (1.0, 12.0)])
-HC_U = [16.0, 15.0, 13.0, 7.0, 6.0, 6.0, 9.0, 13.0, 16.0]          # each vertex's cliff height
-HC_M = [8.0, 6.0, 4.0, 3.0, 3.0, 4.0, 6.0, 0.0, 0.0]
-HC_L = [2.0, 5.0, 5.0, 4.0, 5.0, 3.0, 0.5, 3.0, 3.0, 2.0, 2.0, 2.0, 2.0]
-TU, TM = 25.5, 20.5
+HC_U = [18.0, 17.0, 15.0, 7.0, 6.0, 6.0, 9.0, 15.0, 18.0]          # each vertex's cliff height
+HC_M = [9.0, 8.0, 5.0, 3.0, 3.0, 4.0, 6.0, 0.0, 0.0]
+HC_L = [3.0, 6.0, 7.0, 5.0, 2.5, 1.0, 0.0, 1.0, 3.0, 3.0, 3.0, 3.0, 3.0]
+SF_L = [1.0, 1.0, 1.0, 1.0, 1.6, 2.6, 3.2, 2.6, 1.4, 1.0, 1.0, 1.0, 1.0]  # how gently the ground falls away (the gate's apron)
+TU, TM = 35.5, 30.5                                                     # the summit and the middle castle; the lower bailey
+                                                                        # slopes from 26.5 m by the middle castle down to the east
 
 
 # ------------------------------------------------------------------ the hill, worked out on a grid in metres
-EXT, NG = 76.0, 1015
+EXT = PLINTH_R / S + 4.0
+NG = int(2 * EXT / 0.15) + 1
 LOC = np.linspace(-EXT, EXT, NG)
 STEP = float(LOC[1] - LOC[0])
 X, Y = np.meshgrid(OX + LOC, OY + LOC)
@@ -145,13 +149,14 @@ class Plateau:
     back into the face below the brink, the cliff's height changing along it; under the cliff a grassy
     slope easing out to the turf."""
 
-    def __init__(self, poly, top, hc, seed, hard=0.7):
+    def __init__(self, poly, top, hc, seed, hard=0.7, soft=None):
         self.d, self.s, total = sdf(poly)
         cum = [0.0]
         for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
             cum.append(cum[-1] + math.hypot(bx - ax, by - ay))
         tab = lambda wave, sd: np.interp(self.s, *ring_noise(total, wave, sd))
         self.hc = np.interp(self.s, cum, list(hc) + [hc[0]]) * (0.95 + 0.45 * tab(11.0, seed))
+        self.sf = np.interp(self.s, cum, list(soft) + [soft[0]]) if soft else np.ones(X.shape)
         g1, g2, g3 = tab(5.0, seed + 1.3), tab(1.8, seed + 2.7), tab(0.9, seed + 3.9)
         self.gul = 1.6 * sst_np(0.05, 0.35, g1) + 0.7 * sst_np(0.1, 0.4, g2) + 0.3 * (g3 + 0.6)
         self.dip = 1.2 * tab(16.0, seed + 4.1)
@@ -173,6 +178,7 @@ class Plateau:
     def solve(self, slope_noise):
         out = self.d > 0.0
         dd, T, Hc, dip, gul, sn, so = self.d[out], self.top[out], self.hc[out], self.dip[out], self.gul[out], slope_noise[out], self.s[out]
+        sf = self.sf[out]
         base = np.interp(dip, self.bq, self.bc)
         lo, hi = np.zeros_like(dd), np.maximum(T, 0.01)
         for _ in range(24):
@@ -184,7 +190,7 @@ class Plateau:
             bedi = np.searchsorted(self.bq, qc + dip) - 1
             blen = 2.2 + 2.6 * hash2(bedi, 3.1)
             jit = 1.4 * (hash2(bedi, np.floor((so + 5.3 * bedi) / blen)) - 0.35) * sst_np(0.4, 1.6, mid) * (mid < Hc)
-            f = (np.interp(qc + dip, self.bq, self.bc) - base + jit + gul * sst_np(0.5, 3.0, mid) * (1.0 - 0.85 * sst_np(0.0, 7.0, e)) + 1.0 * e + 0.035 * e * e
+            f = (np.interp(qc + dip, self.bq, self.bc) - base + jit + gul * sst_np(0.5, 3.0, mid) * (1.0 - 0.85 * sst_np(0.0, 7.0, e)) + sf * (1.0 * e + 0.035 * e * e)
                  + sn * sst_np(0.0, 6.0, e))
             ok = f >= dd
             hi = np.where(ok, mid, hi)
@@ -201,7 +207,7 @@ class Plateau:
 NZ1 = noise_grid(1.0 / 18.0, 1.7)
 pu = Plateau(U, TU + 0.5 * NZ1, HC_U, 11, hard=0.78)
 pm = Plateau(MC, TM + 0.3 * NZ1, HC_M, 23)
-pl_ = Plateau(LW, 17.5 - 0.1 * X + 0.4 * NZ1, HC_L, 37)
+pl_ = Plateau(LW, 26.5 - 0.27 * (X - 1.0) + 0.06 * (Y + 8.0) + 0.4 * NZ1, HC_L, 37, soft=SF_L)
 SN = 2.5 * noise_grid(1.0 / 15.0, 5.5)
 hu, ru, bu = pu.solve(SN)
 hm, rm, bm_ = pm.solve(SN)
@@ -216,6 +222,72 @@ lim = 1.2 * (RIM_M - RR)
 kk = 2.0
 hh = np.clip(kk - np.abs(HG - lim), 0.0, None) / kk
 HG = np.maximum(np.minimum(HG, lim) - hh * hh * kk * 0.25, 0.0)
+
+
+# -- the road: out of the lower gate, down the bailey's east flank and across the front slope to the turf;
+#    a masonry ramp where it runs above the ground by the gate, terraced into the slope (cut and banked) below
+def spline(ctrl, step=0.8):
+    out = []
+    for i in range(len(ctrl) - 1):
+        (x0, y0), (x1, y1) = ctrl[i], ctrl[i + 1]
+        (xp, yp), (xn, yn) = ctrl[max(0, i - 1)], ctrl[min(len(ctrl) - 1, i + 2)]
+        n = max(2, int(math.hypot(x1 - x0, y1 - y0) / step))
+        for k in range(n):
+            t = k / n
+            t2, t3 = t * t, t * t * t
+            out.append((0.5 * ((2 * x0) + (-xp + x1) * t + (2 * xp - 5 * x0 + 4 * x1 - xn) * t2 + (-xp + 3 * x0 - 3 * x1 + xn) * t3),
+                        0.5 * ((2 * y0) + (-yp + y1) * t + (2 * yp - 5 * y0 + 4 * y1 - yn) * t2 + (-yp + 3 * y0 - 3 * y1 + yn) * t3)))
+    out.append(ctrl[-1])
+    return out
+
+
+def hg_at(x, y):
+    fx = min(NG - 1.001, max(0.0, (x - OX + EXT) / STEP))
+    fy = min(NG - 1.001, max(0.0, (y - OY + EXT) / STEP))
+    i, j = int(fx), int(fy)
+    tx, ty = fx - i, fy - j
+    return float((HG[j, i] * (1 - tx) + HG[j, i + 1] * tx) * (1 - ty) + (HG[j + 1, i] * (1 - tx) + HG[j + 1, i + 1] * tx) * ty)
+
+
+GR = ccw(offset_outline(LW, -1.6))
+GN = []
+for a_, b_ in ((GR[5], GR[6]), (GR[6], GR[7])):
+    l_ = math.hypot(b_[0] - a_[0], b_[1] - a_[1])
+    GN.append(((b_[1] - a_[1]) / l_, -(b_[0] - a_[0]) / l_))
+gnx, gny = GN[0][0] + GN[1][0], GN[0][1] + GN[1][1]
+gnx, gny = gnx / math.hypot(gnx, gny), gny / math.hypot(gnx, gny)
+GX, GY = GR[6]
+RW = 3.6                                                                # the road's width between its edges
+ROAD = spline([(GX + gnx * 5.6, GY + gny * 5.6), (GX + gnx * 8.8, GY + gny * 8.8), (62.0, -13.5), (61.0, -19.5), (58.6, -25.5),
+               (55.0, -32.0), (50.1, -37.6), (42.0, -43.5), (34.0, -50.0), (26.0, -56.0), (18.0, -62.0), (12.5, -70.0), (8.5, -76.5)])
+RCUM = [0.0]
+for (ax_, ay_), (bx_, by_) in zip(ROAD, ROAD[1:]):
+    RCUM.append(RCUM[-1] + math.hypot(bx_ - ax_, by_ - ay_))
+ZG = [hg_at(x, y) for x, y in ROAD]
+ZS = [sum(ZG[max(0, k - 7):k + 8]) / len(ZG[max(0, k - 7):k + 8]) for k in range(len(ZG))]
+LGZ0 = hg_at(GX, GY)
+ZR = [max(z, LGZ0 - 0.22 * sv) for z, sv in zip(ZS, RCUM)]
+MASON = [zr - zg > 0.5 for zr, zg in zip(ZR, ZG)]
+best_ = np.full(HG.shape, 1e9)
+kbest_ = np.full(HG.shape, -1)
+for k, (x, y) in enumerate(ROAD):
+    i0, i1 = max(0, int((x - OX + EXT - 9.0) / STEP)), min(NG, int((x - OX + EXT + 9.0) / STEP) + 1)
+    j0, j1 = max(0, int((y - OY + EXT - 9.0) / STEP)), min(NG, int((y - OY + EXT + 9.0) / STEP) + 1)
+    d_ = np.hypot(X[j0:j1, i0:i1] - x, Y[j0:j1, i0:i1] - y)
+    b_ = best_[j0:j1, i0:i1]
+    kb_ = kbest_[j0:j1, i0:i1]
+    m_ = d_ < b_
+    b_[m_] = d_[m_]
+    kb_[m_] = k
+ok_ = (kbest_ >= 0) & ~INSIDE
+ok_[ok_] = ~np.array(MASON)[kbest_[ok_]]
+tgt_ = np.array(ZR)[np.clip(kbest_, 0, None)]
+dif_ = HG - tgt_
+sh_ = 0.8 + np.abs(dif_) / 0.9
+w2_ = RW / 2 + 0.35
+cut_ = ok_ & (best_ < w2_ + sh_)
+HG = np.where(cut_, tgt_ + dif_ * sst_np(0.0, 1.0, (best_ - w2_) / sh_), HG)
+ROCKG = ROCKG & ~cut_
 CL = ROCKG.astype(float)
 for ax_ in (0, 1):                                                     # the cliffs' mask, softened
     CL = sum(np.roll(CL, k, axis=ax_) for k in range(-3, 4)) / 7.0
@@ -771,8 +843,8 @@ class Bld:
             while z + course < z1:
                 long_ = 0.95 if alt % 2 == 0 else 0.55
                 # on the face before the corner (ending at it) and the one after (starting from it)
-                wbox(tg('dress'), x, y, nx0, ny0, 0.0, long_, -0.06, 0.07, z + 0.02, z + course - 0.02)
-                wbox(tg('dress'), x, y, nx1, ny1, -(0.55 if alt % 2 == 0 else 0.95), 0.0, -0.06, 0.075, z + 0.02, z + course - 0.02)
+                wbox(tg('quoin'), x, y, nx0, ny0, 0.0, long_, -0.06, 0.035, z + 0.02, z + course - 0.02)
+                wbox(tg('quoin'), x, y, nx1, ny1, -(0.55 if alt % 2 == 0 else 0.95), 0.0, -0.06, 0.04, z + 0.02, z + course - 0.02)
                 z += course
                 alt += 1
 
@@ -1415,9 +1487,6 @@ lg.cv.build()
 lg.quoins(LGZ - 2.0, TOP_LG - 0.2)
 solid(tg('stone'), lg.i, LGZ - 0.6, LGZ - 0.04)
 crown(lg.o, TOP_LG)
-g_end = Hm(x + nx * 13.0, y + ny * 13.0)
-side(tg('stone'), x, y, nx, ny, 3.8, [(5.5, min(LGZ, g_end) - 3.0), (13.0, min(LGZ, g_end) - 3.0), (13.0, g_end + 0.08), (5.5, LGZ - 0.04)])
-GATE_OUT = (x + nx * 13.4, y + ny * 13.4)
 
 # -- the foundations of the round building in the middle, and of houses along the walls
 fr = random.Random(9)
@@ -1451,24 +1520,59 @@ def ribbon(name, pts, width, lift=0.14):
     return finish(name, bm, M['spPath'], smooth_sides=False)
 
 
-def spline(ctrl, step=0.8):
-    out = []
-    for i in range(len(ctrl) - 1):
-        (x0, y0), (x1, y1) = ctrl[i], ctrl[i + 1]
-        (xp, yp), (xn, yn) = ctrl[max(0, i - 1)], ctrl[min(len(ctrl) - 1, i + 2)]
-        n = max(2, int(math.hypot(x1 - x0, y1 - y0) / step))
-        for k in range(n):
-            t = k / n
-            t2, t3 = t * t, t * t * t
-            out.append((0.5 * ((2 * x0) + (-xp + x1) * t + (2 * xp - 5 * x0 + 4 * x1 - xn) * t2 + (-xp + 3 * x0 - 3 * x1 + xn) * t3),
-                        0.5 * ((2 * y0) + (-yp + y1) * t + (2 * yp - 5 * y0 + 4 * y1 - yn) * t2 + (-yp + 3 * y0 - 3 * y1 + yn) * t3)))
-    out.append(ctrl[-1])
-    return out
 
 
-ROAD = [p for p in spline([GATE_OUT, (GATE_OUT[0] + 5.0, GATE_OUT[1] - 4.0), (60.0, -24.0), (52.0, -36.0), (40.0, -46.0), (30.0, -58.0), (24.0, -70.0)])
-        if PL.r(*p) < PL.reach - 2.5]
-ribbon('spRoad', ROAD, 3.6)
+def road_edges(k, off_):
+    (ax_, ay_), (bx_, by_) = ROAD[max(0, k - 1)], ROAD[min(len(ROAD) - 1, k + 1)]
+    l_ = math.hypot(bx_ - ax_, by_ - ay_)
+    lx, ly = -(by_ - ay_) / l_, (bx_ - ax_) / l_                         # to the road's left, away from the castle
+    x, y = ROAD[k]
+    return x + lx * off_, y + ly * off_, lx, ly
+
+
+def deck(name, ks, width, lift):
+    """The road's gravel top, level across, on the ramp and on its terrace."""
+    bm = bmesh.new()
+    rows = [[bm.verts.new(PL.p(*road_edges(k, o)[:2], ZR[k] + lift)) for o in (width / 2, 0.0, -width / 2)] for k in ks]
+    for a, b in zip(rows, rows[1:]):
+        bm.faces.new((a[0], a[1], b[1], b[0]))
+        bm.faces.new((a[1], a[2], b[2], b[1]))
+    return finish(name, bm, M['spPath'], smooth_sides=False)
+
+
+deck('spRoad', range(len(ROAD)), RW, 0.08)
+# the ramp out of the gate: rubble walls rising from the slope, a parapet each side with its coping, buttresses
+# against its outer side where it stands high
+runs, cur = [], []
+for k, m in enumerate(MASON):
+    if m:
+        cur.append(k)
+    elif cur:
+        runs.append(cur + [k])
+        cur = []
+if cur:
+    runs.append(cur)
+HW = RW / 2
+for run in runs:
+    Lo = [road_edges(k, HW + 0.5)[:2] for k in run]
+    Li = [road_edges(k, HW)[:2] for k in run]
+    Ro = [road_edges(k, -HW - 0.5)[:2] for k in run]
+    Ri = [road_edges(k, -HW)[:2] for k in run]
+    foot = [min(Hm(*a), Hm(*b), ZG[k]) - 1.2 for a, b, k in zip(Lo, Ro, run)]
+    top = [ZR[k] for k in run]
+    strip(tg('stone'), Ro, Lo, foot, top)
+    for O_, I_ in ((Lo, Li), (Ri, Ro)):
+        strip(tg('stone'), O_, I_, [z - 0.1 for z in top], [z + 0.95 for z in top])
+    Lc = [road_edges(k, HW + 0.56)[:2] for k in run]
+    Lci = [road_edges(k, HW - 0.06)[:2] for k in run]
+    Rc = [road_edges(k, -HW - 0.56)[:2] for k in run]
+    Rci = [road_edges(k, -HW + 0.06)[:2] for k in run]
+    for O_, I_ in ((Lc, Lci), (Rci, Rc)):
+        strip(tg('quoin'), O_, I_, [z + 0.93 for z in top], [z + 1.07 for z in top])
+    for k in run[3:-3:6]:
+        if ZR[k] - ZG[k] > 1.4:
+            x, y, lx, ly = road_edges(k, HW + 0.5)
+            K.buttress(x, y, lx, ly, 0.9, 1.0, ZR[k] - 0.3, steps=2, role='stone', z0=min(Hm(x + lx, y + ly), ZG[k]) - 0.8)
 TRACK = spline([(x - nx * 5.6, y - ny * 5.6), (40.0, -6.0), (fcx + 7.0, fcy + 1.0), (16.0, -6.0), (mx + mnx * 13.0, my + mny * 13.0)])
 ribbon('spTrack', TRACK, 2.6)
 TRACK2 = spline([(mx - mnx * 5.0, my - mny * 5.0), (-6.0, -2.0), (ux + unx * 15.8, uy + uny * 15.8)])
@@ -1480,19 +1584,28 @@ land = Land(base=Ht)
 
 
 def keep_clear(x, y, r):
+    """Trees keep to the grassy slopes: off the cliffs, out of the castle, clear of the road."""
     xm, ym = x / S + OX, y / S + OY
-    if Hm(xm, ym) > 9.0:
+    i = min(NG - 1, max(0, int(round((xm - OX + EXT) / STEP))))
+    j = min(NG - 1, max(0, int(round((ym - OY + EXT) / STEP))))
+    if IL[j][i] or CL[j, i] > 0.15 or Hm(xm, ym) > 22.0:
         return True
-    return any(math.hypot(xm - a, ym - b) < 4.0 + r / S for a, b in ROAD[::3])
+    return any(math.hypot(xm - a, ym - b) < 3.5 + r / S for a, b in ROAD[::3])
 
 
-for k, (cx_, cy_, rad_, cap) in enumerate(((-0.50, -1.00, 0.30, 40), (0.58, -1.10, 0.26, 34), (-1.10, 0.72, 0.28, 34), (0.95, 0.85, 0.30, 34),
-                                           (-1.24, -0.42, 0.16, 14), (1.27, 0.12, 0.12, 10))):
-    wood(land, (cx_, cy_, rad_), kind='broadleaf', size=0.05, cap=cap, seed=40 + k, avoid=keep_clear, gaps=0.15)
+# the tree stands, placed in metres on the plan: below the summit's and the middle castle's cliffs, on the left
+# flank, behind, and on the east slope above the road
+for k, (px_, py_, pr_, cap) in enumerate(((-24.0, -44.0, 12.0, 40), (0.0, -54.0, 10.0, 30), (-60.0, -16.0, 10.0, 26),
+                                          (62.0, 12.0, 8.0, 18), (28.0, 42.0, 12.0, 30), (-38.0, 40.0, 10.0, 24))):
+    wood(land, ((px_ - OX) * S, (py_ - OY) * S, pr_ * S), kind='broadleaf', size=0.045, cap=cap, seed=40 + k, avoid=keep_clear, gaps=0.15)
 log('trees placed')
 
 spots = []
-for pts_, n in ((ROAD, 5), (TRACK, 6), (TRACK2, 3), (UPATH, 3)):
+for k in range(5):
+    j = int((k + 0.5) / 5 * (len(ROAD) - 1))
+    x, y, _, _ = road_edges(j, rng.uniform(-0.8, 0.8))
+    spots.append((x, y, ZR[j] + 0.1))
+for pts_, n in ((TRACK, 6), (TRACK2, 3), (UPATH, 3)):
     for k in range(n):
         x, y = pts_[int((k + 0.5) / n * (len(pts_) - 1))]
         x, y = x + rng.uniform(-0.8, 0.8), y + rng.uniform(-0.8, 0.8)

@@ -8,7 +8,7 @@
   "overview": [
     "Burundi is a small, crowded country of green hills, farmed for bananas, beans and coffee, with Lake Tanganyika on its western side and the ridge that divides the Congo and Nile basins running through it. Bujumbura, the largest city, sits on the north-eastern shore of the lake; Gitega, in the middle of the country, became the political capital in 2019. Lake Tanganyika is the longest freshwater lake in the world and the second deepest, and the mountains of the DR Congo rise across the water.",
     "Burundi's drummers are famous. The drummers play, sing and dance, and UNESCO added their ritual drum dance to its intangible heritage list in 2014; the old royal court at Gishora, near Gitega, shelters a sanctuary of sacred drums. Kibira National Park, in the north-west, is mountain rainforest that runs on into Rwanda's Nyungwe, with chimpanzees. Rusizi National Park, close to Bujumbura, has hippos and crocodiles where the Rusizi River meets the lake, and in the south-east, a pyramid near Rutovu marks what Burundi calls the southernmost source of the Nile.",
-    "Few tourists come, comforts are simple outside Bujumbura, and almost everything is paid in cash. Some provinces, especially along the Congolese border, are covered by travel warnings, so see what your government advises before you plan."
+    "Few tourists come, comforts are simple outside Bujumbura, and almost everything is paid in cash."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "good", "good", "best", "best", "best", "best", "good", "good", "good"],
@@ -64,8 +64,8 @@
   "culture": {
     "greetings": "\"Muraho\" is the everyday hello and works at any hour; \"Bwakeye\" is good morning, and \"Amakuru?\" asks how you are.",
     "etiquette": [
-      "Carry a copy of your passport and visa for the frequent roadblocks and document checks, though you may be asked for the originals.",
-      "Don't swim in Lake Tanganyika: the UK government warns of attacks by wildlife and of diseases carried in the water, such as schistosomiasis.",
+      "Have your passport or a copy with you for the frequent police checks.",
+      "Hippos and crocodiles live in parts of Lake Tanganyika, especially near the Rusizi delta, and its water can carry schistosomiasis, a parasite.",
       "At a drumming performance, the drums are treated with respect: ask before touching one."
     ],
     "tipping": "Not required, though a small tip for good service is a kind gesture.",
@@ -140,7 +140,7 @@
       },
       {
         "key": "emergency",
-        "text": "117 for police, 112 for ambulance and 118 for fire; the UK government gives 112 for the police",
+        "text": "117 for police, 112 for ambulance and 118 for fire; 112 is also listed for police",
         "sources": [{ "property": "P2852", "values": ["Q1061257", "Q25648804", "Q4547615"] }]
       },
       {

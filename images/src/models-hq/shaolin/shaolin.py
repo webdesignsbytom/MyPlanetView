@@ -103,9 +103,9 @@ def hill(x, y):
     if wa <= 0.0:
         return 0.0
     r0 = 32.0 - 6.0 * smooth((hd - 40.0) / 40.0)
-    rise = smooth((r - r0) / 11.0)
+    rise = smooth((r - r0) / 13.5)
     fall = smooth((47.2 - r) / 3.4)
-    crest = 9.5 + 4.0 * scenery._nz(hd * 0.045, 1.7, 0.4) + 2.2 * scenery._nz(hd * 0.14, 4.1, 0.9)
+    crest = 8.5 + 3.2 * scenery._nz(hd * 0.045, 1.7, 0.4) + 1.6 * scenery._nz(hd * 0.14, 4.1, 0.9)
     rib = 1.0 + 0.2 * scenery._nz(hd * 0.22, r * 0.09, 5.3)
     return wa * rise * fall * crest * rib
 
@@ -133,7 +133,7 @@ ROLES = {
     'col': mt('slCol', '#a9372b', 0.5, '#9a3126', 0.8),
     'lat': mt('slLat', '#7d4b31', 0.6, '#71432b', 0.6, 0.1, 0.1),
     'latb': mt('slLatB', '#a06a40', 0.55, '#93603a', 0.5),
-    'shade': material('slShade', '#2e2621', 0.9),
+    'shade': material('slShade', '#45372d', 0.9),
     'door': mt('slDoor', '#97372b', 0.45, '#8a3127', 0.8, 0.1, 0.15),
     'gilt': material('slGilt', '#c9a147', 0.35, metallic=0.65),
     'board': material('slBoard', '#1f2026', 0.4),
@@ -162,14 +162,15 @@ ROLES.update(PAG)
 ROLES['pdoor'] = mt('slPagDoor', '#5b4636', 0.8, '#4f3d2f', 0.4)
 ROLES['lotus'] = cavity(mt('slLotus', '#c6bba6', 0.85, '#b9ae99', 0.4), 0.015, 0.6)
 FOL = {k: mt(f'slFol{k}', c, 0.85, v, 0.7, 0.35, 0.12) for k, (c, v) in enumerate(
-    (('#3e5f35', '#36542f'), ('#4a6b3b', '#415e34'), ('#38553a', '#314b33'), ('#43603f', '#3b5537')))}
+    (('#4a6c3d', '#416036'), ('#567746', '#4c6a3e'), ('#44623f', '#3c5738'), ('#4e6c46', '#45603e')))}
 
 # ------------------------------------------------------------------ the ground: one piece with the base
 GRASS = ('#6e8a44', '#78924d')
 land = Land(base=lambda tx, ty: hg(tx / S, ty / S) * S, grass=GRASS, earth='#8b7a5d', cut='#6f604a')
 FLAGS = land.mat(ashlar('slFlags', '#c4beaf', '#9a9487', '#bab4a4', 1.3, 0.85, S))
-FLOOR = land.mat(mt('slFloor', '#8e8a63', 0.95, '#837f59', 2.5, 0.3, 0.1))
-ROCK = land.mat(mt('slRock', '#7d7869', 0.92, '#6b675a', 1.5, 0.6, 0.3))
+FLOOR = land.mat(mt('slFloor', '#8a8a5f', 0.95, '#7f7f56', 1.5, 0.3, 0.1))
+ROCK = land.mat(mt('slRock', '#6d6b58', 0.92, '#5f5d4c', 1.5, 0.6, 0.3))
+HILLG = land.mat(mt('slHillTurf', '#5c7a3b', 0.92, '#526e35', 3.0, 0.2, 0.1))
 PATH = land.mat(mt('slPath', '#a8987b', 0.95, '#9a8a6e', 2.0, 0.3, 0.1))
 
 
@@ -190,11 +191,14 @@ class Site:
             return FLAGS
         if in_compound(xm, ym, 0.8) or in_rect(xm, ym, GATE_P, 0.8):
             return 1
-        if hill(xm, ym) > 1.2 and nzv < 0.6:
+        hh = hill(xm, ym)
+        if hh > 1.2 and nzv < 0.5:
             return ROCK
+        if hh > 0.8 and math.hypot(xm, ym) < 46.5:
+            return HILLG
         if -14.0 < xm < -10.6 and ym > FRONT - 1.0:
             return PATH
-        if forest_zone(xm, ym) and scenery._nz(xm * 0.3, ym * 0.3, 7.7) + 0.5 * scenery._nz(xm * 0.9, ym * 0.9, 2.1) > -0.12:
+        if forest_zone(xm, ym) and math.hypot(xm, ym) < 46.0 and scenery._nz(xm * 0.5, ym * 0.5, 7.7) + 0.6 * scenery._nz(xm * 1.4, ym * 1.4, 2.1) > -0.2:
             return FLOOR
         return None
 
@@ -599,6 +603,43 @@ zt = bracket_ring(AX - 7.0, GY0, AX + 7.0, GY1, LG + GH, 1.0)
 hall_roof('gateRoof', AX, (GY0 + GY1) / 2, zt + 0.42, 14.0 + 4.3, 7.2 + 4.3, 7.0, 4.4, 1.4, ridge_h=1.25, beast_n=4, beast_r=0.22, roll_step=0.95)
 stair_y(AX, 5.0, GY1 + 2.6, L1, LG, sgn=1, cheeks=False)   # steps down from the gate into the first court
 
+
+def paifang(xc, yc, k):
+    """A stone memorial archway across the plaza, its passages running east-west: four square pillars clasped by drum
+    stones, the tall middle opening between lower side ones, beams with the inscribed panel between them, little
+    stone bracket blocks and a carved tiled roof over each opening."""
+    z0 = LP
+    ys, hs = (-4.2, -1.6, 1.6, 4.2), (4.7, 6.3, 6.3, 4.7)
+    for y_, h_ in zip(ys, hs):
+        K.box('rail', xc - 0.32, yc + y_ - 0.32, xc + 0.32, yc + y_ + 0.32, z0 - 0.3, z0 + h_)
+        K.box('rail', xc - 0.4, yc + y_ - 0.4, xc + 0.4, yc + y_ + 0.4, z0 - 0.3, z0 + 0.35)
+        for s_ in (-1, 1):
+            xa, xb = sorted((xc + s_ * 0.3, xc + s_ * 1.25))
+            K.box('rail', xa, yc + y_ - 0.2, xb, yc + y_ + 0.2, z0 - 0.1, z0 + 0.62)
+            K.blob('rail', xc + s_ * 0.72, yc + y_, z0 + 1.0, 0.4, 1.0)
+    for (ya, yb, zl, zh) in ((ys[1], ys[2], 4.3, 5.9), (ys[0], ys[1], 3.3, 4.3), (ys[2], ys[3], 3.3, 4.3)):
+        K.box('rail', xc - 0.28, yc + ya, xc + 0.28, yc + yb, z0 + zl, z0 + zl + 0.42)
+        K.box('rail', xc - 0.28, yc + ya, xc + 0.28, yc + yb, z0 + zh - 0.38, z0 + zh)
+        K.box('stonej', xc - 0.2, yc + ya + 0.3, xc + 0.2, yc + yb - 0.3, z0 + zl + 0.4, z0 + zh - 0.36)
+        for s_ in (-1, 1):
+            K.box('rail', xc + s_ * 0.18 - 0.05, yc + ya + 0.3, xc + s_ * 0.18 + 0.05, yc + yb - 0.3, z0 + zl + 0.4, z0 + zl + 0.52)
+            K.box('rail', xc + s_ * 0.18 - 0.05, yc + ya + 0.3, xc + s_ * 0.18 + 0.05, yc + yb - 0.3, z0 + zh - 0.48, z0 + zh - 0.36)
+        n = max(2, round((yb - ya) / 0.55))
+        for j in range(n):
+            y_ = yc + ya + (yb - ya) * (j + 0.5) / n
+            K.box('rail', xc - 0.36, y_ - 0.13, xc + 0.36, y_ + 0.13, z0 + zh, z0 + zh + 0.22)
+        before = set(bpy.data.objects)
+        mid = (ya + yb) / 2
+        K.east_roof(f'paifangRoof{k}{zl}', ROLES['rail'], xc, yc + mid, z0 + zh + 0.55, (yb - ya) + 1.4, 1.7, (yb - ya) - 0.2, 0.85, 0.35,
+                    ridge_h=0.32, roll_step=0.42, roll_r=0.09)
+        turn = Matrix.Translation(PL.p(xc, yc + mid, 0.0)) @ Matrix.Rotation(math.pi / 2, 4, 'Z') @ Matrix.Translation(-PL.p(xc, yc + mid, 0.0))
+        for ob in set(bpy.data.objects) - before:
+            ob.matrix_world = turn @ ob.matrix_world
+
+
+paifang(AX - 13.5, -36.5, 0)
+paifang(AX + 13.5, -36.5, 1)
+
 # ------------------------------------------------------------------ the Hall of the Heavenly Kings
 TCY = -3.0
 TXS = cum(AX - 9.3, [3.2, 3.8, 4.6, 3.8, 3.2])
@@ -972,7 +1013,7 @@ for j in range(15):
     for i in range(6):
         x = -16.5 - 6.1 * i + (3.0 if j % 2 else 0.0) + rng.uniform(-1.2, 1.2)
         y = yy + rng.uniform(-1.1, 1.1)
-        if x > (-10.0 if y < FRONT - 3.0 else -15.5) or math.hypot(x, y) > 42.8 or hill(x, y) > 0.5:
+        if x > (-10.0 if y < FRONT - 3.0 else -15.5) or math.hypot(x, y) > 44.0 or hill(x, y) > 0.5:
             continue
         PAGODAS.append((x, y))
 TREES_PF = []
@@ -1036,15 +1077,15 @@ def pine(x, y, z, h, seed, tone=0):
     a = rr.uniform(0.0, 2 * math.pi)
     lean = rr.uniform(0.4, 1.4)
     tx, ty = x + lean * math.cos(a), y + lean * math.sin(a)
-    mid = (x + lean * 0.35 * math.cos(a) + rr.uniform(-0.3, 0.3), y + lean * 0.35 * math.sin(a) + rr.uniform(-0.3, 0.3), z + h * 0.45)
+    mid = (x + lean * 0.35 * math.cos(a) + rr.uniform(-0.3, 0.3), y + lean * 0.35 * math.sin(a) + rr.uniform(-0.3, 0.3), z + h * 0.38)
     top = (tx, ty, z + h * 0.8)
     limb([(x, y, z - 0.4), mid, top], 0.034 * h, 0.014 * h)
     pads = rr.randint(3, 4)
     for k in range(pads):
-        f = 0.48 + 0.3 * k / pads
+        f = 0.4 + 0.36 * k / pads
         b = rr.uniform(0.0, 2 * math.pi)
         reach = h * rr.uniform(0.17, 0.24) * (1.1 - f)
-        sx_, sy_, sz_ = (mid[0] + (tx - mid[0]) * (f - 0.45) / 0.35, mid[1] + (ty - mid[1]) * (f - 0.45) / 0.35, z + h * f)
+        sx_, sy_, sz_ = (mid[0] + (tx - mid[0]) * (f - 0.38) / 0.42, mid[1] + (ty - mid[1]) * (f - 0.38) / 0.42, z + h * f)
         px, py, pz = sx_ + reach * math.cos(b), sy_ + reach * math.sin(b), sz_ + h * 0.06
         limb([(sx_, sy_, sz_), (px, py, pz)], 0.013 * h, 0.007 * h)
         pr = h * rr.uniform(0.085, 0.11)

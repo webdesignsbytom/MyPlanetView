@@ -226,7 +226,7 @@ Since 28 Dec 2026 every change is charged at once. A founding member keeps the f
 
 The refund rules are in the terms ("14 days to change your mind"). The button is on the account page's plan card for the 14 days after an account's first payment, once per account and once per card. Cancelling on Stripe's billing page doesn't refund anything. Stripe keeps its fee on a refunded payment. An invite's free month waits until the friend's 14 days are over, and a creator's payout already waited.
 
-Pausing gets turned off in the live Stripe account (GO-LIVE.md, step 32), so members can't pause. If a plan ever is paused, it counts as Economy until it's resumed.
+Pausing gets turned off in the live Stripe account (GO-LIVE.md, step 31), so members can't pause. If a plan ever is paused, it counts as Economy until it's resumed.
 
 ### Other currencies
 
