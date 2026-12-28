@@ -2,6 +2,7 @@ import React, { memo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 // Hooks
 import useSeenOnce from '@/hooks/useSeenOnce';
+import useShownCurrency from '@/hooks/useShownCurrency';
 // Utils
 import { trackHouseCardChosen, trackHouseCardShown } from '@/utils/analytics/siteActions';
 import { HOUSE_CARDS, houseCardWords } from '@/utils/plans/houseCards';
@@ -12,6 +13,8 @@ const STAMP_TONES = Object.freeze({
   shop: 'border-poster-green text-poster-green',
   play: 'border-poster-gold-dark text-poster-gold-dark',
   try: 'border-poster-brown text-poster-brown',
+  deal: 'border-poster-orange text-poster-orange',
+  join: 'border-poster-ink text-poster-ink',
 });
 
 /**
@@ -19,9 +22,10 @@ const STAMP_TONES = Object.freeze({
  * the offer cards are (OfferTile), so the grid keeps its rhythm, but marked as ours, never "Ad": a
  * stamp in its corner, and the link's name starting "From My Planet View". It opens its page in the
  * same tab. Seen (half on screen for a second) and pressed, it tells analytics which card it was,
- * nothing more. FoundingCardTile draws the founding card through it too.
+ * nothing more. FoundingCardTile draws the founding card through it too. `onOpen`: called as it's
+ * pressed, before the page changes (a slideshow closes itself first).
  */
-export function HouseCardFrame({ cardKey, to, label, stamp, stampTone = 'border-poster-red-deep text-poster-red-deep', title, line, picture }) {
+export function HouseCardFrame({ cardKey, to, label, stamp, stampTone = 'border-poster-red-deep text-poster-red-deep', title, line, picture, onOpen = null }) {
   const seen = useCallback(() => trackHouseCardShown(cardKey), [cardKey]);
   const seenRef = useSeenOnce(seen);
 
@@ -29,7 +33,10 @@ export function HouseCardFrame({ cardKey, to, label, stamp, stampTone = 'border-
     <Link
       ref={seenRef}
       to={to}
-      onClick={() => trackHouseCardChosen(cardKey)}
+      onClick={() => {
+        trackHouseCardChosen(cardKey);
+        onOpen?.();
+      }}
       aria-label={label}
       data-house-card={cardKey}
       className='@container relative grid aspect-square overflow-hidden border-4 border-photo-white bg-photo-white text-poster-ink shadow-paper focus-visible:outline-2'
@@ -63,11 +70,15 @@ export function HouseCardFrame({ cardKey, to, label, stamp, stampTone = 'border-
   );
 }
 
-/** One of HOUSE_CARDS (`cardKey`), going to `href` (useGalleryOffers' card's). */
-function HouseCardTile({ cardKey, href }) {
+/**
+ * One of HOUSE_CARDS (`cardKey`), going to `href`, in the words for `audience` (useGalleryOffers'
+ * card's), its prices in the currency shown.
+ */
+function HouseCardTile({ cardKey, href, audience = 'owner', onOpen = null }) {
+  const currency = useShownCurrency();
   const card = HOUSE_CARDS[cardKey];
   if (!card) return null;
-  const words = houseCardWords(cardKey);
+  const words = houseCardWords(cardKey, { audience, currency });
   return (
     <HouseCardFrame
       cardKey={cardKey}
@@ -78,6 +89,7 @@ function HouseCardTile({ cardKey, href }) {
       title={words.title}
       line={words.line}
       picture={card.picture}
+      onOpen={onOpen}
     />
   );
 }

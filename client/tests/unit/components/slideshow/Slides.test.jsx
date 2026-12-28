@@ -1,6 +1,7 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import SlideCaption from '@/components/slideshow/SlideCaption';
 import SlideMomentCard from '@/components/slideshow/SlideMomentCard';
 import SlidePhoto from '@/components/slideshow/SlidePhoto';
@@ -17,6 +18,7 @@ import { UpgradeDialogContext } from '@/hooks/useUpgradeDialog';
 vi.mock('@/hooks/useVideoSource', () => ({ default: vi.fn(), isHlsUrl: () => true }));
 vi.mock('@/hooks/useGalleryOffers', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/usePlannedTripPlace', () => ({ default: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackHouseCardChosen: vi.fn(), trackHouseCardShown: vi.fn() }));
 vi.mock('@/components/offers/OfferBrochure', () => ({ default: ({ offer, href }) => <a data-brochure href={href}>{offer.title}</a> }));
 
 beforeEach(() => vi.clearAllMocks());
@@ -287,5 +289,24 @@ describe('SlideshowOffer', () => {
     useGalleryOffers.mockReturnValue(null);
     const { container } = render(<SlideshowOffer every={12} slotKey='k' photos={[]} />);
     expect(container.innerHTML).toBe('');
+  });
+
+  // 29 Dec 2026, the user: no empty ad slots
+  it('shows our own card when no offer fits, closing the show as it’s opened', () => {
+    useGalleryOffers.mockReturnValue({ every: 12, cardAt: () => ({ house: 'shopPoster', founding: null, audience: 'owner', href: '/shop/poster', placement: 'SLIDESHOW' }) });
+    usePlannedTripPlace.mockReturnValue(null);
+    const onLeave = vi.fn();
+    const { container } = render(
+      <MemoryRouter>
+        <SlideshowOffer every={12} slotKey='k' photos={[{ id: 'a' }]} onLeave={onLeave} />
+      </MemoryRouter>,
+    );
+    const card = container.querySelector('[data-slideshow-house-card] a[data-house-card="shopPoster"]');
+    expect(card.getAttribute('href')).toBe('/shop/poster');
+    expect(card.getAttribute('aria-label')).toMatch(/^From My Planet View: Your photo as a poster/);
+    expect(container.querySelector('[data-brochure]')).toBeNull();
+    expect(container.querySelector('[data-no-ads]')).toBeNull();
+    fireEvent.click(card);
+    expect(onLeave).toHaveBeenCalledTimes(1);
   });
 });

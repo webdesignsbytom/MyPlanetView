@@ -305,6 +305,22 @@ describe('PhotoGrid', () => {
     expect(container.querySelector('[data-no-ads]')).toBeNull();
   });
 
+  // 29 Dec 2026, the user: no empty ad slots, our own card in any slot no offer fills
+  it('draws our own card in any slot, beside the travel offers in theirs', () => {
+    const cardAt = (slot) =>
+      slot === 1 ? { offer: { title: 'Offer 1' }, href: '/go/1' } : { house: slot === 0 ? 'shopMug' : 'gift', founding: null, href: '/x', audience: 'owner', placement: 'GALLERY' };
+    const { container } = render(
+      <AuthContext.Provider value={{ user: { id: 'u1' } }}>
+        <UpgradeDialogContext.Provider value={vi.fn()}>
+          <PhotoGrid photos={photosOf(9)} offerSlots={{ every: 3, cardAt }} />
+        </UpgradeDialogContext.Provider>
+      </AuthContext.Provider>,
+    );
+    expect(container.querySelector('[data-offer-slot="0"] [data-house-card="shopMug"]')).not.toBeNull();
+    expect(container.querySelector('[data-offer-slot="1"] [data-offer-tile]')).not.toBeNull();
+    expect(container.querySelector('[data-offer-slot="2"] [data-house-card="gift"]')).not.toBeNull();
+  });
+
   it('leaves a slot empty when there is no card for it', () => {
     const { container } = render(<PhotoGrid photos={photosOf(3)} offerSlots={{ every: 3, cardAt: () => null }} />);
     expect(container.querySelector('[data-offer-slot]')).toBeNull();

@@ -260,7 +260,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.28.0');
+    expect(LEGAL_VERSION.version).toBe('1.29.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -297,9 +297,12 @@ describe('termsData', () => {
 
   // 1.27.0 (26 Dec 2026): our own cards among the photos while no partner offer runs, and the
   // parts opened remembered in the browser only (utils/plans/houseCards.js, triedParts.js)
+  // 1.29.0 (29 Dec 2026): in every place no partner offer fills, and on maps shared with you
   it('says what our own cards among the photos show, and that the parts opened stay in the browser', () => {
     const offers = text('travel-offers-privacy');
-    expect(offers).toContain('marked as ours rather than “Ad”: our plans, the shop, gifts, the daily landmark game, or a part of your map you haven’t opened yet');
+    expect(offers).toContain('Where no partner offer fills a card’s place among photos or at the end of a slideshow, one of our own shows instead, marked as ours rather than “Ad”');
+    expect(offers).toContain('On your own map on the free plan: the shop’s prints, our plans, gifts, games, or a part of your map you haven’t opened yet');
+    expect(offers).toContain('On a map someone has shared with you: our plans, deals such as paying yearly or a free trial, and what the site can do');
     expect(offers).toContain('remembered in your browser only and never sent to us');
   });
 

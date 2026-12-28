@@ -11,10 +11,10 @@ vi.mock('@/utils/analytics/siteActions', () => ({ trackHouseCardChosen: vi.fn(),
 
 beforeEach(() => vi.clearAllMocks());
 
-const draw = (cardKey, href) =>
+const draw = (cardKey, href, props = {}) =>
   render(
     <MemoryRouter>
-      <HouseCardTile cardKey={cardKey} href={href} />
+      <HouseCardTile cardKey={cardKey} href={href} {...props} />
     </MemoryRouter>,
   );
 
@@ -38,11 +38,30 @@ describe('HouseCardTile', () => {
     const stampOf = (key) => draw(key, '/x').container.querySelector('[data-house-stamp]');
     expect(stampOf('business').textContent).toBe('Business');
     expect(stampOf('business').className).toContain('border-poster-ink');
-    expect(stampOf('shop').className).toContain('border-poster-green');
+    expect(stampOf('firstClass').textContent).toBe('First Class');
+    expect(stampOf('shopMug').className).toContain('border-poster-green');
     expect(stampOf('gift').textContent).toBe('Gift');
     expect(stampOf('dailyGame').className).toContain('border-poster-gold-dark');
     expect(stampOf('import').className).toContain('border-poster-brown');
+    expect(stampOf('yearly').className).toContain('border-poster-orange');
+    expect(stampOf('ownMap').className).toContain('border-poster-ink');
     for (const key of Object.keys(HOUSE_CARDS)) expect(stampOf(key).className).not.toContain('red');
+  });
+
+  it('asks someone signed out to make a free map, and says a deal in the currency shown', () => {
+    const visitor = draw('passport', '/sign-up', { audience: 'visitor' }).container.querySelector('a');
+    expect(visitor.getAttribute('href')).toBe('/sign-up');
+    expect(visitor.getAttribute('aria-label')).toBe('From My Planet View: Your passport. A stamp for every country. Make your free map');
+    const yearly = draw('yearly', '/pricing', { audience: 'member' }).container.querySelector('a');
+    expect(yearly.textContent).toContain('About four months free');
+  });
+
+  it('calls `onOpen` as it’s pressed (a slideshow closes first)', () => {
+    const onOpen = vi.fn();
+    const { container } = draw('shopPoster', '/shop/poster', { onOpen });
+    fireEvent.click(container.querySelector('a'));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(trackHouseCardChosen).toHaveBeenCalledWith('shopPoster');
   });
 
   it('draws nothing for a card it doesn’t know', () => {

@@ -8,8 +8,7 @@ import PhotoThumb from './PhotoThumb';
 import PhotoHeadedGrid from './PhotoHeadedGrid';
 import OfferTile from '@/components/offers/OfferTile';
 import NoAdsLink from '@/components/plans/NoAdsLink';
-import FoundingCardTile from '@/components/plans/FoundingCardTile';
-import HouseCardTile from '@/components/plans/HouseCardTile';
+import HouseSlotCard from '@/components/plans/HouseSlotCard';
 import ListLoading from '@/components/common/ListLoading';
 // Utils
 import { photoGridGap } from '@/utils/photos/photoTile';
@@ -39,8 +38,8 @@ function photosAround(photos, index, reach) {
 // `offerSlots` (useGalleryOffers): a travel offer card after every `every` photos (docs/API.md,
 // "Travel offers"), each one grid cell like a photo, in reading and keyboard order, with "No ads
 // with Business" under it for someone signed in (NoAdsLink; 9 Dec 2026). Never while
-// rearranging, and the `photos` themselves never include them. While no offer is live, the first
-// slot may be our own card instead (`card.house`: FoundingCardTile or HouseCardTile, utils/plans/houseCards.js).
+// rearranging, and the `photos` themselves never include them. A slot no offer fits is our own card
+// instead (`card.house`: HouseSlotCard, utils/plans/houseCards.js), so no slot is empty.
 // `caption(photo)`: a line of text under each photo (the map's Photos panel: its country).
 // `heading(photo)`: the photos split under headings where it changes (the album by date taken:
 // "March 2015"; 15 Dec 2026), each its own list; no offer cards or rearranging then.
@@ -109,7 +108,7 @@ function PhotoGrid({
     if (card?.house) {
       tiles.push(
         <li key={`house-${slot}`} data-offer-slot={slot} className='grid content-start gap-1'>
-          {card.house === 'founding' ? <FoundingCardTile founding={card.founding} /> : <HouseCardTile cardKey={card.house} href={card.href} />}
+          <HouseSlotCard card={card} />
         </li>,
       );
     } else if (card) {

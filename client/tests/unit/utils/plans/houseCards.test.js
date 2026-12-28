@@ -1,13 +1,18 @@
-// Our own cards in the galleries' ad slots while no travel offer is live (19 Dec 2026, the
-// user's choice; a variety of them since 26 Dec 2026): src/utils/plans/houseCards.js
+// Our own cards in the ad slots wherever no partner offer fills one (19 Dec 2026, the user's
+// choice; a variety since 26 Dec 2026; every slot and everyone who gets slots since 29 Dec 2026,
+// owners mostly the shop, the people a map is shared with prices, deals and features):
+// src/utils/plans/houseCards.js
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   FOUNDING_CARD_PICTURE,
+  HOUSE_AUDIENCES,
   HOUSE_CARDS,
-  HOUSE_CARD_KINDS,
-  HOUSE_CARD_SLOT,
+  HOUSE_CARD_TURNS,
+  JOIN_ACTION,
   forgetFoundingOffer,
   foundingCardWords,
+  houseAudience,
+  houseCardAllowed,
   houseCardDay,
   houseCardFor,
   houseCardHref,
@@ -16,78 +21,145 @@ import {
   loadFoundingOffer,
 } from '@/utils/plans/houseCards';
 import { TRIED_PARTS } from '@/utils/plans/triedParts';
+import { SHOP_PRODUCTS } from '@/utils/shop/shopProducts';
 import { getFoundingOffer } from '@/api/plansApi';
 
 vi.mock('@/api/plansApi', () => ({ getFoundingOffer: vi.fn() }));
 
 const FOUNDING = { places: 250, left: 112, currency: 'USD', prices: { REGULAR: { MONTH: 599, YEAR: 4499 }, PREMIUM: { MONTH: 749, YEAR: 5999 } } };
-const OWNER = { every: 12, placement: 'GALLERY', isOwner: true, offersLive: false, founding: FOUNDING };
+const SHOP = ['shopPoster', 'shopFramed', 'shopCanvas', 'shopMug', 'shopPostcard', 'gift'];
+const PLAY = ['dailyGame', 'compare', 'challenges'];
+
+// The kind each card is dealt under for `audience`
+const kindIn = (audience, key, founding = FOUNDING) =>
+  Object.entries(houseCardsByKind({ audience, founding })).find(([, keys]) => keys.includes(key))?.[0];
+
+// The cards of slots 0..n-1 of many galleries
+const galleries = (audience, { n = 1, count = 2000, ...rest } = {}) =>
+  Array.from({ length: count }, (_, g) => Array.from({ length: n }, (_, slot) => houseCardFor({ audience, founding: FOUNDING, seed: `map:m${g}:FR@2026-12-29`, slot, ...rest })));
 
 beforeEach(() => {
   vi.resetAllMocks();
   forgetFoundingOffer();
 });
 
+describe('houseAudience and houseCardAllowed', () => {
+  it('is the owner for the map’s owner, else a member when signed in, else a visitor', () => {
+    expect(houseAudience({ isOwner: true, signedIn: true })).toBe('owner');
+    expect(houseAudience({ isOwner: false, signedIn: true })).toBe('member');
+    expect(houseAudience({ isOwner: false, signedIn: false })).toBe('visitor');
+    expect(HOUSE_AUDIENCES).toEqual(['owner', 'member', 'visitor']);
+  });
+
+  it('fills a gallery’s and a slideshow’s slots wherever there are slots, never for someone paying (no slots)', () => {
+    expect(houseCardAllowed({ every: 12, placement: 'GALLERY' })).toBe(true);
+    expect(houseCardAllowed({ every: 24, placement: 'SLIDESHOW' })).toBe(true);
+    expect(houseCardAllowed({ every: null, placement: 'GALLERY' })).toBe(false);
+    expect(houseCardAllowed({ every: 12, placement: 'COUNTRY_PAGE' })).toBe(false);
+  });
+});
+
 describe('houseCardFor', () => {
-  it('gives the map’s owner one of our own cards in a photo gallery’s first slot', () => {
-    expect(HOUSE_CARD_SLOT).toBe(0);
-    const card = houseCardFor({ ...OWNER, seed: 'map:m1:FR@2026-12-26' });
-    expect(['founding', ...Object.keys(HOUSE_CARDS)]).toContain(card);
-    // The same gallery, the same day: the same card
-    expect(houseCardFor({ ...OWNER, seed: 'map:m1:FR@2026-12-26' })).toBe(card);
-  });
-
-  it('gives none to anyone else, a paying viewer, a slideshow, or once a travel offer is live', () => {
-    expect(houseCardFor({ ...OWNER, isOwner: false })).toBeNull();
-    expect(houseCardFor({ ...OWNER, every: null })).toBeNull();
-    expect(houseCardFor({ ...OWNER, placement: 'SLIDESHOW' })).toBeNull();
-    expect(houseCardFor({ ...OWNER, offersLive: true })).toBeNull();
-  });
-
-  it('takes turns between the four kinds, a quarter each, and shows every card in time', () => {
-    const counts = {};
-    for (let i = 0; i < 4000; i++) {
-      const card = houseCardFor({ ...OWNER, seed: `map:m${i}:FR@2026-12-26` });
-      counts[card] = (counts[card] ?? 0) + 1;
+  it('gives every slot a card, the same all day for the same gallery', () => {
+    for (const audience of HOUSE_AUDIENCES) {
+      const cards = Array.from({ length: 8 }, (_, slot) => houseCardFor({ audience, founding: FOUNDING, seed: 'map:m1:FR@2026-12-29', slot }));
+      expect(cards.every(Boolean)).toBe(true);
+      cards.forEach((card, slot) => expect(houseCardFor({ audience, founding: FOUNDING, seed: 'map:m1:FR@2026-12-29', slot })).toBe(card));
     }
-    const kindOf = (key) => (key === 'founding' ? 'plan' : HOUSE_CARDS[key].kind);
-    const byKind = Object.entries(counts).reduce((all, [key, n]) => ({ ...all, [kindOf(key)]: (all[kindOf(key)] ?? 0) + n }), {});
-    for (const kind of HOUSE_CARD_KINDS) expect(byKind[kind]).toBeGreaterThan(850);
-    for (const key of ['founding', ...Object.keys(HOUSE_CARDS).filter((k) => k !== 'business')]) expect(counts[key]).toBeGreaterThan(0);
-    // Business's card only once the founding places are gone
-    expect(counts.business).toBeUndefined();
   });
 
-  it('gives Business’s card in the founding one’s place once the places are gone, or the offer is off', () => {
+  it('gives an owner the shop’s cards half the time, and every card in time', () => {
+    const seen = galleries('owner', { n: 6 }).flat();
+    const shop = seen.filter((key) => SHOP.includes(key)).length;
+    expect(shop / seen.length).toBeCloseTo(0.5, 1);
+    for (const key of ['founding', 'firstClass', ...SHOP, ...PLAY, ...TRIED_PARTS]) expect(seen).toContain(key);
+    // Never a card made for someone else
+    for (const key of ['business', 'yearly', 'trial', 'ownMap']) expect(seen).not.toContain(key);
+  });
+
+  it('takes the kinds in turn along a gallery, and no card twice before the rest of its kind', () => {
+    for (const cards of galleries('owner', { n: 6, count: 300 })) {
+      const kinds = cards.map((key) => kindIn('owner', key));
+      expect(kinds.filter((kind) => kind === 'shop')).toHaveLength(3);
+      expect(new Set(cards.filter((key) => SHOP.includes(key))).size).toBe(3);
+    }
+    for (const cards of galleries('visitor', { n: 3, count: 300 })) {
+      expect(new Set(cards.map((key) => kindIn('visitor', key)))).toEqual(new Set(['plan', 'feature', 'deal']));
+    }
+  });
+
+  it('gives a member and a visitor the plans, deals and features, a third each, never the shop', () => {
+    for (const audience of ['member', 'visitor']) {
+      const seen = galleries(audience, { n: 3 }).flat();
+      for (const kind of HOUSE_CARD_TURNS[audience]) {
+        const share = seen.filter((key) => kindIn(audience, key) === kind).length / seen.length;
+        expect(share).toBeCloseTo(1 / 3, 1);
+      }
+      for (const key of SHOP.filter((k) => k !== 'gift')) expect(seen).not.toContain(key);
+      for (const key of ['founding', 'firstClass', 'yearly', 'gift', ...PLAY]) expect(seen).toContain(key);
+    }
+    expect(galleries('visitor', { n: 3 }).flat()).toContain('trial');
+    expect(galleries('visitor', { n: 3 }).flat()).toContain('ownMap');
+    // A member has signed up already, and a trial may be gone: neither card
+    expect(galleries('member', { n: 3 }).flat()).not.toContain('trial');
+    expect(galleries('member', { n: 3 }).flat()).not.toContain('ownMap');
+  });
+
+  it('gives Business’s card in the founding one’s place once the places are gone, or the offer is off, and First Class’s beside it', () => {
     const plans = (founding) =>
-      new Set(Array.from({ length: 400 }, (_, i) => houseCardFor({ ...OWNER, founding, seed: `g${i}` })).filter((key) => key === 'founding' || key === 'business'));
-    expect(plans({ ...FOUNDING, left: 0 })).toEqual(new Set(['business']));
-    expect(plans(null)).toEqual(new Set(['business']));
-    expect(plans(FOUNDING)).toEqual(new Set(['founding']));
+      new Set(
+        Array.from({ length: 600 }, (_, i) => houseCardFor({ audience: 'member', founding, seed: `g${i}`, slot: 0 })).filter((key) => kindIn('member', key, founding) === 'plan'),
+      );
+    expect(plans({ ...FOUNDING, left: 0 })).toEqual(new Set(['business', 'firstClass']));
+    expect(plans(null)).toEqual(new Set(['business', 'firstClass']));
+    expect(plans(FOUNDING)).toEqual(new Set(['founding', 'firstClass']));
   });
 
   it('never offers to try a part already opened in this browser, and leaves that kind out once all are', () => {
     const some = new Set(['passport', 'scrapbook']);
-    const seen = new Set(Array.from({ length: 2000 }, (_, i) => houseCardFor({ ...OWNER, tried: some, seed: `g${i}` })));
-    expect(seen.has('passport')).toBe(false);
-    expect(seen.has('scrapbook')).toBe(false);
-    expect(seen.has('bucketList')).toBe(true);
-    const all = new Set(TRIED_PARTS);
-    const left = Array.from({ length: 400 }, (_, i) => houseCardFor({ ...OWNER, tried: all, seed: `g${i}` }));
-    expect(left.some((key) => HOUSE_CARDS[key]?.kind === 'try')).toBe(false);
+    for (const audience of ['owner', 'member']) {
+      const seen = new Set(galleries(audience, { n: 6, count: 400, tried: some }).flat());
+      expect(seen.has('passport')).toBe(false);
+      expect(seen.has('scrapbook')).toBe(false);
+      expect(seen.has('bucketList')).toBe(true);
+    }
+    const left = galleries('owner', { n: 6, count: 200, tried: new Set(TRIED_PARTS) }).flat();
+    expect(left.some((key) => TRIED_PARTS.includes(key))).toBe(false);
     expect(left.every(Boolean)).toBe(true);
+    // Someone signed out has no map to have opened a part on: theirs all show
+    expect(new Set(galleries('visitor', { n: 3, tried: new Set(TRIED_PARTS) }).flat())).toContain('passport');
   });
 });
 
 describe('houseCardsByKind', () => {
-  it('lists every card under its kind, the try cards being the parts triedParts.js knows', () => {
-    expect(houseCardsByKind({ founding: FOUNDING })).toEqual({
-      plan: ['founding'],
-      shop: ['shop', 'gift'],
-      play: ['dailyGame', 'compare', 'challenges'],
+  it('lists each audience’s cards under its kinds, the try cards being the parts triedParts.js knows', () => {
+    expect(houseCardsByKind({ audience: 'owner', founding: FOUNDING })).toEqual({
+      shop: SHOP,
+      plan: ['founding', 'firstClass'],
+      play: PLAY,
       try: ['passport', 'bucketList', 'scrapbook', 'trips', 'import'],
     });
-    expect(houseCardsByKind({ founding: FOUNDING }).try).toEqual([...TRIED_PARTS]);
+    expect(houseCardsByKind({ audience: 'owner', founding: FOUNDING }).try).toEqual([...TRIED_PARTS]);
+    expect(houseCardsByKind({ audience: 'member', founding: null })).toEqual({
+      plan: ['business', 'firstClass'],
+      deal: ['yearly', 'gift'],
+      feature: [...PLAY, ...TRIED_PARTS],
+    });
+    expect(houseCardsByKind({ audience: 'visitor', founding: null })).toEqual({
+      plan: ['business', 'firstClass'],
+      deal: ['yearly', 'trial', 'gift'],
+      feature: ['ownMap', ...PLAY, ...TRIED_PARTS],
+    });
+    // Every kind an audience takes turns with has cards
+    for (const audience of HOUSE_AUDIENCES) {
+      const byKind = houseCardsByKind({ audience, founding: null });
+      expect(Object.keys(byKind).sort()).toEqual([...new Set(HOUSE_CARD_TURNS[audience])].sort());
+    }
+  });
+
+  it('has a card for each of the shop’s products', () => {
+    const products = SHOP.filter((key) => key !== 'gift').map((key) => HOUSE_CARDS[key].to());
+    expect(products).toEqual(SHOP_PRODUCTS.map((product) => `/shop/${product.key}`));
   });
 });
 
@@ -99,25 +171,56 @@ describe('houseCardWords and houseCardHref', () => {
       line: 'Not 30, your originals kept, no ads for you',
       label: 'From My Planet View: 200 photos a country. Not 30, your originals kept, no ads for you. See the plans',
     });
-    expect(houseCardWords('shop').label).toBe('From My Planet View: Your photos, printed. Posters, canvases, mugs and postcards. Open the shop');
-    for (const key of Object.keys(HOUSE_CARDS)) expect(houseCardWords(key).label).toMatch(/^From My Planet View: /);
+    expect(houseCardWords('firstClass')).toMatchObject({ stamp: 'First Class', title: 'Videos of your trips too', line: '1,000 photos and 20 videos a country' });
+    expect(houseCardWords('trial')).toMatchObject({ stamp: 'Deal', title: '30 days free', line: 'Try Business or First Class first' });
+    expect(houseCardWords('shopMug').label).toBe('From My Planet View: Your photo on a mug. All the way round, or on each side. See the mug');
+    for (const audience of HOUSE_AUDIENCES) {
+      for (const key of Object.keys(HOUSE_CARDS)) expect(houseCardWords(key, { audience }).label).toMatch(/^From My Planet View: /);
+    }
   });
 
-  it('opens the map’s own page for a part of it, else the page for the signed-in member’s map', () => {
-    expect(houseCardHref('founding', 'm1')).toBe('/pricing');
-    expect(houseCardHref('business', 'm1')).toBe('/pricing');
-    expect(houseCardHref('shop', 'm1')).toBe('/shop');
-    expect(houseCardHref('gift')).toBe('/gifts');
-    expect(houseCardHref('dailyGame')).toBe('/daily-landmark-game');
-    expect(houseCardHref('compare')).toBe('/travel-showdown');
-    expect(houseCardHref('challenges')).toBe('/challenges');
-    expect(houseCardHref('passport', 'm1')).toBe('/maps/m1/passport');
-    expect(houseCardHref('bucketList', 'm1')).toBe('/maps/m1/bucket-list');
-    expect(houseCardHref('scrapbook', 'm1')).toBe('/maps/m1/scrapbook');
-    expect(houseCardHref('trips', 'm1')).toBe('/maps/m1/trips');
-    expect(houseCardHref('import', 'm1')).toBe('/import?map=m1');
-    expect(houseCardHref('passport')).toBe('/passport');
-    expect(houseCardHref('import')).toBe('/import');
+  it('works out the months free from the prices in the currency shown', () => {
+    for (const currency of ['GBP', 'USD', 'EUR', 'CAD', 'AUD']) {
+      expect(houseCardWords('yearly', { currency })).toMatchObject({ stamp: 'Deal', title: 'About four months free', line: 'Paying yearly for Business or First Class' });
+    }
+  });
+
+  it('asks someone signed out to make a free map for anything needing an account', () => {
+    expect(houseCardWords('passport', { audience: 'visitor' }).label).toBe(`From My Planet View: Your passport. A stamp for every country. ${JOIN_ACTION}`);
+    expect(houseCardWords('passport', { audience: 'member' }).label).toBe('From My Planet View: Your passport. A stamp for every country. Open your passport');
+    expect(houseCardWords('dailyGame', { audience: 'visitor' }).label).toMatch(/Play the daily landmark$/);
+    expect(houseCardWords('ownMap', { audience: 'visitor' }).label).toBe(`From My Planet View: Your own world map. Your travel photos on the countries you’ve been to. ${JOIN_ACTION}`);
+  });
+
+  it('opens the owner’s map’s own page for a part of it, a member’s own map’s page, or the sign-up page for a visitor', () => {
+    const owner = (key) => houseCardHref(key, { mapId: 'm1', audience: 'owner' });
+    expect(owner('founding')).toBe('/pricing');
+    expect(owner('firstClass')).toBe('/pricing');
+    expect(owner('shopPoster')).toBe('/shop/poster');
+    expect(owner('shopFramed')).toBe('/shop/framed-poster');
+    expect(owner('shopCanvas')).toBe('/shop/canvas');
+    expect(owner('shopMug')).toBe('/shop/mug');
+    expect(owner('shopPostcard')).toBe('/shop/postcard');
+    expect(owner('gift')).toBe('/gifts');
+    expect(owner('dailyGame')).toBe('/daily-landmark-game');
+    expect(owner('compare')).toBe('/travel-showdown');
+    expect(owner('challenges')).toBe('/challenges');
+    expect(owner('passport')).toBe('/maps/m1/passport');
+    expect(owner('bucketList')).toBe('/maps/m1/bucket-list');
+    expect(owner('scrapbook')).toBe('/maps/m1/scrapbook');
+    expect(owner('trips')).toBe('/maps/m1/trips');
+    expect(owner('import')).toBe('/import?map=m1');
+    // Someone else's map: their own pages, never the map they're looking at
+    expect(houseCardHref('passport', { mapId: 'm1', audience: 'member' })).toBe('/passport');
+    expect(houseCardHref('import', { mapId: 'm1', audience: 'member' })).toBe('/import');
+    expect(houseCardHref('yearly', { audience: 'member' })).toBe('/pricing');
+    // Signed out
+    const visitor = (key) => houseCardHref(key, { mapId: 'm1', audience: 'visitor' });
+    for (const key of ['ownMap', 'compare', 'challenges', ...TRIED_PARTS]) expect(visitor(key)).toBe('/sign-up');
+    expect(visitor('dailyGame')).toBe('/daily-landmark-game');
+    expect(visitor('trial')).toBe('/pricing');
+    expect(visitor('gift')).toBe('/gifts');
+    expect(visitor('founding')).toBe('/pricing');
   });
 });
 

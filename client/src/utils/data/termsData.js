@@ -52,9 +52,11 @@ const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[co
 // 1.28.0 (28 Dec 2026): "Cancel and refund" on the account page gives the first payment back in the
 // 14 days, once per account and per card (the card's scrambled code kept for it); a founding place
 // refunded goes back; an invite's free month comes once the friend's 14 days are over (docs/API.md "Refunds")
+// 1.29.0 (29 Dec 2026): our own cards in every card's place no partner offer fills, a slideshow's
+// end too, and on maps shared with you: our plans, deals and what the site can do (utils/plans/houseCards.js)
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-28',
-  version: '1.28.0',
+  lastUpdated: '2026-12-29',
+  version: '1.29.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -82,7 +84,7 @@ export const ANALYTICS_EVENT_WORDS = [
   {
     events: ['view_promotion', 'select_promotion'],
     words:
-      'seeing and choosing what a bigger plan would give when you reach a plan’s limit or ask under an ad (which limit, or that it was the ads, never the place), and seeing and pressing our own cards among your photos, such as the founding members’ price, the shop or a part of the site to try (which card)',
+      'seeing and choosing what a bigger plan would give when you reach a plan’s limit or ask under an ad (which limit, or that it was the ads, never the place), and seeing and pressing our own cards among photos or at a slideshow’s end, such as the founding members’ price, the shop’s prints or a part of the site to try (which card)',
   },
   { events: ['begin_checkout', 'purchase'], words: 'starting and completing a payment (the plan and whether monthly or yearly, or that it was a print from the print shop, its price and currency)' },
   { events: ['redeem_gift'], words: 'redeeming a gift (the plan)' },
@@ -444,7 +446,7 @@ export const PrivacySectionsArray = [
       'Opening an offer goes through our server, which adds one to a count for that offer, that day and where the card was (a photo gallery, a slideshow, a country guide or the Travel Desk). We record nothing about who clicked: no account, map, share link or time of day.',
       'In the same way, a card that has been on your screen for a second adds one to a count of how often it was seen, for that offer, that day and where it was. Your browser sends only the offer and where it showed: nothing about you, your map or the page, and no cookie.',
       'The partner sees the place and, for a trip you are planning, the dates in the link, so their search starts there, but not the page you came from. What happens on their site is covered by their own privacy policy.',
-      'Until partner offers are running, the first card among your own photos on the free plan may be one of our own instead, marked as ours rather than “Ad”: our plans, the shop, gifts, the daily landmark game, or a part of your map you haven’t opened yet. Which parts you have opened is remembered in your browser only and never sent to us.',
+      'Where no partner offer fills a card’s place among photos or at the end of a slideshow, one of our own shows instead, marked as ours rather than “Ad”. On your own map on the free plan: the shop’s prints, our plans, gifts, games, or a part of your map you haven’t opened yet. On a map someone has shared with you: our plans, deals such as paying yearly or a free trial, and what the site can do. Which parts you have opened is remembered in your browser only and never sent to us.',
     ],
   },
   {
