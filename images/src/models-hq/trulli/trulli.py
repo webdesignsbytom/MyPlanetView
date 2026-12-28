@@ -7,7 +7,8 @@
 # doors and tables of wares; the lanes of pale stone climbing between them with their steps, little
 # gardens behind low white walls with fig trees; below the village the red earth with its dry-stone walls
 # and gnarled olive trees in groups; visitors in the lanes.
-# The ground is one piece with the base (ground_tile), level with the rim all round: red earth over limestone.
+# The ground is one piece with the base (ground_tile), level with the rim all round, its top wrapping down the
+# side to the wood in its own colour (28 Dec 2026, the user's report: no bands of soil and stone at the rim).
 # Run: blender -b --factory-startup -P trulli.py -- trulli-1024.png 1024 trulli.blend [samples]
 import os, sys, math, random
 sys.dont_write_bytecode = True
@@ -87,8 +88,6 @@ M['tuAlley'] = material('tuAlley', '#c9c1af', 0.9, vary='#beb6a3', vary_scale=12
 M['tuEarth'] = material('tuEarth', '#9a6b4a', 0.95, vary='#8f6244', vary_scale=30, bump=0.8, bump_scale=600)
 mix_in(M['tuEarth'], ranged(M['tuEarth'], noise(M['tuEarth'], 5.0), 0.5, 0.7, 0.75), '#86884f')        # dry grass in soft drifts
 mix_in(M['tuEarth'], ranged(M['tuEarth'], noise(M['tuEarth'], 0.6), 0.6, 0.72, 0.5), '#b9ae97')        # stones turned up
-M['tuSoil'] = material('tuSoil', '#7e5a40', 0.95, vary='#734f37', vary_scale=30, bump=0.8, bump_scale=400)
-M['tuBed'] = material('tuBed', '#8f8270', 0.92, vary='#857866', vary_scale=12, bump=0.6, bump_scale=300)
 M['tuDry'] = masonry('tuDry', '#cfc8b8', '#6f6a60', scale=110, rough=0.9, vary='#bcb4a3')
 M['tuOlive'] = material('tuOlive', '#7f8c62', 0.85, vary='#899670', vary_scale=40, bump=0.6, bump_scale=300)
 M['tuOlive2'] = material('tuOlive2', '#93a07a', 0.85, vary='#9caa84', vary_scale=40, bump=0.6, bump_scale=300)
@@ -164,13 +163,7 @@ def pick(z, nz, x, y):
     return 1 if in_village(x, y) else 2
 
 
-def side(z, x, y):
-    """Red soil over weathered limestone, the line between them wavering."""
-    return 3 if z > world_h(x, y) - (0.9 + 0.3 * nz2(x / S, y / S, 0.05, 6.0)) * S else 4
-
-
-land = ground_tile(world_h, [M['tuPave'], M['tuAlley'], M['tuEarth'], M['tuSoil'], M['tuBed']],
-                   pick, rings=300, segs=900, side=side, side_rows=12)
+land = ground_tile(world_h, [M['tuPave'], M['tuAlley'], M['tuEarth']], pick, rings=300, segs=900)
 BEFORE = set(bpy.data.objects)
 K = Kit(PL)
 LIMBS = {}

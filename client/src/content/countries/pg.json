@@ -6,10 +6,10 @@
   "stamp": ["Apinun", "Papua Niugini", "Welkam"],
   "summary": "Highland sing-sings, Sepik spirit houses and the Kokoda Track, in the land of 800 languages.",
   "overview": [
-    "Papua New Guinea covers the eastern half of the island of New Guinea and some 600 smaller islands, with a population estimated at well over ten million and more than 800 languages, more than any other country. Most people live in rural villages, many reachable only on foot, by small plane or by boat, and clan and custom shape daily life. Port Moresby, the capital, has no road link to most of the country, the Highlands included.",
-    "The Highlands, around Goroka and Mount Hagen, are cool valleys of gardens and coffee where, each August and September, clans gather for the great shows in face paint, shell ornaments and the long plumes of the bird-of-paradise, the bird on the national flag. The Sepik River, in the north, winds past villages with towering haus tambaran (spirit houses), master carvers and men whose backs carry crocodile-scale scars from initiation. Trekkers walk the Kokoda Track, about 96 km over the Owen Stanley Range, where Australian and Japanese troops fought in 1942; most take eight to ten days.",
-    "On the coasts and islands, Milne Bay, Kimbe Bay and Madang have some of the richest coral reefs on earth; Rabaul sits beside an active volcano whose 1994 eruption buried much of the old town; and the Trobriand Islands keep their yam-harvest celebrations and the kula ring, an ancient exchange of shell valuables between islands. Domestic flights are the only practical link between many towns.",
-    "Many governments advise a high degree of caution in Papua New Guinea because of serious crime, especially in Port Moresby, Lae and the Highland towns, and advise against travel to some Highland areas because of tribal fighting. Conditions change, so check your own government's current advice before you go, and travel with a reputable local guide or tour operator where you can."
+    "Papua New Guinea covers the eastern half of the island of New Guinea and some 600 smaller islands, with a population estimated at well over ten million and more than 800 languages, more than any other country. Most people live in rural villages, many reachable only on foot or by small plane, and clan and custom shape daily life. Port Moresby, the capital, has no road link to most of the country, the Highlands included.",
+    "The Highlands, around Goroka and Mount Hagen, are cool valleys of gardens and coffee where, each August and September, clans gather for the great shows in face paint, pearls and the feathers of the bird-of-paradise, the bird on the national flag. The Sepik River, in the north, winds past villages with tall haus tambaran (spirit houses) and master carvers. Trekkers walk the Kokoda Track, about 96 km over the Owen Stanley Range, where Australian and Japanese troops fought in 1942; most take between six and twelve days.",
+    "On the coasts and islands, Milne Bay and Kimbe Bay have some of the world's most biodiverse coral reefs, and Madang is known for its diving; Rabaul sits beside an active volcano whose 1994 eruption buried much of the old town; and the Trobriand Islands keep their yam-harvest celebrations and the kula ring, an ancient exchange of shell valuables between islands. Domestic flights are the only practical link between many towns.",
+    "The UK government advises against all but essential travel to Hela and Southern Highlands provinces and to Enga Province outside Wabag District, because of tribal fighting, and warns of a high risk of serious crime in Port Moresby, Lae and Mount Hagen. Conditions change, so check your own government's current advice before you go, and travel with a reputable local guide or tour operator where you can."
   ],
   "whenToGo": {
     "stripLabel": "A compromise across very different climates. Port Moresby and the Kokoda Track, the Highlands, and Lae and the islands each have their own section below.",
@@ -23,29 +23,22 @@
       {
         "name": "Wetter season",
         "months": [11, 12, 1, 2, 3, 4],
-        "text": "With the monsoon blowing from the north-west, heavy rain soaks most of the country, above all from December to March. Highland roads turn to mud, the Kokoda Track becomes slippery and many trek operators stop, and the lowlands are hot and steamy."
+        "text": "With the monsoon blowing from the north-west, heavy rain soaks most of the country, above all from December to March. Most Kokoda treks are walked outside these months, and the lowlands are hot and humid."
       }
     ],
-    "weather": "Papua New Guinea lies just south of the equator, so height matters more than season. The coasts are hot and humid, with highs of 30–32°C. In the Highlands, at about 1,500–1,600 m, days are around 25°C and nights can drop to 12–14°C, colder still on the peaks around Mount Wilhelm (4,509 m). Rain is heavy almost everywhere, from about 1,000 mm a year in Port Moresby, which sits in a rain shadow, to 4,000 mm or more in Lae.",
+    "weather": "Papua New Guinea lies just south of the equator, so height matters more than season. The coasts are hot and humid, with highs of 30–32°C. In the Highlands, at about 1,500–1,600 m, days are around 26°C and nights about 15°C, colder still on the peaks around Mount Wilhelm (4,509 m). Rain is heavy almost everywhere, from about 1,000 mm a year in Port Moresby, which sits in a rain shadow, to 4,000 mm or more in Lae.",
     "festivals": [
       {
         "name": "National Mask Festival",
-        "place": "Kokopo, East New Britain",
+        "place": "East New Britain",
         "when": "Usually in July",
         "months": [7],
-        "text": "Masked dancers from across the islands, among them the Tolai's tall, cone-headed dukduk figures and the Baining fire dancers, who leap through bonfires at night."
-      },
-      {
-        "name": "Sepik Crocodile Festival",
-        "place": "Ambunti, East Sepik",
-        "when": "Usually in early August, over three days",
-        "months": [8],
-        "text": "Celebrates the crocodile at the heart of Sepik belief, with dancing, carving and men showing the crocodile scars cut into their skin at initiation."
+        "text": "Masked dancers from across the islands, among them the Baining fire dancers, who leap through the embers of a fire at night."
       },
       {
         "name": "Mount Hagen Show",
         "place": "Mount Hagen, Western Highlands",
-        "when": "Usually in mid-August, over a weekend",
+        "when": "Usually in August",
         "months": [8],
         "text": "One of the two great Highland sing-sings: dozens of clan groups dance and chant in full traditional dress, with painted faces, wigs and towering feather headdresses."
       },
@@ -54,33 +47,33 @@
         "place": "Across Papua New Guinea",
         "when": "16 September",
         "months": [9],
-        "text": "Independence from Australia in 1975, with flag-raisings, sing-sings and sports, and offices closed across the country."
+        "text": "Independence from Australia in 1975, marked with a public holiday."
       },
       {
         "name": "Goroka Show",
         "place": "Goroka, Eastern Highlands",
-        "when": "Usually over the Independence Day weekend in mid-September",
+        "when": "Usually in mid-September, around Independence Day",
         "months": [9],
-        "text": "The oldest of the Highland shows, first held in the 1950s, where the Asaro Mudmen, in clay masks and grey mud, appear among a great many other groups."
+        "text": "The oldest of the Highland shows, first held in the 1950s, where the Asaro Mudmen, in their masks of mud, appear among a great many other groups."
       },
       {
         "name": "Kenu and Kundu Festival",
         "place": "Alotau, Milne Bay",
-        "when": "Usually in early November",
+        "when": "Usually in November",
         "months": [11],
-        "text": "Milne Bay's festival of war canoes (kenu) and hourglass drums (kundu): canoe races in the bay, dancing and crafts from the surrounding islands."
+        "text": "Alotau's festival of canoes (kenu) and kundu drums."
       }
     ],
     "regions": [
       {
         "name": "Port Moresby and the Kokoda Track",
         "months": ["avoid", "avoid", "avoid", "good", "best", "best", "best", "best", "best", "best", "good", "avoid"],
-        "text": "Port Moresby is among the least rainy places in the country, with little rain at all from about May to November. The Kokoda Track is walked mostly from April to October; from December to March, rain turns it into mud and swollen creeks, and few operators run treks."
+        "text": "Port Moresby is among the least rainy places in the country, with little rain at all from about May to November. The Kokoda Track is walked mostly from late April to October; in the wet season, heaviest from December to March, it is muddier still."
       },
       {
         "name": "The Highlands",
         "months": ["good", "good", "good", "good", "best", "best", "best", "best", "best", "good", "good", "good"],
-        "text": "Goroka, Mount Hagen and Tari have warm days and cool, sometimes cold nights all year. Rain falls in every month, mostly as afternoon storms, and is heaviest from about December to March. August and September bring the big shows."
+        "text": "Goroka and Mount Hagen have warm days and cool nights all year. Rain falls in every month, mostly in the afternoon, and is heaviest from about December to March. August and September bring the big shows."
       },
       {
         "name": "Lae, the north coast and the islands",
@@ -89,24 +82,24 @@
     ]
   },
   "culture": {
-    "greetings": "People shake hands gently, often holding on for a moment, with \"Moning\" or \"Apinun\" in Tok Pisin. Wantok, literally 'one talk', means someone who shares your language, and the obligations between wantoks run deep: a wantok is expected to help, house and feed their own, which shapes jobs, money and politics.",
+    "greetings": "People greet with a friendly handshake and \"Moning\" or \"Apinun\" in Tok Pisin. Wantok, literally 'one talk', means someone who shares your language, and the loyalty owed between wantoks runs deep, even in politics.",
     "etiquette": [
-      "Almost all land belongs to clans under custom. Ask before walking onto land, photographing a village or swimming at a beach, and expect to pay the landowners.",
-      "Ask before photographing people; at the shows, performers away from the main arena may ask for a small payment.",
-      "Compensation is central to custom: an accident or insult, even an unintended one, can bring a claim on the person responsible and their family. If you're in a road accident, travel advice is to drive on to the nearest police station rather than stop at the scene.",
-      "On treks, hire guides and porters from the villages along the route: the land is theirs, and the trek runs on their knowledge.",
-      "Women travellers should dress conservatively, keep thighs covered and avoid going out alone, especially after dark."
+      "Almost all land belongs to clans under custom. Ask before walking onto land, and expect to pay the landowners.",
+      "Ask before photographing people, even in their finest show dress.",
+      "A wrong can bring a demand for payback or compensation. After a road accident, crowds can quickly turn on whoever they hold responsible, so the advice is not to stay at the scene but to go to the nearest safe place and report it to the police from there.",
+      "On treks, take a guide from the area: the land belongs to the clans along the route.",
+      "Women travellers should avoid going out alone, especially after dark."
     ],
-    "tipping": "Not traditional, but guides, porters and drivers on treks and tours usually receive a tip at the end. Elsewhere it isn't expected.",
-    "dress": "Thin cotton for the lowlands, a fleece or jumper for Highland nights. Keep knees and thighs covered, women especially. Good boots and rain gear for any trek, and insect repellent: malaria is present in the lowlands.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Thin cotton for the lowlands, a fleece or jumper for Highland nights. Good boots and rain gear for any trek, and insect repellent: malaria is present throughout the country below 2,000 m.",
     "food": [
       {
         "name": "Mumu",
-        "text": "The Highland feast: pork, sweet potato, greens and bananas wrapped in leaves and cooked for hours over hot stones in a pit."
+        "text": "Seen as the national dish: pork, sweet potato, greens and plantains wrapped in banana leaves and cooked for hours over hot stones in an earth oven."
       },
       {
         "name": "Kaukau",
-        "text": "Sweet potato, the Highland staple, roasted in the embers, boiled, or cooked in a mumu."
+        "text": "Sweet potato, the Highland staple, often cooked in a mumu."
       },
       {
         "name": "Sago",
@@ -114,7 +107,7 @@
       },
       {
         "name": "Buai",
-        "text": "Betel nut, chewed with a mustard stick and lime powder by almost everyone. The red splashes on every pavement are its spit."
+        "text": "Betel nut, chewed with lime; the red juice is spat out."
       },
       {
         "name": "Highland coffee",
@@ -123,14 +116,14 @@
     ],
     "phrases": {
       "language": "Tok Pisin",
-      "intro": "English is used in schools and business, but Tok Pisin is the language that links the country, and Hiri Motu is heard around Port Moresby.",
+      "intro": "English is used in government and schools, but Tok Pisin is the language that links the country, and Hiri Motu is heard around Port Moresby.",
       "items": [
-        { "phrase": "Moning", "say": "MOR-ning", "meaning": "Good morning" },
-        { "phrase": "Apinun", "say": "AH-pee-noon", "meaning": "Good afternoon" },
+        { "phrase": "Moning", "say": "MOHN-ing", "meaning": "Good morning" },
+        { "phrase": "Apinun", "say": "ah-pee-NOON", "meaning": "Good afternoon" },
         { "phrase": "Yu stap gut?", "say": "yoo stap GOOT", "meaning": "How are you?" },
         { "phrase": "Mi stap gut", "say": "mee stap GOOT", "meaning": "I'm fine" },
         { "phrase": "Tenkyu tru", "say": "TENK-yoo TROO", "meaning": "Thank you very much" },
-        { "phrase": "Em hamas?", "say": "em HAH-mas", "meaning": "How much is it?" },
+        { "phrase": "Hamas long dispela?", "say": "hah-MAHS lohng DIS-pe-lah", "meaning": "How much is this?" },
         { "phrase": "Wantok", "say": "WAN-tok", "meaning": "Friend; someone who speaks your language" },
         { "phrase": "Lukim yu bihain", "say": "LOO-kim yoo bee-HINE", "meaning": "See you later" }
       ]
@@ -142,7 +135,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Kina (K, PGK), divided into 100 toea. Cards work in larger hotels in the main towns; elsewhere, cash only.",
+        "text": "Kina (K, PGK), divided into 100 toea. Cards are taken in larger shops, hotels and restaurants; market stalls prefer small change.",
         "sources": [{ "property": "P38", "values": ["Q200759"] }]
       },
       {
@@ -170,7 +163,7 @@
       },
       {
         "key": "emergency",
-        "text": "112 for the police, 111 for an ambulance, 110 for fire. They work mainly in Port Moresby and the larger towns.",
+        "text": "112 for the police, 111 for an ambulance, 110 for fire.",
         "sources": [{ "property": "P2852", "values": ["Q1061257", "Q4547309", "Q25648823"] }]
       },
       {

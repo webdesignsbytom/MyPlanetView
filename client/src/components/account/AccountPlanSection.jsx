@@ -243,8 +243,13 @@ function AccountPlanSection() {
 
   const manageBilling = () => act(() => openBillingPortal());
 
-  // "Cancel and refund" (28 Dec 2026, docs/API.md "Refunds"): asked first, as it can't be undone
+  // "Cancel and refund" (28 Dec 2026, docs/API.md "Refunds"): asked first, as it can't be undone.
+  // A refusal (a card refunded on another account…) is said beside the button, which is far below
+  // the card's own notices; once done, the card scrolls up to its notice, and the thanks for the
+  // Checkout it refunded goes, so only the refund's notice is left
   const { confirmAction, modalOpen, modalContent, handleModalConfirm, setModalOpen } = useConfirmAction();
+  const [refundDone, setRefundDone] = useState(false);
+  const [refundError, setRefundError] = useState(null);
   const askRefund = () =>
     confirmAction({
       header: `${REFUND_BUTTON}?`,
@@ -252,11 +257,19 @@ function AccountPlanSection() {
       action: () =>
         act(
           async () => {
-            const answer = await refundPlan();
-            announcePlanChanged();
-            return answer;
+            setRefundError(null);
+            try {
+              const answer = await refundPlan();
+              setRefundDone(true);
+              announcePlanChanged();
+              goToAccountSection('plan');
+              return answer;
+            } catch (err) {
+              setRefundError(err.friendlyMessage || 'That didn’t work. Please try again.');
+              return null;
+            }
           },
-          (next, answer) => refundedText(answer?.refunded),
+          (next, answer) => (answer ? refundedText(answer.refunded) : null),
         ),
     });
 
@@ -278,14 +291,14 @@ function AccountPlanSection() {
       {billing?.trialRefused ? <InlineAlert tone='info'>{TRIAL_REFUSED_TEXT}</InlineAlert> : null}
       {/* Once the subscription is recorded (straight away, as the page asks Stripe for it), the
           thanks no longer says it's on its way (28 Dec 2026) */}
-      {billingReturn === 'success' && !billing?.trialRefused ? (
+      {billingReturn === 'success' && !billing?.trialRefused && !refundDone ? (
         <InlineAlert tone='good'>
           {recorded
             ? 'Thank you: checkout went through, and it’s all in place below.'
             : 'Thank you: checkout went through. Your plan shows here as soon as Stripe confirms it, usually within a few seconds.'}
         </InlineAlert>
       ) : null}
-      {billingReturn === 'trial' && !billing?.trialRefused ? (
+      {billingReturn === 'trial' && !billing?.trialRefused && !refundDone ? (
         <InlineAlert tone='good'>
           Your free trial has started: nothing is charged until it ends, and we email you a week before.
           {recorded ? null : ' It shows here as soon as Stripe confirms it, usually within a few seconds.'}
@@ -389,6 +402,7 @@ function AccountPlanSection() {
                 }
               >
                 <p>{refundOfferText(billing.refund)}</p>
+                {refundError ? <InlineAlert>{refundError}</InlineAlert> : null}
               </AccountRow>
             </section>
           ) : null}

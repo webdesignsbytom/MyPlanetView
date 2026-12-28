@@ -18,4 +18,6 @@
   cathedral's roof and in its niches) and ../../merida-theatre/ (in white marble, among the statues
   between the scaenae frons's columns), ../../palermo/ (in white stone, the saints on the cathedral
   piazza's balustrade, and Santa Rosalia on her pedestal) and ../../cesky-krumlov/ (in stone, the Virgin
-  on top of the Marian plague column and the saints round it and on the castle's moat bridge), cut from the ground it was scanned on. Credit it wherever the model's picture is shown.
+  on top of the Marian plague column and the saints round it and on the castle's moat bridge) and
+  ../../burgos-cathedral/ (in pale stone, the kings in the west front's gallery and the jamb and
+  portal figures), cut from the ground it was scanned on. Credit it wherever the model's picture is shown.

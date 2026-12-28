@@ -15,6 +15,8 @@ vi.mock('stripe', async (importOriginal) => {
     constructor() {
       this.subscriptions = {
         retrieve: async (id) => fake.subscriptions.get(id),
+        // A deleted account's customer: every subscription Stripe has for it is ended too
+        list: async ({ customer }) => ({ data: [...fake.subscriptions.values()].filter((s) => s.customer === customer) }),
         cancel: async (id) => {
           fake.cancelled.push(id);
           return { id, status: 'canceled' };

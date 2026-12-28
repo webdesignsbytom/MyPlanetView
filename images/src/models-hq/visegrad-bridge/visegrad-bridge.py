@@ -56,7 +56,9 @@ def H(xt, yt):
 
 
 def pick(z, nz, x, y):
-    if z < (WL + 0.6) * S and abs(x / S) < 66.0:
+    # the gravel shore by the river's own height, not the height brought down at the rim, so the shore keeps
+    # its width out to the edge (28 Dec 2026: it spread into a pale block where the banks met the rim)
+    if hm(x / S, y / S + CY0) * S + 0.001 < (WL + 0.6) * S and abs(x / S) < 66.0:
         return 1
     if nz < 0.6:
         return 2
@@ -65,7 +67,11 @@ def pick(z, nz, x, y):
 
 BEFORE = set(bpy.data.objects)
 terrain('banks', H, [M['vbGrass'], M['vbGravel'], M['vbRock']], pick, rings=150, segs=360)
-slab('drina', M['drina'], [(-56.0 * S, -2.0), (56.0 * S, -2.0), (56.0 * S, 2.0), (-56.0 * S, 2.0)], G - 0.002, G + WL * S, margin=0.012)
+# the Drina a hair over the turf's top, so it meets the rim level with the banks there (28 Dec 2026, the user's
+# rule: water at the rim level with the turf top, no step where land meets water), and cut at its shoreline so it
+# runs off the edge no wider than it is inside
+XW = 49.3
+slab('drina', M['drina'], [(-XW * S, -2.0), (XW * S, -2.0), (XW * S, 2.0), (-XW * S, 2.0)], G - 0.002, G + 0.002, margin=0.012)
 
 # ------------------------------------------------------------------ the bridge: one elevation with its arches, drawn across the river
 SPANS = [9.5, 10.5, 11.5, 12.0, 12.5, 13.0, 12.5, 12.0, 11.5, 10.5, 9.5]

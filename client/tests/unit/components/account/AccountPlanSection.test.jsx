@@ -261,9 +261,22 @@ describe('AccountPlanSection', () => {
     await act(async () => fireEvent.click(within(dialog).getByText('Cancel and refund')));
     expect(refundPlan).toHaveBeenCalledTimes(1);
     expect(await screen.findByText('Done: £5.99 is on its way back to your card, and you’re on Economy. Your bank may take a few days to show it.')).toBeTruthy();
+    // The card scrolls up to its notice, far above the button
+    expect(goToAccountSection).toHaveBeenCalledWith('plan');
     expect(screen.queryByText('Changed your mind?')).toBeNull();
     expect(heard).toHaveBeenCalledTimes(1);
     stop();
+  });
+
+  it('back from Checkout, a refund leaves only its own notice, not the thanks for paying', async () => {
+    getBilling.mockResolvedValue({ ...BASE, plan: 'REGULAR', status: 'active', interval: 'MONTH', refund: { until: '2027-01-11T10:00:00.000Z' } });
+    refundPlan.mockResolvedValue({ billing: { ...BASE, status: 'canceled', refund: null }, refunded: { amount: 449, currency: 'GBP' } });
+    open('?billing=success');
+    expect(await screen.findByText('Thank you: checkout went through, and it’s all in place below.')).toBeTruthy();
+    await act(async () => fireEvent.click(screen.getByText('Cancel and refund')));
+    await act(async () => fireEvent.click(within(screen.getByRole('dialog')).getByText('Cancel and refund')));
+    expect(await screen.findByText(/^Done: £4\.49 is on its way back to your card/)).toBeTruthy();
+    expect(screen.queryByText(/^Thank you: checkout went through/)).toBeNull();
   });
 
   it('offers no refund outside the 14 days', async () => {
@@ -280,7 +293,11 @@ describe('AccountPlanSection', () => {
     const button = await screen.findByText('Cancel and refund');
     await act(async () => fireEvent.click(button));
     await act(async () => fireEvent.click(within(screen.getByRole('dialog')).getByText('Cancel and refund')));
-    expect(await screen.findByText('That card has already had a refund on another account.')).toBeTruthy();
+    // Said beside the button (the card's own notices are far above it), and the button stays
+    const said = await screen.findByText('That card has already had a refund on another account.');
+    expect(said.closest('[data-plan-part="refund"]')).toBeTruthy();
+    expect(screen.getByText('Cancel and refund')).toBeTruthy();
+    expect(goToAccountSection).not.toHaveBeenCalledWith('plan');
   });
 
   // 24 Dec 2026, the user's wish: Economy as a ticket (PlanChoices asks first)

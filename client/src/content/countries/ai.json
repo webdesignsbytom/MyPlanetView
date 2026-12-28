@@ -11,7 +11,7 @@
     "Food is a big part of a stay: there are more good restaurants than the size of the place suggests, from smart dining rooms to beach shacks and the bars of Sandy Ground. Boat racing, with locally built wooden sloops, is the national sport and the heart of every holiday."
   ],
   "whenToGo": {
-    "months": ["best", "best", "best", "best", "good", "good", "good", "good", "avoid", "good", "good", "best"],
+    "months": ["best", "best", "best", "best", "good", "good", "good", "good", "avoid", "avoid", "good", "best"],
     "seasons": [
       {
         "name": "Winter high season",

@@ -677,7 +677,7 @@ test.describe('Public pages', () => {
     // A festival's months on its ribbon, its day in words
     const equinox = page.locator('[data-guide-festival]').filter({ hasText: 'Equinox sunrise at Angkor Wat' });
     await expect(equinox.locator('.guide-ribbon')).toHaveText('Mar · Sep');
-    await expect(equinox).toContainText('Around 21 March and 22 September · Angkor');
+    await expect(equinox).toContainText('Around 20 March and 23 September · Angkor');
 
     // Nothing wider than the screen
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);

@@ -292,10 +292,10 @@ def angdiff(a, b):
 
 
 # ------------------------------------------------------------------ the karst hills
-HILLS = ((-88.0, -22.0, 22.0, 62.0, (0.0, 0.0)), (-62.0, 30.0, 28.0, 98.0, (0.07, 0.0)), (-84.0, 52.0, 14.0, 64.0, (0.0, 0.0)),
-         (-25.0, 62.0, 24.0, 104.0, (0.0, -0.04)), (10.0, 92.0, 17.0, 80.0, (0.0, 0.0)), (35.0, 48.0, 18.0, 84.0, (-0.05, 0.0)),
-         (-32.0, 94.0, 13.0, 66.0, (0.0, 0.0)), (40.0, 92.0, 12.0, 62.0, (0.0, 0.0)), (97.0, 20.0, 13.0, 76.0, (-0.12, 0.05)),
-         (84.0, 58.0, 11.0, 58.0, (0.0, 0.0)), (76.0, -64.0, 14.0, 54.0, (-0.1, 0.06)))   # x, y, foot radius, height, lean
+HILLS = ((-88.0, -22.0, 22.0, 58.0, (0.0, 0.0)), (-62.0, 30.0, 28.0, 92.0, (0.07, 0.0)), (-84.0, 52.0, 17.0, 48.0, (0.0, 0.0)),
+         (-25.0, 62.0, 25.0, 88.0, (0.0, -0.04)), (10.0, 92.0, 19.0, 66.0, (0.0, 0.0)), (35.0, 48.0, 20.0, 72.0, (-0.06, 0.0)),
+         (-32.0, 94.0, 15.0, 52.0, (0.0, 0.0)), (40.0, 92.0, 14.0, 46.0, (0.0, 0.0)), (97.0, 20.0, 15.0, 58.0, (-0.12, 0.05)),
+         (84.0, 58.0, 13.0, 42.0, (0.0, 0.0)), (76.0, -64.0, 15.0, 50.0, (-0.1, 0.06)))   # x, y, foot radius, height, lean
 TOWERS = [(x, y, R, h) for x, y, R, h, lean in HILLS]
 
 
@@ -313,10 +313,11 @@ def clothe(bm, off, cliff_of):
     lay = bm.verts.layers.float.new('forest')
     for v in bm.verts:
         X, Y, Z = v.co.x / S, v.co.y / S, (v.co.z - G) / S
-        forest = 1.0 - sst(0.4, 0.6, cliff_of(X, Y, Z, v.normal))
-        crowns = 0.65 * dome(X, Y, Z, 2.6, off) + 0.35 * dome(X, Y, Z, 1.4, off * 1.7)
+        c = cliff_of(X, Y, Z, v.normal)
+        forest, thick = 1.0 - sst(0.4, 0.6, c), 1.0 - sst(0.15, 0.85, c)
+        crowns = 0.65 * dome(X, Y, Z, 3.2, off) + 0.35 * dome(X, Y, Z, 1.6, off * 1.7)
         rock = -0.9 * grooves(X, Y, Z, off, 3.5, 35.0) - 1.4 * grooves(X, Y, Z, off * 0.6, 9.0, 50.0)
-        moves.append(v.normal * (forest * (0.9 + 1.1 * crowns) + (1.0 - forest) * rock) * S)
+        moves.append(v.normal * (thick * (0.35 + 1.2 * crowns) + (1.0 - thick) * rock) * S)
         v[lay] = forest
     for v, m in zip(bm.verts, moves):
         v.co += m
@@ -328,7 +329,7 @@ def sugarloaf(name, cx, cy, R, h, lean, seed):
     it is steepest, most of all where it faces the river."""
     tr = random.Random(seed)
     off = Vector((tr.uniform(0, 60), tr.uniform(0, 60), tr.uniform(0, 60)))
-    ea, eb, taper = tr.uniform(2.2, 3.0), tr.uniform(0.55, 0.7), tr.uniform(0.15, 0.3)
+    ea, eb, taper = tr.uniform(3.0, 4.5), tr.uniform(0.6, 0.75), tr.uniform(0.25, 0.4)
     lobes = [(tr.uniform(0.04, 0.08), n, tr.uniform(0, 6.3)) for n in (2, 3)] + [(tr.uniform(0.02, 0.035), 5, tr.uniform(0, 6.3))]
 
     def prof(t):
@@ -352,6 +353,7 @@ def sugarloaf(name, cx, cy, R, h, lean, seed):
             a = 2 * math.pi * j / na
             f = 1.0 + sum(am * math.sin(n * a + ph + 0.12 * math.sin(z / 19.0)) for am, n, ph in lobes)
             f += 0.025 * noise.noise(Vector((math.cos(a) * R / 9.0, math.sin(a) * R / 9.0, z / 12.0)) + off)
+            f += 0.09 * noise.noise(Vector((math.cos(a) * 0.9, math.sin(a) * 0.9, z / 16.0)) + off * 0.5)       # shoulders
             ring.append(bm.verts.new(PL.p(ox + r * f * math.cos(a), oy + r * f * math.sin(a), z)))
         V.append(ring)
     top = bm.verts.new(PL.p(cx + lean[0] * h, cy + lean[1] * h, h))
@@ -368,9 +370,8 @@ def sugarloaf(name, cx, cy, R, h, lean, seed):
     def cliff_of(X, Y, Z, n):
         hz = math.hypot(n.x, n.y) or 1.0
         facing = (n.x * tx + n.y * ty) / hz
-        band = noise.noise(Vector((X / 16.0, Y / 16.0, Z / 5.0)) + off)
-        patch = noise.noise(Vector((X / 9.0, Y / 9.0, Z / 9.0)) + off * 1.3)
-        c = sst(0.35, 0.12, n.z) * (0.6 * sst(0.2, 0.8, facing) + 0.4 * sst(0.1, 0.6, band) + 0.25 * sst(0.3, 0.7, patch)) * sst(0.92, 0.7, Z / h)
+        scar = noise.noise(Vector((X / 9.0, Y / 9.0, Z / 60.0)) + off)            # the cliffs' ragged tops, in tall streaks
+        c = sst(0.35, 0.12, n.z) * (0.75 * sst(0.0, 0.7, facing) + 0.4 * sst(0.0, 0.45, scar)) * sst(0.78 + 0.12 * scar, 0.4, Z / h)
         if wet_foot:
             c += sst(4.0, 1.0, Z) * sst(0.0, 0.5, facing)
         return c
@@ -393,15 +394,15 @@ def superblob(bm, c, radii, p=2.0, u=40, v=28):
 
 
 EL = bmesh.new()
-superblob(EL, (-12.0, -18.0 + EY, 10.0), (28.0, 20.0, 38.0), 2.2)     # the elephant's body, its back 48 m up
+superblob(EL, (-12.0, -18.0 + EY, 8.0), (27.0, 20.0, 38.0), 2.2)      # the elephant's body, its back 46 m up
 superblob(EL, (-30.0, -16.0 + EY, 2.0), (20.0, 18.0, 30.0), 2.2)      # its haunch, lower toward the tail
-superblob(EL, (24.0, -22.0 + EY, 30.0), (15.0, 12.5, 10.0), 2.2)      # its head, lower than its back, a saddle between
+superblob(EL, (26.0, -22.0 + EY, 31.0), (13.0, 12.0, 11.0), 2.0)      # its head, lower than its back, a saddle between
 superblob(EL, (27.5, -22.0 + EY, 12.0), (15.0, 9.5, 17.0), 3.0)       # the rock round the cave, between leg and trunk
 P0, P1, P2 = Vector((36.0, -22.0 + EY, 32.0)), Vector((48.0, -22.0 + EY, 31.0)), Vector((48.0, -22.0 + EY, -4.0))
 for k in range(26):                                                    # its trunk, a thick column dropping into the river
     t = k / 25
     q = (1 - t) ** 2 * P0 + 2 * (1 - t) * t * P1 + t * t * P2
-    superblob(EL, q, (8.0 - 1.0 * t, 9.5 - 1.5 * t, 8.0 - 1.0 * t), 2.0, 20, 14)
+    superblob(EL, q, (7.0 - 0.8 * t, 9.0 - 1.5 * t, 7.0 - 0.8 * t), 2.0, 20, 14)
 raw = multi('elephantRaw', EL, [M['gnHill']])
 cut = bmesh.new()                                                      # the Water Moon Cave, a big round hole through it at the water
 bmesh.ops.create_cone(cut, cap_ends=True, segments=72, radius1=11.0 * S, radius2=11.0 * S, depth=50.0 * S,
@@ -434,7 +435,7 @@ def elephant_cliffs(X, Y, Z, n):
     if X > 15.0:
         return 1.0 - sst(0.45, 0.7, n.z)
     band = noise.noise(Vector((X / 16.0, Y / 16.0, Z / 5.0)) + EOFF)
-    return sst(5.0, 2.0, Z) + sst(0.3, 0.1, n.z) * (0.3 + 0.4 * sst(0.1, 0.6, band))
+    return sst(5.0, 2.0, Z) + sst(0.3, 0.1, n.z) * 0.4 * sst(0.1, 0.6, band)
 
 
 clothe(EL, EOFF, elephant_cliffs)

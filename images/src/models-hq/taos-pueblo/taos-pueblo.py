@@ -63,11 +63,20 @@ BEFORE = set(bpy.data.objects)
 
 # ------------------------------------------------------------------ Taos Mountain rising behind, eased down to the base's edge
 MY0 = 22.0
+FLANK = (95.0, 120.0)          # the bearings (as laid out) over which the hill's west flank, seen side-on, comes down inside the rim
 
 
-def H(x, y):
+def H(x, y, foot_in=True):
+    """The mountain's height, brought down to the turf's top inside the rim (foot_in; 28 Dec 2026, the
+    user's report: its west flank showed cut off at the edge): behind, out of sight, over a short foot,
+    the crest left where it was; on the west flank over a wide one, well inside the rim. Without foot_in,
+    the hill as first laid out (where the pines were placed)."""
     mx, my = x / S, y / S
-    rim = smooth((PLINTH_R * 0.985 - math.hypot(x, y)) / 0.16)
+    end, foot = PLINTH_R * 0.985, 0.16
+    if foot_in:
+        w = smooth((math.degrees(math.atan2(y, x)) - FLANK[0]) / (FLANK[1] - FLANK[0]))
+        end, foot = PLINTH_R - 0.05 - 0.03 * w, 0.13 + 0.27 * w
+    rim = smooth((end - math.hypot(x, y)) / foot)
     rise = smooth((my - MY0) / 18.0)
     h = 15.0 * rise * (0.8 + 0.2 * math.sin(mx / 17.0 + 0.6)) + 1.6 * math.sin(mx / 5.0 + my / 7.0) * rise
     return max(0.0, h) * S * rim
@@ -77,30 +86,33 @@ def pick(z, nz, x, y):
     return 0 if z < 0.15 * S else 1
 
 
-terrain('mountain', H, [M['ground'], M['slope']], pick, rings=220, segs=640)
+# its edge stops on the turf's flat top, short of the rounded edge, so no ring shows round the rim
+terrain('mountain', H, [M['ground'], M['slope']], pick, rings=220, segs=640, r_max=PLINTH_R - 0.013)
 FIRS = []
 for k in range(220):
     x, y = rng.uniform(-66.0, 66.0), rng.uniform(MY0 + 4.0, 66.0)
     if math.hypot(x, y) * S > PLINTH_R - 0.12:
         continue
-    h0 = H(x * S, y * S)
-    if h0 < 3.0 * S:
+    if H(x * S, y * S, foot_in=False) < 3.0 * S:      # the pines keep the places they were given on the hill
         continue
     if any(math.hypot(x - a, y - b) < 4.2 for a, b, _ in FIRS):
         continue
-    FIRS.append((x, y, h0))
+    FIRS.append((x, y, H(x * S, y * S)))
 for k, (x, y, h0) in enumerate(FIRS):
-    fir(f'fir{k}', x * S, y * S, h=rng.uniform(6.0, 8.5) * S, r=rng.uniform(1.8, 2.4) * S, z=G + h0 - 0.4 * S)
+    h, r = rng.uniform(6.0, 8.5) * S, rng.uniform(1.8, 2.4) * S
+    if h0 >= 1.5 * S:                                   # none left standing at the flank's foot
+        fir(f'fir{k}', x * S, y * S, h=h, r=r, z=G + h0 - 0.4 * S)
 
 # ------------------------------------------------------------------ the Rio Pueblo through the plaza, its footbridges and cottonwoods
+# the creek and its banks a hair over the plaza, so where they run off the edge the rim meets the sand's with no step
 def creek_y(x):
     return -23.0 + 2.0 * math.sin(x / 15.0 + 0.5) + 0.8 * math.sin(x / 6.0)
 
 
 xs = [-70.0 + 2.0 * k for k in range(71)]
-slab('creek', M['creek'], [(x * S, (creek_y(x) - 2.0) * S) for x in xs] + [(x * S, (creek_y(x) + 2.0) * S) for x in reversed(xs)], G - 0.002, G + 0.12 * S, margin=0.004)
-slab('creekBankA', M['slope'], [(x * S, (creek_y(x) - 3.2) * S) for x in xs] + [(x * S, (creek_y(x) - 1.9) * S) for x in reversed(xs)], G - 0.002, G + 0.18 * S, margin=0.004)
-slab('creekBankB', M['slope'], [(x * S, (creek_y(x) + 1.9) * S) for x in xs] + [(x * S, (creek_y(x) + 3.2) * S) for x in reversed(xs)], G - 0.002, G + 0.18 * S, margin=0.004)
+slab('creek', M['creek'], [(x * S, (creek_y(x) - 2.0) * S) for x in xs] + [(x * S, (creek_y(x) + 2.0) * S) for x in reversed(xs)], G - 0.002, G + 0.0006, margin=0.005)
+slab('creekBankA', M['slope'], [(x * S, (creek_y(x) - 3.2) * S) for x in xs] + [(x * S, (creek_y(x) - 1.9) * S) for x in reversed(xs)], G - 0.002, G + 0.0011, margin=0.005)
+slab('creekBankB', M['slope'], [(x * S, (creek_y(x) + 1.9) * S) for x in xs] + [(x * S, (creek_y(x) + 3.2) * S) for x in reversed(xs)], G - 0.002, G + 0.0011, margin=0.005)
 LOG = bmesh.new()
 for bx in (-6.0, 18.0):                                   # log footbridges
     y = creek_y(bx)

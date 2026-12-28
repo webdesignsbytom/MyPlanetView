@@ -1206,8 +1206,10 @@ test.describe('a landmark model’s card', () => {
     // 15rem on a phone, 20rem from lg, never wider than its column
     const widest = page.viewportSize().width >= 1024 ? 320 : 240;
     expect(Math.abs(box.width - Math.min(widest, room.width))).toBeLessThan(1);
-    // Big Ben is taller than it's wide, so its picture is too
-    expect(box.height).toBeGreaterThan(box.width);
+    // Its height follows the picture's own shape, never a fixed one (the HQ Big Ben, 28 Dec 2026,
+    // is wider than it's tall; the old one was the other way round)
+    const [naturalWidth, naturalHeight] = await picture.evaluate((img) => [img.naturalWidth, img.naturalHeight]);
+    expect(Math.abs(box.height - (box.width * naturalHeight) / naturalWidth)).toBeLessThan(1.5);
   });
 
   test('the list opens a landmark’s card too, for the keyboard', async ({ page }) => {

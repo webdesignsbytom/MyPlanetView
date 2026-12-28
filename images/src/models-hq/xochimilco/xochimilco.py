@@ -67,10 +67,14 @@ M['xcSoil'] = material('xcSoil', '#5e4633', 0.95, vary='#6a5039', vary_scale=12,
 M['xcSideSand'] = cavity(banded(material('xcSideSand', '#b99a70', 0.9, vary='#ad8f66', vary_scale=8, bump=0.5, bump_scale=70), 'Z', 0.314 / 0.006, strength=0.3), 0.03, 0.5)
 M['xcClay'] = banded(material('xcClay', '#7d6450', 0.92, vary='#715a47', vary_scale=10, bump=0.4, bump_scale=90), 'Z', 0.314 / 0.005, strength=0.25)
 
-WZ = -0.4                                        # the canals
-LZ = 0.3                                         # the chinampas
-QY, QZ = -11.0, 0.5                              # the quay's edge and height
+DZ = 0.4                                         # everything stands this much higher than first drawn, so the canals' water is the
+                                                 # turf's top and meets the rim level with it (28 Dec 2026, the user's base rules)
+WZ = -0.4 + DZ                                   # the canals
+LZ = 0.3 + DZ                                    # the chinampas
+QY, QZ = -11.0, 0.5 + DZ                         # the quay's edge and height
 SX0, SX1 = 7.5, 11.0                             # the side canal
+RIM = (PLINTH_R - 0.01) / S                      # the ground's edge, in metres
+RAMP = 0.8                                       # the quay and the chinampas come down to the water's level over this band inside it
 
 
 def smooth(a, b, x):
@@ -92,7 +96,24 @@ def into_land(X, Y):
 
 
 # ------------------------------------------------------------------ the ground: the quay, the canals, the chinampas
+def ramp(t, e=0.15):
+    """0 at the rim to 1 at the band's inner edge: an even slope, eased over e at each end, so the paving's
+    steepest face stays under 60 degrees and keeps the paving's pattern (no switch to the walls' courses)."""
+    t = min(1.0, max(0.0, t))
+    v = 1.0 / (1.0 - e)
+    if t < e:
+        return v * t * t / (2 * e)
+    if t > 1.0 - e:
+        return 1.0 - v * (1.0 - t) ** 2 / (2 * e)
+    return v * (t - e / 2)
+
+
 def gh(X, Y):
+    """The ground's height, brought down to the water's (the turf's top) inside the rim."""
+    return raw_gh(X, Y) * ramp((RIM - math.hypot(X, Y)) / RAMP)
+
+
+def raw_gh(X, Y):
     if Y < QY - 0.9:
         return QZ
     if Y < QY:
@@ -111,6 +132,8 @@ def pick(z, nz, x, y):
     e = into_land(X, Y)
     if e < 0.05:
         return WATER
+    if math.hypot(X, Y) > RIM - RAMP - 0.4:          # the chinampas end in grass before the rim: no bank or soil at the edge
+        return GRASS
     if e < 0.7:
         return BANK
     if e < 2.0 or X > SX1 or Y > 17.0:
@@ -229,9 +252,16 @@ for k, (lx, ly) in enumerate(((-1.2, 0.2), (-0.5, -0.2), (0.3, 0.25), (1.0, -0.1
 SPOTS.append((cx0 - 2.0 * math.cos(ch), cy0 - 2.0 * math.sin(ch), WZ + 0.12))
 
 # ------------------------------------------------------------------ the quay: its steps, bollards, stalls, lamps
+def quay_end(y):
+    """Where the quay's stonework stops, square, before the band where the quay comes down to the rim."""
+    return math.sqrt((RIM - RAMP) ** 2 - y * y)
+
+
 for y0, y1, z1 in ((QY - 0.95, QY - 0.45, QZ - 0.3), (QY - 0.5, QY, QZ - 0.65)):
-    K.clipped('stone', [(-30.0, y0), (30.0, y0), (30.0, y1), (-30.0, y1)], WZ - 0.6, z1)
-K.clipped('stone', [(-30.0, QY - 1.25), (30.0, QY - 1.25), (30.0, QY - 0.9), (-30.0, QY - 0.9)], QZ - 0.3, QZ + 0.12)
+    xe = quay_end(y0)
+    K.clipped('stone', [(-xe, y0), (xe, y0), (xe, y1), (-xe, y1)], WZ - 0.6, z1)
+xe = quay_end(QY - 1.25)
+K.clipped('stone', [(-xe, QY - 1.25), (xe, QY - 1.25), (xe, QY - 0.9), (-xe, QY - 0.9)], QZ - 0.3, QZ + 0.12)
 for x in (-10.8, -7.2, -3.6, 0.0, 3.6, 7.2, -14.0):
     cylinder(f'bollard{x:+.0f}', M['xcWood'], 0.16 * S, 0.75 * S, PL.p(x, QY - 1.6, QZ), segs=10)
 
@@ -251,7 +281,7 @@ def stall(cx, cy, awning, goods):
 stall(-12.0, -12.6, 'awnBlue', 'marigold')
 stall(10.5, -13.0, 'awnGreen', 'goods')
 for x in (-6.0, 6.5):
-    K.lamp(x, -15.5, 4.6, 'iron')
+    K.lamp(x, -15.5, 4.6 + DZ, 'iron')
 SPOTS += [(-9.2, -12.6, QZ), (-6.8, -13.4, QZ), (-4.2, -12.4, QZ), (-2.4, -14.6, QZ), (-0.6, -12.9, QZ), (1.9, -13.6, QZ), (3.9, -12.5, QZ),
           (6.0, -13.2, QZ), (8.2, -12.4, QZ), (-3.6, -16.4, QZ), (2.8, -16.8, QZ), (0.2, -15.4, QZ)]
 
@@ -290,7 +320,7 @@ for k in range(14):
 for k in range(50):
     x = -20.0 + 0.8 * k
     y = back_bank(x) + 0.15
-    if not SX0 - 0.3 < x < SX1 + 0.3 and PL.r(x, y) < PL.reach - 0.6:
+    if not SX0 - 0.3 < x < SX1 + 0.3 and PL.r(x, y) < RIM - RAMP - 0.2:
         cylinder(f'stake{k}', M['xcWood'], 0.07 * S, 0.9 * S, PL.p(x, y, WZ - 0.3), segs=6)
 
 K.people(SPOTS, PL.people_scale(1.1), seed=1508)

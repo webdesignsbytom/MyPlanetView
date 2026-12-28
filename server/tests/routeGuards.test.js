@@ -96,6 +96,9 @@ const UNVERIFIED_WRITES = new Set([
   'POST /api/billing/change-plan',
   'POST /api/billing/extra-maps',
   'POST /api/billing/portal',
+  // "Cancel and refund" in the 14 days after the first payment (28 Dec 2026): whoever paid can
+  // always have it back, as CLAUDE.md lists
+  'POST /api/billing/refund',
   // Back from Checkout: what was paid for, recorded (27 Dec 2026)
   'POST /api/billing/sync',
   'POST /api/maps/:mapId/upgrade',

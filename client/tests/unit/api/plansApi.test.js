@@ -33,6 +33,8 @@ const CASES = [
   ['saveCurrency', () => api.saveCurrency('AUD'), 'put', ['/api/billing/currency', { currency: 'AUD' }]],
   ['openBillingPortal', () => api.openBillingPortal(), 'post', ['/api/billing/portal', {}]],
   ['openBillingPortal', () => api.openBillingPortal({ flow: 'cancel' }), 'post', ['/api/billing/portal', { flow: 'cancel' }]],
+  // "Cancel and refund": no choices, only the currency every billing call sends
+  ['refundPlan', () => api.refundPlan(), 'post', ['/api/billing/refund', SAY]],
   // Free trials (docs/API.md "Free trials")
   ['startTrial', () => api.startTrial('PREMIUM'), 'post', ['/api/billing/trials', { plan: 'PREMIUM', interval: 'MONTH', ...SAY }]],
   // Paid yearly once the trial ends
