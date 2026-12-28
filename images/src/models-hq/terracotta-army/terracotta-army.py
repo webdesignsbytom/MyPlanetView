@@ -6,8 +6,8 @@
 # robes); armoured infantry four abreast in the corridors behind their officers, the general at the head
 # of one; in another a chariot team, four harnessed horses with the chariot's decayed remains behind them,
 # its charioteer and two warriors; at the back the restoration area, figures broken, headless or lying,
-# their pieces on the floor, charred beams fallen across the walls; the visitors' rail round the pit's
-# edge and a few visitors on the ground above it.
+# their pieces on the floor, charred beams fallen across the walls; a few visitors on the ground
+# above the pit's edge (no rail, at the user's word).
 # The figures are built here from shared parts (armour of plates in relief, robes with their layered hems
 # and folds, belts, leg wraps, square-toed shoes, topknots, caps, hands closed round the long-gone
 # weapons, each on its base, in the grey-brown clay with faint traces of paint), each kind one mesh
@@ -149,7 +149,6 @@ M['earth'] = layered('rammedEarth', ['#8e7254', '#9c7e5c', '#86694e', '#977958',
 M['looseEarth'] = material('looseEarth', '#ab8b62', 0.95, vary='#9b7c56', vary_scale=40, bump=0.5, bump_scale=200)
 M['bricks'] = brick_floor('pitBricks')
 M['kerbCap'] = material('kerbCap', '#bdb4a5', 0.8, vary='#b0a696', vary_scale=20, bump=0.1, bump_scale=200)
-M['rail'] = material('pitRail', '#646b71', 0.45, metallic=0.45)
 M['chariotWood'] = material('chariotWood', '#62503c', 0.9, vary='#54432f', vary_scale=60, bump=0.2, bump_scale=300)
 M['charred'] = material('charredBeam', '#56493b', 0.95, vary='#4a3f33', vary_scale=40, bump=0.3, bump_scale=200)
 M['harness'] = material('harness', '#5e554b', 0.7, vary='#544c43', vary_scale=40)
@@ -784,22 +783,6 @@ for x0, x1 in ((-PX - 0.02, -PX + 0.2), (PX - 0.2, PX + 0.02)):
     K.box('charred', x0, WY0 + 0.3, x1, PY - CH, FLOOR - 0.01, FLOOR + 0.06)
 
 
-# ------------------------------------------------------------------ the rail round the pit's edge
-def rail_run(xa, ya, xb, yb):
-    bm = K.bm('rail')
-    n = max(1, round(math.hypot(xb - xa, yb - ya) / 1.6))
-    for k in range(n + 1):
-        x, y = xa + (xb - xa) * k / n, ya + (yb - ya) * k / n
-        K.box('rail', x - 0.035, y - 0.035, x + 0.035, y + 0.035, PLAT + 0.08, PLAT + 1.1)
-    for z, r in ((PLAT + 1.1, 0.032), (PLAT + 0.62, 0.02)):
-        sweep(bm, [PL.p(xa, ya, z), PL.p(xb, yb, z)], [r * S, r * S], 0, n=8, steps=1)
-
-
-RAIL = offset_outline(PIT, 0.3)
-for k in range(len(RAIL)):
-    rail_run(*RAIL[k], *RAIL[(k + 1) % len(RAIL)])
-
-
 # ------------------------------------------------------------------ the army
 def jit(a=0.04):
     return rng.uniform(-a, a)
@@ -910,12 +893,12 @@ for xa, xb in WALLS:
         y = WY0 + 0.15 + 0.3 * rng.randrange(22, 31)
         sweep(bm_, [PL.p(xa + 0.05, y, FLOOR + WALL_H - 0.03), PL.p(xb - 0.05, y, FLOOR + WALL_H - 0.03)], [0.11 * S, 0.11 * S], 0, n=10, steps=1)
 
-K.build({'earth': M['earth'], 'kerb': M['kerbCap'], 'bricks': M['bricks'], 'rail': M['rail'], 'charred': M['charred']}, 'pit')
+K.build({'earth': M['earth'], 'kerb': M['kerbCap'], 'bricks': M['bricks'], 'charred': M['charred']}, 'pit')
 
-# ------------------------------------------------------------------ a few visitors on the ground above the pit, drawn at life size beside the figures
+# ------------------------------------------------------------------ a few visitors on the ground above the pit, a touch shorter than the figures
 vr = random.Random(1974)
 for k, (x, y) in enumerate(((0.9, -8.0), (2.1, -7.9), (7.95, -1.0))):
-    person(f'visitor{k}', *PL.xy(x, y), vr.uniform(0, 2 * math.pi), vr.choice(('white', 'blue', 'yellow', 'green')), scale=PL.people_scale(1.0), z=PL.p(0, 0, PLAT).z)
+    person(f'visitor{k}', *PL.xy(x, y), vr.uniform(0, 2 * math.pi), vr.choice(('white', 'blue', 'yellow', 'green')), scale=PL.people_scale(0.9), z=PL.p(0, 0, PLAT).z)
 
 R = Matrix.Rotation(TURN, 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:

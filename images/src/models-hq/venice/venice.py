@@ -1,394 +1,379 @@
-# Venice in the high-quality look (hq.py), St Mark's seen from the lagoon, laid out in metres as it
-# stands: the Doge's Palace on the water, its open portico of pointed arches on stout columns, the
-# loggia of slender arches and quatrefoils above it, the upper wall of pink and white lozenges with its
-# great pointed windows and the balcony, the white cresting and the lead roofs round its courtyard; the
-# Piazzetta's two granite columns by the water, the winged lion on one and the saint on the other (the
-# scanned lion of St Mark on its column, 3mc, CC BY 4.0, and a scanned saint with his beast at his
-# feet, noe-3d.at, CC BY 4.0, in _sources/); St Mark's Campanile in red brick, its open white belfry,
-# its attic and its green spire; St Mark's Basilica behind, its five portals with their gold mosaics
-# and coloured columns, the upper arches crowned by gilded ogees and pinnacles, and its five lead domes
-# with their lanterns; the three flagpoles of the Piazza; the Molo's Istrian kerb, the Rio di Palazzo
-# and the Ponte della Paglia; gondolas and their striped poles on the lagoon, and people.
+# Venice in the high-quality look (hq.py, parts.py): St Mark's from the Bacino, laid out in metres and seen from the
+# south-west across the Molo. Every window, door and arch is a real opening through its wall, its glass, door leaf or
+# mosaic set back in the reveal, its frame standing proud. The Doge's Palace: the portico of pointed arches on stout
+# columns with leafy capitals, its back wall and doors deep inside; the loggia of slender columns behind their
+# balustrade, its ogee arches and the quatrefoils cut right through the tracery over them; the heavy upper wall of pink
+# marble with the white lozenge lattice standing out of it, the tall pointed windows deep in white frames with their
+# little balustrades, the oculi, the two great balconies (the Gothic one on the water with its pinnacled piers, niches,
+# crocketed gable and Justice, the Renaissance one on the Piazzetta with its columns, lion and Justice), the dentilled
+# cornice, the white cresting and the corner pinnacles; the courtyard's arcades and windows over the roofs; the lead
+# roofs laid in courses with batten rolls, hip and ridge rolls; the Porta della Carta with its niched piers, its
+# traceried window, the Doge before the lion, its crocketed ogee and Justice. St Mark's Basilica: the five deep
+# portals stepping in, their bronze doors and gold mosaics in the lunettes, the columns of coloured marble in two tiers
+# on the piers, the terrace with its balustrade and the four horses, the upper arches with their mosaics and the great
+# window, the ogee crowns with crockets and statues, St Mark and his angels, the gilt lion on its starry field, the
+# tabernacles between; the five domes in ribbed lead on their windowed drums with their open lanterns, onions, balls
+# and crosses. St Mark's Campanile: the brick shaft with its pilaster strips and arched heads, the open Istrian belfry
+# with its bells, the attic with its lions and Justice, the copper spire in sheets with standing seams and the gilt
+# angel. The Piazzetta's two granite columns with the lion and St Theodore; the Libreria Marciana's end and side (its
+# Doric arcade, Ionic windows, frieze, balustrade, statues and obelisks); the Prisons, the Bridge of Sighs over the Rio
+# di Palazzo and the Ponte della Paglia. Trachyte setts with the Istrian pattern standing out of them, the three
+# flagpoles, the Molo's Istrian quay with gondolas moored at striped poles, gondolas on the Bacino and in the rio, the
+# lagoon level and matte at the rim, people. Statues: the scanned lion of St Mark on its column (3mc), a scanned saint
+# with his beast (noe-3d.at), the Madonnina (UBICA.srl) as the saints, the Winged Victory of Samothrace (CosmoWenman) as
+# the angels, the equestrian Napoleon's horse as the four horses (all CC BY 4.0, _sources/).
 # Run: blender -b --factory-startup -P venice.py -- venice-1024.png 1024 venice.blend [samples]
-import os, sys
+import math, os, random, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
+from parts import *
+from mathutils.geometry import tessellate_polygon
 
 setup(top='water')
+BEFORE = set(bpy.data.objects)
+S = 0.0167                                            # metres to the tile's units
+Q = 0.7                                               # the quays' paving above the lagoon (metres)
+WATER = -Q                                            # the lagoon, as a height above the paving
+
+
+class QuayPlan(Plan):
+    """The plan with heights measured from the quays' paving, the lagoon Q metres below it."""
+
+    def p(self, x, y, z=0.0):
+        return Vector(((x - self.ox) * self.S, (y - self.oy) * self.S, G + (z + Q) * self.S))
+
+
+PL = QuayPlan(S, origin=(20.9, 46.1))
+K = Kit(PL)
+TURN = math.radians(16.0)                             # the scene turned on the tile at the end
+_ca = math.atan2(-math.cos(math.radians(32.0)), -math.sin(math.radians(32.0))) - TURN
+CAMX, CAMY = math.cos(_ca), math.sin(_ca)             # towards the camera, in the plan
 rng = random.Random(1173)
-M['istria'] = material('istrianStoneV', '#ece6da', 0.5, vary='#ddd6c8', vary_scale=20, bump=0.08, bump_scale=150)
-M['laguna'] = material('laguna', '#3f8a86', 0.06, vary='#4a968f', vary_scale=3, coat=0.6, bump=0.12, bump_scale=40)
-M['piazza'] = masonry('piazzaTrachyte', '#8f8b85', '#dcd6ca', scale=40, rough=0.8, vary='#84807a')
-M['marbleSM'] = material('sanMarcoMarble', '#e3d6c0', 0.55, vary='#d3c4ab', vary_scale=16, bump=0.08, bump_scale=150)
-M['brickV'] = masonry('campanileBrick', '#b0533a', '#93462f', scale=240, rough=0.8, vary='#a34c35')
-M['domeLead'] = material('domeLead', '#a3a8a9', 0.45, vary='#939899', vary_scale=10, bump=0.05, metallic=0.3)
-M['mosaic'] = material('mosaicGold', '#dcab45', 0.3, vary='#b98b30', vary_scale=60, metallic=0.8, bump=0.1, bump_scale=400)
-M['verde'] = material('verdeAntico', '#3e6b58', 0.3)
-M['porphyry'] = material('porphyry', '#7c3a35', 0.3)
-M['granite'] = material('graniteV', '#8d8682', 0.45, vary='#9c8a84', vary_scale=40, bump=0.05, bump_scale=300)
-M['gondola'] = material('gondolaBlack', '#1b1c1f', 0.3, coat=0.6)
-M['poleBlue'] = material('poleBlue', '#2f5d9a', 0.5)
-M['leadRoof'] = material('dogeLead', '#9ca2a4', 0.45, vary='#8e9496', vary_scale=10, bump=0.05, metallic=0.25)
-M['flagRed'] = material('flagRed', '#b3262a', 0.7)
-
-S = 0.0155              # metres to the tile's units
-Z0 = G + 0.002          # the lagoon
-QZ = 1.2                # the quays above the water (metres)
-ZP = Z0 + QZ * S        # the paving
-OX, OY = 20.0, 50.0     # the point (metres east and north of the palace's south-west corner) at the tile's middle
 
 
-def T(x, y):
-    return ((x - OX) * S, (y - OY) * S)
+def seen(nx, ny):
+    return nx * CAMX + ny * CAMY > 0.05
 
 
-def P(x, y, z):
-    """A point x metres east and y north of the palace's south-west corner, z metres above the paving."""
-    return Vector(((x - OX) * S, (y - OY) * S, ZP + z * S))
+# ------------------------------------------------------------------ materials
+def stone(name, base, vary, rough=0.72, bump=0.1, cav=0.55):
+    return cavity(material(name, base, rough, vary=vary, vary_scale=1.0 / (2.5 * S), bump=bump, bump_scale=1.0 / (0.3 * S)), 0.01, cav)
 
 
-def poly(pts):
-    return [T(x, y) for x, y in pts]
+def marble(name, base, vary, rough=0.3):
+    return material(name, base, rough, vary=vary, vary_scale=1.0 / (0.4 * S), bump=0.03, bump_scale=1.0 / (0.2 * S))
 
 
-def block(name, mat, x0, x1, y0, y1, z0, z1, bevel=0.0):
-    """A box from x0..x1, y0..y1, z0..z1 (metres)."""
-    return box(name, mat, P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) * S, (y1 - y0) * S, (z1 - z0) * S), bevel=bevel)
+MATS = {
+    'istria': cavity(ashlar('vnIstria', '#e9e3d6', '#cbc2b1', '#e0d9ca', 1.3, 0.55, S), 0.012, 0.5),
+    'back': cavity(material('vnBack', '#d6cdbd', 0.85, vary='#cbc1b0', vary_scale=1.0 / (2.0 * S)), 0.02, 0.5),
+    'trim': stone('vnTrim', '#f2ede3', '#e8e2d5'),
+    'pink': stone('vnPink', '#e3ab98', '#daa291', rough=0.7, bump=0.05),
+    'lattice': stone('vnLattice', '#f4efe6', '#ebe5d9', rough=0.65),
+    'glass': material('vnGlass', '#34475a', 0.22, vary='#425769', vary_scale=1.0 / (1.5 * S)),
+    'door': material('vnDoor', '#5d4430', 0.6, vary='#4f3a28', vary_scale=1.0 / (0.6 * S), bump=0.1, bump_scale=1.0 / (0.1 * S)),
+    'bronzeDoor': material('vnBronzeDoor', '#6e5b38', 0.4, vary='#5f4f31', vary_scale=1.0 / (0.5 * S), metallic=0.7),
+    'dark': material('vnDark', '#4d443c', 0.9),
+    'lead': cavity(material('vnLead', '#8f989e', 0.45, vary='#868f96', vary_scale=1.0 / (4.0 * S), metallic=0.3, bump=0.06,
+                            bump_scale=1.0 / (0.4 * S)), 0.008, 0.65),
+    'roll': material('vnRoll', '#a6aeb4', 0.4, metallic=0.35),
+    'marble': cavity(ashlar('vnMarble', '#e8dfce', '#d4c9b5', '#ded4c1', 1.0, 0.7, S), 0.012, 0.5),
+    'verde': marble('vnVerde', '#46715f', '#3b6151'),
+    'grey': marble('vnCipollino', '#aab0a8', '#99a098'),
+    'giallo': marble('vnGiallo', '#d9c38f', '#cbb27c'),
+    'pav': marble('vnPavonazzetto', '#ede7e2', '#d8cdd0'),
+    'mosaic': mosaic('vnMosaic', [(0.58, '#d8aa45'), (0.12, '#e8c766'), (0.1, '#b98a30'), (0.08, '#3c5e92'), (0.06, '#ebe3d2'),
+                                  (0.06, '#6f8f6a')], scale=1.0 / (0.5 * S), mortar='#a88a45', rough=0.3),
+    'mosaicUp': mosaic('vnMosaicUp', [(0.5, '#d9ab47'), (0.12, '#ecca6a'), (0.1, '#b38630'), (0.1, '#3a5d94'), (0.1, '#eee6d6'),
+                                      (0.08, '#7b9a73')], scale=1.0 / (0.5 * S), mortar='#a88a45', rough=0.3),
+    'starBlue': material('vnStarBlue', '#2d5190', 0.45),
+    'gilt': material('vnGilt', '#d7aa4e', 0.3, metallic=0.85),
+    'brick': cavity(material('vnBrick', '#b0593d', 0.85, vary='#9d4d35', vary_scale=1.0 / (1.2 * S), bump=0.12,
+                             bump_scale=1.0 / (0.2 * S)), 0.01, 0.6),
+    'drum': cavity(material('vnDrum', '#d3b58e', 0.8, vary='#c8a982', vary_scale=1.0 / (1.5 * S), bump=0.08,
+                            bump_scale=1.0 / (0.25 * S)), 0.01, 0.6),
+    'copper': cavity(material('vnCopper', '#62a089', 0.5, vary='#57917c', vary_scale=1.0 / (2.0 * S), metallic=0.2, bump=0.05,
+                              bump_scale=1.0 / (0.3 * S)), 0.008, 0.7),
+    'seam': material('vnSeam', '#7ab39d', 0.45, metallic=0.25),
+    'bronze': material('vnBronze', '#5d5b4b', 0.4, metallic=0.75),
+    'bell': material('vnBell', '#7c6b44', 0.35, metallic=0.8),
+    'horse': material('vnHorse', '#b8904f', 0.35, vary='#8e7b52', vary_scale=1.0 / (0.3 * S), metallic=0.75),
+    'statue': stone('vnStatue', '#ede6d8', '#dfd7c7', rough=0.7),
+    'tile': cavity(material('vnTile', '#b86a4b', 0.8, vary='#a75f44', vary_scale=1.0 / (2.0 * S), bump=0.1,
+                            bump_scale=1.0 / (0.25 * S)), 0.008, 0.65),
+    'tileRidge': material('vnTileRidge', '#a85e43', 0.8),
+    'rustic': cavity(ashlar('vnRustic', '#e2dccd', '#a39a89', '#d8d1c1', 1.2, 0.6, S), 0.015, 0.45),
+    'iron': material('vnIron', '#44413c', 0.5, metallic=0.5),
+    'gondola': material('vnGondola', '#28292d', 0.25, coat=0.6),
+    'steel': material('vnSteel', '#cfd2d4', 0.3, metallic=0.9),
+    'seat': material('vnSeat', '#2e4b7b', 0.6),
+    'wood': material('vnWood', '#7a5532', 0.6),
+    'flag': material('vnFlag', '#a8343a', 0.7),
+    'mast': material('vnMast', '#8c6c4a', 0.6),
+    'band': cavity(ashlar('vnBand', '#e8e3d7', '#c9c2b2', '#dfd9cb', 1.0, 0.5, S), 0.01, 0.6),
+    'pole': striped('vnPole', ['#f1eee7', '#2c5896'], 'Z', 0.314 / (0.55 * S)),
+    'porphyry': marble('vnPorphyry', '#6e4a52', '#62414a'),
+}
+MATS['domeLead'] = banded(material('vnDomeLead', '#97a0a5', 0.42, vary='#8b9499', vary_scale=1.0 / (3.0 * S), metallic=0.3),
+                          'Z', 0.314 / (1.3 * S), strength=0.25)
+SETTS = cavity(ashlar('vnSetts', '#8d8983', '#6e6a65', '#86827c', 1.0, 0.5, S), 0.01, 0.6)
+LAGOON = material('vnLagoon', '#3f8781', 0.08, vary='#48918a', vary_scale=4.0, coat=0.6, bump=0.1, bump_scale=60.0)
+_turf = bpy.data.objects['turf']
+_turf.data.materials[0] = LAGOON
+_turf.data.materials[1] = matte_twin(LAGOON)
 
 
-def lozenge(name, base, line, cell, width=0.13):
-    """A wall of diamonds: lines of `line` running both ways at 45 degrees, `cell` metres apart, on any
-    upright face along x or y (the Doge's Palace's pink and white marble)."""
-    mat = material(name, base, 0.65, bump=0.05, bump_scale=160)
-    nt = mat.node_tree
-    n, l = nt.nodes, nt.links
-    coord = n.new('ShaderNodeTexCoord')
-    sep = n.new('ShaderNodeSeparateXYZ')
-    l.new(coord.outputs['Object'], sep.inputs['Vector'])
-
-    def op(kind, a, b):
-        m = n.new('ShaderNodeMath')
-        m.operation = kind
-        for k, v in enumerate((a, b)):
-            if isinstance(v, float):
-                m.inputs[k].default_value = v
-            else:
-                l.new(v, m.inputs[k])
-        return m.outputs[0]
-
-    h = op('ADD', sep.outputs['X'], sep.outputs['Y'])
-    lines = []
-    for kind in ('ADD', 'SUBTRACT'):
-        d = op('MULTIPLY', op(kind, h, sep.outputs['Z']), 1.0 / (cell * S))
-        lines.append(op('LESS_THAN', op('FRACT', d, 0.0), width))
-    ramp = n.new('ShaderNodeValToRGB')
-    ramp.color_ramp.interpolation = 'CONSTANT'
-    ramp.color_ramp.elements[0].position = 0.0
-    ramp.color_ramp.elements[0].color = lin(base)
-    ramp.color_ramp.elements[1].position = 0.5
-    ramp.color_ramp.elements[1].color = lin(line)
-    l.new(op('MAXIMUM', lines[0], lines[1]), ramp.inputs['Fac'])
-    l.new(ramp.outputs['Color'], n['Principled BSDF'].inputs['Base Color'])
-    return mat
+# ------------------------------------------------------------------ shapes in a wall's plane (u along it, z up)
+def at(x, y, nx, ny, u, d=0.0):
+    return x - ny * u + nx * d, y + nx * u + ny * d
 
 
-M['lozenge'] = lozenge('dogePink', '#e4ad9c', '#f5ebe1', 1.7)
-
-# ------------------------------------------------------------------ the lagoon, the Rio di Palazzo, the paving and its kerbs
-slab('lagoon', M['laguna'], poly([(-200, -200), (300, -200), (300, -22), (-200, -22)]), G - 0.004, Z0, margin=0.02)
-slab('rio', M['laguna'], poly([(72, -22), (80, -22), (80, 300), (72, 300)]), G - 0.004, Z0, margin=0.02)
-slab('pavingWest', M['piazza'], poly([(-200, -22), (72, -22), (72, 300), (-200, 300)]), G - 0.004, ZP, bevel=0.002, margin=0.02)
-slab('pavingEast', M['piazza'], poly([(80, -22), (300, -22), (300, 300), (80, 300)]), G - 0.004, ZP, bevel=0.002, margin=0.02)
-for name, pts in (('kerbMolo', [(-200, -22.3), (72.3, -22.3), (72.3, -21.5), (-200, -21.5)]),
-                  ('kerbRioWest', [(71.5, -11.0), (72.3, -11.0), (72.3, 300), (71.5, 300)]),
-                  ('kerbRioEast', [(79.7, -11.0), (80.5, -11.0), (80.5, 300), (79.7, 300)]),
-                  ('kerbRiva', [(79.7, -22.3), (300, -22.3), (300, -21.5), (79.7, -21.5)])):
-    slab(name, M['istria'], poly(pts), Z0 - 0.05 * S, ZP + 0.12 * S, margin=0.021)
-LINE = (ZP - 0.002, ZP + 0.06 * S)
-for k, x in enumerate(range(-84, -3, 9)):
-    slab(f'lineNS{k}', M['istria'], poly([(x - 0.3, -21.5), (x + 0.3, -21.5), (x + 0.3, 140.0), (x - 0.3, 140.0)]), *LINE, margin=0.03)
-for k, y in enumerate(range(-13, 140, 9)):
-    x1 = -3.0 if y > 70 else (72.0 if y < 0 else 0.0)
-    slab(f'lineEW{k}', M['istria'], poly([(-90.0, y - 0.3), (x1, y - 0.3), (x1, y + 0.3), (-90.0, y + 0.3)]), *LINE, margin=0.03)
-# the Ponte della Paglia over the Rio, along the Molo
-deck = lambda x: 1.3 * math.cos(math.pi * (x - 76.0) / 11.0)
-prof = [(70.5, -0.2), (72.0, -0.2)] + [(72.0 + 8.0 * k / 12, -QZ - 0.1 + 2.6 * math.sin(math.pi * k / 12)) for k in range(13)] + [(80.0, -0.2), (81.5, -0.2)]
-prof += [(x, deck(x)) for x in [81.5 - 11.0 * k / 16 for k in range(17)]]
-bm = bmesh.new()
-add_prism(bm, [bm.verts.new(P(x, -19.0, z)) for x, z in prof], [bm.verts.new(P(x, -11.0, z)) for x, z in prof])
-finish('pontePaglia', bm, M['istria'], smooth_sides=False)
-for y0 in (-19.0, -11.4):
-    pts = [(70.5, deck(70.5) - 0.1)] + [(x, deck(x) + 1.0) for x in [70.5 + 11.0 * k / 16 for k in range(17)]] + [(81.5, deck(81.5) - 0.1)]
-    bm = bmesh.new()
-    add_prism(bm, [bm.verts.new(P(x, y0, z)) for x, z in pts], [bm.verts.new(P(x, y0 + 0.4, z)) for x, z in pts])
-    finish(f'pagliaParapet{y0}', bm, M['istria'], smooth_sides=False)
+def quad(u0, z0, u1, z1):
+    return [(u0, z0), (u1, z0), (u1, z1), (u0, z1)]
 
 
-# ------------------------------------------------------------------ the Doge's Palace
-def facade(o, d):
-    """A frame on a façade: o its start (metres), d its direction along it; v runs inwards."""
-    nx, ny = -d[1], d[0]
-    return lambda u, v, z: P(o[0] + d[0] * u + nx * v, o[1] + d[1] * u + ny * v, z)
+def tidy(pts):
+    out = []
+    for p in pts:
+        if not out or abs(p[0] - out[-1][0]) > 1e-5 or abs(p[1] - out[-1][1]) > 1e-5:
+            out.append(p)
+    while len(out) > 1 and abs(out[0][0] - out[-1][0]) < 1e-5 and abs(out[0][1] - out[-1][1]) < 1e-5:
+        out.pop()
+    return out
 
 
-def along(name, mat, F, u0, u1, v0, v1, z0, z1, bevel=0.0):
-    """A box along a façade, from u0..u1 along it, v0..v1 into it, z0..z1 up."""
-    a, b = F(u0, v0, z0), F(u1, v1, z1)
-    return box(name, mat, (a + b) / 2, (abs(b.x - a.x), abs(b.y - a.y), b.z - a.z), bevel=bevel)
+def ogee(uc, w, h1, rise, n=8):
+    """An ogee arch's head from its left springing over its point to its right springing: a convex curve up from
+    each springing turning into a concave one up to the point, `rise` above the springing."""
+    hw = w / 2
+    a, k = hw / 2, rise / hw
+    left = [(uc - hw + a + a * math.cos(math.pi - math.pi / 2 * i / n), h1 + k * a * math.sin(math.pi - math.pi / 2 * i / n)) for i in range(n + 1)]
+    left += [(uc - hw + a + a * math.cos(1.5 * math.pi + math.pi / 2 * i / n), h1 + k * (2 * a + a * math.sin(1.5 * math.pi + math.pi / 2 * i / n)))
+             for i in range(1, n + 1)]
+    return left + [(2 * uc - u, z) for u, z in reversed(left[:-1])]
 
 
-CREST = bmesh.new()
-WIN, BALCONIES = [], []
+def head(uc, w, h1, shape, n=12):
+    """An opening's head from its left springing (uc - w/2, h1) over to its right: rect, round, seg, ogee or an
+    equilateral pointed arch."""
+    hw = w / 2
+    if shape == 'rect':
+        return [(uc - hw, h1), (uc + hw, h1)]
+    if shape == 'round':
+        return [(uc - hw * math.cos(math.pi * k / n), h1 + hw * math.sin(math.pi * k / n)) for k in range(n + 1)]
+    if shape == 'seg':
+        rr = w * 0.9
+        a0 = math.asin(hw / rr)
+        return [(uc + rr * math.sin(-a0 + 2 * a0 * k / n), h1 - rr * math.cos(a0) + rr * math.cos(-a0 + 2 * a0 * k / n)) for k in range(n + 1)]
+    if shape == 'ogee':
+        return ogee(uc, w, h1, 0.75 * w, max(4, n // 2))
+    m = n // 2
+    left = [(uc + hw + w * math.cos(math.pi - math.pi / 3 * k / m), h1 + w * math.sin(math.pi - math.pi / 3 * k / m)) for k in range(m + 1)]
+    return left + [(2 * uc - u, z) for u, z in reversed(left[:-1])]
 
 
-def doge_front(key, o, d, length, bays, windows_u, balcony_u, corner_first):
-    """One of the palace's fronts. The front that turns the corner first (`corner_first`) carries its
-    floor, balustrade and cornice round it; the other stops them short of it."""
-    F = facade(o, d)
-    lead, stop = (-0.3, 0.0) if corner_first else (0.0, 1.0)
-    out = Vector((d[1], -d[0], 0))                      # the façade's outward normal
-    bay = length / bays
-    # the portico: pointed arches on stout columns, its ceiling the loggia's floor
-    arcade_path(key + 'Portico', M['istria'], [tuple(F(k * bay, -0.1, 0).xy) for k in range(bays + 1)], 1.3 * S, ZP + 3.9 * S, 3.85 * S, bay * 0.41 * S, pointed=1.3)
-    for k in range(bays + 1):
-        c = F(k * bay, 0.55, 0)
-        column(f'{key}Column{k}', M['istria'], c.x, c.y, ZP - 0.05 * S, 3.95 * S, 0.42 * S)
-    along(key + 'LoggiaFloor', M['istria'], F, lead, length - stop * 5.0, -0.3, 5.0, 7.7, 8.1)
-    # the loggia: a balustrade, slender columns, pointed arches, and a quatrefoil over every column
-    along(key + 'Balustrade', M['istria'], F, 0, length - stop * 0.3, 0.0, 0.3, 8.05, 9.1)
-    arcade_path(key + 'Loggia', M['istria'], [tuple(F(k * bay / 2, -0.1, 0).xy) for k in range(2 * bays + 1)], 0.7 * S, ZP + 11.2 * S, 3.3 * S, bay * 0.2 * S, pointed=1.4)
-    turn = Vector((0, 0, 1)).rotation_difference(out).to_matrix().to_4x4()
-    for k in range(2 * bays + 1):
-        c = F(k * bay / 2, 0.25, 0)
-        column(f'{key}LoggiaColumn{k}', M['istria'], c.x, c.y, ZP + 9.05 * S, 2.2 * S, 0.2 * S)
-        annulus(f'{key}Quatrefoil{k}', M['istria'], 0.62 * S, 0.4 * S, 0.0, 0.15 * S, segs=16, matrix=Matrix.Translation(F(k * bay / 2, -0.1, 13.55)) @ turn)
-    # the upper wall's great pointed windows and the balcony's tall one
-    for u in windows_u:
-        c = F(u, 0.0, 0)
-        WIN.append((c.x, c.y, ZP + 16.0 * S, 3.0 * S, 6.2 * S, (out.x, out.y), 'pointed'))
-    along(key + 'BalconySurround', M['istria'], F, balcony_u - 3.0, balcony_u + 3.0, -0.3, 0.2, 14.9, 24.3)
-    c = F(balcony_u, -0.3, 0)
-    WIN.append((c.x, c.y, ZP + 15.9 * S, 3.4 * S, 7.6 * S, (out.x, out.y), 'pointed'))
-    along(key + 'Balcony', M['istria'], F, balcony_u - 2.6, balcony_u + 2.6, -1.4, -0.3, 15.0, 15.5)
-    along(key + 'BalconyRail', M['istria'], F, balcony_u - 2.6, balcony_u + 2.6, -1.4, -1.2, 15.5, 16.4)
-    c = F(balcony_u, -0.05, 24.3)
-    spire(key + 'BalconySpire', M['istria'], c.x, c.y, c.z, 0.9 * S, 4.5 * S, segs=8)
-    # the cornice, and the cresting of little white merlons along the top
-    along(key + 'Cornice', M['istria'], F, lead, length - stop * 0.3, -0.25, 0.3, 24.6, 25.1)
-    for k in range(int((length - stop * 1.2) / 1.8) + 1):
-        c = F(0.4 + 1.8 * k, 0.0, 25.05)
-        bmesh.ops.create_cube(CREST, size=1.0, matrix=Matrix.Translation(c + Vector((0, 0, 0.45 * S))) @ Matrix.Diagonal((0.6 * S, 0.6 * S, 0.9 * S, 1)))
-        bmesh.ops.create_cone(CREST, cap_ends=True, segments=4, radius1=0.45 * S, radius2=0.0, depth=0.9 * S, matrix=Matrix.Translation(c + Vector((0, 0, 1.35 * S))) @ Matrix.Rotation(math.pi / 4, 4, 'Z'))
+def rise(w, shape):
+    return {'rect': 0.0, 'round': w / 2, 'ogee': 0.75 * w, 'seg': w * 0.9 * (1 - math.cos(math.asin(0.5 / 0.9)))}.get(shape, 0.866 * w)
 
 
-# the two fronts: along the lagoon (south, 71 m, 17 arches) and along the Piazzetta (west, 75 m, 18 arches)
-doge_front('south', (0.0, 0.0), (1.0, 0.0), 71.0, 17, (7.0, 15.0, 23.0, 52.0, 60.0, 66.5), 39.0, True)
-doge_front('west', (0.0, 75.0), (0.0, -1.0), 75.0, 18, (7.0, 15.0, 23.0, 30.0, 52.0, 60.0, 67.5), 40.5, False)
-finish('cresting', CREST, M['istria'], smooth_sides=False)
-glazed('dogeWindows', WIN, M['istria'], depth=0.3 * S, bars=False)
-# the wings round the courtyard: the walls behind the portico and the loggia, the lozenged upper walls
-block('southLower', M['istria'], 5.0, 71.0, 5.0, 24.0, -0.05, 14.45)
-block('westLower', M['istria'], 5.0, 22.0, 24.0, 75.0, -0.05, 14.45)
-block('southUpper', M['lozenge'], 0.0, 71.0, 0.0, 24.0, 14.4, 25.0)
-block('westUpper', M['lozenge'], 0.0, 22.0, 24.0, 75.0, 14.4, 25.0)
-block('eastWing', M['istria'], 53.0, 71.0, 24.0, 75.0, -0.05, 25.0)
-block('northWing', M['istria'], 22.0, 53.0, 57.0, 75.0, -0.05, 25.0)
-# the lead roofs, each wing's ridge along it, meeting the lagoon wing's under its ridge
-for name, x0, x1, y0, y1, way in (('south', 0.0, 71.0, 0.0, 24.0, 'x'), ('west', 0.0, 22.0, 12.0, 75.0, 'y'),
-                                  ('east', 53.0, 71.0, 12.0, 75.0, 'y'), ('north', 11.0, 62.0, 57.0, 75.0, 'x')):
-    gable_roof(name + 'Roof', M['leadRoof'], (x0 - OX) * S, (x1 - OX) * S, (y0 - OY) * S, (y1 - OY) * S, ZP + 24.95 * S, 7.0 * S, over=0.0, along=way)
+def circle(uc, zc, r, n=32):
+    return [(uc + r * math.cos(2 * math.pi * k / n), zc + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
 
 
-# ------------------------------------------------------------------ the Piazzetta's columns: the lion of St Mark, and the saint
-BASE, SHAFT, CAPITAL, BEAST = range(4)
+def outline(uc, w, h0, h1, shape, grow=0.0):
+    """An opening's closed outline, grown all round by `grow`."""
+    return tidy([(uc - w / 2 - grow, h0 - grow), (uc + w / 2 + grow, h0 - grow)] + head(uc, w + 2 * grow, h1 + (grow if shape == 'rect' else 0.0), shape)[::-1])
 
 
-def piazzetta_column(name, x, y, height, lion):
-    """The scanned column (Verona's, its lion on top) stood `height` metres tall at (x, y): stone base,
-    granite shaft, white capital, the bronze lion, or the column alone to carry a saint."""
-    ob = import_model('lion-of-st-mark', name)
-    me = ob.data
-    zs = [v.co.z for v in me.vertices]
-    zmin, zmax = min(zs), max(zs)
-    shaft = [v.co for v in me.vertices if 4.0 < v.co.z < 8.0]
-    cx = (min(c.x for c in shaft) + max(c.x for c in shaft)) / 2
-    cy = (min(c.y for c in shaft) + max(c.y for c in shaft)) / 2
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    if not lion:
-        cut = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 9.71), plane_no=(0, 0, 1), clear_outer=True)
-        bmesh.ops.holes_fill(bm, edges=[e for e in cut['geom_cut'] if isinstance(e, bmesh.types.BMEdge)], sides=0)
-    for f in bm.faces:
-        z = f.calc_center_median().z
-        f.material_index = BASE if z < 2.5 else SHAFT if z < 8.5 else CAPITAL if z < 9.71 else BEAST
-        f.smooth = True
-    bm.to_mesh(me)
-    bm.free()
-    me.materials.clear()
-    for m in (M['istria'], M['granite'], M['istria'], M['bronze']):
-        me.materials.append(m)
-    k = height * S / (zmax - zmin)
-    base = P(x, y, -0.05)
-    me.transform(Matrix.Translation(base) @ Matrix.Scale(k, 4) @ Matrix.Translation((-cx, -cy, -zmin)))
-    return base.z + (9.71 - zmin) * k
+def band(uc, wo, wi, z0, ho, hi, shape):
+    """The U-shaped band between an outer opening (wo wide, springing at ho) and an inner one (wi, hi), open at z0."""
+    return tidy([(uc - wo / 2, z0)] + head(uc, wo, ho, shape) + [(uc + wo / 2, z0), (uc + wi / 2, z0)] + head(uc, wi, hi, shape)[::-1] + [(uc - wi / 2, z0)])
 
 
-piazzetta_column('lionColumn', -8.0, -14.0, 18.0, True)
-top = piazzetta_column('theodoreColumn', -36.0, -14.0, 18.0, False)
-saint = import_model('st-mark-statue', 'theodore')
-stand_sourced(saint, cut=0.0, turn=0.0, height=3.8 * S, z=top, mat=M['whiteMarble'], report=False)
-saint.data.transform(Matrix.Translation((*T(-36.0, -14.0), 0.0)))
-
-# ------------------------------------------------------------------ St Mark's Campanile
-CX, CY = -22.0, 80.0
-block('campanilePlinth', M['istria'], CX - 6.6, CX + 6.6, CY - 6.6, CY + 6.6, -0.05, 1.85)
-block('campanileShaft', M['brickV'], CX - 6.0, CX + 6.0, CY - 6.0, CY + 6.0, 1.8, 50.05)
-for sx in (-1, 1):
-    for sy in (-1, 1):
-        x0, x1 = sorted((CX + sx * 5.05, CX + sx * 6.25))
-        y0, y1 = sorted((CY + sy * 5.05, CY + sy * 6.25))
-        block(f'campanileCorner{sx}{sy}', M['brickV'], x0, x1, y0, y1, 1.8, 48.0)
-for u in (-2.8, 0.0, 2.8):
-    block(f'lesenaS{u}', M['brickV'], CX + u - 0.3, CX + u + 0.3, CY - 6.25, CY - 5.9, 1.8, 48.0)
-    block(f'lesenaN{u}', M['brickV'], CX + u - 0.3, CX + u + 0.3, CY + 5.9, CY + 6.25, 1.8, 48.0)
-    block(f'lesenaW{u}', M['brickV'], CX - 6.25, CX - 5.9, CY + u - 0.3, CY + u + 0.3, 1.8, 48.0)
-    block(f'lesenaE{u}', M['brickV'], CX + 5.9, CX + 6.25, CY + u - 0.3, CY + u + 0.3, 1.8, 48.0)
-block('campanileTopBand', M['brickV'], CX - 6.4, CX + 6.4, CY - 6.4, CY + 6.4, 47.9, 50.1)
-# the belfry: four open arches a side between corner piers, its bells inside
-block('belfryFloor', M['istria'], CX - 6.6, CX + 6.6, CY - 6.6, CY + 6.6, 50.0, 50.8)
-for sx in (-1, 1):
-    for sy in (-1, 1):
-        block(f'belfryPier{sx}{sy}', M['istria'], CX + sx * 5.2 - 0.9, CX + sx * 5.2 + 0.9, CY + sy * 5.2 - 0.9, CY + sy * 5.2 + 0.9, 50.75, 60.4)
-for side, (o, d) in enumerate((((CX - 5.2, CY - 6.0), (1, 0)), ((CX + 6.0, CY - 5.2), (0, 1)), ((CX + 5.2, CY + 6.0), (-1, 0)), ((CX - 6.0, CY + 5.2), (0, -1)))):
-    F = facade(o, d)
-    arcade_path(f'belfryArches{side}', M['istria'], [tuple(F(2.6 * k, 0.0, 0).xy) for k in range(5)], 1.0 * S, ZP + 55.6 * S, 4.8 * S, 1.0 * S)
-    for k in (1, 2, 3):
-        c = F(2.6 * k, 0.5, 0)
-        column(f'belfryColumn{side}{k}', M['istria'], c.x, c.y, ZP + 50.75 * S, 4.9 * S, 0.3 * S)
-lathe('bell', M['bronze'], [(r * S, z * S) for r, z in ((1.3, 0.0), (1.2, 0.3), (0.8, 1.2), (0.75, 2.0), (0.3, 2.3), (0.0, 2.35))], P(CX, CY, 53.2), segs=24, smooth=True)
-block('belfryEntablature', M['istria'], CX - 6.6, CX + 6.6, CY - 6.6, CY + 6.6, 60.3, 61.0)
-block('attic', M['istria'], CX - 5.8, CX + 5.8, CY - 5.8, CY + 5.8, 60.95, 67.6)
-for name, x0, x1, y0, y1 in (('S', CX - 3.0, CX + 3.0, CY - 5.95, CY - 5.75), ('W', CX - 5.95, CX - 5.75, CY - 3.0, CY + 3.0)):
-    block('atticPanel' + name, M['marbleSM'], x0, x1, y0, y1, 62.0, 66.6)
-block('atticCornice', M['istria'], CX - 6.3, CX + 6.3, CY - 6.3, CY + 6.3, 67.5, 68.3)
-lathe('campanileSpire', M['copperGreen'], [(r * S, z * S) for r, z in ((5.6 * math.sqrt(2), 0.0), (0.0, 27.3))], (0, 0, 0), segs=4,
-      matrix=Matrix.Translation(P(CX, CY, 68.25)) @ Matrix.Rotation(math.pi / 4, 4, 'Z'))
-for sx in (-1, 1):
-    for sy in (-1, 1):
-        lathe(f'spirePinnacle{sx}{sy}', M['copperGreen'], [(0.8 * S, 0.0), (0.0, 3.6 * S)], P(CX + sx * 5.6, CY + sy * 5.6, 68.25), segs=4)
-lathe('spireFinial', M['gold'], [(0.0, 0.0), (0.6 * S, 0.5 * S), (0.6 * S, 1.3 * S), (0.0, 1.8 * S)], P(CX, CY, 95.3), segs=12, smooth=True)
-cylinder('spireSpike', M['gold'], 0.12 * S, 1.6 * S, P(CX, CY, 97.0), segs=6, r2=0.0)
-
-# ------------------------------------------------------------------ St Mark's Basilica, its front on the Piazza (facing west)
-BX = -3.0                       # the front
-SPANS = [(77.0, 86.5), (87.5, 96.5), (97.5, 110.5), (111.5, 120.5), (121.5, 131.0)]
-block('basilicaBase', M['marbleSM'], BX, 57.0, 76.0, 132.0, -0.05, 16.0)
-# the five portals: a white archivolt round a gold mosaic, bronze doors below, coloured columns either side
-PORTALS, DOORS, MOSAICS = [], [], []
-for k, (y0, y1) in enumerate(SPANS):
-    yc, w = (y0 + y1) / 2, (8.0 if k == 2 else 6.0)
-    h = 13.0 if k == 2 else 11.0
-    c = P(BX, yc, 0)
-    MOSAICS.append((c.x, c.y, ZP + 0.2 * S, w * S, h * S, (-1, 0), 'round'))
-    DOORS.append((c.x - 0.15 * S, c.y, ZP - 0.05 * S, w * 0.62 * S, h * 0.45 * S, (-1, 0), 'rect'))
-    for side in (-1, 1):
-        for j, mat in enumerate(('verde', 'porphyry', 'marbleSM')):
-            cylinder(f'portalColumn{k}{side}{j}', M[mat], 0.32 * S, (h - w / 2 + 0.3) * S, P(BX - 0.45 - 0.5 * j, yc + side * (w / 2 + 1.0 + 0.75 * j), -0.05), segs=10)
-glazed('portals', MOSAICS, M['marbleSM'], glass=M['mosaic'], depth=0.4 * S)
-windows('portalDoors', M['bronze'], DOORS, depth=0.5 * S)
-block('terraceRail', M['istria'], BX - 0.4, BX + 0.2, 76.0, 132.0, 15.95, 17.2)
+def quatrefoil(uc, zc, R, n=56):
+    """Four round lobes about (uc, zc), reaching R."""
+    dd, r = 0.55 * R, 0.45 * R
+    pts = []
+    for k in range(n):
+        t = 2 * math.pi * k / n
+        best = 0.0
+        for c in range(4):
+            s = dd * math.sin(t - c * math.pi / 2)
+            if abs(s) < r:
+                best = max(best, dd * math.cos(t - c * math.pi / 2) + math.sqrt(r * r - s * s))
+        pts.append((uc + best * math.cos(t), zc + best * math.sin(t)))
+    return pts
 
 
-def ogee(y0, y1, zs, rise, n=10):
-    """An ogee crown over the span y0..y1 springing at zs: up, out, in and to a point `rise` above."""
-    half, yc = (y1 - y0) / 2, (y0 + y1) / 2
-    # a cubic from the springing to the point, leaving the one and reaching the other straight up
-    ctrl = ((1.0, 0.0), (1.0, 0.55), (0.0, 0.45), (0.0, 1.0))
-    left = []
-    for j in range(n + 1):
-        t = j / n
-        w = ((1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t * t, t ** 3)
-        s = sum(wk * c[0] for wk, c in zip(w, ctrl))
-        z = sum(wk * c[1] for wk, c in zip(w, ctrl))
-        left.append((yc - half * s, zs + rise * z))
-    return left + [(2 * yc - y, z) for y, z in reversed(left[:-1])]
+# ------------------------------------------------------------------ solids
+def pierced(role, x, y, nx, ny, d0, d1, outer, holes=()):
+    """A slab in a wall's plane from d0 to d1 out from (x, y), its outline `outer` (u, z), pierced right through by
+    its holes: real openings, their reveals the slab's own depth."""
+    loops = [lp for lp in [tidy(outer)] + [tidy(h) for h in holes] if len(lp) >= 3]
+    flat = [p for lp in loops for p in lp]
+    tris = tessellate_polygon([[(u, z, 0.0) for u, z in lp] for lp in loops])
+    bm = K.bm(role)
+    F = [bm.verts.new(PL.p(*at(x, y, nx, ny, u, d1), z)) for u, z in flat]
+    B = [bm.verts.new(PL.p(*at(x, y, nx, ny, u, d0), z)) for u, z in flat]
+    for a, b, c in tris:
+        for vs in ((F[a], F[b], F[c]), (B[c], B[b], B[a])):
+            try:
+                bm.faces.new(vs)
+            except ValueError:
+                pass
+    k = 0
+    for lp in loops:
+        n = len(lp)
+        for i in range(n):
+            j = (i + 1) % n
+            try:
+                bm.faces.new((F[k + i], F[k + j], B[k + j], B[k + i]))
+            except ValueError:
+                pass
+        k += n
 
 
-# the upper register: five arches whose ogees make the skyline, gold mosaics in the four, the window in the middle
-crown = lambda k: ogee(SPANS[k][0], SPANS[k][1], 22.5 + (SPANS[k][1] - SPANS[k][0]) / 2, 7.5 if k == 2 else 6.0)
-sky = [p for k in range(len(SPANS)) for p in crown(k)]
-sky = [(76.0, 15.8), (76.0, sky[0][1])] + sky + [(132.0, sky[-1][1]), (132.0, 15.8)]
-bm = bmesh.new()
-add_prism(bm, [bm.verts.new(P(BX + 2.0, y, z)) for y, z in sky], [bm.verts.new(P(BX + 9.0, y, z)) for y, z in sky])
-finish('upperRegister', bm, M['marbleSM'], smooth_sides=False)
-UPPER, UPPERWIN = [], []
-for k, (y0, y1) in enumerate(SPANS):
-    half, yc = (y1 - y0) / 2, (y0 + y1) / 2
-    c = P(BX + 2.0, yc, 0)
-    w = y1 - y0 - 1.8
-    (UPPERWIN if k == 2 else UPPER).append((c.x, c.y, ZP + 17.0 * S, w * S, (5.5 + w / 2) * S, (-1, 0), 'round'))
-    tube(f'crockets{k}', M['gold'], [P(BX + 1.85, y, z) for y, z in crown(k)], 0.28 * S)
-    apex = max(crown(k), key=lambda p: p[1])
-    c = P(BX + 2.4, apex[0], apex[1])
-    lathe(f'crownFinial{k}', M['gold'], [(0.0, 0.0), (0.5 * S, 0.6 * S), (0.3 * S, 1.6 * S), (0.0, 2.6 * S)], c, segs=10, smooth=True)
-glazed('upperMosaics', UPPER, M['istria'], glass=M['mosaic'], depth=0.4 * S)
-glazed('upperWindow', UPPERWIN, M['istria'], depth=0.4 * S, bars=False)
-for k, y in enumerate((76.6, 87.0, 97.0, 111.0, 121.0, 131.4)):
-    c = P(BX + 2.6, y, 0)
-    block(f'pinnacleBase{k}', M['istria'], BX + 1.9, BX + 3.3, y - 0.7, y + 0.7, 15.9, 27.0)
-    spire(f'pinnacle{k}', M['istria'], c.x, c.y, ZP + 27.0 * S, 0.8 * S, 5.5 * S, segs=8)
-# the body behind: its aisles, the arms of its cross, its drums and its five domes
-block('aisles', M['marbleSM'], 9.0, 56.5, 76.5, 131.5, 15.9, 22.0)
-block('nave', M['marbleSM'], 9.0, 56.5, 94.0, 114.0, 21.9, 26.9)
-block('transept', M['marbleSM'], 22.0, 42.0, 76.0, 132.0, 21.9, 27.0)
-for name, x, y, r, h in (('west', 15.0, 104.0, 6.0, 9.5), ('centre', 32.0, 104.0, 6.6, 11.0), ('east', 49.0, 104.0, 6.0, 9.5),
-                         ('south', 32.0, 86.0, 6.0, 9.5), ('north', 32.0, 122.0, 6.0, 9.5)):
-    cylinder(name + 'Drum', M['marbleSM'], r * S, 3.8 * S, P(x, y, 26.8), segs=40)
-    lathe(name + 'Dome', M['domeLead'], [(rr * S, zz * S) for rr, zz in ((r + 0.6, 0.0), (r + 1.3, h * 0.2), (r + 0.9, h * 0.55), (r * 0.45, h * 0.9), (1.4, h))], P(x, y, 30.5), segs=48, smooth=True)
-    lathe(name + 'Lantern', M['domeLead'], [(rr * S, zz * S) for rr, zz in ((1.3, -0.1), (1.3, 2.2), (1.7, 2.5), (1.2, 3.8), (0.0, 4.6))], P(x, y, 30.5 + h), segs=16, smooth=True)
-    lathe(name + 'Cross', M['gold'], [(0.0, 0.0), (0.4 * S, 0.3 * S), (0.4 * S, 0.7 * S), (0.0, 1.0 * S)], P(x, y, 30.5 + h + 4.5), segs=10, smooth=True)
-    cylinder(name + 'CrossUpright', M['gold'], 0.09 * S, 2.0 * S, P(x, y, 30.5 + h + 5.3), segs=6)
-    box(name + 'CrossArm', M['gold'], P(x, y, 30.5 + h + 6.6), (1.2 * S, 0.18 * S, 0.18 * S), bevel=0)
-
-# ------------------------------------------------------------------ the Piazza's flagpoles
-for k, y in enumerate((90.0, 104.0, 118.0)):
-    lathe(f'flagBase{k}', M['bronze'], [(r * S, z * S) for r, z in ((1.4, 0.0), (1.4, 0.6), (1.0, 1.0), (0.9, 2.2), (0.45, 2.8), (0.3, 3.2))], P(-17.0, y, -0.05), segs=16, smooth=True)
-    cylinder(f'flagPole{k}', M['iron'], 0.2 * S, 18.0 * S, P(-17.0, y, 3.0), segs=8, r2=0.12 * S)
-    block(f'flag{k}', M['flagRed'], -16.95, -16.85, y + 0.2, y + 5.0, 17.0, 20.2)
-    lathe(f'flagFinial{k}', M['gold'], [(0.0, 0.0), (0.35 * S, 0.35 * S), (0.0, 0.8 * S)], P(-17.0, y, 21.0), segs=8, smooth=True)
+def wbox(role, x, y, nx, ny, u0, u1, d0, d1, z0, z1):
+    """A box given in a wall's own terms (an upright wall along x or y)."""
+    ax_, ay_ = at(x, y, nx, ny, u0, d0)
+    bx_, by_ = at(x, y, nx, ny, u1, d1)
+    K.box(role, ax_, ay_, bx_, by_, z0, z1)
 
 
-# ------------------------------------------------------------------ gondolas and their poles on the lagoon, people
-def gondola(name, x, y, rot, k=0.355):
-    m = Matrix.Translation((*T(x, y), Z0)) @ Matrix.Rotation(rot, 4, 'Z') @ Matrix.Scale(k, 4)
-    bm = bmesh.new()
+SM = {}                                               # smooth solids of revolution, by role
+
+
+def turned(role, x, y, z0, prof, segs=12):
+    """A solid of revolution: (r, z above z0) from its foot up, a zero radius closing it to a point."""
+    bm = SM.setdefault(role, bmesh.new())
     rings = []
-    for j in range(13):
-        t = -1 + 2 * j / 12
-        w = 0.032 * (1 - t * t) ** 0.6 + 0.003
-        lift = 0.035 * abs(t) ** 4
-        rings.append([bm.verts.new(m @ Vector((t * 0.24, u * w, lift + v))) for u, v in ((-1, 0.012), (-0.7, 0.0), (0.7, 0.0), (1, 0.012))])
+    for r, z in prof:
+        if r < 1e-4:
+            rings.append([bm.verts.new(PL.p(x, y, z0 + z))])
+        else:
+            rings.append([bm.verts.new(PL.p(x + r * math.cos(2 * math.pi * k / segs), y + r * math.sin(2 * math.pi * k / segs), z0 + z)) for k in range(segs)])
+    if len(rings[0]) > 1:
+        bm.faces.new(list(reversed(rings[0])))
+    if len(rings[-1]) > 1:
+        bm.faces.new(rings[-1])
     for a, b in zip(rings, rings[1:]):
-        for i in range(3):
-            bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
-    finish(name, bm, M['gondola'], smooth_all=True)
-    box_m(name + 'Ferro', M['steel'], m @ Matrix.Translation((0.245, 0, 0.05)), (0.006, 0.012, 0.03), bevel=0.001)
-    stern = m @ Vector((-0.16, 0, 0.012))
-    person(name + 'Gondolier', stern.x, stern.y, rot, 'white', z=stern.z, scale=0.5)
+        if len(a) == 1 and len(b) == 1:
+            continue
+        for k in range(segs):
+            j = (k + 1) % segs
+            if len(a) == 1:
+                bm.faces.new((a[0], b[k], b[j]))
+            elif len(b) == 1:
+                bm.faces.new((a[k], a[j], b[0]))
+            else:
+                bm.faces.new((a[k], a[j], b[j], b[k]))
 
 
-for k, (x, y, r) in enumerate(((-26.0, -27.0, 0.15), (-22.0, -27.5, 0.1), (-14.0, -27.0, 0.2), (10.0, -30.0, 2.9), (40.0, -33.0, 0.4), (55.0, -26.0, -0.1))):
-    gondola(f'gondola{k}', x, y, r)
-for k, x in enumerate((-34.0, -26.0, -18.0, -10.0, 6.0, 28.0, 50.0)):
-    c = T(x, -24.5)
-    cylinder(f'pole{k}', M['poleBlue'], 0.2 * S, 4.5 * S, (c[0], c[1], G - 0.004), segs=10)
-    cylinder(f'poleBand{k}', M['white'], 0.21 * S, 0.7 * S, (c[0], c[1], Z0 + 1.6 * S), segs=10)
-PEOPLE = ((-25.0, -8.0, 'red'), (-18.0, 4.0, 'blue'), (-12.0, 20.0, 'yellow'), (-30.0, 34.0, 'green'), (-20.0, 52.0, 'red'), (-8.0, 64.0, 'blue'),
-          (-36.0, 96.0, 'yellow'), (-26.0, 110.0, 'green'), (-12.0, 100.0, 'red'), (20.0, -16.0, 'blue'), (45.0, -14.0, 'green'), (60.0, -18.0, 'yellow'),
-          (83.0, -8.0, 'red'), (-45.0, 64.0, 'blue'))
-for k, (x, y, shirt) in enumerate(PEOPLE):
-    c = T(x, y)
-    person(f'p{k}', c[0], c[1], rng.random() * 6, shirt, z=ZP, scale=0.55)
+def loft(role, rings):
+    """Closed rings of plan points (x, y, z) joined into one solid, capped at both ends."""
+    bm = K.bm(role)
+    vs = [[bm.verts.new(PL.p(x, y, z)) for x, y, z in r] for r in rings]
+    n = len(rings[0])
+    bm.faces.new(vs[0][::-1])
+    bm.faces.new(vs[-1])
+    for a, b in zip(vs, vs[1:]):
+        for k in range(n):
+            j = (k + 1) % n
+            bm.faces.new((a[k], a[j], b[j], b[k]))
 
-render('venice')
+
+def rod(role, a, b, w, h):
+    """A bar w x h from a to b (plan metres with z), its h kept upright."""
+    A, B = PL.p(*a), PL.p(*b)
+    v = B - A
+    side = v.cross(Vector((0, 0, 1)))
+    if side.length < 1e-9:
+        side = Vector((1, 0, 0))
+    side.normalize()
+    up = side.cross(v).normalized()
+    sw, shh = side * (w * S / 2), up * (h * S / 2)
+    bm = K.bm(role)
+    add_prism(bm, [bm.verts.new(A + p) for p in (-sw - shh, sw - shh, sw + shh, -sw + shh)], [bm.verts.new(B + p) for p in (-sw - shh, sw - shh, sw + shh, -sw + shh)])
+
+
+# ------------------------------------------------------------------ statues, filled in from the sourced scans at the end
+STATUES = []                                          # (kind, x, y, z, height, turn, slim, squash)
+SPAN = {'saint': 0.45, 'angel': 0.78, 'gilt': 0.78, 'mark': 0.6, 'horse': 2.0, 'lion': 1.5, 'lionGilt': 1.5}
+
+
+def statue(x, y, z, h, facing, kind='saint', fit=None, squash=1.0):
+    """A figure h tall facing `facing` (radians); `fit` the width it must stand in, slimmed to it."""
+    slim = 1.0 if fit is None else min(1.0, fit / (SPAN[kind] * h))
+    STATUES.append((kind, x, y, z, h, facing + math.pi / 2, slim, squash))
+
+
+def lion_relief(x, y, z, length, nx, ny, kind='lion', squash=0.4):
+    """The winged lion standing side-on along a wall (its normal nx, ny), `length` long, flattened into a relief."""
+    STATUES.append((kind, x, y, z, length / 1.48, math.atan2(nx, -ny), 1.0, squash))
+
+
+# ------------------------------------------------------------------ openings filled in their walls
+FW = 0.3                                              # a window's frame, lining its hole
+
+
+def window(x, y, nx, ny, t, uc, w, h0, h1, shape, frame='trim', glass='glass', fw=FW, surround=0.2, sill=True, hood=False,
+           rail=False, lights=1, bars=True, grille=None):
+    """A real window in a wall t thick whose hole is cut fw wider all round: the frame lining the reveal and standing
+    proud of the face, a moulded surround, the sill, the glass set back at the reveal's back with its glazing bars,
+    mullions, a hood mould, a little balustrade across its foot, an iron grille."""
+    R_ = lambda role, d0, d1, prof: K.relief(role, x, y, nx, ny, d0, d1, prof)
+    top = h1 + rise(w, shape)
+    pierced(frame, x, y, nx, ny, -t + 0.02, 0.1, outline(uc, w, h0, h1, shape, fw - 0.01), [outline(uc, w, h0, h1, shape)])
+    if surround:
+        pierced(frame, x, y, nx, ny, -0.04, 0.06, outline(uc, w, h0, h1, shape, fw + surround), [outline(uc, w, h0, h1, shape, fw - 0.05)])
+    gb = -t + 0.06
+    R_(glass, gb - 0.04, gb + 0.02, outline(uc, w, h0, h1, shape, 0.03))
+    if sill:
+        R_(frame, -0.05, 0.28, quad(uc - w / 2 - fw - 0.22, h0 - fw - 0.2, uc + w / 2 + fw + 0.22, h0 - fw + 0.03))
+    if hood and shape != 'rect':
+        g = fw + surround
+        R_(frame, -0.05, 0.22, band(uc, w + 2 * g + 0.36, w + 2 * g - 0.04, h1, h1, h1, shape))
+    lw = w / lights
+    for k in range(1, lights):
+        u = uc - w / 2 + lw * k
+        R_(frame, gb, gb + 0.2, quad(u - 0.08, h0, u + 0.08, h1 + 0.05))
+    if lights > 1 and shape != 'rect':
+        for k in range(lights):
+            lc = uc - w / 2 + lw * (k + 0.5)
+            R_(frame, gb, gb + 0.2, band(lc, lw + 0.02, max(0.15, lw - 0.2), h1, h1, h1, shape))
+        rr = min(0.32 * w, (top - h1 - rise(lw, shape)) * 0.45)
+        if rr > 0.2:
+            zc = h1 + rise(lw, shape) + rr + 0.08
+            pierced(frame, x, y, nx, ny, gb, gb + 0.2, circle(uc, zc, rr, 20), [quatrefoil(uc, zc, rr - 0.1, 24)])
+    if bars:
+        for k in range(1, int((h1 - h0) / 1.05) + 1):
+            z = h0 + (h1 - h0) * k / (int((h1 - h0) / 1.05) + 1)
+            R_(frame, gb, gb + 0.08, quad(uc - w / 2, z - 0.03, uc + w / 2, z + 0.03))
+    if grille:
+        for k in range(1, int(w / 0.3)):
+            u = uc - w / 2 + w * k / int(w / 0.3)
+            R_(grille, -t * 0.5 - 0.04, -t * 0.5 + 0.04, quad(u - 0.03, h0, u + 0.03, top))
+        for k in range(1, int((top - h0) / 0.4)):
+            z = h0 + (top - h0) * k / int((top - h0) / 0.4)
+            R_(grille, -t * 0.5 - 0.06, -t * 0.5 + 0.06, quad(uc - w / 2, z - 0.03, uc + w / 2, z + 0.03))
+    if rail:
+        R_(frame, -0.28, -0.08, quad(uc - w / 2 - 0.02, h0 + 0.85, uc + w / 2 + 0.02, h0 + 1.0))
+        n = max(2, int(w / 0.24))
+        for k in range(n + 1):
+            u = uc - w / 2 + 0.06 + (w - 0.12) * k / n
+            R_(frame, -0.24, -0.12, quad(u - 0.05, h0, u + 0.05, h0 + 0.86))
+
+
+def door(x, y, nx, ny, t, uc, w, h0, h1, shape, leaf='door', frame='trim', fw=0.25, panels=True):
+    """A real door: its frame lining the reveal and standing proud, the leaves set back with their panels."""
+    R_ = lambda role, d0, d1, prof: K.relief(role, x, y, nx, ny, d0, d1, prof)
+    pierced(frame, x, y, nx, ny, -t + 0.02, 0.12, outline(uc, w, h0, h1, shape, fw - 0.01), [outline(uc, w, h0, h1, shape)])
+    gb = -t + 0.08
+    R_(leaf, gb - 0.06, gb, outline(uc, w, h0, h1, shape, 0.03))
+    if panels:
+        hh = h1 - h0
+        for s_ in (-1, 1):
+            u0, u1 = sorted((uc + s_ * 0.08, uc + s_ * (w / 2 - 0.12)))
+            R_(leaf, gb - 0.02, gb + 0.08, quad(u0, h0 + 0.2, u1, h0 + 0.45 * hh))
+            R_(leaf, gb - 0.02, gb + 0.08, quad(u0, h0 + 0.55 * hh, u1, h1 - 0.15))
