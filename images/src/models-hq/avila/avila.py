@@ -1460,9 +1460,17 @@ if blobs:
     blob_cloud('avBoulders', ROCK, blobs, subdivisions=2)
 
 # the hill strip before the south wall and the corner tower: grouped trees, low shrubs and more granite boulders
+def free(x, y, r):
+    """Nothing else stands within reach of (x, y) metres: the woods' trees and what this strip has set down already."""
+    tx, ty, tr = x * S, y * S, r * S
+    cx, cy = int(math.floor(tx / 0.1)), int(math.floor(ty / 0.1))
+    return not any(math.hypot(tx - ox, ty - oy) < 0.8 * (tr + orr) for i in (-1, 0, 1) for j in (-1, 0, 1)
+                   for ox, oy, orr in land.taken.get((cx + i, cy + j), ()))
+
+
 def strip_ok(x, y, near, r):
     return (outside(x, y) > near + r and plaza_out(x, y) > 3.0 + r and (d_left(x, y) > 0.0 or x < GX - 16.0)
-            and land.clear(x * S, y * S, r * S, margin=0.04))
+            and math.hypot(x, y) + r < REACH_M - 1.5 and free(x, y, r))
 
 
 def leaf_mats(prefix, cols):
@@ -1478,7 +1486,7 @@ for _ in range(6000):
     if groups >= 7:
         break
     x, y = sr.uniform(-REACH_M, REACH_M), sr.uniform(-REACH_M, REACH_M)
-    if not strip_ok(x, y, 8.0, 2.0):
+    if not strip_ok(x, y, 5.0, 2.0):
         continue
     groups += 1
     a0, n = sr.uniform(0, 2 * math.pi), sr.randint(2, 3)
@@ -1487,7 +1495,7 @@ for _ in range(6000):
         o = sr.uniform(1.9, 2.5) if n > 1 else 0.0
         tx, ty = x + o * math.cos(a), y + o * math.sin(a)
         r = sr.uniform(1.5, 2.0)
-        if outside(tx, ty) < 7.0 + r or plaza_out(tx, ty) < 2.5 + r or math.hypot(tx, ty) + r > REACH_M - 2.0:
+        if outside(tx, ty) < 4.5 + r or plaza_out(tx, ty) < 2.5 + r or math.hypot(tx, ty) + 1.5 * r > REACH_M - 1.5:
             continue
         g = ground_m(tx, ty)
         cz = g + r * 1.5 + 1.3
@@ -1502,45 +1510,45 @@ for mat, bl in zip(STRIP_TREES, crowns):
     if bl:
         blob_cloud(nm('avStripTrees'), mat, bl, subdivisions=2)
 TK.build({'iron': M['trunk']}, name=nm('avStripTrunk'))
+rocks = []
+nrk = 0
+for _ in range(6000):
+    if nrk >= 13:
+        break
+    x, y = sr.uniform(-REACH_M, REACH_M), sr.uniform(-REACH_M, REACH_M)
+    if not strip_ok(x, y, 3.0, 1.2):
+        continue
+    nrk += 1
+    for k in range(sr.randint(2, 4)):
+        bx, by = x + sr.uniform(-1.4, 1.4), y + sr.uniform(-1.4, 1.4)
+        r = sr.uniform(0.55, 1.35)
+        if outside(bx, by) < 2.4 + r or plaza_out(bx, by) < 2.0 + r or math.hypot(bx, by) + r > REACH_M - 1.5:
+            continue
+        rocks.append((PL.p(bx, by, ground_m(bx, by) + r * 0.2), r * S, sr.uniform(0.55, 0.8)))
+    land.occupy(x * S, y * S, 1.8 * S)
+if rocks:
+    blob_cloud('avStripBoulders', ROCK, rocks, subdivisions=2)
 SHRUBS = leaf_mats('avShrub', ('#3e6830', '#4f7a36', '#5d8640'))
 shrubs = [[] for _ in SHRUBS]
 nsh = 0
 for _ in range(6000):
-    if nsh >= 16:
+    if nsh >= 28:
         break
     x, y = sr.uniform(-REACH_M, REACH_M), sr.uniform(-REACH_M, REACH_M)
-    if not strip_ok(x, y, 2.6, 1.3):
+    if not strip_ok(x, y, 2.6, 1.0):
         continue
     nsh += 1
     ti = sr.randrange(len(SHRUBS))
     for k in range(sr.randint(3, 5)):
         sx, sy = x + sr.uniform(-1.3, 1.3), y + sr.uniform(-1.3, 1.3)
         r = sr.uniform(0.55, 0.95)
-        if outside(sx, sy) < 2.4 + r or plaza_out(sx, sy) < 2.0 + r or math.hypot(sx, sy) + r > REACH_M - 1.8:
+        if outside(sx, sy) < 2.4 + r or plaza_out(sx, sy) < 2.0 + r or math.hypot(sx, sy) + r > REACH_M - 1.5:
             continue
         shrubs[ti].append((PL.p(sx, sy, ground_m(sx, sy) + r * 0.45), r * S, 0.72))
     land.occupy(x * S, y * S, 1.6 * S)
 for mat, bl in zip(SHRUBS, shrubs):
     if bl:
         blob_cloud(nm('avShrubs'), mat, bl, subdivisions=2)
-rocks = []
-nrk = 0
-for _ in range(6000):
-    if nrk >= 8:
-        break
-    x, y = sr.uniform(-REACH_M, REACH_M), sr.uniform(-REACH_M, REACH_M)
-    if not strip_ok(x, y, 3.0, 1.6):
-        continue
-    nrk += 1
-    for k in range(sr.randint(2, 4)):
-        bx, by = x + sr.uniform(-1.4, 1.4), y + sr.uniform(-1.4, 1.4)
-        r = sr.uniform(0.55, 1.35)
-        if outside(bx, by) < 2.4 + r or plaza_out(bx, by) < 2.0 + r or math.hypot(bx, by) + r > REACH_M - 2.0:
-            continue
-        rocks.append((PL.p(bx, by, ground_m(bx, by) + r * 0.2), r * S, sr.uniform(0.55, 0.8)))
-    land.occupy(x * S, y * S, 1.8 * S)
-if rocks:
-    blob_cloud('avStripBoulders', ROCK, rocks, subdivisions=2)
 print('AVILA strip', groups, nsh, nrk)
 
 yard_mats = [material(nm('avYard'), c, 0.85, vary=scenery._shade(c, 0.9), vary_scale=40.0, bump=0.35, bump_scale=120.0) for c in GREENS]

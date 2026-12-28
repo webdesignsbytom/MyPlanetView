@@ -399,6 +399,7 @@ DOMES = [lin(c) for c in ('#d9b085', '#cc9a6c', '#e2c096')]
 VARN = lin('#4a3027')
 ORNG = lin('#d58f5b')
 NOTCH_D = lin('#9a7055')
+DOME_D = lin('#a27a58')
 
 
 def strata(seed, zG, zD, top, bench):
@@ -432,6 +433,7 @@ def rock_colour(st, zn, b, h, nh, pu, pv, sf, q):
     if q > 0.0 and zn >= zG:
         dm = mixc(DOMES[0], DOMES[2], 0.5 + 0.9 * nz(pu / 5.0, pv / 5.0, zn / 5.0 + sf))
         dm = mixc(dm, ORNG, 0.7 * max(0.0, nz(pu / 11.0, pv / 11.0, zn / 9.0 + sf + 3.0)))
+        dm = mixc(dm, DOME_D, 0.5 * sst(0.0, 0.3, nz(pu / 6.0, pv / 6.0, zn / 6.0 + sf + 9.0)))
         c = mixc(c, dm, sst(0.0, 0.3, q))
     else:
         s = nz(pu / 2.2, pv / 2.2, zn / 26.0 + sf + 7.0)
@@ -465,17 +467,17 @@ def tower(cu, cv, hw, hd, turn, wall, dome, seed, st, taper=0.06, flare=3.0, lob
         J.append((a, w / rk, dep, z0, z1, wa / rk, rr.uniform(0.0, 9.0)))
     for _ in range(rr.randint(2, 3)):                          # chimneys and siqs, foot to top
         joint(rr.uniform(1.0, 1.7), rr.uniform(2.6, 4.4), -8.0, wall + 8.0, rr.uniform(0.6, 1.5))
-    for _ in range(max(5, int(per / 5.0))):                    # joints and cracks, part of the way
+    for _ in range(max(6, int(per / 3.5))):                    # joints and cracks, part of the way
         z0 = rr.uniform(-8.0, 0.7 * wall)
-        joint(rr.uniform(0.3, 0.65), rr.uniform(0.7, 1.8), z0, min(wall + 6.0, z0 + rr.uniform(0.3, 1.0) * wall), rr.uniform(0.3, 1.0))
+        joint(rr.uniform(0.3, 0.65), rr.uniform(0.8, 2.2), z0, min(wall + 6.0, z0 + rr.uniform(0.3, 1.0) * wall), rr.uniform(0.3, 1.0))
     beds = st['beds']
     nb = len(beds)
     boff, bamp, bnot, bnh = [], [], [], []
     for zb in beds:
         if zb >= st['zD'] - 0.01:
-            boff.append(rr.gauss(0.0, 0.25))
-            bamp.append(0.3)
-            bnot.append(rr.uniform(0.12, 0.35))
+            boff.append(rr.gauss(0.0, 0.45))
+            bamp.append(0.4)
+            bnot.append(rr.uniform(0.2, 0.5))
             bnh.append(rr.uniform(0.8, 1.5))
         else:
             hard = rr.uniform(0.8, 1.4) if rr.random() < 0.18 else 0.0
@@ -549,10 +551,12 @@ def tower(cu, cv, hw, hd, turn, wall, dome, seed, st, taper=0.06, flare=3.0, lob
                 m = -flare * (1.0 - tt) ** 1.5 - (1.3 * nz(qu / 5.0, qv / 5.0, zn / 5.0 + sf) + 0.5 * nz(qu / 1.8, qv / 1.8, zn / 1.8 + sf))
             else:
                 o = boff[b] + bamp[b] * nz(1.3 * ca, 1.3 * sa, sf + 2.1 * b)
-                m = -o + bnot[b] * (1.0 - sst(0.0, bnh[b], h)) + 0.3 * sst(zt - 0.5, zt - 0.05, zn)
-                m -= 0.35 * nz(qu / 3.0, qv / 3.0, zn / 5.0 + sf)
+                notch = bnot[b] * (0.3 + 1.2 * max(0.0, 0.45 + nz(1.8 * ca, 1.8 * sa, sf + 5.3 * b)))
+                m = -o + notch * (1.0 - sst(0.0, bnh[b], h)) + 0.18 * sst(zt - 0.5, zt - 0.05, zn)
+                m -= 0.35 * nz(qu / 3.0, qv / 3.0, zn / 5.0 + sf) + 1.1 * nz(qu / 8.0, qv / 8.0, zn / 14.0 + sf + 30.0)
                 if zn >= zD:
-                    m += bench + 0.45 * (0.5 + 0.5 * math.sin(nfl * TAU * k / N + 1.2 * nz(ca, sa, zn / 18.0 + sf))) ** 2
+                    fl = 0.5 + 1.5 * max(0.0, nz(qu / 6.0, qv / 6.0, zn / 20.0 + sf + 40.0))
+                    m += bench + 0.45 * fl * (0.5 + 0.5 * math.sin(nfl * TAU * k / N + 1.2 * nz(ca, sa, zn / 18.0 + sf))) ** 2
                 nh = bnh[b]
             m += jm[k]
             r = max(0.15 * rho, rho - m)
@@ -570,17 +574,18 @@ def tower(cu, cv, hw, hd, turn, wall, dome, seed, st, taper=0.06, flare=3.0, lob
     rd = random.Random(seed + 7)
     mr = min(hw, hd)
     subs = []
-    for i in range(lobes + 1):
+    for i in range(lobes + 2):
         a = rd.uniform(0.0, TAU)
-        d = rd.uniform(0.15, 0.45) * mr if i else rd.uniform(0.0, 0.15) * mr
-        subs.append((d * math.cos(a), d * math.sin(a), rd.uniform(0.42, 0.62) * mr, dome * (rd.uniform(0.55, 0.85) if i else 1.0)))
+        d = rd.uniform(0.1, 0.42) * mr if i else rd.uniform(0.0, 0.12) * mr
+        rad = rd.uniform(0.36, 0.52) * mr if i else rd.uniform(0.5, 0.62) * mr
+        subs.append((d * math.cos(a), d * math.sin(a), rad, min(dome, 1.1 * rad) * (rd.uniform(0.6, 0.9) if i else 1.0)))
 
     def domes(lx, ly):
         best = 0.0
         for sx, sy, sr, sh in subs:
             d2 = ((lx - sx) ** 2 + (ly - sy) ** 2) / (sr * sr)
             if d2 < 1.0:
-                best = max(best, sh * (1.0 - d2) ** 0.55)
+                best = max(best, sh * (1.0 - d2) ** 0.5)
         return best
     nd = max(12, int(0.8 * mr / 0.6))
     steps = [(0.95, 0.3), (0.86, 0.5)] + [(0.8 - 0.76 * i / nd, None) for i in range(nd + 1)]
@@ -594,9 +599,9 @@ def tower(cu, cv, hw, hd, turn, wall, dome, seed, st, taper=0.06, flare=3.0, lob
                 zz, f = ztop[k] + dz * S, 0.0
             else:
                 f = sst(0.8, 0.66, s)
-                lump = 1.1 * nz(qu / 5.0, qv / 5.0, sf + 11.0) + 0.45 * nz(qu / 2.2, qv / 2.2, sf + 12.0)
+                lump = 1.4 * nz(qu / 5.0, qv / 5.0, sf + 11.0) + 0.55 * nz(qu / 2.2, qv / 2.2, sf + 12.0)
                 rise = f * (domes(lx, ly) + lump)
-                cleft = min(1.2 * jtop[k], 0.7 * max(0.0, rise)) * f * s / 0.8
+                cleft = min(1.2 * jtop[k], 0.7 * max(0.0, rise)) * f * sst(0.45, 0.7, s)
                 zz = ztop[k] + S * max(0.3, 0.5 + rise - cleft)
             vert = ROCK.verts.new(place(lx + lxT, ly + lyT, (zz - G) / S))
             vert[RCOL] = rock_colour(st, wall, b, 9.0, 0.0, qu, qv, sf, f)
@@ -641,7 +646,7 @@ for group, st in ((BACK, ST_BACK), (LEFT, ST_LEFT), (RIGHT, ST_RIGHT)):
 tower(-41, 8, 6.5, 5.5, 20, 7, 4, 401, ST_KNOLL, taper=0.1, flare=1.5, talus=(2.0, 4.0))
 tower(42, -28, 5.5, 4.5, -25, 4, 3.5, 402, ST_GRAN, taper=0.12, flare=1.0, talus=(1.5, 3.0))
 tower(47, -22, 3.5, 3.0, 10, 2.5, 2.5, 403, ST_GRAN, taper=0.12, flare=0.8, talus=(1.0, 2.5))
-tower(-12, -77, 6.0, 4.0, 5, 3, 2.5, 404, ST_KNOLL, taper=0.12, flare=1.2, talus=(1.2, 3.0))
+tower(-12, -77, 5.0, 4.0, 5, 2.5, 3.0, 404, ST_GRAN, taper=0.12, flare=1.0, talus=(1.2, 3.0))
 rock = multi('wrJebels', ROCK, [M['wrRock']], smooth=True)
 rock.data.set_sharp_from_angle(angle=math.radians(50.0))
 
@@ -676,7 +681,7 @@ def arch_outcrop():
         bm.faces.new(list(reversed(rings[0])))
         bm.faces.new(rings[-1])
         FOOTS.append((cu, cv, 1.0, 0.0, N, [r * 1.12 for r in R0], max(R0) * 1.12, 2.6, 4.5))
-    column(ARCH[0], ARCH[1], 5.2, 4.8, 16.0, 3.5, 3)
+    column(ARCH[0], ARCH[1], 4.3, 4.4, 18.0, 3.0, 3)
     column(ARCH[2], ARCH[3], 10.5, 7.5, 23.0, 6.0, 5)
     column(31.0, 6.5, 5.5, 5.0, 13.0, 3.5, 7)
     # the span: sections along u, a rounded box between its intrados and its deck
@@ -685,9 +690,9 @@ def arch_outcrop():
     for i in range(NS + 1):
         u = -12.0 + 28.0 * i / NS
         e = (u - 1.4) / 7.6
-        zb = 14.0 * math.sqrt(max(0.0, 1.0 - e * e)) if abs(e) < 1.0 else 0.0
-        zt = 19.2 + 0.12 * (u - 1.4) + 0.5 * math.sin(u * 0.7)
-        hwid = 3.2 + 1.4 * min(1.0, e * e) ** 2
+        zb = 15.0 * math.sqrt(max(0.0, 1.0 - e * e)) if abs(e) < 1.0 else 0.0
+        zt = 18.6 + 0.12 * (u - 1.4) + 0.5 * math.sin(u * 0.7) + 1.5 * min(1.0, e * e) ** 2
+        hwid = 2.6 + 1.6 * min(1.0, e * e) ** 2
         vc = 2.3 + 0.9 * math.sin((u + 12.0) / 28.0 * math.pi)
         zc, hh = (zb + zt) / 2.0, (zt - zb) / 2.0
         ring = []
@@ -797,8 +802,8 @@ Z_CAMP = 0.6
 JEEP = (22.3, -46.4)
 Z_JEEP = 0.45
 # dune crests from right to left (the windward side faces the camera): points, height, windward reach, lee reach
-DUNES = [([(-18.0, -8.0), (-28.0, -14.0), (-40.0, -14.0), (-50.0, -6.0)], 3.4, 11.0, 5.0),
-         ([(34.0, -58.0), (24.0, -65.0), (10.0, -66.0), (-2.0, -61.0)], 3.0, 12.0, 4.6)]
+DUNES = [([(-18.0, -8.0), (-28.0, -14.0), (-40.0, -14.0), (-50.0, -6.0)], 4.6, 12.0, 6.0),
+         ([(34.0, -58.0), (24.0, -65.0), (10.0, -66.0), (-2.0, -61.0)], 4.2, 12.0, 5.8)]
 DUNE_L = [sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(d[0], d[0][1:])) for d in DUNES]
 TRACKS = [([(46.0, 30.0), (40.0, 10.0), (36.0, -10.0), (31.0, -26.0), (27.0, -38.0), (24.5, -42.5)], 0.16, 1.0),
           ([(-52.0, -2.0), (-32.0, -3.0), (-10.0, -12.0), (12.0, -22.0), (30.0, -40.0)], 0.08, 0.5)]

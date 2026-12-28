@@ -808,9 +808,9 @@ for row, (y, kinds) in enumerate(((-6.85, ('kneel', 'kneel2')), (-5.85, ('archer
         x = -PX + 0.55 + (2 * PX - 1.1) * k / (n - 1) + jit(0.05)
         place(rng.choice(kinds), x, y + jit(0.05), turn=math.radians(rng.uniform(-5, 5)), scale=rng.uniform(0.97, 1.03))
 
-RANKS = [-3.5 + 1.15 * k for k in range(8)]
+RANKS = [-3.5 + 1.15 * k for k in range(6)]
 COLS = [0.47, 1.28, 2.12, 2.93]
-GAPS = {(0, 7, 0), (3, 6, 3), (2, 7, 2)}
+GAPS = {(0, 5, 0), (3, 4, 3)}
 for c, (x0, x1) in enumerate(CORR):
     if c == 1:
         continue
@@ -837,34 +837,48 @@ place('chariot', CX, CY)
 place('charioteer', CX, CY - 0.05)
 for dx in (-0.78, 0.78):
     place(rng.choice(('infKnot', 'infCap')), CX + dx, CY + 1.0, turn=math.radians(rng.uniform(-4, 4)))
-for y in (1.3, 2.45, 3.6, 4.6):
+for y in (1.3, 2.4):
     for u in COLS:
         place(rng.choice(INF), CORR[1][0] + u + jit(), y + jit(), turn=math.radians(rng.uniform(-5, 5)), scale=rng.uniform(0.97, 1.03))
 
-# ------------------------------------------------------------------ the restoration area at the back: figures broken, lying, in pieces
+# ------------------------------------------------------------------ the restoration area at the back: figures broken, headless, lying, in pieces
 LIE_BACK = Matrix.Translation((0, 0, 0.16)) @ Matrix.Rotation(-math.pi / 2, 4, 'X')
 LIE_SIDE = Matrix.Translation((0, 0, 0.24)) @ Matrix.Rotation(math.pi / 2, 4, 'Y')
+UP_SIDE = Matrix.Translation((0, 0, 0.2)) @ Matrix.Rotation(math.pi / 2, 4, 'Y') @ Matrix.Translation((0, 0, -1.15))
+UP_BACK = Matrix.Translation((0, 0, 0.13)) @ Matrix.Rotation(-math.pi / 2, 4, 'X') @ Matrix.Translation((0, 0, -1.15))
+
+
+def head_down(a, axis):
+    return Matrix.Rotation(a, 4, axis) @ Matrix.Translation((0, 0, -0.06))
+
+
 c0, c1, c2, c3 = (sum(cc) / 2 for cc in CORR)
-place('fallen', c0 - 0.4, 6.2, turn=math.radians(78), tilt=LIE_BACK)
-place('upper', c0 + 0.9, 7.6, turn=math.radians(-25), tilt=Matrix.Translation((0, 0, 0.2)) @ Matrix.Rotation(math.pi / 2, 4, 'Y') @ Matrix.Translation((0, 0, -1.15)))
+place('headless', c0 - 0.9, 4.0, turn=math.radians(-5))
+place('lower', c0 + 0.8, 4.3, turn=math.radians(9))
+place('fallen', c0 - 0.3, 6.1, turn=math.radians(78), tilt=LIE_BACK)
+place('upper', c0 + 1.0, 7.7, turn=math.radians(-25), tilt=UP_SIDE)
+place('head0', c0 + 1.25, 5.4, tilt=head_down(1.3, 'X'), z=0.09)
+place('head1', c0 + 1.5, 5.75, turn=0.6, tilt=head_down(1.4, 'Y'), z=0.09)
 place('lower', c0 - 1.1, 8.1, turn=math.radians(12))
-place('head0', c0 + 1.2, 5.9, tilt=Matrix.Rotation(1.3, 4, 'X') @ Matrix.Translation((0, 0, -0.06)), z=0.09)
-place('head1', c0 + 1.45, 6.25, turn=0.6, tilt=Matrix.Rotation(1.4, 4, 'Y') @ Matrix.Translation((0, 0, -0.06)), z=0.09)
-place('headless', c1 - 0.8, 5.95, turn=math.radians(-6))
-place('lowerRobe', c1 + 0.75, 5.85, turn=math.radians(8))
-place('upper', c1 - 0.1, 7.5, turn=math.radians(100), tilt=Matrix.Translation((0, 0, 0.13)) @ Matrix.Rotation(-math.pi / 2, 4, 'X') @ Matrix.Translation((0, 0, -1.15)))
-place('head2', c1 + 1.0, 7.2, turn=-0.4, tilt=Matrix.Rotation(-1.4, 4, 'Y') @ Matrix.Translation((0, 0, -0.06)), z=0.09)
+place('lowerRobe', c1 + 0.75, 3.9, turn=math.radians(8))
+place('headless', c1 - 0.8, 4.1, turn=math.radians(-6))
+place('upper', c1 - 0.1, 6.0, turn=math.radians(100), tilt=UP_BACK)
+place('fallen', c1 + 0.5, 7.7, turn=math.radians(-80), tilt=LIE_SIDE)
+place('head2', c1 + 1.05, 5.2, turn=-0.4, tilt=head_down(-1.4, 'Y'), z=0.09)
 for dx in (-0.85, 0.0, 0.85):
-    place(rng.choice(('infKnot', 'infBun', 'infCap')), c2 + dx + jit(), 5.95 + jit(), turn=math.radians(rng.uniform(-6, 6)))
-place('fallen', c2 + 0.1, 7.7, turn=math.radians(-95), tilt=LIE_SIDE)
-place('infKnot2', c3 - 1.35, 6.1, turn=math.radians(-8), tilt=Matrix.Rotation(math.radians(-14), 4, 'Y'))
-place('lower', c3 + 0.6, 6.0, turn=math.radians(-15))
-place('headless', c3 + 0.5, 7.6, turn=math.radians(10))
-place('head0', c3 - 0.6, 7.9, turn=2.2, tilt=Matrix.Rotation(1.35, 4, 'X') @ Matrix.Translation((0, 0, -0.06)), z=0.09)
+    place(rng.choice(('infKnot', 'infBun', 'infCap')), c2 + dx + jit(), 4.0 + jit(), turn=math.radians(rng.uniform(-6, 6)))
+place('fallen', c2 + 0.1, 6.4, turn=math.radians(-95), tilt=LIE_SIDE)
+place('lower', c2 - 1.0, 7.9, turn=math.radians(-7))
+place('upper', c2 + 0.9, 8.0, turn=math.radians(70), tilt=UP_BACK)
+place('infKnot2', c3 - 1.35, 4.3, turn=math.radians(-8), tilt=Matrix.Rotation(math.radians(-14), 4, 'Y'))
+place('lower', c3 + 0.6, 4.0, turn=math.radians(-15))
+place('headless', c3 + 0.5, 6.3, turn=math.radians(10))
+place('head0', c3 - 0.6, 6.9, turn=2.2, tilt=head_down(1.35, 'X'), z=0.09)
+place('fallen', c3 - 0.3, 7.7, turn=math.radians(95), tilt=LIE_BACK)
 
 # pieces on the floor: shards of armour and robe, an arm, broken bases
 SHARDS = []
-for cx_, y0_, y1_ in ((c0, 5.4, 8.7), (c1, 6.3, 8.7), (c2, 6.6, 8.7), (c3, 6.6, 8.7)):
+for cx_, y0_, y1_ in ((c0, 3.6, 8.7), (c1, 3.4, 8.7), (c2, 4.6, 8.7), (c3, 3.6, 8.7)):
     for k in range(16):
         x, y = cx_ + rng.uniform(-1.4, 1.4), rng.uniform(y0_, y1_)
         if abs(x) + abs(y) < PX + PY1 - CH - 0.4:
@@ -906,7 +920,7 @@ for xa, xb in WALLS:
 K.build({'earth': M['earth'], 'kerb': M['kerbCap'], 'bricks': M['bricks'], 'rail': M['rail'], 'charred': M['charred']}, 'pit')
 
 # ------------------------------------------------------------------ visitors on the ground above the pit
-K.people([(3.6, -10.4, PLAT), (-4.2, -10.3, PLAT), (10.45, -3.0, PLAT), (10.5, 3.6, PLAT)], PL.people_scale(1.5), seed=1974)
+K.people([(4.4, -10.25, PLAT), (5.6, -10.1, PLAT), (10.45, -2.2, PLAT)], PL.people_scale(1.5), seed=1974)
 
 R = Matrix.Rotation(TURN, 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:

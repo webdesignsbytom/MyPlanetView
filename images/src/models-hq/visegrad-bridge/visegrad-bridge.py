@@ -128,11 +128,11 @@ def taper(u, v, band=0.3):
 
 
 def uL(v):
-    return -53.0 + (-0.3 if v < 0 else 0.28) * v + 1.6 * math.sin(v * 0.07 + 1.0)
+    return -53.0 + (-0.42 if v < 0 else 0.28) * v + 1.6 * math.sin(v * 0.07 + 1.0)
 
 
 def uR(v):
-    return 42.0 + (0.18 if v < 0 else -0.40) * v + 1.4 * math.sin(v * 0.06 + 2.0)
+    return 42.0 + (0.28 if v < 0 else -0.40) * v + 1.4 * math.sin(v * 0.06 + 2.0)
 
 
 GROVE_OUT = [(-66.1, -62.0, -52.6, -42.5), (-57.0, -68.8, -44.5, -50.4)]   # the front of the two houses on the left bank stays open
@@ -140,9 +140,9 @@ GROVE_OUT = [(-66.1, -62.0, -52.6, -42.5), (-57.0, -68.8, -44.5, -50.4)]   # the
 
 def grove(u, v):
     """The orchards and woods on the left bank's flat in front of the ramp, round the rim."""
-    if v > -38.0 or u > -36.0 or any(a < u < c and b < v < d for a, b, c, d in GROVE_OUT):
+    if v > -40.0 or u > -34.0 or (UR0 - 6.0 < u < UR1 + 4.0 and v > -44.0):
         return False
-    return r_tile(u, v) > 1.0 or u < -64.0
+    return not any(a < u < c and b < v < d for a, b, c, d in GROVE_OUT)
 
 
 def ground_m(u, v):
@@ -162,7 +162,7 @@ def ground_m(u, v):
         if (UR0 - 3.0 < u < UR1 + 2.0 and VR - 6.0 < v < VR + 1.0) or (UR1 < u < -50.0 and VR - 5.0 < v < VR - 1.0):
             return h, 'paving'
         hill = 20.0 * sst(2.0, 16.0, e) * sst(4.0, 24.0, v) * taper(u, v, 0.26)
-        return h + hill, ('forest' if hill > 1.2 or grove(u, v) else 'grass')
+        return h + hill, ('forest' if hill > 1.2 else 'grass')
     d = u - xr
     ws = 6.0 + 5.0 * sst(-4.0, -50.0, v)
     if d < ws:
@@ -775,7 +775,7 @@ def house(x0, y0, x1, y1, seed, shutter='shutter', oh=0.8, door=True):
     return zr
 
 
-HOUSES = [(48.5, 9.0, 55.0, 15.0, 31, 'shutter'), (48.5, 19.4, 54.5, 24.9, 32, 'shutterG'), (57.2, 6.0, 62.7, 12.0, 33, 'shutterG'),
+HOUSES = [(48.5, 9.0, 55.0, 15.0, 31, 'shutter'), (48.5, 19.4, 54.5, 24.9, 32, 'shutterG'),
           (-67.0, 6.9, -61.0, 12.9, 34, 'shutter'), (-63.6, -53.0, -55.6, -44.5, 35, 'shutterG'), (-54.5, -59.8, -47.5, -52.4, 36, 'shutter')]
 for x0, y0, x1, y1, sd, sh in HOUSES:
     house(x0, y0, x1, y1, sd, sh)
@@ -931,8 +931,9 @@ def boat(cx, cy, a, z, length=7.5, width=1.5):
         K.turned_box('shutter', p[0], p[1], 0.22, width * 0.9, z + 0.5, z + 0.58, a)
 
 
-boat(-46.8, -41.5, math.radians(68.0), ground_m(-46.8, -41.5)[0] + 0.05)
-boat(-45.6, -47.4, math.radians(74.0), ground_m(-45.6, -47.4)[0] + 0.05)
+for vv, aa in ((-41.5, 66.0), (-47.6, 72.0)):
+    uu = uL(vv) - 2.4
+    boat(uu, vv, math.radians(aa), ground_m(uu, vv)[0] + 0.05)
 boat(27.3, -27.1, math.radians(96.0), -0.18)
 
 # ------------------------------------------------------------------ people on the bridge, the sofa, the ramp and the banks
@@ -946,7 +947,7 @@ for uu, vv in ((-1.6, -BW - 1.4), (1.2, -BW - 2.0), (0.4, -BW - 0.6), (-0.6, BW 
     SPOTS.append((uu, vv, ZSOFA if vv < 0 else DK0 - 0.03))
 for vv in (-9.0, -17.0, -24.0):
     SPOTS.append((UR0 + 2.0 + prng.uniform(0.0, 2.0), vv, ramp_top(vv)))
-for uu, vv in ((-73.4, -31.6), (-71.2, -32.5), (-60.9, -18.0), (-60.0, -39.3), (38.5, -44.6), (39.8, -54.1), (53.0, -44.0), (56.5, -43.5),
+for uu, vv in ((-73.4, -31.6), (-71.2, -32.5), (-60.9, -18.0), (-60.0, -39.3), (36.0, -44.6), (33.0, -54.1), (53.0, -44.0), (56.5, -43.5),
                (64.9, 1.1), (67.1, -1.0), (51.9, 5.0)):
     SPOTS.append((uu, vv, ground_m(uu, vv)[0]))
 K.people(SPOTS, PL.people_scale(1.5), seed=1571)
@@ -958,7 +959,7 @@ for ob in list(set(bpy.data.objects) - BEFORE):
 
 
 # ------------------------------------------------------------------ on the tile: woods on the valley's sides, poplars, cypresses, stones
-AVOID = [(UR0 - 3.0, -BW - 6.0, UE1 + 2.0, BW + 4.0), (UR0 - 3.0, VR - 7.0, UR1 + 3.0, -BW), (MX0 - 2.0, MY0 - 3.0, NX + 2.5, MY1 + 1.5),
+AVOID = [(UR0 - 3.0, -BW - 6.0, UE1 + 2.0, BW + 4.0), (UR0 - 3.0, VR - 7.0, UR1 + 3.0, -BW), (MX0 - 3.0, MY0 - 12.0, NX + 2.5, MY1 + 1.5),
          (62.0, -47.0, 68.0, -36.0)] + [(x0 - 2.0, y0 - 2.5, x1 + 1.5, y1 + 1.5) for x0, y0, x1, y1, *_ in HOUSES]
 
 
@@ -1068,8 +1069,10 @@ def orchard(where, u0, u1, v0, v1, step, seed):
         u = u0
         while u < u1:
             uu, vv = u + orng.uniform(-0.35, 0.35) * step, v + orng.uniform(-0.35, 0.35) * step
-            if where(uu, vv) and free(uu, vv, 2.6) and r_tile(uu, vv) < 1.3 and ground_m(uu, vv)[1] in ('grass', 'forest') and orng.random() < 0.85:
-                leafy(uu, vv, orng.uniform(6.5, 9.0), orng.uniform(2.3, 3.1))
+            rr = orng.uniform(2.1, 3.0)
+            if where(uu, vv) and free(uu, vv, 2.6) and r_tile(uu, vv) + 1.15 * rr * S < 1.41 and ground_m(uu, vv)[1] in ('grass', 'forest') \
+                    and orng.random() < 0.85:
+                leafy(uu, vv, orng.uniform(6.0, 8.5), rr)
             u += step
         v += step
 
