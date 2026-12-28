@@ -27,6 +27,7 @@ import math, os, random, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
+import hq
 from parts import *
 from mathutils.geometry import tessellate_polygon
 
@@ -121,7 +122,7 @@ SETTS = cavity(ashlar('vnSetts', '#8d8983', '#6e6a65', '#86827c', 1.0, 0.5, S), 
 LAGOON = material('vnLagoon', '#3f8781', 0.08, vary='#48918a', vary_scale=4.0, coat=0.6, bump=0.1, bump_scale=60.0)
 _turf = bpy.data.objects['turf']
 _turf.data.materials[0] = LAGOON
-_turf.data.materials[1] = matte_twin(LAGOON)
+_turf.data.materials[1] = hq.matte_twin(LAGOON)
 
 
 # ------------------------------------------------------------------ shapes in a wall's plane (u along it, z up)
@@ -1017,7 +1018,7 @@ def dome(cx, cy, r, z0, scale):
         ca, sa = math.cos(a), math.sin(a)
         rib = [(rr + 0.06, zz) for rr, zz in prof if rr > 1.3]
         for (r0, h0), (r1, h1) in zip(rib, rib[1:]):
-            rod('roll', (cx + r0 * ca, cy + r0 * sa, base + h0), (cx + r1 * ca, cy + r1 * sa, base + h1), 0.2, 0.2)
+            rod('roll', (cx + r0 * ca, cy + r0 * sa, base + h0), (cx + r1 * ca, cy + r1 * sa, base + h1), 0.3, 0.3)
     zt = base + prof[-1][1] - 0.15
     turned('lead', cx, cy, zt - 0.3, [(1.0, 0.0), (1.0, 0.3), (0.0, 0.3)], 16)
     for k in range(8):
@@ -1412,18 +1413,79 @@ bridge_of_sighs()
 ponte_della_paglia()
 
 
+# ================================================================== the Procuratie Nuove's end, rising from the canal beside the Libreria
+NX0, NY0, NX1, NY1 = -66.0, 52.0, -40.0, 64.0
+
+
+def procuratie_face(ax, ay, bx, by, nb):
+    """A face of the Procuratie Nuove's end on the water: its rusticated foot with water gates and barred windows,
+    two floors of arched windows on their balustrades between half-columns, the frieze, cornice and balustrade."""
+    x, y, nx, ny, hl = frame(ax, ay, bx, by)
+    R_ = lambda role, d0, d1, prof: K.relief(role, x, y, nx, ny, d0, d1, prof)
+    face = math.atan2(ny, nx)
+    bay = 2 * hl / nb
+    cs = [-hl + bay * k for k in range(nb + 1)]
+    mids = [-hl + bay * (k + 0.5) for k in range(nb)]
+    gate = mids[len(mids) // 2]
+    holes = [outline(gate, 1.9, WATER + 0.1, 3.2, 'round', 0.24)] + [outline(u, 1.0, 1.6, 3.0, 'rect', FW) for u in mids if u != gate]
+    pierced('rustic', x, y, nx, ny, -0.7, 0.0, quad(-hl, WATER - 0.4, hl, 6.4), holes)
+    door(x, y, nx, ny, 0.7, gate, 1.9, WATER + 0.1, 3.2, 'round', frame='istria', fw=0.24)
+    voussoirs(x, y, nx, ny, gate, 1.19, 3.2, 0.0, math.pi, 9, 0.5)
+    for u in mids:
+        if u != gate:
+            window(x, y, nx, ny, 0.7, u, 1.0, 1.6, 3.0, 'rect', frame='istria', surround=0.1, grille='iron', bars=False)
+    for k in range(6):
+        R_('rustic', -0.02, 0.12, quad(-hl, WATER - 0.3 + 1.1 * k, -hl + 0.9, WATER + 0.65 + 1.1 * k))
+        R_('rustic', -0.02, 0.12, quad(hl - 0.9, WATER - 0.3 + 1.1 * k, hl, WATER + 0.65 + 1.1 * k))
+    R_('istria', -0.05, 0.5, quad(-hl - 0.2, 6.4, hl + 0.2, 7.0))
+    floors = ((7.0, 7.9, 10.6, 12.6), (12.6, 13.5, 16.0, 17.8))
+    pierced('istria', x, y, nx, ny, -0.6, 0.0, quad(-hl, 7.0, hl, 19.4), [outline(u, 1.6, f[1], f[2], 'round', FW) for f in floors for u in mids])
+    for z0, w0, w1, z1 in floors:
+        for u in mids:
+            window(x, y, nx, ny, 0.6, u, 1.6, w0, w1, 'round', surround=0.12, sill=False, rail=True, hood=True)
+            K.blob('trim', *at(x, y, nx, ny, u, 0.12), w1 + 1.15, 0.22, 1.3)
+        for u in cs:
+            turned('istria', *at(x, y, nx, ny, u, 0.15), z0, [(0.34, 0.0), (0.34, 0.15), (0.27, 0.25), (0.26, z1 - z0 - 0.45), (0.38, z1 - z0 - 0.3), (0.0, z1 - z0 - 0.3)], 14)
+        R_('trim', -0.05, 0.55, quad(-hl - 0.2, z1 - 0.3, hl + 0.2, z1))
+    cornice(x, y, nx, ny, -hl - 0.3, hl + 0.3, 19.4)
+    balustrade(x, y, nx, ny, -hl, hl, 19.4, 0.0, 0.42)
+    for k, u in enumerate(cs):
+        wbox('istria', x, y, nx, ny, u - 0.42, u + 0.42, -0.2, 0.62, 19.4, 20.7)
+        if 0 < k < len(cs) - 1:
+            statue(*at(x, y, nx, ny, u, 0.2), 20.7, 1.9, face, 'saint')
+
+
+procuratie_face(NX0, NY0, LX0, NY0, 3)
+procuratie_face(NX0, NY1, NX0, NY0, 3)
+K.box('istria', NX0 + 0.6, NY0 + 0.6, NX1, NY1, WATER - 0.4, 19.4)
+K.box('istria', LX0, NY0, NX1, NY0 + 0.6, -0.2, 19.4)
+K.box('istria', NX0, NY0, NX0 + 0.5, NY0 + 0.5, 19.4, 20.7)
+obelisk(NX0, NY0, 20.7, 3.2, 0.7)
+course_roof('lead', (NX0 + 0.5, NY0 + 0.5, NX1 - 0.3, NY1 - 0.3), None, 19.55, 5.6, 3.2, 4)
+slope_rolls('roll', (NX0 + 0.5, NY0 + 0.5), (NX1 - 0.3, NY0 + 0.5), (0.0, 1.0), 19.55, 5.6, 3.2, 1.0)
+slope_rolls('roll', (NX0 + 0.5, NY1 - 0.3), (NX0 + 0.5, NY0 + 0.5), (1.0, 0.0), 19.55, 5.6, 3.2, 1.0)
+ridge_rolls('roll', (NX0 + 0.5, NY0 + 0.5, NX1 - 0.3, NY1 - 0.3), 19.55, 5.6, 3.2)
+
+
 # ================================================================== the quays: trachyte setts, the Istrian bands in them, the kerbs and steps
 PAVE = PL.p(0.0, 0.0, 0.0).z
-slab('vnPaveW', SETTS, [PL.xy(x, y) for x, y in ((-150.0, -16.0), (71.0, -16.0), (71.0, 200.0), (-150.0, 200.0))], G - 0.004, PAVE)
+slab('vnPaveW', SETTS, [PL.xy(x, y) for x, y in ((-55.5, -16.0), (71.0, -16.0), (71.0, 200.0), (-150.0, 200.0), (-150.0, 52.0), (-55.5, 52.0))],
+     G - 0.004, PAVE)
 slab('vnPaveE', SETTS, [PL.xy(x, y) for x, y in ((80.5, -16.0), (200.0, -16.0), (200.0, 200.0), (80.5, 200.0))], G - 0.004, PAVE)
+for nm, poly in (('vnLagoonS', ((-200.0, -200.0), (200.0, -200.0), (200.0, -16.0), (-200.0, -16.0))),
+                 ('vnCanal', ((-200.0, -16.0), (-55.5, -16.0), (-55.5, 52.0), (-200.0, 52.0))),
+                 ('vnRio', ((71.0, -16.0), (80.5, -16.0), (80.5, 200.0), (71.0, 200.0)))):
+    slab(nm, LAGOON, [PL.xy(x, y) for x, y in poly], G - 0.004, G + 0.0004)  # the water as ground, so the rim wraps in it
 EDGE = 0.045                                          # the kerbs and bands stop where the paving does
-K.clipped('istria', [(-150.0, -16.3), (70.6, -16.3), (70.6, -15.5), (-150.0, -15.5)], WATER - 0.25, 0.08, EDGE)
+K.clipped('istria', [(-55.9, -16.3), (70.6, -16.3), (70.6, -15.5), (-55.9, -15.5)], WATER - 0.25, 0.08, EDGE)
+K.clipped('istria', [(-55.9, -16.3), (-55.1, -16.3), (-55.1, 52.0), (-55.9, 52.0)], WATER - 0.25, 0.08, EDGE)
+K.clipped('istria', [(-150.0, 51.6), (NX0, 51.6), (NX0, 52.4), (-150.0, 52.4)], WATER - 0.25, 0.08, EDGE)
 K.clipped('istria', [(70.4, -16.3), (71.2, -16.3), (71.2, 0.0), (70.4, 0.0)], WATER - 0.25, 0.08, EDGE)
 K.clipped('istria', [(80.3, -16.3), (200.0, -16.3), (200.0, -15.5), (80.3, -15.5)], WATER - 0.25, 0.08, EDGE)
 K.clipped('istria', [(80.3, -16.3), (81.1, -16.3), (81.1, -4.0), (80.3, -4.0)], WATER - 0.25, 0.08, EDGE)
 for k, (y0, y1, zt) in enumerate(((-16.9, -16.25, -0.3), (-17.5, -16.85, -0.52))):
     K.box('istria', -24.6, y0, -15.4, y1, WATER - 0.3, zt)
-OBST = [(0.0, 0.0, 71.0, 75.0), (-8.9, 79.0, 60.0, 135.0), (LX0 - 1.0, LY0 - 1.0, LX1 + 0.3, LY1 + 0.5), (CX_ - 6.6, CY_ - 6.6, CX_ + 6.6, CY_ + 6.6),
+OBST = [(-150.0, -16.0, -55.0, 52.0), (NX0, NY0, NX1, NY1), (0.0, 0.0, 71.0, 75.0), (-8.9, 79.0, 60.0, 135.0), (LX0 - 1.0, LY0 - 1.0, LX1 + 0.3, LY1 + 0.5), (CX_ - 6.6, CY_ - 6.6, CX_ + 6.6, CY_ + 6.6),
         (-9.9, -13.9, -4.1, -8.1), (-35.9, -13.9, -30.1, -8.1), (-7.3, 76.0, -1.9, 78.0), (0.0, 74.6, 23.0, 80.0), (69.0, -16.5, 82.5, -8.0),
         (71.0, -16.5, 80.5, 200.0), (PX0, PY0, PX1 + 0.5, PY1 + 0.5)]
 
@@ -1467,7 +1529,7 @@ def band_grid(xs, ys):
 band_grid([-39.6, -32.0, -24.0, -16.0, -8.0, -0.4], [-15.2, -6.0, 3.5, 13.0, 22.5, 32.0, 41.5, 51.0, 60.5, 70.0, 79.0])
 band_grid([-50.0, -40.0, -32.0, -24.0, -16.0, -9.2], [79.0, 88.5, 98.0, 107.5, 117.0, 126.5])
 band_grid([-0.4, 8.6, 17.6, 26.6, 35.6, 44.6, 53.6, 62.6, 69.6], [-15.2, -7.6, -0.4])
-band_grid([-60.0, -50.0, -39.6], [-15.2, -6.0])
+band_grid([-55.0, -47.5, -39.6], [-15.2, -6.0, -1.8])
 
 
 # ================================================================== gondolas at their striped poles, and on the water
@@ -1501,7 +1563,7 @@ def gondola(x, y, a, rower=False):
     for j in range(6):
         zz = z0 + 0.18 + 0.12 * j
         K.relief('steel', x, y, -sa, ca, -0.04, 0.04, [(-5.6, zz), (-5.6, zz + 0.055), (-6.0, zz + 0.055), (-6.0, zz)])
-    K.blob('steel', *P(-5.42, 0.0), top_at(-1.0) + 0.05, 0.13, 1.2)
+    K.blob('steel', *P(-5.42, 0.0)[:2], top_at(-1.0) + 0.05, 0.13, 1.2)
     fx, fy, _ = P(0.0, 0.0)
     K.turned_box('wood', fx, fy, 4.0, 0.95, WATER + 0.18, WATER + 0.24, a)
     sx_, sy_, _ = P(-0.6, 0.0)
@@ -1511,7 +1573,7 @@ def gondola(x, y, a, rower=False):
     sx_, sy_, _ = P(0.9, 0.0)
     K.turned_box('seat', sx_, sy_, 0.55, 0.85, WATER + 0.18, WATER + 0.52, a)
     for v in (-0.72, 0.72):
-        K.blob('gilt', *P(0.2, v), top_at(0.04) + 0.05, 0.13, 1.3)
+        K.blob('gilt', *P(0.2, v)[:2], top_at(0.04) + 0.05, 0.13, 1.3)
     ox_, oy_, _ = P(-2.7, 0.6)
     K.turned_box('wood', ox_, oy_, 0.2, 0.14, top_at(-0.5) - 0.1, top_at(-0.5) + 0.62, a)
     if rower:
@@ -1534,6 +1596,10 @@ for px in (-25.2, -22.8, -20.4, -18.0, -15.6, 11.8, 14.2, 16.6, 19.0):
 ROWERS += gondola(33.0, -31.5, math.pi, True)
 ROWERS += gondola(52.0, -27.0, 0.25, True)
 ROWERS += gondola(75.75, -1.2, math.pi / 2, True)
+for gy in (16.0, 28.0, 40.0):
+    gondola(-57.6, gy, math.pi / 2)
+for py in (10.2, 22.0, 34.0, 45.8):
+    pole(-59.1, py)
 
 
 # ================================================================== people on the quays, in the porticoes, on the bridge
@@ -1561,6 +1627,8 @@ for k in range(6):
     SPOTS.append((0.9 + prng.uniform(0.0, 3.0), 5.0 + 11.0 * k + prng.uniform(0.0, 5.0)))
 for k in range(5):
     SPOTS.append((6.0 + 12.0 * k + prng.uniform(0.0, 5.0), 0.9 + prng.uniform(0.0, 3.0)))
+for k in range(4):
+    SPOTS.append((-54.6 + prng.uniform(-0.3, 0.3), 4.0 + 12.0 * k + prng.uniform(0.0, 6.0)))
 for k in range(4):
     SPOTS.append((LX0 + 1.4 + prng.uniform(0.0, 2.2), 6.0 + 11.0 * k + prng.uniform(0.0, 4.0)))
 for x in (70.2, 72.6, 75.0, 76.8, 79.3):

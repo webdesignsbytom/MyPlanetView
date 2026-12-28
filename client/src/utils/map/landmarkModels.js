@@ -12623,9 +12623,9 @@ export const LANDMARK_MODELS = [
     longitude: 8.59361,
     maps: ['NO'],
     landmark: 'Q20643889',
-    aspect: 1.6293,
-    size: 0.67,
-    anchor: [0.5, 0.5312],
+    aspect: 1.467,
+    size: 0.744,
+    anchor: [0.5, 0.578],
     images: {
       160: new URL('../../assets/map/landmarkModels/rjukan-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/rjukan-320.webp', import.meta.url).href,

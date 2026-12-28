@@ -113,8 +113,8 @@ MATS = {
     'render': mat('rjRender', '#c6c0b3', 0.85, vary='#bcb6a8', vs=3.0, bump=0.1, bs=0.2, ao=0.5),
     'rtrim': mat('rjRenderTrim', '#d8d3c8', 0.8, ao=0.5),
     'concrete': mat('rjConcrete', '#a6a299', 0.88, vary='#9a968d', vs=2.0, bump=0.15, bs=0.2, ao=0.5),
-    'pipe': mat('rjPipe', '#4b5157', 0.38, vary='#545a60', vs=4.0, metallic=0.55),
-    'collar': mat('rjCollar', '#3f4449', 0.45, metallic=0.5),
+    'pipe': mat('rjPipe', '#4f5251', 0.8, vary='#5e5b54', vs=3.0, bump=0.12, bs=0.5, metallic=0.1),      # weathered steel, matte
+    'collar': mat('rjCollar', '#4d504f', 0.78, vary='#5a5852', vs=2.0, metallic=0.1),
     'steel': mat('rjSteel', '#56606a', 0.5, metallic=0.5),
     'deck': mat('rjDeck', '#7d6b57', 0.8, vary='#6f5e4b', vs=0.8),
     'ballast': mat('rjBallast', '#8b857b', 0.95, vary='#7c766c', vs=0.4, bump=0.4, bs=0.08),
@@ -242,9 +242,9 @@ def pick(z, nzf, x, y):
             return W_BANK
         if nzf < 0.42:
             return W_ROCK
-        if abs(X - BX) < 1.7 and -36.0 < Y < -19.0:
-            return W_PATH
-        return W_FOREST if in_forest(X, Y) else W_MEADOW
+        return W_FOREST if hill(X, Y) > 4.0 and in_forest(X, Y) else W_MEADOW
+    if abs(X) < 19.5 and YS0 - 0.3 < Y < YS1 + 0.6 and zm > ZL - 0.5:
+        return W_ROUGH                                 # grass between the penstocks, however steep
     if nzf < 0.62:
         return W_ROCK
     if d > 0.0 and zm > ZL - 1.5:
@@ -664,8 +664,8 @@ f_voussoirs(pf, 0.0, 4.6, ZL + 13.2, long_=0.5, short=0.36, n=15, key=0.85)
 PB = [6.0 - y for y in (13.5, 8.5, 3.5, -1.5)]           # the west face's bays, u from its middle (u runs south)
 pw = pierce('wall', *side(PX0, PY0, PX1, PY1, 'W', 0.02), ZL + 2.5, PE - 0.02, -TO - 0.05, 0.0, [(u, 3.4, ZL + 2.92, ZL + 12.9, 'round') for u in PB])
 pierce('wall', *side(PX0, PY0, PX1, PY1, 'W', -0.04), ZL + 2.5, PE - 0.02, -TI - 0.05, -TO, [(u, 2.5, ZL + 3.6, ZL + 12.4, 'round') for u in PB])
-for u in PB:
-    f_arch_window(pw, u, 2.5, ZL + 3.6, ZL + 12.4, -TI, -TO)
+for u in PB:                                           # the glass nearer the face here: seen this slantwise, a full-depth reveal would hide it
+    f_arch_window(pw, u, 2.5, ZL + 3.6, ZL + 12.4, -TO - 0.32, -TO)
     f_voussoirs(pw, u, 3.4, ZL + 12.9, long_=0.55, short=0.4)
 for u in (-5.0, 0.0, 5.0):
     R('trim', pw, -0.05, 0.26, quad(u - 0.36, ZL + 2.8, u + 0.36, ZL + 15.6))
@@ -787,7 +787,7 @@ for x in (-24.0, -6.0, 8.0, 26.0):
 
 # ================================================================== the penstocks, their saddles and anchors, the stair, the valve house
 PIPES = [-13.5 + 3.0 * k for k in range(10)]
-PR = 0.9
+PR = 0.78
 SLOPE = (ZP - ZL) / (YS1 - YS0)
 
 
@@ -802,18 +802,16 @@ def zc(y):
 DIR = (0.0, YS1 - YS0, ZP - ZL)
 YM = (YS0 + YS1) / 2
 ANCH = [(YS0 - 1.2, YS0 + 1.4), (YM - 1.0, YM + 1.0), (YS1 - 1.1, YS1 + 1.1)]
-COLLARS = [(15.05, True), (16.4, False), (YS0 - 2.4, False), (VH[2] - 0.05, True)] + [(y, True) for ab in ANCH for y in ab]
-for a, b in ((ANCH[0][1], ANCH[1][0]), (ANCH[1][1], ANCH[2][0])):
-    COLLARS += [(a + (b - a) * f, False) for f in (0.33, 0.67)]
+COLLARS = [(15.05, True), (VH[2] - 0.05, True)] + [(y, True) for ab in ANCH for y in ab]
 SADDLES = [17.7] + [a + (b - a) * f for a, b in ((ANCH[0][1], ANCH[1][0]), (ANCH[1][1], ANCH[2][0])) for f in (0.16, 0.5, 0.84)]
 for k, x in enumerate(PIPES):
     tube(f'rjPenstock{k}', MATS['pipe'], [T(x, VH[2] + 1.3, ZP + 1.6), T(x, YS1, ZP + 1.6), T(x, YS0, ZL + 1.6), T(x, 14.6, ZL + 1.6)], PR * S, resolution=4)
     for y, big in COLLARS:
         ax = DIR if YS0 < y < YS1 else 'y'
-        cyl('collar', x, y, zc(y), ax, 1.12 if big else 1.02, 0.42 if big else 0.26, segs=24)
+        cyl('collar', x, y, zc(y), ax, PR + 0.14, 0.3, segs=24)
     for ys in SADDLES:                                 # the saddles: a cradle under each pipe, sheared to its slope
-        prof = [(-1.05, -2.3), (1.05, -2.3), (1.05, -0.32)] + [(0.94 * math.cos(math.radians(a)), 0.94 * math.sin(math.radians(a)))
-                                                              for a in range(-20, -165, -12)] + [(-1.05, -0.32)]
+        prof = [(-0.95, -2.3), (0.95, -2.3), (0.95, -0.3)] + [((PR + 0.04) * math.cos(math.radians(a)), (PR + 0.04) * math.sin(math.radians(a)))
+                                                              for a in range(-20, -165, -12)] + [(-0.95, -0.3)]
         y0, y1 = ys - 0.42, ys + 0.42
         bm = K.bm('concrete')
         add_prism(bm, [bm.verts.new(PL.p(x + px, y0, zc(y0) + pz)) for px, pz in prof], [bm.verts.new(PL.p(x + px, y1, zc(y1) + pz)) for px, pz in prof])
@@ -1395,10 +1393,10 @@ def spruce(X, Y, h, tr, tone):
     stem(TV, TF, X, Y, z - 0.3, z + 0.3 * h, 0.24, 0.14)
     wd = h * tr.uniform(0.15, 0.18)
     L = SPR[tone]
-    L.append((T(X, Y, z + 0.5 * h), wd * S, 0.42 * h / wd))
-    for _k in range(tr.randint(3, 5)):
-        a, o = tr.uniform(0, 2 * math.pi), wd * tr.uniform(0.35, 0.6)
-        L.append((T(X + o * math.cos(a), Y + o * math.sin(a), z + h * tr.uniform(0.2, 0.36)), wd * tr.uniform(0.6, 0.78) * S, tr.uniform(1.05, 1.4)))
+    L.append((T(X, Y, z + 0.5 * h), 0.85 * wd * S, 0.42 * h / (0.85 * wd)))
+    for _k in range(tr.randint(4, 5)):
+        a, o = tr.uniform(0, 2 * math.pi), wd * tr.uniform(0.45, 0.7)
+        L.append((T(X + o * math.cos(a), Y + o * math.sin(a), z + h * tr.uniform(0.18, 0.32)), wd * tr.uniform(0.7, 0.88) * S, tr.uniform(1.05, 1.35)))
     for _k in range(2):
         a, o = tr.uniform(0, 2 * math.pi), wd * tr.uniform(0.2, 0.4)
         L.append((T(X + o * math.cos(a), Y + o * math.sin(a), z + h * tr.uniform(0.52, 0.64)), wd * tr.uniform(0.55, 0.7) * S, tr.uniform(1.2, 1.6)))
@@ -1488,7 +1486,7 @@ TUV, TUF = [[], [], []], [[], [], []]
 tu = random.Random(41)
 nt = 0
 for _ in range(30000):
-    if nt >= 1100:
+    if nt >= 1500:
         break
     X, Y = tu.uniform(-62.0, 62.0), tu.uniform(-56.0, 70.0)
     if PL.r(X, Y) > REACH - 1.5:
@@ -1500,7 +1498,8 @@ for _ in range(30000):
     if not (clearing or floor or edge):
         continue
     D = nz(X / 9.0, Y / 9.0, 6.6) + 0.45 * nz(X / 3.0, Y / 3.0, 7.7)
-    if tu.random() > 0.05 + 0.9 * smooth((D + 0.05) / 0.45):
+    front = floor and Y < RY - 2.4
+    if tu.random() > (0.4 if front else 0.05) + 0.9 * smooth((D + 0.05) / 0.45):
         continue
     h = tu.uniform(0.65, 1.0) * S
     ti = 0 if D > 0.35 else (1 if D > 0.15 else 2)
@@ -1517,6 +1516,19 @@ for _ in range(160):
     n0 = len(RF)
     _block(RV, RF, X * S, (Y - OY) * S, (H(X, Y) - 0.3) * S, tu.uniform(0.35, 1.1) * S, tu)
     RI.extend([tu.randrange(2)] * (len(RF) - n0))
+nb_ = 0
+for _ in range(600):                                   # boulders in the rough grass in front of the siding and at the valley's ends
+    if nb_ >= 34:
+        break
+    X, Y = tu.uniform(-50.0, 50.0), tu.uniform(-52.0, -20.0)
+    if PL.r(X, Y) > REACH - 2.5 or Y - yr(X) > -RIV - 2.5 or hill(X, Y) > 1.5:
+        continue
+    if not (Y < RY - 2.8 or X < -36.5 or X > 27.5):
+        continue
+    n0 = len(RF)
+    _block(RV, RF, X * S, (Y - OY) * S, (H(X, Y) - 0.25) * S, tu.uniform(0.4, 0.95) * S, tu)
+    RI.extend([tu.randrange(2)] * (len(RF) - n0))
+    nb_ += 1
 emit('rjOutcrops', RV, RF, STONES, RI)
 
 # ================================================================== people
