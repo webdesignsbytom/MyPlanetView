@@ -170,7 +170,7 @@ def line_tree(pts):
     return t
 
 
-STREAM_UV = ((-112, -12), (-86, -34), (-60, -48), (-34, -52), (-16, -54), (-6, -62), (0, -72), (12, -78), (36, -76), (60, -70), (84, -56), (110, -34))
+STREAM_UV = ((-112, -12), (-86, -34), (-60, -48), (-34, -52), (-16, -54), (-6, -62), (0, -72), (12, -78), (36, -76), (58, -71), (78, -76), (98, -84))
 STREAM = catmull([XY(u, v) for u, v in STREAM_UV], 0.5)
 FLOW = line_tree(STREAM)
 MAIN_UV = ((-104, -30), (-86, -46), (-60, -60), (-36, -63.5), (-15.5, -64.6), (5.5, -63.4), (24, -62), (46, -60), (66, -56), (86, -43), (104, -24))
@@ -1016,6 +1016,23 @@ for k in range(140):                                                    # underg
         continue
     shrub(x, y, H(x, y), rng.uniform(0.8, 1.5), rng)
 
+for k in range(1500):                                                   # low scrub on the stream's near bank
+    x, y = rng.uniform(-R, R), rng.uniform(-R, R)
+    if PL.r(x, y) > R - 5.2 or wet(x, y) < 1.8 or path_gap(x, y) < 2.4 or on_bridge(x, y, 1.5) or foot_gap(x, y) < 1.0:
+        continue
+    if UV(x, y)[1] > UV(*STREAM[FLOW.find((x, y, 0.0))[1]].xy)[1]:
+        continue
+    shrub(x, y, H(x, y), rng.uniform(0.9, 1.7), rng)
+for k in range(2500):                                                   # scrub banked round the pillars' feet
+    x, y = rng.uniform(-R, R), rng.uniform(-R, R)
+    g = foot_gap(x, y)
+    if not 0.2 < g < 4.5 or PL.r(x, y) > R - 5.0 or wet(x, y) < 2.0 or path_gap(x, y) < 2.4:
+        continue
+    lx, ly = x - EC[0], y - EC[1]
+    if -12.0 < lx < 12.0 and -40.0 < ly < -22.0:
+        continue
+    shrub(x, y, H(x, y), rng.uniform(1.3, 2.4), rng)
+
 finish('Pine and tree trunks', TRUNKS, M['trunk'], smooth_all=True)
 for k, blobs in enumerate(PADS):
     if blobs:
@@ -1048,9 +1065,4 @@ K.people(spots, PL.people_scale(1.5), seed=5150)
 K.build(ROLES)
 print('ZJ counts: ledges', len(LEDGES), 'clefts', len(CLEFTS), 'tops', len(TOPS), 'trees', len(placed),
       'pads', sum(len(p) for p in PADS), 'crowns', sum(len(c) for c in CROWNS))
-CROP = os.environ.get('ZJ_CROP')
-if CROP:
-    sc = bpy.context.scene
-    sc.render.use_border, sc.render.use_crop_to_border = True, True
-    sc.render.border_min_x, sc.render.border_min_y, sc.render.border_max_x, sc.render.border_max_y = (float(q) for q in CROP.split(','))
 render('zhangjiajie')
