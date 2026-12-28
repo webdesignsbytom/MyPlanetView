@@ -106,12 +106,13 @@ def turn(role, x, y, z0, prof, segs=32, mode='sides'):
 
 def coursed(role, outline, z0, z1, pitch=0.5, joint=0.1, out=0.12, core=None):
     """Brickwork in courses: a core in the joints' colour, each course a ring standing proud of it, a recessed
-    joint under each."""
-    K.solid(core or role + 'j', outline, z0, z1 - 0.06)
+    joint under each, the top capped flush with the last course."""
+    K.solid(core or role + 'j', outline, z0, z1 - joint - 0.03)
     n = max(1, round((z1 - z0) / pitch))
     p = (z1 - z0) / n
     for i in range(n):
         K.band(role, outline, z0 + p * i, z0 + p * (i + 1) - joint, out)
+    K.solid(role, outline, z1 - joint - 0.08, z1 - joint)
 
 
 # ------------------------------------------------------------------ materials
@@ -282,7 +283,7 @@ def spire(role, cx, cy, z, sc, rings=11):
         r, hh = (1.7 - 0.1 * k * 11 / rings) * sc, 0.74 * sc
         turn(role, cx, cy, z - 0.02 * sc, [(r * 0.8, 0.0), (r * 0.97, 0.18 * hh), (r, 0.4 * hh), (r * 0.97, 0.62 * hh), (r * 0.8, hh)], 20)
         z += hh - 0.02 * sc
-    turn(role, cx, cy, z - 0.02 * sc, [(r * sc / sc * 0.0 + 0.62 * sc, 0.0), (0.7 * sc, 0.4 * sc), (0.66 * sc, 0.9 * sc), (0.5 * sc, 1.6 * sc), (0.42 * sc, 2.0 * sc),
+    turn(role, cx, cy, z - 0.02 * sc, [(0.62 * sc, 0.0), (0.7 * sc, 0.4 * sc), (0.66 * sc, 0.9 * sc), (0.5 * sc, 1.6 * sc), (0.42 * sc, 2.0 * sc),
                                       (0.52 * sc, 2.05 * sc), (0.52 * sc, 2.25 * sc), (0.38 * sc, 2.32 * sc), (0.32 * sc, 3.0 * sc), (0.4 * sc, 3.08 * sc),
                                       (0.4 * sc, 3.22 * sc), (0.27 * sc, 3.3 * sc), (0.2 * sc, 3.9 * sc), (0.32 * sc, 4.1 * sc), (0.3 * sc, 4.35 * sc),
                                       (0.12 * sc, 4.6 * sc), (0.06 * sc, 5.4 * sc), (0.0, 5.6 * sc)], 16)
@@ -340,7 +341,7 @@ def portico(cx, cy, nx, ny, with_stair):
     K.relief('ch', fx, fy, nx, ny, -t, 0.0, quad(-W, Z0 - 0.05, -w / 2, Z1))
     K.relief('ch', fx, fy, nx, ny, -t, 0.0, quad(w / 2, Z0 - 0.05, W, Z1))
     K.relief('ch', fx, fy, nx, ny, -t, 0.0, [(u, zb + v) for u, v in window_outline(w, h, 'pointed')[2:]] + [(-w / 2, Z1), (w / 2, Z1)])
-    K.relief('ch', fx, fy, nx, ny, -t - 0.02, -t + 0.02, quad(-w / 2 - 0.05, Z0 - 0.05, w / 2 + 0.05, zb))
+    K.relief('ch', fx, fy, nx, ny, -t, 0.05, quad(-w / 2 - 0.05, Z0 - 0.05, w / 2 + 0.05, zb))
     K.relief('shade', fx, fy, nx, ny, -t - 0.05, -t + 0.07, [(u, zb + v) for u, v in window_outline(w + 0.1, h + 0.05, 'pointed')])
     K.relief('ch', fx, fy, nx, ny, -0.06, 0.2, [(u, zb + v) for u, v in Kit.arch_band(w + 0.5, h + 0.3, w, h, 'pointed')])
     K.relief('ch', fx, fy, nx, ny, -0.06, 0.36, [(u, zb + v) for u, v in Kit.arch_band(w + 1.05, h + 0.62, w + 0.5, h + 0.3, 'pointed')])
@@ -349,15 +350,16 @@ def portico(cx, cy, nx, ny, with_stair):
     K.relief('ch', fx, fy, nx, ny, -0.06, 0.26, [(-1.0, top - 0.3), (1.0, top - 0.3), (0.55, top + 0.35), (0.62, top + 0.42), (0.0, top + 1.05),
                                                   (-0.62, top + 0.42), (-0.55, top + 0.35)])
     for s in (-1, 1):
-        K.relief('ch', fx, fy, nx, ny, -0.06, 0.22, quad(s * W - 0.45, Z0, s * W + 0.12 * s + (0.0 if s > 0 else 0.0) - (0.0), Z1 - 0.1) if s < 0 else
-                 quad(W - 0.12, Z0, W + 0.45, Z1 - 0.1))
+        u0, u1 = (-W - 0.12, -W + 0.45) if s < 0 else (W - 0.45, W + 0.12)
+        K.relief('ch', fx, fy, nx, ny, -0.06, 0.22, quad(u0, Z0, u1, Z1 - 0.1))
         sx, sy = L(cx, cy, nx, ny, s * W, (D0 + D1) / 2 + 0.7)
         K.relief('ch', sx, sy, -ny * s, nx * s, -0.06, 0.14, [(u, Z0 + 1.0 + v) for u, v in Kit.arch_band(2.4, 2.9, 1.5, 2.45, 'pointed')])
-    for k, (du, d0, d1, dz) in enumerate(((0.28, D0 - 0.2, D1 + 0.3, 0.38), (-0.1, D0, D1 - 0.1, 0.4), (-0.55, D0 + 0.4, D1 - 0.55, 0.38), (-1.0, D0 + 0.85, D1 - 1.0, 0.38))):
-        z0 = Z1 - 0.05 + sum(q[3] for q in ((0, 0, 0, 0.38), (0, 0, 0, 0.4), (0, 0, 0, 0.38))[:k]) - 0.03 * k
-        lbox('ch', cx, cy, nx, ny, -W - du, W + du, d0, d1, z0, z0 + dz)
-    mx, my = L(cx, cy, nx, ny, 0.0, (D0 + D1) / 2 + 0.45)
-    chedi_top('ch', mx, my, Z1 + 1.06, 0.24, segs=24, rings=7)
+    z = Z1 - 0.05
+    for du, d0, d1, dz in ((0.28, D0 - 0.2, D1 + 0.3, 0.38), (-0.1, D0, D1 - 0.1, 0.4), (-0.55, D0 + 0.4, D1 - 0.55, 0.38), (-1.0, D0 + 0.85, D1 - 1.0, 0.38)):
+        lbox('ch', cx, cy, nx, ny, -W - du, W + du, d0, d1, z, z + dz)
+        z += dz - 0.03
+    mx, my = L(cx, cy, nx, ny, 0.0, (D0 + 0.85 + D1 - 1.0) / 2)
+    chedi_top('ch', mx, my, z, 0.24, segs=24, rings=7)
     if with_stair:
         stair('ch', cx, cy, nx, ny, 11.6, Z0)
 
@@ -431,8 +433,9 @@ ruined_chedi(52.5, 22.0, 0.3, 0.35, 13)
 
 # ------------------------------------------------------------------ broken brick walls
 def ruin_wall(ax, ay, bx, by, th, hmin, hmax, seed, gaps=(), z0=0.0, role='brick', seg=0.9, pitch=0.45, joint=0.08):
-    """A broken brick wall along a->b: courses of brick over a core in the joints' colour, its top stepping up and down
-    where it has fallen, gaps (u0, u1) for doorways and slit windows."""
+    """A broken brick wall along a->b standing on z0: courses of brick over a core in the joints' colour, its top
+    (hmin to hmax above its foot) stepping up and down where it has fallen; gaps (u0, u1) for doorways, (u0, u1, sill)
+    for slit windows."""
     rr = random.Random(seed)
     Lw = math.hypot(bx - ax, by - ay)
     tx, ty = (bx - ax) / Lw, (by - ay) / Lw
@@ -448,10 +451,10 @@ def ruin_wall(ax, ay, bx, by, th, hmin, hmax, seed, gaps=(), z0=0.0, role='brick
         gap = [g for g in gaps if g[0] < (u0 + u1) / 2 < g[1]]
         h = min(hmax, max(hmin, h + rr.uniform(-0.7, 0.7)))
         top = h if not gap else (gap[0][2] if len(gap[0]) > 2 else 0.0)
-        nc = max(1, round((top - z0) / pitch)) if top > z0 + 0.1 else 0
-        if nc == 0:
+        nc = round(top / pitch)
+        if nc < 1:
             continue
-        piece(u0, u1, th / 2 - 0.06, z0 - 0.3, z0 + nc * pitch - 0.2, role + 'j')
+        piece(u0, u1, th / 2 - 0.06, z0 - 0.3, z0 + (nc - 1) * pitch + 0.05, role + 'j')
         for c in range(nc):
             za = z0 + c * pitch
             j = rr.uniform(-0.03, 0.03)
@@ -469,12 +472,14 @@ coursed('lat', rect(RX0, RY0, RX1, RY1), -0.3, 0.6, pitch=0.45)
 coursed('brick', rect(RX0 + 0.7, RY0 + 0.7, RX1 - 0.7, RY1 - 0.7), 0.55, 1.1, pitch=0.45)
 K.solid('floor', rect(RX0 + 0.85, RY0 + 0.85, RX1 - 0.85, RY1 - 0.85), 1.0, 1.2)
 stair('lat', (RX0 + RX1) / 2, RY0, 0, -1, 0.0, 1.2, width=3.4, rise=0.3, tread=0.42)
+SLITS = [(u, u + 1.0, 1.0) for u in (2.6, 6.6, 10.6, 14.6, 18.6)]
 for k, (xa, ya, xb, yb, th, h0, h1, gaps) in enumerate((
-        (RX0 + 1.2, RY1 - 0.8, RX0 + 1.2, RY0 + 0.8, 0.9, 0.6, 3.0, [(3.0, 3.6), (7.0, 7.6), (11.0, 11.6), (15.0, 15.6), (19.0, 19.6)]),
-        (RX1 - 1.2, RY0 + 0.8, RX1 - 1.2, RY1 - 0.8, 0.9, 0.8, 3.4, [(5.0, 5.6), (9.0, 9.6), (13.0, 13.6), (17.0, 17.6)]),
+        (RX0 + 1.2, RY1 - 0.8, RX0 + 1.2, RY0 + 0.8, 0.9, 0.6, 3.0, SLITS),
+        (RX1 - 1.2, RY0 + 0.8, RX1 - 1.2, RY1 - 0.8, 0.9, 0.8, 3.4, SLITS),
         (RX1 - 1.2, RY1 - 1.2, RX0 + 1.2, RY1 - 1.2, 1.0, 2.6, 5.2, []),
         (RX0 + 1.2, RY0 + 1.2, RX1 - 1.2, RY0 + 1.2, 0.9, 0.3, 1.5, [(7.6, 10.2)]))):
     ruin_wall(xa, ya, xb, yb, th, h0, h1, 40 + k, gaps=gaps, z0=1.1)
+ruin_wall(-28.0, 34.5, 44.0, 34.5, 0.9, 1.2, 3.2, 61)                 # the gallery's broken wall behind the chedis
 
 
 def brick_column(x, y, z0, h, r, rr):
@@ -599,42 +604,27 @@ def opening(fx, fy, nx, ny, w, zb, zt, door=False):
     crown(fx, fy, nx, ny, w, zt, 1.35 if door else 1.0)
 
 
-WIN = [(4.0 + 4.8 * k, 1.3, FL + 1.35, FL + 4.6) for k in range(6)]
+WIN_Y = [YB - 3.4 - 4.6 * k for k in range(6)]
+WW, WZ0, WZ1 = 1.3, FL + 1.35, FL + 4.6
 FRONT_SEG = YF + 4.4                          # the side walls are lower under the front tier
 for side in (-1, 1):
     xm = (XW0 + TH / 2) if side < 0 else (XW1 - TH / 2)
-    if side < 0:
-        a, b = (xm, YB), (xm, YF)
+    fx = xm + side * TH / 2
+    if side < 0:                              # runs from the back to the front, its outer face to -x
+        wall(xm, YB, xm, FRONT_SEG, TH, FL - 0.1, 13.7, [(YB - y, WW, WZ0, WZ1) for y in WIN_Y])
+        wall(xm, FRONT_SEG, xm, YF, TH, FL - 0.1, 11.9, [])
     else:
-        a, b = (xm, YF), (xm, YB)
-    holes = []
-    for uc, w, zb, zt in WIN:
-        holes.append((uc, w, zb, zt))
-    length = YB - YF
-    cut = (YB - FRONT_SEG) if side < 0 else (FRONT_SEG - YF)
-    main_holes = [hh for hh in holes if (hh[0] < cut if side < 0 else hh[0] > cut)]
-    front_holes = [hh for hh in holes if hh not in main_holes]
-    if side < 0:
-        wall(a[0], a[1], a[0], FRONT_SEG, TH, FL - 0.1, 13.7, main_holes)
-        wall(a[0], FRONT_SEG, b[0], b[1], TH, FL - 0.1, 11.9, [(u - cut, w, zb, zt) for u, w, zb, zt in front_holes])
-    else:
-        wall(a[0], a[1], a[0], FRONT_SEG, TH, FL - 0.1, 11.9, front_holes)
-        wall(a[0], FRONT_SEG, b[0], b[1], TH, FL - 0.1, 13.7, [(u - cut, w, zb, zt) for u, w, zb, zt in main_holes])
-    fxn = side
-    for uc, w, zb, zt in holes:
-        y = (YB - uc) if side < 0 else (YF + uc)
-        opening(xm + side * TH / 2, y, fxn, 0.0, w, zb, zt)
-    # pilasters between the windows and at the corners, the wall's foot moulding, the gilt brackets under the skirt
-    for k in range(7):
-        y = YF + 1.6 + (YB - YF - 3.2) * k / 6
-        if k in (0, 6):
-            y = YF + 0.45 if k == 0 else YB - 0.45
-        fx = xm + side * TH / 2
+        wall(xm, YF, xm, FRONT_SEG, TH, FL - 0.1, 11.9, [])
+        wall(xm, FRONT_SEG, xm, YB, TH, FL - 0.1, 13.7, [(y - FRONT_SEG, WW, WZ0, WZ1) for y in WIN_Y])
+    for y in WIN_Y:
+        opening(fx, y, side, 0.0, WW, WZ0, WZ1)
+    # pilasters between the windows and at the corners, the gilt brackets under the skirt, the wall's foot moulding
+    for y in [YB - 0.45] + [w_ - 2.3 for w_ in WIN_Y] + [YF + 0.45]:
         K.relief('trim', fx, y, side, 0.0, -0.05, 0.24, quad(-0.42, FL, 0.42, 10.6))
         K.relief('gilt', fx, y, side, 0.0, -0.05, 0.3, quad(-0.5, 10.3, 0.5, 10.55))
         K.relief('gilt', fx, y, side, 0.0, -0.05, 0.3, quad(-0.5, FL + 0.55, 0.5, FL + 0.7))
-        K.side_prism('gilt', fx, y, side, 0.0, 0.22, [(0.0, 8.3), (0.3, 8.3), (1.95, 10.0), (1.95, 10.3), (1.6, 10.3), (0.0, 8.95)])
-    K.relief('trim', xm + side * TH / 2, (YF + YB) / 2, side, 0.0, -0.05, 0.16, quad(-(YB - YF) / 2, FL - 0.1, (YB - YF) / 2, FL + 0.45))
+        K.side_prism('gilt', fx, y, side, 0.0, 0.22, [(0.0, 7.4), (0.3, 7.4), (1.75, 9.0), (1.75, 9.2), (1.45, 9.2), (0.0, 8.1)])
+    K.relief('trim', fx, (YF + YB) / 2, side, 0.0, -0.05, 0.16, quad(-(YB - YF) / 2, FL - 0.1, (YB - YF) / 2, FL + 0.45))
 # the front wall: three doorways deep in it; the back wall plain
 DOORS = [(2.3, 1.6, FL, FL + 4.4), (6.5, 2.2, FL, FL + 5.1), (10.7, 1.6, FL, FL + 4.4)]
 wall(XW0 + TH, YF + TH / 2, XW1 - TH, YF + TH / 2, TH, FL - 0.1, 10.5, DOORS)
@@ -644,19 +634,18 @@ wall(XW1 - TH, YB - TH / 2, XW0 + TH, YB - TH / 2, TH, FL - 0.1, 10.5, [])
 K.relief('trim', VX, YF, 0.0, -1.0, -0.05, 0.16, quad(-7.5, FL - 0.1, -6.0, FL + 0.45))
 K.relief('trim', VX, YF, 0.0, -1.0, -0.05, 0.16, quad(6.0, FL - 0.1, 7.5, FL + 0.45))
 # the porch: square columns with lotus capitals, its beams
-PY = -19.1
+PY = -18.2
 for x in (VX - 5.6, VX - 2.0, VX + 2.0, VX + 5.6):
     K.box('trim', x - 0.62, PY - 0.62, x + 0.62, PY + 0.62, FL - 0.05, FL + 0.55)
-    K.box('white', x - 0.45, PY - 0.45, x + 0.45, PY + 0.45, FL + 0.5, 8.6)
+    K.box('white', x - 0.45, PY - 0.45, x + 0.45, PY + 0.45, FL + 0.5, 8.2)
     for j in range(8):
         a = 2 * math.pi * (j + 0.5) / 8
-        K.blob('gilt', x + 0.52 * math.cos(a), PY + 0.52 * math.sin(a), 8.62, 0.3, 1.5)
-    K.box('gilt', x - 0.62, PY - 0.62, x + 0.62, PY + 0.62, 8.55, 8.8)
-    K.box('trim', x - 0.7, PY - 0.7, x + 0.7, PY + 0.7, 8.78, 9.05)
-K.box('white', VX - 6.2, PY - 0.5, VX + 6.2, PY + 0.5, 9.0, 9.75)
-K.box('gilt', VX - 6.25, PY - 0.56, VX + 6.25, PY - 0.45, 9.3, 9.42)
+        K.blob('gilt', x + 0.52 * math.cos(a), PY + 0.52 * math.sin(a), 8.2, 0.3, 1.5)
+    K.box('gilt', x - 0.62, PY - 0.62, x + 0.62, PY + 0.62, 8.15, 8.4)
+    K.box('trim', x - 0.7, PY - 0.7, x + 0.7, PY + 0.7, 8.38, 8.62)
+K.box('white', VX - 6.2, PY - 0.5, VX + 6.2, PY + 0.5, 8.6, 9.2)
 for s in (-1, 1):
-    K.box('white', VX + s * 5.6 - 0.45, PY, VX + s * 5.6 + 0.45, YF + 0.2, 9.0, 10.6)
+    K.box('white', VX + s * 5.6 - 0.45, PY, VX + s * 5.6 + 0.45, YF + 0.2, 8.6, 10.2)
 d_foot = stair('white', VX, -20.6, 0, -1, 0.0, FL, width=4.4, rise=0.28, tread=0.4, naga=True)
 
 
@@ -752,7 +741,7 @@ def tier(y0, y1, E, e, r, front=True, back=True, th=0.42):
 
 tier(-10.4, 18.9, 9.0, 12.8, 22.4, front=True, back=False)          # the main tier
 tier(-15.0, -9.8, 9.0, 10.8, 20.4, back=False)                       # the front tier, stepping down
-tier(-20.3, -14.4, 6.6, 9.6, 16.6, back=False)                       # the porch's
+tier(-19.4, -14.4, 6.6, 9.6, 16.6, back=False)                       # the porch's
 tier(18.3, 20.9, 9.0, 10.8, 20.4, front=False, back=True)            # the back tier
 for s in (-1, 1):                                                    # the skirts along the sides, on their brackets
     for i, (a0, z0, a1, z1) in enumerate(((7.2, 10.95, 8.0, 10.42), (8.0, 10.42, 8.75, 9.93), (8.75, 9.93, 9.5, 9.45))):
