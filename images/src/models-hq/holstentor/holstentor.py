@@ -136,7 +136,7 @@ DOORG = material('htDoorG', '#3e5f4b', 0.7, vary='#355343', vary_scale=1.0 / (0.
 WOOD = material('htWood', '#6b4a31', 0.75)
 ROPE = material('htRope', '#9a8866', 0.9)
 PLASTER = plain('htPlaster', '#ebe5d7', '#ded7c7', scale=1.0)
-SETTS = cavity(rubble('htSetts', '#a39c8e', '#625c52', 0.45, 0.4, S, rough=0.86, vary='#bdb5a5', joint=0.075), 0.01, 0.6)
+SETTS = cavity(rubble('htSetts', '#a0998b', '#5e584f', 0.9, 0.75, S, rough=0.86, vary='#bdb5a4', joint=0.1), 0.01, 0.6)
 WATER = material('htWater', '#36667f', 0.14, vary='#43758d', vary_scale=1.0 / (8.0 * S), bump=0.12, bump_scale=1.0 / (2.5 * S), coat=0.5)
 LAWN = material('htLawn', '#5d8d3a', 0.9, vary='#679743', vary_scale=1.0 / (2.0 * S), bump=0.3, bump_scale=1.0 / (0.3 * S))
 LEAVES = [material(f'htLeaf{k}', c, 0.85, vary=v, vary_scale=1.0 / (1.6 * S), bump=0.35, bump_scale=1.0 / (0.35 * S))
@@ -621,7 +621,7 @@ def fits(poly, u, w, z0, z1, m=0.3):
 
 
 WH = [(1.0, 6.2, -19.0, 8.6, 11.2, 'stepped', 0), (7.2, 5.8, -19.35, 8.4, 10.3, 'curved', 1), (13.0, 6.4, -18.9, 8.2, 11.8, 'stepped', 2),
-      (19.4, 6.6, -19.25, 8.0, 10.0, 'gothic', 0), (26.0, 5.6, -19.0, 7.6, 10.75, 'curved', 2), (31.6, 6.0, -19.3, 7.0, 10.55, 'stepped', 1)]
+      (19.4, 6.6, -19.25, 8.0, 10.0, 'gothic', 0), (26.0, 5.6, -19.0, 7.6, 10.75, 'curved', 2), (31.6, 5.6, -17.2, 7.0, 10.55, 'stepped', 1)]
 SL = 1.55
 for k, (x0, w, yf, depth, e, style, bi) in enumerate(WH):
     key, role = f'wh{bi}', f'wb{bi}'

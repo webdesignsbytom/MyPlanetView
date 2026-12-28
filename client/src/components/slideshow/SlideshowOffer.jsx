@@ -28,7 +28,7 @@ function SlideshowOffer({ every, slotKey, country = null, photos, nextTrip = nul
 
   if (card.house) {
     return (
-      <div className='grid w-48 justify-self-center sm:w-56' data-slideshow-house-card=''>
+      <div className='grid w-full max-w-md justify-self-center' data-slideshow-house-card=''>
         <HouseSlotCard card={card} onOpen={onLeave} />
       </div>
     );

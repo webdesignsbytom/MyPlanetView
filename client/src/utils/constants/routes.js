@@ -226,6 +226,9 @@ export const DEV_STAMP_LAB_PAGE_URL = '/dev/stamps';
 export const DEV_SCRAPBOOK_LAB_PAGE_URL = '/dev/scrapbook-lab';
 // Every postage stamp the scrapbook sticks on, one for every country (25 Dec 2026, the user's wish)
 export const DEV_POSTAGE_STAMP_LAB_PAGE_URL = '/dev/postage-stamps';
+// Our own adverts, each as it shows, and the scenes their pictures are photographed from (29 Dec
+// 2026, the user: "just create a dev page and make them there so we can take a proper photo")
+export const DEV_HOUSE_CARD_LAB_PAGE_URL = '/dev/house-cards';
 // For site map
 export const PUBLIC_STATIC_ROUTES = [
   HOME_PAGE_URL,

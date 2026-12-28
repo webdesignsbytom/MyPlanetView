@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 // Hooks
 import useSeenOnce from '@/hooks/useSeenOnce';
 import useShownCurrency from '@/hooks/useShownCurrency';
+// Components
+import PlaneArrow from '@/components/common/PlaneArrow';
 // Utils
 import { trackHouseCardChosen, trackHouseCardShown } from '@/utils/analytics/siteActions';
 import { HOUSE_CARDS, houseCardWords } from '@/utils/plans/houseCards';
@@ -18,14 +20,16 @@ const STAMP_TONES = Object.freeze({
 });
 
 /**
- * Our own card's tile in a gallery's ad slot (utils/plans/houseCards.js): one square tile drawn as
- * the offer cards are (OfferTile), so the grid keeps its rhythm, but marked as ours, never "Ad": a
- * stamp in its corner, and the link's name starting "From My Planet View". It opens its page in the
- * same tab. Seen (half on screen for a second) and pressed, it tells analytics which card it was,
+ * Our own advert in an ad slot (utils/plans/houseCards.js), drawn as a proper advert (29 Dec 2026,
+ * the user: "a little info, a hook, good language and call to action buttons"): a banner across
+ * the gallery's row, its picture beside a stamp of its kind and "From My Planet View" (never "Ad"),
+ * the hook, a line or two of what you get, and its button. The whole card is one link, named
+ * "From My Planet View: …", opening its page in the same tab; the button is drawn, not a second
+ * link. Seen (half on screen for a second) and pressed, it tells analytics which card it was,
  * nothing more. FoundingCardTile draws the founding card through it too. `onOpen`: called as it's
  * pressed, before the page changes (a slideshow closes itself first).
  */
-export function HouseCardFrame({ cardKey, to, label, stamp, stampTone = 'border-poster-red-deep text-poster-red-deep', title, line, picture, onOpen = null }) {
+export function HouseCardFrame({ cardKey, to, label, stamp, stampTone = 'border-poster-red-deep text-poster-red-deep', hook, info, cta, picture, onOpen = null }) {
   const seen = useCallback(() => trackHouseCardShown(cardKey), [cardKey]);
   const seenRef = useSeenOnce(seen);
 
@@ -39,31 +43,28 @@ export function HouseCardFrame({ cardKey, to, label, stamp, stampTone = 'border-
       }}
       aria-label={label}
       data-house-card={cardKey}
-      className='@container relative grid aspect-square overflow-hidden border-4 border-photo-white bg-photo-white text-poster-ink shadow-paper focus-visible:outline-2'
+      className='grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 rounded-md border-2 border-poster-brown bg-poster-cream p-2 text-left text-poster-ink shadow-paper focus-visible:outline-2 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-4 sm:p-3'
     >
-      <picture>
+      <picture className='block aspect-square overflow-hidden rounded-sm'>
         <source type='image/avif' srcSet={picture.avif} />
-        <img
-          src={picture.webp}
-          alt=''
-          loading='lazy'
-          decoding='async'
-          draggable={false}
-          data-temporary-picture={picture.temporary ? 'true' : undefined}
-          className='absolute inset-0 h-full w-full object-cover'
-        />
+        <img src={picture.webp} alt='' loading='lazy' decoding='async' draggable={false} className='h-full w-full object-cover' />
       </picture>
-      <span
-        aria-hidden='true'
-        data-house-stamp=''
-        className={`absolute left-1 top-1 grid -rotate-6 place-items-center border-2 bg-poster-cream px-1.5 font-travel text-xs uppercase leading-tight tracking-wide shadow-paper ${stampTone}`}
-      >
-        {stamp}
-      </span>
-      <span aria-hidden='true' className='absolute inset-x-0 bottom-0 grid border-t-2 border-dashed border-poster-brown bg-poster-cream px-1.5 pb-1 pt-0.5'>
-        <span className='line-clamp-2 text-2xs font-semibold leading-tight'>{title}</span>
-        <span className='hidden truncate text-2xs leading-tight text-poster-brown @min-[8rem]:block' data-house-card-line=''>
-          {line}
+      <span aria-hidden='true' className='grid content-center justify-items-start gap-1.5'>
+        <span className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2'>
+          <span data-house-stamp='' className={`-rotate-3 border-2 bg-poster-cream px-1.5 font-travel text-2xs uppercase leading-tight tracking-wide ${stampTone}`}>
+            {stamp}
+          </span>
+          <span className='truncate text-2xs uppercase tracking-wider text-poster-brown'>From My Planet View</span>
+        </span>
+        <span className='font-atlas text-base font-bold leading-tight sm:text-lg' data-house-hook=''>
+          {hook}
+        </span>
+        <span className='text-xs leading-snug sm:text-sm' data-house-info=''>
+          {info}
+        </span>
+        <span className='btn-poster grid-flow-col gap-1.5 [--btn-leading:1.25rem] [--btn-pad-x:0.9rem] [--btn-pad-y:0.35rem] [--btn-size:0.95rem]' data-house-cta=''>
+          <span>{cta}</span>
+          <PlaneArrow />
         </span>
       </span>
     </Link>
@@ -86,8 +87,9 @@ function HouseCardTile({ cardKey, href, audience = 'owner', onOpen = null }) {
       label={words.label}
       stamp={words.stamp}
       stampTone={STAMP_TONES[card.kind]}
-      title={words.title}
-      line={words.line}
+      hook={words.hook}
+      info={words.info}
+      cta={words.cta}
       picture={card.picture}
       onOpen={onOpen}
     />

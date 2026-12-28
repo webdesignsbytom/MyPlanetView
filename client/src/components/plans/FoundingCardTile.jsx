@@ -1,31 +1,30 @@
 import React, { memo } from 'react';
-// Constants
-import { PRICING_PAGE_URL } from '@/utils/constants/routes';
 // Hooks
 import useShownCurrency from '@/hooks/useShownCurrency';
 // Components
 import { HouseCardFrame } from './HouseCardTile';
 // Utils
-import { FOUNDING_CARD_PICTURE, foundingCardWords } from '@/utils/plans/houseCards';
+import { FOUNDING_CARD_PICTURE, foundingCardWords, houseCardHref } from '@/utils/plans/houseCards';
 
 /**
- * Our own card in a gallery's ad slot while no travel offer is live (utils/plans/houseCards.js;
- * 19 Dec 2026, the user's choice): the founding members' price, for an Economy member among their
- * own map's photos, drawn as every house card is (HouseCardFrame): a stamp "Founding" in its
- * corner, the price and the places left, opening the Pricing page in the same tab.
- * `founding`: GET /billing/founding's offer (places left); `onOpen`, HouseCardFrame's.
+ * Our own advert for the founding members' price in an ad slot (utils/plans/houseCards.js;
+ * 19 Dec 2026, the user's choice), drawn as every house card is (HouseCardFrame): a "Founding"
+ * stamp, the price and the places left, and "Upgrade now" (someone signed out: "Claim your place",
+ * signing up for Business), in the same tab. `founding`: GET /billing/founding's offer (places
+ * left); `audience`: who's looking; `onOpen`, HouseCardFrame's.
  */
-function FoundingCardTile({ founding, onOpen = null }) {
+function FoundingCardTile({ founding, audience = 'owner', onOpen = null }) {
   const currency = useShownCurrency();
-  const words = foundingCardWords(founding, currency);
+  const words = foundingCardWords(founding, currency, audience);
   return (
     <HouseCardFrame
       cardKey='founding'
-      to={PRICING_PAGE_URL}
+      to={houseCardHref('founding', { audience })}
       label={words.label}
-      stamp='Founding'
-      title={words.price}
-      line={words.left}
+      stamp={words.stamp}
+      hook={words.hook}
+      info={words.info}
+      cta={words.cta}
       picture={FOUNDING_CARD_PICTURE}
       onOpen={onOpen}
     />

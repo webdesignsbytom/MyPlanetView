@@ -107,7 +107,8 @@ function PhotoGrid({
     const card = offerSlots.cardAt(slot, photosAround(photos, index, every));
     if (card?.house) {
       tiles.push(
-        <li key={`house-${slot}`} data-offer-slot={slot} className='grid content-start gap-1'>
+        // Our own advert: a banner across the row, with room for its words and its button
+        <li key={`house-${slot}`} data-offer-slot={slot} className='col-span-full grid py-1'>
           <HouseSlotCard card={card} />
         </li>,
       );

@@ -54,6 +54,7 @@ import {
   DEV_STAMP_LAB_PAGE_URL,
   DEV_SCRAPBOOK_LAB_PAGE_URL,
   DEV_POSTAGE_STAMP_LAB_PAGE_URL,
+  DEV_HOUSE_CARD_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -148,6 +149,7 @@ import {
   StampLabPage,
   ScrapbookLabPage,
   PostageStampLabPage,
+  HouseCardLabPage,
   MapErrorDraftPage,
   ButtonColourLabPage,
   MapPage,
@@ -713,6 +715,7 @@ function App() {
             {StampLabPage ? <Route path={DEV_STAMP_LAB_PAGE_URL} element={<StampLabPage />} /> : null}
             {ScrapbookLabPage ? <Route path={DEV_SCRAPBOOK_LAB_PAGE_URL} element={<ScrapbookLabPage />} /> : null}
             {PostageStampLabPage ? <Route path={DEV_POSTAGE_STAMP_LAB_PAGE_URL} element={<PostageStampLabPage />} /> : null}
+            {HouseCardLabPage ? <Route path={DEV_HOUSE_CARD_LAB_PAGE_URL} element={<HouseCardLabPage />} /> : null}
             {ButtonColourLabPage ? <Route path={DEV_BUTTON_COLOUR_LAB_PAGE_URL} element={<ButtonColourLabPage />} /> : null}
             {MapErrorDraftPage ? (
               <>

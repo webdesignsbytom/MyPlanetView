@@ -35,6 +35,7 @@ import {
   DEV_STAMP_LAB_PAGE_URL,
   DEV_SCRAPBOOK_LAB_PAGE_URL,
   DEV_POSTAGE_STAMP_LAB_PAGE_URL,
+  DEV_HOUSE_CARD_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -180,6 +181,7 @@ export const PictureLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pag
 export const StampLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/StampLabPage')) : null;
 export const ScrapbookLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/ScrapbookLabPage')) : null;
 export const PostageStampLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/PostageStampLabPage')) : null;
+export const HouseCardLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/HouseCardLabPage')) : null;
 export const MapErrorDraftPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/MapErrorDraftPage')) : null;
 export const ButtonColourLabPage = import.meta.env.DEV ? lazyPage(() => import('@/pages/dev/ButtonColourLabPage')) : null;
 
@@ -279,6 +281,7 @@ const PAGES_BY_PATH = {
   ...(StampLabPage ? { [DEV_STAMP_LAB_PAGE_URL]: StampLabPage } : {}),
   ...(ScrapbookLabPage ? { [DEV_SCRAPBOOK_LAB_PAGE_URL]: ScrapbookLabPage } : {}),
   ...(PostageStampLabPage ? { [DEV_POSTAGE_STAMP_LAB_PAGE_URL]: PostageStampLabPage } : {}),
+  ...(HouseCardLabPage ? { [DEV_HOUSE_CARD_LAB_PAGE_URL]: HouseCardLabPage } : {}),
   ...(ButtonColourLabPage ? { [DEV_BUTTON_COLOUR_LAB_PAGE_URL]: ButtonColourLabPage } : {}),
   ...(MapErrorDraftPage
     ? {
