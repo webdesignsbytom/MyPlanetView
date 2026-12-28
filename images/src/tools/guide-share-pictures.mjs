@@ -88,8 +88,13 @@ function monthPosters(page) {
   return [...best.slice(start), ...best.slice(0, start)].map((pick) => posterFile(pick.code)).filter(Boolean).slice(0, MONTH_POSTERS);
 }
 
+// A guide whose country has no poster (29 Dec 2026, the user's rule: posters only from the
+// adventure-posters folder, so a few have none yet) shares the default picture
+// (utils/seo/sharePictures.js), so it gets none of its own, and any it had goes
 const wanted = [
-  ...publishedCountryContent().map((page) => ({ folder: 'countries', slug: page.slug, files: [posterFile(page.code)].filter(Boolean) })),
+  ...publishedCountryContent()
+    .filter((page) => POSTER_BY_CODE[page.code])
+    .map((page) => ({ folder: 'countries', slug: page.slug, files: [posterFile(page.code)].filter(Boolean) })),
   ...publishedMonthPages().map((page) => ({ folder: 'months', slug: page.slug, files: monthPosters(page) })),
 ];
 

@@ -3,6 +3,7 @@ import React from 'react';
 import { countryPageMeta, nameInSentence } from '@/utils/countries/countryMeta';
 import { countryPageSchema, guideDates } from '@/utils/countries/countrySchema';
 import { countrySharePicture, countrySharePictureAlt } from '@/utils/seo/sharePictures';
+import { hasPoster } from '@/utils/map/posterData';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
@@ -58,8 +59,8 @@ function CountryPage({ page }) {
         title={meta.title}
         desc={meta.desc}
         indexing={isDraft ? 'noindex,nofollow' : 'index,follow'}
-        ogImage={isDraft ? undefined : countrySharePicture(page.slug)}
-        ogImageAlt={isDraft ? undefined : countrySharePictureAlt(page.name)}
+        ogImage={isDraft ? undefined : countrySharePicture(page.slug, hasPoster(page.code))}
+        ogImageAlt={isDraft ? undefined : countrySharePictureAlt(page.name, hasPoster(page.code))}
         additionalMeta={articleMeta}
         structuredData={[countryPageSchema(page, meta)]}
         canonicalPath={meta.path}

@@ -69,7 +69,7 @@ export const EXAMPLE_OFFERS = [
       "TRAVEL_DESK"
     ],
     "url": "https://www.example.com/stays?country={country}&q={destination}&checkin={checkin}&checkout={checkout}&ref=myplanetview-example",
-    "imageKey": "visitCountryPosters/pt-800.avif",
+    "imageKey": "visitCountryPosters/pt-vintage-lisbon-tram-adventure-800.avif",
     "weight": 3
   },
   {
@@ -120,7 +120,7 @@ export const EXAMPLE_OFFERS = [
       "TRAVEL_DESK"
     ],
     "url": "https://www.example.com/stays?country={country}&q={destination}&checkin={checkin}&checkout={checkout}&ref=myplanetview-example",
-    "imageKey": "visitCountryPosters/th-800.avif",
+    "imageKey": "visitCountryPosters/th-land-of-smiles-800.avif",
     "weight": 3
   },
   {
@@ -286,7 +286,7 @@ export const EXAMPLE_OFFERS = [
       "TRAVEL_DESK"
     ],
     "url": "https://www.example.com/tours?country={country}&q={destination}&date={checkin}&ref=myplanetview-example",
-    "imageKey": "visitCountryPosters/pt-800.avif",
+    "imageKey": "visitCountryPosters/pt-vintage-lisbon-tram-adventure-800.avif",
     "weight": 2
   },
   {
@@ -334,7 +334,7 @@ export const EXAMPLE_OFFERS = [
       "TRAVEL_DESK"
     ],
     "url": "https://www.example.com/tours?country={country}&q={destination}&date={checkin}&ref=myplanetview-example",
-    "imageKey": "visitCountryPosters/th-800.avif",
+    "imageKey": "visitCountryPosters/th-land-of-smiles-800.avif",
     "weight": 2
   },
   {

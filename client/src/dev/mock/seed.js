@@ -559,8 +559,8 @@ function buildBaseSeed() {
         takenAt: photoTaken(slug),
         createdAt: daysAgo(70 + index),
       })),
-      { id: 'photo-bangkok', mapId: samMap, uploaderId: SAM_ID, tripId: samTrip, countryCode: 'TH', caption: 'Temple roofs', takenAt: '2024-01-12T09:00:00.000Z', latitude: null, longitude: null, width: 1024, height: 1792, hidden: false, image: { kind: 'asset', name: 'th' }, createdAt: daysAgo(180) },
-      { id: 'photo-lisbon', mapId: joMap, uploaderId: JO_ID, tripId: lisbonTrip, countryCode: 'PT', caption: 'Belém', takenAt: '2026-10-04T11:00:00.000Z', latitude: 38.6916, longitude: -9.216, width: 1024, height: 1792, hidden: false, image: { kind: 'asset', name: 'pt' }, createdAt: daysAgo(35) },
+      { id: 'photo-bangkok', mapId: samMap, uploaderId: SAM_ID, tripId: samTrip, countryCode: 'TH', caption: 'Temple roofs', takenAt: '2024-01-12T09:00:00.000Z', latitude: null, longitude: null, width: 1024, height: 1792, hidden: false, image: { kind: 'asset', name: 'th-land-of-smiles' }, createdAt: daysAgo(180) },
+      { id: 'photo-lisbon', mapId: joMap, uploaderId: JO_ID, tripId: lisbonTrip, countryCode: 'PT', caption: 'Belém', takenAt: '2026-10-04T11:00:00.000Z', latitude: 38.6916, longitude: -9.216, width: 1024, height: 1792, hidden: false, image: { kind: 'asset', name: 'pt-vintage-lisbon-tram-adventure' }, createdAt: daysAgo(35) },
       // The Morgans' (Alex's family map): the Easter trip's two photos and a hidden one, and Ireland
       seedPhoto('sagrada-familia', { id: 'photo-morgans-sagrada', mapId: morgansMap, uploaderId: ALEX_ID, tripId: morgansTrip, caption: 'Sagrada Família, still building', takenAt: '2010-04-02T11:00:00.000Z', createdAt: daysAgo(380) }),
       seedPhoto('alhambra', { id: 'photo-morgans-alhambra', mapId: morgansMap, uploaderId: ALEX_ID, tripId: morgansTrip, caption: 'The Alhambra at last', takenAt: '2010-04-07T17:30:00.000Z', createdAt: daysAgo(379) }),

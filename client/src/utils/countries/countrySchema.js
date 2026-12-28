@@ -11,6 +11,7 @@ import { SITE_LANGUAGE } from '@/utils/constants/constants';
 import { businessRef, collectionPageSchema, compact, guideAuthorRef, isoDate, websiteRef } from '@/utils/seo/schema';
 import getCanonical from '@/utils/seo/getCanonical';
 import { countrySharePicture } from '@/utils/seo/sharePictures';
+import { hasPoster } from '@/utils/map/posterData';
 
 const CONTEXT = 'https://schema.org';
 
@@ -55,7 +56,7 @@ export const countryPageSchema = (page, meta) => {
         headline: guideHeadline(page),
         description: meta.desc,
         inLanguage: SITE_LANGUAGE,
-        image: countrySharePicture(page.slug),
+        image: countrySharePicture(page.slug, hasPoster(page.code)),
         datePublished: dates.published,
         dateModified: dates.modified,
         author: guideAuthorRef,

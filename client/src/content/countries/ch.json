@@ -1,8 +1,8 @@
 {
   "code": "CH",
   "slug": "switzerland",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["Grüezi", "Helvetia"],
   "summary": "Glacier-cut valleys, lakeside cities and mountain railways that climb almost to the summits.",
   "overview": [

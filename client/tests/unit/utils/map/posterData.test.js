@@ -41,6 +41,35 @@ describe('the posters', () => {
     const leftover = files.filter((f) => !posterNames.has(f.replace(/\.\w+$/, '')) && !offerKeys.has(f.replace(/\.\w+$/, '')));
     expect(leftover).toEqual([]);
   });
+
+  // 29 Dec 2026, the user: the posters "are only allowed to come from" Design Files/MyPlanetView/
+  // posters/adventure-posters, and "never ever use the old incorrect images everywhere on the site".
+  // The adventure posters are named "<code>-<title>" by images/src/tools/country-posters.mjs; the
+  // old ones were the bare code ("aw"), and these are the ones it took off the site that day.
+  const OLD_POSTERS = ['ai', 'as', 'aw', 'bm', 'bq-saba', 'bq-st-eustatius', 'cw', 'fo', 'gp', 'gu', 'ic', 'mq', 'ms', 'pt', 'th', 'vg', 'xk', 'yt'];
+  const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../../..');
+  const listed = new Set(Object.values(POSTERS_BY_CODE).flat().map(({ name }) => name));
+
+  it('are only the adventure posters, each named with its title, never an old one', () => {
+    for (const name of listed) {
+      expect(name, name).toMatch(/^[a-z]{2}-[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(OLD_POSTERS, name).not.toContain(name);
+    }
+    const files = readdirSync(join(repo, 'assets/media/visitCountryPosters')).map((f) => f.replace(/-800\.\w+$/, ''));
+    expect(files.filter((name) => OLD_POSTERS.includes(name))).toEqual([]);
+  });
+
+  it('are the only posters the example offers and the mock’s stand-in photos show', () => {
+    const offers = readFileSync(join(repo, 'server/prisma/seed/data/offers.example.json'), 'utf8');
+    const mockOffers = readFileSync(join(repo, 'client/src/dev/mock/data/offers.js'), 'utf8');
+    const shown = [...`${offers}\n${mockOffers}`.matchAll(/visitCountryPosters\/([a-z0-9-]+)-800\.\w+/g)].map((m) => m[1]);
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.filter((name) => !listed.has(name))).toEqual([]);
+    const seed = readFileSync(join(repo, 'client/src/dev/mock/seed.js'), 'utf8');
+    const standIns = [...seed.matchAll(/kind: 'asset', name: '([^']+)'/g)].map((m) => m[1]);
+    expect(standIns.length).toBeGreaterThan(0);
+    expect(standIns.filter((name) => !listed.has(name))).toEqual([]);
+  });
 });
 
 describe('postersFor', () => {

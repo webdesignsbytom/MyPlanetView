@@ -4,15 +4,18 @@
 // there). Every other page shares brand/og-default.jpg (components/utils/HelmetItem.jsx).
 import { CompanyName, FULL_BUSINESS_URL } from '@/utils/constants/constants';
 
-export const countrySharePicture = (slug) => `${FULL_BUSINESS_URL}/brand/countries/${slug}.jpg`;
-export const monthSharePicture = (slug) => `${FULL_BUSINESS_URL}/brand/months/${slug}.jpg`;
-
 // The picture every page shares unless it has its own, and what it shows
 export const DEFAULT_SHARE_PICTURE = `${FULL_BUSINESS_URL}/brand/og-default.jpg`;
 export const DEFAULT_SHARE_PICTURE_ALT = `The ${CompanyName} logo: a round gold passport office stamp with a globe, on navy`;
 
+// A guide's own picture is made from its country's poster. A guide whose country has none
+// (29 Dec 2026, the user's rule: posters only from the adventure-posters folder, so a few have
+// none yet) shares the default picture. `withPoster`: utils/map/posterData.js hasPoster(code).
+export const countrySharePicture = (slug, withPoster) => (withPoster ? `${FULL_BUSINESS_URL}/brand/countries/${slug}.jpg` : DEFAULT_SHARE_PICTURE);
+export const monthSharePicture = (slug) => `${FULL_BUSINESS_URL}/brand/months/${slug}.jpg`;
+
 // What the guides' and month pages' pictures show (the generator's own description of them)
-export const countrySharePictureAlt = (name) => `Travel poster of ${name}`;
+export const countrySharePictureAlt = (name, withPoster) => (withPoster ? `Travel poster of ${name}` : DEFAULT_SHARE_PICTURE_ALT);
 export const monthSharePictureAlt = (month) => `Travel posters of three countries at their best in ${month}`;
 
 // Every share picture in client/public/brand/ is a 1200 × 630 JPEG (og-default.jpg, and the guides'

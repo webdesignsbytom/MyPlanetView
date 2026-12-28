@@ -11,8 +11,10 @@
 // it writes assets/media/visitCountryPosters/<code>-<title>-800.avif and .webp (800px wide; files
 // already there are kept), then sets that country's posters in
 // client/src/utils/map/posterData.js to the folder's ones, A–Z by title (the first is the
-// main one). Countries the folder has no poster for keep the ones they had. Re-run it as
-// more posters arrive. New names, never the old ones: browsers cache posters for a year.
+// main one). Countries the folder has no poster for lose the ones they had and get the
+// placeholder card (29 Dec 2026, the user's rule: the posters "are only allowed to come from"
+// Design Files/MyPlanetView/posters/adventure-posters; the old ones kept before had wrong
+// spellings). Always run it on that folder, and re-run it as more posters arrive. New names, never the old ones: browsers cache posters for a year.
 // Upload the new files with `npm run media:upload` (server/, the user runs it).
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
@@ -104,8 +106,11 @@ for (const line of source.slice(start + head.length, end).split('\n')) {
 }
 const replaced = [...byCode.keys()].filter((code) => lines.has(code));
 const added = [...byCode.keys()].filter((code) => !lines.has(code));
-// The posters these replace (their names, from the old lines)
-const oldNames = replaced.flatMap((code) => [...lines.get(code).matchAll(/name: '([^']+)'/g)].map((m) => m[1]));
+// The countries the folder has no poster for: their old posters go, never kept
+const dropped = [...lines.keys()].filter((code) => !byCode.has(code));
+// The posters these replace or drop (their names, from the old lines)
+const oldNames = [...replaced, ...dropped].flatMap((code) => [...lines.get(code).matchAll(/name: '([^']+)'/g)].map((m) => m[1]));
+for (const code of dropped) lines.delete(code);
 for (const [code, posters] of byCode) {
   lines.set(code, `  ${code}: [${posters.map((p) => `{ name: '${p.name}', ratio: '${p.ratio}' }`).join(', ')}],`);
 }
@@ -151,6 +156,7 @@ for (const name of removable) {
 
 console.log(`${files.length} files: ${byCode.size} countries (${replaced.length} replaced, ${added.length} new), ${made} poster files ${dryRun ? 'to make' : 'made'}`);
 if (added.length) console.log(`new: ${added.sort().join(' ')}`);
+if (dropped.length) console.log(`no poster in the folder, so the placeholder: ${dropped.sort().join(' ')}`);
 console.log(`${lines.size} countries have a poster`);
 if (removed) console.log(`${removed} replaced poster files ${dryRun ? 'to delete' : 'deleted'} (then: npm run media:upload -- --prune)`);
 if (unmatched.length) console.log(`no country for:\n  ${unmatched.join('\n  ')}`);

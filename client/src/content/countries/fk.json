@@ -1,8 +1,8 @@
 {
   "code": "FK",
   "slug": "falkland-islands",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["Hello", "The Falklands", "Welcome"],
   "summary": "King penguins on white beaches and albatross colonies in the windy South Atlantic.",
   "overview": [
