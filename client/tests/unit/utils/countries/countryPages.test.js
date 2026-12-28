@@ -229,7 +229,7 @@ describe('countrySchema', () => {
 
   // The SEO review of 26 Dec 2026, section 2.3: Google takes dates and a picture from an Article
   it('makes a published guide’s words an Article on its page, dated the day it was last checked', () => {
-    const japan = { ...page, name: 'Japan', slug: 'japan', status: 'checked', ownName: { name: '日本', lang: 'ja' }, facts: { wikidata: 'Q17' } };
+    const japan = { ...page, code: 'JP', name: 'Japan', slug: 'japan', status: 'checked', ownName: { name: '日本', lang: 'ja' }, facts: { wikidata: 'Q17' } };
     const japanMeta = { ...meta, path: '/travel/asia/japan', title: 'Japan | My Planet View' };
     const schema = countryPageSchema(japan, japanMeta);
     expect(schema['@context']).toBe('https://schema.org');
