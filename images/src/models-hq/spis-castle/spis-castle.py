@@ -258,7 +258,7 @@ for a_, b_ in ((GR[5], GR[6]), (GR[6], GR[7])):
 gnx, gny = GN[0][0] + GN[1][0], GN[0][1] + GN[1][1]
 gnx, gny = gnx / math.hypot(gnx, gny), gny / math.hypot(gnx, gny)
 GX, GY = GR[6]
-RW = 3.0                                                                # the road's width between its edges
+ROAD_W = 3.0                                                            # the road's width between its edges
 ROAD = spline([(GX + gnx * 5.6, GY + gny * 5.6), (GX + gnx * 8.8, GY + gny * 8.8), (62.0, -13.5), (61.0, -19.5), (58.6, -25.5),
                (55.0, -32.0), (50.1, -37.6), (42.0, -43.5), (34.0, -50.0), (26.0, -56.0), (18.5, -62.5), (13.5, -69.5), (12.0, -71.5)])
 RCUM = [0.0]
@@ -285,7 +285,7 @@ ok_[ok_] = ~np.array(MASON)[kbest_[ok_]]
 tgt_ = np.array(ZR)[np.clip(kbest_, 0, None)]
 dif_ = HG - tgt_
 sh_ = 0.8 + np.abs(dif_) / 0.9
-w2_ = RW / 2 + 0.35
+w2_ = ROAD_W / 2 + 0.35
 cut_ = ok_ & (best_ < w2_ + sh_)
 HG = np.where(cut_, tgt_ + dif_ * sst_np(0.0, 1.0, (best_ - w2_) / sh_), HG)
 ROCKG = ROCKG & ~cut_
@@ -1541,8 +1541,7 @@ def deck(name, ks, width, lift):
     return finish(name, bm, M['spRoad'], smooth_sides=False)
 
 
-deck('spRoad', range(len(ROAD)), RW, 0.08)
-log('DEBUGROAD ' + repr([(k, ROAD[k], road_edges(k, 1.5), road_edges(k, -1.5)) for k in (len(ROAD) - 2, len(ROAD) - 1)]) + ' ' + repr((PL.ox, PL.oy, PL.S)))
+deck('spRoad', range(len(ROAD)), ROAD_W, 0.08)
 # the ramp out of the gate: rubble walls rising from the slope, a parapet each side with its coping, buttresses
 # against its outer side where it stands high
 runs, cur = [], []
@@ -1554,7 +1553,7 @@ for k, m in enumerate(MASON):
         cur = []
 if cur:
     runs.append(cur)
-HW = RW / 2
+HW = ROAD_W / 2
 for run in runs:
     Lo = [road_edges(k, HW + 0.5)[:2] for k in run]
     Li = [road_edges(k, HW)[:2] for k in run]
@@ -1573,8 +1572,8 @@ for run in runs:
         strip(tg('quoin'), O_, I_, [z + 0.93 for z in top], [z + 1.07 for z in top])
     for k in run[3:-3:6]:
         if ZR[k] - ZG[k] > 1.4:
-            x, y, lx, ly = road_edges(k, HW + 0.5)
-            K.buttress(x, y, lx, ly, 0.9, 1.0, ZR[k] - 0.3, steps=2, role='stone', z0=min(Hm(x + lx, y + ly), ZG[k]) - 0.8)
+            bx_, by_, lx_, ly_ = road_edges(k, HW + 0.5)
+            K.buttress(bx_, by_, lx_, ly_, 0.9, 1.0, ZR[k] - 0.3, steps=2, role='stone', z0=min(Hm(bx_ + lx_, by_ + ly_), ZG[k]) - 0.8)
 TRACK = spline([(x - nx * 5.6, y - ny * 5.6), (40.0, -6.0), (fcx + 7.0, fcy + 1.0), (16.0, -6.0), (mx + mnx * 13.0, my + mny * 13.0)])
 ribbon('spTrack', TRACK, 2.6)
 TRACK2 = spline([(mx - mnx * 5.0, my - mny * 5.0), (-6.0, -2.0), (ux + unx * 15.8, uy + uny * 15.8)])

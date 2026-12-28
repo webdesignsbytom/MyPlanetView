@@ -43,12 +43,13 @@ def stone(name, base, vary, rough=0.8, bump=0.16, cav=0.55, scale=2.5):
     return cavity(material(name, base, rough, vary=vary, vary_scale=1.0 / (scale * S), bump=bump, bump_scale=1.0 / (0.3 * S)), 0.008, cav)
 
 
-def bricks(name, base, mortar, vary, w=0.75, h=0.27):
+def bricks(name, base, mortar, vary, w=0.85, h=0.3):
     return cavity(ashlar(name, base, mortar, vary, w, h, S, rough=0.86), 0.008, 0.5)
 
 
-def roofing(name, base, vary, rough=0.72):
-    return cavity(material(name, base, rough, vary=vary, vary_scale=1.0 / (2.0 * S), bump=0.12, bump_scale=1.0 / (0.25 * S)), 0.006, 0.6)
+def roofing(name, base, gap, vary, w, h, rough=0.72):
+    """Tiles, shingles or slates: their columns and joints laid on the slopes (the courses are in the geometry)."""
+    return cavity(ashlar(name, base, gap, vary, w, h, S, rough=rough), 0.006, 0.6)
 
 
 MATS = {
@@ -62,9 +63,9 @@ MATS = {
     'iron': material('prIron', '#3e4146', 0.42, vary='#484c52', vary_scale=1.0 / (1.0 * S), metallic=0.55),
     'carriage': material('prCarriage', '#74502f', 0.7, vary='#634428', vary_scale=1.0 / (0.8 * S), bump=0.1, bump_scale=1.0 / (0.15 * S)),
     'plank': material('prPlank', '#a2825b', 0.8, vary='#8d6f4e', vary_scale=1.0 / (0.7 * S), bump=0.15, bump_scale=1.0 / (0.12 * S)),
-    'tile': roofing('prTile', '#bf6a46', '#ae5c3d'),
-    'shingle': roofing('prShingle', '#938878', '#82786a'),
-    'slate': roofing('prSlate', '#626b78', '#58616d', rough=0.55),
+    'tile': roofing('prTile', '#c26c47', '#8f4a31', '#b25e3e', 0.42, 0.55),
+    'shingle': roofing('prShingle', '#978c7c', '#6c6357', '#867b6d', 0.36, 0.5),
+    'slate': roofing('prSlate', '#646d7a', '#454c55', '#5a636f', 0.4, 0.5, rough=0.55),
     'ridge': stone('prRidge', '#a04e33', '#91462e', rough=0.72),
     'ridgeG': stone('prRidgeG', '#555d66', '#4d545c', rough=0.6),
     'glass': material('prGlass', '#43596d', 0.32, vary='#50677b', vary_scale=1.0 / (2.0 * S)),
@@ -605,7 +606,7 @@ def cannon(cx, cy, a, z):
 ZC0, ZC1 = Z0 + 0.85, ZR - 0.42
 NC = round((ZC1 - ZC0) / 0.5)
 HC = (ZC1 - ZC0) / NC
-LIP = 0.08
+LIP, JD, JG = 0.1, 0.07, 0.07                         # a course's lip, its joint's depth and height
 
 
 def batter(z):
@@ -615,7 +616,9 @@ def batter(z):
 prof = [(-0.12, Z0 - 0.8), (-0.12, ZC0)]
 for i in range(NC):
     za, zb = ZC0 + i * HC, ZC0 + (i + 1) * HC
-    prof += [(batter(za) + LIP, za), (batter(zb), zb)]
+    prof += [(batter(za) + LIP, za + JG), (batter(zb), zb)]
+    if i < NC - 1:
+        prof += [(batter(zb) - JD, zb), (batter(zb) - JD, zb + JG)]
 prof += [(batter(ZR - 0.12), ZR - 0.12), (-WALL + TS, ZR - 0.12), (-WALL + TS, Z0 - 0.8)]
 sweep('brick', OUTER, prof)
 sweep('stone', OUTER, [(-0.2, Z0 - 0.8), (0.42, Z0 - 0.8), (0.42, Z0 + 0.5), (0.3, Z0 + 0.62), (0.22, Z0 + 0.88), (-0.2, Z0 + 0.92)])
@@ -634,7 +637,7 @@ for k in range(NV):
     _, _, e2x, e2y, n2x, n2y, _ = edge(k)
     for i in range(NC):
         za, zb = ZC0 + i * HC, ZC0 + (i + 1) * HC
-        dq = batter(za) + LIP + 0.07
+        dq = batter(za) + LIP + 0.08
         Pc = offset_outline(OUTER, dq)[k]
         Pi = offset_outline(OUTER, dq - 0.55)[k]
         la, lb = (1.15, 0.6) if i % 2 == 0 else (0.6, 1.15)
@@ -874,7 +877,7 @@ def palm(x, y, h, lean_a, lean, prng):
 
 prng = random.Random(77)
 PALMS = [(-27.0, -10.5, 10.5, 0.5), (-26.0, 28.5, 9.5, 2.0), (-10.0, 33.0, 10.0, 1.6), (16.0, 37.5, 9.5, 1.3), (27.0, 33.0, 10.5, 0.8),
-         (33.5, 24.0, 9.0, 0.3), (41.0, 9.0, 10.0, 0.2), (34.0, 14.0, 9.0, 2.6), (26.0, -36.0, 9.0, -0.7), (40.5, -13.5, 8.5, -0.3)]
+         (33.5, 24.0, 9.0, 0.3), (41.0, 9.0, 10.0, 0.2), (34.0, 14.0, 9.0, 2.6), (26.0, -36.0, 9.0, -0.7)]
 for x, y, h, la in PALMS:
     palm(x, y, h, la, prng.uniform(0.18, 0.3), prng)
 
@@ -948,8 +951,8 @@ quoins(GX0, GY0, GX1, GY1, ('SW', 'SE', 'NW'), Z0 + 0.45, GT - 0.8, role='brickR
 coursed_hip('slate', GX0, GY0, GX1, GY1, GT, pitch=26.0, ov=0.45, course=0.55, lip=0.07, ridge='ridgeG')
 before = set(bpy.data.objects)
 KG.build(MATS, name='giddy')
-piv = PL.p(GX0, HY, Z0)
-TG = Matrix.Translation(piv) @ Matrix.Rotation(math.radians(-6.0), 4, 'X') @ Matrix.Rotation(math.radians(15.0), 4, 'Y') @ Matrix.Translation(-piv)
+piv = PL.p(HX - 1.0, HY, Z0)
+TG = Matrix.Translation(piv) @ Matrix.Rotation(math.radians(-8.0), 4, 'X') @ Matrix.Rotation(math.radians(21.0), 4, 'Y') @ Matrix.Translation(-piv)
 for ob in set(bpy.data.objects) - before:
     ob.matrix_world = TG @ ob.matrix_world
 

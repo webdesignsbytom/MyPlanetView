@@ -640,6 +640,67 @@ def paifang(xc, yc, k):
 paifang(AX - 13.5, -36.5, 0)
 paifang(AX + 13.5, -36.5, 1)
 
+
+def lion(xc, yc, side):
+    """A stone guardian lion at the stair's foot, facing out over the plaza: a moulded plinth, the seated beast with its
+    haunches, chest and straight forelegs, the big head ringed with curls of mane, a ball under the male's paw (east)
+    and a cub under the female's (west)."""
+    z0 = LP
+    K.box('stone', xc - 0.9, yc - 0.65, xc + 0.9, yc + 0.65, z0 - 0.2, z0 + 0.32)
+    K.box('stonej', xc - 0.76, yc - 0.52, xc + 0.76, yc + 0.52, z0 + 0.3, z0 + 0.8)
+    K.box('stone', xc - 0.86, yc - 0.6, xc + 0.86, yc + 0.6, z0 + 0.78, z0 + 1.0)
+    zt = z0 + 1.0
+    K.blob('rail', xc, yc + 0.2, zt + 0.42, 0.52, 0.85)                              # the haunches
+    for s_ in (-1, 1):
+        K.blob('rail', xc + s_ * 0.38, yc + 0.18, zt + 0.3, 0.3, 0.9)                 # the hind legs folded under
+    K.blob('rail', xc, yc - 0.08, zt + 0.95, 0.42, 1.35)                             # the chest, upright
+    for s_ in (-1, 1):
+        cyl('rail', xc + s_ * 0.22, yc - 0.36, zt - 0.02, zt + 0.82, 0.13, 0.11, segs=8)   # the forelegs
+        K.blob('rail', xc + s_ * 0.22, yc - 0.44, zt + 0.08, 0.15, 0.7)                     # the paws
+    zh = zt + 1.6
+    K.blob('rail', xc, yc - 0.2, zh, 0.4, 1.0)                                       # the head
+    K.blob('rail', xc, yc - 0.56, zh - 0.1, 0.19, 0.8)                               # the muzzle
+    for s_ in (-1, 1):
+        K.blob('rail', xc + s_ * 0.16, yc - 0.5, zh + 0.1, 0.09, 1.0)                # the brows over the eyes
+    for j in range(11):                                                              # the curled mane round the head
+        a = math.pi * (-0.1 + 1.2 * j / 10)
+        K.blob('rail', xc + 0.4 * math.cos(a), yc - 0.08 + 0.26 * math.sin(a), zh - 0.05 + 0.3 * math.sin(a) ** 2, 0.13, 1.0)
+    for j in range(4):
+        K.blob('rail', xc + (j - 1.5) * 0.17, yc + 0.08, zh - 0.42, 0.12, 1.0)          # the curls down the back of the neck
+    K.blob('rail', xc - side * 0.2, yc + 0.62, zt + 0.5, 0.16, 1.2)                  # the curled tail
+    if side > 0:
+        K.blob('rail', xc + 0.3, yc - 0.52, zt + 0.17, 0.17, 1.0)                    # the ball
+    else:
+        K.blob('rail', xc - 0.32, yc - 0.42, zt + 0.16, 0.16, 0.9)                   # the cub
+        K.blob('rail', xc - 0.32, yc - 0.55, zt + 0.32, 0.11, 1.0)
+
+
+lion(AX - 5.4, -39.4, -1)
+lion(AX + 5.4, -39.4, 1)
+
+# the great bronze incense burner on the axis in front of the gate: a round moulded stand, three legs, the bowl with its
+# handles, and a two-tier pavilion lid
+PX_, PY_ = AX, -43.5
+cyl('stone', PX_, PY_, LP - 0.2, LP + 0.42, 1.55, segs=16)
+cyl('stonej', PX_, PY_, LP + 0.4, LP + 0.72, 1.3, segs=16)
+cyl('stone', PX_, PY_, LP + 0.7, LP + 0.88, 1.42, segs=16)
+for j in range(3):
+    a = 2 * math.pi * j / 3 - math.pi / 2
+    cyl('bronze', PX_ + 0.72 * math.cos(a), PY_ + 0.72 * math.sin(a), LP + 0.86, LP + 1.75, 0.18, 0.13, segs=8)
+    K.blob('bronze', PX_ + 0.72 * math.cos(a), PY_ + 0.72 * math.sin(a), LP + 1.02, 0.22, 0.8)
+lathe('slCenserBig', ROLES['bronze'], [(0.35 * S, 0.0), (0.95 * S, 0.12 * S), (1.2 * S, 0.5 * S), (1.24 * S, 0.95 * S), (1.08 * S, 1.2 * S),
+                                        (1.28 * S, 1.28 * S), (1.28 * S, 1.42 * S), (0.92 * S, 1.42 * S)], PL.p(PX_, PY_, LP + 1.65), segs=24, smooth=True)
+for s_ in (-1, 1):
+    K.box('bronze', PX_ + s_ * 1.18 - 0.07, PY_ - 0.3, PX_ + s_ * 1.18 + 0.07, PY_ + 0.3, LP + 3.0, LP + 3.62)
+cyl('bronze', PX_, PY_, LP + 3.05, LP + 3.55, 0.72)
+for j in range(4):                                                                   # the lid's four little posts
+    a = math.pi / 4 + j * math.pi / 2
+    cyl('bronze', PX_ + 1.05 * math.cos(a), PY_ + 1.05 * math.sin(a), LP + 3.0, LP + 4.17, 0.07, segs=6)
+K.east_roof('slCenserBigLid', ROLES['bronze'], PX_, PY_, LP + 4.15, 2.0, 2.0, 0.0, 0.7, 0.3, rolls=False, ridge_h=0.22)
+cyl('bronze', PX_, PY_, LP + 4.7, LP + 5.1, 0.36)
+K.east_roof('slCenserBigLid2', ROLES['bronze'], PX_, PY_, LP + 5.35, 1.3, 1.3, 0.0, 0.5, 0.22, rolls=False, ridge_h=0.16)
+K.blob('bronze', PX_, PY_, LP + 6.0, 0.18, 1.2)
+
 # ------------------------------------------------------------------ the Hall of the Heavenly Kings
 TCY = -3.0
 TXS = cum(AX - 9.3, [3.2, 3.8, 4.6, 3.8, 3.2])
@@ -1178,7 +1239,7 @@ grass_drifts(land, lambda x, y: 0.3 if forest_zone(x / S, y / S) or hill(x / S, 
 
 # ------------------------------------------------------------------ people: on the plaza and the stair, in the courts, among the pagodas
 SC = PL.people_scale(1.5)
-SPOTS = [(AX - 9.0, -44.0, LP), (AX - 4.5, -46.5, LP), (AX + 3.0, -43.5, LP), (AX + 8.0, -45.0, LP), (AX + 13.0, -41.0, LP), (AX - 13.0, -38.5, LP),
+SPOTS = [(AX - 9.0, -44.0, LP), (AX - 4.5, -46.5, LP), (AX + 5.5, -42.8, LP), (AX + 8.0, -45.0, LP), (AX + 13.0, -41.0, LP), (AX - 13.0, -38.5, LP),
          (AX + 1.2, -39.6, LP + 0.8), (AX - 2.0, -38.4, LP + 1.6), (AX + 15.0, -32.0, LP), (AX - 15.5, -31.0, LP),
          (AX - 4.0, -20.0, L1), (AX + 4.5, -17.0, L1), (AX - 7.5, -14.0, L1), (AX + 9.0, -21.5, L1), (AX + 1.0, -11.8, L1 + 0.5),
          (AX - 5.0, 6.0, L2), (AX + 4.0, 9.5, L2), (AX - 1.5, 13.5, L2 + 0.4), (AX + 7.0, 4.0, L2),
