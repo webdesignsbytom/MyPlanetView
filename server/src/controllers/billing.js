@@ -46,6 +46,7 @@ import { badRequest, conflict, handler, reply } from './helpers/travel.js';
 import { handleGiftCheckout, handleGiftRefund } from './gifts.js';
 import { handleShopCheckout, handleShopRefund } from '../services/shop/orders.js';
 import { cancelBountiesForRefund, countCreatorPayment } from '../services/billing/creatorBounties.js';
+import { refundFirstPayment, refundOfferFor } from '../services/billing/planRefunds.js';
 
 const D = DOMAINS.billing;
 
@@ -123,6 +124,9 @@ async function billingView(userId, ask = {}) {
     deal: await dealViewFor(userId, { hasSubscription: hasLiveSubscription(sub), currency }),
     // The offer this subscription took, `{ percentOff, since }`: what they pay is that much off
     dealKept: await keptDealView(userId, sub, { live: hasLiveSubscription(sub) }),
+    // "Cancel and refund" (docs/API.md "Refunds"), `{ until }`: the first payment given back and the
+    // subscription ended now, offered until 14 days after that payment; null otherwise
+    refund: await refundOfferFor(userId),
     includedMaps: INCLUDED_MAPS,
     // 3 free maps (19 Nov 2026), all on the plan since 25 Dec 2026, so none more on Economy (0)
     freeEconomyMaps: FREE_ECONOMY_MAPS,
@@ -261,6 +265,28 @@ export const syncBillingHandler = handler(D, 'Sync billing', async (req, res) =>
     logEvent(createBillingEvent({ user: req.user, action: 'Subscription Synced', detail: `plan=${s.plan} extraMaps=${s.extraMaps} status=${s.status}` }));
   }
   return sendDataResponse(res, 200, await billingView(req.user.id, currencyAsked(req)));
+});
+
+const REFUND_ERRORS = {
+  none: EVENT_MESSAGES.refundNotOffered,
+  used: EVENT_MESSAGES.refundNotOffered,
+  card: EVENT_MESSAGES.refundCardUsed,
+  busy: EVENT_MESSAGES.refundBusy,
+  nothing: EVENT_MESSAGES.refundNothing,
+};
+
+// POST /billing/refund `{ currency?, currencyGuess? }` (docs/API.md "Refunds"; 28 Dec 2026): within 14
+// days of the account's first payment, its subscription's payments are given back and it ends now,
+// so the account is on Economy (services/billing/planRefunds.js). No verified email, as whoever paid
+// can always cancel. -> `{ billing, refunded: { amount, currency } }` (`amount` in the currency's
+// smallest unit); 409 when it isn't offered, or the card had a refund on another account
+export const refundPlanHandler = handler(D, 'Refund plan', async (req, res) => {
+  if (!paymentsEnabled()) return paymentsOff(req, res);
+  const result = await refundFirstPayment(req.user.id);
+  if (result.error) return conflict(req, res, D, REFUND_ERRORS[result.error] ?? EVENT_MESSAGES.refundNotOffered);
+  const { amount, currency } = result.refunded;
+  logEvent(createBillingEvent({ user: req.user, action: 'Plan Refunded', detail: `amount=${amount} currency=${currency}` }));
+  return sendDataResponse(res, 200, { billing: await billingView(req.user.id, currencyAsked(req)), refunded: result.refunded });
 });
 
 // PUT /billing/currency `{ currency }` (docs/API.md "Prices in your currency"): the currency the

@@ -405,6 +405,11 @@ export const EVENT_MESSAGES = {
   giftNotFound: `That gift code doesn't exist. Check it and try again.`,
   giftUsed: `That gift has already been used.`,
   giftRefunded: `That gift was refunded, so it can't be redeemed.`,
+  // "Cancel and refund" (docs/API.md "Refunds")
+  refundNotOffered: `Your first payment can only be refunded here in the 14 days after it. For anything else, please contact us.`,
+  refundCardUsed: `That card has already had a refund on another account, so it can't be refunded here. If it's within 14 days of your payment, please contact us.`,
+  refundBusy: `Your refund is already on its way. Refresh the page in a moment.`,
+  refundNothing: `We couldn't find a card payment to refund. Please contact us.`,
   giftCovered: `You already have that plan or a better one, so keep this gift for someone else.`,
   // Year in travel (docs/API.md "Year in travel")
   invalidRecapYear: `Choose a year from 1900 to next year.`,

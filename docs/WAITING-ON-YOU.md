@@ -2,13 +2,7 @@
 
 Decisions and checks only you can make. Nothing here blocks the build: each item says what the code does until you decide. When you've answered one, tell Claude and it moves the answer into the right doc and deletes it from here.
 
-## 1. Decisions
-
-Each has a default in the code until you decide.
-
-- **Models for the 99 places with only one** ([images/src/models-hq/THIN-PLACES.md](../images/src/models-hq/THIN-PLACES.md), 24 Dec 2026): say which of the suggestions to build. (The 12 places with none, the poles, Antarctica and the 7 regions, are being built as models only, without landmark rows, as agreed on 24 Dec.)
-
-## 2. Draw about 575 more small islands?
+## 1. Draw about 575 more small islands?
 
 These islands already work: a photo taken on Zanzibar is placed in Tanzania. But the map doesn't draw them, so you see sea where the island is. Examples: Euboea (Greece), Funen (Denmark), Lombok (Indonesia), Zanzibar.
 
@@ -17,7 +11,7 @@ These islands already work: a photo taken on Zanzibar is placed in Tanzania. But
 
 **Until then:** not drawn.
 
-## 3. Business decisions still open
+## 2. Business decisions still open
 
 These were open in `docs/FEATURE-PLAN.md` ("Open decisions"). Each is set in code to a safe default, so nothing waits on them.
 

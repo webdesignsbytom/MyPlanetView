@@ -49,9 +49,12 @@ const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[co
 // what Google Analytics counts (audit 4, L1; the user's wording)
 // 1.27.0 (26 Dec 2026): our own cards among your photos while no partner offer runs, and the
 // record of the parts of your map opened, kept in your browser only (utils/plans/houseCards.js)
+// 1.28.0 (28 Dec 2026): "Cancel and refund" on the account page gives the first payment back in the
+// 14 days, once per account and per card (the card's scrambled code kept for it); a founding place
+// refunded goes back; an invite's free month comes once the friend's 14 days are over (docs/API.md "Refunds")
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-26',
-  version: '1.27.0',
+  lastUpdated: '2026-12-28',
+  version: '1.28.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -205,9 +208,10 @@ export const TermsSectionsArray = [
     title: `${REFUND_DAYS} days to change your mind`,
     group: 'agreements',
     content: [
-      `When you first pay for a plan, or for extra maps, you have ${REFUND_DAYS} days to change your mind. Cancel, and tell us within ${REFUND_DAYS} days of that first payment, and we will refund it in full, even if you have used the plan meanwhile.`,
+      `When you first pay for a plan, or for extra maps, you have ${REFUND_DAYS} days to change your mind. Within ${REFUND_DAYS} days of that first payment, press “Cancel and refund” on your account page: we refund it in full straight away, with anything else charged on that plan in those days, even if you have used the plan meanwhile, and your account moves to ${PLANS.FREE.name} at once.`,
       `After a free trial or a promo code’s free months, the ${REFUND_DAYS} days start on the day of your first payment, when the free days end.`,
-      `To ask, email ${CompanyEmailAddress} or use the contact page. The refund goes back to the card you paid with, within ${REFUND_DAYS} days of your asking.`,
+      `The refund goes back to the card you paid with; your bank may take a few days to show it. It is once per account and once per card. If you had a founding members’ place, it goes back to the others, and its price with it.`,
+      `If the button isn’t there, or won’t refund your payment, email ${CompanyEmailAddress} or use the contact page within the ${REFUND_DAYS} days, and we will look at it. Cancelling with “Manage billing” doesn’t refund anything.`,
       'Renewals, and payments after those first days, aren’t refunded. Nothing in these terms takes away your rights under consumer law, for example if the service isn’t as described.',
     ],
   },
@@ -264,7 +268,7 @@ export const TermsSectionsArray = [
     group: 'agreements',
     content: [
       `Your account page gives you an invite link with your own code. A friend who creates an account with it gets their first month of ${PAID} free (${FRIEND_TRIAL_DAYS} days, with a card at checkout, charged when the free month ends unless they cancel first). It shows them your first name, so they know who invited them.`,
-      `When a friend you invited first pays for a plan, after their free month, you get a free month too: a month of your plan’s monthly price off your next bill if you pay by card, or otherwise a free month of ${PLANS.REGULAR.name} (or of the paid plan a free membership gives you), which starts when any free month you already have ends. It’s once per friend, up to 12 months in any year, and it can’t be exchanged for cash.`,
+      `When a friend you invited first pays for a plan, after their free month, you get a free month too, once their ${REFUND_DAYS} days to change their mind are over (none if they took their refund): a month of your plan’s monthly price off your next bill if you pay by card, or otherwise a free month of ${PLANS.REGULAR.name} (or of the paid plan a free membership gives you), which starts when any free month you already have ends. It’s once per friend, up to 12 months in any year, and it can’t be exchanged for cash.`,
       'Invite only people you know, who want to hear from you. Links shared as spam, or accounts made to earn months, are against these terms: we may take back months earned that way and turn the code off.',
     ],
   },
@@ -375,7 +379,7 @@ export const PrivacySectionsArray = [
       'Your passport’s travellers page: a photo of each traveller, one you upload for the passport or one you choose from your map’s photos, how it is cropped, and a signature drawn with a finger or mouse. A photo you upload for the passport is kept for it alone, never added to your map’s photos, and is deleted when you replace it, take it off, or delete the traveller or the map. Everyone who can open the map’s passport sees them, people with its share link included.',
       'What you bring from Polarsteps: your browser reads the download you choose and sends us only the trips, photos and stories you pick from it.',
       'Games, slideshows and comparisons you make: a “Guess where I was” game or a shared slideshow shows the photos you chose to anyone with its link until you delete it. A player’s name stays on a game’s leaderboard; plays never given a name are deleted after 7 days. In a friends challenge, the others in it see your name, your score from the map you chose (and how much of it has a photo), and the photos you add to it as proof with your few words, never where they were taken, your map or your places; when it finishes, your place in it is kept for your map’s badges, even if the challenge is later deleted. In a Vs comparison, the others in it see your name, the counts from the map you chose and your badges’ names, never your map, photos or places. A map you put on your own website shows what its share link shows.',
-      `Your plan, if you pay: which plan and how often you pay, any extra maps, the promo code you signed up with, and the references Stripe gives your customer record and subscription. Your card details go straight to Stripe; we never see or store them. If you start a free trial or a promo code’s free months, we keep a scrambled code made from Stripe’s reference for the card, never the card itself, so each card has one free trial; it is kept after you close your account, as it shows only that the card has had one.`,
+      `Your plan, if you pay: which plan and how often you pay, any extra maps, the promo code you signed up with, and the references Stripe gives your customer record and subscription. Your card details go straight to Stripe; we never see or store them. If you start a free trial or a promo code’s free months, we keep a scrambled code made from Stripe’s reference for the card, never the card itself, so each card has one free trial. If you take the refund of your first payment, we keep the same kind of code, so each card has one such refund. Both are kept after you close your account, as they show only that the card has had one.`,
       'Gifts you buy: the plan, who it’s for and your message, if you write them. Anyone with the gift’s code sees those on its page, with your name as who it’s from.',
       `Print shop orders: what you ordered and paid, the name, address and (if you give it) phone number it goes to, yours or someone else’s, a gift note, and the print file made from your photo. Printful receives the address, phone number, gift note and print file to make and post it. The address, note and print file are deleted ${SHOP_CLAIMS_DAYS} days after the order is posted, refunded or cancelled, in case something goes wrong with it; what was ordered and paid stays with the payment records.`,
       'Postcards you send: the place, the picture on the front (a photo of your own is kept for the card, apart from your map), the style, your message and the names you write on it. Anyone with its link sees the card and can download it, until you delete it or your account; a copy someone downloaded stays theirs.',
@@ -463,7 +467,7 @@ export const PrivacySectionsArray = [
       'Contact messages are kept while we deal with them, and security records for as long as they are needed to protect the site.',
       `A print shop order’s address, gift note and print file are deleted ${SHOP_CLAIMS_DAYS} days after it is posted, refunded or cancelled, even if you close your account before then (an order on its way is still delivered). An order never paid for is deleted after 2 days.`,
       'Records of payments (invoices and receipts, kept in our Stripe account, and what was bought from the print shop) are kept for six years, as UK tax law requires, even after you close your account.',
-      'The scrambled code of a card that started a free trial is kept after you close your account, so the card has one free trial however many accounts it is used on. It shows only that the card has had one, never the card or who you are.',
+      'The scrambled code of a card that started a free trial, or had a first payment refunded, is kept after you close your account, so the card has one free trial and one refund however many accounts it is used on. It shows only that, never the card or who you are.',
     ],
   },
   {

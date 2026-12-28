@@ -46,7 +46,7 @@
 // 33 px tall) reads.
 //
 // The old toon models left the repo on 24 Dec 2026 (the user's wish): every one with an HQ remake
-// went, folder and all, to the user's Design Files/MyPlanetView/models-old/toon/ for the record, its
+// went, folder and all, to the user's Design Files/MyPlanetView/models/models-old/toon/ for the record, its
 // model.json kept beside its HQ render, and once the last were remade images/src/models/ went too
 // (toon.py with it; the old build list is images/src/models-hq/NEXT-MODELS.md). The folders above
 // describe how the set began: today every model is a folder in images/src/models-hq/.

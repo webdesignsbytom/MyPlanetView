@@ -21,7 +21,6 @@ import { markPromoTrialUsedInDB } from '../../domain/promoCodes.js';
 import { markInviteOfferUsedInDB } from './inviteOffer.js';
 import { markDealOfferTakenInDB } from '../../domain/dealOffers.js';
 import { paymentsEnabled, priceKind, stripeClient } from './stripe.js';
-import { rewardReferrerFor } from './referrals.js';
 import { closeTrialsFromStripe, recordTrialFromStripe } from './trials.js';
 import { endSubscriptionRun, recordSubscriptionRun } from './subscriptionRuns.js';
 import { syncFoundingPlaceFromStripe } from './founding.js';
@@ -253,16 +252,7 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
   // "Free trials"): its plan recorded as tried, and its end for the reminders
   if (!deleted) await recordTrialFromStripe(row.userId, sub, state);
   const founding = await syncFoundingPlaceFromStripe(row.userId, sub, state, { deleted });
-  // Paying now (after a friend's free month, its first payment): the month for whoever
-  // invited them, once (docs/API.md "Give a month, get a month"). It never holds up this
-  // account's own subscription: a credit Stripe didn't take is tried again on the account's
-  // next subscription event (its reward row waits with no `appliedAt`)
-  if (subscription?.status === 'active') {
-    try {
-      await rewardReferrerFor(row.userId);
-    } catch (err) {
-      console.error('[billing] referral reward failed (tried again on the next event):', err?.message);
-    }
-  }
+  // The month for whoever invited this account waits out its first payment's 14 days, so a
+  // refund earns nothing (28 Dec 2026): the daily job gives it (referrals.js giveDueReferralRewards)
   return { userId: row.userId, subscription, founding };
 }

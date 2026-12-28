@@ -358,9 +358,9 @@ export const ROUTE_SITEMAP_META = {
   [HOME_PAGE_URL]: { lastmod: '2026-12-26' },
   [ABOUT_PAGE_URL]: { lastmod: '2026-12-26' },
   [FAQ_PAGE_URL]: { lastmod: '2026-12-26' },
-  [PRICING_PAGE_URL]: { lastmod: '2026-12-25' },
+  [PRICING_PAGE_URL]: { lastmod: '2026-12-28' },
   [DAILY_LANDMARK_PAGE_URL]: { lastmod: '2026-12-26' },
   [CONTACT_PAGE_URL]: { lastmod: '2026-11-16' },
-  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2026-12-26' },
+  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2026-12-28' },
   [TRAVEL_PAGE_URL]: { lastmod: '2026-12-26' },
 };

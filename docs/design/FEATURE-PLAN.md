@@ -22,6 +22,7 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
 - Reviews collected on the site, every one shown, so review markup could earn stars in search (below).
 - Sponsored challenges paid for by tourism boards.
 - A honeymoon fund on a couple's planned trip.
+- A "Refund and cancel" button for admins (28 Dec 2026, from testing refunds): refunds are done by hand in Stripe's dashboard, where refunding a plan payment leaves the subscription running. One button on the admin user page would refund the first payment and end the plan at once, and only within the terms' 14 days.
 
 **Sharing**
 - Share links that stop working on a date, or ask for a password.

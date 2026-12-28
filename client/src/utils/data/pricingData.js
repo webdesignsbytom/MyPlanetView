@@ -204,7 +204,7 @@ export const pricingNotesFor = (currency = DEFAULT_CURRENCY) => [
   { text: 'Invited to a Business or First Class map? Join within 7 days and that plan is half price for your first 3 months (or the same saving off a year). One welcome offer per account: not with a promo code.' },
   // Give a month, get a month (docs/API.md; 21 Nov 2026)
   { text: 'Give a month, get a month: send a friend your invite link from your account page. Their first month is free, and when they go on to pay, you get a month free too, up to 12 a year.' },
-  { text: `Payments go through Stripe. Cancel any time from your account page, and the plan runs to the end of the period you’ve paid for. Changed your mind? Tell us within ${REFUND_DAYS} days of your first payment for a full refund.` },
+  { text: `Payments go through Stripe. Cancel any time from your account page, and the plan runs to the end of the period you’ve paid for. Changed your mind? Within ${REFUND_DAYS} days of your first payment, “Cancel and refund” on your account page gives it all back.` },
   // "Download my data" is on the account page (docs/API.md, "Your data")
   { text: `Prices are in ${CURRENCY_NAMES[currencyOf(currency) ?? DEFAULT_CURRENCY]}. Getting a copy of all your data is free on every plan, as the law says it should be: it’s a button on your account page.` },
 ];
@@ -304,7 +304,7 @@ export const pricingQuestionsFor = (currency = DEFAULT_CURRENCY) => ({
     {
       id: 'cancel',
       question: 'Can I cancel at any time?',
-      answer: `Yes, from your account page, and your plan runs to the end of the period you’ve paid for. Change your mind within ${REFUND_DAYS} days of your first payment and we refund it in full.`,
+      answer: `Yes, from your account page, and your plan runs to the end of the period you’ve paid for. Change your mind within ${REFUND_DAYS} days of your first payment and “Cancel and refund” on your account page gives it back in full, straight away.`,
     },
   ],
 });

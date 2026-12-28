@@ -113,6 +113,8 @@ model User {
   dealOffers   DealOffer[]
   // A founding member's place (docs/API.md "Founding members' price")
   foundingPlace FoundingPlace?
+  // Its first payment given back, with "Cancel and refund" (docs/API.md "Refunds"): once per account
+  planRefund    PlanRefund?
   // Gifts of a year's plan bought, and redeemed (docs/API.md "Gifts")
   giftsBought   GiftCode[] @relation("GiftBuyer")
   giftsRedeemed GiftCode[] @relation("GiftRedeemer")
@@ -2192,6 +2194,31 @@ model PlanTrial {
 // account (or on one since deleted) has its new subscription cancelled before anything is charged:
 // `refusedAt`, and the account is told by email and on the page it comes back to. Kept when the
 // account goes (SET NULL), so deleting an account never frees its card for another trial.
+// A first payment given back with the account page's "Cancel and refund" (docs/API.md "Refunds";
+// 28 Dec 2026, the user's wish: the terms' 14 days without asking by email): one per account
+// (userId unique, SET NULL when it goes, so a deleted account's refund still counts against its
+// card) and one per card (`cardHash`, the trial cards' SHA-256 of Stripe's fingerprint, never the
+// fingerprint), claimed under an advisory lock on the card. `refundedAt` once Stripe has refunded
+// and the subscription is cancelled; a claim left without it is carried on by the next try.
+// CHECK in the migration: an amount only once refunded.
+model PlanRefund {
+  id     String  @id @default(uuid())
+  userId String? @unique
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  stripeSubscriptionId String  @unique
+  cardHash             String? @db.VarChar(64)
+  // In the currency's smallest unit, as Stripe gave it back
+  amount               Int?
+  currency             String? @db.VarChar(3)
+
+  createdAt  DateTime  @default(now())
+  refundedAt DateTime?
+
+  @@index([cardHash])
+  @@map("plan_refund")
+}
+
 model TrialCard {
   stripeSubscriptionId String  @id
   userId               String?
@@ -2228,6 +2255,9 @@ model SubscriptionRun {
   startedAt DateTime  @default(now())
   // The first time it was active on a paid plan: a member from then
   paidAt    DateTime?
+  // The first time it was active at all (a plan or extra maps alone): its first payment, which
+  // "Cancel and refund" gives back for 14 days (docs/API.md "Refunds"; 28 Dec 2026)
+  chargedAt DateTime?
   endedAt   DateTime?
 
   updatedAt DateTime @updatedAt
@@ -2236,6 +2266,8 @@ model SubscriptionRun {
   @@index([userId])
   // The admin overview: the members who ever paid
   @@index([paidAt])
+  // The daily job's invite months, due 14 days after a friend's first payment
+  @@index([chargedAt])
   @@map("subscription_run")
 }
 

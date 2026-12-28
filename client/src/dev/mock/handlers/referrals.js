@@ -7,6 +7,7 @@ import { ok, route } from '../mockAdapter';
 import { getDb, me, newId, saveStore } from '../store';
 import { FRIEND_TRIAL_DAYS } from '@/utils/plans/promoCodes';
 import { DAY_MS } from '@/utils/functions/time';
+import { friendsWaiting } from '../planRefunds';
 
 const PER_YEAR = 12;
 const YEAR_MS = 365 * DAY_MS;
@@ -65,6 +66,8 @@ function referralView(code) {
   const rewards = (db.referralRewards || []).filter((r) => r.referrerId === me().id);
   const given = rewards.filter((r) => r.kind !== 'CAPPED');
   const thisYear = given.filter((r) => Date.now() - new Date(r.createdAt).getTime() < YEAR_MS).length;
+  const friendIds = code ? db.users.filter((u) => u.promoCodeId === code.id).map((u) => u.id) : [];
+  const waiting = friendsWaiting(friendIds, new Set((db.referralRewards || []).map((r) => r.friendId)));
   return {
     code: code?.code ?? null,
     friendDays: FRIEND_TRIAL_DAYS,
@@ -73,7 +76,9 @@ function referralView(code) {
     friendsJoined: code
       ? db.users.filter((u) => u.promoCodeId === code.id && (u.emailVerified !== false || (db.referralRewards || []).some((r) => r.friendId === u.id))).length
       : 0,
-    friendsPaid: rewards.length,
+    // A friend's month waits out their first payment's 14 days (docs/API.md "Give a month, get a month")
+    friendsPaid: rewards.length + waiting,
+    monthsWaiting: waiting,
     monthsEarned: given.length,
     monthsLeftThisYear: Math.max(0, PER_YEAR - thisYear),
   };

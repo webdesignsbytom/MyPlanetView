@@ -25,11 +25,13 @@ import { promoTrialFor } from '../promoCodes';
 import { FOR_LIFE_ENDS_AT } from '@/utils/plans/promoCodes';
 import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS, currencyOf, isBillingInterval, isPlanId } from '@/utils/constants/plans';
 import { TRIAL_DAYS, trialEndsAt } from '@/utils/plans/trials';
-import { claimPlace, hasPlacePrice, publicFoundingView, syncPlace } from '../foundingPlaces';
+import { claimPlace, dropPlace, hasPlacePrice, publicFoundingView, syncPlace } from '../foundingPlaces';
 import { dealFor, runningDealOf, takeDeal } from '../dealOffers';
 import { cardHadTrial, refuseTrial, trialRefusalOf, trialWentThrough } from '../trialCards';
 import { DAY_MS, HOUR_MS } from '@/utils/functions/time';
 import { tidyEmail } from '@/utils/functions/email';
+import { billingCurrency, currentPrice, extraMapPrice } from '@/utils/plans/billing';
+import { noteCharged, recordRefund, refundOfferOf } from '../planRefunds';
 
 // Server EVENT_MESSAGES
 const M = {
@@ -57,6 +59,7 @@ const M = {
   transferTargetNotReady: 'The new owner needs an active account with a verified email address.',
   invalidTrialPlan: 'A trial is of REGULAR (Business) or PREMIUM (First Class).',
   trialNotAvailable: "You can't try that plan: you have it or a better one already, or you've tried it before.",
+  refundNotOffered: 'Your first payment can only be refunded here in the 14 days after it. For anything else, please contact us.',
 };
 
 // Where Checkout and the portal send you in mock mode: from the plan page after sign-up
@@ -103,6 +106,7 @@ function subscribe(userId, { plan, interval, extraMaps, currency, trialDays = 0,
   });
   syncPlace(userId, db.subscriptions.at(-1));
   notePaidForPlan(userId);
+  noteCharged(userId, db.subscriptions.at(-1));
 }
 
 // Owned maps, the default first, with everyone on them (longest-standing first)
@@ -221,7 +225,10 @@ export function registerBillingRoutes() {
     if (!isLive(sub)) return fail(409, M.noSubscription);
     if (body.plan === 'FREE' && !(sub.extraMaps > 0)) return fail(409, M.cancelInPortal);
     // A new plan ends a free month: paid from now (the server's trial_end: 'now')
-    if (sub.status === 'trialing' && body.plan !== sub.plan) Object.assign(sub, { status: 'active', currentPeriodEnd: periodEnd(body.interval) });
+    if (sub.status === 'trialing' && body.plan !== sub.plan) {
+      Object.assign(sub, { status: 'active', currentPeriodEnd: periodEnd(body.interval) });
+      noteCharged(me().id, sub);
+    }
     // A founding member keeps the price on any plan; anyone else gets it while places are left
     const founding = body.plan !== 'FREE' && Boolean(claimPlace(me().id));
     Object.assign(sub, { plan: body.plan, interval: body.interval, founding });
@@ -307,6 +314,24 @@ export function registerBillingRoutes() {
     subscribe(me().id, { plan: body.plan, interval, extraMaps: 0, currency, trialDays: days, deal: runningDealOf(me().id) });
     recordTried();
     return ok({ url: doneUrl(body, TRIAL_DONE_URL) });
+  });
+
+  // "Cancel and refund" (docs/API.md "Refunds"): in the 14 days after the account's first payment,
+  // the plan and extra maps paid are given back and the subscription ends now, as the server does;
+  // the founding place goes back. -> `{ billing, refunded: { amount, currency } }`
+  route('POST', '/api/billing/refund', ({ body, query }) => {
+    if (!session.signedIn) return signedOut();
+    const userId = me().id;
+    const sub = subscriptionOf(userId);
+    if (!refundOfferOf(userId, sub)) return fail(409, M.refundNotOffered);
+    const before = billingView(userId);
+    const interval = before.interval || 'MONTH';
+    const amount = (before.subscriptionPlan === 'FREE' ? 0 : currentPrice(before, interval)) + (before.extraMapsPaid || 0) * extraMapPrice(before, interval);
+    const currency = billingCurrency(before);
+    Object.assign(sub, { status: 'canceled', plan: 'FREE', extraMaps: 0, cancelAtPeriodEnd: false, currentPeriodEnd: null, founding: false });
+    dropPlace(userId);
+    recordRefund(userId, { amount, currency });
+    return ok({ billing: billingView(userId, currencyAsked({ body, query })), refunded: { amount, currency } });
   });
 
   // `{ flow: 'cancel' }`: Stripe's cancel page, done at once here, as Checkout is: the subscription

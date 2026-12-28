@@ -51,7 +51,8 @@ export function trialEndedAt(trial, now = new Date()) {
  * A subscription's own record (SubscriptionRun) after an event about it (`state`:
  * subscriptionStateFrom's; `run`: the record so far, or null): its plan and interval while it
  * lives (an ended one keeps the last), `paidAt` the first time it's `active` on a paid plan,
- * `endedAt` once it has ended (Stripe's `endedAt` when it says, else now; cleared should Stripe
+ * `chargedAt` the first time it's `active` at all (extra maps alone too: its first payment, which
+ * "Cancel and refund" gives back for 14 days, utils/planRefunds.js), `endedAt` once it has ended (Stripe's `endedAt` when it says, else now; cleared should Stripe
  * revive it). -> the fields to write, or null for an ending never seen alive (nothing to record)
  */
 export function runAfterEvent(run, state, { deleted = false, now = new Date(), endedAt = null } = {}) {
@@ -59,11 +60,13 @@ export function runAfterEvent(run, state, { deleted = false, now = new Date(), e
   if (!run && ended) return null;
   const plan = ended ? run.plan : state.plan;
   const interval = ended ? run.interval : state.interval ?? run?.interval ?? null;
-  const paysNow = !ended && state.status === 'active' && PAID_PLAN_IDS.includes(state.plan);
+  const active = !ended && state.status === 'active';
+  const paysNow = active && PAID_PLAN_IDS.includes(state.plan);
   return {
     plan,
     interval,
     paidAt: run?.paidAt ?? (paysNow ? now : null),
+    chargedAt: run?.chargedAt ?? (active ? now : null),
     endedAt: ended ? run.endedAt ?? endedAt ?? now : null,
   };
 }

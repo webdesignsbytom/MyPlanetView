@@ -177,6 +177,8 @@ describe('GET /billing', () => {
       // A special offer (HISTORY.md job 22): none sent, none kept
       deal: null,
       dealKept: null,
+      // "Cancel and refund" (docs/API.md "Refunds"): nothing paid, nothing to give back
+      refund: null,
       // The founding members' price (docs/API.md "Founding members' price"): off here, as the
       // test settings have no founding prices
       founding: null,

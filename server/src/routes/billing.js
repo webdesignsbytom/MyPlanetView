@@ -8,6 +8,7 @@ import {
   getFoundingHandler,
   getTrialHandler,
   portalHandler,
+  refundPlanHandler,
   setCurrencyHandler,
   startTrialHandler,
   syncBillingHandler,
@@ -50,6 +51,9 @@ router.post('/portal', billingLimiter, portalHandler);
 // Back from Checkout: the subscription Stripe has, recorded at once (docs/API.md "Plans and
 // billing"); no verified email, as paying needs none
 router.post('/sync', billingLimiter, syncBillingHandler);
+// "Cancel and refund" (docs/API.md "Refunds"): the first payment back within 14 days, the plan
+// ended now; no verified email, as whoever paid can always cancel
+router.post('/refund', billingLimiter, refundPlanHandler);
 // A year of a plan as a gift (docs/API.md "Gifts"): a one-off payment
 router.post('/gift-checkout', verified, billingLimiter, giftCheckoutHandler);
 

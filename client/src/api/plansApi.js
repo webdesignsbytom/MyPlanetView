@@ -32,6 +32,10 @@ export const getBilling = () => {
 // records it, rather than waiting for Stripe's notice -> the billing view, as getBilling. One
 // request however many times it's asked while it's on its way.
 let syncOnItsWay = null;
+// "Cancel and refund" (docs/API.md "Refunds"): the first payment back, the plan ended now.
+// -> `{ billing, refunded: { amount, currency } }`
+export const refundPlan = () => data(client.post(`${BILLING_API}/refund`, withCurrency({})));
+
 export const syncBilling = () => {
   syncOnItsWay ??= data(client.post(`${BILLING_API}/sync`, withCurrency({}))).finally(() => {
     syncOnItsWay = null;

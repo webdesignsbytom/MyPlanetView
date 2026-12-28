@@ -216,10 +216,13 @@ Since 28 Dec 2026 every change is charged at once. A founding member keeps the f
 | --- | --- | --- |
 | They cancel | Nothing more is charged; nothing is refunded | Kept to the end of the time paid for, then Economy |
 | A payment fails | Stripe tries again | Kept while Stripe tries; Economy if Stripe gives up |
-| You refund a plan payment in Stripe | The money goes back | **Carries on**: cancel the subscription in Stripe too, or they keep the plan |
-| You refund a gift | The money goes back | Before it's used, the code stops working; after, the year carries on unless you end it in admin |
+| They ask for a refund within 14 days of their first payment for a plan or extra maps | You refund that payment in full, by hand in Stripe | **Carries on until you cancel it too**: in Stripe, cancel the subscription immediately, not at the end of the period, and they're on Economy at once |
+| They ask after those 14 days, or about a renewal | Not refunded (the terms), unless consumer law says otherwise | Runs to the end of the time paid for, if they cancel |
+| A gift, within 14 days of buying it and not yet redeemed | You refund it in full, by hand in Stripe | The code stops working at once. A redeemed gift isn't refunded |
 | They delete their account | The subscription is cancelled at once; nothing is refunded | Gone with the account |
 | A founding member leaves | – | Their place stays counted; if they come back, they pay the usual price |
+
+The refund rules are in the terms ("Refunds"). Members can't refund themselves: they ask by email or the contact page, and you refund in Stripe's dashboard. Stripe keeps its fee on a refunded payment.
 
 Pausing gets turned off in the live Stripe account (GO-LIVE.md, step 32), so members can't pause. If a plan ever is paused, it counts as Economy until it's resumed.
 

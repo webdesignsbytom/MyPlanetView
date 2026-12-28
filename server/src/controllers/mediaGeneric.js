@@ -8,6 +8,7 @@ import { deleteOrphanStreamVideos } from '../services/stream/videos.js';
 import { continueApprovedCopies } from '../services/travel/travelCopies.js';
 import { purgeExpiredMapBin } from '../services/travel/mapBin.js';
 import { refreshChallenges } from '../services/travel/challenges.js';
+import { giveDueReferralRewards } from '../services/billing/referrals.js';
 import {
   mintUploadUrl,
   signDownloadUrl,
@@ -93,8 +94,9 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
   // and print file of orders finished 60 days ago; paid orders Printful doesn't have yet, sent again.
   // And maps deleted over 30 days ago, with their files (the bin: docs/API.md "Deleting a map"),
   // and every friends challenge's board worked out again, the finished ones settled (docs/history/HISTORY.md
-  // job 23: ranks move even when nobody looks)
-  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldTripOffers, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent, binnedMapsDeleted, challengesRefreshed] =
+  // job 23: ranks move even when nobody looks). And the invite months whose friend's first payment is
+  // past its 14 days, unrefunded (docs/API.md "Give a month, get a month")
+  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldTripOffers, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent, binnedMapsDeleted, challengesRefreshed, inviteMonthsGiven] =
     await Promise.all([
       purge('rate-limit', deleteExpiredRateLimits),
       purge('event', () => deleteOldEvents()),
@@ -113,6 +115,7 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
       purge('shop-resend', () => resendPaidShopOrders({ budgetMs: 15000 })),
       purge('map-bin', () => purgeExpiredMapBin({ budgetMs: 15000 })),
       purge('challenges', () => refreshChallenges({ budgetMs: 15000 })),
+      purge('invite-month', () => giveDueReferralRewards({ budgetMs: 15000 })),
     ]);
   const purged = {
     expiredRateLimits,
@@ -132,6 +135,7 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
     shopOrdersResent,
     binnedMapsDeleted,
     challengesRefreshed,
+    inviteMonthsGiven,
   };
 
   // Each run recorded, and a failure emails the admins (services/system/cronRuns.js; the audit,

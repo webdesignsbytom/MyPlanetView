@@ -23,6 +23,7 @@ import { getDb } from './store';
 import { promoTrialFor } from './promoCodes';
 import { hasPaidForPlan, runningTrial, trialChoices, trialDaysLeft } from '@/utils/plans/trials';
 import { accountFoundingView, dropPlace } from './foundingPlaces';
+import { forgetCharges, refundOfferOf } from './planRefunds';
 import { dealFor, keptDealOf } from './dealOffers';
 import { trialRefusalOf } from './trialCards';
 import { DAY_MS } from '@/utils/functions/time';
@@ -281,6 +282,7 @@ export function setMockPlan(userId, choice, extraMaps) {
   const user = db.users.find((u) => u.id === userId);
   if (user) user.paidForPlanAt = null;
   dropPlace(userId);
+  forgetCharges(userId);
   const paidPlan = choice === 'REGULAR' || choice === 'PREMIUM' ? choice : null;
   if (paidPlan || extraMaps > 0) {
     db.subscriptions.push({
@@ -412,6 +414,8 @@ export function billingView(userId, ask = {}) {
     // A special offer (HISTORY.md job 22): running, or the one the subscription took
     deal: dealFor(userId, { live: isLive(sub), currency }),
     dealKept: keptDealOf(sub, { live: isLive(sub) }),
+    // "Cancel and refund" (docs/API.md "Refunds"): `{ until }`, or null
+    refund: refundOfferOf(userId, sub),
     includedMaps: INCLUDED_MAPS,
     freeEconomyMaps: FREE_ECONOMY_MAPS,
     extraMapsPaid: extraMapsPaid(userId),

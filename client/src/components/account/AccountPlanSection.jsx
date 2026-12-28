@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 // Api
-import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial, syncBilling } from '@/api/plansApi';
+import { changePlan, getBilling, openBillingPortal, refundPlan, setExtraMaps, startCheckout, startTrial, syncBilling } from '@/api/plansApi';
 import { createMap } from '@/api/travelApi';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
@@ -10,6 +10,8 @@ import { goToAccountSection } from '@/hooks/useAccountSection';
 import { mapPath } from '@/utils/constants/routes';
 // Components
 import Button from '@/components/common/Button';
+import ConfirmModal from '@/components/modals/ConfirmModal';
+import useConfirmAction from '@/hooks/useConfirmAction';
 import InlineAlert from '@/components/common/InlineAlert';
 import AppLink from '@/components/common/AppLink';
 import PanelEmptyState from '@/components/map/PanelEmptyState';
@@ -40,6 +42,7 @@ import { trackCheckoutPaid, trackCheckoutStarted, trackTrialCheckout, trackTrial
 import { TRIAL_REFUSED_TEXT, trialStartedText } from '@/utils/plans/trials';
 import { economyAtOnce } from '@/utils/plans/downgrade';
 import { announcePlanChanged } from '@/utils/plans/planEvents';
+import { REFUND_BUTTON, REFUND_TITLE, refundConfirmText, refundOfferText, refundedText } from '@/utils/plans/planRefunds';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // After Stripe's checkout the plan arrives with its webhook: read it again a little later
@@ -185,7 +188,7 @@ function AccountPlanSection() {
       if (next) setBilling(next);
       else await reread();
       forgetMapLists();
-      if (doneText) setNotice(typeof doneText === 'function' ? doneText(next) : doneText);
+      if (doneText) setNotice(typeof doneText === 'function' ? doneText(next, answer) : doneText);
     } catch (err) {
       setError(err.friendlyMessage || 'That didn’t work. Please try again.');
     } finally {
@@ -239,6 +242,23 @@ function AccountPlanSection() {
     );
 
   const manageBilling = () => act(() => openBillingPortal());
+
+  // "Cancel and refund" (28 Dec 2026, docs/API.md "Refunds"): asked first, as it can't be undone
+  const { confirmAction, modalOpen, modalContent, handleModalConfirm, setModalOpen } = useConfirmAction();
+  const askRefund = () =>
+    confirmAction({
+      header: `${REFUND_BUTTON}?`,
+      message: refundConfirmText(billing),
+      action: () =>
+        act(
+          async () => {
+            const answer = await refundPlan();
+            announcePlanChanged();
+            return answer;
+          },
+          (next, answer) => refundedText(answer?.refunded),
+        ),
+    });
 
   // Economy (24 Dec 2026, the user's wish), asked about first in PlanChoices: with extra maps paid
   // for, the plan line goes now and they carry on, on the interval they're paid on; else Stripe's
@@ -355,7 +375,35 @@ function AccountPlanSection() {
               </AccountRow>
             </section>
           ) : null}
+
+          {billing.refund ? (
+            <section aria-labelledby='refund-plan-heading' data-plan-part='refund'>
+              <AccountRow
+                id='refund'
+                title={REFUND_TITLE}
+                headingId='refund-plan-heading'
+                action={
+                  <Button small danger busy={busy} disabled={!billing.paymentsEnabled} onClick={askRefund}>
+                    {REFUND_BUTTON}
+                  </Button>
+                }
+              >
+                <p>{refundOfferText(billing.refund)}</p>
+              </AccountRow>
+            </section>
+          ) : null}
         </div>
+      ) : null}
+
+      {modalOpen ? (
+        <ConfirmModal
+          header={modalContent.header}
+          message={modalContent.message}
+          confirmLabel={REFUND_BUTTON}
+          danger
+          onConfirm={handleModalConfirm}
+          onClose={() => setModalOpen(false)}
+        />
       ) : null}
     </div>
   );

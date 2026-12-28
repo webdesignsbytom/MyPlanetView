@@ -1,12 +1,13 @@
 // Give a month, get a month (docs/API.md "Give a month, get a month"): a member's own invite
-// code, the friend's free month (every code's offer), and the member's month once the friend
-// pays (their subscription first active, from the webhook): a credit off a paying member's
-// next invoice, else a month of a plan, at most twelve a year, once per friend.
+// code, the friend's free month (every code's offer), and the member's month once the friend's
+// first payment is past its 14 days (the daily job; none if they took "Cancel and refund"): a
+// credit off a paying member's next invoice, else a month of a plan, at most twelve a year, once
+// per friend.
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 // A fake Stripe: subscriptions kept in memory, credits recorded. Webhook signing stays the SDK's.
-const fake = vi.hoisted(() => ({ calls: [], subscriptions: new Map() }));
+const fake = vi.hoisted(() => ({ calls: [], subscriptions: new Map(), creditFails: false }));
 
 vi.mock('stripe', async (importOriginal) => {
   const actual = await importOriginal();
@@ -18,7 +19,10 @@ vi.mock('stripe', async (importOriginal) => {
     constructor(key) {
       this.key = key;
       this.customers = {
-        createBalanceTransaction: record('customers.createBalanceTransaction', (customer, params) => ({ id: `cbtxn_${fake.calls.length}`, customer, ...params })),
+        createBalanceTransaction: record('customers.createBalanceTransaction', (customer, params) => {
+          if (fake.creditFails) throw Object.assign(new Error('An error occurred with our connection to Stripe.'), { type: 'StripeConnectionError' });
+          return { id: `cbtxn_${fake.calls.length}`, customer, ...params };
+        }),
       };
       this.subscriptions = { retrieve: record('subscriptions.retrieve', (id) => fake.subscriptions.get(id)) };
     }
@@ -44,6 +48,7 @@ Object.assign(process.env, {
 const { default: Stripe } = await import('stripe');
 const { default: app } = await import('../../src/server.js');
 const { PASSWORD, ORIGIN, anon, cleanUp, data, givePlan, prisma, signUp, testEmail, trackUser } = await import('./helpers.js');
+const { giveDueReferralRewards } = await import('../../src/services/billing/referrals.js');
 
 const RUN = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const eventIds = [];
@@ -51,6 +56,7 @@ let n = 0;
 
 afterAll(async () => {
   await prisma.stripeEvent.deleteMany({ where: { id: { in: eventIds } } });
+  await prisma.planRefund.deleteMany({ where: { stripeSubscriptionId: { startsWith: `sub_it_ref_${RUN}` } } });
   await cleanUp();
 });
 
@@ -89,6 +95,16 @@ async function friendSubscription(friend, status) {
 
 const referralOf = async (member) => data(await member.agent.get('/api/users/referral')).referral;
 
+/** The friend's first payment, `days` ago. */
+const paidDaysAgo = (friend, days) =>
+  prisma.subscriptionRun.updateMany({ where: { userId: friend.user.id }, data: { chargedAt: new Date(Date.now() - days * 86400000) } });
+
+/** The friend's 14 days over, and the daily job run. */
+async function fourteenDaysOn(friend) {
+  await paidDaysAgo(friend, 15);
+  return giveDueReferralRewards();
+}
+
 describe('give a month, get a month', () => {
   let member;
   let code;
@@ -121,7 +137,7 @@ describe('give a month, get a month', () => {
     expect((await admin.agent.patch(`/api/users/admin/promo-codes/${own.id}`).send({ active: false })).status).toBe(404);
   });
 
-  it('gives the member a month of Business when a friend pays, once per friend', async () => {
+  it('gives the member a month of Business once a paying friend’s 14 days are over, once per friend', async () => {
     const friend = await friendWith(code, 'Fern Friend');
     expect(await prisma.profile.findUnique({ where: { userId: friend.user.id } })).toMatchObject({ promoCodeId: expect.any(String) });
     expect(await referralOf(member)).toMatchObject({ friendsJoined: 1, friendsPaid: 0 });
@@ -130,22 +146,33 @@ describe('give a month, get a month', () => {
     await friendSubscription(friend, 'trialing');
     expect(await prisma.referralReward.count({ where: { referrerId: member.user.id } })).toBe(0);
 
-    // Their first payment: a month of Business for the member, a complimentary membership
+    // Their first payment: the month waits out their 14 days to change their mind
     await friendSubscription(friend, 'active');
+    expect(await prisma.referralReward.count({ where: { referrerId: member.user.id } })).toBe(0);
+    expect(await referralOf(member)).toMatchObject({ friendsJoined: 1, friendsPaid: 1, monthsWaiting: 1, monthsEarned: 0 });
+    // Still in them: nothing from the daily job
+    await paidDaysAgo(friend, 13);
+    await giveDueReferralRewards();
+    expect(await prisma.referralReward.count({ where: { referrerId: member.user.id } })).toBe(0);
+
+    // Over: a month of Business for the member, a complimentary membership
+    await fourteenDaysOn(friend);
     const billing = data(await member.agent.get('/api/billing'));
     expect(billing).toMatchObject({ plan: 'REGULAR', source: 'COMPLIMENTARY' });
     const [grant] = await prisma.planGrant.findMany({ where: { userId: member.user.id } });
     expect(grant).toMatchObject({ plan: 'REGULAR', reason: 'A friend joined' });
     expect((grant.endsAt - grant.startsAt) / 86400000).toBeGreaterThanOrEqual(28);
-    expect(await referralOf(member)).toMatchObject({ friendsJoined: 1, friendsPaid: 1, monthsEarned: 1, monthsLeftThisYear: 11 });
+    expect(await referralOf(member)).toMatchObject({ friendsJoined: 1, friendsPaid: 1, monthsWaiting: 0, monthsEarned: 1, monthsLeftThisYear: 11 });
 
-    // The same again (another event, a renewal): nothing more
+    // The same again (another event, a renewal, the job the next day): nothing more
     await friendSubscription(friend, 'active');
+    await giveDueReferralRewards();
     expect(await prisma.referralReward.count({ where: { referrerId: member.user.id } })).toBe(1);
 
     // A second friend: the month runs on after the first
     const second = await friendWith(code, 'Sage Friend');
     await friendSubscription(second, 'active');
+    await fourteenDaysOn(second);
     const grants = await prisma.planGrant.findMany({ where: { userId: member.user.id }, orderBy: { startsAt: 'asc' } });
     expect(grants).toHaveLength(2);
     expect(grants[1].startsAt.getTime()).toBe(grants[0].endsAt.getTime());
@@ -161,7 +188,15 @@ describe('give a month, get a month', () => {
     fake.calls.length = 0;
     await friendSubscription(friend, 'active');
     // Paying, they count as joined (the card never says 0 joined and 1 paid)
-    expect(await referralOf(payer)).toMatchObject({ friendsJoined: 1, friendsPaid: 1 });
+    expect(await referralOf(payer)).toMatchObject({ friendsJoined: 1, friendsPaid: 1, monthsWaiting: 1 });
+    expect(fake.calls.filter((c) => c.name === 'customers.createBalanceTransaction')).toHaveLength(0);
+    // Stripe doesn't take it the first day: tried again the next
+    fake.creditFails = true;
+    await fourteenDaysOn(friend);
+    expect(await prisma.referralReward.findFirst({ where: { referrerId: payer.user.id } })).toMatchObject({ kind: 'CREDIT', appliedAt: null });
+    fake.creditFails = false;
+    fake.calls.length = 0;
+    await giveDueReferralRewards();
     const credits = fake.calls.filter((c) => c.name === 'customers.createBalanceTransaction');
     expect(credits).toHaveLength(1);
     const [customer, params, options] = credits[0].args;
@@ -179,9 +214,24 @@ describe('give a month, get a month', () => {
     });
     const friend = await friendWith(busyCode, 'Late Friend');
     await friendSubscription(friend, 'active');
+    await fourteenDaysOn(friend);
     expect(await prisma.referralReward.findUnique({ where: { friendId: friend.user.id } })).toMatchObject({ kind: 'CAPPED' });
     expect(await prisma.planGrant.count({ where: { userId: busy.user.id } })).toBe(0);
     expect(await referralOf(busy)).toMatchObject({ monthsEarned: 12, monthsLeftThisYear: 0, friendsPaid: 13 });
+  });
+
+  it('gives nothing for a friend who took "Cancel and refund"', async () => {
+    const giver = await signUp('Gale Giver');
+    const giversCode = data(await giver.agent.post('/api/users/referral')).referral.code;
+    const friend = await friendWith(giversCode, 'Remy Refunded');
+    await friendSubscription(friend, 'active');
+    expect(await referralOf(giver)).toMatchObject({ friendsPaid: 1, monthsWaiting: 1 });
+    await prisma.planRefund.create({
+      data: { userId: friend.user.id, stripeSubscriptionId: `sub_it_ref_${RUN}_${friend.user.id.slice(0, 8)}`, amount: 599, currency: 'GBP', refundedAt: new Date() },
+    });
+    await fourteenDaysOn(friend);
+    expect(await prisma.referralReward.count({ where: { referrerId: giver.user.id } })).toBe(0);
+    expect(await referralOf(giver)).toMatchObject({ friendsJoined: 1, friendsPaid: 0, monthsWaiting: 0, monthsEarned: 0 });
   });
 
   it('goes in "Your data"', async () => {

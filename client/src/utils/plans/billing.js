@@ -20,7 +20,8 @@ import { pluralWord } from '@/utils/functions/plural';
 const ENDED_STATUSES = ['canceled', 'incomplete_expired'];
 // Days to change your mind after a first payment for a plan or extra maps, with a full
 // refund (the user's choice, 16 Nov 2026; the terms' "14 days to change your mind").
-// Refunds are made by hand in Stripe's dashboard.
+// "Cancel and refund" on the account page gives it back (28 Dec 2026; docs/API.md "Refunds"): the
+// server's utils/planRefunds.js has the same 14.
 export const REFUND_DAYS = 14;
 
 export const hasSubscription = (billing) => Boolean(billing?.status) && !ENDED_STATUSES.includes(billing.status);
