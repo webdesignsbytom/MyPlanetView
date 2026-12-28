@@ -6,9 +6,9 @@
   "stamp": ["Bine ați venit", "Moldova"],
   "summary": "Vast wine cellars, a cliffside cave monastery and quiet farming villages.",
   "overview": [
-    "Wine is what brings most visitors to Moldova, a landlocked stretch of rolling hills, vineyards and orchards between Romania and Ukraine. Under the village of Mileștii Mici, old limestone quarries have become cellars holding well over a million bottles along some 200 km of tunnels; at Cricova, just north of Chișinău, a little electric train runs through underground streets named after the wines stored in them. Orheiul Vechi, about an hour's drive north of the capital, has a monastery dug into a limestone cliff above a tight loop of the Răut river, with the village of Butuceni below.",
-    "Chișinău is a city of wide Soviet-era avenues, leafy parks and a big central market, and the base for most trips. Further afield, Soroca's round stone fortress guards the Dniester in the north, the monasteries of Saharna and Țipova sit in wooded gorges above the same river, and in the south the Gagauz, Orthodox Christians who speak a Turkic language, have their own autonomous region around Comrat. Minibuses (rutiere) link most towns from Chișinău's bus stations; trains are few and slow, so many visitors hire a driver or join a winery tour. Cards work in the capital, but carry lei in the countryside.",
-    "The land east of the Dniester, Transnistria, has been run by its own authorities since the early 1990s, with their own currency and checkpoints on the roads in. No UN member recognises them, and Moldova's government has no control there. Several governments advise against travel to Transnistria, so check your own government's current advice before going."
+    "Wine is what brings most visitors to Moldova, a landlocked stretch of rolling hills, vineyards and orchards between Romania and Ukraine. Under the village of Mileștii Mici, old limestone galleries have become cellars holding well over a million bottles along some 200 km of tunnels; at Cricova, just north of Chișinău, some 120 km of underground roads are named after the wines stored in them. Orheiul Vechi, about 60 km north-east of the capital, has a monastery dug into a limestone cliff above a tight loop of the Răut river, beside the village of Butuceni.",
+    "Chișinău is a post-Soviet city of big parks and a central market that runs over two city blocks, and the base for most trips. Further afield, Soroca's round stone fortress guards the Dniester in the north, the monasteries of Saharna and Țipova sit in nature reserves above the same river, and in the south the Gagauz, Orthodox Christians who speak a Turkic language, have their own autonomous region around Comrat. Minibuses (rutiere) link most towns from Chișinău's bus stations; buses are the most reliable way round, and winery and monastery tours leave from the capital. Cards work in the capital, but carry lei in the countryside.",
+    "The land east of the Dniester, Transnistria, has been run by its own authorities since the early 1990s, with their own currency and checkpoints on the roads in. No UN member recognises them, and Moldova's government has no control there. The UK government advises against all travel to Transnistria, so check your own government's current advice before going."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "good", "best", "best", "good", "good", "best", "best", "good", "good"],
@@ -16,79 +16,78 @@
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Grey skies, short days and snow in most years. Christmas is a public holiday twice, on 25 December and 7 January, and carol singers go from door to door. The cellars stay open, and feel no colder underground than in summer."
+        "text": "Grey skies, short days and snow in most years. Christmas is a public holiday twice, on 25 December and 7 January, and carol singers go from door to door. Underground, the cellars feel no colder than in summer."
       },
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Chilly in March; April warms quickly as the orchards blossom and the hills turn green, and families gather for Orthodox Easter. May is warm and fresh, one of the nicest months for walking at Orheiul Vechi."
+        "text": "Chilly in March, with snow possible into early April; April warms up, and Orthodox Easter falls in April or May. May is warm and fresh, one of the nicest months for walking at Orheiul Vechi."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Afternoons are often near 30°C, with sudden thunderstorms and dusty country roads. Markets fill with cherries and apricots, then melons, and two national holidays come at the end of August."
+        "text": "Afternoons usually reach 26–29°C, with sudden thunderstorms, above all in June and July. Two national holidays come at the end of August."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "The grape harvest runs through September into October, the vineyards turn gold, and days stay mild until late October. National Wine Day falls at the start of October. November is cold, damp and often foggy."
+        "text": "It is the season of the grape harvest, and days stay mild until the first cold days of November, or sometimes late October. National Wine Day falls at the start of October. November turns cold, with grey skies and little sun."
       }
     ],
-    "weather": "Four distinct seasons, as in much of eastern Europe. In Chișinău, summer days usually reach 26–29°C, and heatwaves can pass 35°C; winter days hover around freezing, nights fall to −5°C or lower, and snow comes most years. Rainfall is modest, about 550 mm a year, falling mostly in late-spring and summer thunderstorms. The deep wine cellars stay at about 12–14°C whatever the season.",
+    "weather": "Four distinct seasons, as in much of eastern Europe. In Chișinău, summer days usually reach 26–29°C, and heatwaves can pass 35°C; winter days hover just above freezing, nights average −3 to −4°C in January and February, and snow comes most years. Rainfall is modest, about 550 mm a year, falling mostly in late-spring and summer thunderstorms. The deep wine cellars stay at about 12–14°C whatever the season.",
     "festivals": [
       {
         "name": "Mărțișor",
         "place": "Across Moldova",
         "when": "1 March",
         "months": [3],
-        "text": "People give one another small tokens tied with red and white thread to welcome spring, and pin them to their clothes for much of March. Chișinău also holds the Mărțișor music festival in the first days of the month."
+        "text": "People give one another small tokens tied with red and white thread to welcome spring, and pin them to their clothes for the first part of March."
       },
       {
         "name": "Orthodox Easter and Paștele Blajinilor",
         "place": "Across Moldova",
         "when": "Usually in April or early May (2 May in 2027), with Paștele Blajinilor eight days later",
         "months": [4, 5],
-        "text": "Easter brings midnight church services, dyed eggs and a sweet bread called pască. On Paștele Blajinilor, a public holiday on a Monday, families gather at their relatives' graves to share food and wine in their memory."
+        "text": "Easter brings midnight church services, dyed eggs and a cheese-filled Easter cake called pască. On Paștele Blajinilor, a public holiday on a Monday, families gather at their relatives' graves to share a meal in their memory."
       },
       {
-        "name": "Independence Day and Our Language Day",
+        "name": "Independence Day and Romanian Language Day",
         "place": "Across Moldova",
         "when": "27 and 31 August",
         "months": [8],
-        "text": "Two public holidays a few days apart: independence from the Soviet Union in 1991, then a day for the national language (Limba noastră, “our language”), with concerts in Chișinău's central square."
+        "text": "Two public holidays a few days apart: independence from the Soviet Union in 1991, then Romanian Language Day, called Limba noastră (“our language”) from 1994 to 2023."
       },
       {
         "name": "National Wine Day",
         "place": "Chișinău",
         "when": "Usually the first weekend of October",
         "months": [10],
-        "text": "Wineries large and small set up stalls in the centre of the capital for two days of tastings, folk music and dancing as the harvest ends."
+        "text": "For two days, wineries open their doors and the capital's streets fill with food, wine, music and dancing to celebrate the harvest."
       }
     ]
   },
   "culture": {
-    "greetings": "A handshake is the usual greeting between men; women often greet friends with a kiss on the cheek, and a man waits for a woman to offer her hand. “Bună ziua” works in any shop or office, and “Salut” among friends. Many people switch easily between Romanian and Russian: start in Romanian and follow the other person's lead.",
+    "greetings": "“Bună ziua” works in any shop or office, and “Salut” among friends. Many people switch easily between Romanian and Russian: start in Romanian and follow the other person's lead.",
     "etiquette": [
-      "Guests are fed generously, often with home-made wine. Accept at least a little, and leave some food on your plate when you've had enough, or it will be refilled.",
-      "Shoes come off just inside the front door of a home, and hosts usually offer slippers.",
-      "In churches and monasteries, women cover their hair and wear a skirt below the knee, and men take their hats off. Wraps are often lent at the door.",
-      "Toasts are made with “Noroc!” (“Good luck!”), looking the other person in the eye.",
+      "Guests can expect a long, generous meal, often with home-made wine.",
+      "In churches and monasteries, conservative dress is a must: no shorts, and women cover their hair.",
+      "Toasts are made with “Noroc!” (“Good luck!”).",
       "Ask before photographing people in villages, and before taking pictures inside a church."
     ],
-    "tipping": "About 10% in Chișinău's restaurants and cafés, left in cash. Elsewhere, and in taxis, rounding up is enough.",
-    "dress": "Casual, in layers. Take a warm top on cellar tours, which stay at about 12°C even in August, shoes that can cope with dusty or muddy country paths, and something to cover your shoulders, knees and, for women, hair in monasteries.",
+    "tipping": "Moldovans aren't used to tipping, so it isn't expected, though a small tip for good service is a kind gesture.",
+    "dress": "Casual, in layers. Take a warm top on cellar tours, which stay at about 12–14°C all year, and for monasteries trousers or a skirt rather than shorts and, for women, something to cover the hair.",
     "food": [
       {
         "name": "Mămăligă and tochitură",
-        "text": "A stiff maize porridge, served with crumbled brânză (sheep's cheese) and sour cream, and often with tochitură, pieces of pork fried in a garlicky sauce and topped with a fried egg."
+        "text": "A stiff maize porridge, served with crumbled brânză (sheep's cheese) and sour cream, and often with tochitură, small pieces of pork cooked in their own fat, often with garlic, and served with a fried egg."
       },
       {
         "name": "Plăcinte",
-        "text": "Thin pastry folded or coiled around cheese, potato, cabbage or pumpkin, then baked or fried. Sold on every street, and made at home when guests come."
+        "text": "Thin pastry filled with soft cheese, potato, cabbage or apples, often deep-fried."
       },
       {
         "name": "Zeamă",
-        "text": "Chicken soup with home-made noodles, soured with borș (fermented bran) and flavoured with lovage. Moldovans swear by it after a long night."
+        "text": "A thin chicken soup with home-made egg noodles and finely chopped vegetables and herbs, one of the sour soups made with borș (fermented bran)."
       },
       {
         "name": "Fetească and Rara Neagră",
@@ -96,12 +95,12 @@
       },
       {
         "name": "Divin",
-        "text": "Moldova's grape brandy, aged in oak barrels like cognac, and a usual gift to take home."
+        "text": "Moldova's brandy, distilled from wine: its name is short for distilat de vin."
       }
     ],
     "phrases": {
       "language": "Romanian",
-      "intro": "Romanian is the official language and Russian is widely spoken, especially by older people, in the north around Bălți and in the south. Younger people in Chișinău often speak English.",
+      "intro": "Romanian is the official language, and Russian is widely spoken. In Chișinău, younger people are much more likely than older ones to speak some English.",
       "items": [
         { "phrase": "Bună ziua", "say": "BOO-nuh ZEE-wah", "meaning": "Hello; good day" },
         { "phrase": "Mulțumesc", "say": "mool-tsoo-MESK", "meaning": "Thank you" },
@@ -130,7 +129,7 @@
       },
       {
         "key": "plugs",
-        "text": "Types C and F (two round pins), 220 V",
+        "text": "Types C and F (two round pins), 220–230 V",
         "sources": [
           { "property": "P2853", "values": ["Q1378312", "Q1123613"] },
           { "property": "P2884", "values": ["220"] }

@@ -1,8 +1,8 @@
 {
   "code": "GB",
   "slug": "united-kingdom",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-26",
   "stamp": ["Welcome", "United Kingdom"],
   "summary": "Free museums, castles and cathedrals, wild hills and coasts, and a pub in every village.",
   "overview": [

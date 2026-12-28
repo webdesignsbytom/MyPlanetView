@@ -356,6 +356,7 @@ export const EVENT_MESSAGES = {
   noSubscription: `You don't have a subscription to change yet. Choose a plan to start one.`,
   cancelInPortal: `To stop paying altogether, cancel from the billing portal.`,
   extraMapsAfterFreeMonth: `Extra maps can be added once your free trial ends.`,
+  subscriptionPaused: `Your plan is paused. Resume it under Manage billing first.`,
   subscriptionNotCancelled: `We couldn't cancel your subscription just now, so your account hasn't been deleted. Please try again in a few minutes.`,
   noBillingAccount: `There's no billing account yet. Choose a plan first.`,
   invalidPortalFlow: `The billing page opens as it is, or with flow "cancel" to stop your plan.`,

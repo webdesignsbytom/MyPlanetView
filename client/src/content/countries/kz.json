@@ -6,100 +6,99 @@
   "stamp": ["Sälem", "Qazaqstan", "Qosh keldiniz"],
   "summary": "The world's largest landlocked country: open steppe, Almaty's mountain lakes and Astana's skyline.",
   "overview": [
-    "Kazakhstan is the largest landlocked country in the world, and most of it is open steppe and semi-desert, with mountains along its southern and eastern edges. Almaty, the biggest city and the capital until 1997, lies at the foot of the snowy Trans-Ili Alatau, with leafy streets, Soviet-era buildings and the Green Bazaar. The Medeu ice rink and the Shymbulak ski area are half an hour up the valley above it, and Big Almaty Lake, a turquoise reservoir among peaks, is close by. Longer trips east from Almaty reach Charyn Canyon, the Kolsai lakes, and Kaindy, a lake where the trunks of drowned spruce trees rise out of the water.",
-    "Astana, the capital, was built up on the northern steppe from the late 1990s, with landmarks such as the Baiterek tower and Khan Shatyr, a shopping centre inside a giant see-through tent. In the south, Turkistan has the mausoleum of Khoja Ahmed Yasawi, a 14th-century shrine with a turquoise dome. In the far west, Mangystau has white chalk cliffs, canyons and underground mosques cut into the rock. Distances are huge, Almaty and Astana alone being about a thousand kilometres apart, so long journeys mean overnight trains or domestic flights. Russian is the everyday language of the cities, and little English is spoken outside hotels and tourist businesses."
+    "Kazakhstan is the largest landlocked country in the world, and most of it is steppe, semi-desert and desert, with mountains along its southern and eastern edges. Almaty, the biggest city and the capital until 1997, lies at the foot of the snowy Trans-Ili Alatau, with leafy streets, Soviet-era buildings and the Green Bazaar. The Medeu ice rink and the Shymbulak ski area are up the Medeu valley above it, and Big Almaty Lake, a turquoise reservoir among peaks, lies about 15 km to the south. Longer trips east from Almaty reach Charyn Canyon, the Kolsai lakes, and Kaindy, a lake where the trunks of drowned spruce trees rise out of the water.",
+    "Astana, the capital, was built up on the northern steppe from the late 1990s, with landmarks such as the Baiterek tower and Khan Shatyr, a shopping centre inside a giant see-through tent. In the south, Turkistan has the mausoleum of Khoja Ahmed Yasawi, a shrine begun in 1389 and never finished, its dome covered in green glazed tiles. In the far west, Mangystau has desert plateaus and underground mosques cut into the rock. Distances are huge, Almaty and Astana alone being about a thousand kilometres apart, so long journeys mean overnight trains or domestic flights. Russian is the everyday language of the cities, and English is spoken in many tourist businesses and by some younger people in the big cities."
   ],
   "whenToGo": {
-    "stripLabel": "Almaty and the mountains of the south-east, where most visitors go. The northern steppe and the hot south differ, and each has a strip of its own below.",
-    "months": ["good", "good", "good", "good", "best", "best", "best", "best", "best", "good", "good", "good"],
+    "stripLabel": "Almaty and the mountains of the south-east. The northern steppe and the hot south differ, and each has a strip of its own below.",
+    "months": ["good", "good", "good", "best", "best", "best", "best", "best", "best", "good", "good", "good"],
     "seasons": [
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Nauryz comes in March, as the snow melts and the roads turn muddy. In April and May wild tulips flower on the southern steppe, and Almaty is green, warm and sometimes wet, while snow still lies on the high passes."
+        "text": "Nauryz comes in March, and spring weather is changeable, with strong winds. April and May are among the best months in Almaty, mild and sometimes wet, with highs of about 18–23°C."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "The mountains open up for hiking, and the high lakes are at their best. Almaty reaches about 30°C, the north is warm and green, and the south and the deserts are hot, often near 40°C."
+        "text": "The mountains open up for hiking, with a jacket for the cool evenings. Almaty reaches about 30°C, the north is pleasantly warm, and the south and the deserts are hot, with peaks around 40°C."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September is clear and golden, with apples and melons in the markets. The cold comes early: snow can fall in the north by late October, and November is grey across most of the country."
+        "text": "September is Almaty's driest month, and Aport apples are picked in its second half. The cold comes early: in October Astana can drop below −15°C, and from November the north is in winter."
       },
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Long and fierce in the north, where Astana's nights can fall below −30°C and the wind makes it feel colder. Almaty is milder but still below freezing, with smog on still days; Shymbulak has skiing from about December to March."
+        "text": "Long and fierce in the north, where Astana's nights can fall below −30°C and the wind makes it feel colder. Almaty is milder but still below freezing, and has a problem with air pollution; Shymbulak has skiing from about November to April."
       }
     ],
-    "weather": "One of the most continental climates anywhere, a long way from any ocean: hot summers, bitter winters and little rain. Astana has January averages around −14°C and summer days of 25–30°C. Almaty, sheltered by the mountains, is milder, around −5°C in January and 30°C in July, and gets most of its rain in spring. The south, around Shymkent and Turkistan, has the shortest winters and the hottest summers.",
+    "weather": "One of the most continental climates anywhere, a long way from any ocean: hot summers, bitter winters and little rain. Astana has January averages around −14°C and summer days of about 25–27°C. Almaty, at the foot of the mountains, is milder, around −4°C in January and 30°C in July, and gets most of its rain in spring. The south, around Shymkent and Turkistan, has the mildest winters and hot summers, reaching about 40°C on the hottest days.",
     "festivals": [
       {
         "name": "Orthodox Christmas",
         "place": "Across Kazakhstan",
         "when": "7 January",
         "months": [1],
-        "text": "A public holiday kept by the country's large Russian Orthodox community, with services in the cathedrals of Almaty and Astana."
+        "text": "A public holiday for the Russian Orthodox, about a quarter of the people."
       },
       {
         "name": "Nauryz",
         "place": "Across Kazakhstan",
         "when": "21–23 March, with public holidays",
         "months": [3],
-        "text": "The biggest holiday of the year, welcoming spring and the new year. Yurts go up in city squares, families cook nauryz kozhe, a soup of seven ingredients, and there are concerts, horse games and wrestling."
+        "text": "A holiday welcoming spring and the new year. Families cook nauryz kozhe, the traditional dish of the new year."
       },
       {
         "name": "Kurban Ait (Eid al-Adha)",
         "place": "Across Kazakhstan",
-        "when": "About ten weeks after Ramadan ends: in 2027, in May",
+        "when": "On the 10th of Dhu'l-Hijja in the Islamic calendar: in 2027, about mid-May",
         "months": [5],
-        "text": "Families slaughter a sheep and share the meat with relatives, neighbours and those in need; the first day is a public holiday."
+        "text": "Families sacrifice an animal and share the meat with relatives, friends and the poor; the first day is a public holiday."
       },
       {
         "name": "Capital Day",
         "place": "Astana",
         "when": "6 July",
         "months": [7],
-        "text": "Astana's birthday and a public holiday, with concerts on the main boulevards and fireworks over the city at night."
+        "text": "Astana's city day and a public holiday, with concerts and, at night, fireworks over the Yessil River."
       },
       {
         "name": "Independence Day",
         "place": "Across Kazakhstan",
         "when": "16 December",
         "months": [12],
-        "text": "Kazakhstan declared independence on this day in 1991, the last of the Soviet republics to do so. A public holiday, with concerts and fireworks."
+        "text": "Kazakhstan declared independence on this day in 1991, the last of the Soviet republics to do so. A public holiday, with concerts of traditional music."
       }
     ],
     "regions": [
       {
         "name": "Astana and the northern steppe",
         "months": ["avoid", "avoid", "avoid", "good", "best", "best", "best", "best", "best", "good", "avoid", "avoid"],
-        "text": "Warm summers with long evenings, good for Astana and for the pine forests and lakes of Burabay, three hours north. From November to March the cold is extreme and the wind bites, and few visitors come."
+        "text": "Warm summers with long evenings, good for Astana and for the pine forests and lakes of Burabay, three hours north. From November to March the cold is extreme and the wind bites."
       },
       {
         "name": "Turkistan, Shymkent and the south",
         "months": ["good", "good", "good", "best", "best", "good", "avoid", "avoid", "best", "best", "good", "good"],
-        "text": "The warmest part of the country, on the old Silk Road. Spring and autumn are pleasant for Turkistan's mausoleum and the ruins of Otrar; July and August are very hot. Winters are short and mild by Kazakh standards, with frosty nights."
+        "text": "The warmest part of the country, on the old Silk Road. Spring and autumn are pleasant for Turkistan's mausoleum and the ruins of Otrar; July and August are very hot. Winters are mild by Kazakh standards, with frosty nights."
       },
       {
         "name": "Mangystau and the west",
-        "text": "A desert region on the Caspian Sea, reached by flying to Aktau. Most trips are by 4×4 into canyons and salt flats, best in spring and autumn; the summers are scorching, and there's little shade."
+        "text": "A desert region on the Caspian Sea, reached by flying to Aktau. Spring and autumn are the best times; in summer Aktau reaches about 32°C by day, and the Ustyurt plateau inland about 35°C."
       }
     ]
   },
   "culture": {
-    "greetings": "\"Sälemetsiz be\" is the polite hello in Kazakh, and \"Zdravstvuyte\" in Russian works everywhere. Men shake hands, sometimes holding the other's hand in both of theirs, and greet older people first. Don't shake hands across a doorway: it's thought to bring a quarrel.",
+    "greetings": "\"Sälemetsiz be\" is the polite hello in Kazakh, and \"Zdravstvuyte\" in Russian works everywhere.",
     "etiquette": [
-      "Hospitality is generous: the table (dastarkhan) is laid with far more than anyone can eat. At a feast, an honoured guest may be offered the boiled sheep's head and is expected to share pieces round the table.",
-      "Tea is poured into small bowls, only half full, so it stays hot and can be topped up. A bowl filled to the brim can be a hint that it's time to leave.",
-      "Bread is treated with respect: don't put it upside down or throw it away.",
-      "Shoes come off at the door of a home, and sit so your feet don't point at anyone.",
-      "People are usually happy to be photographed if you ask first; military sites and border posts are off limits."
+      "Hospitality is generous: guests are given the place of honour at the dastarkhan, the low table where the meal is laid. At a feast, an honoured guest may be offered the boiled sheep's head and is expected to share pieces round the table.",
+      "Tea is served in small bowls and poured only a little at a time, so the host keeps topping it up and the guest always has it hot. A bowl filled to the brim can be a hint that it's time to leave.",
+      "Bread is treated with respect: never tear it with your left hand, pick up any piece that falls, and never waste it.",
+      "Photos are restricted near military sites, border areas, airports and some official buildings, and some large shops don't allow them."
     ],
-    "tipping": "Restaurants in Almaty and Astana often add a service charge of about 10% to the bill; where they don't, leaving about 10% is usual. Tip guides and drivers at the end of a trip.",
-    "dress": "City clothes much as in Europe. For winter in Astana you need serious cold-weather gear: a down coat, hat, gloves and warm boots. In summer, bring sun protection for the steppe and layers for cold nights in the mountains. Cover shoulders and knees in mosques, and women cover their hair.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Outside the big cities especially, women are better off avoiding shorts and miniskirts. For winter in Astana you need serious cold-weather gear: a parka, thermal underwear, gloves and warm boots. In summer, bring sun protection for the steppe and layers for cold nights in the mountains. At religious sites such as Turkistan's mausoleum, shorts aren't allowed, shoulders should be covered, and headscarves are handed out at the door.",
     "food": [
       {
         "name": "Beshbarmak",
@@ -107,34 +106,34 @@
       },
       {
         "name": "Kazy",
-        "text": "Horse-meat sausage made with the rib meat and fat, sliced cold for a feast. Horse meat is prized and served at every celebration."
+        "text": "Horse-meat sausage made with the rib meat, often sliced cold for a festive table. Horse meat is a large part of the diet, and a delicacy."
       },
       {
         "name": "Baursak",
-        "text": "Puffy squares or balls of fried dough, piled on the table at every meal and eaten with tea."
+        "text": "Balls or triangles of fried dough, a little like an unsweetened doughnut, sometimes dipped in tea."
       },
       {
         "name": "Manty",
-        "text": "Large steamed dumplings of minced meat and onion, sometimes with pumpkin, eaten with sour cream or a chilli sauce."
+        "text": "Large steamed dumplings of minced meat and onion, sometimes with pumpkin, eaten with butter, sour cream or an onion sauce."
       },
       {
         "name": "Kumys and shubat",
-        "text": "Fermented mare's milk and fermented camel's milk: slightly fizzy, sour and an acquired taste, sold at roadside stalls and markets in summer."
+        "text": "Fermented mare's milk and fermented camel's milk: both fizzy and sour, and shubat is a staple of the Kazakh summer."
       },
       {
         "name": "Apples",
-        "text": "Wild apples grow in the mountains around Almaty, which is thought to be where the apple came from. Big Aport apples are the city's old pride, at their best in September."
+        "text": "Wild apples grow in the mountains around Almaty, which is thought to be where the apple came from. Big Aport apples are the city's old pride, picked in the second half of September."
       }
     ],
     "phrases": {
       "language": "Kazakh",
       "intro": "Kazakh is written in Cyrillic letters, with a move to Latin letters planned. In the cities many people speak Russian more often than Kazakh, and \"spasibo\" (thank you) is understood everywhere.",
       "items": [
-        { "phrase": "Salemetsiz be (Сәлеметсіз бе)", "say": "sah-leh-met-SIZ beh", "meaning": "Hello (polite)" },
+        { "phrase": "Salemetsiz be (Сәлеметсіз бе)", "say": "sah-leh-met-siz BEH", "meaning": "Hello (polite)" },
         { "phrase": "Rakhmet (Рахмет)", "say": "rakh-MET", "meaning": "Thank you" },
         { "phrase": "Iä / Zhoq (Иә / Жоқ)", "say": "ee-YAH / ZHOHK", "meaning": "Yes / No" },
         { "phrase": "Keshiriniz (Кешіріңіз)", "say": "keh-shee-reen-IZ", "meaning": "Excuse me; sorry" },
-        { "phrase": "Qansha turady? (Қанша тұрады?)", "say": "kahn-SHAH too-rah-DUH", "meaning": "How much is it?" },
+        { "phrase": "Mynau qansha? (Мынау қанша?)", "say": "muh-NAU kahn-SHAH", "meaning": "How much is this?" },
         { "phrase": "Dämdi (Дәмді)", "say": "dam-DEE", "meaning": "Tasty" },
         { "phrase": "Sau bolynyz (Сау болыңыз)", "say": "SOW boh-luh-NUHZ", "meaning": "Goodbye (polite)" }
       ]
@@ -146,7 +145,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Kazakhstani tenge (₸, KZT). Cards and phone payments are widely used in the cities; carry cash in villages.",
+        "text": "Kazakhstani tenge (₸, KZT). Cards are used in shops and restaurants, and ATMs give tenge; keep some cash, as Almaty's buses take cash and some hospitals take only tenge.",
         "sources": [{ "property": "P38", "values": ["Q173751"] }]
       },
       {
@@ -156,7 +155,7 @@
       },
       {
         "key": "plugs",
-        "text": "Types C and F (two round pins), 220 V",
+        "text": "Types C and F (two round pins), 220–230 V",
         "sources": [
           { "property": "P2853", "values": ["Q1378312", "Q1123613"] },
           { "property": "P2884", "values": ["220"] }

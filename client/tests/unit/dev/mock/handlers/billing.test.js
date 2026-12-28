@@ -17,6 +17,16 @@ describe('GET /api/billing', () => {
   });
 });
 
+// Back from Checkout (27 Dec 2026): the server records what Stripe has; mock mode's Checkout made it
+// at once, so it answers the billing view as it is
+describe('POST /api/billing/sync', () => {
+  it('answers the plan as GET /api/billing does, and 401 signed out', async () => {
+    expect((await post('/api/billing/sync', {})).data).toEqual((await get('/api/billing')).data);
+    signOut();
+    expect((await post('/api/billing/sync', {})).status).toBe(401);
+  });
+});
+
 // Prices in each visitor's currency (docs/API.md "Prices in your currency"; job 5, 19 Dec 2026),
 // as the server's: billed, else asked, else saved, else guessed, else US dollars
 describe('the currency', () => {
@@ -135,8 +145,8 @@ describe('free trials', () => {
     const billing = (await get('/api/billing')).data;
     expect(billing).toMatchObject({ plan: 'FREE', trial: null, trials: ['REGULAR', 'PREMIUM'], trialRefused: { at: expect.any(String) } });
     expect((await get('/api/billing/trial')).data).toEqual({ trial: null, trialRefused: billing.trialRefused });
-    // A promo code's month at Checkout too
-    expect((await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'MONTH' })).status).toBe(200);
+    // A promo code's month at Checkout too, back as a trial the welcome page says was refused
+    expect((await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'MONTH' })).data).toEqual({ url: '/account?billing=trial' });
     expect(subscriptionOf(USER)).toBeFalsy();
     expect(testUser().promoTrialUsedAt).toBeNull();
 
@@ -164,10 +174,11 @@ describe('free trials', () => {
     const again = await post('/api/billing/trials', { plan: 'REGULAR' });
     expect(again.status).toBe(409);
     expect(again.message).toBe("You can't try that plan: you have it or a better one already, or you've tried it before.");
-    // Business member: First Class only
+    // A paying Business member: nothing to try, First Class is an upgrade (28 Dec 2026)
     setMockPlan(USER, 'REGULAR', 0);
-    expect((await get('/api/billing')).data.trials).toEqual(['PREMIUM']);
+    expect((await get('/api/billing')).data.trials).toEqual([]);
     expect((await post('/api/billing/trials', { plan: 'REGULAR' })).status).toBe(409);
+    expect((await post('/api/billing/trials', { plan: 'PREMIUM' })).status).toBe(409);
     setMockPlan(USER, 'PREMIUM', 0);
     expect((await get('/api/billing')).data.trials).toEqual([]);
     expect((await post('/api/billing/trials', { plan: 'PREMIUM' })).status).toBe(409);
@@ -192,8 +203,21 @@ describe('free trials', () => {
     expect((await get('/api/billing/trial')).status).toBe(401);
   });
 
-  it('a Business member trying First Class: the subscription moves to First Class in a trial', async () => {
-    setMockPlan(USER, 'REGULAR', 0);
+  it('once a plan is paid for, no trial ever again: not on Economy after it either', async () => {
+    setMockPlan(USER, 'FREE', 0);
+    expect((await get('/api/billing')).data.trials).toEqual(['REGULAR', 'PREMIUM']);
+    // Paid for Business at "Checkout"
+    expect((await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'MONTH' })).status).toBe(200);
+    expect(testUser().paidForPlanAt).toEqual(expect.any(String));
+    expect((await get('/api/billing')).data.trials).toEqual([]);
+    // Its subscription gone, back on Economy: still none
+    db().subscriptions = db().subscriptions.filter((s) => s.userId !== USER);
+    expect((await get('/api/billing')).data).toMatchObject({ plan: 'FREE', trials: [] });
+    expect((await post('/api/billing/trials', { plan: 'PREMIUM' })).status).toBe(409);
+  });
+
+  it('an Economy member paying for extra maps alone tries First Class: the subscription moves to it in a trial', async () => {
+    setMockPlan(USER, 'FREE', 2);
     const { status, data } = await post('/api/billing/trials', { plan: 'PREMIUM' });
     expect(status).toBe(200);
     expect(data.billing).toMatchObject({ plan: 'PREMIUM', subscriptionPlan: 'PREMIUM', status: 'trialing', trials: [], trial: { plan: 'PREMIUM', daysLeft: 30 } });
@@ -229,7 +253,8 @@ describe('Checkout', () => {
   it('starts a promo code’s free month on the first paid Checkout, once', async () => {
     noSubscription();
     testUser().promoCodeId = 'promo-samtravels';
-    await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'MONTH' });
+    // Nothing paid: back as a trial, never "your payment went through" (28 Dec 2026)
+    expect((await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'MONTH', from: 'sign-up' })).data).toEqual({ url: '/welcome?billing=trial' });
     expect(subscriptionOf(USER).status).toBe('trialing');
     expect(testUser().promoTrialUsedAt).not.toBeNull();
   });
@@ -237,7 +262,7 @@ describe('Checkout', () => {
   it('gives no free month with extra maps in the same Checkout', async () => {
     noSubscription();
     testUser().promoCodeId = 'promo-samtravels';
-    await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'MONTH', extraMaps: 2 });
+    expect((await post('/api/billing/checkout', { plan: 'REGULAR', interval: 'MONTH', extraMaps: 2 })).data).toEqual({ url: '/account?billing=success' });
     expect(subscriptionOf(USER)).toMatchObject({ status: 'active', extraMaps: 2 });
     expect(testUser().promoTrialUsedAt ?? null).toBeNull();
   });

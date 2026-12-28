@@ -6,17 +6,17 @@
   "stamp": ["Good morning", "St Kitts", "and Nevis"],
   "summary": "The smallest country in the Americas: a cane railway, a hilltop fort and quiet Nevis.",
   "overview": [
-    "Saint Kitts and Nevis is the smallest country in the Americas: two volcanic islands separated by a strait about 3 km wide called the Narrows. St Kitts, the larger, has the capital, Basseterre, the cruise port and most of the hotels, around Frigate Bay and the quiet beaches of the south-east peninsula. Nevis, almost round and rising to a single peak that is usually capped with cloud, is slower and quieter, with old sugar estates turned into inns.",
-    "Sugar ruled both islands for three centuries, until the industry closed in 2005, and its traces are everywhere: in Brimstone Hill Fortress, a British stronghold of the 1700s on a hill above the west coast and a World Heritage Site; in the stone windmill towers of ruined estates; and in the St Kitts Scenic Railway, a narrow-gauge line built to carry cane, which now takes visitors along much of the coast. Mount Liamuiga, 1,156 m, the dormant volcano at the north end, is a muddy but rewarding climb through rainforest to the crater rim.",
-    "On Nevis, Charlestown has a rebuilt house on the site where Alexander Hamilton, one of the founders of the United States, was born, now a museum of the island's history, and Pinney's Beach runs north from the town. Ferries link Basseterre and Charlestown several times a day, and water taxis cross the Narrows. Green vervet monkeys, brought over by French settlers in the 1600s, are thought by some counts to outnumber the people, and you'll see them by the roads."
+    "Saint Kitts and Nevis is the smallest country in the Americas: two volcanic islands separated by a strait about 3 km wide called the Narrows. St Kitts, the larger, has the capital, Basseterre, the cruise port and the main resort areas, Frigate Bay and the south-east peninsula. Nevis, almost round and rising to a single peak that is usually capped with cloud, is slower and quieter, with old sugar estates turned into inns.",
+    "Sugar ruled both islands for centuries, on St Kitts until the industry closed in 2005, and its traces are everywhere: in Brimstone Hill Fortress, a British stronghold begun in 1690 on a hill above the west coast and a World Heritage Site; in the windmill towers of ruined estates; and in the St Kitts Scenic Railway, a narrow-gauge line built to carry cane, which now takes visitors along much of the coast. Mount Liamuiga, 1,156 m, the dormant volcano at the north end, is a muddy but rewarding climb through rainforest to the crater rim.",
+    "On Nevis, Charlestown has a rebuilt house on the site where Alexander Hamilton, one of the founders of the United States, was born, now a museum of the island's history, and Pinney's Beach runs north from the town. Ferries link Basseterre and Charlestown several times a day, and water taxis cross the Narrows. Green vervet monkeys, brought from West Africa in the late 1600s, live wild on both islands."
   ],
   "whenToGo": {
-    "months": ["best", "best", "best", "best", "best", "good", "good", "good", "avoid", "good", "good", "good"],
+    "months": ["best", "best", "best", "best", "good", "good", "good", "good", "avoid", "avoid", "good", "good"],
     "seasons": [
       {
         "name": "Dry season",
         "months": [1, 2, 3, 4, 5],
-        "text": "The most settled months, sunny and breezy at about 27–29°C. February to April are usually the driest of all, and May turns hotter as the winds drop."
+        "text": "The most settled months, sunny and breezy at about 29–30°C. February to April are usually the driest of all, and May begins the slightly hotter, rainier season."
       },
       {
         "name": "Summer",
@@ -26,49 +26,49 @@
       {
         "name": "Storm season",
         "months": [9, 10, 11],
-        "text": "The wettest stretch, when hurricanes are most likely, above all in September and October; a few hotels shut for some weeks, and by November the seas begin to settle."
+        "text": "The wettest stretch, with October the rainiest month; hurricanes are most likely from August to October, and the season ends in November."
       },
       {
         "name": "Christmas",
         "months": [12],
-        "text": "Showers are still around as the dry season begins, and Sugar Mas, the national carnival, takes over Basseterre."
+        "text": "Showers are still around as the dry season begins, and Sugar Mas, the national carnival, is in full swing on St Kitts."
       }
     ],
-    "weather": "Days reach about 29–31°C in every month and nights stay above 22°C, cooled by a steady easterly trade wind. The mountains catch most of the rain, so the forested slopes above the old cane fields stay green while the south-east peninsula is dry scrub. The wetter months run from about August to December, overlapping the June-to-November hurricane season.",
+    "weather": "Days reach about 29–31°C in every month and nights stay above 22°C, cooled by the north-east trade winds. The mountains get more rain than the coast, so their forested slopes stay green, while the south-east peninsula is dry. The wetter months run from about May to December, overlapping the June-to-November hurricane season.",
     "festivals": [
       {
         "name": "Sugar Mas (National Carnival)",
-        "place": "Basseterre, St Kitts",
-        "when": "Usually late November to early January, peaking from Boxing Day to the first days of January",
+        "place": "St Kitts",
+        "when": "Usually mid-December to early January",
         "months": [12, 1],
-        "text": "Calypso and soca contests, a queen show and masquerade troupes, then the J'ouvert dawn street party and grand parades through the capital over the holidays."
+        "text": "Calypso shows, the National Carnival Queen pageant, masquerade dancers, stilt-walking Moko-Jumbies, clown troupes and parades of bright costumes."
       },
       {
         "name": "St Kitts Music Festival",
         "place": "Basseterre",
         "when": "Usually late June, over three nights",
         "months": [6],
-        "text": "Caribbean and international stars of soca, reggae and R&B on one big outdoor stage."
+        "text": "Caribbean and international stars, with nights of soca and calypso, reggae and dancehall, and R&B."
       },
       {
         "name": "Culturama",
         "place": "Charlestown, Nevis",
         "when": "Usually late July to early August, ending around Emancipation Day",
         "months": [7, 8],
-        "text": "Nevis's own festival of its heritage: calypso, a pageant, street jump-ups and folk performances."
+        "text": "Nevis's own festival of its heritage: music, dance, drama, arts and crafts, parties and street jams."
       },
       {
         "name": "Independence Day",
         "place": "Across the federation",
         "when": "19 September",
         "months": [9],
-        "text": "Independence from Britain in 1983, marked with a ceremonial parade, church services and celebrations through the week."
+        "text": "Independence from Britain in 1983."
       }
     ],
     "regions": [
       {
         "name": "St Kitts",
-        "text": "Livelier, with the cruise port, the hotels and beach bars of Frigate Bay, and the fortress and railway. Cruise ships make Basseterre busy on most winter days."
+        "text": "Livelier, with the cruise port, the hotels and beach bars of Frigate Bay, and the fortress and railway. Many cruise ships call at Basseterre, more of them in the high season."
       },
       {
         "name": "Nevis",
@@ -77,36 +77,24 @@
     ]
   },
   "culture": {
-    "greetings": "Kittitians and Nevisians are friendly and courteous, and the day's greeting, \"Good morning\" or \"Good afternoon\", opens every exchange, in a shop, a taxi or on the street; a handshake follows when you meet someone. Older people are addressed with a title and first name, \"Miss Ruth\" or \"Mr George\", even by other adults.",
+    "greetings": "It is polite to greet everyone you pass or meet with \"Good morning\", \"Good afternoon\" or, in the evening, \"Good night\".",
     "etiquette": [
       "Swimwear stays at the beach: walking round Basseterre or Charlestown in it is frowned on, and men shouldn't go shirtless in town.",
       "Agree taxi fares before setting off, and check whether the price is in US or EC dollars.",
-      "Expect to tip anyone who poses for your camera with a monkey on their shoulder, and ask before photographing anyone else.",
-      "Sundays are for church and family: Basseterre's shops close and the islands go quiet.",
+      "Ask before photographing people or their homes: doing otherwise is thought very rude.",
+      "Faith runs deep: most people are Christian, and many go to church regularly.",
       "If you're crossing to Nevis for the day, check the time of the last ferry or water taxi back."
     ],
-    "tipping": "Check the bill first: a 10% service charge is often already on it, and if not, add 10–15%. Taxi drivers, guides and boat crews are usually tipped as well.",
-    "dress": "Light, casual clothes, and a smart outfit for dinner at the plantation inns, some of which expect it. For Mount Liamuiga or Nevis Peak, wear shoes you don't mind getting muddy and bring a layer for the cooler, damp summit.",
+    "tipping": "Taxi drivers expect a tip of about 10%; elsewhere, a small tip for good service is a kind gesture.",
+    "dress": "Light clothes, with a light sweatshirt for the evening, and a shirt and shoes in town. For Mount Liamuiga or Nevis Peak, wear shoes you don't mind getting muddy and bring a layer for the cooler, damp summit.",
     "food": [
       {
-        "name": "Stewed saltfish",
-        "text": "The national dish: salt cod stewed with onion, peppers and tomato, served with spicy plantain, coconut dumplings and seasoned breadfruit."
+        "name": "Saltfish",
+        "text": "Salt cod, a favourite of the islands, eaten with spicy plantain, coconut dumplings and breadfruit, and in cook-up, a rice dish with chicken and pigeon peas."
       },
       {
         "name": "Goat water",
-        "text": "A thick, peppery goat stew, sold at fêtes, festivals and roadside stands."
-      },
-      {
-        "name": "Black pudding and souse",
-        "text": "Spiced sausage of rice and pork blood, served with souse, pickled pork in a sharp broth of lime and cucumber."
-      },
-      {
-        "name": "Lobster and conch",
-        "text": "Grilled spiny lobster, and conch stewed or in fritters, at the beach bars of Frigate Bay and Pinney's Beach."
-      },
-      {
-        "name": "Sugar cake",
-        "text": "Grated coconut boiled with sugar and often tinted pink, a sweet that goes back to the cane-growing days."
+        "text": "The best-known dish of the islands: goat stewed in a tomato base with breadfruit, green papaya and dumplings."
       }
     ],
     "phrases": {
@@ -115,11 +103,8 @@
       "items": [
         { "phrase": "Kittitian", "say": "kit-TISH-un", "meaning": "Someone from St Kitts" },
         { "phrase": "Nevisian", "say": "neh-VEE-zhun", "meaning": "Someone from Nevis" },
-        { "phrase": "Nevis", "say": "NEE-vis", "meaning": "The smaller island (not \"NEV-is\")" },
+        { "phrase": "Nevis", "say": "NEE-vis", "meaning": "The smaller island" },
         { "phrase": "Basseterre", "say": "bass-TAIR", "meaning": "The capital, on St Kitts" },
-        { "phrase": "Liamuiga", "say": "lee-ah-MWEE-gah", "meaning": "The volcano, and the Kalinago name for St Kitts, said to mean \"fertile land\"" },
-        { "phrase": "Sugar Mas", "say": "SHUG-ar MAS", "meaning": "The Christmas carnival on St Kitts" },
-        { "phrase": "Culturama", "say": "kul-chur-AH-mah", "meaning": "Nevis's summer festival" },
         { "phrase": "Lime", "say": "LIME", "meaning": "To hang out with friends" }
       ]
     }

@@ -4,10 +4,10 @@
   "status": "draft",
   "lastChecked": null,
   "stamp": ["Bienvenue", "Principauté", "de Monaco"],
-  "summary": "A Riviera city-state of palace guards, a Belle Époque casino, Grand Prix streets and yachts.",
+  "summary": "A Riviera city-state of palace guards, a 19th-century casino, Grand Prix streets and yachts.",
   "overview": [
-    "Only the Vatican is smaller. Monaco covers about 2 km² of steep Riviera coast, hemmed in by France on three sides and the Mediterranean on the fourth, with tower blocks climbing the slopes behind the harbour. Its districts run into one another. On the Rock, Monaco-Ville keeps the Prince's Palace, where the guard changes just before noon each day, the cathedral where Princess Grace and Prince Rainier III are buried, and the Oceanographic Museum, built into the cliff face and once run by Jacques Cousteau. Across Port Hercule, Monte-Carlo has the casino, the Hôtel de Paris and the tight streets of the Grand Prix circuit, while Fontvieille, built on land won from the sea, has the Princess Grace Rose Garden.",
-    "Walking is the way to see it, helped by free public lifts and escalators between the levels of the town, and by local buses. Most visitors arrive by train along the coast from Nice, whose airport is the nearest; Monaco's station is cut deep into the hillside. The principality isn't in the European Union but uses the euro, and there are no checks at the border with France. Fewer than a quarter of its roughly 38,000 residents are Monégasque citizens, and it is heavily policed and very safe."
+    "Only the Vatican is smaller. Monaco covers about 2 km² of steep Riviera coast, hemmed in by France on three sides and the Mediterranean on the fourth, and is the most densely populated country in the world. Its districts run into one another. On the Rock, Monaco-Ville keeps the Prince's Palace, where the guard changes just before noon each day, the cathedral where Princess Grace and Prince Rainier III are buried, and the Oceanographic Museum, high on the cliff above the sea and once run by Jacques Cousteau. Across Port Hercule, Monte-Carlo has the casino, the Hôtel de Paris and the tight streets of the Grand Prix circuit, while Fontvieille, built on land won from the sea, has the Princess Grace Rose Garden.",
+    "Walking is the way to see it, helped by free public lifts and escalators between the levels of the town, and by local buses. Trains run along the coast from Nice, whose airport is the nearest; Monaco's station is underground, like the whole line through the principality. The principality isn't in the European Union but uses the euro, and there are no checks at the border with France. Fewer than 10,000 of its roughly 38,000 residents are Monégasque citizens, and it is heavily policed and very safe."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "good", "best", "best", "good", "good", "best", "good", "good", "good"],
@@ -15,30 +15,30 @@
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Mild and often sunny, with days of about 12–14°C and cool nights. The quietest time of year, though the Monte-Carlo Rally (usually late January), the circus festival and the feast of Sainte-Dévote bring crowds for a few days."
+        "text": "Mild and often sunny, with days of about 13–14°C and cool nights. Restaurants are a little cheaper in winter, and January brings the Monte-Carlo Rally, the circus festival and the feast of Sainte-Dévote."
       },
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Bright, warming days and a sea still too cool for most swimmers. April brings the Monte-Carlo Masters tennis, played at the Monte-Carlo Country Club just over the border in France, and the Grand Prix fills every hotel in late May or early June."
+        "text": "Warming days, from about 15°C in March to 21°C in May, and a sea still cool, at about 14–17°C. April brings the Monte-Carlo Masters tennis, played at the Monte-Carlo Country Club just over the border in France, and the Grand Prix comes in late May or early June."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Hot and dry, around 26–28°C, with the sea warmest in August. The harbour fills with superyachts, beach clubs and restaurants are packed, and rooms are at their dearest."
+        "text": "Warm and dry, around 25–28°C, with the sea warmest in August, at about 24°C. Superyachts fill Port Hercule, and summer evenings bring concerts at the Sporting and films at the open-air cinema."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September stays summery but calmer, and the Monaco Yacht Show takes over Port Hercule late in the month. October and November are the wettest months, with heavy showers between sunny spells."
+        "text": "September stays warm, about 25°C, though the rain can return in its second half, and the Monaco Yacht Show fills Port Hercule. October and November are the wettest months, with heavy showers between sunny spells."
       }
     ],
-    "weather": "A Mediterranean climate, sheltered by the mountains behind the coast. Winters are mild and mostly sunny, with days around 13°C; summers are warm and dry, with days of 26–28°C and the sea at about 24°C by August. Some 750 mm of rain falls in a year, mostly from October to December, often in heavy storms that clear quickly.",
+    "weather": "A Mediterranean climate, sheltered from the mistral and softened by the sea. Winters are mild and often sunny, with days around 13–14°C; summers are warm and dry, with days of 25–28°C and the sea at about 24°C by August. About 740 mm of rain falls in a year in nearby Nice, the most from October to December, on only about 60 days.",
     "festivals": [
       {
         "name": "International Circus Festival of Monte-Carlo",
         "place": "Fontvieille",
-        "when": "Usually in January, for about ten days",
+        "when": "Every January",
         "months": [1],
         "text": "Circus acts from around the world compete under the big top for the Golden Clown, at a festival Prince Rainier III founded in 1974."
       },
@@ -47,61 +47,57 @@
         "place": "Monaco",
         "when": "26–27 January",
         "months": [1],
-        "text": "The feast of Monaco's patron saint. On the evening of the 26th a boat is set alight in front of the little church of Sainte-Dévote at the head of the harbour, and the 27th is a public holiday with a procession."
+        "text": "The feast of Monaco's patron saint. On the evening of the 26th a boat is set alight outside the chapel of Sainte-Dévote by the harbour, followed by fireworks, and the 27th is a public holiday with a mass and a procession."
       },
       {
         "name": "Monaco Grand Prix",
         "place": "Monte-Carlo and the harbour",
         "when": "Usually late May or early June",
         "months": [5, 6],
-        "text": "Formula One cars race through the streets, round the harbour and through the tunnel under the Fairmont hotel. Grandstands go up weeks before, roads close, and hotels along the coast fill months ahead."
+        "text": "Formula One cars race through the narrow streets, round the harbour and through the tunnel."
       },
       {
         "name": "Monaco Yacht Show",
         "place": "Port Hercule",
-        "when": "Usually late September",
+        "when": "Every September",
         "months": [9],
-        "text": "Superyachts moor side by side for a four-day trade show; without a ticket, you can still see them from the quays."
+        "text": "Around 125 superyachts go on show in Port Hercule for a four-day trade show, with day passes at several hundred euros."
       },
       {
         "name": "National Day",
         "place": "Monaco-Ville",
         "when": "19 November",
         "months": [11],
-        "text": "A mass in the cathedral, the princely family on the palace balcony and a parade in the palace square, with fireworks over the harbour the evening before."
+        "text": "A mass in the cathedral, attended by the princely family, with fireworks over the harbour the evening before."
       }
     ]
   },
   "culture": {
-    "greetings": "Monaco follows French manners: say “Bonjour, monsieur” or “Bonjour, madame” when you walk into a shop, café or even a lift, and shake hands on meeting. Friends kiss on both cheeks. Street signs in the old town are in French and Monégasque, the local language, which children learn at school.",
+    "greetings": "Monaco follows French manners: greet people with “Bonjour, monsieur” or “Bonjour, madame”. Street signs in the old town are in French and Monégasque, the local language, which children learn at school.",
     "etiquette": [
-      "Walking the streets in swimwear, or bare-chested, isn't allowed away from the beaches.",
-      "The casino's gaming rooms admit over-18s only, with a passport or identity card, and expect smart dress in the evening. Monégasque citizens themselves may not gamble there.",
+      "You can be fined for walking around in swimwear, bare-chested or barefoot away from the beaches and bathing areas.",
+      "You need your passport to get into the casino's gaming rooms, and the dress code is strict: a jacket and tie for men, and no casual shoes. Monégasque citizens themselves may not gamble there.",
       "Police officers and cameras are everywhere, which keeps the town safe; drunken or rowdy behaviour isn't tolerated.",
       "In the cathedral and churches, cover your shoulders and keep your voice down."
     ],
-    "tipping": "Service is included in restaurant bills (service compris), as in France. Leaving small change, or 5–10% for very good service, is a kind extra rather than an obligation.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
     "dress": "Smart casual by day and smarter in the evening: Monaco dresses up. Wear shoes that grip on the steep streets and steps, and bring a cover-up for the cathedral.",
     "food": [
       {
         "name": "Barbagiuan",
-        "text": "Monaco's own snack: small fried pastries stuffed with Swiss chard, ricotta, leek and Parmesan, eaten above all on National Day."
+        "text": "A Riviera snack, said to be Monaco's national dish: small fried pastries stuffed with Swiss chard, rice and ricotta, eaten above all on National Day."
       },
       {
         "name": "Stocafi",
-        "text": "Dried cod (stockfish) stewed slowly with tomatoes, onions, black olives and white wine, an old dish of the harbour."
+        "text": "Dried cod (stockfish), the traditional Monégasque lunch on Fridays."
       },
       {
         "name": "Fougasse monégasque",
-        "text": "A flat, sweet bread flavoured with orange-flower water and scattered with almonds and red and white aniseed sweets, the national colours."
-      },
-      {
-        "name": "Socca",
-        "text": "A thin, crisp pancake of chickpea flour baked in a wood oven, shared with nearby Nice and eaten hot with plenty of black pepper."
+        "text": "A flat, sweet pastry flavoured with orange blossom and topped with almonds."
       },
       {
         "name": "Marché de la Condamine",
-        "text": "The covered market on the Place d'Armes, below the Rock, where food stalls serve locals lunch at shared tables."
+        "text": "The market on the Place d'Armes, there since 1880, with its stalls and little shops."
       }
     ],
     "phrases": {

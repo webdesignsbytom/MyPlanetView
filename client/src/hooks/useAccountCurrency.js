@@ -7,7 +7,7 @@ import { getBilling, saveCurrency } from '@/api/plansApi';
 import useShownCurrency from '@/hooks/useShownCurrency';
 // Utils
 import { currencyOf } from '@/utils/constants/plans';
-import { pickCurrency } from '@/utils/plans/currency';
+import { pickCurrency, pickedCurrency } from '@/utils/plans/currency';
 
 /**
  * The currency a page shows prices in, and the picker's choice (docs/API.md "Prices in your
@@ -25,7 +25,15 @@ export default function useAccountCurrency() {
     if (!userId) return undefined;
     let alive = true;
     getBilling().then(
-      (billing) => alive && setAccount({ userId, currency: currencyOf(billing?.currency), fixed: Boolean(billing?.currencyFixed) }),
+      (billing) => {
+        if (!alive) return;
+        const currency = currencyOf(billing?.currency);
+        setAccount({ userId, currency, fixed: Boolean(billing?.currencyFixed) });
+        // This browser follows the account, so the next page shows its prices from the start, not
+        // the time zone's guess until GET /billing answers (28 Dec 2026: a UK account signed in on
+        // a browser with no pick saw dollars for a moment on each page)
+        if (currency && currency !== pickedCurrency()) pickCurrency(currency);
+      },
       // No answer: this browser's currency stands
       () => {},
     );

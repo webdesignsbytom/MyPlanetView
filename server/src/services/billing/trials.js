@@ -4,7 +4,8 @@
 import { findTrialNoticeCandidates, findTrialsForUser, claimTrialNoticeInDB, endTrialInDB, recordTrialInDB } from '../../domain/trials.js';
 import { trialEndedAt, trialEnding } from '../../utils/priceNumbers.js';
 import { loadUserPlan } from '../travel/plans.js';
-import { runningTrial, trialChoices, trialDaysLeft, trialNoticeDue, trialNoticeWords, trialOfSubscription } from '../../utils/trials.js';
+import { hasPaidRunInDB } from '../../domain/subscriptionRuns.js';
+import { hasPaidForPlan, runningTrial, trialChoices, trialDaysLeft, trialNoticeDue, trialNoticeWords, trialOfSubscription } from '../../utils/trials.js';
 import { isQuotaError } from '../../utils/onThisDay.js';
 import { placeIsLive } from '../../utils/foundingPlaces.js';
 import { currencyOf, planOf } from '../../utils/constants/plans.js';
@@ -17,16 +18,18 @@ const siteOrigin = () => FRONTEND_ORIGINS[0] ?? FrontendUrl;
 /**
  * An account's trials, from its plan state (loadUserPlan's) and its trial rows:
  * `{ choices, running }`. `choices`: the plans it may try now, none while a trial (or a promo
- * code's free month) runs, so free days never follow free days; `running`: `{ plan, endsAt,
- * interval, cancelling, daysLeft }` or null.
+ * code's free month) runs, so free days never follow free days, and none once it has paid for a
+ * plan (`paidRun`: one of its subscriptions' records was paid; utils/trials.js hasPaidForPlan);
+ * `running`: `{ plan, endsAt, interval, cancelling, daysLeft }` or null.
  */
-export function trialsFrom(state, trials, now = new Date()) {
+export function trialsFrom(state, trials, now = new Date(), { paidRun = false } = {}) {
   const running = runningTrial(state.subscription, now);
   return {
     choices: running ? [] : trialChoices({
       plan: state.plan,
       triedPlans: trials.map((t) => t.plan),
       subscriptionPlan: state.subscription?.plan ?? null,
+      paidBefore: hasPaidForPlan({ paidRun, subscription: state.subscription }),
     }),
     running: running && { ...running, daysLeft: trialDaysLeft(running.endsAt, now) },
   };
@@ -34,8 +37,8 @@ export function trialsFrom(state, trials, now = new Date()) {
 
 /** An account's plan state and trials, read side by side. */
 export async function loadTrials(userId, now = new Date()) {
-  const [state, trials] = await Promise.all([loadUserPlan(userId, now), findTrialsForUser(userId)]);
-  return { state, trials: trialsFrom(state, trials, now) };
+  const [state, trials, paidRun] = await Promise.all([loadUserPlan(userId, now), findTrialsForUser(userId), hasPaidRunInDB(userId)]);
+  return { state, trials: trialsFrom(state, trials, now, { paidRun }) };
 }
 
 /**

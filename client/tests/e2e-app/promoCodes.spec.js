@@ -73,8 +73,10 @@ test.describe('Promo codes', () => {
     await plan.getByText('Monthly', { exact: true }).click();
     await plan.getByRole('button', { name: 'Start two free months of Business' }).click();
 
-    // Back from Checkout: Business in its free months, and the offer is used
-    await expect(page).toHaveURL(/\/account\?billing=success$/);
+    // Back from Checkout as a trial (nothing was paid): Business in its free months, and the offer is used
+    await expect(page).toHaveURL(/\/account\?billing=trial$/);
+    await expect(plan).toContainText('Your free trial has started');
+    await expect(plan).not.toContainText('checkout went through');
     await expect(plan).toContainText('Free trial: 60 days left');
     await expect(plan).toContainText(/Free until \d{1,2} \w{3} \d{4}\. Your first payment, £5\.99 a month, is then, unless you cancel before\./);
     await expect(plan.getByTestId('promo-trial')).toHaveCount(0);

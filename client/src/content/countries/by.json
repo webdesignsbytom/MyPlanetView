@@ -6,9 +6,9 @@
   "stamp": ["Dobry dzień", "Bielaruś"],
   "summary": "Stalin-era avenues in Minsk, UNESCO-listed castles and an ancient forest where European bison roam.",
   "overview": [
-    "Belarus is a flat land of forest, farmland, marshes and lakes, bordered by Poland, Lithuania, Latvia, Russia and Ukraine. Minsk, the capital, was almost destroyed in the Second World War and rebuilt as a showpiece Soviet city: broad avenues lined with grand Stalinist buildings, wide squares and spotless parks, with a small rebuilt old quarter, the Trinity Suburb, beside the River Svislach.",
-    "Beyond the capital, Mir Castle, with its red-brick towers, and the palace of the Radziwiłł princes at Nesvizh are both on UNESCO's list, each within two hours' drive of Minsk. In the far west, Brest has the fortress where Soviet troops held out in 1941, now a vast memorial, and nearby the Belovezhskaya Pushcha, a primeval forest shared with Poland where European bison live. The north has the Braslav lakes and Polotsk, one of the oldest towns of the Eastern Slavs, and Grodno and Vitebsk keep old centres of churches and merchants' houses. Trains between the main towns are cheap and reliable, and minibuses (marshrutkas) fill the gaps.",
-    "Many governments advise against all or most travel to Belarus. Conditions can change at short notice, so check your own government's current travel advice before planning a trip."
+    "Belarus is a flat land of forest, farmland, marshes and lakes, bordered by Poland, Lithuania, Latvia, Russia and Ukraine. Minsk, the capital, was almost destroyed in the Second World War and rebuilt as a showpiece Soviet city: broad avenues lined with grand Stalinist buildings, wide squares and parks, with a small historic quarter, the Trinity Suburb, beside the River Svislach.",
+    "Beyond the capital, Mir Castle, with its red-brick towers, and the palace of the Radziwiłł princes at Nesvizh are both on UNESCO's list. In the far west, Brest has the fortress where Soviet troops held out in 1941, now a vast memorial, and nearby the Belovezhskaya Pushcha, a primeval forest shared with Poland where European bison live. Further afield are the Braslav lakes, Polotsk, one of the earliest-recorded towns of the Eastern Slavs, Grodno, known for its historic architecture, and Vitebsk, with its 12th-century Annunciation Church. Trains between the main towns are cheap and fairly fast, and minibuses (marshrutkas) fill the gaps.",
+    "The UK government advises against all travel to Belarus. Conditions can change at short notice, so check your own government's current travel advice before planning a trip."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "good", "best", "best", "best", "best", "best", "good", "good", "good"],
@@ -16,12 +16,12 @@
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Cold, snowy and dark by late afternoon. New Year is the main celebration, with lit trees and fairs in town squares; the countryside goes quiet under snow."
+        "text": "Cold, snowy and dark by late afternoon. New Year is the main celebration, celebrated through the night."
       },
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "The thaw in March brings slush and mud, and floods in Polesia, the marshy south. Trees come into leaf in late April, and May is mild and green, around 15–20°C."
+        "text": "The thaw, in March and April, brings mud outside the cities. Late April can bring the first warm days, and by May days reach about 19°C."
       },
       {
         "name": "Summer",
@@ -31,38 +31,38 @@
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September is often settled and golden, and mushroom picking is a national pastime. October cools quickly, and by November the days are short, grey and wet."
+        "text": "September is still mild, around 17°C by day in Minsk. October cools quickly, and by November the days are short, grey and wet."
       }
     ],
-    "weather": "A cool continental climate. Winters are long and cold: in Minsk, January days hover around −2°C and nights drop to about −8°C, with spells well below that, and snow often lies for weeks. Summers are warm rather than hot, about 23°C by day in July, and summer is also the wettest season, with rain coming in heavy showers. Spring arrives late and autumn fades fast.",
+    "weather": "A cool continental climate. Winters are long and cold: in Minsk, January days hover around −2°C and nights drop to about −7°C, with cold spells well below that, and snow covers the ground for three or four months. Summers are warm rather than hot, about 24°C by day in July, and summer is also the wettest season, with rain coming in heavy showers. Spring arrives late and autumn fades fast.",
     "festivals": [
       {
         "name": "Christmas, twice, and New Year",
         "place": "Across Belarus",
         "when": "25 December, 1 January and 7 January",
         "months": [12, 1],
-        "text": "Catholic Christmas on 25 December and Orthodox Christmas on 7 January are both public holidays, and New Year in between is the biggest party, with a decorated tree in every square and fireworks at midnight."
+        "text": "Catholic Christmas on 25 December and Orthodox Christmas on 7 January are both public holidays, and New Year in between is the biggest party, celebrated through the night."
       },
       {
         "name": "Radunitsa",
         "place": "Across Belarus",
         "when": "The ninth day after Orthodox Easter, usually in April or May",
         "months": [4, 5],
-        "text": "A public holiday when families visit the graves of their relatives, tidy them and share food at the cemetery."
+        "text": "A public holiday when families visit the graves of their relatives."
       },
       {
         "name": "Victory Day",
         "place": "Across Belarus",
         "when": "9 May",
         "months": [5],
-        "text": "Marks the end of the Second World War in Europe, which killed a large share of the country's people. Veterans' parades, flowers at war memorials and fireworks in the evening."
+        "text": "Marks the end of the Second World War in Europe, which killed a large share of the country's people. Military parades and fireworks, especially in Minsk and Vitebsk."
       },
       {
         "name": "Independence Day",
         "place": "Minsk and across Belarus",
         "when": "3 July",
         "months": [7],
-        "text": "The national day, the anniversary of the day in 1944 when Soviet troops drove German forces out of Minsk, with a parade, concerts and fireworks."
+        "text": "The national day, the anniversary of the day in 1944 when Soviet troops drove German forces out of Minsk, with a military parade in central Minsk and fireworks."
       },
       {
         "name": "Kupalle",
@@ -74,23 +74,21 @@
       {
         "name": "Slavianski Bazaar",
         "place": "Vitebsk",
-        "when": "Usually in mid-July, over about a week",
+        "when": "Usually in mid-July",
         "months": [7],
-        "text": "An arts festival held since 1992, with pop and folk concerts in an open-air amphitheatre, theatre and exhibitions; the town is busy throughout."
+        "text": "An arts festival held since 1992, mostly of Slavic music, with a vocal competition and concerts in the Amphitheatre built for it."
       }
     ]
   },
   "culture": {
-    "greetings": "Men shake hands firmly; women are usually greeted with a nod or a smile, and close friends kiss on the cheek. People are reserved with strangers but warm once you're invited home, where the table fills with food and toasts follow one another. Older or senior people are addressed by first name and patronymic, such as Ivan Petrovich, once you know it.",
+    "greetings": "Men shake hands; a smile is kept for friends and family, so a straight face from a stranger is not unfriendly. People are reserved at first and warm up gradually.",
     "etiquette": [
-      "Don't shake hands or hand things across a doorway: step inside or out first. It's thought to bring bad luck.",
-      "Take your shoes off when entering a home; your host may hand you slippers.",
       "Don't photograph government buildings, soldiers, police or border posts.",
-      "Carry your passport: hotels need it, and police may ask to see it.",
-      "Streets are very clean; littering and crossing against the red light can bring an on-the-spot fine."
+      "Carry your passport or a copy of its photo page: security forces may stop you and ask to see it.",
+      "Crossing the road away from a pedestrian crossing or against the lights can bring a fine."
     ],
-    "tipping": "Not a strong habit. Leave about 10% in restaurants for good service where it isn't on the bill, and round up taxi fares.",
-    "dress": "Warm, waterproof layers from October to April, and boots with grip in winter, when pavements are icy. Summer is casual. In Orthodox churches women cover their hair and men take off hats, and nobody wears shorts.",
+    "tipping": "Not a strong habit. Leave about 10% in restaurants, especially the better ones, where service isn't added to the bill.",
+    "dress": "In winter, very warm clothes: a parka, hat, gloves, scarf and warm boots. Summer is casual, with a jacket for cool evenings and an umbrella.",
     "food": [
       {
         "name": "Draniki",
@@ -98,23 +96,23 @@
       },
       {
         "name": "Machanka",
-        "text": "A thick stew of pork and sausage in a creamy gravy, set in the middle of the table for dipping pancakes or draniki."
+        "text": "A thick gravy with pieces of meat and sausage, used as a dip for thick pancakes."
       },
       {
         "name": "Kalduny",
-        "text": "Dumplings with a potato or flour casing, stuffed with minced meat or mushrooms and served with sour cream."
+        "text": "Dumplings with a potato or flour casing, stuffed with meat or mushrooms."
       },
       {
         "name": "Babka",
-        "text": "Grated potato baked in a pot with bacon and onion until it sets into a soft, savoury cake."
+        "text": "A baked dish of potato, one of the signature dishes, which came in through Jewish cooking."
       },
       {
         "name": "Kvass",
-        "text": "A lightly fizzy, slightly sour drink fermented from rye bread, sold cold in bottles and, in summer, from street barrels."
+        "text": "A sweet-and-sour drink fermented from rye bread, the main non-alcoholic drink, once sold on the streets from big tanks and now mostly in bottles."
       },
       {
         "name": "Krambambula",
-        "text": "An old honey liqueur warmed with spices, revived as a bottled drink and often given as a souvenir."
+        "text": "An old drink of vodka with honey and spices, now enjoying a revival and sold in most shops."
       }
     ],
     "phrases": {
@@ -148,7 +146,7 @@
       },
       {
         "key": "plugs",
-        "text": "Types C and F (two round pins), 220 V",
+        "text": "Types C and F (two round pins), 230 V",
         "sources": [
           { "property": "P2853", "values": ["Q1378312", "Q1123613"] },
           { "property": "P2884", "values": ["220"] }

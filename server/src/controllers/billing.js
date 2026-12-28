@@ -31,7 +31,7 @@ import {
   stripeClient,
   verifyWebhookEvent,
 } from '../services/billing/stripe.js';
-import { applyStripeSubscription, latestSubscription, linkCheckoutSession } from '../services/billing/subscriptions.js';
+import { applyStripeSubscription, latestSubscription, linkCheckoutSession, syncSubscriptionFromStripe } from '../services/billing/subscriptions.js';
 import { accountFoundingView, claimFoundingPrice, hasFoundingPrice, publicFoundingView } from '../services/billing/founding.js';
 import { FOUNDING_COUNT_KEPT_SECONDS, checkoutExpiresAt } from '../utils/foundingPlaces.js';
 import { checkoutReturnUrls } from '../utils/checkoutReturn.js';
@@ -212,7 +212,8 @@ async function createCheckout(user, { plan, interval, extraMaps, customerId, cur
     ...(trial ? { payment_method_collection: 'always' } : {}),
     ...(founding ? { expires_at: Math.floor(checkoutExpiresAt(now).getTime() / 1000) } : {}),
     customer,
-    ...checkoutReturnUrls(siteOrigin(), { from, isTrial: Boolean(trial?.isTrial) }),
+    // Any free days, a promo code's free month too, come back as a trial: nothing was paid
+    ...checkoutReturnUrls(siteOrigin(), { from, isTrial: Boolean(trial) }),
   });
   return { url: session.url };
 }
@@ -224,6 +225,14 @@ async function remoteLines(stripe, subscriptionId) {
   const lineOf = (kind) => items.find((item) => priceKind(item.price?.id)?.kind === kind) ?? null;
   return { planItem: lineOf('plan'), extraItem: lineOf('extraMap') };
 }
+
+/**
+ * A change on a paying subscription is invoiced at once (28 Dec 2026, the user's decision): a move
+ * up or more extra maps charged today for the time left, a move down's credit kept by Stripe for
+ * the next payment. Left to Stripe, it all waited for the next invoice, up to a year away, so a
+ * yearly member could move up, cancel and never pay. A free trial carries on unpaid.
+ */
+const billedNow = (sub) => (sub.status === 'trialing' ? {} : { proration_behavior: 'always_invoice' });
 
 /** Change the live subscription's lines (prorated), then record what Stripe answers. */
 async function updateSubscription(stripe, sub, items, extra = {}) {
@@ -241,6 +250,18 @@ async function updateSubscription(stripe, sub, items, extra = {}) {
 export const getBillingHandler = handler(D, 'Get billing', async (req, res) =>
   sendDataResponse(res, 200, await billingView(req.user.id, currencyAsked(req)))
 );
+
+// POST /billing/sync `{ currency?, currencyGuess? }` (27 Dec 2026): back from Checkout, the
+// subscription Stripe has for the account, recorded now rather than when Stripe's notice comes
+// (services/billing/subscriptions.js syncSubscriptionFromStripe). -> the billing view, as GET /billing
+export const syncBillingHandler = handler(D, 'Sync billing', async (req, res) => {
+  const applied = await syncSubscriptionFromStripe(req.user.id);
+  if (applied?.subscription) {
+    const s = applied.subscription;
+    logEvent(createBillingEvent({ user: req.user, action: 'Subscription Synced', detail: `plan=${s.plan} extraMaps=${s.extraMaps} status=${s.status}` }));
+  }
+  return sendDataResponse(res, 200, await billingView(req.user.id, currencyAsked(req)));
+});
 
 // PUT /billing/currency `{ currency }` (docs/API.md "Prices in your currency"): the currency the
 // account sees prices in, kept on its profile, so its other devices and emails follow. Once it's
@@ -285,10 +306,11 @@ export const getFoundingHandler = handler(D, 'Get founding offer', async (req, r
 // POST /billing/trials `{ plan, interval, from? }` (docs/API.md "Free trials"; 7 Dec 2026, the user:
 // a trial takes a card): 30 days of Business or First Class, then the plan's price at
 // `interval` (MONTH unless given) unless cancelled. With no live subscription, a Checkout with
-// the trial -> 200 `{ url }`: Stripe takes the card, and the webhook records the trial. A
-// Business member's subscription moves to First Class at once, in a trial of its own, its
-// unused Business days credited to the first payment -> 200 `{ billing }`. 409 when the account
-// may not try it now: it has the plan or a better one, or has tried it.
+// the trial -> 200 `{ url }`: Stripe takes the card, and the webhook records the trial. A live
+// subscription (extra maps alone: an account that has paid for a plan tries nothing, 28 Dec
+// 2026) moves to the plan at once, in a trial of its own -> 200 `{ billing }`. 409 when the
+// account may not try it now: it has the plan or a better one, has tried it, or has paid for a
+// plan before (utils/trials.js trialChoices).
 export const startTrialHandler = handler(D, 'Start trial', async (req, res) => {
   if (!paymentsEnabled()) return paymentsOff(req, res);
   const plan = req.body?.plan;
@@ -300,6 +322,7 @@ export const startTrialHandler = handler(D, 'Start trial', async (req, res) => {
 
   const sub = await findSubscription(req.user.id);
   if (hasLiveSubscription(sub)) {
+    if (sub.status === 'paused') return conflict(req, res, D, EVENT_MESSAGES.subscriptionPaused);
     // Paid on the subscription's own interval, as its other lines are
     const paidEvery = sub.interval ?? interval;
     if (!planPriceId(plan, paidEvery)) return paymentsOff(req, res);
@@ -393,6 +416,8 @@ export const changePlanHandler = handler(D, 'Change plan', async (req, res) => {
   if (!isPlanId(plan) || !isBillingInterval(interval)) return badRequest(req, res, D, EVENT_MESSAGES.invalidPlan);
   const sub = await findSubscription(req.user.id);
   if (!hasLiveSubscription(sub)) return conflict(req, res, D, EVENT_MESSAGES.noSubscription);
+  // A paused subscription charges nothing, so nothing on it changes until it's resumed
+  if (sub.status === 'paused') return conflict(req, res, D, EVENT_MESSAGES.subscriptionPaused);
 
   const stripe = await stripeClient();
   const { planItem, extraItem } = await remoteLines(stripe, sub.stripeSubscriptionId);
@@ -418,7 +443,7 @@ export const changePlanHandler = handler(D, 'Change plan', async (req, res) => {
   // A new plan ends a promo code's free month: paid from now (17 Nov 2026, the audit: the
   // rest of a Business free month could be had on First Class)
   const endsTrial = sub.status === 'trialing' && plan !== sub.plan;
-  await updateSubscription(stripe, sub, items, endsTrial ? { trial_end: 'now' } : {});
+  await updateSubscription(stripe, sub, items, { ...(endsTrial ? { trial_end: 'now' } : {}), ...billedNow(sub) });
   logEvent(createBillingEvent({ user: req.user, action: 'Plan Change Success', detail: `plan=${plan} interval=${interval}` }));
   return sendDataResponse(res, 200, { billing: await billingView(req.user.id, currencyAsked(req)) });
 });
@@ -444,6 +469,7 @@ export const extraMapsHandler = handler(D, 'Extra maps', async (req, res) => {
     return sendDataResponse(res, 200, checkout);
   }
 
+  if (sub.status === 'paused') return conflict(req, res, D, EVENT_MESSAGES.subscriptionPaused);
   // A free month covers every line: extra maps wait until it ends (17 Nov 2026, the audit)
   if (sub.status === 'trialing' && quantity > (sub.extraMaps ?? 0)) return conflict(req, res, D, EVENT_MESSAGES.extraMapsAfterFreeMonth);
 
@@ -462,7 +488,7 @@ export const extraMapsHandler = handler(D, 'Extra maps', async (req, res) => {
   }
 
   if (items) {
-    await updateSubscription(stripe, sub, items);
+    await updateSubscription(stripe, sub, items, billedNow(sub));
     logEvent(createBillingEvent({ user: req.user, action: 'Extra Maps Success', detail: `extraMaps=${quantity}` }));
   }
   return sendDataResponse(res, 200, { billing: await billingView(req.user.id, currencyAsked(req)) });

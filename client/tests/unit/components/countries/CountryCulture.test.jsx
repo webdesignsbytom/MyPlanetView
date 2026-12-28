@@ -67,6 +67,14 @@ describe('CountryCulture', () => {
     expect(container.querySelector('[aria-labelledby="country-phrases-heading"] p')).toBeNull();
   });
 
+  // 28 Dec 2026, the line-by-line fact checks: a guide whose phrases no source backed keeps none
+  it('leaves out the phrase book, heading and all, when the guide has no phrases', () => {
+    const { container } = render(<CountryCulture culture={culture({ items: [] })} />);
+    expect(container.querySelector('#country-phrases-heading')).toBeNull();
+    expect(container.querySelector('table')).toBeNull();
+    expect(container.querySelector('#country-food-heading')).not.toBeNull();
+  });
+
   // 19 Dec 2026, the guides' new look: the words on the page, what to eat on a card as a menu
   it('ticks the etiquette in burgundy and serves what to eat on a navy card', () => {
     const { container } = render(<CountryCulture culture={culture()} named='France' />);

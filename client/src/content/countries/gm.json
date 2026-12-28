@@ -6,9 +6,9 @@
   "stamp": ["Kori tanante?", "The Gambia"],
   "summary": "Winter sun on the Atlantic, hundreds of bird species and boat trips up the Gambia River.",
   "overview": [
-    "The Gambia is mainland Africa's smallest country: a ribbon of land on both banks of the Gambia River, nowhere more than about 50 km wide, reaching far inland and surrounded by Senegal except on its short Atlantic coast. Most visitors come for winter sun on the beaches between Bakau and Kololi, close to the capital, Banjul, and many are birdwatchers: more than 500 species have been recorded here, from kingfishers and bee-eaters in hotel gardens to herons and pelicans in the mangroves.",
-    "A short drive from the coast are the forest of Abuko, with monkeys and forest birds; the fishing beach at Tanji, where painted boats land their catch and fish is smoked on racks; and the sacred crocodile pool of Kachikally in Bakau. Upriver lie Kunta Kinteh Island, once a base for the slave trade and tied to the story told in Roots, the stone circles of Wassu, and the River Gambia National Park, where chimpanzees live on islands watched from a boat.",
-    "A ferry crosses the river mouth between Banjul and Barra, and a bridge spans it further inland at Farafenni. Green tourist taxis charge fixed fares; the yellow-and-green shared taxis and bush taxis cost far less. English is the official language, which makes The Gambia an easy first trip to West Africa."
+    "The Gambia is mainland Africa's smallest country: a ribbon of land on both banks of the Gambia River, nowhere more than about 50 km wide, reaching far inland and surrounded by Senegal except on its short Atlantic coast. Most visitors come for winter sun on the beaches between Bakau and Kololi, close to the capital, Banjul, and the birdlife is rich: more than 500 species have been recorded here, among them kingfishers, bee-eaters, herons and pelicans.",
+    "A short drive from the coast are the forest of Abuko, with monkeys and forest birds; the fishing village of Tanji, where boats land their catch and fish is smoked; and the sacred crocodile pool of Kachikally in Bakau. Upriver lie Kunta Kinteh Island, once a base for the slave trade and tied to the story told in Roots, the stone circles of Wassu, and the River Gambia National Park, where chimpanzees live on islands watched from a boat.",
+    "A ferry crosses the river mouth between Banjul and Barra, and a bridge spans it further inland at Farafenni. Green tourist taxis charge fixed fares; the yellow taxis, where locals buy a seat, cost far less. English is the official language, which makes The Gambia an easy first trip to West Africa."
   ],
   "whenToGo": {
     "months": ["best", "best", "best", "best", "good", "good", "good", "avoid", "avoid", "good", "best", "best"],
@@ -16,104 +16,98 @@
       {
         "name": "Dry season",
         "months": [11, 12, 1, 2],
-        "text": "Sunny and breezy, about 30°C on the coast, with fresh nights in December and January. The harmattan can haze the sky with dust. The busiest time for visitors and the best for birdwatching."
+        "text": "Sunny and breezy, about 32–34°C on the coast, with fresh nights in December and January. The harmattan can haze the sky with dust. The busiest time for visitors."
       },
       {
         "name": "Hot season",
         "months": [3, 4, 5, 6],
-        "text": "Sea breezes keep the coast pleasant, but upriver it's close to 40°C in April and May. The air grows humid in May and June as the rains approach."
+        "text": "Sea breezes keep the coast pleasant, but upriver it reaches about 40°C from March to May. The air grows humid in May and June as the rains approach."
       },
       {
         "name": "Green season",
         "months": [7, 8, 9, 10],
-        "text": "Heavy downpours and thunderstorms, often at night, peaking in August; the land is lush and birds are breeding. It's hot and sticky, mosquitoes are many, and some hotels close. October dries out."
+        "text": "Heavy rain, peaking in August, when Banjul gets about 300–350 mm. It's hot and sticky, and mosquitoes are many. October dries out."
       }
     ],
-    "weather": "Tropical, with a long dry season from about November to June and one rainy season from about July to October, wettest in August; the coast gets roughly 1,000 mm a year. On the coast, days are around 30°C for most of the year and nights cool to the mid-teens in December and January. Away from the sea it's hotter, especially before the rains. The Atlantic is coolest in February, about 21°C, and warmest in September.",
+    "weather": "Tropical, with a long dry season from about November to May and one rainy season from about June to mid-October, wettest in August; Banjul gets about 840–910 mm a year. On the coast, days are about 31–35°C all year, and nights cool to about 17–20°C in December and January. Away from the sea it's hotter, especially before the rains, when Basse reaches about 40°C. The Atlantic is coolest in February and March, about 21°C, and warmest from July to October, about 28–29°C.",
     "festivals": [
       {
         "name": "Independence Day",
         "place": "Banjul and across The Gambia",
         "when": "18 February",
         "months": [2],
-        "text": "The Gambia became independent from Britain on this day in 1965. A public holiday, with parades and official celebrations."
+        "text": "The Gambia became independent from Britain on this day in 1965. A public holiday."
       },
       {
         "name": "Ramadan and Koriteh",
         "place": "Across The Gambia",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "Life slows by day during the fast, and the compounds fill with family after dark. Koriteh, as Eid al-Fitr is called here, brings prayers, new clothes and children going door to door for small gifts (salibo)."
+        "text": "The Gambia is a Muslim country, so be respectful of those fasting by day. Koriteh, as Eid al-Fitr is called here, is a public holiday, when commercial life comes to a standstill."
       },
       {
         "name": "Tobaski",
         "place": "Across The Gambia",
-        "when": "About ten weeks after Ramadan ends: in 2027, in May",
+        "when": "About 11 days earlier each year: in 2027, about mid-May",
         "months": [5],
-        "text": "Eid al-Adha, the biggest holiday of the year. Every family that can buys a ram, and people travel home to their villages, so transport is packed."
+        "text": "Eid al-Adha, celebrated by virtually all Gambians. It lasts two or three days, with up to 250,000 animals slaughtered for the feast, and people dress in their finest clothes."
       },
       {
         "name": "Mawlid (the Prophet's Birthday)",
         "place": "Across The Gambia",
         "when": "About 11 days earlier each year: in 2027, about mid-August",
         "months": [8],
-        "text": "A public holiday, with gatherings that chant and pray through the night at mosques and in the compounds of religious leaders."
+        "text": "A public holiday, with readings about the Prophet's life at mosques and at home in the evening."
       }
     ],
     "regions": [
       {
         "name": "Up the river",
-        "text": "Janjanbureh, the national park and the stone circles are hotter and drier than the coast in the dry season, very hot by April. November to February is the most comfortable time for river trips."
+        "text": "Janjanbureh, the national park and the stone circles are hotter than the coast, very hot from March to May. December and January are the most comfortable months, as it's already very hot inland by February."
       }
     ]
   },
   "culture": {
-    "greetings": "Greetings are warm and unhurried. \"Salaam aleekum\" works everywhere; in Mandinka people then ask \"Kori tanante?\" (is there peace?) and answer \"Tanante\" (peace only), with questions about the family. Handshakes are relaxed and may last through the whole exchange. Children may call out \"toubab\", the word for a foreigner, without meaning any harm.",
+    "greetings": "Greetings are warm and unhurried. \"Salaam aleekum\" (peace be upon you) is the usual greeting. You may hear \"toubab\", the West African word for a white person or a foreigner.",
     "etiquette": [
-      "On the beaches, young men (known as bumsters) often offer to guide or befriend visitors. A friendly, firm \"no, thank you\" is enough; official guides carry ID badges.",
+      "On the beaches, young men (known as bumsters) often offer to guide or befriend visitors. A polite, firm \"no, thank you\" is usually enough; meet official guides at their offices, as there are false ones.",
       "Green tourist taxis work to set fares; with any other taxi, agree the price before you get in.",
-      "Start any request with a greeting: going straight to the point seems abrupt.",
-      "Keep cameras away from soldiers, police and State House, and ask people before you take their picture.",
-      "Away from the beach, cover up: swimwear and very short shorts in town or a village give offence."
+      "Always ask before you take a picture of anyone: some Gambians have beliefs about being photographed, above all by a stranger.",
+      "Away from the beach and the resorts, cover up: The Gambia is a Muslim country, and shorts and short skirts are best left for the resorts."
     ],
-    "tipping": "Welcome and usually modest: about 10% in restaurants for visitors, and a tip for guides, drivers and boatmen at the end of a trip.",
-    "dress": "Light cotton for the heat, with long sleeves and trousers for the evenings, when mosquitoes bite. Beachwear belongs on the beach and at the pool. Gambians dress up on Fridays and feast days in bright, flowing outfits, often made to measure by a local tailor.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Light cotton for the heat, with long sleeves and trousers for the evenings, when mosquitoes bite. Beachwear belongs on the beach and at the pool. Gambians dress in their finest for the feast days, and tailors make clothes to measure cheaply.",
     "food": [
       {
         "name": "Domoda",
-        "text": "The Gambia's best-loved dish: a thick stew of ground peanuts with beef, chicken or fish and pumpkin or sweet potato, served over rice."
+        "text": "The national dish: a stew of meat or fish in a peanut sauce, with vegetables, served with rice."
       },
       {
         "name": "Benachin",
-        "text": "\"One pot\" in Wolof: rice cooked in a tomato stock with fish or meat and vegetables, so it takes on all their flavour. West Africa's jollof rice is its cousin."
+        "text": "\"One pot\" in Wolof: rice cooked in one pot with tomato, fish or meat and vegetables. It's The Gambia's name for West Africa's jollof rice."
       },
       {
         "name": "Superkanja",
-        "text": "Okra soup with palm oil, fish and meat, thick and slightly slippery, eaten with rice."
+        "text": "Okra soup with palm oil, fish and meat, eaten with rice."
       },
       {
         "name": "Ebbeh",
-        "text": "A spicy, sour soup of cassava, fish and shellfish with lime, sold in bowls at street stalls in the late afternoon."
+        "text": "A spicy street-food soup of seafood such as crab."
       },
       {
         "name": "Afra",
-        "text": "Beef or lamb grilled at night at roadside stalls, chopped and served with raw onion and mustard, wrapped in paper with bread."
+        "text": "Grilled meat, usually lamb, cut into pieces and sold by street vendors with onions, mustard and bread."
       },
       {
         "name": "Wonjo",
-        "text": "Cold, sweet hibiscus juice, often with a hint of mint or vanilla, sold in bottles and small plastic bags."
+        "text": "Cold, sweet hibiscus juice, often with a hint of mint."
       }
     ],
     "phrases": {
-      "language": "Mandinka",
-      "intro": "English is the official language and spoken in hotels, shops and offices. Mandinka is the largest local language; Wolof, Fula and Jola are widely spoken too.",
+      "language": "Wolof",
+      "intro": "English is the official language and used in offices and schools, and widely at tourist venues. Mandinka is the largest local language; Wolof, Fula and Jola are widely spoken too.",
       "items": [
         { "phrase": "Salaam aleekum", "say": "sa-LAAM a-LAY-kum", "meaning": "Hello (\"peace be upon you\")" },
-        { "phrase": "I ning somo", "say": "ee ning SO-mo", "meaning": "Good morning" },
-        { "phrase": "Kori tanante?", "say": "KO-ree ta-NAN-teh", "meaning": "How are you? (\"Is there peace?\")" },
-        { "phrase": "Tanante", "say": "ta-NAN-teh", "meaning": "Fine (\"peace only\")" },
-        { "phrase": "Abaraka", "say": "a-BA-ra-ka", "meaning": "Thank you" },
-        { "phrase": "Fo tuma doo", "say": "fo TOO-ma DOH", "meaning": "See you later; goodbye" },
         { "phrase": "Jërëjëf", "say": "JEH-reh-jef", "meaning": "Thank you (in Wolof)" }
       ]
     }
@@ -152,7 +146,7 @@
       },
       {
         "key": "emergency",
-        "text": "112 for police, 116 for ambulance and 118 for fire",
+        "text": "112 or 117 for police, 116 for an ambulance and 118 for fire",
         "sources": [{ "property": "P2852", "values": ["Q1061257", "Q25648807", "Q11185210"] }]
       },
       {

@@ -363,7 +363,10 @@ describe("a promo code's free month", () => {
       line_items: [{ price: 'price_it_premium_month', quantity: 1 }],
       payment_method_collection: 'always',
       subscription_data: { metadata: { userId: user.id, promoCode: CODE }, trial_period_days: 60 },
+      // Nothing paid: it comes back as a trial, never "your payment went through"
+      success_url: 'http://localhost:5173/account?billing=trial',
     });
+    expect(extrasOnly.success_url).toBe('http://localhost:5173/account?billing=success');
 
     // Stripe makes the subscription in its trial: the plan counts, and the month is used
     const sub = {
@@ -420,22 +423,63 @@ describe('changing a subscription', () => {
     expect(data(res).billing).toMatchObject({ plan: 'PREMIUM', planName: 'First Class', source: 'STRIPE', interval: 'YEAR', extraMapsPaid: 2 });
     const [id, params] = callsTo('subscriptions.update')[0].args;
     expect(id).toBe(s.subscriptionId);
+    // A change on a paying subscription is charged now, less what's left of the old (28 Dec 2026)
     expect(params).toEqual({
       items: [
         { id: `si_${s.subscriptionId}_0`, price: 'price_it_premium_year', quantity: 1 },
         { id: `si_${s.subscriptionId}_1`, price: 'price_it_premium_extra_year', quantity: 2 },
       ],
-      proration_behavior: 'create_prorations',
+      proration_behavior: 'always_invoice',
     });
 
     // Down to Economy keeps the extra maps only
     const down = await s.agent.post('/api/billing/change-plan').send({ plan: 'FREE', interval: 'YEAR' });
     expect(down.status).toBe(200);
     expect(data(down).billing).toMatchObject({ plan: 'FREE', extraMapsPaid: 2 });
-    expect(callsTo('subscriptions.update')[1].args[1].items).toEqual([
-      { id: `si_${s.subscriptionId}_0`, deleted: true },
-      { id: `si_${s.subscriptionId}_1`, price: 'price_it_extra_year', quantity: 2 },
-    ]);
+    expect(callsTo('subscriptions.update')[1].args[1]).toEqual({
+      items: [
+        { id: `si_${s.subscriptionId}_0`, deleted: true },
+        { id: `si_${s.subscriptionId}_1`, price: 'price_it_extra_year', quantity: 2 },
+      ],
+      // Its credit is Stripe's to take off the next payment
+      proration_behavior: 'always_invoice',
+    });
+  });
+
+  // 28 Dec 2026, the user's decision: a yearly member moving up paid nothing until the renewal
+  it('charges a move up on the same interval at once, not at the next payment', async () => {
+    const s = await subscriber('SameInterval', [['price_it_regular_year', 1]], { plan: 'REGULAR', interval: 'YEAR' });
+    expect((await s.agent.post('/api/billing/change-plan').send({ plan: 'PREMIUM', interval: 'YEAR' })).status).toBe(200);
+    expect(callsTo('subscriptions.update').at(-1).args[1]).toEqual({
+      items: [{ id: `si_${s.subscriptionId}_0`, price: 'price_it_premium_year', quantity: 1 }],
+      proration_behavior: 'always_invoice',
+    });
+  });
+
+  // 28 Dec 2026, the user's decision: Stripe's billing page offered "Pause plan", which kept the
+  // plan with nothing paid
+  it('a paused plan isn’t in force, and nothing on it changes until it’s resumed', async () => {
+    const s = await subscriber('Paused', [['price_it_regular_year', 1], ['price_it_extra_year', 1]], { plan: 'REGULAR', extraMaps: 1, interval: 'YEAR' });
+    const paused = { ...fake.subscriptions.get(s.subscriptionId), pause_collection: { behavior: 'void', resumes_at: null } };
+    fake.subscriptions.set(s.subscriptionId, paused);
+    expect((await sendEvent('customer.subscription.updated', paused)).status).toBe(200);
+    expect(data(await s.agent.get('/api/billing'))).toMatchObject({ plan: 'FREE', source: 'FREE', status: 'paused', extraMapsPaid: 0 });
+
+    for (const [path, body] of [
+      ['/api/billing/change-plan', { plan: 'PREMIUM', interval: 'YEAR' }],
+      ['/api/billing/extra-maps', { quantity: 2 }],
+      ['/api/billing/checkout', { plan: 'PREMIUM', interval: 'YEAR' }],
+    ]) {
+      const res = await s.agent.post(path).send(body);
+      expect(res.status).toBe(409);
+      if (!path.endsWith('checkout')) expect(res.body.message).toBe('Your plan is paused. Resume it under Manage billing first.');
+    }
+    expect(callsTo('subscriptions.update')).toHaveLength(0);
+
+    const resumed = { ...paused, pause_collection: null };
+    fake.subscriptions.set(s.subscriptionId, resumed);
+    expect((await sendEvent('customer.subscription.updated', resumed)).status).toBe(200);
+    expect(data(await s.agent.get('/api/billing'))).toMatchObject({ plan: 'REGULAR', status: 'active', extraMapsPaid: 1 });
   });
 
   it('needs a subscription, and won’t drop the last line', async () => {
@@ -454,7 +498,8 @@ describe('changing a subscription', () => {
     expect(added.status).toBe(200);
     expect(Object.keys(data(added))).toEqual(['billing']);
     expect(data(added).billing).toMatchObject({ plan: 'REGULAR', extraMapsPaid: 3 });
-    expect(callsTo('subscriptions.update')[0].args[1].items).toEqual([{ price: 'price_it_extra_month', quantity: 3 }]);
+    // Charged at once for the time left, not at the next payment (28 Dec 2026)
+    expect(callsTo('subscriptions.update')[0].args[1]).toEqual({ items: [{ price: 'price_it_extra_month', quantity: 3 }], proration_behavior: 'always_invoice' });
     // Five new maps fit now: the other two free ones, three paid for
     for (let i = 0; i < 5; i++) {
       expect((await s.agent.post('/api/maps').send({ name: `Extra ${i}`, groupType: 'SOLO', travellers: [{ name: 'Me' }] })).status).toBe(201);
@@ -490,6 +535,7 @@ describe('changing a subscription', () => {
 
     // Monthly to yearly on the same plan keeps the free month; another plan ends it
     expect((await s.agent.post('/api/billing/change-plan').send({ plan: 'REGULAR', interval: 'YEAR' })).status).toBe(200);
+    expect(callsTo('subscriptions.update').at(-1).args[1]).toMatchObject({ proration_behavior: 'create_prorations' });
     expect(callsTo('subscriptions.update').at(-1).args[1].trial_end).toBeUndefined();
     expect((await s.agent.post('/api/billing/change-plan').send({ plan: 'PREMIUM', interval: 'YEAR' })).status).toBe(200);
     expect(callsTo('subscriptions.update').at(-1).args[1].trial_end).toBe('now');
@@ -539,6 +585,57 @@ describe('changing a subscription', () => {
   });
 });
 
+// 27 Dec 2026: back from Checkout, the plan paid for shows at once, without waiting for Stripe's
+// notice (late, or on a laptop never)
+describe('POST /billing/sync', () => {
+  it('records the subscription Stripe has for the account, as its notice would', async () => {
+    const { agent, user } = await signUp('Back from Stripe', { verified: false });
+    expect((await agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'MONTH' })).status).toBe(200);
+    const customer = (await prisma.subscription.findUnique({ where: { userId: user.id } })).stripeCustomerId;
+    expect(customer).toBeTruthy();
+    const paid = subscriptionObject({ id: `sub_sync_${user.id}`, customer, userId: user.id, lines: [['price_it_regular_month', 1]] });
+    fake.subscriptions.set(paid.id, paid);
+    expect(data(await agent.get('/api/billing')).plan).toBe('FREE');
+
+    const res = await agent.post('/api/billing/sync').send({});
+    expect(res.status).toBe(200);
+    expect(data(res).plan).toBe('REGULAR');
+    expect(callsTo('subscriptions.list')[0].args[0]).toMatchObject({ customer });
+    expect((await prisma.subscription.findUnique({ where: { userId: user.id } })).stripeSubscriptionId).toBe(paid.id);
+
+    // Stripe's own notice, when it comes, leaves it as it is
+    expect((await sendEvent('customer.subscription.created', paid)).status).toBe(200);
+    expect(data(await agent.get('/api/billing')).plan).toBe('REGULAR');
+  });
+
+  it('with no Stripe customer, or nothing live at Stripe, changes nothing', async () => {
+    const never = await signUp('Never paid');
+    const res = await never.agent.post('/api/billing/sync').send({});
+    expect(res.status).toBe(200);
+    expect(data(res).plan).toBe('FREE');
+    expect(callsTo('subscriptions.list')).toHaveLength(0);
+
+    const ended = await signUp('Ended at Stripe');
+    await prisma.subscription.create({ data: { userId: ended.user.id, stripeCustomerId: `cus_ended_${ended.user.id}` } });
+    fake.subscriptions.set(`sub_ended_${ended.user.id}`, subscriptionObject({ id: `sub_ended_${ended.user.id}`, customer: `cus_ended_${ended.user.id}`, status: 'canceled', lines: [['price_it_regular_month', 1]] }));
+    expect(data(await ended.agent.post('/api/billing/sync').send({})).plan).toBe('FREE');
+  });
+
+  it('reads only the caller’s own customer, never another account’s subscription', async () => {
+    const payer = await signUp('Other payer');
+    await prisma.subscription.create({ data: { userId: payer.user.id, stripeCustomerId: `cus_other_${payer.user.id}` } });
+    fake.subscriptions.set(`sub_other_${payer.user.id}`, subscriptionObject({ id: `sub_other_${payer.user.id}`, customer: `cus_other_${payer.user.id}`, userId: payer.user.id, lines: [['price_it_regular_month', 1]] }));
+    const caller = await signUp('Nosy caller');
+    await prisma.subscription.create({ data: { userId: caller.user.id, stripeCustomerId: `cus_nosy_${caller.user.id}` } });
+    expect(data(await caller.agent.post('/api/billing/sync').send({})).plan).toBe('FREE');
+    expect((await prisma.subscription.findUnique({ where: { userId: payer.user.id } })).stripeSubscriptionId).toBeNull();
+  });
+
+  it('needs a sign-in', async () => {
+    expect((await anon().post('/api/billing/sync').send({})).status).toBe(401);
+  });
+});
+
 describe('deleting an account', () => {
   const userRow = (id) => prisma.user.findUnique({ where: { id }, select: { id: true } });
   async function payer(label, { known = true } = {}) {
@@ -585,6 +682,21 @@ describe('deleting an account', () => {
   it('goes ahead when Stripe no longer has the subscription', async () => {
     const leaver = await payer('Forgotten payer', { known: false });
     expect((await deleteOwn(leaver)).status).toBe(200);
+    expect(await userRow(leaver.user.id)).toBeNull();
+  });
+
+  // 27 Dec 2026: paid for, then deleted before Stripe's webhook came, so the row had only the
+  // customer: its subscription was left charging
+  it('cancels a subscription Stripe has for the account whose news hasn’t arrived yet', async () => {
+    const leaver = await signUp('Quick leaver');
+    await prisma.subscription.create({ data: { userId: leaver.user.id, stripeCustomerId: 'cus_quick_leaver' } });
+    fake.subscriptions.set('sub_quick_leaver', subscriptionObject({ id: 'sub_quick_leaver', customer: 'cus_quick_leaver', lines: [['price_it_regular_month', 1]] }));
+    fake.subscriptions.set('sub_quick_old', { ...subscriptionObject({ id: 'sub_quick_old', customer: 'cus_quick_leaver', lines: [['price_it_regular_month', 1]] }), status: 'canceled' });
+    expect((await deleteOwn(leaver)).status).toBe(200);
+    const cancelled = callsTo('subscriptions.cancel').map((c) => c.args[0]);
+    expect(cancelled).toContain('sub_quick_leaver');
+    expect(cancelled).not.toContain('sub_quick_old');
+    expect(fake.subscriptions.get('sub_quick_leaver').status).toBe('canceled');
     expect(await userRow(leaver.user.id)).toBeNull();
   });
 

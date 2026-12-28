@@ -6,8 +6,8 @@
   "stamp": ["Bonjour", "Guinée"],
   "summary": "Waterfalls and cool tablelands in the Fouta Djallon, tool-using chimpanzees and griot music.",
   "overview": [
-    "Guinea is a land of highlands and great rivers: the Niger, the Senegal and the Gambia all rise here, which is why it's called the water tower of West Africa. Few tourists come, and those who do head for the Fouta Djallon, a plateau of sandstone tablelands, waterfalls and Fula villages around Dalaba, Pita and Labé, cooler than the coast; for the forests of the south-east, where the chimpanzees of Bossou crack nuts with stones and Mount Nimba rises on the border with Côte d'Ivoire; and for the music: Guinea is a home of the Mande griots, the hereditary singers and kora players, and of Bembeya Jazz and the dancers of Les Ballets Africains.",
-    "Conakry, the capital, stretches along a narrow peninsula into the Atlantic, and boats cross in under an hour to the Îles de Los for beaches at weekends. Distances inland are long and most roads are poor: shared taxis and minibuses link the towns slowly, and visitors usually hire a 4×4 with a driver for the Fouta and the forest. The Guinean franc is hard to get outside the country, so bring euros or US dollars in cash to change; cards work in only a few big hotels in Conakry. Politics can be tense, with protests in the capital at times: read your government's current travel advice before you go."
+    "Guinea is a land of highlands and great rivers: the Niger, the Senegal and the Gambia all rise here, and its Fouta Djallon highlands are sometimes called the water tower of West Africa. Visitors head above all for the Fouta Djallon, the most popular area for tourism, a cool sandstone plateau of waterfalls and Fula villages around Dalaba, Pita and Labé; for the forests of the south-east, around Bossou and Mount Nimba, whose chimpanzees use stones as tools, on the borders with Côte d'Ivoire and Liberia; and for the music: Guinea is a home of the Mande griots, the hereditary singers and kora players, and of Bembeya Jazz and the dancers of Les Ballets Africains.",
+    "Conakry, the capital, stretches along a narrow peninsula into the Atlantic, and boats cross from the port to the Îles de Los, forested islands with sandy beaches and a popular weekend escape. Most roads are poor: shared taxis, which charge by the seat, and small buses link the towns slowly, and you need a 4×4 in the Fouta Djallon. Cards are little used, and the few ATMs in Conakry that take foreign cards give only small sums, so bring cash to change at a bank. Politics can be tense, with protests in the capital at times: read your government's current travel advice before you go."
   ],
   "whenToGo": {
     "months": ["best", "best", "good", "good", "good", "avoid", "avoid", "avoid", "avoid", "good", "best", "best"],
@@ -15,116 +15,112 @@
       {
         "name": "Cool dry season",
         "months": [11, 12, 1, 2],
-        "text": "Dry and sunny, with Conakry around 30°C and the Fouta Djallon pleasant by day and chilly at night: Dalaba and Mali-ville can drop to about 10°C. From about December the harmattan fills the air with Saharan dust, which softens the views from the plateau."
+        "text": "Dry and sunny, with Conakry around 31–32°C and the Fouta Djallon warm by day and cool at night: Labé's lows fall to about 10–13°C. From about December the harmattan blows dust and sand down from the Sahara."
       },
       {
         "name": "Hot season",
         "months": [3, 4, 5],
-        "text": "The hottest months, above all on the savanna of Upper Guinea, where Kankan passes 35°C in the afternoons. The waterfalls shrink to trickles by April, and the first storms roll in during May."
+        "text": "The hottest months inland, above all in the north and on the savanna of Upper Guinea, where Kankan's highs reach 35–38°C. The first rains come in April or May, earlier in the forested south-east."
       },
       {
         "name": "Rainy season",
         "months": [6, 7, 8, 9],
-        "text": "Conakry is one of Africa's wettest capitals, and July and August bring rain almost every day. Roads wash out across the country and travel slows to a crawl, though the Fouta's falls are at their fullest."
+        "text": "Conakry gets more than 1,000 mm of rain in each of July and August, falling almost every day. Roads, even in Conakry, can flood and become impassable, though the Kambadaga falls near Pita are at their fullest."
       },
       {
         "name": "After the rains",
         "months": [10],
-        "text": "Showers thin out and the hills are green, but the roads need weeks to dry, and it stays humid."
+        "text": "The rains ease and end in Kankan, though Conakry still gets close to 300 mm in the month, and it stays humid."
       }
     ],
-    "weather": "Tropical, with one rainy season from about May or June to October and a dry season for the rest of the year. The coast is hot and very wet, with well over 3,000 mm of rain a year in Conakry. The Fouta Djallon, at about 800 to 1,500 m, is several degrees cooler; Upper Guinea, around Kankan and Siguiri, is hotter and drier, with a shorter rainy season; and the forest region of the south-east is humid, with rain in most months.",
+    "weather": "Tropical, with one rainy season from about April or May to October or November and a dry season for the rest of the year. The coast is hot and very wet, with well over 3,000 mm of rain a year in Conakry. The Fouta Djallon, at about 800 to 1,500 m, is several degrees cooler; Upper Guinea, around Kankan, is hotter and drier, with a shorter rainy season; and the forest region of the south-east is humid, with rain in most months.",
     "festivals": [
       {
         "name": "Ramadan and Eid al-Fitr",
         "place": "Across Guinea",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "Most Guineans are Muslim, so the month of fasting changes the rhythm of the whole country: slow afternoons, roadside stalls selling dates and juice before sunset, and long evenings. The Eid that ends it is a public holiday spent visiting family in new clothes."
+        "text": "About nine in ten Guineans are Muslim, so the month of fasting from dawn to dusk is kept across the country. The Eid that ends it, Korité, is a public holiday, a time for prayers, best clothes and visits to family."
       },
       {
         "name": "Tabaski (Eid al-Adha)",
         "place": "Across Guinea",
-        "when": "About ten weeks after Ramadan ends: in 2027, in May",
+        "when": "About ten weeks after Ramadan ends: in 2027, about mid-May",
         "months": [5],
-        "text": "The Feast of the Sacrifice. Rams are sold on every street corner in the days before, and transport out of Conakry is packed as people go home to their villages."
+        "text": "The Feast of the Sacrifice. It remembers Abraham's willingness to sacrifice his son in obedience to God."
       },
       {
         "name": "Mawlid (the Prophet's Birthday)",
         "place": "Across Guinea",
         "when": "About 11 days earlier each year: in 2027, about mid-August",
         "months": [8],
-        "text": "A public holiday marked with night-long prayers and readings in the mosques, and big gatherings in the religious towns of the Fouta and Upper Guinea."
+        "text": "A public holiday, Maouloud, marked with religious poetry in praise of the Prophet, prayers and a feast."
       },
       {
         "name": "Independence Day",
         "place": "Across Guinea",
         "when": "2 October",
         "months": [10],
-        "text": "In 1958 Guinea became the first of France's colonies south of the Sahara to choose full independence, voting no to staying in a French community. The day is a holiday, with parades in Conakry."
+        "text": "In the referendum of September 1958 Guinea voted overwhelmingly for immediate independence rather than autonomy in a new French Community. The day is a public holiday."
       }
     ],
     "regions": [
       {
         "name": "Conakry and the coast",
-        "text": "Hot and humid all year and soaked from June to September. The Îles de Los, a short boat ride from the capital, have the nearest beaches; the dry months are the time for them."
+        "text": "Hot and humid all year and soaked from June to September. The Îles de Los, a short boat ride from the capital, have sandy beaches; the dry months, from December to April, are the time for them."
       },
       {
         "name": "The Fouta Djallon",
-        "text": "The main reason to visit: walks between villages and up to viewpoints, the Kambadaga and Kinkon falls near Pita, the Voile de la Mariée (Bride's Veil) falls near Kindia, and the rock called the Dame de Mali, a cliff in the shape of a woman's face, near Mali-ville. Best from November to February, when it's dry and cool."
+        "text": "The main reason to visit: walks between villages and up to viewpoints, the Kambadaga and Kinkon falls near Pita, and the Ditinn falls near Dalaba, which drop straight off a cliff. Best from November to February, when it's dry and cool."
       },
       {
         "name": "Upper Guinea",
-        "text": "The savanna heartland of the Maninka people, along the upper Niger, with Kankan its main town. It's the hottest part of the country from March to May and has a shorter rainy season than the coast."
+        "text": "The savanna heartland of the Maninka people, along the upper Niger, with Kankan its main town. It's very hot from March to May, with highs of 35–38°C in Kankan, and has a shorter rainy season than the coast."
       },
       {
         "name": "Forest Guinea",
-        "text": "Rainforest and hills in the south-east around Nzérékoré, with the chimpanzees of Bossou and the Mount Nimba reserve, a UNESCO World Heritage Site. Rain falls for most of the year, so the short dry season, from about December to February, is the time to go."
+        "text": "Rainforest and hills in the south-east around Nzérékoré, with the chimpanzees of Bossou and the Mount Nimba reserve, a UNESCO World Heritage Site. Rain falls for most of the year, so the short dry season, from about December to mid-February, is the time to go."
       }
     ]
   },
   "culture": {
-    "greetings": "Greetings are long and come before anything else. People ask after your health, your family and your work, and expect the same questions back. Men shake hands; with women, and with devout Muslims of either sex, wait to see whether a hand is offered. Elders are greeted first. In the Fouta, a Pular \"a jaraama\" (thank you) brings smiles.",
+    "greetings": "Greetings are part of daily life and come before anything else. Guineans like to be asked after their family, health and work (\"Et la famille, la santé, le boulot ?\"). Greet, eat and pass money with your right hand only: the left is thought unclean. In the Fouta Djallon, where Fula is spoken as Pular, thank you is \"jaraama\".",
     "etiquette": [
-      "Photography is a touchy subject: ask people before you raise a camera, and keep it away from bridges, soldiers, police, the port and official buildings.",
-      "Police and army checkpoints are common on the roads. Keep your passport, or a copy, to hand, and stay calm and polite.",
-      "The Fouta and Upper Guinea are strongly Muslim: dress conservatively there, and during Ramadan eat and drink out of sight by day.",
-      "Bargain in markets such as Madina in Conakry, one of the biggest in West Africa, with patience and good humour."
+      "Photography is a touchy subject: ask people before you raise a camera, and keep it away from bridges, airports, soldiers, police and official buildings.",
+      "Police and army checkpoints are common on the roads. Always carry your passport, and stay calm and polite.",
+      "Nine in ten Guineans are Muslim, and the country is fairly conservative: dress modestly everywhere.",
+      "Bargain in markets such as Madina, Conakry's largest, and take your time: haggling is expected, and half the opening price is a good start."
     ],
-    "tipping": "Not a fixed custom. A small tip for a driver, guide or porter is appreciated, and so is leaving the change in a restaurant.",
-    "dress": "Loose trousers or long skirts and tops with sleeves fit in everywhere. Bring a fleece for the Fouta's cold dry-season nights, and from June a rain jacket and sandals that can get wet.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Long skirts, dresses or trousers fit in everywhere; shorts, miniskirts and bare midriffs are frowned upon, though tops with short sleeves are fine. Bring a sweatshirt and a jacket for cool dry-season evenings inland, and in the rains a light raincoat.",
     "food": [
       {
         "name": "Riz sauce",
-        "text": "Rice with a sauce is the everyday meal: sauce feuille, made from cassava or sweet potato leaves cooked in palm oil, or sauce arachide, a peanut stew, with fish or meat."
+        "text": "Rice with a sauce is the everyday meal: a leafy sauce with sweet potato, an okra sauce, or sauce d'arachide, made with peanut butter, chillies and tomatoes, sometimes with beef or fish."
       },
       {
         "name": "Fonio",
-        "text": "A tiny grain grown in the Fouta Djallon for centuries, cooked like couscous and served with sauce or as a sweet porridge."
+        "text": "A tiny grain, a vital food in the mountains of the Fouta Djallon (Guinea grows three-quarters of the world's fonio), made into couscous or porridge."
       },
       {
-        "name": "Grilled fish",
-        "text": "In Conakry, fish from the Atlantic is grilled over charcoal in the evenings and eaten with onions, chilli and a lime."
-      },
-      {
-        "name": "Gnamakoudji and bissap",
-        "text": "Fiery fresh ginger juice and deep-red hibiscus juice, sold chilled in plastic bags and bottles on every street."
+        "name": "Ginger drink and bissap",
+        "text": "A ginger drink and jus de bissap, a purple hibiscus drink that sometimes has mint in it."
       },
       {
         "name": "Mangoes and Kindia fruit",
-        "text": "Guinea's mangoes are at their best from about April to June, and the Kindia region supplies pineapples, bananas and oranges to the whole country."
+        "text": "Fruit is cheap and plentiful: mangoes, oranges and bananas are sold by the roads across the country, and pineapples along the national road around Kindia, whose market is known for its fruit and vegetables."
       }
     ],
     "phrases": {
       "language": "French",
-      "intro": "French is the language of government, business and hotels, but at home and in the market people speak Susu on the coast, Pular in the Fouta Djallon and Maninka in Upper Guinea. A word or two of one of them goes down well.",
+      "intro": "French is the official language, but Susu is spoken most on the coast, Pular in the Fouta Djallon and Maninka in Upper Guinea. Many people speak no English at all, even in Conakry.",
       "items": [
         { "phrase": "Bonjour", "say": "bon-ZHOOR", "meaning": "Hello; good day" },
         { "phrase": "Merci beaucoup", "say": "mair-SEE boh-KOO", "meaning": "Thank you very much" },
         { "phrase": "C'est combien ?", "say": "say kom-BYAN", "meaning": "How much is it?" },
         { "phrase": "Je ne comprends pas", "say": "zhuh nuh kom-PRON pah", "meaning": "I don't understand" },
-        { "phrase": "Où est la gare routière ?", "say": "oo ay lah gar roo-TYAIR", "meaning": "Where is the bus and taxi station?" },
-        { "phrase": "A jaraama (Pular)", "say": "ah jah-RAH-mah", "meaning": "Thank you, in Pular" }
+        { "phrase": "Où est la gare routière ?", "say": "oo ay lah gar roo-TYAIR", "meaning": "Where is the bus station?" },
+        { "phrase": "Jaraama (Pular)", "say": "jah-RAH-mah", "meaning": "Thank you, in Pular" }
       ]
     }
   },
@@ -134,7 +130,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Guinean franc (FG, GNF). Cash pays for nearly everything; euros and US dollars are the easiest to change.",
+        "text": "Guinean franc (FG, GNF). Cash pays for nearly everything; change money at a bank, as changing it on the street is illegal.",
         "sources": [{ "property": "P38", "values": ["Q213311"] }]
       },
       {

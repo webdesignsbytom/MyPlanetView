@@ -194,11 +194,18 @@ describe('starting a free trial', () => {
     await sendEvent('customer.subscription.updated', cancelled);
     expect((await billingOf(agent)).trial).toMatchObject({ plan: 'REGULAR', cancelling: true });
 
-    // Not cancelled, the 30 days end and Stripe charges: a paying member, no trial left to show
+    // Not cancelled, the 30 days end and Stripe charges: a paying member, no trial left to show,
+    // and none of First Class either (28 Dec 2026): an upgrade
     const paid = { ...sub, status: 'active', cancel_at_period_end: false };
     fake.subscriptions.set(sub.id, paid);
     await sendEvent('customer.subscription.updated', paid);
-    expect(await billingOf(agent)).toMatchObject({ plan: 'REGULAR', status: 'active', trial: null, trials: ['PREMIUM'] });
+    expect(await billingOf(agent)).toMatchObject({ plan: 'REGULAR', status: 'active', trial: null, trials: [] });
+    expect((await agent.post('/api/billing/trials').send({ plan: 'PREMIUM' })).status).toBe(409);
+    // Paid for, it stays so once cancelled: back on Economy, still nothing to try
+    const ended = { ...paid, status: 'canceled', ended_at: seconds(Date.now()) };
+    fake.subscriptions.set(sub.id, ended);
+    await sendEvent('customer.subscription.deleted', ended);
+    expect(await billingOf(agent)).toMatchObject({ plan: 'FREE', trials: [] });
     expect(await prisma.planTrial.count({ where: { userId: user.id } })).toBe(1);
   });
 
@@ -254,18 +261,22 @@ describe('starting a free trial', () => {
     expect(callsTo('checkout.sessions.create').at(-1).args[0].subscription_data).toMatchObject({ metadata: { promoCode: friendCode.code }, trial_period_days: 30 });
   });
 
-  it('a Business member tries First Class: the subscription moves to it in a trial, paid when it ends', async () => {
+  // 28 Dec 2026, the user: "dont offer them first class free just tell them about upgrades"
+  it('a paying Business member is offered no trial: First Class is an upgrade', async () => {
     const { agent, user } = await signUp('Trial business');
-    const map = await defaultMapOf(agent);
     await givePlan(user.id, { plan: 'REGULAR' });
-    subscription({
-      id: `sub_it_${user.id}`,
-      customer: `cus_it_${user.id}`,
-      userId: user.id,
-      lines: [['price_tr_regular_month', 1], ['price_tr_extra_month', 2]],
-    });
-    expect(await billingOf(agent)).toMatchObject({ plan: 'REGULAR', trials: ['PREMIUM'], subscriptionPlan: 'REGULAR' });
-    expect((await agent.post('/api/billing/trials').send({ plan: 'REGULAR' })).status).toBe(409);
+    subscription({ id: `sub_it_${user.id}`, customer: `cus_it_${user.id}`, userId: user.id, lines: [['price_tr_regular_month', 1]] });
+    expect(await billingOf(agent)).toMatchObject({ plan: 'REGULAR', trials: [], subscriptionPlan: 'REGULAR' });
+    expect((await agent.post('/api/billing/trials').send({ plan: 'PREMIUM' })).status).toBe(409);
+    expect(callsTo('subscriptions.update')).toHaveLength(0);
+  });
+
+  it('an Economy member paying for extra maps alone tries First Class: the subscription moves to it in a trial', async () => {
+    const { agent, user } = await signUp('Trial extra maps');
+    const map = await defaultMapOf(agent);
+    await givePlan(user.id, { plan: 'FREE', extraMaps: 2 });
+    subscription({ id: `sub_it_${user.id}`, customer: `cus_it_${user.id}`, userId: user.id, lines: [['price_tr_extra_month', 2]] });
+    expect(await billingOf(agent)).toMatchObject({ plan: 'FREE', trials: ['REGULAR', 'PREMIUM'], subscriptionPlan: 'FREE' });
 
     const before = Date.now();
     const res = await agent.post('/api/billing/trials').send({ plan: 'PREMIUM' });
@@ -273,11 +284,11 @@ describe('starting a free trial', () => {
     expect(callsTo('checkout.sessions.create')).toHaveLength(0);
     const [id, params] = callsTo('subscriptions.update').at(-1).args;
     expect(id).toBe(`sub_it_${user.id}`);
-    // First Class's lines on the subscription's own interval; unused Business days credited
+    // First Class's line added on the subscription's own interval, its extra maps at First Class's price
     expect(params).toMatchObject({
       items: [
-        { id: `si_sub_it_${user.id}_0`, price: 'price_tr_premium_month', quantity: 1 },
-        { id: `si_sub_it_${user.id}_1`, price: 'price_tr_premium_extra_month', quantity: 2 },
+        { price: 'price_tr_premium_month', quantity: 1 },
+        { id: `si_sub_it_${user.id}_0`, price: 'price_tr_premium_extra_month', quantity: 2 },
       ],
       proration_behavior: 'create_prorations',
     });
@@ -297,10 +308,18 @@ describe('starting a free trial', () => {
     expect((await billingOf(top.agent)).trials).toEqual([]);
     expect((await top.agent.post('/api/billing/trials').send({ plan: 'PREMIUM' })).status).toBe(409);
 
-    // Paid for Business once, cancelled since: First Class only
+    // A Business trial cancelled before its first payment: First Class only
     const lapsed = await signUp('Trial lapsed');
     await givePlan(lapsed.user.id, { plan: 'REGULAR', status: 'canceled' });
     expect(await billingOf(lapsed.agent)).toMatchObject({ plan: 'FREE', trials: ['PREMIUM'] });
+    // Paid for Business once, cancelled since: nothing (its subscription's record was paid)
+    const former = await signUp('Trial former member');
+    await givePlan(former.user.id, { plan: 'REGULAR', status: 'canceled' });
+    await prisma.subscriptionRun.create({
+      data: { userId: former.user.id, stripeSubscriptionId: `sub_it_${former.user.id}`, plan: 'REGULAR', paidAt: new Date(Date.now() - 60 * DAY), endedAt: new Date(Date.now() - DAY), startedAt: new Date(Date.now() - 60 * DAY) },
+    });
+    expect(await billingOf(former.agent)).toMatchObject({ plan: 'FREE', trials: [] });
+    expect((await former.agent.post('/api/billing/trials').send({ plan: 'PREMIUM' })).status).toBe(409);
 
     // A trial takes a card: with payments off there's none to offer
     const key = process.env.STRIPE_SECRET_KEY;
@@ -513,14 +532,14 @@ describe('one free trial per card', () => {
     expect(await prisma.trialCard.count({ where: { userId: linked.user.id } })).toBe(0);
   });
 
-  it('a paying member’s own move to First Class in a trial is never checked', async () => {
+  it('a subscription’s own move to First Class in a trial is never checked', async () => {
     const fingerprint = `fp_${RUN}_member`;
     const someone = await signUp('Card someone');
     await sendEvent('customer.subscription.created', freeDays('someone', someone.user, card('someone', fingerprint)));
-    // A Business member's subscription, no free days from a Checkout: its trial of First Class
-    // is a change to it (POST /billing/trials), so its card is never looked at
+    // An Economy member's subscription for an extra map, no free days from a Checkout: its trial
+    // of First Class is a change to it (POST /billing/trials), so its card is never looked at
     const member = await signUp('Card member');
-    const paid = subscription({ id: `sub_tc_${RUN}_member`, customer: `cus_tc_${RUN}_member`, userId: member.user.id, lines: [['price_tr_regular_month', 1]] });
+    const paid = subscription({ id: `sub_tc_${RUN}_member`, customer: `cus_tc_${RUN}_member`, userId: member.user.id, lines: [['price_tr_extra_month', 1]] });
     fake.subscriptions.set(paid.id, { ...paid, default_payment_method: card('member', fingerprint).id });
     await sendEvent('customer.subscription.created', fake.subscriptions.get(paid.id));
     fake.calls.length = 0;

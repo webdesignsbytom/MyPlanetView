@@ -20,12 +20,22 @@ export const trialEndsAt = (now = new Date()) => new Date(time(now) + TRIAL_DAYS
 /**
  * The plans an account may try now, cheapest first: every paid plan above the plan in force,
  * never one it has tried, and never the plan of its subscription row or one below it, whatever
- * the row's status.
+ * the row's status; none once it has paid for a plan (`paidBefore`, hasPaidForPlan: 28 Dec 2026,
+ * the user's wish, a paying member is offered the upgrade alone).
  */
-export function trialChoices({ plan = 'FREE', triedPlans = [], subscriptionPlan = null } = {}) {
+export function trialChoices({ plan = 'FREE', triedPlans = [], subscriptionPlan = null, paidBefore = false } = {}) {
+  if (paidBefore) return [];
   const floor = Math.max(planOf(plan).rank, subscriptionPlan ? planOf(subscriptionPlan).rank : 0);
   return PAID_PLAN_IDS.filter((id) => planOf(id).rank > floor && !triedPlans.includes(id));
 }
+
+/**
+ * Whether an account has ever paid for Business or First Class: one of its subscriptions was
+ * paid on one (`paidRun`), or its subscription pays for one now (a free trial hasn't paid, extra
+ * maps alone aren't a plan).
+ */
+export const hasPaidForPlan = ({ paidRun = false, subscription = null } = {}) =>
+  Boolean(paidRun) || (['active', 'past_due'].includes(subscription?.status) && PAID_PLAN_IDS.includes(subscription?.plan));
 
 /** Whole days left, rounded up (a trial ending in 3 hours has 1 left); 0 once it's ended. */
 export const trialDaysLeft = (endsAt, now = new Date()) => Math.max(0, Math.ceil((time(endsAt) - time(now)) / DAY_MS));

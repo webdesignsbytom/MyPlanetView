@@ -70,6 +70,32 @@ export function currencyOfRegion(region) {
   return 'USD';
 }
 
+// The sign-up form's countries (utils/data/countryData.js, by name) that pay in each of ours but
+// dollars
+const POUND_COUNTRIES = new Set(['United Kingdom', 'Isle of Man', 'Jersey', 'Guernsey', 'Gibraltar', 'Falkland Islands (Malvinas)', 'Saint Helena']);
+const EURO_COUNTRIES = new Set([
+  'Åland Islands', 'Andorra', 'Austria', 'Belgium', 'Croatia', 'Cyprus', 'Estonia', 'Finland', 'France', 'French Guiana',
+  'Germany', 'Greece', 'Guadeloupe', 'Holy See (Vatican City State)', 'Ireland', 'Italy', 'Latvia', 'Lithuania',
+  'Luxembourg', 'Malta', 'Martinique', 'Mayotte', 'Monaco', 'Montenegro', 'Netherlands', 'Portugal', 'Reunion',
+  'Saint Pierre and Miquelon', 'San Marino', 'Slovakia', 'Slovenia', 'Spain',
+]);
+const AUSTRALIA_COUNTRIES = new Set(['Australia', 'Christmas Island', 'Cocos (Keeling) Islands', 'Kiribati', 'Nauru', 'Norfolk Island', 'Tuvalu']);
+
+/**
+ * The currency a sign-up's country (its name on the form) pays in, of ours; null for none chosen.
+ * 27 Dec 2026, the user: "we selected the sign up country as UK but we still offered them prices
+ * in $. the sign up country should help us figure out the currency"
+ */
+export function currencyOfCountry(name) {
+  const country = typeof name === 'string' ? name.trim() : '';
+  if (!country) return null;
+  if (POUND_COUNTRIES.has(country)) return 'GBP';
+  if (EURO_COUNTRIES.has(country)) return 'EUR';
+  if (country === 'Canada') return 'CAD';
+  if (AUSTRALIA_COUNTRIES.has(country)) return 'AUD';
+  return 'USD';
+}
+
 // The first language's region: "en-GB" -> "GB"
 function languageRegion(languages) {
   const first = Array.isArray(languages) ? languages[0] : languages;

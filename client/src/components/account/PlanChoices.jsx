@@ -18,7 +18,7 @@ import { FOUNDING_PROMISE, foundingOffered, hasFoundingPrice, placesLeftText } f
 import { freeTimeWords, promoTrialText } from '@/utils/plans/promoCodes';
 import { inviteOfferText, offerCovers, offerMonthlyPrice, yearlyInviteSaving } from '@/utils/plans/inviteOffer';
 import { TRIAL_PROMISE, tryLabel } from '@/utils/plans/trials';
-import { downgradeLimitLines, downgradeWhenText, economyFareWords, isDowngrade } from '@/utils/plans/downgrade';
+import { downgradeLimitLines, downgradeWhenText, economyFareWords, isDowngrade, planChangeText } from '@/utils/plans/downgrade';
 
 // An offer's notice (a code's free days, the founding members' price, a special offer, the invite
 // offer): a gold-edged box on the card, a star in its corner
@@ -143,9 +143,30 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy, onSt
   const economy = paying && current.id !== 'FREE' && !billing.cancelAtPeriodEnd;
   // Economy kept, on the plan page after sign-up
   const stayFree = Boolean(onStayFree) && !paying && current.id === 'FREE';
-  const choose = (planId) => (isDowngrade(current.id, planId) ? setAsking(planId) : onChoose(planId));
+  // A move down always asks first; so does any change made at once on a subscription, a plan
+  // or extra maps alone (28 Dec 2026, the user's wish). A Checkout asks on Stripe's page
+  const choose = (planId) => (isDowngrade(current.id, planId) || hasSubscription(billing) ? setAsking(planId) : onChoose(planId));
   const asked = asking ? planOf(asking) : null;
-  const limitLines = asked ? downgradeLimitLines(current.id, asked.id) : [];
+  const askedDown = Boolean(asked) && isDowngrade(current.id, asked.id);
+  const limitLines = askedDown ? downgradeLimitLines(current.id, asked.id) : [];
+  // The confirm box's words: a move down's, else the change's at once
+  const askedFor = !asked
+    ? null
+    : askedDown
+      ? { header: `Change to ${asked.name}?`, message: downgradeWhenText(billing, asked.id), confirm: `Change to ${asked.name}`, keep: `Keep ${current.name}` }
+      : asked.id === current.id
+        ? {
+            header: `Pay ${INTERVAL_NAMES[interval]} instead?`,
+            message: planChangeText(billing, asked.id, interval, choicePrice(billing, asked.id, interval), currency),
+            confirm: `Pay ${INTERVAL_NAMES[interval]}`,
+            keep: `Keep paying ${INTERVAL_NAMES[billing.interval] ?? 'as now'}`,
+          }
+        : {
+            header: `Upgrade to ${asked.name}?`,
+            message: planChangeText(billing, asked.id, interval, choicePrice(billing, asked.id, interval), currency),
+            confirm: `Upgrade to ${asked.name}`,
+            keep: `Keep ${current.name}`,
+          };
 
   if (!choices.length && !economy) {
     return <p className='text-sm'>You’re on our top plan, so there’s nothing to upgrade to.</p>;
@@ -273,10 +294,10 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy, onSt
       {asked ? (
         <ConfirmModal
           portal
-          header={`Change to ${asked.name}?`}
-          message={downgradeWhenText(billing, asked.id)}
-          confirmLabel={`Change to ${asked.name}`}
-          cancelLabel={`Keep ${current.name}`}
+          header={askedFor.header}
+          message={askedFor.message}
+          confirmLabel={askedFor.confirm}
+          cancelLabel={askedFor.keep}
           onClose={() => setAsking(null)}
           onConfirm={() => (asked.id === 'FREE' ? onEconomy() : onChoose(asked.id))}
         >
@@ -294,7 +315,7 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy, onSt
       ) : null}
       {tries.length ? <p className='text-xs opacity-80'>{TRIAL_PROMISE}</p> : null}
       <p className='text-xs opacity-80'>
-        {paying ? 'Stripe adjusts your next payment for the time left on this one.' : checkoutNote}{' '}
+        {paying ? 'A move up is charged today for the time left; a move down comes off your next payment.' : checkoutNote}{' '}
         <AppLink to={PRICING_PAGE_URL} label='Compare the plans' className='font-semibold underline' />
       </p>
     </div>

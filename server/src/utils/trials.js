@@ -26,11 +26,24 @@ export const trialEndsAt = (now = new Date()) => new Date(time(now) + TRIAL_DAYS
  * Class trial tries nothing), never one it has tried (`triedPlans`), and never the plan of its
  * subscription row or one below it, whatever the row's status (`subscriptionPlan`: an account
  * that has paid for Business, or had a promo code's free month of it, doesn't try it again).
+ * An account that has ever paid for Business or First Class (`paidBefore`, hasPaidForPlan) tries
+ * nothing (28 Dec 2026, the user's wish: "once they purchase an account they cant have another
+ * offer. but free members can try business and first class upgrades for free"): a paying member
+ * is offered the upgrade alone.
  */
-export function trialChoices({ plan = 'FREE', triedPlans = [], subscriptionPlan = null } = {}) {
+export function trialChoices({ plan = 'FREE', triedPlans = [], subscriptionPlan = null, paidBefore = false } = {}) {
+  if (paidBefore) return [];
   const floor = Math.max(planOf(plan).rank, subscriptionPlan ? planOf(subscriptionPlan).rank : 0);
   return PAID_PLAN_IDS.filter((id) => planOf(id).rank > floor && !triedPlans.includes(id));
 }
+
+/**
+ * Whether an account has ever paid for Business or First Class: one of its subscriptions' records
+ * was paid on one (`paidRun`: a SubscriptionRun's `paidAt`), or its subscription pays for one now
+ * (`subscription`: its row; a free trial's `trialing` hasn't paid, extra maps alone aren't a plan).
+ */
+export const hasPaidForPlan = ({ paidRun = false, subscription = null } = {}) =>
+  Boolean(paidRun) || (['active', 'past_due'].includes(subscription?.status) && PAID_PLAN_IDS.includes(subscription?.plan));
 
 /** Whole days left, rounded up (a trial ending in 3 hours has 1 left); 0 once it's ended. */
 export const trialDaysLeft = (endsAt, now = new Date()) => Math.max(0, Math.ceil((time(endsAt) - time(now)) / DAY_MS));

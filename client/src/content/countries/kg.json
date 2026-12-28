@@ -7,8 +7,8 @@
   "summary": "Yurt camps on high summer pastures, Issyk-Kul's shores and horse treks through the Tian Shan.",
   "overview": [
     "Kyrgyzstan is almost all mountains. The Tian Shan covers most of the country, and in summer herders still drive their horses, sheep and cattle up to high pastures (jailoo) and live there in yurts until the autumn. Visitors come to walk and ride: horse treks between mountain lakes, nights in yurt camps, and homestays and guides arranged through community tourism offices in the towns.",
-    "Bishkek, the capital, is a green, Soviet-planned city with snowy peaks behind it; Ala-Archa national park, about an hour away, has glaciers and good day walks. Issyk-Kul, a huge lake at about 1,600 m that never freezes, fills the east, with beaches on its north shore and Karakol at its eastern end, the base for treks to the hot springs of Altyn-Arashan. Song-Kol, at about 3,000 m, is the classic summer yurt stay, and near the Chinese border, Tash Rabat is a stone caravanserai from the Silk Road. In the south, Osh grows round Sulaiman-Too, a sacred rocky hill, and has one of the biggest bazaars in Central Asia.",
-    "Shared taxis and minibuses (marshrutkas) link the towns, and the road between Bishkek and Osh, over two high passes, takes most of a day. Russian is widely spoken, and English is rare outside Bishkek and tourism. Carry cash away from the cities."
+    "Bishkek, the capital, is a green, Soviet-planned city with the high peaks of the Ala-Too range behind it; Ala-Archa national park, about 35 km to the south, has glaciers and good day walks. Issyk-Kul, a huge lake at about 1,600 m that almost never freezes, fills the east, with beaches on its north shore and Karakol at its eastern end, the base for treks to the hot springs of Altyn-Arashan. Song-Kol, at about 3,000 m, is the classic summer yurt stay, and near the Chinese border, Tash Rabat is a stone caravanserai from the Silk Road. In the south, Osh grows round Sulaiman-Too, a sacred mountain, and its old bazaar, long the biggest in Central Asia, has moved to a new market a few kilometres north.",
+    "Shared taxis and minibuses (marshrutkas) link the towns, and the narrow mountain road between Bishkek and Osh crosses two high passes. Russian is widely spoken, and English is rare outside Bishkek and tourism. Carry cash away from the cities."
   ],
   "whenToGo": {
     "months": ["avoid", "avoid", "avoid", "good", "good", "best", "best", "best", "best", "good", "avoid", "avoid"],
@@ -16,17 +16,17 @@
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Nooruz in March comes as the valleys thaw; apricot trees flower in the south in April. By May the lowlands are green and warm, but tracks are muddy and the high passes and lakes are still under snow."
+        "text": "Nooruz in March is the spring festival, and from April to June the lower mountain slopes are full of flowers. By May the lowlands are warm, about 24°C by day in Bishkek, but above 3,000 m it stays below freezing until June."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "The season for the mountains: yurt camps open on the pastures from about June, and the treks and passes are clear. Issyk-Kul's beaches are busy in July and August. Bishkek and Osh are hot, often above 30°C."
+        "text": "The season for the mountains: yurt camps open on the pastures from about June, and the treks and passes are clear. Issyk-Kul is a busy summer resort, and locals swim in the lake. Bishkek and Osh are hot, often above 30°C."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "Clear, golden September is the last month of the yurt camps, as herders bring their flocks down. Arslanbob's walnut forests are harvested from late September into October. By November, snow has closed the high country."
+        "text": "September is the last month of the yurt stays on the high pastures, before the herders take their yurts down. Arslanbob's walnut forests are harvested in September. From October, snow can close the high passes."
       },
       {
         "name": "Winter",
@@ -34,70 +34,69 @@
         "text": "Cold, with snow in the valleys and far deeper snow in the mountains. Karakol has a ski resort, but the high pastures, Song-Kol and most treks are out of reach, and Bishkek's air is smoky from coal heating."
       }
     ],
-    "weather": "Dry and continental, with height deciding most things. Bishkek, at about 800 m, has summers of 30–35°C and winters below freezing with snow. Issyk-Kul's water keeps its shores milder in both seasons. In the high country, summer days are sunny and warm but nights can fall close to freezing, and snow can come to the passes in any month. Most rain falls in spring and early summer, often as afternoon storms over the mountains.",
+    "weather": "Dry and continental, with height deciding most things. Bishkek, at about 800 m, has summers of 30–35°C and winters below freezing with snow. Issyk-Kul's water keeps its shores milder in both seasons. In the high country summers are cool to mild, and above 3,000 m only June to August rise above freezing. Most rain falls in spring and early summer.",
     "festivals": [
       {
         "name": "Orthodox Christmas",
         "place": "Across Kyrgyzstan",
         "when": "7 January",
         "months": [1],
-        "text": "A public holiday for the Russian Orthodox minority, with services at the cathedrals in Bishkek and Karakol."
+        "text": "A public holiday, kept by the Russian Orthodox minority."
       },
       {
         "name": "Orozo Ait (Eid al-Fitr)",
         "place": "Across Kyrgyzstan",
         "when": "At the end of Ramadan, about 11 days earlier each year: in 2027, in March",
         "months": [3],
-        "text": "A public holiday after the month of fasting. Families visit relatives and neighbours, and tables are spread with fried bread, sweets and dried fruit for anyone who calls. Fasting is kept by some but not all, more in the south than in Bishkek."
+        "text": "A public holiday after the month of fasting. People feast and sing in bright clothes, singers of Jaramazan songs are given bread, sweets or cash, and there are horse races."
       },
       {
         "name": "Nooruz",
         "place": "Across Kyrgyzstan",
         "when": "21 March",
         "months": [3],
-        "text": "A public holiday for the equinox and the new year. Women cook sumolok, a sweet paste of sprouted wheat stirred through the night, and there are concerts, games and horseback contests in the towns."
+        "text": "A public holiday for the equinox and the new year. Families feast and cook sumalak from sprouted wheat, and there are horseback games such as kok-boru, in which two teams of riders wrestle over a goat carcass."
       },
       {
         "name": "Kurman Ait (Eid al-Adha)",
         "place": "Across Kyrgyzstan",
-        "when": "About ten weeks after Ramadan ends: in 2027, in May",
+        "when": "About ten weeks after Ramadan ends: in 2027, about mid-May",
         "months": [5],
-        "text": "Sheep are slaughtered and the meat shared, and families visit the graves of their relatives; a public holiday."
+        "text": "An animal is slaughtered and the meat shared with family, friends and the poor; a public holiday."
       },
       {
         "name": "Independence Day",
         "place": "Across Kyrgyzstan",
         "when": "31 August",
         "months": [8],
-        "text": "Kyrgyzstan's independence in 1991 is celebrated with concerts in Bishkek's central square and, in many places, kok-boru: two teams on horseback wrestling over a goat carcass."
+        "text": "A public holiday for the declaration of independence from the Soviet Union in 1991."
       }
     ],
     "regions": [
       {
         "name": "Issyk-Kul and Karakol",
-        "text": "The lake's beaches are warm enough for swimming from about July to early September. Karakol, with a wooden Orthodox cathedral and a Chinese-style Dungan mosque, is the base for treks into the valleys south of the lake, and for skiing from about December to March."
+        "text": "In summer, with highs of about 23–25°C, locals swim in the lake. Karakol, with a wooden Orthodox cathedral and a Chinese-style Dungan mosque, is the base for treks into the valleys south of the lake, and for skiing at Central Asia's highest ski resort."
       },
       {
         "name": "Song-Kol and the high pastures",
-        "text": "Reached only from about June to September, when the road is clear of snow and herders have set up their yurts. Even in July, nights can be close to freezing."
+        "text": "Reached only from about June to September, when the road is clear of snow and herders have set up their yurts. Even in July the mean temperature is only about 11°C."
       },
       {
         "name": "Osh and the south",
-        "text": "Lower and hotter, on the edge of the Fergana Valley, with a more traditional, Uzbek-influenced way of life. Good in spring and autumn; summer days in Osh are often above 33°C. Arslanbob, a village in the walnut forests, is a good base for walks."
+        "text": "Lower and hotter, on the edge of the Fergana Valley, with a more traditional, Uzbek-influenced way of life. Good in spring and autumn; summer days in Osh are often above 30°C. Arslanbob, a village in the walnut forests, is a good base for walks."
       }
     ]
   },
   "culture": {
-    "greetings": "\"Salamatsyzby\" is the polite hello, and \"Assalamu alaikum\" is common too, especially in the south. Men shake hands with every man in the room, often with the left hand on the heart or both hands held out to an older man. Between men and women, a nod and a smile is the safe greeting unless she offers her hand.",
+    "greetings": "\"Salamatsyzby\" is the polite hello, and \"Salam\" the casual one.",
     "etiquette": [
-      "In a yurt, take off your shoes at the door and don't step on the threshold. The place of honour (tör) is opposite the door, and guests are often seated there.",
-      "Bread is sacred: never put it on the ground or upside down, and don't leave a broken piece uneaten if you can help it.",
-      "At the end of a meal, people pass their hands down over their face in a small blessing, saying \"Omin\". Joining in is welcome.",
-      "Women in particular may not want to be photographed: ask first, and ask before flying a drone too.",
+      "Bread is sacred, and a host always offers it, if only with tea; at the table one person tears the round loaf for everyone.",
+      "At the end of a meal or of tea, people often pass their hands down over their face in a small blessing, sometimes saying \"Omen\". Follow your host's lead.",
+      "Don't photograph or fly a drone near anything military or security-related, such as border checkpoints and police stations: it's illegal.",
       "On treks, pay herders and homestay families what was agreed, and leave nothing behind on the pastures."
     ],
-    "tipping": "Not traditional, but welcome. Bishkek restaurants often add a service charge of 10–15%. On treks, tip guides, cooks and horsemen at the end, ideally in som.",
-    "dress": "Casual in Bishkek; more covered in the south and in villages, with shoulders and knees covered. For the mountains, bring warm layers, a waterproof jacket and a hat for the sun and the cold, even in midsummer: nights by the high lakes are cold.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture. Restaurants and teahouses often add a service charge of 10–15%.",
+    "dress": "Casual in Bishkek; in the south women dress more conservatively, and shorts and miniskirts are best avoided. For the mountains, bring warm layers, a waterproof jacket and a hat for the sun and the cold, even in midsummer: nights by the high lakes are cold.",
     "food": [
       {
         "name": "Beshbarmak",
@@ -109,7 +108,7 @@
       },
       {
         "name": "Ashlyan-fu",
-        "text": "Karakol's speciality: a cold, sour and spicy soup of noodles and strips of starch jelly, eaten with a fried meat pastry on hot days."
+        "text": "Karakol's Dungan speciality: cold noodles in a spicy, sour vinegar broth."
       },
       {
         "name": "Samsa",
@@ -117,7 +116,7 @@
       },
       {
         "name": "Kurut",
-        "text": "Small, hard balls of dried, salted yoghurt, the herders' snack for the road; sour and chalky at first bite."
+        "text": "Small, hard balls of salted yoghurt curds, dried in the sun."
       },
       {
         "name": "Kymyz",
@@ -128,13 +127,11 @@
       "language": "Kyrgyz",
       "intro": "Kyrgyz is written in Cyrillic letters. Russian is spoken by most people in Bishkek and the north, and \"spasibo\" (thank you) works everywhere.",
       "items": [
-        { "phrase": "Salamatsyzby (Саламатсызбы)", "say": "sah-lah-maht-suhz-BUH", "meaning": "Hello (polite)" },
+        { "phrase": "Salamatsyzby (Саламатсызбы)", "say": "sah-lah-MAHT-suhz-buh", "meaning": "Hello (polite)" },
         { "phrase": "Rakhmat (Рахмат)", "say": "rakh-MAHT", "meaning": "Thank you" },
         { "phrase": "Ooba / Jok (Ооба / Жок)", "say": "OH-bah / JOHK", "meaning": "Yes / No" },
-        { "phrase": "Kechiresiz (Кечиресиз)", "say": "keh-chee-reh-SIZ", "meaning": "Excuse me; sorry" },
-        { "phrase": "Kancha turat? (Канча турат?)", "say": "kahn-CHAH too-RAHT", "meaning": "How much is it?" },
-        { "phrase": "Daamduu (Даамдуу)", "say": "dahm-DOO", "meaning": "Tasty" },
-        { "phrase": "Jakshy kalyngyz (Жакшы калыңыз)", "say": "jahk-SHUH kah-luhn-GUHZ", "meaning": "Goodbye (to someone staying)" }
+        { "phrase": "Kechiresiz (Кечиресиз)", "say": "keh-chee-reh-SIZ", "meaning": "Excuse me" },
+        { "phrase": "Daamduu (Даамдуу)", "say": "dahm-DOO", "meaning": "Tasty" }
       ]
     }
   },
@@ -173,7 +170,7 @@
       },
       {
         "key": "emergency",
-        "text": "101 for fire, 102 for police and 103 for ambulance",
+        "text": "112; also 101 for fire, 102 for police and 103 for ambulance",
         "sources": [{ "property": "P2852", "values": ["Q25648794", "Q25648798", "Q25648811"] }],
         "note": "Wikidata also lists 161; the page gives the numbers for the three main services."
       },

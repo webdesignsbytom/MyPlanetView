@@ -1,13 +1,13 @@
 {
   "code": "AQ",
   "slug": "antarctica",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-27",
   "stamp": ["Antarctica"],
   "summary": "Penguins, icebergs and whales on the Antarctic Peninsula, by ship across the Drake Passage.",
   "overview": [
     "Antarctica is the coldest, windiest and driest continent, about 14 million km² and almost all of it under ice, about 2 km thick on average. No one lives there for good: some 4,000 scientists and support staff work at the research stations in summer, and about 1,000 stay through the winter. No country owns it. Seven countries claim parts of it, and the Antarctic Treaty, signed in 1959, sets those claims aside and keeps the continent for peace and science.",
-    "Almost every visitor goes by ship to the Antarctic Peninsula, the arm of land reaching up towards South America. Most voyages sail from Ushuaia, in Argentina, about two days each way across the Drake Passage, which can be calm or very rough; fly-in trips skip it with a flight of about two hours from Punta Arenas, in Chile, to King George Island. Landings are by Zodiac, a small inflatable boat, to penguin colonies, old whaling stations and huts, and to Deception Island, a volcano whose flooded crater a ship can sail into. Port Lockroy, a restored British base, has a museum and a post office that sends tens of thousands of cards a season.",
+    "Most visitors go by ship to the Antarctic Peninsula, the arm of land reaching up towards South America. Most voyages sail from Ushuaia, in Argentina, about two days each way across the Drake Passage, which can be calm or very rough; fly-in trips skip it with a flight of about two hours from Punta Arenas, in Chile, to King George Island. Landings are by Zodiac, a small inflatable boat, to penguin colonies, old whaling stations and huts, and to Deception Island, a volcano whose flooded crater a ship can sail into. Port Lockroy, a restored British base, has a museum and a post office that sends tens of thousands of cards a season.",
     "A few voyages a season sail from New Zealand to the Ross Sea, in January and February, to the huts of Scott's and Shackleton's expeditions on Ross Island. Planes fly from Punta Arenas to a camp on Union Glacier, deep in the interior, and on to the South Pole, to Mount Vinson, at 4,892 m the continent's highest peak, and to an emperor penguin colony. More than 100,000 people visit in a season, and every trip keeps to strict rules that protect the wildlife and the ice."
   ],
   "whenToGo": {
@@ -21,12 +21,12 @@
       {
         "name": "High summer",
         "months": [12, 1],
-        "text": "The warmest weather and the longest days: around the December solstice the sun never sets south of the Antarctic Circle, and barely sets on the Peninsula. Penguin chicks hatch from late December. The busiest and dearest time to go."
+        "text": "The warmest weather and the longest days: around the December solstice the sun never sets south of the Antarctic Circle, and barely sets on the Peninsula. Penguin chicks hatch from late December."
       },
       {
         "name": "Late season",
         "months": [2, 3],
-        "text": "The best time for whales, which gather to feed on krill, while the penguin chicks grow fast. There's less snow and ice by March, the nights draw in again, and fares often drop."
+        "text": "The best time for whales, which gather to feed on krill, while the penguin chicks grow fast. There's less sea ice late in the season, and fares often drop."
       },
       {
         "name": "Winter",
@@ -34,7 +34,7 @@
         "text": "No tourist ships sail: the sea ice spreads far out from the coast, it's dark and bitterly cold, and only the research stations stay open."
       }
     ],
-    "weather": "The coldest place on Earth, where −89.2°C was recorded at Russia's Vostok station on 21 July 1983, though visitors see only the mildest of it. On the Peninsula in summer it hovers around freezing, often 0–2°C, but wind and spray from the boats make it feel colder, and the weather changes quickly. The interior is far colder: the South Pole averages about −28°C in summer and about −60°C in winter. Inland it's a desert, as so little snow falls, and cold winds pour down off the high ice sheet towards the coast, where they can blow hard for days.",
+    "weather": "The coldest place on Earth, where −89.2°C was recorded at Russia's Vostok station on 21 July 1983, though visitors see only the mildest of it. On the Peninsula in summer it hovers around freezing, but the wind can make it feel much colder. The interior is far colder: the South Pole averages about −28°C in summer and about −60°C in winter. Inland it's a desert, as so little snow falls, and cold winds pour down off the high ice sheet towards the coast, where they can blow hard for days.",
     "festivals": [
       {
         "name": "Antarctic Ice Marathon",
@@ -54,7 +54,7 @@
     "regions": [
       {
         "name": "The Antarctic Peninsula and the South Shetland Islands",
-        "text": "Where almost every ship goes, from November to March: colonies of gentoo, chinstrap and Adélie penguins, seals, whales, glaciers, Port Lockroy and Deception Island. The South Shetlands are the first land after the Drake Passage, and King George Island has the airstrip for fly-in trips."
+        "text": "Where most ships go, from November to March: colonies of gentoo, chinstrap and Adélie penguins, seals, whales, glaciers, Port Lockroy and Deception Island. The South Shetlands are the first land after the Drake Passage, and King George Island has the airstrip for fly-in trips."
       },
       {
         "name": "The Weddell Sea",
@@ -62,7 +62,7 @@
       },
       {
         "name": "The Ross Sea",
-        "text": "South of New Zealand, reached only in January and February on voyages of about four weeks from New Zealand, with about six days' sailing to get there. The draws are the huts of Scott's and Shackleton's expeditions, the Ross Ice Shelf and McMurdo, the largest station."
+        "text": "South of New Zealand, reached only in January and February on voyages of about four weeks from New Zealand. The draws are the huts of Scott's and Shackleton's expeditions, the Ross Ice Shelf and McMurdo, the largest station."
       },
       {
         "name": "The interior and the South Pole",
@@ -71,7 +71,7 @@
     ]
   },
   "culture": {
-    "greetings": "No one lives in Antarctica, so there are no local customs to learn. The people you'll meet are your ship's crew and expedition staff, your fellow passengers and, at a few landings, the staff of a research station or of the post office at Port Lockroy, who are there to work, so follow their lead.",
+    "greetings": "No one lives in Antarctica for good, so there are no local customs to learn. The people you'll meet are your ship's crew and expedition staff, your fellow passengers and, at a few landings, the staff of a research station or of the post office at Port Lockroy, who are there to work, so follow their lead.",
     "etiquette": [
       "Keep at least 5 m from penguins, seals and birds, and further if they react to you, and don't sit, kneel or lie down near them.",
       "Before every landing, clean your boots and check your clothes, bags and Velcro for seeds and soil, so nothing from elsewhere reaches Antarctica: ships have boot-washing stations for it.",
@@ -84,12 +84,12 @@
     "food": [
       {
         "name": "On board",
-        "text": "Every meal is on the ship: there are no restaurants or shops ashore, beyond the gift shop at Port Lockroy."
+        "text": "You eat and sleep on board your ship, or at a camp on inland trips, and the few shops ashore are small gift shops, such as Port Lockroy's."
       }
     ],
     "phrases": {
       "language": "expedition talk",
-      "intro": "Antarctica has no language of its own: each research station speaks its own country's, and each ship its own. These are the words you'll hear on board.",
+      "intro": "Antarctica has no language of its own. These are the words you'll hear on board.",
       "items": [
         { "phrase": "Zodiac", "meaning": "The small inflatable boat that takes you ashore and on cruises among the ice" },
         { "phrase": "Drake Shake", "meaning": "A rough crossing of the Drake Passage" },
@@ -107,13 +107,13 @@
     "items": [
       {
         "key": "currency",
-        "text": "None of its own. Ships usually price their extras and suggested tips in US dollars.",
+        "text": "None of its own: ask your operator which currency is used on board.",
         "sources": [],
-        "note": "Wikidata has no currency for Antarctica; from the expedition operators' advice on tips."
+        "note": "Wikidata has no currency for Antarctica."
       },
       {
         "key": "languages",
-        "text": "None official: each research station speaks its own country's language, and each ship its own, so ask your operator which yours uses.",
+        "text": "None official: ask your operator which language is spoken on board.",
         "sources": [],
         "note": "Wikidata has no language for Antarctica."
       },
@@ -125,19 +125,19 @@
       },
       {
         "key": "driving",
-        "text": "No public roads: you get about by ship, Zodiac, plane and on foot.",
+        "text": "None for visitors: you get about by ship, Zodiac, plane and on foot.",
         "sources": [],
         "note": "Wikidata has no driving side for Antarctica."
       },
       {
         "key": "timeZones",
-        "text": "No single time: each research station keeps the time of the country that supplies it, so McMurdo and the South Pole keep New Zealand's, and your ship sets its own clock.",
+        "text": "No single time: each research station keeps the time of the country that supplies it, so McMurdo and the South Pole keep New Zealand's.",
         "sources": [{ "property": "P421", "values": ["Q5762", "Q6513", "Q6574", "Q6760", "Q6806", "Q6906", "Q6940", "Q6985", "Q7056", "Q7069", "Q7105"] }],
         "note": "Wikidata lists eleven offsets, from UTC−4 to UTC+12, without saying where each applies; the page says how the stations choose theirs (McMurdo and the South Pole are supplied from Christchurch)."
       },
       {
         "key": "emergency",
-        "text": "None: on a voyage the ship's doctor looks after you, and most operators won't let you board without insurance that covers evacuation, often for US$100,000 or more.",
+        "text": "None: most operators won't let you board without insurance that covers evacuation, often for US$100,000 or more.",
         "sources": [],
         "note": "Wikidata has no emergency number for Antarctica; from the operators' insurance rules."
       },

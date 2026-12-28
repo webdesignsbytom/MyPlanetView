@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   TRIAL_DAYS,
+  hasPaidForPlan,
   runningTrial,
   trialChoices,
   trialDaysLeft,
@@ -37,6 +38,28 @@ describe('which plans an account may try', () => {
     expect(trialChoices({ plan: 'FREE', subscriptionPlan: 'PREMIUM' })).toEqual([]);
     // Extra maps alone (FREE) change nothing
     expect(trialChoices({ plan: 'FREE', subscriptionPlan: 'FREE' })).toEqual(['REGULAR', 'PREMIUM']);
+  });
+
+  // 28 Dec 2026, the user: "once they purchase an account they cant have another offer. but free
+  // members can try business and first class upgrades for free"
+  it('nothing, ever, once the account has paid for a plan', () => {
+    expect(trialChoices({ plan: 'REGULAR', paidBefore: true })).toEqual([]);
+    expect(trialChoices({ plan: 'FREE', paidBefore: true })).toEqual([]);
+    expect(trialChoices({ plan: 'FREE', subscriptionPlan: 'FREE', paidBefore: true })).toEqual([]);
+    // Never paid: Economy still tries both
+    expect(trialChoices({ plan: 'FREE', paidBefore: false })).toEqual(['REGULAR', 'PREMIUM']);
+  });
+
+  it('has paid for a plan: a paid subscription record, or paying for one now', () => {
+    expect(hasPaidForPlan({ paidRun: true })).toBe(true);
+    expect(hasPaidForPlan({ subscription: { plan: 'REGULAR', status: 'active' } })).toBe(true);
+    expect(hasPaidForPlan({ subscription: { plan: 'PREMIUM', status: 'past_due' } })).toBe(true);
+    // A free trial, extra maps alone, an ended subscription never paid, or none: not paid
+    expect(hasPaidForPlan({ subscription: { plan: 'REGULAR', status: 'trialing' } })).toBe(false);
+    expect(hasPaidForPlan({ subscription: { plan: 'FREE', status: 'active' } })).toBe(false);
+    expect(hasPaidForPlan({ subscription: { plan: 'REGULAR', status: 'canceled' } })).toBe(false);
+    expect(hasPaidForPlan({})).toBe(false);
+    expect(hasPaidForPlan()).toBe(false);
   });
 
   it('lasts 30 days', () => {
@@ -86,11 +109,18 @@ describe('the running trial, from the subscription', () => {
     const result = trialsFrom(state, [{ plan: 'REGULAR' }], NOW);
     expect(result.choices).toEqual([]);
     expect(result.running.daysLeft).toBe(20);
-    // Paid for once it ends: First Class can be tried then
+    // Paid for once it ends: a paying member tries nothing more, First Class is an upgrade
     const paying = { plan: 'REGULAR', subscription: sub({ plan: 'REGULAR', status: 'active', currentPeriodEnd: inDays(20) }) };
-    expect(trialsFrom(paying, [{ plan: 'REGULAR' }], NOW).choices).toEqual(['PREMIUM']);
+    expect(trialsFrom(paying, [{ plan: 'REGULAR' }], NOW).choices).toEqual([]);
     // A promo code's free month is a trial too
     expect(trialsFrom({ plan: 'REGULAR', subscription: sub({ plan: 'REGULAR' }) }, [], NOW).choices).toEqual([]);
+  });
+
+  it('trialsFrom: back on Economy after paying for a plan, nothing to try; never paid, both', () => {
+    const ended = { plan: 'FREE', subscription: sub({ plan: 'REGULAR', status: 'canceled', currentPeriodEnd: inDays(-3) }) };
+    expect(trialsFrom(ended, [], NOW, { paidRun: true }).choices).toEqual([]);
+    expect(trialsFrom({ plan: 'FREE', subscription: null }, [], NOW, { paidRun: false }).choices).toEqual(['REGULAR', 'PREMIUM']);
+    expect(trialsFrom({ plan: 'FREE', subscription: null }, [], NOW).choices).toEqual(['REGULAR', 'PREMIUM']);
   });
 });
 

@@ -21,7 +21,7 @@ import {
 import { countryName } from '@/utils/map/countries';
 import { getDb } from './store';
 import { promoTrialFor } from './promoCodes';
-import { runningTrial, trialChoices, trialDaysLeft } from '@/utils/plans/trials';
+import { hasPaidForPlan, runningTrial, trialChoices, trialDaysLeft } from '@/utils/plans/trials';
 import { accountFoundingView, dropPlace } from './foundingPlaces';
 import { dealFor, keptDealOf } from './dealOffers';
 import { trialRefusalOf } from './trialCards';
@@ -275,8 +275,11 @@ export function setMockPlan(userId, choice, extraMaps) {
   const sub = subscriptionOf(userId);
   db.subscriptions = db.subscriptions.filter((s) => s.userId !== userId);
   db.planGrants = db.planGrants.filter((g) => g.userId !== userId);
-  // A fresh start: the free trials can be tried again, and the founding members' price had again
+  // A fresh start: the free trials can be tried again (no plan tried or paid for before), and the
+  // founding members' price had again
   db.planTrials = (db.planTrials || []).filter((t) => t.userId !== userId);
+  const user = db.users.find((u) => u.id === userId);
+  if (user) user.paidForPlanAt = null;
   dropPlace(userId);
   const paidPlan = choice === 'REGULAR' || choice === 'PREMIUM' ? choice : null;
   if (paidPlan || extraMaps > 0) {
@@ -332,12 +335,33 @@ export function recordInviteOffer(user, mapPlan) {
 
 export const trialsOf = (userId) => (getDb().planTrials || []).filter((t) => t.userId === userId);
 
-/** `{ choices, running }`, as the server's trialsFrom: none to try while a trial runs. */
+/**
+ * The account's subscription paying for a plan now is remembered on it (`paidForPlanAt`), as the
+ * server's subscription records keep `paidAt`: a subscription made again replaces its row here.
+ * Called after every subscription write that can make it pay for a plan.
+ */
+export function notePaidForPlan(userId) {
+  const user = getDb().users.find((u) => u.id === userId);
+  if (user && !user.paidForPlanAt && hasPaidForPlan({ subscription: subscriptionOf(userId) })) user.paidForPlanAt = new Date().toISOString();
+}
+
+/**
+ * `{ choices, running }`, as the server's trialsFrom: none to try while a trial runs, and none
+ * once the account has paid for a plan (28 Dec 2026).
+ */
 export function trialsFor(userId, now = new Date()) {
   const sub = subscriptionOf(userId);
   const running = runningTrial(sub, now);
+  const paidRun = Boolean(getDb().users.find((u) => u.id === userId)?.paidForPlanAt);
   return {
-    choices: running ? [] : trialChoices({ plan: effectivePlan(userId, now.getTime()).plan, triedPlans: trialsOf(userId).map((t) => t.plan), subscriptionPlan: sub?.plan ?? null }),
+    choices: running
+      ? []
+      : trialChoices({
+          plan: effectivePlan(userId, now.getTime()).plan,
+          triedPlans: trialsOf(userId).map((t) => t.plan),
+          subscriptionPlan: sub?.plan ?? null,
+          paidBefore: hasPaidForPlan({ paidRun, subscription: sub }),
+        }),
     running: running && { ...running, daysLeft: trialDaysLeft(running.endsAt, now) },
   };
 }

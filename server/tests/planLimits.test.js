@@ -24,6 +24,7 @@ import {
   shouldApplySubscriptionEvent,
   subscriptionStateFrom,
 } from '../src/utils/stripeState.js';
+import { subscriptionCounts } from '../src/utils/plans.js';
 import { PHOTO_CONTENT_TYPES, PHOTO_MAX_BYTES } from '../src/utils/constants/mediaConstants.js';
 import { PHOTO_SIZES } from '../src/utils/travelValidation.js';
 
@@ -249,6 +250,15 @@ describe('Stripe subscription state', () => {
     expect(subscriptionStateFrom(sub([['price_other', 1], ['price_prem_y', 1]]), priceKind)).toMatchObject({ plan: 'PREMIUM' });
     expect(subscriptionStateFrom(sub([['price_prem_y', 1]], { cancel_at_period_end: true }), priceKind).cancelAtPeriodEnd).toBe(true);
     expect(subscriptionStateFrom(sub([['price_prem_y', 1]], { cancel_at: 1800000000 }), priceKind).cancelAtPeriodEnd).toBe(true);
+  });
+
+  // 28 Dec 2026, the user's decision: a paused plan charges nothing, so it isn't in force
+  it('a paused subscription (Stripe keeps it "active") is recorded as paused, and resumed as active', () => {
+    const paused = subscriptionStateFrom(sub([['price_prem_y', 1]], { pause_collection: { behavior: 'void', resumes_at: null } }), priceKind);
+    expect(paused).toMatchObject({ plan: 'PREMIUM', status: 'paused' });
+    expect(subscriptionCounts(paused)).toBe(false);
+    expect(hasLiveSubscription(paused)).toBe(true);
+    expect(subscriptionStateFrom(sub([['price_prem_y', 1]], { pause_collection: null }), priceKind).status).toBe('active');
   });
 
   it('a deleted subscription is FREE with no extra maps, canceled', () => {

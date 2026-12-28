@@ -114,7 +114,7 @@ function ExtraMapDialog({ reason = 'new', pendingMap = null, onPaid, onClose }) 
             <InlineAlert tone='info'>Payments aren’t set up yet.</InlineAlert>
           ) : subscribed ? (
             <p className='text-sm'>
-              It’s added to your {INTERVAL_NAMES[payInterval]} payment, and Stripe charges only for the part of the period that’s left.
+              Stripe charges today for the part of the period that’s left, then it’s on your {INTERVAL_NAMES[payInterval]} payment.
             </p>
           ) : (
             <>

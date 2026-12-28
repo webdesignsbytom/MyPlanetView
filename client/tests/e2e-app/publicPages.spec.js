@@ -808,7 +808,7 @@ test.describe('Public pages', () => {
     await expect(page.getByText('PROH-mihny-teh', { exact: true })).toBeVisible();
     await page.goto('/travel/europe/cyprus');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Cyprus', { timeout: 30_000 });
-    await expect(page.getByText('About ten days before Orthodox Lent, in February or March')).toBeVisible();
+    await expect(page.getByText('The ten days or so before Orthodox Lent, in February or March')).toBeVisible();
     await page.goto('/travel/africa/south-africa');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('South Africa', { timeout: 30_000 });
     const stamp = page.locator('[data-guide-overview] [data-guide-stamp]');

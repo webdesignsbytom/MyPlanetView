@@ -103,6 +103,10 @@ test.describe("The founding members' price", () => {
     await expect(planCard(page).locator('[data-founding-offer="member"]')).toBeVisible();
     await expect(planCard(page).locator('[data-founding-price="PREMIUM"]')).toContainText('£5.99 a month');
     await planCard(page).getByRole('button', { name: 'Upgrade to First Class' }).click();
+    // A paying member's upgrade asks first, at the founding price (28 Dec 2026)
+    const asked = page.getByRole('dialog', { name: 'Upgrade to First Class?' });
+    await expect(asked).toContainText('You’re on First Class from now, £5.99 a month.');
+    await asked.getByRole('button', { name: 'Upgrade to First Class' }).click();
     await expect(planCard(page).getByText('Paid monthly, £5.99 a month')).toBeVisible();
     await expect(planCard(page).locator('[data-founding-member="MEMBER"]')).toBeVisible();
 

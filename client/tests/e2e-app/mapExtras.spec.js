@@ -271,7 +271,8 @@ test('another map is made the main map, and /map opens it', async ({ page }) => 
 });
 
 // 7 Dec 2026, the user's wish: one upgrade dialog at every limit. The test user pays for
-// Business, so it offers First Class alone, and its plan changes on the account page
+// Business, so it offers First Class alone, with no free trial (28 Dec 2026: a paying member is
+// offered the upgrade alone), and its plan changes on the account page
 test('the uploader’s “Add videos with First Class” opens the upgrade dialog, then the plan on the account page', async ({ page }) => {
   await openMap(page);
   const panel = await openUploader(page);
@@ -279,7 +280,7 @@ test('the uploader’s “Add videos with First Class” opens the upgrade dialo
   const dialog = page.getByRole('dialog', { name: 'Videos are part of First Class' });
   await expect(dialog.locator('[data-upgrade-plan]')).toHaveCount(1);
   await expect(dialog.locator('[data-upgrade-plan="PREMIUM"]')).toContainText('£7.99 a month');
-  await expect(dialog.getByRole('button', { name: 'Try First Class free' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /^Try / })).toHaveCount(0);
   await dialog.getByRole('link', { name: 'Choose First Class' }).click();
   await expect(page).toHaveURL(/\/account#account-plan-heading$/);
   const heading = page.getByRole('heading', { name: 'Your plan', exact: true });

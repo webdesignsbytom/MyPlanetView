@@ -6,9 +6,9 @@
   "stamp": ["Hola", "Gibraltar", "Welcome"],
   "summary": "Wild macaques, siege tunnels and views to Africa from a British rock.",
   "overview": [
-    "Gibraltar is a British Overseas Territory on a narrow peninsula at the southern tip of Spain, under the Rock, a limestone ridge 426 m high that looks across the Strait of Gibraltar to the mountains of Morocco. The whole territory covers under 7 square kilometres, and over 30,000 people live squeezed between the Rock and the sea. Main Street has British shops, red post boxes and pubs, but the talk around you is often a quick mix of English and Andalusian Spanish known as Llanito.",
-    "Most of the Rock is a nature reserve, reached on foot, by cable car or on a minibus tour. Up top are the Barbary macaques, the only wild monkeys in Europe; St Michael's Cave, a show cave whose largest chamber holds concerts; the Great Siege Tunnels, cut into the rock by hand during the siege of 1779 to 1783; and the tower of the Moorish Castle above the town. Europa Point, at the southern tip, has a lighthouse, a large mosque and, on clear days, Africa on the horizon.",
-    "Most visitors walk across the land border from La Línea de la Concepción in Spain, many on a day trip from the Costa del Sol. The town is compact enough to explore on foot, helped by local buses, and the Mediterranean Steps, a steep path on the Rock's eastern side, are a good half-day walk for the fit."
+    "Gibraltar is a British Overseas Territory on a narrow peninsula near the southern tip of the Iberian Peninsula, under the Rock, a limestone ridge 426 m high that looks across the Strait of Gibraltar to the mountains of Morocco. The whole territory covers under 7 square kilometres, and over 30,000 people live squeezed between the Rock and the sea. Main Street is lined with shops familiar from British high streets, and pubs and bars fill Grand Casemates Square at its north end, but the talk around you is often Llanito, a quick mix of Andalusian Spanish and English.",
+    "Most of the Rock's upper area is a nature reserve, reached on foot, by cable car or on a minibus tour. Up top are the Barbary macaques, the only wild monkeys in Europe; St Michael's Cave, a show cave whose largest chamber holds concerts; the Great Siege Tunnels, cut into the rock by hand during the siege of 1779 to 1783; and the tower of the Moorish Castle above the town. Europa Point, at the southern tip, has a lighthouse, a large mosque and, on clear days, Africa on the horizon.",
+    "Most visitors walk across the land border from La Línea de la Concepción in Spain, many on a day trip from the Costa del Sol. The town is compact enough to explore on foot, helped by local buses, and the Mediterranean Steps, a steep path on the Rock's eastern side, are a hefty climb to near the summit for the fit, with views over the Strait."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "best", "best", "best", "good", "good", "best", "best", "good", "good"],
@@ -16,84 +16,84 @@
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Warm and fresh, about 18–24°C, with wild flowers on the upper Rock and the spring bird migration overhead, as eagles, kites and storks cross the Strait from Africa."
+        "text": "Mild to warm, with highs of about 18–23°C, and the spring migration overhead, as birds of prey and storks cross the Strait from Africa."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Hot, around 28–30°C, and muggy when the Levanter, an easterly wind, wraps the top of the Rock in cloud. Cruise passengers and day trippers crowd Main Street; swim at Catalan Bay or Camp Bay."
+        "text": "Warm, with highs of about 26–28°C, and humid when the Levanter, an easterly wind, wraps the top of the Rock in cloud. Swim at Catalan Bay's sandy beach on the Rock's eastern side, or at Camp Bay, a small rocky beach on the west coast."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "The sea stays warm into October and birds pass south again on their way to Africa. Heavy rain usually returns in November."
+        "text": "The sea is still about 22°C in September and 20°C in October, and birds pass south again on their way to Africa. Rain returns in October and is heavy from November."
       },
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Mild, about 16°C by day and seldom below 10°C at night, with rainy, windy spells between bright days that are good for walking the Rock."
+        "text": "Mild, about 16–17°C by day and 11–12°C at night, with windy, rainy spells between sunny days that are good for walking the Rock."
       }
     ],
-    "weather": "Mediterranean and mild all year: winter days around 16°C, summer days around 28–30°C. Most rain falls between October and April, often in heavy bursts. The Strait's winds decide the weather: the Levanter from the east brings damp air and the cloud that sits on the Rock's crest, while the Poniente from the west is drier and clearer.",
+    "weather": "Mediterranean and mild all year: winter days around 16–17°C, summer days around 26–28°C. Most rain falls between October and April, the most from November to February. The Strait's winds shape the weather: the Levanter from the east brings damp air and the cloud that sits on the Rock's crest, while the Poniente from the west brings fresher air, and in winter the Atlantic's rain.",
     "festivals": [
       {
         "name": "Bird migration",
-        "place": "The Upper Rock and Europa Point",
-        "when": "Spring, about March to May; autumn, about August to October",
+        "place": "The Upper Rock",
+        "when": "Spring and autumn",
         "months": [3, 4, 5, 8, 9, 10],
-        "text": "The Strait is the shortest crossing between Europe and Africa, so huge numbers of birds of prey, storks and smaller birds funnel over Gibraltar. Watch from the Upper Rock on days with the right wind."
+        "text": "The Rock, at the head of the Strait, is a bottleneck for migrating birds: some 250,000 birds of prey cross the Strait each year, with storks, and many smaller birds stop on the Rock to rest and feed. Watch from the Upper Rock."
       },
       {
         "name": "Gibraltar National Day",
         "place": "Across Gibraltar",
         "when": "10 September",
         "months": [9],
-        "text": "A public holiday marking the 1967 referendum in which Gibraltarians voted to stay British. People dress in red and white, the colours of the flag, and gather for speeches, music and a party that runs into the night."
+        "text": "A public holiday marking the 1967 referendum in which Gibraltarians voted to stay British. People dress in red and white, the national colours, for a street party in John Mackintosh Square, the reading of the National Day Declaration, free live music, and fireworks over the harbour at night."
       },
       {
         "name": "Trafalgar Day",
         "place": "Trafalgar Cemetery",
         "when": "Usually on or near 21 October",
         "months": [10],
-        "text": "A ceremony in the small cemetery by the old town walls remembers the battle of 1805, fought off Cape Trafalgar to the west; Nelson's flagship, HMS Victory, was brought into Gibraltar for repairs afterwards."
+        "text": "A ceremony in the small cemetery by the old town walls remembers the battle of 1805; Nelson's flagship, HMS Victory, was brought into Gibraltar for repairs afterwards."
       }
     ]
   },
   "culture": {
-    "greetings": "British manners with Spanish warmth: a handshake to meet, a kiss on each cheek among friends. People move between English and Spanish in mid-sentence and will usually answer in whichever language you start with.",
+    "greetings": "A handshake is the usual greeting. People often move between English and Spanish, even in mid-sentence.",
     "etiquette": [
-      "Don't feed or touch the macaques: feeding them is against the law and fined, and they bite. Keep food and plastic bags out of sight, as they snatch them.",
-      "Gibraltarians see themselves as Gibraltarian and British, and the territory's status is a touchy subject; leave it for them to raise.",
-      "Carry your passport across the land border, even for a day trip from Spain, and allow for queues at busy times.",
+      "Don't feed or touch the macaques: feeding them is against the law and fined, and they bite. Keep food out of sight and bags closed, as they have learned to open pockets and unzip bags to steal it.",
+      "Gibraltarians are proud to be Gibraltarian: don't call them Spanish, and don't call Gibraltar a colony, a word some find offensive.",
+      "Since 15 July 2026 there are no routine checks at the land border with Spain; you clear Gibraltar's and the Schengen Area's checks together on arrival, and days in Gibraltar count towards the Schengen limit of 90.",
       "The Upper Rock's paths and steps are steep and exposed: wear proper shoes and carry water in summer."
     ],
-    "tipping": "As in the UK: about 10% in restaurants when service isn't already on the bill, and nothing expected in pubs.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
     "dress": "Casual. Light clothes in summer, a jacket for the wind and winter rain, and good shoes for the Rock.",
     "food": [
       {
         "name": "Calentita",
-        "text": "The national dish: a thin bake of chickpea flour, water and olive oil, cut into slices and peppered, brought by Genoese settlers."
+        "text": "The best-known local dish: a thin bake of chickpea flour, water, olive oil, salt and pepper, like Italian farinata, brought perhaps by Genoese settlers or by Sephardi Jews from North Africa."
       },
       {
         "name": "Rosto",
-        "text": "Pasta in a tomato sauce cooked with beef, carrots and mushrooms, a family Sunday lunch with Italian roots."
+        "text": "Penne in a tomato sauce with beef, mushrooms and carrots, topped with grated cheese: a pasta dish of Italian origin."
       },
       {
         "name": "Torta de acelga",
-        "text": "A pie of Swiss chard, eggs and cheese in pastry, sold by the slice and baked at home."
+        "text": "A Swiss chard pie much like the Greek spanakopita, usually made at Easter."
       },
       {
         "name": "Pan dulce",
-        "text": "A sweet bread packed with raisins, candied fruit and pine nuts, made for Christmas."
+        "text": "A sweet fruit and nut bread for Christmas, with raisins, almonds, pine nuts and candied peel."
       },
       {
         "name": "Pub food",
-        "text": "Fish and chips, pies and Sunday roasts in Main Street's pubs, often followed by tapas across the border."
+        "text": "English breakfasts and British pub meals in the pubs of Casemates Square, Irish Town and the marinas."
       }
     ],
     "phrases": {
       "language": "Spanish",
-      "intro": "English is the official language and everyone speaks it, but most Gibraltarians also speak Spanish, and among themselves mix the two in Llanito. A little Spanish helps across the border in La Línea.",
+      "intro": "English is the official language, and most Gibraltarians also speak Spanish and mix the two in Llanito; many café and restaurant staff come from Spain and speak only Spanish. A little Spanish helps across the border in La Línea.",
       "items": [
         { "phrase": "Hola", "say": "OH-lah", "meaning": "Hello" },
         { "phrase": "Buenos días", "say": "BWEH-nohs DEE-ahs", "meaning": "Good morning" },
@@ -121,12 +121,12 @@
       },
       {
         "key": "plugs",
-        "text": "Type G (three rectangular pins, as in the UK), 240 V",
+        "text": "Type G (three rectangular pins, as in the UK) and Type C (two round pins), 240 V",
         "sources": [
           { "property": "P2853", "values": ["Q1528507"] },
           { "property": "P2884", "values": ["240"] }
         ],
-        "note": "Wikidata also lists the two-pin Europlug (Type C); the page gives its preferred statement, the British socket found in homes and hotels."
+        "note": "Wikidata lists the British socket (Type G) first and the two-pin Europlug (Type C) too, as Wikipedia's list of mains electricity does, so the page gives both."
       },
       {
         "key": "driving",
@@ -141,7 +141,7 @@
       },
       {
         "key": "emergency",
-        "text": "112 for all emergencies",
+        "text": "199 for police and 190 for fire and ambulance; 112 also works for all emergencies",
         "sources": [{ "property": "P2852", "values": ["Q1061257"] }]
       },
       {

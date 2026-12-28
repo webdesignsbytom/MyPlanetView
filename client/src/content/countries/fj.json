@@ -7,8 +7,8 @@
   "summary": "Kava ceremonies, Indo-Fijian curries and reef islands, from the sunny west to rainy Suva.",
   "overview": [
     "Fiji is about 330 islands, roughly a third of them lived on, with most people on the two largest, Viti Levu and Vanua Levu. Nadi, on Viti Levu's dry western side, has the international airport and is where most trips begin; the capital, Suva, is on the wetter south-east coast, a few hours' drive away along the Queens Road.",
-    "Just off Nadi, the Mamanuca and Yasawa groups are the classic island-hopping trip: small sandy islands with resorts and backpacker lodges, reached by fast catamarans and boat transfers from Denarau. Along Viti Levu's south shore, the Coral Coast has the Sigatoka Sand Dunes and family resorts, and Pacific Harbour is known for shark dives in the Beqa Lagoon. Taveuni, the 'Garden Island', has rainforest waterfalls and the soft corals of the Somosomo Strait, and Levuka, on Ovalau, the first colonial capital, is a World Heritage port town of wooden shopfronts.",
-    "About six in ten Fijians are iTaukei (indigenous Fijians) and about a third are Indo-Fijians, descended mostly from labourers the British brought from India to work the sugar plantations from 1879 onwards. You'll hear Fijian, Fiji Hindi and English, and find Methodist churches, Hindu temples and mosques in the same town. Visiting a village means bringing a gift of kava root for the chief, the sevusevu described below."
+    "Just off Nadi, the Mamanuca and Yasawa groups are the classic island-hopping trip: small sandy islands with resorts and backpacker lodges, reached by fast catamarans and boat transfers from Denarau. Along Viti Levu's south shore, the Coral Coast has the Sigatoka Sand Dunes and a string of resorts, and Pacific Harbour, the gateway to Beqa island, is known for shark dives. Taveuni, the 'Garden Island', has rainforest waterfalls and the soft corals of the Somosomo Strait, and Levuka, on Ovalau, the first colonial capital, is a World Heritage port town of wooden shopfronts.",
+    "More than half of Fijians are iTaukei (indigenous Fijians) and about a third are Indo-Fijians, descended mostly from labourers the British brought from India to work the sugar plantations from 1879 onwards. You'll hear Fijian, Fiji Hindi and English, and find Methodist churches, Hindu temples and mosques in the same town. Visiting a village means bringing a gift of kava root, the sevusevu described below."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "good", "best", "best", "best", "best", "best", "best", "good", "good"],
@@ -16,88 +16,85 @@
       {
         "name": "Cool, dry season",
         "months": [5, 6, 7, 8, 9, 10],
-        "text": "Days of 26–28°C, cooler evenings and low humidity, with the most sunshine on the western side. July is busy, when Australian and New Zealand school holidays fill the resorts."
+        "text": "Days of about 26–30°C and cooler nights, with the most sunshine on the western side."
       },
       {
         "name": "Warm, wet season",
         "months": [11, 12, 1, 2, 3, 4],
-        "text": "Hotter, often 30–31°C, and humid, with heavy showers and thunderstorms, more in the east than the west. Tropical cyclones are possible, most often from January to March, though most weeks pass without one."
+        "text": "Hotter, often 30–31°C, and humid, with heavy rain, more in the south-east than the north-west. Tropical cyclones are possible from November to April, most likely from late December to early April, and strike about once a year."
       }
     ],
-    "weather": "Fiji's temperatures change little through the year: coastal highs of about 26°C in July and 31°C in January, with the sea between 25 and 29°C. Rainfall depends on which side of the mountains you're on. The south-east, facing the trade winds, is wet in every month, and Suva gets about 3,000 mm a year. The western side, with Nadi, Lautoka and the Mamanuca and Yasawa islands, gets far less and is mostly dry from May to October.",
+    "weather": "Fiji's temperatures change little through the year: coastal highs of about 26–28°C in July and 31°C in January, with the sea between 25 and 29°C. Rainfall depends on which side of the mountains you're on. The south-east, facing the trade winds, is wet in every month, and Suva gets about 3,000 mm a year. The western side, with Nadi, Lautoka and the Mamanuca and Yasawa islands, gets far less and is mostly dry from May to October.",
     "festivals": [
       {
         "name": "Bula Festival",
         "place": "Nadi",
-        "when": "Usually in July, for about a week",
-        "months": [7],
-        "text": "Nadi's town festival: fairground rides, food stalls, music and dance, ending with the crowning of Miss Bula."
+        "when": "Usually in August",
+        "months": [8],
+        "text": "Nadi's annual town carnival, one of the festivals each of Fiji's main towns holds."
       },
       {
         "name": "Hibiscus Festival",
         "place": "Suva",
-        "when": "Usually in August, for about a week",
+        "when": "Usually in August",
         "months": [8],
-        "text": "Fiji's oldest town festival, first held in 1956: a fair in central Suva with live bands, food and the Miss Hibiscus pageant."
+        "text": "Suva's annual town carnival, one of the festivals each of Fiji's main towns holds."
       },
       {
         "name": "Fiji Day",
-        "place": "Across Fiji, with the main events in Suva",
+        "place": "Across Fiji",
         "when": "10 October",
         "months": [10],
-        "text": "Fiji became independent of Britain on this date in 1970, the anniversary of the 1874 deed by which Fijian chiefs ceded the islands to Britain. Flag-raisings, parades and a week of events lead up to it."
+        "text": "Fiji became independent of Britain on this date in 1970, the anniversary of the 1874 deed by which Fijian chiefs ceded the islands to Britain. It ends Fiji Week, a week of religious ceremonies and cultural performances."
       },
       {
         "name": "Diwali",
-        "place": "Across Fiji, above all in Nadi, Lautoka and Suva",
+        "place": "Across Fiji",
         "when": "Usually in October or November",
         "months": [10, 11],
-        "text": "Diwali is a public holiday in Fiji. Indo-Fijian homes are strung with lights and clay lamps, families share sweets with neighbours, and fireworks go off long into the night."
+        "text": "Diwali is a public holiday in Fiji. Homes are lit with clay lamps, Hindu families open their doors to share sweets with other families, and people of every background join in."
       }
     ],
     "regions": [
       {
         "name": "The west: Nadi, the Mamanucas and the Yasawas",
-        "text": "The sunniest part of Fiji, in the rain shadow of Viti Levu's mountains. Even in the wet season, the rain often comes as short afternoon storms."
+        "text": "The sunniest part of Fiji, in the rain shadow of Viti Levu's mountains."
       },
       {
         "name": "Suva, Taveuni and the east",
-        "text": "Greener and much wetter, with rain likely in any month and very heavy falls from about December to April, when Taveuni's waterfalls run at their fullest."
+        "text": "Greener and much wetter, with rain likely in any month and very heavy falls from about December to April."
       }
     ]
   },
   "culture": {
-    "greetings": "\"Bula!\" (literally \"life\") is the hello you'll hear everywhere, often called out with a wide smile from across the road; \"Ni sa bula vinaka\" is the fuller, more formal version. Indo-Fijians usually greet each other with \"Namaste\". A handshake is normal, and it may carry on well into the conversation.",
+    "greetings": "\"Bula!\" (literally \"life\") is the hello you'll hear everywhere; \"Ni sa bula\" is the more formal version.",
     "etiquette": [
-      "When you visit a village, bring a bundle of dried kava root (yaqona), sold in every market, as your sevusevu. It's presented to the chief or headman, and once it's accepted you're the village's guest.",
-      "In a village, take off your hat and sunglasses, as only the chief wears a hat, and never touch anyone's head.",
-      "Take your shoes off before entering a house and sit cross-legged on the mat, without pointing your feet at anyone.",
-      "At a kava session, clap once, say \"Bula\", drink the bowl in one go, hand it back and clap three times.",
-      "At Hindu temples, such as Sri Siva Subramaniya in Nadi, take off your shoes and cover your shoulders and legs.",
-      "\"Fiji time\" is real: things start late and move slowly, and showing impatience gets you nowhere."
+      "When you visit a village, bring a bundle of kava root (yaqona) as your sevusevu.",
+      "At a kava session, clap once, take the cup, drink it in one go and hand it back.",
+      "At Hindu temples, such as Sri Siva Subramaniya in Nadi, cover your shoulders and knees."
     ],
-    "tipping": "Not expected and not part of Fijian custom. Many resorts keep a staff Christmas fund, shared among everyone from gardeners to chefs; a contribution at the end of your stay is the usual way to say thank you.",
-    "dress": "Cotton and linen suit the humidity. In villages, women cover their shoulders and wear a skirt or sulu (sarong) below the knee, and men wear a shirt; carry a sulu to wrap over swimwear when you leave the beach. Bikinis are fine at resorts, not in towns or villages.",
+    "tipping": "Almost unknown, in taxis, hotels and restaurants alike. Most all-inclusive resorts and dive operators keep a \"Christmas box\", shared equally among all the staff at Christmas.",
+    "dress": "Light clothes of natural fibres suit the heat. In towns and villages, men and women alike cover their shoulders and wear shorts or a sulu (sarong) that covers the knees, and beachwear stays on the beach.",
     "food": [
       {
         "name": "Kokoda",
-        "text": "Fiji's raw-fish dish: mahi-mahi or walu (Spanish mackerel) soaked in lime, then mixed with coconut cream, chilli, onion and tomato, sometimes served in a coconut shell."
+        "text": "Fiji's raw-fish dish: fish soaked in lemon or lime juice, then mixed with coconut milk, chilli and tomato."
       },
       {
         "name": "Lovo",
-        "text": "A feast cooked in a pit lined with hot stones: fish, chicken, pork, taro and cassava wrapped in leaves and buried for a few hours. Resorts hold lovo nights; in villages it's for weddings, funerals and church days."
+        "text": "A feast cooked in a pit lined with hot stones: fish, pork, taro and cassava wrapped in leaves and cooked under the earth for several hours. Many hotels hold lovo feasts, and it is still cooked for ceremonies and celebrations."
       },
       {
         "name": "Rourou",
-        "text": "Taro leaves cooked down with coconut milk to a soft green purée, eaten with boiled cassava (tavioka) or taro."
+        "text": "Taro leaves stewed in coconut milk, often eaten with boiled cassava (tavioka) or roti."
       },
       {
         "name": "Curry and roti",
-        "text": "Indo-Fijian cooking is everywhere: goat, chicken or fish curry and dhal, scooped up with roti, from cheap curry houses and market stalls."
+        "text": "Indo-Fijian cooking is everywhere: meat, fish or vegetable curry and dhal with rice or roti, spicy and cheap."
       },
       {
         "name": "Yaqona (kava)",
-        "text": "The pounded root of the kava plant, mixed with water in a big wooden bowl (tanoa). It looks muddy, tastes peppery and numbs the lips, and it's shared at almost every gathering, often far into the night."
+        "text": "The pounded root of the kava plant, mixed with water in a big wooden bowl (tanoa). It tastes peppery and earthy and numbs the mouth for a few minutes; once kept for ceremonies, it is now drunk socially too."
       }
     ],
     "phrases": {
@@ -105,13 +102,12 @@
       "intro": "English is spoken almost everywhere you're likely to go. Fijian spelling has its own rules: c sounds like th, g like ng, q like ngg, and b and d are said mb and nd.",
       "items": [
         { "phrase": "Bula", "say": "mBOO-lah", "meaning": "Hello" },
-        { "phrase": "Ni sa bula vinaka", "say": "nee sah mBOO-lah vee-NAH-kah", "meaning": "Hello (formal)" },
+        { "phrase": "Ni sa bula", "say": "nee sah mBOO-lah", "meaning": "Hello (formal)" },
         { "phrase": "Vinaka vakalevu", "say": "vee-NAH-kah vah-kah-LEH-voo", "meaning": "Thank you very much" },
         { "phrase": "Kerekere", "say": "keh-reh-KEH-reh", "meaning": "Please" },
         { "phrase": "Io / Sega", "say": "EE-oh / SENG-ah", "meaning": "Yes / No" },
         { "phrase": "Moce", "say": "MOH-theh", "meaning": "Goodbye" },
-        { "phrase": "Sota tale", "say": "SOH-tah TAH-leh", "meaning": "See you again" },
-        { "phrase": "Namaste", "say": "nah-mah-STAY", "meaning": "Hello (Fiji Hindi)" }
+        { "phrase": "Sota tale", "say": "SOH-tah TAH-leh", "meaning": "See you again" }
       ]
     }
   },
@@ -121,7 +117,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Fijian dollar (FJ$, FJD). Cards are taken at resorts and in towns; carry cash for markets, buses, village visits and the outer islands.",
+        "text": "Fijian dollar (FJ$, FJD).",
         "sources": [{ "property": "P38", "values": ["Q4592"] }]
       },
       {

@@ -6,9 +6,9 @@
   "stamp": ["Bienvenue", "Cameroun", "Cameroon"],
   "summary": "Rainforest, Foumban's royal palace, and beaches at Kribi where a waterfall meets the sea.",
   "overview": [
-    "Cameroon is often called \"Africa in miniature\" for the range it holds: rainforest in the south and east, beaches of black volcanic sand below Mount Cameroon, an active volcano of 4,040 m; green, cool highlands in the west with old kingdoms and chiefdoms; and savanna and dry hills towards Lake Chad in the far north. Around 250 languages are spoken, and the country is officially bilingual, in French and English.",
-    "Douala, the port and largest city, and Yaoundé, the capital in the hills, are the usual starting points. Kribi, on the south coast, has sandy beaches and the Lobé Falls, where a river tumbles straight into the sea; Foumban, in the west, is the seat of the Bamoun sultans, with a palace, a museum of royal treasures and a street of craftsmen; Bandjoun has one of the great Bamileke chiefdoms, with a huge thatched meeting house. The south-eastern rainforest, around the Dja Faunal Reserve, a UNESCO World Heritage Site, is reached only on long expeditions. Coaches run between the main cities, an overnight train goes north from Yaoundé to Ngaoundéré, and in towns motorbike taxis, called benskins, are everywhere.",
-    "Many governments advise against travel to the Far North region, to the North-West and South-West regions (which include Mount Cameroon, Buea and Limbe), and to areas near the borders with Nigeria and the Central African Republic. Conditions change, so check your own government's current advice before you plan a trip."
+    "Cameroon is often called \"Africa in miniature\" for the range it holds: rainforest in the south and east, beaches of black volcanic sand below Mount Cameroon, an active volcano over 4,000 m high; green, cool highlands in the west with old kingdoms and chiefdoms; and savanna and dry hills towards Lake Chad in the far north. Around 250 languages are spoken, and the country is officially bilingual, in French and English.",
+    "Douala, the port and largest city, and Yaoundé, the capital in the hills, are the usual starting points. Kribi, on the south coast, has sandy beaches and the Lobé Falls, where a river tumbles straight into the sea; Foumban, in the west, is the seat of the Bamoun sultans, with a palace, a museum of royal treasures and a street of craftsmen; Bandjoun has one of the largest Bamileke chiefdoms, with a great hut 17 m high. The south-eastern rainforest, around the Dja Faunal Reserve, a UNESCO World Heritage Site, is nearly all undisturbed. Coaches run between the main cities, an overnight train goes north from Yaoundé to Ngaoundéré, and motorbike taxis are a common way to get about.",
+    "Governments such as the UK's advise against travel to the Far North region, to the North-West and South-West regions (which include Mount Cameroon, Buea and Limbe), and to areas near the borders with Nigeria, Chad and the Central African Republic. Conditions change, so check your own government's current advice before you plan a trip."
   ],
   "whenToGo": {
     "stripLabel": "Douala, Yaoundé and the south taken together, where most visits go. The coast is wetter and the north drier; see below.",
@@ -17,85 +17,83 @@
       {
         "name": "Dry season",
         "months": [12, 1, 2],
-        "text": "Dry over the whole country: about 31°C in Douala and a little cooler in Yaoundé, with harmattan dust in the north and sometimes as far south as the capital. The easiest months for road travel and the rainforest."
+        "text": "The driest months over the whole country: about 32–33°C by day in Douala and a little cooler in Yaoundé, with harmattan dust in the north and sometimes as far south as the capital. The best months to visit, the driest and sunniest of the year."
       },
       {
         "name": "First rains",
         "months": [3, 4, 5, 6],
-        "text": "Storms return to the south from about March, building through the spring, while the north swelters near 40°C until its own rains start around June."
+        "text": "Storms return to the south from about March, building through the spring, while the north swelters near 40°C until its own rains start in May or June."
       },
       {
         "name": "Heavy rains",
         "months": [7, 8, 9],
-        "text": "The coast's wettest months, when Douala gets hundreds of millimetres of rain a month and the slopes of Mount Cameroon even more. Yaoundé has a drier spell in July and August. Unpaved roads in the east and south become impassable."
+        "text": "The coast's wettest months, when Douala gets hundreds of millimetres of rain a month and the slopes of Mount Cameroon even more. Yaoundé has a drier spell in July and August."
       },
       {
         "name": "Last rains",
         "months": [10, 11],
-        "text": "Yaoundé's second rainy season, and the last heavy rain on the coast; by November the north is dry and the savanna turns gold."
+        "text": "Yaoundé's second rainy season, and the last heavy rain on the coast; by November the north is dry."
       }
     ],
-    "weather": "Cameroon runs from the equatorial forest to the edge of the Sahel, so its climates differ. Douala and the coast are hot and humid all year, about 23–31°C, with one long, very wet season from about June to October; Debundscha, at the foot of Mount Cameroon, is one of the rainiest places on Earth. Yaoundé, at about 750 m, is a little cooler, with two rainy seasons, roughly March to June and September to November. The north is hot and dry, with a short rainy season from about June to September.",
+    "weather": "Cameroon runs from the equatorial forest to the edge of the Sahel, so its climates differ. Douala and the coast are hot and humid all year, about 23–33°C, with one long, very wet season from about May to October; Debundscha, at the foot of Mount Cameroon, is one of the rainiest places on Earth. Yaoundé, at about 700–750 m, is a little cooler, with two rainy seasons, roughly March to June and September to November. The north is hot and dry, with a short rainy season from about May or June to September.",
     "festivals": [
       {
         "name": "Youth Day",
         "place": "Across Cameroon",
         "when": "11 February",
         "months": [2],
-        "text": "A public holiday when schoolchildren and students march past officials in every town, in their uniforms."
+        "text": "A public holiday honouring young people, held on the date of the 1961 vote that led to reunification."
       },
       {
         "name": "National Day",
         "place": "Across Cameroon, with a parade in Yaoundé",
         "when": "20 May",
         "months": [5],
-        "text": "Marks the 1972 vote that made Cameroon a single, unitary state, with a big military and civilian parade in the capital."
+        "text": "Marks the 1972 vote that made Cameroon a single, unitary state, with a military and civilian parade in the capital."
       },
       {
         "name": "Tabaski (Eid al-Adha)",
         "place": "Across Cameroon, above all the north",
         "when": "About ten weeks after Ramadan ends: in 2027, in May",
         "months": [5],
-        "text": "The Muslim north, and Muslim districts in the southern cities, mark the Feast of the Sacrifice with prayers, a ram for the family and visits to relatives. A public holiday nationwide."
+        "text": "The Muslim north, and Muslim districts in the southern cities, mark the Feast of the Sacrifice with prayers, the sacrifice of an animal and family gatherings. A public holiday nationwide."
       },
       {
         "name": "Ngondo",
         "place": "Douala",
-        "when": "Usually late November or early December",
-        "months": [11, 12],
-        "text": "The festival of the Sawa, the coastal peoples: pirogue races on the Wouri River, wrestling, dancing, and a diver who goes down into the river to bring back a message from the ancestors."
+        "when": "Usually in the first two weeks of December",
+        "months": [12],
+        "text": "The festival of the Sawa, the coastal peoples: its high point is a devotee entering the waters of Wouri Bay to visit the miengu, water spirits believed to bring good luck."
       }
     ],
     "regions": [
       {
         "name": "Douala and the coast",
-        "text": "Hot and humid, with very heavy rain from about June to October. Kribi's beaches and the Lobé Falls are best in the dry months, December to February. The Mount Cameroon area, around Buea and Limbe, lies in the South-West region: see the travel advice above."
+        "text": "Hot and humid, with very heavy rain from about May to October. Kribi's beaches and the Lobé Falls are best in the dry months, December to February. The Mount Cameroon area, around Buea and Limbe, lies in the South-West region: see the travel advice above."
       },
       {
         "name": "Yaoundé and the forest south",
-        "text": "Slightly cooler, on hills, with two rainy seasons. Forest parks such as Campo Ma'an near Kribi and the Dja reserve further east are hard going in the rains and best from December to February."
+        "text": "Slightly cooler, on hills, with two rainy seasons. Forest parks such as Campo Ma'an near Kribi and the Dja reserve further east are best in the main dry season, from about December to February."
       },
       {
         "name": "The western highlands",
-        "text": "Cooler and greener, at 1,000 to 2,000 m, with the Bamoun capital Foumban, the Bamileke chiefdoms around Bafoussam and Dschang, and markets every few days in the villages. Rain falls from about March to October."
+        "text": "Cooler, with grassy hills and mountains of 1,000–2,500 m, the Bamoun capital Foumban, and the Bamileke chiefdoms around Bafoussam and Dschang. Rain falls for about nine months, from mid-March to mid-November."
       },
       {
         "name": "The north",
-        "text": "Savanna, rocky hills and the Mandara Mountains, hot and dry most of the year, with a short rainy season from about June to September. Much of it is covered by travel warnings."
+        "text": "Savanna, rocky hills and the Mandara Mountains, hot and dry most of the year, with a short rainy season from about May or June to September. Much of it is covered by travel warnings."
       }
     ]
   },
   "culture": {
-    "greetings": "Shake hands with everyone in the room, and take your time. Cameroonians are polite and quite formal with strangers: \"Monsieur\" and \"Madame\", or \"Papa\" and \"Maman\" for older people. Many people slide between French, English and Pidgin in one conversation, a mix called Camfranglais in the cities.",
+    "greetings": "Greet everyone in the room, shaking hands with your right hand, and take your time. Use \"Monsieur\" and \"Madame\" with strangers, and greet the oldest person first. Many people slide between French, English and Pidgin in one conversation, a mix called Camfranglais in the cities.",
     "etiquette": [
-      "Carry your passport, or a certified copy: police check papers often, on the roads and in towns.",
+      "Carry your passport, or a certified copy: the law requires ID at all times, and the police can detain you without it.",
       "Photograph people only with their permission, and leave the camera away from official buildings, bridges and anything military.",
-      "Visits to a chiefdom (chefferie) usually start by asking permission and paying an entry fee; follow your guide's lead, and don't point at the chief.",
-      "Agree the fare before you climb onto a benskin, and hold on.",
-      "If you're offered food or a drink in someone's home, accept at least a little: turning it down outright can offend."
+      "Agree the fare before you climb onto a motorbike taxi, and wear a helmet."
     ],
-    "tipping": "In a local café or at a street grill, nobody expects a tip. Restaurants and hotels that cater to visitors appreciate around 10%, and guides and drivers a tip when the trip ends.",
-    "dress": "Cameroonians dress well: smart-casual in the cities, and bold printed cloth, cut into the loose kaba dress for many women. In the Muslim north, cover your arms and legs. Bring a rain jacket for most of the year, and a fleece for highland evenings.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Many women wear the pagne, a sarong, and wrappers are worn by women and men alike, in Fulani styles in the north. In the Muslim north, cover your arms and legs. Bring a rain jacket for most of the year, and a fleece for highland evenings.",
     "food": [
       {
         "name": "Ndolé",
@@ -103,7 +101,7 @@
       },
       {
         "name": "Poulet DG",
-        "text": "Chicken fried with plantain, carrots, peppers and green beans. The DG stands for directeur général: it was once a dish for the boss."
+        "text": "Chicken in a sauce, one of the country's signature dishes."
       },
       {
         "name": "Eru",
@@ -111,15 +109,15 @@
       },
       {
         "name": "Achu",
-        "text": "Pounded cocoyam, shaped into a bowl and filled with a bright yellow soup of palm oil and spices: a dish from the highlands around Bamenda."
+        "text": "Pounded cocoyam, shaped and served with a yellow soup of palm oil, limestone and spices: a dish of the highlands of the North-West and West regions."
       },
       {
         "name": "Soya",
-        "text": "Spiced beef skewers grilled over charcoal, sold at night on street corners; the recipe came from the north."
+        "text": "Barbecued skewers of beef, chicken or goat, sold by street vendors."
       },
       {
         "name": "Poisson braisé",
-        "text": "Whole fish grilled with a spicy paste and eaten with miondo or fried plantain, at evening stalls in Douala and Yaoundé."
+        "text": "Barbecued fish, sold by street vendors, with plantain or miondo on the side."
       }
     ],
     "phrases": {
@@ -130,8 +128,8 @@
         { "phrase": "Comment ça va ?", "say": "ko-mon sah VAH", "meaning": "How are you?" },
         { "phrase": "S'il vous plaît", "say": "seel voo PLAY", "meaning": "Please" },
         { "phrase": "Merci", "say": "mair-SEE", "meaning": "Thank you" },
-        { "phrase": "C'est à combien ?", "say": "say tah kom-BYAN", "meaning": "How much is it?" },
-        { "phrase": "Je suis perdu", "say": "zhuh swee pair-DOO", "meaning": "I'm lost" },
+        { "phrase": "Combien ça coûte ?", "say": "kom-BYAN sah KOOT", "meaning": "How much is it?" },
+        { "phrase": "Je me suis perdu(e)", "say": "zhuh muh swee pair-DOO", "meaning": "I'm lost" },
         { "phrase": "Au revoir", "say": "oh ruh-VWAHR", "meaning": "Goodbye" }
       ]
     }
@@ -142,7 +140,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Central African CFA franc (CFA, XAF), tied to the euro. It has the same value as the West African franc, but the notes of one can't be spent in the other's countries.",
+        "text": "Central African CFA franc (CFA, XAF), tied to the euro. It has the same value as the West African franc.",
         "sources": [{ "property": "P38", "values": ["Q847739"] }]
       },
       {

@@ -1,7 +1,8 @@
 // Api
 import client from '@/api/client';
 // Hooks
-import useNavigateToPage from '@/hooks/useNavigateToPage';
+import { useNavigate } from 'react-router-dom';
+import { preloadPage } from '@/utils/navigation/lazyPages';
 // Constants
 import {
   GET_LOGGED_IN_USER_API,
@@ -23,7 +24,7 @@ import { HOME_PAGE_URL } from '@/utils/constants/routes';
 // Utils
 import { presignAndUpload } from '@/utils/media/uploadViaMediaService';
 // React
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 // Context
 import { AuthContext } from './AuthContext';
 import { IS_LOGGED_IN_KEY, takeSessionRequest } from './bootSession';
@@ -31,7 +32,7 @@ import { getStoredItem, removeStoredItem, setStoredItem } from '@/utils/function
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { trackLogin, trackSignUp } from '@/utils/analytics/siteActions';
 import { rememberedVisitSource } from '@/utils/account/visitSource';
-import { visitorCurrency } from '@/utils/plans/currency';
+import { currencyOfCountry, pickCurrency, pickedCurrency, visitorCurrency } from '@/utils/plans/currency';
 
 const fail = (e, fallback) => ({ ok: false, error: e?.friendlyMessage || fallback });
 
@@ -40,7 +41,20 @@ const fail = (e, fallback) => ({ ok: false, error: e?.friendlyMessage || fallbac
 const UNVERIFIED_RECHECK_MS = 10000;
 
 export function AuthProvider({ children }) {
-  const navigateToPage = useNavigateToPage();
+  const navigate = useNavigate();
+
+  // Signed out (logged out, or the account deleted): the home page's code first, then the move home
+  // and the signing out as one change. Signed out first, the page's own guard sent them to the
+  // sign-in page before the move home, which then never came (27 Dec 2026, once the move stopped
+  // waiting 300 ms: useNavigateToPage)
+  async function leaveSignedOut() {
+    await preloadPage(HOME_PAGE_URL);
+    startTransition(() => {
+      navigate(HOME_PAGE_URL);
+      clearUser();
+      setLoading(false);
+    });
+  }
 
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -117,6 +131,7 @@ export function AuthProvider({ children }) {
   // creator's code; an unusable one is a 400 and no account is made: docs/API.md, "Promo codes")
   async function register(registerFormData) {
     const signupSource = rememberedVisitSource();
+    const signUpCurrency = pickedCurrency() ?? currencyOfCountry(registerFormData.country) ?? visitorCurrency();
     try {
       await client.post(
         REGISTER_API,
@@ -133,12 +148,15 @@ export function AuthProvider({ children }) {
           ...(signupSource ? { signupSource } : {}),
           // The "special offers" box, sent only when ticked (docs/API.md "Emails")
           ...(registerFormData.offerEmails === true ? { offerEmails: true } : {}),
-          // The currency this browser shows prices in, kept on the account (docs/API.md "Prices in
-          // your currency"): its emails name prices in it until it's billed in one
-          currency: visitorCurrency(),
+          // The account's currency (docs/API.md "Prices in your currency"): one picked on the
+          // Pricing page, else the sign-up's country's, else this browser's guess. Its plan page,
+          // account page and emails name prices in it until it's billed in one
+          currency: signUpCurrency,
         },
         true,
       );
+      // This browser shows it too from now on, wherever it isn't signed in
+      if (!pickedCurrency()) pickCurrency(signUpCurrency);
       // Counted after consent only, nothing about who (utils/analytics/siteActions.js)
       trackSignUp();
       await refresh();
@@ -244,8 +262,7 @@ export function AuthProvider({ children }) {
   async function deleteAccount(password) {
     try {
       await client.post(DELETE_ACCOUNT_API, { password }, true);
-      clearUser();
-      navigateToPage(HOME_PAGE_URL);
+      await leaveSignedOut();
       return { ok: true };
     } catch (e) {
       return fail(e, 'Unable to delete your account.');
@@ -264,9 +281,7 @@ export function AuthProvider({ children }) {
       }
     }
 
-    clearUser();
-    setLoading(false);
-    navigateToPage(HOME_PAGE_URL);
+    await leaveSignedOut();
     return { ok: true };
   }
 

@@ -94,11 +94,38 @@ test.describe('The upgrade dialog and free trials', () => {
     await expect(trialNote(page)).toHaveCount(0);
   });
 
-  test('a Business member may try First Class only, from the account page, and the map takes videos', async ({ page }) => {
+  // 28 Dec 2026, the user: "dont offer them first class free just tell them about upgrades. once
+  // they purchase an account they cant have another offer"
+  test('a paying Business member is offered no trial, just the upgrade, which asks first', async ({ page }) => {
+    await page.goto('/account');
+    const card = planCard(page);
+    await expect(card.getByRole('button', { name: 'Upgrade to First Class' })).toBeVisible();
+    await expect(card.getByRole('button', { name: /^Try / })).toHaveCount(0);
+    await card.getByRole('button', { name: 'Upgrade to First Class' }).click();
+    const asked = page.getByRole('dialog', { name: 'Upgrade to First Class?' });
+    await expect(asked).toContainText('You’re on First Class from now, £7.99 a month. Stripe charges the difference today, for the time left until');
+    await asked.getByRole('button', { name: 'Keep Business' }).click();
+    await expect(asked).toHaveCount(0);
+    await expect(card.getByText('Paid monthly, £5.99 a month')).toBeVisible();
+  });
+
+  test('an Economy member paying for an extra map alone may try First Class from the account page, and the map takes videos', async ({ page }) => {
+    // The store is saved once mock mode has started on a page
+    await openMap(page);
+    await editStore(page, (db) => {
+      const sub = db.subscriptions.find((s) => s.userId === 'mock-user');
+      Object.assign(sub, { plan: 'FREE', extraMaps: 1 });
+    });
     await page.goto('/account');
     const card = planCard(page);
     await expect(card.getByRole('button', { name: 'Try First Class free' })).toBeVisible();
-    await expect(card.getByRole('button', { name: 'Try Business free' })).toHaveCount(0);
+    await expect(card.getByRole('button', { name: 'Try Business free' })).toBeVisible();
+    // An upgrade is made at once on the card kept for the extra map, so it asks first
+    await card.getByRole('button', { name: 'Upgrade to Business' }).click();
+    const upgrade = page.getByRole('dialog', { name: 'Upgrade to Business?' });
+    await expect(upgrade).toContainText('You’re on Business from now');
+    await upgrade.getByRole('button', { name: 'Keep Economy' }).click();
+    await expect(upgrade).toHaveCount(0);
 
     // The subscription moves to First Class at once, free for 30 days: no Checkout
     await card.getByRole('button', { name: 'Try First Class free' }).click();
@@ -106,7 +133,7 @@ test.describe('The upgrade dialog and free trials', () => {
     await expect(page).toHaveURL(/\/account$/);
     await expect(card.locator('[data-trial="PREMIUM"]')).toHaveText(/^Free trial: 30 days left, until /);
     await expect(card.getByText(/^Free until .+\. Your first payment, £7\.99 a month, is then, unless you cancel before\.$/)).toBeVisible();
-    // Staying on Business is a change of plan, which ends the trial
+    // Business instead is a change of plan, which ends the trial
     await expect(card.getByRole('button', { name: 'Change to Business' })).toBeVisible();
     await expect(card.getByRole('button', { name: /^Try / })).toHaveCount(0);
 

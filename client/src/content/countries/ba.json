@@ -6,9 +6,9 @@
   "stamp": ["Dobar dan", "Bosna i", "Hercegovina"],
   "summary": "Sarajevo's Ottoman bazaar, Mostar's high bridge and fast green rivers.",
   "overview": [
-    "Bosnia and Herzegovina is a mountainous country in the western Balkans that reaches the Adriatic only along a strip of about 20 km at Neum. Sarajevo, the capital, fills a narrow valley: in a ten-minute walk from Baščaršija, the Ottoman bazaar of copper workshops and grill houses, you pass mosques, a Catholic cathedral, an Orthodox church and an old synagogue before reaching streets built under Austria-Hungary. The Tunnel of Hope museum by the airport and the scars still visible on some buildings recall the siege of the city in the 1990s.",
-    "Mostar, in Herzegovina to the south, is known for the Stari Most, a single stone arch high over the green Neretva, built by the Ottomans in the 16th century and rebuilt after it was destroyed in the war; local divers still jump from it into the cold river. Near Mostar are the Kravice waterfalls, the dervish house at Blagaj, set against a cliff where the River Buna wells up, and the hillside fortress village of Počitelj. Further north, Jajce has a waterfall in the middle of town, and the mountains above Sarajevo that held the 1984 Winter Olympics, Jahorina and Bjelašnica, are now ski resorts.",
-    "The country is made up of two parts, the Federation of Bosnia and Herzegovina and the Republika Srpska, plus the small Brčko District; visitors pass between them without noticing. Buses link the towns, and the railway from Sarajevo to Mostar follows the Neretva gorge. Landmines from the war remain in some rural areas: keep to paved roads and well-used paths, and never wander into abandoned houses or overgrown fields."
+    "Bosnia and Herzegovina is a mountainous country in the western Balkans that reaches the Adriatic only along a strip of about 20 km at Neum. Sarajevo, the capital, lies in a valley: around Baščaršija, the Ottoman old bazaar of copperware shops, mosques, a Catholic cathedral, an Orthodox church and an old synagogue stand within walking distance of each other, and beyond them come streets built under Austria-Hungary. The Tunnel of Hope museum by the airport and the Sarajevo Roses, mortar scars filled with red resin, recall the siege of the city in the 1990s.",
+    "Mostar, in Herzegovina to the south, is known for the Stari Most, a single stone arch high over the green Neretva, built by the Ottomans in the 16th century and rebuilt after it was destroyed in the war; local divers still jump from it into the cold river. Near Mostar are the Kravice waterfalls, the dervish house at Blagaj, set against a cliff where the River Buna wells up, and the walled old town of Počitelj. Further north, Jajce has a waterfall in the middle of town, and the mountains above Sarajevo that held the 1984 Winter Olympics, Jahorina and Bjelašnica, are now ski resorts.",
+    "The country is made up of two parts, the Federation of Bosnia and Herzegovina and the Republika Srpska, plus the small Brčko District. Buses link the towns, and the railway from Sarajevo to Mostar follows the Neretva gorge. Landmines from the war remain in some rural areas: keep to paved roads and well-used paths, and never wander into abandoned houses or overgrown fields."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "good", "best", "best", "good", "good", "best", "good", "good", "good"],
@@ -16,66 +16,66 @@
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Snow hangs on in the mountains into April while Herzegovina warms early. By May the rivers run full and fast, the start of the rafting season on the Neretva, the Una and the Tara."
+        "text": "Snow hangs on in the mountains into April while Herzegovina warms early."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Warm and sunny in Sarajevo and the hills, but hot in Mostar; see the Old Bridge early or late in the day, when the coach parties from the Croatian coast have gone. Swimming at Kravice and in the rivers."
+        "text": "Warm and sunny in Sarajevo and the hills, but hot in Mostar. Swimming at Kravice."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September is settled and still warm, and the grape and fig harvests come in across Herzegovina. Beech forests colour in October; by November it's cold and rainy."
+        "text": "September is still warm, with highs of about 22°C in Sarajevo and 27°C in Mostar, though the rain returns. By November it's cool and wet, with highs of about 11°C in Sarajevo and Mostar's heaviest rain of the year."
       },
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Cold and snowy inland, with skiing at Jahorina and Bjelašnica, usually from December to March. Herzegovina stays mild and wet."
+        "text": "Cold and snowy inland, with skiing at Jahorina and Bjelašnica. Herzegovina stays mild and wet."
       }
     ],
-    "weather": "The interior has a continental climate: Sarajevo, at about 500 m, has cold, snowy winters with days near 0°C and warm summers with days around 27°C. Herzegovina in the south is Mediterranean, and Mostar is one of the hottest towns in the region, often over 35°C in July and August, with mild, rainy winters. Rain falls in every season, most of it in late autumn and early winter, and in cold, still weather smog from stoves and traffic can settle over Sarajevo's valley.",
+    "weather": "The interior has a continental climate: Sarajevo, at about 500 m, has cold, snowy winters with highs of about 4–7°C and warm summers with highs of about 25–28°C. Herzegovina in the south is Mediterranean, and Mostar, the sunniest city in the country, has July and August highs of about 33°C, with mild, rainy winters. Rain falls in every season, the most in late autumn and early winter, and from November to February air pollution can hang thick over Sarajevo's valley.",
     "festivals": [
       {
         "name": "Ramadan and Ramazanski Bajram",
         "place": "Across the country, above all Sarajevo",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "The month of fasting for Bosnian Muslims. In Sarajevo a cannon on the Yellow Fortress (Žuta tabija) fires at sunset to end each day's fast, and evenings are busy with iftar meals. It closes with Bajram, three days of family visits and sweets."
+        "text": "The month of fasting for Bosnian Muslims. In Sarajevo a cannon shot from the Yellow Fortress (Žuta tabija) marks the first day. It closes with Bajram, three days of family visits and sweets."
       },
       {
         "name": "Kurban Bajram",
         "place": "Across the country",
         "when": "About ten weeks after Ramadan ends: in 2027, in May",
         "months": [5],
-        "text": "The Feast of the Sacrifice: families gather, many shops in Muslim areas close for a day or two, and the roads are busy."
+        "text": "The Feast of the Sacrifice: a four-day holiday where Bosniaks are the majority, when the meat of the sacrifice is shared with family, friends and the poor."
       },
       {
         "name": "Baščaršija Nights",
         "place": "Sarajevo",
         "when": "Usually through July",
         "months": [7],
-        "text": "A summer festival of concerts, theatre and dance, much of it outdoors in the old town and many events free."
+        "text": "A month-long summer festival of local culture, music and dance."
       },
       {
         "name": "Mostar diving competition",
         "place": "Mostar",
         "when": "Usually late July",
         "months": [7],
-        "text": "Divers leap from the Old Bridge, over 20 m above the Neretva, in a contest held most summers since the 1960s; crowds pack both banks."
+        "text": "Divers leap from the Old Bridge, about 20–24 m above the Neretva, in a contest held every summer since 1968."
       },
       {
         "name": "Sarajevo Film Festival",
         "place": "Sarajevo",
-        "when": "Usually in mid-August, for about a week",
+        "when": "Usually in August",
         "months": [8],
-        "text": "Founded during the siege, now the biggest film festival in south-east Europe, with open-air screenings and parties across the city."
+        "text": "Founded during the siege, now the biggest film festival in south-east Europe, with open-air screenings."
       }
     ],
     "regions": [
       {
         "name": "Sarajevo and the mountains",
-        "text": "Cool nights even in summer and proper winters, with snow from about December to March. The capital is pleasant from May to October; the ski resorts above it are busiest in January and February."
+        "text": "Cool nights even in summer and proper winters, with snow from about December to March. The capital is pleasant from May to October."
       },
       {
         "name": "Herzegovina",
@@ -84,36 +84,35 @@
     ]
   },
   "culture": {
-    "greetings": "A handshake with eye contact when you meet someone; friends greet each other with kisses on the cheeks. \"Zdravo\" (hello) and \"Dobar dan\" (good day) work with everyone. Coffee is how people welcome you, so expect to be offered a cup and to sit for a while.",
+    "greetings": "A handshake when you meet someone. \"Dobar dan\" means good day, and \"zdravo\" is an informal hello. Visit someone at home and you'll almost always be offered coffee, often with something sweet.",
     "etiquette": [
-      "Bosniaks, Serbs and Croats speak one language under three names: call it by the name the person you're talking to uses, and leave the war for them to bring up.",
-      "Mosques are open to visitors outside prayer times; cover arms and legs, and women cover their hair. Shoes come off at the door.",
-      "If you're invited to someone's home, take at least a little of what's offered; refusing food or coffee outright can give offence.",
-      "During Ramadan many Bosnian Muslims fast by day, but cafés and restaurants stay open and nobody expects visitors to fast.",
-      "Red signs with a skull and crossbones, or tape across a path, mark land still not cleared of mines: never pass them."
+      "Bosniaks, Serbs and Croats speak one language under three names, and the war is still a sensitive subject: let the person you're talking to bring it up.",
+      "Mosques welcome visitors outside prayer times; cover shoulders and knees, and women cover their hair.",
+      "During Ramadan many Bosnian Muslims fast by day: check the opening hours of shops and restaurants, and dress modestly.",
+      "Warning signs with a skull and crossbones, or yellow tape, mark land still not cleared of mines: never pass them."
     ],
-    "tipping": "Round up the bill or leave about 10% in restaurants; it's appreciated, not demanded.",
-    "dress": "Casual. For mosques and churches, cover shoulders and knees, and women bring a scarf for mosques (some lend them). Sarajevo evenings are cool even in summer, and winter needs proper warm clothes and boots.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Casual. For mosques, cover shoulders and knees, and women bring a scarf (the main tourist mosques lend them). Sarajevo evenings are cool even in summer, and winter needs proper warm clothes and boots.",
     "food": [
       {
         "name": "Ćevapi",
-        "text": "Small grilled sausages of minced meat, served by the five or ten in a soft flatbread (somun) with raw onion and kajmak, a salty clotted cream. Baščaršija is lined with ćevabdžinicas."
+        "text": "Small grilled sausages of minced meat, served by the five or ten in a soft flatbread (somun) with raw onion and kajmak, a salty clotted cream. The old town has several ćevabdžinicas, as the grill houses are called."
       },
       {
         "name": "Burek and pita",
-        "text": "Coiled filo pies, baked in round trays. Only the meat one is called burek here; with cheese it's sirnica, with spinach zeljanica and with potato krompiruša."
+        "text": "Filo pies, rolled in a spiral. Only the meat one is called burek here; with cheese it's sirnica, with spinach zeljanica and with potato krompiruša."
       },
       {
         "name": "Bosanski lonac",
-        "text": "Bosnian pot: chunks of meat and vegetables layered in a deep pot and stewed slowly for hours."
+        "text": "Bosnian pot: chunks of meat and vegetables layered in a deep pot and stewed."
       },
       {
         "name": "Begova čorba",
-        "text": "The bey's soup, a creamy chicken and vegetable soup thickened with okra."
+        "text": "The bey's soup, a creamy chicken and vegetable soup with okra, finished with sour cream."
       },
       {
         "name": "Bosnian coffee",
-        "text": "Strong, unfiltered coffee brewed in a small copper pot (džezva) and poured into a tiny cup, served with a sugar cube and a piece of rahat lokum. It's for sipping slowly while you talk."
+        "text": "Strong, unfiltered coffee brewed in a small copper pot (džezva) and poured into a tiny cup, served with a sugar cube and a piece of rahat lokum. Drinking it together is a daily custom."
       },
       {
         "name": "Tufahija",
@@ -141,7 +140,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Convertible mark (KM, BAM), fixed to the euro. Euros are often taken in Mostar and in hotels.",
+        "text": "Convertible mark (KM, BAM), fixed to the euro. Euro cash is widely taken too, including by shops and restaurants in Mostar.",
         "sources": [{ "property": "P38", "values": ["Q179620"] }]
       },
       {

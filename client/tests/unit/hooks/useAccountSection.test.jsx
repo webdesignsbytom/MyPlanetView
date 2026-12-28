@@ -116,7 +116,7 @@ describe('goToAccountSection', () => {
   it('scrolls to the card, focuses its heading and keeps the card there as the page above it fills in', () => {
     const { card, layout } = page();
     goToAccountSection('data');
-    expect(card.scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' });
+    expect(card.scrollIntoView).toHaveBeenCalledWith({ behavior: 'instant', block: 'start' });
     expect(document.activeElement.id).toBe('account-data-heading');
     expect(observed).toBe(layout);
     // The page changing size with the card where it was: left alone
@@ -126,7 +126,7 @@ describe('goToAccountSection', () => {
     cardTop = 5200;
     changed();
     expect(card.scrollIntoView).toHaveBeenCalledTimes(2);
-    expect(card.scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'auto', block: 'start' });
+    expect(card.scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'instant', block: 'start' });
   });
 
   it('follows a smooth jump smoothly while it is still going, then at once', () => {
@@ -139,7 +139,17 @@ describe('goToAccountSection', () => {
     act(() => window.dispatchEvent(new Event('scrollend')));
     cardTop = 5000;
     changed();
-    expect(card.scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'auto', block: 'start' });
+    expect(card.scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'instant', block: 'start' });
+  });
+
+  it('jumps at once when asked to, even with motion allowed, and holds the card at once', () => {
+    const { card } = page({ reduced: false });
+    goToAccountSection('data', { instant: true });
+    expect(card.scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'instant', block: 'start' });
+    expect(document.activeElement.id).toBe('account-data-heading');
+    cardTop = 4500;
+    changed();
+    expect(card.scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'instant', block: 'start' });
   });
 
   it.each(['wheel', 'touchstart', 'keydown', 'pointerdown'])('lets go once the person moves on themselves (%s)', (type) => {

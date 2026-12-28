@@ -3,14 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import WelcomePage from '@/pages/onboarding/WelcomePage';
 import { createMap, getMap, getMyMaps, updateMap } from '@/api/travelApi';
-import { getTrial } from '@/api/plansApi';
+import { getTrial, syncBilling } from '@/api/plansApi';
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
 import { trackCheckoutPaid, trackMapSetUp, trackTrialReturned } from '@/utils/analytics/siteActions';
 import { WELCOME_PAGE_URL } from '@/utils/constants/routes';
 import { elsewhere, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
 vi.mock('@/api/travelApi', () => ({ createMap: vi.fn(), getMap: vi.fn(), getMyMaps: vi.fn(), updateMap: vi.fn() }));
-vi.mock('@/api/plansApi', () => ({ getTrial: vi.fn() }));
+vi.mock('@/api/plansApi', () => ({ getTrial: vi.fn(), syncBilling: vi.fn(() => Promise.resolve({})) }));
 vi.mock('@/utils/map/saveMapSetup', async (importOriginal) => ({ ...(await importOriginal()), saveMapSetup: vi.fn() }));
 vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -25,6 +25,7 @@ const open = (user = {}, at = WELCOME_PAGE_URL) => renderPage(<WelcomePage />, {
 beforeEach(() => {
   vi.clearAllMocks();
   getTrial.mockResolvedValue({ trial: null, trialRefused: null });
+  syncBilling.mockResolvedValue({});
 });
 
 // The set-up form's traveller dropdowns list every country: lookups by id
@@ -101,8 +102,40 @@ describe('WelcomePage', { timeout: 20000 }, () => {
     getMyMaps.mockResolvedValue({ maps: [] });
     open({ emailVerified: false, email: 'sam@example.com' });
     const note = await screen.findByText(/We’ve emailed a link to sam@example\.com/);
-    // Rounded as the trial's note above it (25 Dec 2026)
-    expect(note.className.split(' ')).toEqual(expect.arrayContaining(['tone-info', 'rounded-lg', 'border']));
+    // The account page's note look, never the green or blue alert colours (27 Dec 2026)
+    expect(note.className.split(' ')).toEqual(expect.arrayContaining(['rounded-lg', 'border', 'border-atlas-gold/70', 'bg-atlas-raised/60']));
+    expect(note.className).not.toMatch(/tone-/);
+  });
+
+  // 27 Dec 2026: Stripe's notice may come late (or, on a laptop, never), so the server is asked to
+  // record what was paid for first, and the map and account page show the plan at once
+  it('back from Checkout, records what was paid for before reading the trial; not on a plain visit', async () => {
+    getMyMaps.mockResolvedValue({ maps: [] });
+    let recorded;
+    syncBilling.mockReturnValue(new Promise((resolve) => (recorded = resolve)));
+    open({}, '/welcome?billing=success');
+    await vi.waitFor(() => expect(syncBilling).toHaveBeenCalledTimes(1));
+    expect(getTrial).not.toHaveBeenCalled();
+    recorded({});
+    await vi.waitFor(() => expect(getTrial).toHaveBeenCalledTimes(1));
+  });
+
+  it('on a plain visit, asks Stripe for nothing', async () => {
+    getMyMaps.mockResolvedValue({ maps: [] });
+    open();
+    await screen.findByRole('main');
+    expect(syncBilling).not.toHaveBeenCalled();
+  });
+
+  // 27 Dec 2026, the user: the green "thank you" box "looks terrible"
+  it('says thank you in the ticket’s own note look, read out as news', async () => {
+    getMyMaps.mockResolvedValue({ maps: [] });
+    open({}, '/welcome?billing=success');
+    const note = (await screen.findByText(/Thank you: your payment went through/)).closest('[data-welcome-note]');
+    expect(note.getAttribute('data-welcome-note')).toBe('paid');
+    expect(note.getAttribute('role')).toBe('status');
+    expect(note.className.split(' ')).toEqual(expect.arrayContaining(['border-atlas-gold/70', 'bg-atlas-raised/60']));
+    expect(note.className).not.toMatch(/tone-/);
   });
 
   // Back from the plan page's Checkout (25 Dec 2026): says so, and counts it once
@@ -137,7 +170,7 @@ describe('WelcomePage', { timeout: 20000 }, () => {
     open({}, '/welcome?billing=trial');
     const note = (await screen.findByText(/This card has had a free trial already, on another account/)).closest('[role="status"]');
     expect(note.textContent).toMatch(/wasn’t started and nothing was charged/);
-    expect(note.className.split(' ')).toContain('tone-info');
+    expect(note.className.split(' ')).toEqual(expect.arrayContaining(['border-atlas-gold/70', 'bg-atlas-raised/60']));
     expect(note.querySelector('a').getAttribute('href')).toBe('/account#account-plan-heading');
     expect(screen.queryByText(/Your free trial has started/)).toBeNull();
     // Counted as a return all the same: the person did come back from Checkout

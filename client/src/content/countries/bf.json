@@ -6,9 +6,9 @@
   "stamp": ["Ne y windiga", "Burkina Faso"],
   "summary": "Ouagadougou's film festival, the painted houses of Tiébélé and Banfora's waterfalls.",
   "overview": [
-    "Burkina Faso, \"the land of upright people\", is a landlocked country of savannah, baobabs and villages of round mud houses. Ouagadougou, the capital, is the home of FESPACO, Africa's biggest film festival, and has a busy scene of live music, theatre and crafts; on Friday mornings the Mogho Naba, king of the Mossi, holds a short ceremony outside his palace. Bobo-Dioulasso, the second city, has a Grand Mosque of mud brick, its towers studded with the wooden stakes used to climb them for repairs, and an old quarter of griots and blacksmiths.",
-    "The green south-west, around Banfora, has the Karfiguéla waterfalls, the sandstone domes of Fabédougou, the jagged rock pinnacles of Sindou and hippos in Lake Tengréla. Near the border with Ghana, the Kassena women of Tiébélé paint their houses in bold geometric patterns of red, black and white. At Bazoulé and Sabou, villagers keep sacred crocodiles in their ponds, calm enough to stand beside.",
-    "Coaches run by private companies link the main towns, and bush taxis go everywhere else. Cash pays for nearly everything, and French will get you by in towns.",
+    "Burkina Faso, \"the land of upright people\", is a landlocked country of savannah, with the dry Sahel in the north. Ouagadougou, the capital, is the home of FESPACO, Africa's biggest film festival, and has a busy scene of live music, theatre and crafts; on Friday mornings the Mogho Naba, king of the Mossi, holds a short ceremony outside his palace. Bobo-Dioulasso, the second city, has a Grand Mosque of mud brick, studded with wooden beams that serve as scaffolding for repairs.",
+    "The green south-west, around Banfora, has the Karfiguéla waterfalls, the sandstone domes of Fabédougou, the jagged rock pinnacles of Sindou and hippos in Lake Tengréla. Near the border with Ghana, the Kassena women of Tiébélé paint the walls of their houses in red and black. Sabou is known for its sacred crocodiles.",
+    "Bus companies link the main towns, and even Burkinabè with cars take the bus between cities. Cash pays for nearly everything, and French will get you by in towns.",
     "Many governments advise against all or most travel to Burkina Faso. The advice is updated as things change: check your own government's current guidance before travelling."
   ],
   "whenToGo": {
@@ -17,74 +17,74 @@
       {
         "name": "Cool dry season",
         "months": [11, 12, 1, 2],
-        "text": "Clear mornings and warm afternoons, about 33°C in Ouagadougou in December and January, and nights cool enough for a light layer. The harmattan off the Sahara turns the sky milky with dust. FESPACO falls at the end of it in odd-numbered years."
+        "text": "Dry, hot afternoons, about 33–34°C in Ouagadougou in December and January, and nights cool enough for a light layer. The harmattan off the Sahara turns the sky milky with dust. FESPACO falls at the end of it in odd-numbered years."
       },
       {
         "name": "Hot season",
         "months": [3, 4, 5],
-        "text": "Close to 40°C by day in April, with warm nights and little relief until the first storms. The middle of the day is for resting in the shade."
+        "text": "Close to 40°C by day in April, with warm nights of about 27°C, until the first rains. The middle of the day is for resting in the shade."
       },
       {
         "name": "Rainy season",
         "months": [6, 7, 8, 9, 10],
-        "text": "Storms from about June, heaviest in August, when the country turns green and farmers plant millet and sorghum. Unpaved tracks get slippery and some villages are cut off. The heat returns in October."
+        "text": "Storms from about June, heaviest in August. Roads off the main routes become difficult. The heat returns in October."
       }
     ],
-    "weather": "Hot all year, with a single rainy season from about June to September. Ouagadougou gets roughly 750 mm of rain a year; the south-west, around Bobo-Dioulasso and Banfora, gets more and is greener, and the Sahel in the north gets much less. The hottest months are March to May, with April the peak. From about November to March the harmattan brings dry, dusty air, warm days and cool nights.",
+    "weather": "Hot all year, with a single rainy season from about June to September. Ouagadougou gets roughly 785 mm of rain a year; the south-west, around Bobo-Dioulasso and Banfora, gets more and is greener, and the Sahel in the north gets much less. The hottest months are March to May, with April the peak. In the dry season the harmattan brings dry, dusty air, hot days and cool nights.",
     "festivals": [
       {
         "name": "FESPACO",
         "place": "Ouagadougou",
         "when": "Every two years, in odd-numbered years, usually in late February or early March",
         "months": [2, 3],
-        "text": "The Pan-African Film and Television Festival of Ouagadougou, running since 1969: a week of screenings of African films, open-air shows and street parties, ending with the award of the Golden Stallion of Yennenga."
+        "text": "The Pan-African Film and Television Festival of Ouagadougou, running since 1969: screenings of African films, and the Étalon de Yennenga, the Stallion of Yennenga, awarded to the film that best represents Africa."
       },
       {
         "name": "Ramadan and Eid al-Fitr",
         "place": "Across Burkina Faso",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "Many Burkinabè fast, and the streets are quiet in the hottest part of the day. Eid al-Fitr is a public holiday, and Christians and people of other faiths often join their Muslim friends for the meal."
+        "text": "Islam is the largest religion, and in Ramadan visitors shouldn't eat, drink or smoke in public by day. Eid al-Fitr, called Korité, is a public holiday."
       },
       {
         "name": "Eid al-Adha (Tabaski)",
         "place": "Across Burkina Faso",
         "when": "About ten weeks after Ramadan ends: in 2027, in May",
         "months": [5],
-        "text": "Rams are fattened for weeks and sold at roadside markets. On the day, families slaughter one, share the meat and visit friends in their best clothes."
+        "text": "A public holiday: after the morning prayer, families who can afford it sacrifice a sheep or ram and share the meat with relatives, friends and the poor."
       },
       {
         "name": "Independence Day",
         "place": "Across Burkina Faso",
         "when": "5 August",
         "months": [8],
-        "text": "Burkina, then called Upper Volta, became independent on 5 August 1960. A public holiday."
+        "text": "Burkina, then called Upper Volta, became independent on 5 August 1960."
       },
       {
         "name": "Proclamation of the Republic",
         "place": "Across Burkina Faso",
         "when": "11 December",
         "months": [12],
-        "text": "Burkina's national day, recalling the republic proclaimed in 1958, with parades and speeches."
+        "text": "Burkina's national day, recalling the republic proclaimed in 1958."
       }
     ],
     "regions": [
       {
         "name": "Banfora and the south-west",
-        "text": "The wettest and greenest part of the country, with mango orchards and sugar cane. The waterfalls are at their fullest from about August to November; by the end of the dry season they shrink to a trickle."
+        "text": "The wettest and greenest part of the country, with mango orchards and sugar cane. The waterfalls are at their fullest in the rainy season, from about June to September."
       }
     ]
   },
   "culture": {
-    "greetings": "Greeting is the start of everything: in Mooré, the Mossi language, it changes through the day, from \"Ne y yibeoogo\" in the morning to \"Ne y windiga\" in the afternoon, and goes on to ask after the family, each answered with \"Laafi\" (health). Handshakes are gentle and can be long. In the west, Dioula speakers say \"I ni ce\", and French \"Bonjour\" is understood everywhere.",
+    "greetings": "Greeting is the start of everything: in Mooré, the Mossi language, it changes through the day, from \"Ne yibeogo\" in the morning to \"Ne y windiga\" in the afternoon, and goes on to ask after the family, each answered with \"Laafi\" (health). Shake hands with the right hand, never the left.",
     "etiquette": [
-      "If someone teases you about your name or people, it's probably the parenté à plaisanterie, a joking relationship between groups that keeps the peace: laugh and tease back.",
-      "Pass money, food and gifts with your right hand, or with both hands to an elder as a mark of respect.",
-      "Cameras near soldiers, police posts or government buildings cause trouble; with people, ask first.",
-      "At sacred sites, such as the crocodile ponds, follow the guardian's rules; a small offering, often a chicken, may be expected."
+      "If someone teases you about your name or people, it's probably rakiire, a joking relationship between ethnic groups: laugh and tease back.",
+      "Pass money, food and gifts with your right hand.",
+      "Don't photograph military or other government sites.",
+      "At sacred sites, such as the crocodile ponds, follow the guardian's rules."
     ],
-    "tipping": "Not expected in small eating places. In restaurants for visitors, leave about 5–10%, and give guides and drivers a tip at the end of a trip.",
-    "dress": "Light, loose cotton, covering shoulders and knees, especially in Muslim areas and villages. Burkinabè dress up in tailored clothes of printed cloth and of Faso Dan Fani, the country's hand-woven cotton. A scarf helps against harmattan dust.",
+    "tipping": "Guides at the sights expect a tip, and porters about CFA500 a bag.",
+    "dress": "Light, long, loose clothes of cotton or linen, and modest dress at mosques. Burkinabè dress up in tailored clothes of printed cloth. A scarf helps against harmattan dust.",
     "food": [
       {
         "name": "Tô",
@@ -92,32 +92,30 @@
       },
       {
         "name": "Poulet bicyclette",
-        "text": "\"Bicycle chicken\": a lean village chicken, named for the bicycles that carry them to market, grilled or braised with onions and chilli."
+        "text": "\"Bicycle chicken\": grilled chicken, a dish found across West Africa."
       },
       {
         "name": "Babenda",
-        "text": "A Mossi dish of bitter leaves and greens cooked with cracked rice or millet and soumbala, a strong-smelling seasoning of fermented néré seeds."
+        "text": "A Mossi stew of millet and wild greens, made the old way with potash, and now often with fermented beans, fish or cabbage too."
       },
       {
         "name": "Dolo",
-        "text": "A cloudy, slightly sour millet beer brewed by women and served in calabashes at small neighbourhood bars."
+        "text": "A beer of fermented millet or sorghum, found above all in the villages."
       },
       {
         "name": "Zoom-koom",
-        "text": "\"Flour water\" in Mooré: a cold drink of millet flour with ginger, tamarind and sugar, cool and filling on a hot day."
+        "text": "A soft drink of millet flour with ginger, lemon juice and tamarind."
       }
     ],
     "phrases": {
       "language": "Mooré",
-      "intro": "Mooré, the language of the Mossi, is spoken in Ouagadougou and the centre. Dioula, close to Mali's Bambara, is the language of markets in Bobo-Dioulasso and the west, and French is used in offices, hotels and schools.",
+      "intro": "Mooré, the language of the Mossi, is spoken in Ouagadougou and the centre. Dioula is the common language of the west, and French is still a working language of government and business.",
       "items": [
-        { "phrase": "Ne y yibeoogo", "say": "nay ee yee-BAY-oh-go", "meaning": "Good morning" },
+        { "phrase": "Ne yibeogo", "say": "nay yee-BAY-oh-go", "meaning": "Good morning" },
         { "phrase": "Ne y windiga", "say": "nay ee win-DEE-ga", "meaning": "Good afternoon" },
         { "phrase": "Ne y zabre", "say": "nay ee ZAH-breh", "meaning": "Good evening" },
-        { "phrase": "Laafi bala?", "say": "LAA-fee BAH-la", "meaning": "All well? (and the answer: fine)" },
-        { "phrase": "Barka", "say": "BAR-ka", "meaning": "Thank you" },
-        { "phrase": "Barka wusgo", "say": "BAR-ka WOOS-go", "meaning": "Thank you very much" },
-        { "phrase": "I ni ce", "say": "ee nee CHEH", "meaning": "Hello; thank you (in Dioula, in the west)" }
+        { "phrase": "Laafi bala", "say": "LAA-fee BAH-la", "meaning": "Health only, that is, all is well: the answer to 'Laafi beme?' (how are you?)" },
+        { "phrase": "Barka", "say": "BAR-ka", "meaning": "Thank you" }
       ]
     }
   },
@@ -127,12 +125,12 @@
     "items": [
       {
         "key": "currency",
-        "text": "West African CFA franc (CFA, XOF), the currency of eight West African countries, pegged to the euro. Cash is used for almost everything; cash machines are in the big towns.",
+        "text": "West African CFA franc (CFA, XOF), the currency of eight West African countries, pegged to the euro. Cash is used for almost everything; a few cash machines in Ouagadougou take foreign cards.",
         "sources": [{ "property": "P38", "values": ["Q861690"] }]
       },
       {
         "key": "languages",
-        "text": "The national languages are official, among them Mooré, Dioula and Bissa. French is still used in government, business and schools.",
+        "text": "The national languages are official, among them Mooré, Dioula and Bissa. French remains a working language of government and business.",
         "sources": [{ "property": "P37", "values": ["Q36096", "Q32706", "Q32934"] }]
       },
       {

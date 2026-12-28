@@ -86,7 +86,7 @@ describe('ExtraMapsSummary', () => {
 
   it('with a subscription, prices it on the plan and the subscription’s interval', () => {
     const { section } = open({ plan: 'PREMIUM', status: 'active', interval: 'YEAR' }, { interval: 'MONTH' });
-    expect(section.textContent).toContain('£39.00 a year, on your yearly payment and adjusted for the time left.');
+    expect(section.textContent).toContain('£39.00 a year, on your yearly payment. A new one is charged today for the time left.');
     expect(section.textContent).toContain('An extra map is £3.99 a month or £39.00 a year.');
   });
 

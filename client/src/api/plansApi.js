@@ -28,6 +28,17 @@ export const getBilling = () => {
   });
   return billingOnItsWay;
 };
+// Back from Stripe's Checkout (27 Dec 2026): the server asks Stripe for what was paid for and
+// records it, rather than waiting for Stripe's notice -> the billing view, as getBilling. One
+// request however many times it's asked while it's on its way.
+let syncOnItsWay = null;
+export const syncBilling = () => {
+  syncOnItsWay ??= data(client.post(`${BILLING_API}/sync`, withCurrency({}))).finally(() => {
+    syncOnItsWay = null;
+  });
+  return syncOnItsWay;
+};
+
 // Where Stripe's Checkout comes back to (the server's utils/checkoutReturn.js): the plan page after
 // sign-up says `from: 'sign-up'`, back to the map's setup; else the account page
 export const CHECKOUT_FROM_SIGN_UP = 'sign-up';

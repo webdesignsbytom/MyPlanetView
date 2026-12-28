@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 // Api
-import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial } from '@/api/plansApi';
+import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial, syncBilling } from '@/api/plansApi';
 import { createMap } from '@/api/travelApi';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
+import { goToAccountSection } from '@/hooks/useAccountSection';
 // Constants
 import { mapPath } from '@/utils/constants/routes';
 // Components
@@ -81,15 +82,26 @@ function AccountPlanSection() {
 
   const reread = useCallback(() => getBilling().then((next) => alive.current && setBilling(next)), []);
 
+  // Back from Checkout, what was paid for is recorded first: the server asks Stripe for it rather
+  // than waiting for Stripe's notice (27 Dec 2026), and a plain read stands in if that fails
+  const [backFromCheckout] = useState(() => billingReturn === 'success' || billingReturn === 'trial');
+
+  // Back from Checkout, paid or not, the page opens on this card, which says how it went (28 Dec
+  // 2026: it came back at the page's top, the plan far below)
+  const [arrivedFromCheckout] = useState(() => ['success', 'trial', 'cancelled'].includes(billingReturn));
   useEffect(() => {
-    getBilling()
+    if (arrivedFromCheckout) goToAccountSection('plan', { instant: true });
+  }, [arrivedFromCheckout]);
+
+  useEffect(() => {
+    (backFromCheckout ? syncBilling().catch(() => getBilling()) : getBilling())
       .then((loaded) => {
         if (!alive.current) return;
         setBilling(loaded);
         if (loaded.interval) setChosenInterval(loaded.interval);
       })
       .catch((err) => alive.current && setLoadError(err.friendlyMessage || 'Your plan could not be loaded.'));
-  }, []);
+  }, [backFromCheckout]);
 
   // Back from a paid Checkout: the purchase, counted once (utils/analytics/siteActions.js)
   useEffect(() => {
@@ -235,21 +247,27 @@ function AccountPlanSection() {
       ? act(() => changePlan({ plan: 'FREE', interval: billing.interval || interval }), 'Done: you’re on Economy, and your extra maps carry on.')
       : act(() => openBillingPortal({ flow: 'cancel' }));
 
+  // A subscription that's running is on record
+  const recorded = ['active', 'trialing'].includes(billing?.status);
+
   return (
     <div className='grid gap-4'>
       {/* One free trial per card (26 Dec 2026): free days on a card that had a free trial on another
           account were refused, so that's said instead of the thanks */}
       {billing?.trialRefused ? <InlineAlert tone='info'>{TRIAL_REFUSED_TEXT}</InlineAlert> : null}
+      {/* Once the subscription is recorded (straight away, as the page asks Stripe for it), the
+          thanks no longer says it's on its way (28 Dec 2026) */}
       {billingReturn === 'success' && !billing?.trialRefused ? (
         <InlineAlert tone='good'>
-          Thank you: checkout went through. Your plan shows here as soon as Stripe confirms it, usually within a few
-          seconds.
+          {recorded
+            ? 'Thank you: checkout went through, and it’s all in place below.'
+            : 'Thank you: checkout went through. Your plan shows here as soon as Stripe confirms it, usually within a few seconds.'}
         </InlineAlert>
       ) : null}
       {billingReturn === 'trial' && !billing?.trialRefused ? (
         <InlineAlert tone='good'>
-          Your free trial has started: nothing is charged until it ends, and we email you a week before. It shows here as
-          soon as Stripe confirms it, usually within a few seconds.
+          Your free trial has started: nothing is charged until it ends, and we email you a week before.
+          {recorded ? null : ' It shows here as soon as Stripe confirms it, usually within a few seconds.'}
         </InlineAlert>
       ) : null}
       {billingReturn === 'cancelled' ? <InlineAlert tone='info'>Checkout was cancelled, so nothing was charged.</InlineAlert> : null}

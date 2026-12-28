@@ -82,7 +82,7 @@ export function countryContentProblems(content) {
   listProblems('culture.phrases.items', culture.phrases?.items, (item, where) => {
     need(isText(item?.phrase) && isText(item?.meaning), `${where}: needs phrase and meaning`);
     need(item?.say === undefined || isText(item.say), `${where}: say must be text`);
-  }, problems);
+  }, problems, { min: 0 });
 
   const facts = content.facts || {};
   need(/^Q\d+$/.test(String(facts.wikidata || '')), 'facts.wikidata: the country\'s Wikidata item (Q…)');

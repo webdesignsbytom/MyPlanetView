@@ -4,12 +4,13 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { MemoryRouter } from 'react-router-dom';
 import AccountPlanSection from '@/components/account/AccountPlanSection';
 import { AuthContext } from '@/auth/AuthContext';
-import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial } from '@/api/plansApi';
+import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial, syncBilling } from '@/api/plansApi';
 import { createMap } from '@/api/travelApi';
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
 import { goToUrl, readPendingMap, savePendingMap } from '@/utils/plans/billing';
 import { mapPath } from '@/utils/constants/routes';
 import { onPlanChanged } from '@/utils/plans/planEvents';
+import { goToAccountSection } from '@/hooks/useAccountSection';
 
 vi.mock('@/api/plansApi', () => ({
   changePlan: vi.fn(),
@@ -18,8 +19,10 @@ vi.mock('@/api/plansApi', () => ({
   setExtraMaps: vi.fn(),
   startCheckout: vi.fn(),
   startTrial: vi.fn(),
+  syncBilling: vi.fn(),
 }));
 vi.mock('@/api/travelApi', () => ({ createMap: vi.fn() }));
+vi.mock('@/hooks/useAccountSection', () => ({ goToAccountSection: vi.fn() }));
 vi.mock('@/utils/map/mapListCache', () => ({ forgetMapLists: vi.fn(), myMaps: { load: vi.fn() } }));
 vi.mock('@/utils/plans/billing', async (importOriginal) => ({ ...(await importOriginal()), goToUrl: vi.fn() }));
 // The cards it holds have their own tests: stand-ins that hand back their choices
@@ -77,8 +80,10 @@ const flush = () =>
   });
 
 beforeEach(() => {
-  for (const fn of [changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial, createMap, forgetMapLists, myMaps.load, goToUrl]) fn.mockReset();
+  for (const fn of [changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial, syncBilling, createMap, forgetMapLists, myMaps.load, goToUrl, goToAccountSection]) fn.mockReset();
   myMaps.load.mockResolvedValue([]);
+  // Back from Checkout the first read records what Stripe has (POST /billing/sync): as a read here
+  syncBilling.mockImplementation(() => getBilling());
 });
 
 afterEach(() => {
@@ -257,12 +262,41 @@ describe('AccountPlanSection', () => {
     expect(screen.getByText('Done: you’re on Economy, and your extra maps carry on.')).toBeTruthy();
   });
 
+  // 27 Dec 2026: Stripe's notice may come late (or, on a laptop, never), so coming back from
+  // Checkout the server is asked to record what Stripe has before the plan is shown
+  it('back from Checkout, records what was paid for first; on a plain visit, only reads', async () => {
+    syncBilling.mockReset();
+    syncBilling.mockResolvedValue({ ...BASE, plan: 'REGULAR', planName: 'Business' });
+    getBilling.mockResolvedValue(BASE);
+    open('?billing=success');
+    await flush();
+    expect(syncBilling).toHaveBeenCalledTimes(1);
+    expect(getBilling).not.toHaveBeenCalled();
+    cleanup();
+    syncBilling.mockClear();
+    open('');
+    await flush();
+    expect(syncBilling).not.toHaveBeenCalled();
+    expect(getBilling).toHaveBeenCalledTimes(1);
+  });
+
+  it('back from Checkout, reads the plan as it is when recording it fails', async () => {
+    syncBilling.mockReset();
+    syncBilling.mockRejectedValue(new Error('Stripe unreachable'));
+    getBilling.mockResolvedValue(BASE);
+    open('?billing=trial');
+    await flush();
+    expect(syncBilling).toHaveBeenCalledTimes(1);
+    expect(getBilling).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Your plan could not be loaded.')).toBeNull();
+  });
+
   it('back from Checkout: thanks them and reads the plan again after 3 s and 8 s', async () => {
     vi.useFakeTimers();
     getBilling.mockResolvedValue(BASE);
     open('?billing=success');
     await flush();
-    expect(screen.getByText(/checkout went through/)).toBeTruthy();
+    expect(screen.getByText(/checkout went through\. Your plan shows here as soon as Stripe confirms it/)).toBeTruthy();
     expect(getBilling).toHaveBeenCalledTimes(1);
     await act(async () => {
       vi.advanceTimersByTime(2999);
@@ -280,6 +314,33 @@ describe('AccountPlanSection', () => {
       vi.advanceTimersByTime(60000);
     });
     expect(getBilling).toHaveBeenCalledTimes(3);
+  });
+
+  it('back from Checkout with the subscription already on record: says it’s in place, not on its way', async () => {
+    getBilling.mockResolvedValue({ ...BASE, plan: 'REGULAR', status: 'active' });
+    open('?billing=success');
+    expect(await screen.findByText('Thank you: checkout went through, and it’s all in place below.')).toBeTruthy();
+    expect(screen.queryByText(/as soon as Stripe confirms it/)).toBeNull();
+    cleanup();
+    getBilling.mockResolvedValue({ ...BASE, plan: 'REGULAR', status: 'trialing' });
+    open('?billing=trial');
+    const note = await screen.findByText(/Your free trial has started/);
+    expect(note.textContent).toBe('Your free trial has started: nothing is charged until it ends, and we email you a week before.');
+  });
+
+  it.each(['success', 'trial', 'cancelled'])('back from Checkout (%s): opens the page on this card, at once', async (how) => {
+    getBilling.mockResolvedValue(BASE);
+    open(`?billing=${how}`);
+    await flush();
+    expect(goToAccountSection).toHaveBeenCalledTimes(1);
+    expect(goToAccountSection).toHaveBeenCalledWith('plan', { instant: true });
+  });
+
+  it('on a plain visit, leaves the page where it is', async () => {
+    getBilling.mockResolvedValue(BASE);
+    open();
+    await flush();
+    expect(goToAccountSection).not.toHaveBeenCalled();
   });
 
   it('back from a cancelled Checkout: says nothing was charged, and reads nothing again', async () => {

@@ -12,6 +12,7 @@ import {
   TRIAL_REFUSAL_SHOWN_HOURS,
   TRIAL_REFUSED_TEXT,
   daysLeftWords,
+  hasPaidForPlan,
   runningTrial,
   trialChoices,
   trialDaysLeft,
@@ -77,11 +78,33 @@ describe('the rules, as the server’s', () => {
       { plan: 'FREE', subscriptionPlan: 'PREMIUM' },
       { plan: 'FREE', subscriptionPlan: 'FREE' },
       { plan: 'REGULAR', subscriptionPlan: 'REGULAR' },
+      { plan: 'REGULAR', subscriptionPlan: 'REGULAR', paidBefore: true },
+      { plan: 'FREE', subscriptionPlan: 'REGULAR', paidBefore: true },
+      { plan: 'FREE', paidBefore: true },
+      { plan: 'FREE', paidBefore: false },
     ];
     for (const input of cases) expect(trialChoices(input), JSON.stringify(input)).toEqual(server.trialChoices(input));
     expect(trialChoices({ plan: 'FREE' })).toEqual(['REGULAR', 'PREMIUM']);
     expect(trialChoices({ plan: 'REGULAR' })).toEqual(['PREMIUM']);
     expect(trialChoices({ plan: 'PREMIUM' })).toEqual([]);
+    // Paid for a plan once (28 Dec 2026): no trial, ever
+    expect(trialChoices({ plan: 'REGULAR', paidBefore: true })).toEqual([]);
+  });
+
+  it('hasPaidForPlan', () => {
+    const cases = [
+      {},
+      { paidRun: true },
+      { subscription: { plan: 'REGULAR', status: 'active' } },
+      { subscription: { plan: 'PREMIUM', status: 'past_due' } },
+      { subscription: { plan: 'REGULAR', status: 'trialing' } },
+      { subscription: { plan: 'FREE', status: 'active' } },
+      { subscription: { plan: 'REGULAR', status: 'canceled' } },
+      { paidRun: false, subscription: null },
+    ];
+    for (const input of cases) expect(hasPaidForPlan(input), JSON.stringify(input)).toBe(server.hasPaidForPlan(input));
+    expect(hasPaidForPlan({ subscription: { plan: 'REGULAR', status: 'active' } })).toBe(true);
+    expect(hasPaidForPlan({ subscription: { plan: 'REGULAR', status: 'trialing' } })).toBe(false);
   });
 
   it('trialDaysLeft', () => {

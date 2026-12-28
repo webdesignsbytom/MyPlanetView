@@ -112,3 +112,26 @@ test.describe('The plan page after sign-up', () => {
     await expect(page.getByRole('heading', { level: 1, name: /^Welcome/ })).toBeVisible();
   });
 });
+
+// 27 Dec 2026, the user: "we selected the sign up country as UK but we still offered them prices
+// in $. the sign up country should help us figure out the currency": with no currency picked in
+// this browser, the sign-up's country names it, there and on every page after
+test.describe('The sign-up country and the prices', () => {
+  test.use({ currency: null });
+
+  test('a sign-up from France sees euros on the plan page and the account page', async ({ page }) => {
+    await makeEconomy(page);
+    await signOut(page);
+    await goInApp(page, '/sign-up');
+    await page.getByRole('combobox', { name: 'Country' }).selectOption('France');
+    await register(page);
+
+    await expect(page).toHaveURL(/\/welcome\/plan$/);
+    await expect(plans(page).filter({ hasText: 'Business' })).toContainText('€');
+    await expect(plans(page).filter({ hasText: 'Business' })).not.toContainText('£');
+    expect(await page.evaluate(() => localStorage.getItem('mpv:currency'))).toBe('EUR');
+
+    await page.goto('/account');
+    await expect(page.getByRole('region', { name: 'Your plan' })).toContainText('€');
+  });
+});

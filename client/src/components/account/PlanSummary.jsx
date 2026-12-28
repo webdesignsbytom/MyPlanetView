@@ -49,7 +49,10 @@ function PlanSummary({ billing }) {
       : 'Founding member: your first payment is at the founding members’ price, and you keep it for as long as you keep paying.';
   // A special offer this subscription took (HISTORY.md job 22): kept for as long as it lives
   const dealKept = !founding && subscribed && billing.dealKept ? billing.dealKept : null;
-  const renewal = !subscribed
+  // Paused on Stripe's billing page: nothing charged, so the plan isn't in force (the server's
+  // `paused`, 28 Dec 2026) and nothing renews until it's resumed
+  const paused = billing.status === 'paused';
+  const renewal = !subscribed || paused
     ? null
     : billing.cancelAtPeriodEnd
       ? trialing
@@ -95,6 +98,11 @@ function PlanSummary({ billing }) {
         {billing.status === 'past_due' ? (
           <p className='text-sm text-status-critical'>
             Your last payment didn’t go through. Stripe will try again; check your card under Manage billing.
+          </p>
+        ) : null}
+        {paused ? (
+          <p className='text-sm text-status-critical' data-plan-paused=''>
+            Your plan is paused, so nothing is charged and you’re on Economy. Resume it under Manage billing to have it back.
           </p>
         ) : null}
         {/* A membership running beside a subscription that wins, or the other way round */}

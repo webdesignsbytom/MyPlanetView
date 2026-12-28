@@ -30,7 +30,7 @@
 //   "culture": {
 //     "greetings": "…", "etiquette": ["…"], "tipping": "…", "dress": "…",
 //     "food": [{ "name", "text" }],
-//     "phrases": { "language", "intro"?, "items": [{ "phrase", "say"?, "meaning" }] }
+//     "phrases": { "language", "intro"?, "items": [{ "phrase", "say"?, "meaning" }] }  (items may be empty: then no phrase book)
 //   },
 //   "facts": {
 //     "wikidata": "Q29",                the country's Wikidata item

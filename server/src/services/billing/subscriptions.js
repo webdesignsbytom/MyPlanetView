@@ -11,6 +11,8 @@ import {
   hasLiveSubscription,
   invoicePaymentIntentIds,
   isDuplicateSubscription,
+  isEndedStatus,
+  liveStripeSubscription,
   shouldApplySubscriptionEvent,
   stripeIdOf,
   subscriptionStateFrom,
@@ -32,27 +34,71 @@ import { refuseRepeatTrial } from './trialCards.js';
  * longer exists. It throws when Stripe can't be told, so the account stays (and can be
  * deleted again) rather than leaving a subscription running. A subscription Stripe doesn't
  * have (already ended, or a seeded stand-in id) counts as ended. Stripe's notice that it
- * ended then finds no account and is ignored. -> true when one was cancelled
+ * ended then finds no account and is ignored. Besides the one on the row, every live one Stripe
+ * has for the account's customer is ended too: a Checkout paid whose news hasn't arrived yet left
+ * the row without it, and so the card charged on (27 Dec 2026, an account paid for and deleted
+ * before the webhook came). -> true when one was cancelled
  */
 export async function endSubscriptionOfDeletedAccount(userId) {
   const sub = await findSubscription(userId);
-  if (!hasLiveSubscription(sub)) return false;
+  const recorded = hasLiveSubscription(sub) ? sub.stripeSubscriptionId : null;
+  if (!recorded && !sub?.stripeCustomerId) return false;
   if (!paymentsEnabled()) {
     // Only where payments were never set up (development, tests): nothing to tell
-    console.warn('[billing] payments are off: subscription not cancelled for a deleted account', sub.stripeSubscriptionId);
+    if (recorded) console.warn('[billing] payments are off: subscription not cancelled for a deleted account', recorded);
     return false;
   }
   const stripe = await stripeClient();
+  const ids = new Set(recorded ? [recorded] : []);
+  if (sub?.stripeCustomerId) {
+    try {
+      const listed = await stripe.subscriptions.list({ customer: sub.stripeCustomerId, status: 'all', limit: 10 });
+      for (const live of listed?.data ?? []) {
+        if (typeof live?.id === 'string' && !isEndedStatus(live.status)) ids.add(live.id);
+      }
+    } catch (err) {
+      // A customer Stripe doesn't have (a seeded stand-in): nothing of its to end
+      if (err?.code !== 'resource_missing') throw err;
+    }
+  }
+  let cancelled = false;
+  for (const id of ids) {
+    try {
+      await stripe.subscriptions.cancel(id);
+    } catch (err) {
+      if (err?.code === 'resource_missing') continue;
+      throw err;
+    }
+    cancelled = true;
+    // A member leaving, for the admin's numbers (docs/history/HISTORY.md job 21): Stripe's notice
+    // that it ended finds no account to write it on
+    await endSubscriptionRun(id);
+  }
+  return cancelled;
+}
+
+/**
+ * Back from Checkout (POST /billing/sync; 27 Dec 2026): the live subscription Stripe has for the
+ * account's customer, recorded at once as its webhook event would be, so whoever has just paid
+ * sees their plan without waiting for Stripe's notice (late, or, on a laptop with no way in,
+ * never). Only a live one: an ending is left to the webhook. The webhook's own event, when it
+ * comes, finds it recorded already. -> applyStripeSubscription's answer, or null (no customer,
+ * payments off, or nothing live)
+ */
+export async function syncSubscriptionFromStripe(userId) {
+  const sub = await findSubscription(userId);
+  if (!sub?.stripeCustomerId || !paymentsEnabled()) return null;
+  const stripe = await stripeClient();
+  let listed;
   try {
-    await stripe.subscriptions.cancel(sub.stripeSubscriptionId);
+    listed = await stripe.subscriptions.list({ customer: sub.stripeCustomerId, status: 'all', limit: 10 });
   } catch (err) {
-    if (err?.code === 'resource_missing') return false;
+    // A customer Stripe doesn't have (a seeded stand-in): nothing to record
+    if (err?.code === 'resource_missing') return null;
     throw err;
   }
-  // A member leaving, for the admin's numbers (docs/history/HISTORY.md job 21): Stripe's notice that it
-  // ended finds no account to write it on
-  await endSubscriptionRun(sub.stripeSubscriptionId);
-  return true;
+  const live = liveStripeSubscription(listed?.data);
+  return live ? applyStripeSubscription(live) : null;
 }
 
 /**

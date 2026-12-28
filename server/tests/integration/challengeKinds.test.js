@@ -322,6 +322,13 @@ describe('challenges for almost anything', () => {
       expect(await board('CAPITALS')).toMatchObject({ count: 1, provedCount: 1 });
     });
 
+    // 26 Dec 2026, the user's rule: a country with several capitals counts once
+    it('capitals: a country’s second and third capitals add nothing', async () => {
+      // Pretoria, Cape Town and Bloemfontein: South Africa, once
+      for (const key of ['Q3926', 'Q5465', 'Q37701']) expect((await em.agent.put(`/api/maps/${emMap.id}/capitals/${key}/been`)).status).toBe(200);
+      expect(await board('CAPITALS')).toMatchObject({ count: 2, provedCount: 1 });
+    });
+
     it('One Shots: one list or all, backed by the tick’s photos', async () => {
       const lionPhoto = data(await uploadPhoto(em.agent, emMap.id, { countryCode: 'KE', takenAt: at(-40) })).photo;
       expect((await em.agent.put(`/api/maps/${emMap.id}/one-shots/lion`).send({ seenOn: day(-40), countryCode: 'KE', photoIds: [lionPhoto.id] })).status).toBe(201);

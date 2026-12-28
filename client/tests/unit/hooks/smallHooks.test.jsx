@@ -11,8 +11,12 @@ import useHydrated from '@/hooks/useHydrated';
 import useLandmarkMarks, { LandmarkMarksContext } from '@/hooks/useLandmarkMarks';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import useNavigateToPage from '@/hooks/useNavigateToPage';
+import { preloadPage } from '@/utils/navigation/lazyPages';
 import useRememberPromoCode from '@/hooks/useRememberPromoCode';
 import useSplitUk, { SplitUkProvider } from '@/hooks/useSplitUk';
+
+// The pages' code: loaded at once unless a test holds it back
+vi.mock('@/utils/navigation/lazyPages', () => ({ preloadPage: vi.fn(() => Promise.resolve()) }));
 
 describe('useConfirmAction', () => {
   it('opens the modal with its words, and runs the action only once confirmed', () => {
@@ -112,13 +116,22 @@ describe('useNavigateToPage', () => {
 
   beforeEach(() => vi.stubGlobal('scrollTo', vi.fn()));
 
-  it('scrolls to the top, then goes to the page a moment later with its state', async () => {
+  // 27 Dec 2026, the user: Register "scrolled to the top of the page and then waited"
+  it('loads the page’s code first, then goes to it with its state, never scrolling the old page', async () => {
+    let release;
+    preloadPage.mockReturnValueOnce(new Promise((resolve) => (release = resolve)));
     const { result } = renderHook(() => useNavigateToPage(), { wrapper });
-    act(() => result.current('/map', { from: 'account' }));
-    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+    act(() => {
+      result.current('/welcome/plan?plan=business', { from: 'sign-up' });
+    });
+    expect(preloadPage).toHaveBeenCalledWith('/welcome/plan');
+    expect(window.scrollTo).not.toHaveBeenCalled();
     expect(location.pathname).toBe('/account');
-    await waitFor(() => expect(location.pathname).toBe('/map'));
-    expect(location.state).toEqual({ post: { from: 'account' } });
+    await act(async () => release());
+    await waitFor(() => expect(location.pathname).toBe('/welcome/plan'));
+    expect(location.search).toBe('?plan=business');
+    expect(location.state).toEqual({ post: { from: 'sign-up' } });
+    expect(window.scrollTo).not.toHaveBeenCalled();
   });
 });
 

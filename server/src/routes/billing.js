@@ -10,6 +10,7 @@ import {
   portalHandler,
   setCurrencyHandler,
   startTrialHandler,
+  syncBillingHandler,
 } from '../controllers/billing.js';
 import { giftCheckoutHandler } from '../controllers/gifts.js';
 import { requireVerifiedEmail as verified, validateAuthentication } from '../middleware/auth.js';
@@ -46,6 +47,9 @@ router.post('/checkout', billingLimiter, checkoutHandler);
 router.post('/change-plan', billingLimiter, changePlanHandler);
 router.post('/extra-maps', billingLimiter, extraMapsHandler);
 router.post('/portal', billingLimiter, portalHandler);
+// Back from Checkout: the subscription Stripe has, recorded at once (docs/API.md "Plans and
+// billing"); no verified email, as paying needs none
+router.post('/sync', billingLimiter, syncBillingHandler);
 // A year of a plan as a gift (docs/API.md "Gifts"): a one-off payment
 router.post('/gift-checkout', verified, billingLimiter, giftCheckoutHandler);
 

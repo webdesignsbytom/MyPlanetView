@@ -131,7 +131,7 @@ describe('ExtraMapDialog', () => {
     const onPaid = vi.fn();
     open({ onPaid });
     const pay = await screen.findByText(`Pay ${gbp(extraMapPrice('REGULAR', 'YEAR', 'GBP'))} a year`);
-    expect(dialog().textContent).toContain('It’s added to your yearly payment');
+    expect(dialog().textContent).toContain('Stripe charges today for the part of the period that’s left, then it’s on your yearly payment');
     expect(dialog().querySelector('input[type="radio"]')).toBeNull();
     expect(dialog().textContent).toContain('the 1 extra map you pay for is in use');
     fireEvent.click(pay);

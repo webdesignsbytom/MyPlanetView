@@ -55,7 +55,10 @@ export function subscriptionStateFrom(sub, priceKind, { deleted = false } = {}) 
     ...base,
     plan,
     extraMaps,
-    status: typeof sub.status === 'string' ? sub.status : null,
+    // A pause (Stripe's `pause_collection`: its billing page offered "Pause plan") leaves Stripe's
+    // status `active` while nothing is charged: recorded as `paused`, so the plan isn't in force
+    // until it's resumed (28 Dec 2026, the user's decision: no storage for no money)
+    status: sub.pause_collection ? 'paused' : typeof sub.status === 'string' ? sub.status : null,
     // The portal may set a cancel date instead of the flag
     cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end || sub.cancel_at),
   };

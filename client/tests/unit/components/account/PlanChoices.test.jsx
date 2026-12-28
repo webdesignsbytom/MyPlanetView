@@ -150,9 +150,10 @@ describe('PlanChoices', () => {
     // Its own plan yearly, First Class, and Economy last
     expect([...container.querySelectorAll('li[data-plan-choice]')].map((li) => li.dataset.planChoice)).toEqual(['REGULAR', 'PREMIUM', 'FREE']);
     fireEvent.click(screen.getByText('Pay yearly instead'));
+    fireEvent.click(within(document.querySelector('[role="dialog"]')).getByText('Pay yearly'));
     expect(onChoose).toHaveBeenCalledWith('REGULAR');
     expect(screen.getByText('Upgrade to First Class')).toBeTruthy();
-    expect(screen.getByText(/Stripe adjusts your next payment for the time left on this one./)).toBeTruthy();
+    expect(screen.getByText(/A move up is charged today for the time left; a move down comes off your next payment\./)).toBeTruthy();
   });
 
   it('doesn’t offer a subscription its own plan on its own interval', () => {
@@ -232,11 +233,63 @@ describe('PlanChoices', () => {
     expect(onChoose).not.toHaveBeenCalled();
   });
 
-  it('goes straight on for an upgrade or the same plan on the other interval', () => {
-    const { onChoose } = open(PAYING, { interval: 'YEAR' });
+  // 28 Dec 2026, the user's wish: "add a confirm box for upgrades and downgrads"
+  it('asks before a paying member’s upgrade, saying what it costs and when', () => {
+    const { onChoose } = open({ ...PAYING, renewsAt: '2027-01-12T10:00:00.000Z' });
     fireEvent.click(screen.getByText('Upgrade to First Class'));
+    expect(onChoose).not.toHaveBeenCalled();
+    const asked = within(dialog());
+    expect(asked.getByText('Upgrade to First Class?')).toBeTruthy();
+    expect(asked.getByText('You’re on First Class from now, £7.99 a month. Stripe charges the difference today, for the time left until 12 Jan 2027.')).toBeTruthy();
+    // No limits to warn of going up
+    expect(dialog().querySelector('[data-downgrade-limits]')).toBeNull();
+    fireEvent.click(asked.getByText('Keep Business'));
+    expect(dialog()).toBeNull();
+    expect(onChoose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Upgrade to First Class'));
+    fireEvent.click(within(dialog()).getByText('Upgrade to First Class'));
+    expect(onChoose).toHaveBeenCalledWith('PREMIUM');
+    expect(dialog()).toBeNull();
+  });
+
+  it('asks before paying on the other interval, saying it’s charged today less what’s left', () => {
+    const { onChoose } = open(PAYING, { interval: 'YEAR' });
     fireEvent.click(screen.getByText('Pay yearly instead'));
-    expect(onChoose.mock.calls).toEqual([['PREMIUM'], ['REGULAR']]);
+    const asked = within(dialog());
+    expect(asked.getByText('Pay yearly instead?')).toBeTruthy();
+    expect(asked.getByText('You pay yearly from today, £47.99 a year. Stripe charges it today, less what’s left of your monthly payment.')).toBeTruthy();
+    fireEvent.click(asked.getByText('Keep paying monthly'));
+    expect(onChoose).not.toHaveBeenCalled();
+    // A move up on the other interval says both
+    fireEvent.click(screen.getByText('Upgrade to First Class'));
+    expect(within(dialog()).getByText(/^You’re on First Class from now, paid yearly, £.+ a year\. Stripe charges it today, less what’s left of your monthly payment\.$/)).toBeTruthy();
+  });
+
+  it('in a free trial, says an upgrade ends it and the other interval keeps it', () => {
+    open({ ...PAYING, status: 'trialing' }, { interval: 'YEAR' });
+    fireEvent.click(screen.getByText('Upgrade to First Class'));
+    expect(within(dialog()).getByText(/^Your free trial of Business ends now, and you pay for First Class from today, £.+ a year\.$/)).toBeTruthy();
+    fireEvent.click(within(dialog()).getByText('Keep Business'));
+    fireEvent.click(screen.getByText('Pay yearly instead'));
+    expect(within(dialog()).getByText('Your free trial of Business carries on, and then you pay yearly, £47.99 a year.')).toBeTruthy();
+  });
+
+  // 28 Dec 2026: it went straight through, charged on the card kept for the extra maps
+  it('asks before Economy’s upgrade on a subscription for extra maps alone', () => {
+    const { onChoose } = open({ ...FREE, status: 'active', interval: 'YEAR', renewsAt: '2027-12-27T10:00:00.000Z' }, { interval: 'MONTH' });
+    fireEvent.click(screen.getByText('Upgrade to Business'));
+    expect(onChoose).not.toHaveBeenCalled();
+    const asked = within(dialog());
+    expect(asked.getByText('Upgrade to Business?')).toBeTruthy();
+    expect(asked.getByText(/^You’re on Business from now, paid monthly, £.+ a month\. Stripe charges it today, less what’s left of your yearly payment\.$/)).toBeTruthy();
+    fireEvent.click(asked.getByText('Upgrade to Business'));
+    expect(onChoose).toHaveBeenCalledWith('REGULAR');
+  });
+
+  it('without a subscription, an upgrade goes straight on to Stripe’s Checkout, which asks there', () => {
+    const { onChoose } = open(FREE);
+    fireEvent.click(screen.getByText('Upgrade to Business'));
+    expect(onChoose).toHaveBeenCalledWith('REGULAR');
     expect(dialog()).toBeNull();
   });
 
@@ -270,10 +323,13 @@ describe('PlanChoices: free trials', () => {
     expect(screen.getByText('Upgrade to Business').closest('button').disabled).toBe(true);
   });
 
-  it('a Business member sees only "Try First Class"', () => {
-    open({ ...PAYING, trials: ['PREMIUM'] }, { onTry: vi.fn() });
-    expect(screen.getByText('Try First Class free')).toBeTruthy();
-    expect(screen.queryByText('Try Business free')).toBeNull();
+  // 28 Dec 2026, the user: "dont offer them first class free just tell them about upgrades" (the
+  // server sends a paying member no trials)
+  it('a paying Business member is offered the upgrade alone', () => {
+    open({ ...PAYING, trials: [] }, { onTry: vi.fn() });
+    expect(screen.queryByText(/^Try /)).toBeNull();
+    expect(screen.queryByText(/charged to your card when they end/)).toBeNull();
+    expect(screen.getByText('Upgrade to First Class').closest('button').className).not.toMatch(/btn-paper/);
   });
 
   it('none once tried, and none without onTry', () => {
@@ -300,7 +356,7 @@ describe('PlanChoices: free trials', () => {
     );
     expect(cards()).toHaveLength(2);
     expect(screen.getByText('Change to Business')).toBeTruthy();
-    expect(screen.getByText(/Stripe adjusts your next payment/)).toBeTruthy();
+    expect(screen.getByText(/A move up is charged today/)).toBeTruthy();
   });
 
   // The founding members' price (docs/API.md "Founding members' price")

@@ -14,6 +14,7 @@ import {
   grantIsActive,
   grantsOf,
   isLive,
+  notePaidForPlan,
   subscriptionOf,
   trialView,
   trialsFor,
@@ -100,6 +101,7 @@ function subscribe(userId, { plan, interval, extraMaps, currency, trialDays = 0,
     dealOfferId: deal && !founding ? takeDeal(deal, plan) : null,
   });
   syncPlace(userId, db.subscriptions.at(-1));
+  notePaidForPlan(userId);
 }
 
 // Owned maps, the default first, with everyone on them (longest-standing first)
@@ -162,6 +164,9 @@ const isExtraMaps = (value) => Number.isInteger(value) && value >= 0 && value <=
 export function registerBillingRoutes() {
   // ── Plans and billing ──
   route('GET', '/api/billing', (req) => (session.signedIn ? ok(billingView(me().id, currencyAsked(req))) : signedOut()));
+  // Back from Checkout (docs/API.md "Plans and billing"): the server records what Stripe has; here
+  // Checkout made it at once, so it's the billing view as it is
+  route('POST', '/api/billing/sync', ({ body, query }) => (session.signedIn ? ok(billingView(me().id, currencyAsked({ body, query }))) : signedOut()));
   // The founding members' price as the Pricing page shows it, for anyone (docs/API.md "Founding
   // members' price"); counted on every request here
   route('GET', '/api/billing/founding', ({ query }) => ok({ founding: publicFoundingView(new Date(), currencyOf(query?.currency) ?? undefined) }));
@@ -195,7 +200,7 @@ export function registerBillingRoutes() {
     // refuses it, so nothing starts and the month isn't used (./trialCards.js)
     if (trial && cardHadTrial(me())) {
       refuseTrial(me());
-      return ok({ url: doneUrl(body, CHECKOUT_DONE_URL) });
+      return ok({ url: doneUrl(body, TRIAL_DONE_URL) });
     }
     const { currency } = accountCurrency(me().id, currencyAsked({ body, query }));
     subscribe(me().id, { plan: body.plan, interval: body.interval, extraMaps, currency, trialDays: trial?.days, deal });
@@ -204,7 +209,8 @@ export function registerBillingRoutes() {
       trialWentThrough(me());
     }
     if (inviteOffer) me().inviteOfferUsedAt = new Date().toISOString();
-    return ok({ url: doneUrl(body, CHECKOUT_DONE_URL) });
+    // Free days, a promo code's month too, come back as a trial (the server's return address)
+    return ok({ url: doneUrl(body, trial ? TRIAL_DONE_URL : CHECKOUT_DONE_URL) });
   });
 
   route('POST', '/api/billing/change-plan', ({ body, query }) => {
@@ -219,6 +225,7 @@ export function registerBillingRoutes() {
     const founding = body.plan !== 'FREE' && Boolean(claimPlace(me().id));
     Object.assign(sub, { plan: body.plan, interval: body.interval, founding });
     syncPlace(me().id, sub);
+    notePaidForPlan(me().id);
     return ok({ billing: billingView(me().id, currencyAsked({ body, query })) });
   });
 

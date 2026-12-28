@@ -6,9 +6,9 @@
   "stamp": ["Salam", "Es-Sahra", "Marhba"],
   "summary": "A long Atlantic desert coast, the town of Laayoune and Dakhla's kitesurfing lagoon.",
   "overview": [
-    "Western Sahara is a thinly peopled stretch of desert on the Atlantic, between Morocco and Mauritania, and its status is disputed. Morocco administers most of it, including the whole coast and every town, and regards it as part of Morocco. The Polisario Front claims it as the Sahrawi Arab Democratic Republic and holds a strip of desert in the east, beyond a long defensive sand wall known as the berm. The United Nations lists it as a non-self-governing territory, and a UN mission has been there since 1991.",
-    "Laayoune, the largest town, is a planned administrative city a little inland, with a beach and port at Foum el Oued about 20 km away. Most visitors, though, come for Dakhla, more than 500 km further down the coast. The town sits at the tip of a long, narrow peninsula, and the shallow lagoon behind it, with flat water and a steady wind, is one of the world's best-known kitesurfing spots. Camps along its shore hire out gear and teach beginners, and oysters farmed in the bay are served in town.",
-    "Visitors usually arrive by air at Laayoune or Dakhla from Moroccan cities, or by road down the coast from Agadir, a long desert drive with police checkpoints where passports are checked. The same road carries on south to the border with Mauritania, used by overland travellers heading for West Africa. Away from the coast, the desert near the berm still holds landmines: keep to the main roads unless you're with a local guide, and check your own government's current advice before you go."
+    "Western Sahara is a thinly peopled stretch of desert on the Atlantic, between Morocco and Mauritania, and its status is disputed. Morocco administers most of it, including almost all of the coast and the main towns, and regards it as part of Morocco. The Polisario Front claims it as the Sahrawi Arab Democratic Republic and holds a strip of desert in the east, beyond a long defensive sand wall known as the berm. The United Nations lists it as a non-self-governing territory, and a UN mission has been there since 1991.",
+    "Laayoune, the largest town, began as a Spanish military outpost in 1938 and lies a little inland, with its port and beach on the coast to the west. Most visitors, though, come for Dakhla, more than 500 km further down the coast. The town sits on a long, narrow peninsula, and the lagoon behind it has made it a centre for kitesurfing and windsurfing. Hotels and camps by the water hire out gear and teach beginners, and oysters farmed in the bay are served in town.",
+    "Visitors usually arrive by air at Laayoune or Dakhla from Moroccan cities, or by road down the coast from Agadir, a long desert drive with police checkpoints where passports are checked. The same road carries on south to the border with Mauritania, used by overland travellers heading for West Africa. Landmines remain near the berm, and in places even along the coast road, so keep to tarmac roads; the UK advises against all travel within 40 km of the berm, Smara included, so check your own government's current advice before you go."
   ],
   "whenToGo": {
     "months": ["best", "best", "best", "best", "best", "good", "good", "good", "good", "best", "best", "best"],
@@ -16,98 +16,97 @@
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Sunny and mild on the coast, about 22°C by day in Dakhla, with cool nights. The wind is less reliable than in summer, which suits beginners."
+        "text": "Sunny and mild on the coast, about 22°C by day in Dakhla, with cool nights."
       },
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Warm, dry and bright, with the trade wind setting in for the season. Dust storms blow in from the interior on a few days."
+        "text": "Mild, dry and bright on the coast, about 23°C by day in Dakhla. Dust storms blow in from the interior on a few days."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8, 9],
-        "text": "The windiest months on the Dakhla lagoon, and still only about 27°C on the coast, but hazy, and very hot inland. A wind from the east now and then brings hot, dusty days to Laayoune."
+        "text": "The warmest months, yet still only about 25–27°C by day in Dakhla, with hazy mornings, and very hot inland. Now and then a wind from the interior brings hot days of 35°C or more to the coast."
       },
       {
         "name": "Autumn",
         "months": [10, 11],
-        "text": "Warm and calmer, with the sea at its warmest early in the season. The few showers of the year, if they come, usually fall from now until winter."
+        "text": "Still warm, with the sea at its warmest, about 21–22°C, in October. The few showers of the year, if they come, usually fall from now until winter."
       }
     ],
-    "weather": "A desert coast kept mild by the cold Canary Current offshore: Dakhla stays between about 20 and 27°C by day in every month, and mornings are often hazy or foggy. Rain is rare, a few short showers a year, mostly in autumn and winter. Away from the sea it's a different climate, with summer days above 40°C around Smara. A strong north wind blows down the coast for much of the year, steadiest from about April to September; the lagoon's water is cool, about 18 to 22°C.",
+    "weather": "A desert coast kept mild by the cold Canary Current offshore: Dakhla stays between about 22 and 27°C by day in every month, and mornings are often hazy or foggy. Rain is rare, a few short showers a year, mostly in autumn and winter. Away from the sea it's a different climate, with summer days that can pass 40°C around Smara. The north-east trade wind blows down the coast for much of the year, and the sea is cool, about 18 to 22°C.",
     "festivals": [
       {
         "name": "Ramadan and Eid al-Fitr",
         "place": "Laayoune, Dakhla and the other towns",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "Days are quiet and the towns wake up after sunset, when the fast is broken with dates, milk and soup. The clocks go back an hour for the month, as in Morocco. Eid al-Fitr brings family visits and new clothes."
+        "text": "Days are quiet, with many restaurants shut at lunchtime, and the fast is broken at sunset, traditionally with dates and often with zrig, a soured-milk drink. Eid al-Fitr brings family visits and new clothes for the children, and much closes for days."
       },
       {
         "name": "Eid al-Adha",
         "place": "Laayoune, Dakhla and the other towns",
         "when": "About ten weeks after Ramadan ends: in 2027, in May",
         "months": [5],
-        "text": "The great feast of the year: families slaughter a sheep and share the meat with relatives and neighbours. Shops close for several days."
+        "text": "The great feast of the year: families who can afford it slaughter a sheep or another animal, and share the meat with relatives, friends and the poor."
       },
       {
         "name": "Throne Day",
         "place": "The towns Morocco administers",
         "when": "30 July",
         "months": [7],
-        "text": "A Moroccan public holiday marking the king's accession in 1999, with flags and official ceremonies."
+        "text": "A Moroccan public holiday marking the king's accession in 1999, with official ceremonies."
       },
       {
         "name": "Green March Day",
         "place": "The towns Morocco administers",
         "when": "6 November",
         "months": [11],
-        "text": "A Moroccan public holiday recalling the Green March of 1975, when about 350,000 Moroccans walked into the territory as Spain prepared to leave it. Offices close and Laayoune is hung with flags."
+        "text": "A Moroccan public holiday recalling the Green March of 1975, when about 350,000 Moroccans walked into the territory as Spain prepared to leave it."
       }
     ]
   },
   "culture": {
-    "greetings": "Sahrawis greet with \"Salam alaykum\", then a long run of questions about health, family and news, each answered with \"labas\" (fine) or \"al-hamdu lillah\" (thanks be to God). Men shake hands lightly and may hold on for a while. A man greeting a Sahrawi woman usually says the words with a hand on his heart, unless she offers hers.",
+    "greetings": "Sahrawis greet with \"Salam alaykum\" (peace be upon you); asked how you are, answer \"labas\" (fine) or \"al-hamdu lillah\" (thanks be to God).",
     "etiquette": [
-      "Tea is the heart of hospitality, served in three rounds: the first glass bitter like life, the second sweet like love, the third gentle like death, as the Sahrawi saying goes. Stay for all three if you can.",
-      "The territory's status is a sensitive subject. Avoid political talk in public, and never photograph police, soldiers, checkpoints or demonstrations.",
-      "Keep your passport to hand: it's checked on the roads and registered by hotels.",
+      "Tea is the heart of hospitality, and it's served in three glasses: the first bitter as life, the second strong as love, the third soothing as death, as the Maghrebi proverb goes. Stay for all three if you can.",
+      "The territory's status is a sensitive subject. Avoid political talk and stay away from demonstrations.",
+      "Keep your passport to hand: it may be asked for at the many checkpoints on the roads.",
       "During the Ramadan fast, keep eating, drinking and smoking out of public view until sunset."
     ],
-    "tipping": "Small tips are welcome rather than expected: round up in cafés and taxis, add about 10% in restaurants used to visitors, and tip kitesurf instructors and desert guides at the end.",
-    "dress": "Modest clothes in town: long trousers or a long skirt and covered shoulders. Sahrawi women wear the melhfa, a long, brightly coloured cloth wrapped round the body and head, and men the daraa, a wide blue or white robe. For the lagoon, bring a wetsuit, a windproof layer and strong sun protection.",
+    "tipping": "Tipping is customary but modest: round up the bill or leave 5–10 dirhams in simple local restaurants, and about 10% in Dakhla's better seafood restaurants.",
+    "dress": "Modest clothes in town: long trousers or a long skirt and covered shoulders. Sahrawi women wear the melhfa, a long, brightly coloured cloth wrapped round the body and head, and men the daraa, a flowing blue robe. For the lagoon, bring a wetsuit, a windproof layer and strong sun protection.",
     "food": [
       {
         "name": "Atay",
-        "text": "Green tea brewed very sweet, with or without mint, poured from a height between glass and pot until a thick froth forms. Making it slowly is the point."
+        "text": "Strong green tea brewed with mint and sugar, and poured into the glasses from high above."
       },
       {
         "name": "Camel",
-        "text": "Camel meat is grilled on skewers, stewed with vegetables or cooked as liver on the coals, and fresh camel milk is drunk warm or cold."
+        "text": "Camel meat, the Sahrawi staple, is grilled on skewers, cooked as a tagine or boiled with rice."
       },
       {
         "name": "Dakhla oysters",
-        "text": "Farmed in the lagoon and eaten raw with lemon, cheaply and very fresh, in the town's restaurants and at farms by the water."
+        "text": "Farmed by hand at Dakhla, and served very fresh and cheap in the town's restaurants."
       },
       {
         "name": "Fish and octopus",
-        "text": "Dakhla is a big fishing port, and octopus is its main catch. Grilled fish, fried calamari and fish tagine fill the menus along the waterfront."
+        "text": "Fishing is Dakhla's main trade, with tourism, and its restaurants serve octopus, squid, sardines and sea bream, fresh and cheap."
       },
       {
         "name": "Zrig",
-        "text": "Soured milk, often camel's or goat's, whisked with water and sugar and served cold: the drink of the desert's hot afternoons."
+        "text": "Soured milk, often camel's or goat's here, mixed with water and sugar: a thirst quencher in the heat of the day, and offered to guests with tea."
       }
     ],
     "phrases": {
       "language": "Hassaniya Arabic",
-      "intro": "Sahrawis speak Hassaniya, the Arabic of the western Sahara. Moroccan Arabic and French are common in the towns, and many older Sahrawis learned Spanish under Spanish rule.",
+      "intro": "Sahrawis speak Hassaniya, the Arabic of the western Sahara. Moroccan Arabic is the language of the streets and French is widely spoken, while Spanish is heard mostly from older people who learned it under Spanish rule.",
       "items": [
         { "phrase": "Salam alaykum (السلام عليكم)", "say": "sa-LAAM a-LAY-kum", "meaning": "Hello (\"peace be upon you\")" },
-        { "phrase": "Labas? (لاباس)", "say": "LAA-bas", "meaning": "All well? (and the answer: fine)" },
+        { "phrase": "Labas? (لا باس)", "say": "LAA-bas", "meaning": "All well? (and the answer: fine)" },
         { "phrase": "Al-hamdu lillah (الحمد لله)", "say": "al-HAM-du lil-LAH", "meaning": "Thanks be to God (I'm well)" },
         { "phrase": "Shukran (شكرا)", "say": "SHOOK-ran", "meaning": "Thank you" },
         { "phrase": "Atay (أتاي)", "say": "a-TAY", "meaning": "Tea" },
-        { "phrase": "Bshhal? (بشحال)", "say": "b-SHHAL", "meaning": "How much? (Moroccan Arabic, used in shops)" },
         { "phrase": "Ma'a salama (مع السلامة)", "say": "ma-sa-LAA-ma", "meaning": "Goodbye" }
       ]
     }
@@ -118,7 +117,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Moroccan dirham (DH, MAD), in the area Morocco administers. Laayoune and Dakhla have cash machines; elsewhere, carry cash.",
+        "text": "Moroccan dirham (DH, MAD), in the area Morocco administers.",
         "sources": [{ "property": "P38", "values": ["Q200192"] }],
         "note": "Wikidata also lists Q2094914, a duplicate item for the same dirham with an Arabic label; the page cites the main item."
       },
@@ -140,15 +139,15 @@
       },
       {
         "key": "timeZones",
-        "text": "UTC+1 most of the year, as in Morocco; the clocks go back to UTC+0 for the month of Ramadan",
+        "text": "UTC+0 all year, as in Morocco, which gave up UTC+1 and its Ramadan clock change on 20 September 2026",
         "sources": [{ "property": "P421", "values": ["Q6655", "Q6574", "Q4689492"] }],
-        "note": "Wikidata marks UTC+0 as summer time; it is in fact used during Ramadan, as in Morocco."
+        "note": "Wikidata marks UTC+0 as summer time; Morocco has kept UTC+0 all year since 20 September 2026, and the towns it administers follow it."
       },
       {
         "key": "emergency",
-        "text": "19 for police in the towns, 177 for the gendarmerie outside them, and 15 for fire and ambulance, as in Morocco",
+        "text": "150 for police, fire and ambulance",
         "sources": [],
-        "note": "Wikidata's item has no emergency number; the page gives Morocco's, used in the area it administers."
+        "note": "Wikidata's item has no emergency number; the page gives 150, as GOV.UK and Wikipedia's list of emergency numbers do."
       },
       {
         "key": "callingCode",

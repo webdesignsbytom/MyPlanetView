@@ -96,6 +96,8 @@ const UNVERIFIED_WRITES = new Set([
   'POST /api/billing/change-plan',
   'POST /api/billing/extra-maps',
   'POST /api/billing/portal',
+  // Back from Checkout: what was paid for, recorded (27 Dec 2026)
+  'POST /api/billing/sync',
   'POST /api/maps/:mapId/upgrade',
   'DELETE /api/maps/:mapId/upgrade',
   // Leaving something, or marking it seen

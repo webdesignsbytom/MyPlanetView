@@ -1,7 +1,7 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { Navigate, MemoryRouter, useLocation } from 'react-router-dom';
 import client from '@/api/client';
 import { AuthProvider } from '@/auth/AuthProvider';
 import { useAuth } from '@/auth/AuthContext';
@@ -35,6 +35,14 @@ let path;
 function Probe() {
   auth = useAuth();
   path = useLocation().pathname;
+  return <p data-testid='who'>{auth.user?.name || 'nobody'}</p>;
+}
+
+// The account page's guard: signed out there, it sends them to the sign-in page
+function GuardedProbe() {
+  auth = useAuth();
+  path = useLocation().pathname;
+  if (path === '/account' && !auth.loading && !auth.user) return <Navigate to='/login' replace />;
   return <p data-testid='who'>{auth.user?.name || 'nobody'}</p>;
 }
 
@@ -273,6 +281,28 @@ describe('AuthProvider: logging out', () => {
     await waitFor(() => expect(path).toBe('/'));
   });
 
+  // 27 Dec 2026: signed out first, the account page's guard sent them to the sign-in page, and the
+  // move home never came
+  it.each([
+    ['logging out', () => auth.logout()],
+    ['deleting the account', () => auth.deleteAccount('secret12')],
+  ])('%s goes home, not to the sign-in page the page’s guard would send them to', async (_, leave) => {
+    localStorage.setItem('isLoggedIn', 'true');
+    client.get.mockResolvedValueOnce(session(sam));
+    render(
+      <MemoryRouter initialEntries={['/account']}>
+        <AuthProvider>
+          <GuardedProbe />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(auth.user).toEqual(sam));
+    client.post.mockResolvedValueOnce({});
+    expect(await run(leave)).toEqual({ ok: true });
+    await waitFor(() => expect(path).toBe('/'));
+    expect(auth.user).toBeNull();
+  });
+
   it('stays signed in, and says so, when logging out fails', async () => {
     await signedIn();
     client.post.mockRejectedValueOnce(httpError(500));
@@ -361,6 +391,28 @@ describe('AuthProvider: account actions', () => {
     expect(client.post.mock.calls[0]).toEqual(['/api/auth/sign-up/email', { email: 'sam@example.com', password: 'secret12', name: 'Sam', currency: 'GBP' }, true]);
     expect(client.post.mock.calls[1][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', currency: 'GBP', promoCode: 'SAMTRAVELS', inviteToken: 'tok' });
     expect(auth.user).toEqual(sam);
+  });
+
+  // 27 Dec 2026, the user: "we selected the sign up country as UK but we still offered them prices
+  // in $. the sign up country should help us figure out the currency"
+  it('with no currency picked, signs up in its country’s currency, and the browser follows', async () => {
+    localStorage.removeItem('mpv:currency');
+    await renderAuth();
+    client.post.mockResolvedValue({});
+    client.get.mockResolvedValue(session(sam));
+    await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam', country: 'France' }));
+    expect(client.post.mock.calls[0][1].currency).toBe('EUR');
+    expect(localStorage.getItem('mpv:currency')).toBe('EUR');
+  });
+
+  it('a currency picked on the Pricing page outranks the country', async () => {
+    localStorage.setItem('mpv:currency', 'GBP');
+    await renderAuth();
+    client.post.mockResolvedValue({});
+    client.get.mockResolvedValue(session(sam));
+    await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam', country: 'Canada' }));
+    expect(client.post.mock.calls[0][1].currency).toBe('GBP');
+    expect(localStorage.getItem('mpv:currency')).toBe('GBP');
   });
 
   // Job 3 (10 Dec 2026): where the visit started, kept on the account

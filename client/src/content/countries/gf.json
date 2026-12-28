@@ -6,10 +6,10 @@
   "stamp": ["Bonjour", "Guyane", "Bienvenue"],
   "summary": "Rocket launches at Kourou, old prison islands and Amazon rainforest, in a corner of France.",
   "overview": [
-    "French Guiana is not a country but a region of France, on the north-east shoulder of South America between Suriname and Brazil, so it uses the euro and is part of the European Union. About 300,000 people live here, almost all along the coast; over nine-tenths of the land is rainforest, much of it in the Amazonian Park of French Guiana. Cayenne, the capital, has wooden Creole houses with balconies and shutters, a palm-lined square, and a busy market with Creole, Brazilian, Hmong and Surinamese stalls.",
-    "Kourou is home to the Guiana Space Centre, Europe's spaceport, where Ariane and other rockets are launched; it runs guided tours, and launches can be watched from viewing sites booked in advance. A boat ride offshore, the Îles du Salut were part of the infamous prison colony France ran here until the 1950s: on Île Royale you can wander among the old prison buildings with monkeys and agoutis, while Devil's Island, where Alfred Dreyfus was held, can only be seen from the water. At Saint-Laurent-du-Maroni, on the Suriname border, the Camp de la Transportation was where every convict arrived, and dugout canoes (pirogues) go up the Maroni River to Maroon and Amerindian villages.",
-    "Beyond the towns lie the marshes of Kaw, with black caimans and the strange hoatzin bird, and to the beaches of Awala-Yalimapo and Rémire-Montjoly, where giant leatherback turtles come ashore at night to lay their eggs. On Sunday mornings the village of Cacao, settled by Hmong refugees from Laos in the 1970s, holds a market of soups, embroidery and vegetables.",
-    "Public transport is thin, so most visitors hire a car for the coast road; the interior is reached only by river or small plane, and nights there are spent in hammocks under open shelters called carbets. Prices are French or higher. Check vaccination advice before you go: yellow fever and malaria are present in parts of the forest."
+    "French Guiana is not a country but a region of France, on the north-east shoulder of South America between Suriname and Brazil, so it uses the euro and is part of the European Union. About 300,000 people live here, almost all along the coast; over nine-tenths of the land is rainforest, much of it in the Amazonian Park of French Guiana. Cayenne, the capital, has restored Creole houses, a square planted with royal palms (Place des Palmistes) and a busy covered market.",
+    "Kourou is home to the Guiana Space Centre, Europe's spaceport, where Ariane and other rockets are launched; it runs guided tours, and launches can be watched from viewing sites booked in advance. A boat ride offshore, the Îles du Salut were part of the infamous prison colony France ran here until the 1950s: on Île Royale you can wander among the old prison buildings among monkeys, iguanas and macaws, while Devil's Island, where Alfred Dreyfus was held, can only be seen from the water. At Saint-Laurent-du-Maroni, on the Suriname border, the Camp de la Transportation was where every convict arrived, and dugout canoes (pirogues) go up the Maroni River to Maroon and Amerindian villages.",
+    "Beyond the towns lie the marshes of Kaw, with black caimans and scarlet ibises, and the beaches of Awala-Yalimapo, where giant leatherback turtles come ashore at night to lay their eggs. On Sunday mornings the village of Cacao, settled by Hmong refugees from Laos in the 1970s, holds a market of Hmong food, weaving and embroidery.",
+    "Public transport is thin, so most visitors hire a car for the coast road; the interior is reached only by river or small plane, and nights there are spent in hammocks under open shelters called carbets. Prices are French or higher. You need a yellow fever vaccination certificate to enter, and malaria is present in some areas, mainly the gold-mining areas near the borders, though not in Cayenne itself."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "good", "good", "good", "good", "best", "best", "best", "best", "good"],
@@ -17,7 +17,7 @@
       {
         "name": "Dry season",
         "months": [8, 9, 10, 11],
-        "text": "The sunniest and hottest months, with the least rain and the easiest forest trips. Turtle hatchlings scramble down the beaches to the sea in August and September. By late in the season some rivers run low for the pirogues."
+        "text": "The sunniest and hottest months, with the least rain and the easiest forest trips. Turtle eggs laid in the long rains hatch about two months later, so hatchlings are still heading down the beaches to the sea early in the season."
       },
       {
         "name": "Short rains and Carnival",
@@ -27,28 +27,28 @@
       {
         "name": "The \"little summer of March\"",
         "months": [3],
-        "text": "A short break in the rains, often a few weeks of drier, sunnier weather, known locally as le petit été de mars."
+        "text": "A short break in the rains, a week or two of drier, sunnier weather, known locally as le petit été de mars."
       },
       {
         "name": "Long rains",
         "months": [4, 5, 6, 7],
-        "text": "The wettest months, with May and June the heaviest: downpours most days, muddy forest tracks and high rivers. This is also when the leatherback turtles nest, mostly from April to July."
+        "text": "The wettest months, with May the heaviest: rain almost every day, often in torrential downpours that can flood. This is also when the leatherback turtles nest, from about March to July or August."
       }
     ],
-    "weather": "Hot and humid all year, with days of about 30–32°C and nights around 23°C, cooled by the trade winds on the coast. Rain falls in two seasons: short rains from about December to February, then, after a brief drier spell in March, long rains from about April to July. The dry season runs from August to November. French Guiana lies south of the hurricane belt.",
+    "weather": "Hot and humid all year, with days of about 29–32°C and nights around 23°C, cooled by the trade winds on the coast. Rain falls in two seasons: short rains from about December to February, then, after a brief drier spell in March, long rains from about April to July. The dry season runs from August to November. French Guiana lies south of the hurricane belt.",
     "festivals": [
       {
         "name": "Carnival",
         "place": "Cayenne, Kourou and Saint-Laurent-du-Maroni",
         "when": "From Epiphany in early January to Ash Wednesday (10 February in 2027)",
         "months": [1, 2, 3],
-        "text": "One of the longest carnivals in the world, with Sunday afternoon parades all season. On Saturday nights, at the touloulou balls, women disguised from head to toe, gloved and masked so no one knows them, choose the men they dance with. King Vaval is burned on Ash Wednesday."
+        "text": "One of the longest carnivals in the world, with Sunday afternoon parades all season. On Friday and Saturday nights, at the touloulou balls, women disguised from head to toe, gloved and masked so no one knows them, choose the men they dance with. At the end, King Vaval, a straw effigy, is burned, and on Ash Wednesday people dressed in black and white mourn him."
       },
       {
         "name": "The turtle season",
         "place": "Awala-Yalimapo and Rémire-Montjoly",
-        "when": "Nesting from about April to July; hatching from about July to September",
-        "months": [4, 5, 6, 7, 8, 9],
+        "when": "Nesting from about March to July or August; hatching about two months later",
+        "months": [3, 4, 5, 6, 7, 8, 9],
         "text": "Leatherbacks, the largest turtles, and green and olive ridley turtles lay their eggs on the beaches at night. Go with a local nature group, keep your distance and use no white lights."
       },
       {
@@ -56,14 +56,14 @@
         "place": "Across French Guiana",
         "when": "10 June",
         "months": [6],
-        "text": "France abolished slavery in its colonies in 1848, and French Guiana marks the day with a public holiday of ceremonies, drumming and concerts."
+        "text": "France abolished slavery in its colonies in 1848, and French Guiana marks the day with a public holiday."
       },
       {
         "name": "Bastille Day (14 Juillet)",
         "place": "Across French Guiana",
         "when": "14 July",
         "months": [7],
-        "text": "France's national day, with parades and fireworks in Cayenne and Kourou."
+        "text": "France's national day, a public holiday here as in the rest of France."
       }
     ],
     "regions": [
@@ -73,51 +73,51 @@
       },
       {
         "name": "The interior",
-        "text": "Rainforest reached by pirogue or small plane, with Maroon and Amerindian villages along the Maroni and Oyapock rivers and the remote village of Saül. River levels decide what's possible: high in the rains, low late in the dry season. Visits to some Amerindian villages need permission from the authorities, which tour firms arrange."
+        "text": "Rainforest reached by pirogue or small plane, with Maroon and Amerindian villages along the Maroni and Oyapock rivers and the remote village of Saül. Saül has no road and can be reached only by plane. Some Amerindian villages still need a special permit from the prefecture, among them Trois Sauts in the far south."
       }
     ]
   },
   "culture": {
-    "greetings": "Greet as in France: \"Bonjour\" when you walk into a shop, a café or a bus, a handshake when you meet, and kisses on the cheek between friends. In Creole, \"Bonjou\" is the everyday hello. French Guiana is a meeting place of many peoples, Creole, Maroon, Amerindian, Hmong, Brazilian, Chinese and Surinamese among them, and most people switch easily between languages.",
+    "greetings": "Greet as in France: \"Bonjour\" by day and \"Bonsoir\" in the evening. In Creole, \"Bonjou\" is the everyday hello. French Guiana is a meeting place of many peoples, Creole, Maroon, Amerindian, Hmong, Brazilian, Chinese and Surinamese among them.",
     "etiquette": [
       "At turtle beaches, keep well back, never touch the turtles or their eggs, and use only a red light, never a white torch or a flash.",
       "Maroon and Amerindian villagers expect to be asked before they're photographed.",
-      "Shops and offices often close for a long lunch break and on Sunday afternoons, as in much of France.",
-      "The coastal towns' mains water is fine to drink; in the forest, drink what your guide provides.",
+      "Some places close for a long lunch break: Cayenne's museums, for example, close from about 13:00 to 15:00.",
+      "Water from rivers and streams isn't safe to drink, so in the forest drink only what your guide provides.",
       "Leave the forest trails only with a guide: the forest is huge and easy to get lost in.",
       "Book space-centre tours and launch viewing in advance, and leave spare days around a launch: dates often slip at short notice."
     ],
-    "tipping": "Service is included in restaurant prices, as in France. Leave small change or round up for good service; tip forest guides and boatmen if you wish.",
-    "dress": "Light, loose clothes for the heat, with long sleeves and trousers against mosquitoes at dusk and in the forest. A light rain jacket in any month. Swimwear stays on the beach. For a hammock night in the forest, tour firms supply the hammock and mosquito net.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Light, loose clothes for the heat, with long sleeves and trousers against mosquitoes at dusk and in the forest. A light rain jacket in any month. Swimwear stays on the beach.",
     "food": [
       {
         "name": "Bouillon d'awara",
-        "text": "The national dish, cooked for Easter and Pentecost: a thick orange stew of awara palm fruit with smoked meat, salt fish, crab and vegetables, simmered for hours. Locals say that whoever eats it will return to French Guiana."
+        "text": "The national dish, cooked for Easter and Pentecost: a thick orange stew of awara palm fruit with smoked meat, salt fish, crab and vegetables, simmered for a day or more. Locals say that whoever eats it will return to French Guiana."
       },
       {
         "name": "Blaff",
-        "text": "Fish or seafood poached in a light broth of lime, garlic, chilli and herbs, a Creole favourite across the French Caribbean."
+        "text": "Fish cooked in court-bouillon, a seasoned broth; there's a chicken blaff too, and it's much eaten at Carnival time."
       },
       {
         "name": "Colombo",
-        "text": "A Creole curry of chicken, goat or fish, flavoured with colombo powder, brought by Indian workers in the 19th century."
+        "text": "A Creole curry stew of pork or chicken with vegetables such as potatoes and green beans, and a dish for weddings."
       },
       {
         "name": "Couac",
-        "text": "Coarse, toasted cassava flour, an Amerindian staple, eaten alongside fish and stews or soaked in water or juice."
+        "text": "Coarse, toasted cassava flour, an Amerindian staple, eaten like bread at meals, with fish, seafood or game, or with wassaï juice."
       },
       {
-        "name": "Hmong soups at Cacao",
-        "text": "Noodle soups and fresh vegetable dishes at the Sunday market in Cacao, cooked by the families who farm the hills around the village."
+        "name": "Hmong food at Cacao",
+        "text": "Hmong dishes at the Sunday morning market in Cacao, a village of Hmong farmers who came from Laos."
       },
       {
         "name": "Ti' punch and fruit juices",
-        "text": "Ti' punch, white rum with lime and cane syrup, is the drink before dinner. Stalls sell fresh juices of passion fruit (maracudja), soursop and wassaï, the local açaí."
+        "text": "Ti' punch, white rum with lime and cane syrup, is the drink before dinner. Stalls sell fresh tropical juices, among them wassaï, the local açaí."
       }
     ],
     "phrases": {
       "language": "French",
-      "intro": "French is the language of every official and most shops; Creole, Portuguese and Sranan are common too. English is little spoken outside the tourist businesses.",
+      "intro": "French is the language of every official and most shops; Creole, Portuguese and Sranan are common too. English is not widely spoken, though some educated people manage a little.",
       "items": [
         { "phrase": "Bonjour", "say": "bon-ZHOOR", "meaning": "Hello; good morning" },
         { "phrase": "Bonsoir", "say": "bon-SWAHR", "meaning": "Good evening" },
@@ -147,7 +147,7 @@
       },
       {
         "key": "plugs",
-        "text": "Types C and E (two round pins, as in France), 220 V",
+        "text": "Types C and E (two round pins, as in France), 230 V",
         "sources": [
           { "property": "P2853", "values": ["Q1378312", "Q2335536"] },
           { "property": "P2884", "values": ["220"] }

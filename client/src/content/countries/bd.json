@@ -6,9 +6,9 @@
   "stamp": ["Salam", "Bangladesh", "Shagotom"],
   "summary": "River boats, the Sundarbans mangroves, Old Dhaka's crowded lanes and green tea hills.",
   "overview": [
-    "Bangladesh is a flat, green delta where the Ganges, the Brahmaputra and the Meghna run into the Bay of Bengal: a country of rivers, rice fields and boats, and one of the most crowded on earth. Few tourists come, so visitors are met with curiosity, questions and a great deal of friendliness. Dhaka, the capital, is huge and loud; Old Dhaka has the Mughal Lalbagh Fort, the pink Ahsan Manzil palace and Sadarghat, the river port where wooden boats and big ferries crowd the Buriganga.",
-    "In the south-west, the Sundarbans, the largest mangrove forest in the world, shared with India, is explored on boat trips of two or three days from Khulna or Mongla. Spotted deer, monkeys, crocodiles and kingfishers are easy to see; the Bengal tigers rarely are. Nearby Bagerhat has the 15th-century Sixty Dome Mosque. In the north-east, Srimangal and Sylhet are tea country, with forest walks, and in the south-east, Cox's Bazar has a sandy beach running for more than 100 km. The Chittagong Hill Tracts, with their hill peoples and lakes, need special permission for foreigners.",
-    "Cycle rickshaws and green motor rickshaws (CNGs) fill the cities, and Dhaka's traffic is among the slowest anywhere: allow hours to cross it. Trains, buses and overnight river ferries link the regions, and short flights save long journeys. Protests and strikes can disrupt travel at short notice, so check your government's current advice before you go."
+    "Bangladesh is a flat, green delta where the Ganges, the Brahmaputra and the Meghna run into the Bay of Bengal: a country of rivers, rice fields and boats, and one of the most crowded on earth. Few tourists come, so visitors are met with curiosity, questions and a great deal of friendliness. Dhaka, the capital, is huge and loud; Old Dhaka has the Mughal Lalbagh Fort, the Ahsan Manzil palace and Sadarghat, the river port where hundreds of boats and launches come and go on the Buriganga.",
+    "In the south-west, the Sundarbans, the largest mangrove forest in the world, shared with India, is explored by boat, with Khulna the usual starting point. Spotted deer, monkeys and crocodiles live there, and the Bengal tigers are very elusive. Nearby Bagerhat has the 15th-century Sixty Dome Mosque. In the north-east, Srimangal and Sylhet are tea country, with forest walks, and in the south-east, Cox's Bazar has a sandy beach running for more than 100 km. The Chittagong Hill Tracts offer trekking among the hill peoples and Kaptai Lake.",
+    "Cycle rickshaws and gas-powered auto-rickshaws (CNGs) fill the cities, and Dhaka's traffic jams are notorious. Trains, buses and overnight river ferries link the regions, and short flights save long journeys. Protests and strikes can disrupt travel at short notice, so check your government's current advice before you go."
   ],
   "whenToGo": {
     "months": ["best", "best", "good", "avoid", "avoid", "avoid", "avoid", "avoid", "avoid", "good", "best", "best"],
@@ -16,7 +16,7 @@
       {
         "name": "Cool season",
         "months": [11, 12, 1, 2],
-        "text": "Dry, sunny and comfortable, around 25°C by day and cooler at night, with morning fog in December and January. The main season for the Sundarbans boats and the beach at Cox's Bazar."
+        "text": "Dry, sunny and comfortable, about 25–30°C by day and cool at night, with morning fog in December and January. The main season for the Sundarbans boats and the beach at Cox's Bazar."
       },
       {
         "name": "Hot season",
@@ -26,12 +26,12 @@
       {
         "name": "Monsoon",
         "months": [6, 7, 8, 9],
-        "text": "Heavy rain on most days, hot and sticky air, and floods in many districts, with roads cut and ferries delayed. The countryside is at its greenest, and the flooded Ratargul swamp forest near Sylhet is visited by boat."
+        "text": "Heavy rain on most days, hot and sticky air, and floods that can disrupt travel. The countryside is at its greenest, and the Ratargul swamp forest near Sylhet stands in deep water."
       },
       {
         "name": "After the rains",
         "months": [10],
-        "text": "The rain eases but it stays hot and humid. The rice ripens, Durga Puja fills the streets, and a late cyclone can still strike the coast."
+        "text": "The rain eases but it stays hot and humid. Durga Puja fills the streets, and a late cyclone can still strike the coast."
       }
     ],
     "weather": "Tropical and humid, shaped by the monsoon. The cool, dry months from about November to February are the most pleasant, with clear days and mild nights. From March the heat climbs, with storms in the afternoons, and the monsoon, from about June to September, brings most of the year's rain; Sylhet in the north-east is one of the wettest places in the country. Cyclones from the Bay of Bengal can strike the coast, mostly in April and May and in October and November.",
@@ -41,14 +41,14 @@
         "place": "Across Bangladesh",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "The month of fasting: eating places close or hide behind curtains by day, and streets fill with stalls selling fried snacks for iftar, the meal that breaks the fast. For Eid, millions leave Dhaka for their home villages, and buses, trains and ferries are packed for days before and after."
+        "text": "The month of fasting: in the evenings, iftar markets such as Old Dhaka's Chawkbazar sell food for the meal that breaks the fast. For Eid, many people leave Dhaka for their home towns, and outgoing buses, trains and ferries are packed."
       },
       {
         "name": "Language Martyrs' Day",
         "place": "Shaheed Minar, Dhaka, and across Bangladesh",
         "when": "21 February",
         "months": [2],
-        "text": "Honouring the students killed in 1952 while demanding that Bangla be a state language; the date is now International Mother Language Day. From midnight, people walk barefoot to the Shaheed Minar memorials to lay flowers."
+        "text": "Honouring the students killed in 1952 while demanding that Bangla be a state language; the date is now International Mother Language Day. From just after midnight, people gather at the Shaheed Minar memorials to pay homage."
       },
       {
         "name": "Pohela Boishakh",
@@ -62,7 +62,7 @@
         "place": "Across Bangladesh",
         "when": "About ten weeks after Ramadan ends: in 2027, in May",
         "months": [5],
-        "text": "Before the feast, cattle markets fill the cities; on the day, animals are sacrificed in the streets and the meat shared with family and the poor. Travel is busy for days, and much is closed."
+        "text": "Before the feast, cattle markets fill the cities; on the day, animals are sacrificed and the meat shared with family and the poor. Travel is busy for days, and much is closed."
       },
       {
         "name": "Durga Puja",
@@ -76,36 +76,36 @@
         "place": "Across Bangladesh",
         "when": "16 December",
         "months": [12],
-        "text": "Marking the end of the 1971 war of independence, with flags everywhere and ceremonies at the National Martyrs' Memorial at Savar, near Dhaka."
+        "text": "Marking the end of the 1971 war of independence, with gatherings at the National Martyrs' Memorial at Savar, near Dhaka."
       }
     ],
     "regions": [
       {
         "name": "The Sundarbans and the south-west",
-        "text": "Boat trips run mainly from about November to March, when the weather is calm and dry. Monsoon rains and cyclones make the delta rough from April onwards, and some trips stop."
+        "text": "Winter is the best time to visit, in the dry season from about November to March. Cyclones can strike from April, and the monsoon rains follow from June."
       },
       {
         "name": "Sylhet and Srimangal",
-        "text": "Rolling tea gardens and patches of forest in the north-east, a little cooler than Dhaka. Pleasant in the cool season, and green and very wet in the monsoon, when the swamp forests and lakes of the region fill up."
+        "text": "Rolling tea gardens and patches of forest in the north-east. Pleasant in the cool season, and very wet in the monsoon, with about 800 mm of rain in July in Sylhet."
       },
       {
         "name": "Cox's Bazar and the south-east",
-        "text": "The beach is busy with Bangladeshi holidaymakers from about November to March. In the monsoon, rough seas and strong currents make swimming dangerous."
+        "text": "The beach is busy with Bangladeshi holidaymakers in the high season, from about October to April. In the monsoon, rough seas and strong currents make swimming dangerous."
       }
     ]
   },
   "culture": {
-    "greetings": "Most Bangladeshis are Muslim and greet with \"Assalamu alaikum\", answered with \"Walaikum assalam\"; Hindus say \"Nomoshkar\" with palms pressed together. Men shake hands, but don't offer a hand to a woman unless she offers hers. Expect lots of questions, from your name to whether you're married, and requests for selfies.",
+    "greetings": "Most Bangladeshis are Muslim and greet with \"Assalamu alaikum\"; Hindus say \"Nomoshkar\". Men shake hands with the right hand, but don't offer a hand to a woman: put your hand on your heart and bow slightly instead. Expect lots of personal questions, starting with which country you come from.",
     "etiquette": [
-      "Eat, give and receive with your right hand. Many people eat rice with their fingers; restaurants will bring a spoon if you ask.",
+      "Eat, give and receive with your right hand. Many people eat rice with their fingers, and every restaurant has somewhere to wash your hands before and after.",
       "Take off your shoes at homes, mosques and temples.",
       "Crowds gather quickly round foreigners. It's curiosity, not hostility: a smile and patience go a long way.",
-      "On buses, the seats at the front are kept for women, and women travellers often sit with other women.",
-      "Agree the fare with rickshaw and CNG drivers before you set off, and keep small notes for them.",
+      "Avoid local buses, especially alone and at night.",
+      "Agree the fare with rickshaw and CNG drivers before you set off.",
       "Eating, drinking or smoking in public by day during Ramadan is best avoided."
     ],
-    "tipping": "Small local restaurants don't expect a tip, but rounding up is appreciated. In better restaurants, 5–10% is usual if no service charge is added. Tip guides, drivers and the crew of a Sundarbans boat at the end of the trip.",
-    "dress": "Loose, light cotton that covers shoulders and legs. Women may want a long scarf (orna) to wear over the shoulders; men wear long trousers, as shorts are rarely seen. Bring an umbrella in the monsoon, and long sleeves and repellent against mosquitoes in the Sundarbans.",
+    "tipping": "Small local restaurants and street stalls don't expect a tip. In upscale restaurants, about 15% is expected. Drivers appreciate a modest tip.",
+    "dress": "Loose, light cotton that covers shoulders and legs. Women may want a long scarf (orna) to wear over the shoulders; men wear long trousers. Bring an umbrella in the monsoon, and long sleeves and repellent against mosquitoes in the Sundarbans.",
     "food": [
       {
         "name": "Ilish",
@@ -113,15 +113,15 @@
       },
       {
         "name": "Bhorta",
-        "text": "Mashes of potato, aubergine, lentils or dried fish, mixed with mustard oil, raw onion and green chilli, served in small heaps alongside rice."
+        "text": "Mashes of potato, aubergine or dried fish, often with onion, eaten with rice."
       },
       {
         "name": "Kacchi biryani",
-        "text": "Old Dhaka's pride: mutton and rice layered raw in a sealed pot and slow-cooked together, with potatoes and a scent of saffron and rose water."
+        "text": "Old Dhaka's famous biryani, from the Mughlai cooking the Nawabs brought; \"kacchi\" means the meat goes into the pot raw."
       },
       {
         "name": "Fuchka",
-        "text": "The favourite street snack: crisp, hollow balls filled with spiced chickpeas and potato and dipped in tangy tamarind water, eaten in one bite."
+        "text": "The favourite street snack: crisp, hollow fried shells filled with potato chotpoti, with sour tamarind water."
       },
       {
         "name": "Mishti",
@@ -129,12 +129,12 @@
       },
       {
         "name": "Cha",
-        "text": "Sweet, milky tea from roadside stalls, drunk all day. In Srimangal, try the \"seven-layer tea\", poured so each layer has a different colour and flavour."
+        "text": "Tea is everywhere, served with milk unless you ask for red tea. In Srimangal, try the \"seven colour tea\", with layers of differently flavoured tea."
       }
     ],
     "phrases": {
       "language": "Bangla (Bengali)",
-      "intro": "Bangla has its own script and is spoken by almost everyone. English is used in business and by many educated people in the cities.",
+      "intro": "Bangla has its own script and is spoken by almost everyone. English is widely understood, especially in education and the courts.",
       "items": [
         { "phrase": "Assalamu alaikum (আসসালামু আলাইকুম)", "say": "ah-sah-LAA-moo ah-LAI-kum", "meaning": "Hello (to Muslims)" },
         { "phrase": "Nomoshkar (নমস্কার)", "say": "NO-mosh-kar", "meaning": "Hello (to Hindus)" },
@@ -143,7 +143,7 @@
         { "phrase": "Dhonnobad (ধন্যবাদ)", "say": "DHON-noh-bahd", "meaning": "Thank you" },
         { "phrase": "Eta koto? (এটা কত?)", "say": "EH-tah KOH-toh", "meaning": "How much is this?" },
         { "phrase": "Khub moja (খুব মজা)", "say": "KHOOB MO-jah", "meaning": "Very tasty" },
-        { "phrase": "Ami bujhi na (আমি বুঝি না)", "say": "AA-mee BOO-jhee nah", "meaning": "I don't understand" }
+        { "phrase": "Ami bujhte parchhi na (আমি বুঝতে পারছি না)", "say": "AA-mee BOOJH-teh PAAR-chhee nah", "meaning": "I don't understand" }
       ]
     }
   },
@@ -153,12 +153,12 @@
     "items": [
       {
         "key": "currency",
-        "text": "Bangladeshi taka (৳, BDT). Cash for almost everything; cards are taken in bigger hotels, shops and restaurants in the cities.",
+        "text": "Bangladeshi taka (৳, BDT). ATMs are common in towns and cities, fewer in the countryside, and many city shops take cards.",
         "sources": [{ "property": "P38", "values": ["Q194453"] }]
       },
       {
         "key": "languages",
-        "text": "Bangla (Bengali). English is widely used in business, government and higher education.",
+        "text": "Bangla (Bengali). English is widely used in the courts and in education.",
         "sources": [{ "property": "P37", "values": ["Q9610"] }]
       },
       {

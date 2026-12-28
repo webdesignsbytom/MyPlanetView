@@ -6,9 +6,9 @@
   "stamp": ["Gamarjoba", "Sakartvelo"],
   "summary": "Clay-jar wine, Tbilisi's sulphur baths and stone tower villages in the Caucasus.",
   "overview": [
-    "Georgia fits a great deal into a small country between the Black Sea and the Greater Caucasus. Tbilisi, the capital, climbs the hills on both sides of the Mtkvari River: brick-domed sulphur baths, old houses with carved wooden balconies, and a fortress above them reached by cable car. Mtskheta, the old capital, with its cathedral and the hilltop Jvari monastery, is half an hour away. Kakheti, in the east, is wine country, where wine is still made in clay jars (qvevri) buried in the ground, and the walled hill town of Sighnaghi looks across the Alazani valley to the mountains.",
-    "To the north, the Georgian Military Road crosses the Cross Pass, at about 2,400 m, to Stepantsminda, where Gergeti Trinity Church stands on a ridge below Mount Kazbek (5,054 m). Svaneti, in the north-west, has villages of medieval stone defence towers, Mestia and Ushguli, below glaciers. In the west, Kutaisi has the Gelati monastery, and Batumi is the summer resort on the Black Sea. Shared minibuses (marshrutkas) go almost everywhere, trains link Tbilisi with Batumi, and app taxis are cheap in the cities.",
-    "Two regions, Abkhazia and South Ossetia, are not under the control of the government in Tbilisi. Most governments advise against travel to them, and entering them from Russia breaks Georgian law."
+    "Georgia fits a great deal into a small country between the Black Sea and the Greater Caucasus. Tbilisi, the capital, climbs the hills on both sides of the Mtkvari River: domed sulphur baths, old houses with balconies, and a fortress above them reached by cable car. Mtskheta, the old capital, with its cathedral and the hilltop Jvari monastery, is about 20 km from Tbilisi. Kakheti, in the east, is wine country, where wine is still made in clay jars (qvevri) buried in the ground, and the walled hill town of Sighnaghi looks across the Alazani valley to the mountains.",
+    "To the north, the Georgian Military Road crosses the Jvari Pass, at 2,379 m, to Stepantsminda, where Gergeti Trinity Church stands at 2,170 m below Mount Kazbek (about 5,050 m). Svaneti, in the north-west, has villages of medieval stone defence towers, Mestia and Ushguli, below glaciers. In the west, Kutaisi has the Gelati monastery, and Batumi is the summer resort on the Black Sea. Shared minibuses (marshrutkas) go almost everywhere, trains link Tbilisi with Batumi, and app taxis are cheap in the cities.",
+    "Two regions, Abkhazia and South Ossetia, are not under the control of the government in Tbilisi. The UK advises against all travel to them, and entering them from Russia breaks Georgian law."
   ],
   "whenToGo": {
     "stripLabel": "Tbilisi and the lowlands of the east. The high mountains and the Black Sea coast keep their own calendars, shown below.",
@@ -17,97 +17,97 @@
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Fruit trees flower in Kakheti in April, and the hills are green by May. The high mountains are still under snow, and May and June bring Tbilisi's wettest weather, mostly in short thunderstorms."
+        "text": "From mid-May to mid-June is one of the best times to visit. The high mountains are still under snow, and May and June bring Tbilisi's wettest weather, mostly in afternoon showers and thunderstorms."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Hot in Tbilisi and Kakheti, often 30–35°C in July and August. The best time for the mountains: the passes are clear, the Tusheti road is open, and Svaneti's meadows are in flower. Batumi's beaches are packed."
+        "text": "Hot in Tbilisi and the inland valleys: about 32°C by day in July and August, and up to 38–40°C in a heatwave. The best time for hiking in the high mountains, and the road to Tusheti is open. It's also the season for the beach at Batumi."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "Warm, clear days and the grape harvest in Kakheti. The leaves turn in the mountains in October, and November is cool and damp."
+        "text": "Mid-September to mid-October is one of the best times to visit, and the grape harvest is on in Kakheti. November is cool, and on the coast it's the wettest month."
       },
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Ski season at Gudauri, on the Military Road, and at Bakuriani. Tbilisi is cool, around freezing at night, with the odd snowfall. Snow or avalanche risk can close the road to Stepantsminda for a day or two."
+        "text": "Ski season at Gudauri, on the Military Road, and at Bakuriani. Tbilisi is cool, around freezing at night, with frequent light snowfalls. Snow at height can make mountain roads impassable, and in winter it can close the Upper Lars crossing into Russia."
       }
     ],
-    "weather": "The Greater Caucasus shelters Georgia from the cold north, so the lowlands are mild for their latitude. The east is drier: Tbilisi has hot summers and cool winters, with the most rain in late spring. The west is wet and subtropical, with tea gardens and citrus trees, and Batumi gets heavy rain from autumn into winter. In the mountains, snow lies from about November to April or May on the heights, and the high road to Tusheti is open only from about June to early October.",
+    "weather": "The Greater Caucasus shelters Georgia from the cold north, so the lowlands are mild for their latitude. The east is drier: Tbilisi has hot summers and cool winters, with the most rain in late spring. The west is wet and subtropical, with palm trees and citrus on the coast, and Batumi gets heavy rain from autumn into winter. In the mountains, snow lies on the heights through the winter and well into April, and the high road to Tusheti is open only from about May or June to October.",
     "festivals": [
       {
-        "name": "Christmas and Alilo",
+        "name": "Christmas",
         "place": "Across Georgia",
         "when": "7 January",
         "months": [1],
-        "text": "Orthodox Christmas. On the day, Alilo processions of singers in costume walk the streets of Tbilisi and other towns, collecting food and gifts for those in need."
+        "text": "Orthodox Christmas, a public holiday, after a church fast in the run-up to it."
       },
       {
         "name": "Easter",
         "place": "Across Georgia",
         "when": "Orthodox Easter, usually in April or early May: in 2027, 2 May",
         "months": [4, 5],
-        "text": "The most important feast of the year, with a midnight service on Saturday night and red-dyed eggs and a sweet Easter bread (paska) at home. Public holidays run from Good Friday to Easter Monday, and during Easter week families visit their relatives' graves with eggs, bread and wine."
+        "text": "Orthodox churches hold a midnight service on Holy Saturday night, and a sweet Easter bread, paska, is part of the feast. Public holidays run from Good Friday to Easter Monday."
       },
       {
         "name": "Independence Day",
         "place": "Across Georgia",
         "when": "26 May",
         "months": [5],
-        "text": "The anniversary of the first Georgian republic, declared in 1918, with flags, concerts and crowds in central Tbilisi."
+        "text": "The anniversary of the first Georgian republic, declared in 1918, marked with military parades, fireworks, concerts, fairs and speeches."
       },
       {
         "name": "Rtveli (the grape harvest)",
         "place": "Kakheti and other wine regions",
         "when": "Usually from mid-September to October",
         "months": [9, 10],
-        "text": "Families and friends pick grapes and tread or press them, then pour the juice into the qvevri, with a feast to finish the day. Many guesthouses and wineries invite visitors to join."
+        "text": "It lasts for several days: work starts early in the morning, and each day ends with a feast and harvest folk songs."
       },
       {
         "name": "Tbilisoba",
         "place": "Tbilisi",
-        "when": "Usually in October, over a weekend",
+        "when": "In October",
         "months": [10],
-        "text": "The city's own festival at harvest time: food and wine stalls from every region, folk music and dancing in the old town."
+        "text": "The city's own festival, with open-air concerts of traditional music and dancing in Old Tbilisi, and a harvest fair where people from all over Georgia represent their regions."
       },
       {
         "name": "Giorgoba (St George's Day)",
         "place": "Across Georgia",
         "when": "23 November",
         "months": [11],
-        "text": "A public holiday for St George, the country's patron saint, with church services and family feasts."
+        "text": "A public holiday for St George, the country's patron saint."
       }
     ],
     "regions": [
       {
         "name": "The high Caucasus: Kazbegi, Svaneti and Tusheti",
         "months": ["good", "good", "good", "avoid", "good", "best", "best", "best", "best", "good", "avoid", "good"],
-        "text": "Hiking is best from late June to September, when the snow has left the passes. From December to March, Gudauri and the slopes above Mestia have skiing. April and November fall between the two: melting snow, mud, closed passes and few places open."
+        "text": "Hiking is best from about June to September, when Svaneti's guesthouses for hikers are open. From about December to March or April, Gudauri and the slopes near Mestia have skiing. April and November fall between the two: snow can lie well into April, and the hikers' guesthouses are shut."
       },
       {
         "name": "Batumi and the Black Sea coast",
         "months": ["good", "good", "good", "good", "good", "best", "best", "best", "good", "good", "good", "good"],
-        "text": "Warm, humid summers on pebble beaches, with the sea warm enough for swimming from about June to October. Autumn and winter are mild but very wet, with many grey days."
+        "text": "Warm, humid summers, with the sea warm enough for swimming from about July to September. Autumn and winter are mild but very wet."
       }
     ]
   },
   "culture": {
-    "greetings": "\"Gamarjoba\" (hello) means \"victory\", and the reply is \"Gagimarjos\". A handshake is the usual greeting between men, and friends and family kiss once on the cheek. Georgians say a guest is a gift from God, and visitors are often treated that way: expect to be fed.",
+    "greetings": "\"Gamarjoba\" (hello) comes from the word for \"victory\", and the reply is \"Gagimarjos\". Georgians are hospitable to a fault: a host who invites you out will often pay, and even raising who pays can embarrass them.",
     "etiquette": [
-      "A feast (supra) is led by a toastmaster (tamada), who proposes toast after toast: to Georgia, to parents, to the dead, to friendship. Drink when a toast is made rather than in between, and it's fine to sip.",
-      "Don't make a toast with beer: by tradition, that's kept for enemies. Wine and chacha are the drinks for toasting.",
-      "In churches, women cover their hair and wear a skirt (wraps are often lent at the door), men take off hats and wear long trousers, and no one should stand with their back to the altar.",
-      "Take care crossing roads: drivers don't always stop at pedestrian crossings, and in Tbilisi it's often safer to use the underpasses.",
-      "Ask before photographing people or the inside of a church; many don't allow it during services."
+      "A feast (supra) is led by a toastmaster (tamada), who proposes toast after toast, to ancestors and descendants as well as the guests. Drink when a toast is made rather than in between, and it's fine to sip.",
+      "Toasts are drunk in wine or brandy, such as chacha.",
+      "Women must cover their hair before going into a church, and some churches have headscarves at the entrance.",
+      "Take care crossing roads: in Tbilisi, people on zebra crossings don't have priority over the traffic.",
+      "Take care photographing churches and other religious sites, and some monasteries don't allow photography inside."
     ],
-    "tipping": "Many restaurants add a service charge of about 10%, so check the bill before leaving more; without one, about 10% is usual. Rounding up a taxi fare is enough, and guides and drivers get a tip at the end of a day.",
-    "dress": "Casual, with something to cover shoulders and knees for churches, and a scarf for women. Warm layers and rain gear for the mountains in any season, and good shoes: many old streets are steep cobbles.",
+    "tipping": "Many restaurants, above all in the big cities, add a 10% service charge; tipping is common in Western-style restaurants in Tbilisi but almost never expected in traditional places, and never in bars.",
+    "dress": "Casual, with a scarf for women to cover their hair in churches. Warm layers, a raincoat and hiking shoes for the mountains in any season.",
     "food": [
       {
         "name": "Khachapuri",
-        "text": "Cheese bread, made differently in each region: round and filled in Imereti, or Adjarian style, boat-shaped and topped with an egg and a knob of butter to stir into the hot cheese."
+        "text": "Cheese bread, made differently in each region: filled with white cheese in Imereti, or Adjarian style, boat-shaped and topped with an egg and a knob of butter to stir into the hot cheese."
       },
       {
         "name": "Khinkali",
@@ -115,31 +115,31 @@
       },
       {
         "name": "Pkhali and badrijani",
-        "text": "Pkhali are little balls of minced spinach, beetroot or beans with walnuts, garlic and herbs; badrijani are fried aubergine slices rolled round walnut paste and topped with pomegranate seeds."
+        "text": "Pkhali is minced spinach, beetroot or white beans with ground walnuts, garlic and herbs; badrijani nigvzit is fried aubergine with walnut sauce."
       },
       {
         "name": "Mtsvadi",
-        "text": "Pork or veal grilled on skewers over vine cuttings, served with raw onion and a sour plum sauce (tkemali)."
+        "text": "Meat grilled on skewers over a fire, known in Russia as shashlik, often eaten with a tart plum sauce (tkemali)."
       },
       {
         "name": "Churchkhela",
-        "text": "Strings of walnuts or hazelnuts dipped again and again in thickened grape juice and dried, sold hanging in bunches at every market."
+        "text": "Strings of walnuts or hazelnuts dipped again and again in thickened grape juice and dried."
       },
       {
         "name": "Qvevri wine and chacha",
-        "text": "Amber wine, white grapes fermented on their skins in clay jars, is Georgia's speciality; Saperavi makes deep red wines. Chacha is the strong grape spirit offered with almost any welcome."
+        "text": "Amber wine, white wine left for months on its skins in buried clay jars, is the most unusual of Georgia's old wines; Saperavi makes red wines. Chacha is a strong brandy made from what's left of the grapes after winemaking, and a host may offer it."
       }
     ],
     "phrases": {
       "language": "Georgian",
-      "intro": "Georgian has its own rounded alphabet, used for nothing else. Russian is widely understood by older people, and many younger people speak English.",
+      "intro": "Georgian has its own alphabet, Mkhedruli, unlike any other, which is also used for related languages such as Mingrelian and Svan. Russian is widely understood by older people, and many younger people speak English.",
       "items": [
         { "phrase": "Gamarjoba (გამარჯობა)", "say": "gah-mar-JOH-bah", "meaning": "Hello" },
         { "phrase": "Madloba (მადლობა)", "say": "mahd-LOH-bah", "meaning": "Thank you" },
         { "phrase": "Gtkhovt (გთხოვთ)", "say": "guh-TKHOVT", "meaning": "Please" },
         { "phrase": "Ki / Ara (კი / არა)", "say": "KEE / AH-rah", "meaning": "Yes / No" },
         { "phrase": "Ra ghirs? (რა ღირს?)", "say": "rah GHEERS", "meaning": "How much is it?" },
-        { "phrase": "Gemrielia (გემრიელია)", "say": "gem-ree-EH-lee-ah", "meaning": "It's delicious" },
+        { "phrase": "Dzalian gemrieli iqo (ძალიან გემრიელი იყო)", "say": "dzah-lee-ahn gehm-ree-eh-lee ee-q'oh", "meaning": "It was delicious" },
         { "phrase": "Gaumarjos (გაუმარჯოს)", "say": "gow-mar-JOSS", "meaning": "Cheers! (\"To victory\")" },
         { "phrase": "Nakhvamdis (ნახვამდის)", "say": "nakh-VAHM-dis", "meaning": "Goodbye" }
       ]
@@ -151,7 +151,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Georgian lari (₾, GEL). Cards are widely taken in towns; carry cash in the mountains and at markets.",
+        "text": "Georgian lari (₾, GEL). Outside the major towns you may not be able to use cards or find a cash machine, so carry lari in rural areas.",
         "sources": [{ "property": "P38", "values": ["Q4608"] }]
       },
       {

@@ -136,10 +136,11 @@ describe('useScrollToTopOnRouteChange', () => {
     }
   });
 
-  it('jumps to the top on a new page', () => {
+  // 27 Dec 2026: "auto" took the page's smooth scrolling, so a new page glided up after it came
+  it('jumps to the top on a new page, at once and before it is painted', () => {
     const { result } = renderAt('/about');
     act(() => result.current('/pricing'));
-    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'auto' });
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' });
   });
 
   it('scrolls smoothly when asked', () => {

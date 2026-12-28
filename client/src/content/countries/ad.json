@@ -4,10 +4,10 @@
   "status": "draft",
   "lastChecked": null,
   "stamp": ["Bon dia", "Andorra", "Benvinguts"],
-  "summary": "A Pyrenean co-principality of ski slopes, hiking valleys and tax-free shops.",
+  "summary": "A Pyrenean co-principality of ski slopes, hiking valleys and low-tax shops.",
   "overview": [
     "Andorra is a small, steep country high in the Pyrenees, wedged between France and Spain. Its heads of state are two co-princes, the Bishop of Urgell in Catalonia and the President of France, though an elected parliament and government run its affairs. It is all mountains and narrow valleys, and almost everything lies along one main road that climbs from the Spanish border through Sant Julià de Lòria and Andorra la Vella to Pas de la Casa on the French side.",
-    "Winter is for skiing. Grandvalira, the biggest ski area in the Pyrenees, links Pas de la Casa, Grau Roig, Soldeu, El Tarter and Canillo, and Pal Arinsal and Ordino Arcalís lie in the north-west. In summer the same slopes are for walking, mountain biking and climbing; the Madriu-Perafita-Claror valley, on UNESCO's list, keeps shepherds' huts and stone terraces from centuries of grazing. Low taxes draw shoppers from both neighbours to the long street of shops running from Andorra la Vella into Escaldes-Engordany, where Caldea is a large thermal spa. Small Romanesque churches with stone bell towers, such as Santa Coloma and Sant Joan de Caselles, stand by the roadsides.",
+    "Winter is for skiing. Grandvalira, Andorra's largest ski area, links Pas de la Casa, Grau Roig, Soldeu, El Tarter and Canillo, and Pal Arinsal and Ordino Arcalís lie in the north-west. In summer the same slopes are for walking; the Madriu-Perafita-Claror valley, on UNESCO's list, keeps shepherds' huts and stone terraces from centuries of grazing. Low taxes draw shoppers from both neighbours to the shops of Andorra la Vella and Escaldes-Engordany, where Caldea is a large thermal spa. Small Romanesque churches, such as Santa Coloma and Sant Joan de Caselles, stand by the roadsides.",
     "There's no airport and no railway. Most visitors come by road from Barcelona or Toulouse, about three hours away, by car or coach, and national buses run cheaply up the valleys. Andorra isn't in the European Union, so expect customs checks on the way out, with limits on the tobacco, alcohol and other goods you can take back."
   ],
   "whenToGo": {
@@ -16,25 +16,25 @@
       {
         "name": "Ski season",
         "months": [12, 1, 2, 3],
-        "text": "The resorts usually open in early December and run into April. January is the coldest month, with the most reliable snow; February brings French and Spanish school holidays and the biggest crowds, and March has longer, sunnier days. Roads need winter tyres or chains after snowfall."
+        "text": "The ski season usually runs from late November to early April, depending on the snow, and January is the coldest month. Roads need winter tyres or chains after snowfall."
       },
       {
         "name": "Spring",
         "months": [4, 5, 6],
-        "text": "The lifts close, snow retreats from the valley floors, and some hotels and restaurants shut for a few weeks between seasons. High paths stay snowy into June, but lower walks are green and full of waterfalls from the melt."
+        "text": "The ski season ends in early April, and spring and summer bring most of the rain, with thunderstorms from late spring."
       },
       {
         "name": "Summer",
         "months": [7, 8, 9],
-        "text": "Warm, sunny days of about 25°C in the valleys and cool nights, with thunderstorms building on many afternoons. The mountain huts and lakes are reachable, and walkers and shoppers fill the roads, above all in August; September is calmer."
+        "text": "Warm, sunny days of about 28°C in the valleys and cool nights, with thunderstorms on some afternoons."
       },
       {
         "name": "Autumn",
         "months": [10, 11],
-        "text": "Birch and larch turn gold in October, a fine month for walking if the weather holds. November is the dead season: grey and cold, with lifts shut and many hotels closed until the ski season."
+        "text": "Cooler days, about 13°C at best in October, and the ski season starts again from late November."
       }
     ],
-    "weather": "A mountain climate. Even the lowest point, at the Spanish border, is about 840 m up, and Andorra la Vella, at about 1,000 m, is the highest capital city in Europe. Summers are warm by day and fresh at night, with afternoon storms; winters are cold and often sunny, with snow on the slopes from about December to April and frost on most nights. Above 2,000 m it is cold on summer evenings too.",
+    "weather": "A mountain climate. Even the lowest point, at the Spanish border, is about 840 m up, and Andorra la Vella, at about 1,000 m, is the highest capital city in Europe. Summers are warm by day and fresh at night, with afternoon storms; winters are cold, with snow on the slopes from about December to April and frost on most nights.",
     "festivals": [
       {
         "name": "Constitution Day",
@@ -45,37 +45,29 @@
       },
       {
         "name": "Sant Joan bonfires (falles)",
-        "place": "Andorra la Vella, Sant Julià de Lòria and other parishes",
+        "place": "A few villages across Andorra",
         "when": "The night of 23 June",
         "months": [6],
-        "text": "On midsummer night, people light bundles of dry bark tied to poles or ropes and whirl them round in circles of fire, and bonfires burn late. It's part of the Pyrenean solstice fire festivals that UNESCO lists, shared with Spain and France."
-      },
-      {
-        "name": "Festes majors",
-        "place": "Each of the seven parishes",
-        "when": "Usually in July and August, a different weekend for each parish",
-        "months": [7, 8],
-        "text": "Every parish holds its own festival with concerts, fairs, traditional circle dances and late-night parties in the main square."
+        "text": "On midsummer night, people carry flaming torches (falles) down from the mountains, drawing shapes in the air with fire, and light a bonfire. It's part of the Pyrenean solstice fire festivals that UNESCO lists, shared with Spain and France."
       },
       {
         "name": "Our Lady of Meritxell",
         "place": "Meritxell, Canillo",
         "when": "8 September",
         "months": [9],
-        "text": "The national day, honouring Andorra's patron saint. Many Andorrans make a pilgrimage to her sanctuary at Meritxell, rebuilt to a modern design by Ricardo Bofill after a fire in 1972."
+        "text": "The national day, honouring Andorra's patron saint. Her sanctuary at Meritxell was rebuilt to a modern design by Ricardo Bofill after a fire in 1972."
       }
     ]
   },
   "culture": {
-    "greetings": "A handshake for a first meeting, and two kisses on the cheeks between friends and from women, as across the border in Catalonia. Catalan is the language of the state and of Andorrans themselves, and a \"Bon dia\" is appreciated, though staff in shops and hotels switch easily to Spanish, French or English. Many of them are from Spain, Portugal or France.",
+    "greetings": "Catalan is the language of the state and of Andorrans themselves, and a \"Bon dia\" is appreciated, though staff in shops and hotels switch easily to Spanish or French. Many of them are from Spain, Portugal or France.",
     "etiquette": [
-      "Meals follow Spanish hours: lunch from about 1.30 pm, and dinner rarely before 8.30 pm.",
       "Andorrans are neither Spanish nor French; don't describe the country as part of either.",
-      "Many of the mountain huts (refugis) are free and unstaffed: leave them clean, close the door and carry your rubbish down.",
+      "In the mountain huts (refugis), leave things clean, close the door and carry your rubbish down.",
       "On mountain paths, close gates behind you and keep dogs on a lead near cattle and horses, which graze freely in summer.",
       "Check the customs limits before loading the car, as officers on both borders stop many vehicles leaving."
     ],
-    "tipping": "Service is included in prices. Leaving small change or rounding up in bars and restaurants is a kind gesture but not expected.",
+    "tipping": "Leaving small change or rounding up in bars and restaurants is a kind gesture but not expected.",
     "dress": "Layers in every season, as mountain weather changes fast. Full ski clothing and sunglasses in winter; in summer, boots, a waterproof and a warm top for the high paths, where it can be near freezing at dawn.",
     "food": [
       {
@@ -87,16 +79,8 @@
         "text": "A hearty winter stew of meats, sausage, chickpeas and vegetables; the broth, often with pasta, comes first, then the meat."
       },
       {
-        "name": "A meal in a borda",
-        "text": "Bordas are old stone barns turned into restaurants, where lamb, botifarra sausage and snails are grilled over embers."
-      },
-      {
-        "name": "Truita de carreroles",
-        "text": "An omelette with small wild fairy-ring mushrooms, best in late spring and autumn when they're picked in the meadows."
-      },
-      {
         "name": "Crema catalana",
-        "text": "Custard flavoured with lemon and cinnamon under a crust of burnt sugar, the usual end to a Catalan meal."
+        "text": "A custard under a crust of burnt sugar, Catalonia's famous dessert."
       }
     ],
     "phrases": {

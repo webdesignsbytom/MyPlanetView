@@ -9,6 +9,14 @@ const RUN_SELECT = { id: true, userId: true, plan: true, interval: true, started
 export const findSubscriptionRun = (stripeSubscriptionId) =>
   prisma.subscriptionRun.findUnique({ where: { stripeSubscriptionId }, select: RUN_SELECT });
 
+/** Whether one of the account's subscriptions was ever paid for on Business or First Class. */
+export async function hasPaidRunInDB(userId) {
+  // No account, no filter (`userId: undefined` would match every row)
+  if (!userId) return false;
+  const run = await prisma.subscriptionRun.findFirst({ where: { userId, paidAt: { not: null } }, select: { id: true } });
+  return Boolean(run);
+}
+
 /**
  * Write a subscription's record: made with `create` the first time (its account and start),
  * `fields` written every time (utils/priceNumbers.js runAfterEvent). -> the record, or null when

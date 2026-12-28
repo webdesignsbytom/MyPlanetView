@@ -4,11 +4,11 @@
   "status": "draft",
   "lastChecked": null,
   "stamp": ["Olá", "Angola", "Bem-vindo"],
-  "summary": "Kalandula's great falls, the Serra da Leba hairpins, the Namib coast and Luanda's bay.",
+  "summary": "Kalandula's great falls, the Serra da Leba road, the Namib coast and Luanda's bay.",
   "overview": [
-    "Angola is a big country that few tourists have reached yet. Luanda, the capital, curves round a bay with a long seafront promenade, the Marginal, and the Ilha, a sandbar lined with beach bars and fish restaurants. The city's past is told at the Fortress of São Miguel and at the National Museum of Slavery on the coast to the south. Further south again, the eroded cliffs of the Miradouro da Lua, the Viewpoint of the Moon, look out to sea, and Kissama National Park has been restocked with elephants, giraffes and antelope.",
-    "Inland, the Kalandula Falls on the Lucala River are among the largest in Africa by volume, at their fullest after the rains, and the giant black boulders of Pungo Andongo rise from the plain not far away. In the south, the highland city of Lubango has a statue of Christ watching over it, the sheer drop of the Tundavala gap, and the Serra da Leba road, whose hairpins wind down the escarpment towards the coast. Beyond lies Namibe, where the Namib Desert meets the Atlantic and the strange two-leaved welwitschia grows on the gravel plains of Iona National Park.",
-    "Roads between the main cities are mostly paved but long, and domestic flights save days. Portuguese is needed for almost everything outside the big hotels. The civil war ended in 2002, and landmines are still being cleared in parts of the countryside, so stay on roads and well-used paths. Your government's travel advice is worth reading before you book."
+    "Angola is a big country that few tourists have reached yet. Luanda, the capital, curves round a bay, and the Ilha, a sandbar, is lined with beach bars and restaurants. The city's past is told at the Fortress of São Miguel and at the National Museum of Slavery. Kissama National Park, the easiest park to reach from Luanda, has been restocked with elephants brought from Botswana and South Africa.",
+    "Inland, the Kalandula Falls on the Lucala River are among the largest in Africa by volume, and the giant black rocks of Pungo Andongo rise from the plain not far away. In the south, the highland city of Lubango, at 1,760 m, is the base for the Tundavala gap and the Serra da Leba road down the escarpment. Beyond lies Namibe, on the coast at the edge of the Namib Desert, and the desert of Iona National Park.",
+    "The main roads are in fairly good condition but the distances are long, and domestic flights save days. Portuguese is needed for almost everything outside the big hotels. The civil war ended in 2002, and landmines remain in parts of the countryside, so keep to well-used roads and paths. Your government's travel advice is worth reading before you book."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "good", "best", "best", "best", "best", "best", "good", "good", "good"],
@@ -16,23 +16,23 @@
       {
         "name": "Cacimbo (cool, dry season)",
         "months": [5, 6, 7, 8, 9],
-        "text": "Dry, and cooler on the coast, about 22–25°C by day in Luanda, with a grey sea mist, the cacimbo, hanging over many mornings. Inland, days are sunny and nights crisp, and cold in the southern highlands."
+        "text": "Dry, and cooler on the coast, about 25°C by day in Luanda, with a grey sea mist, the cacimbo, hanging over many mornings. Inland, days are sunny and nights crisp, and cold in the southern highlands."
       },
       {
         "name": "Heat builds",
         "months": [10, 11, 12],
-        "text": "Temperatures climb and thunderstorms break over the plateau from October; on the coast, showers are light and irregular."
+        "text": "Temperatures climb and the rains reach the plateau from about October, while the coast stays mostly dry until February."
       },
       {
         "name": "Main rains",
         "months": [1, 2, 3, 4],
-        "text": "Hot and humid, 30°C and more in Luanda, with the coast's heaviest rain in March and April. Dirt roads inland can turn to mud, but the waterfalls fill and the country is green."
+        "text": "Hot and humid, 30°C and more in Luanda, and the coast's short rainy season from February to April."
       }
     ],
-    "weather": "The cold Benguela current keeps the coast drier and cooler than its latitude suggests: Luanda gets little rain, mostly from February to April, and Namibe in the south almost none. The cacimbo, May to September, is the cool, dry season, around 20–25°C on the coast under grey skies; from October to April it's hot and humid, around 30°C. The central plateau, at about 1,500–1,800 m around Huambo and Lubango, is milder, with rain from about October to April and cold nights in June and July.",
+    "weather": "The cold Benguela current keeps the coast drier and cooler than its latitude suggests: Luanda gets little rain, mostly from February to April, and Namibe in the south almost none. The cacimbo, May to September, is the cool, dry season, around 25°C by day on the coast under grey skies; from October to April it's hot and humid, around 30°C. The central plateau, mostly 1,000–1,800 m high around Huambo and Lubango, is milder, with rain from about October to April and cold nights in June and July.",
     "festivals": [
       {
-        "name": "Liberation Struggle Day",
+        "name": "Liberation Day",
         "place": "Across the country",
         "when": "4 February",
         "months": [2],
@@ -43,7 +43,7 @@
         "place": "Luanda",
         "when": "Carnival Tuesday, in February or early March: in 2027, 9 February",
         "months": [2, 3],
-        "text": "Carnival groups from the city's neighbourhoods parade along the Marginal in costume, dancing semba and other Angolan rhythms, and compete for the year's prizes. The Tuesday is a public holiday."
+        "text": "Carnival groups from the city's neighbourhoods parade in costume, dancing semba and other Angolan rhythms. The Tuesday is a public holiday."
       },
       {
         "name": "Peace Day",
@@ -57,7 +57,7 @@
         "place": "Across the country",
         "when": "11 November",
         "months": [11],
-        "text": "Angola's independence from Portugal in 1975 is celebrated with parades and concerts in Luanda."
+        "text": "Marks Angola's independence from Portugal in 1975."
       }
     ],
     "regions": [
@@ -67,45 +67,45 @@
       },
       {
         "name": "Lubango and the southern highlands",
-        "text": "Warm, sunny days in most months at about 1,700 m, with rain from about October to April and cold nights in June and July: pack a warm layer."
+        "text": "Warm, sunny days in most months at about 1,700 m, with most of the rain from December to March and cold nights in June and July: pack a warm layer."
       },
       {
         "name": "Namibe and the desert",
-        "text": "Almost rainless, with cool fog rolling in from the ocean in the mornings and hot days inland. Fine in any month."
+        "text": "Almost rainless, with cool fog rolling in from the ocean in the mornings. Fine in any month."
       }
     ]
   },
   "culture": {
-    "greetings": "Start with a handshake and a \"bom dia\" or \"boa tarde\"; women, and friends, often greet with a kiss on the cheek. Greet older people first and with care: Angolans call an elder a \"kota\", a word from Kimbundu said with respect.",
+    "greetings": "Start with a handshake and a \"bom dia\" (good morning) or \"boa tarde\" (good afternoon). Greet older people first and with respect.",
     "etiquette": [
-      "Government buildings, the presidential palace, soldiers, police and the port are strictly off limits to cameras: keep yours out of sight near them.",
-      "Police may stop you to see ID: keep your passport or a copy on you.",
+      "Government buildings, soldiers, police, airports and bridges are strictly off limits to cameras: keep yours out of sight near them.",
+      "Police may stop you to see ID: keep a certified copy of your passport on you.",
       "In the countryside, stay on roads and well-trodden paths, and never pick up metal objects: landmines and unexploded shells remain in places.",
-      "Bargain in markets; in shops, prices are fixed.",
-      "Luanda's traffic is slow, so allow plenty of time, and at night take a taxi booked through your hotel."
+      "Bargain at the craft markets, where it's expected.",
+      "Luanda's traffic is slow, so allow plenty of time, and avoid walking about after dark."
     ],
-    "tipping": "About 10% in restaurants where service isn't included, and small tips for porters and the men who watch parked cars. Guides and drivers on longer trips are usually tipped at the end.",
-    "dress": "Angolans dress well in town, and in Luanda people dress up to go out in the evening. Bring a jacket or jumper for cacimbo evenings on the coast and for highland nights, which can be cold in June and July.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Dress conservatively in town. Bring a jacket or jumper for cacimbo evenings on the coast and for highland nights, which can be cold in June and July.",
     "food": [
       {
         "name": "Muamba de galinha",
-        "text": "Chicken stewed in a palm-oil sauce with okra, garlic and squash: the national dish, eaten with funge."
+        "text": "Chicken stewed in a palm-oil sauce with okra and garlic: the national dish, eaten with funge."
       },
       {
         "name": "Funge",
-        "text": "A smooth, elastic porridge of cassava flour in the north, or maize flour in the south, used to scoop up sauces."
+        "text": "A smooth, elastic porridge of cassava flour, used to scoop up sauces; in the south a maize version, pirão, is more common."
       },
       {
         "name": "Mufete",
-        "text": "Grilled fish with black-eyed beans in palm oil, sweet potato, plantain and cassava, and a sharp onion and vinegar sauce: Luanda's weekend lunch on the Ilha."
+        "text": "Grilled fish with black-eyed beans in palm oil, sweet potato, plantain and cassava, and a sharp onion and vinegar sauce."
       },
       {
         "name": "Gindungo",
-        "text": "A fiery chilli sauce of small peppers, garlic and lemon, set on almost every table."
+        "text": "A fiery chilli sauce of small peppers, garlic and onion, eaten with all kinds of dishes."
       },
       {
         "name": "Cuca and kissângua",
-        "text": "Cuca is the beer most Angolans reach for; kissângua is a home-made, lightly fermented maize drink, sweet and slightly sour."
+        "text": "Cuca, brewed in Luanda, is the oldest Angolan beer; kissângua is a traditional drink made from maize flour, a speciality of the south."
       }
     ],
     "phrases": {
@@ -116,10 +116,9 @@
         { "phrase": "Como está?", "say": "KOH-moo esh-TAH", "meaning": "How are you?" },
         { "phrase": "Muito obrigado / obrigada", "say": "MWEE-too oh-bree-GAH-doo / oh-bree-GAH-dah", "meaning": "Thank you very much (said by a man / by a woman)" },
         { "phrase": "Com licença", "say": "kom lee-SEN-sah", "meaning": "Excuse me (to get past)" },
-        { "phrase": "Quanto é?", "say": "KWAN-too EH", "meaning": "How much is it?" },
+        { "phrase": "Quanto custa?", "say": "KWAN-too KOOSH-tah", "meaning": "How much is it?" },
         { "phrase": "Fala inglês?", "say": "FAH-lah een-GLESH", "meaning": "Do you speak English?" },
-        { "phrase": "Bué", "say": "BWEH", "meaning": "A lot; very (Angolan slang)" },
-        { "phrase": "Kota", "say": "KOH-tah", "meaning": "An elder (said with respect)" }
+        { "phrase": "Bué", "say": "BWEH", "meaning": "A lot; very (Angolan slang)" }
       ]
     }
   },
@@ -129,7 +128,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Angolan kwanza (Kz, AOA). Foreign cards are taken mainly in large hotels and some Luanda restaurants, so carry cash.",
+        "text": "Angolan kwanza (Kz, AOA). Most restaurants and small hotels don't take foreign cards, so carry cash.",
         "sources": [{ "property": "P38", "values": ["Q200337"] }]
       },
       {

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 // Api
 import { createMap, getMap, getMyMaps, updateMap } from '@/api/travelApi';
-import { getTrial } from '@/api/plansApi';
+import { getTrial, syncBilling } from '@/api/plansApi';
 // Constants
 import { ACCOUNT_PAGE_URL, MAP_PAGE_URL, WELCOME_PAGE_URL, scanPath } from '@/utils/constants/routes';
 // Auth
@@ -26,6 +26,11 @@ import { TRIAL_REFUSED_TEXT } from '@/utils/plans/trials';
 // Back from Checkout: Stripe's news of the subscription may land a moment after the person does,
 // so whether its free days were refused (one free trial per card) is asked again then
 const REREAD_AFTER_MS = [3000, 8000];
+
+// A note on the ticket (back from Checkout, the link to verify): drawn as the account page's
+// founding members' note (PlanChoices NOTICE), a gold edge on the raised card colour in the card's
+// own words, in light and dark mode. 27 Dec 2026, the user: the green "thank you" box "looks terrible"
+const NOTE = 'rounded-lg border border-atlas-gold/70 bg-atlas-raised/60 px-4 py-3 text-sm leading-relaxed';
 
 // After sign-up: who your map is for (solo, couple or family) and who travels. It sets up
 // the map the server made for you; if there isn't one, it makes it. "Then scan a folder of my
@@ -55,7 +60,11 @@ function WelcomePage() {
           if (!stopped && answer) setTrialRefused(Boolean(answer.trialRefused));
         })
         .catch(() => {});
-    check();
+    // What was paid for, recorded first: the server asks Stripe for it rather than waiting for
+    // Stripe's notice (27 Dec 2026), so the map and the account page show the plan at once
+    syncBilling()
+      .catch(() => {})
+      .then(check);
     const timers = REREAD_AFTER_MS.map((ms) => setTimeout(check, ms));
     return () => {
       stopped = true;
@@ -127,22 +136,21 @@ function WelcomePage() {
         >
           <div className='grid gap-5'>
             {trialRefused ? (
-              <InlineAlert tone='info'>
+              <p role='status' className={NOTE} data-welcome-note='trial-refused'>
                 {TRIAL_REFUSED_TEXT}{' '}
                 <AppLink to={`${ACCOUNT_PAGE_URL}#account-plan-heading`} label='See the plans' className='font-semibold underline' />
-              </InlineAlert>
+              </p>
             ) : billingReturn === 'trial' ? (
-              <InlineAlert tone='good'>
+              <p role='status' className={NOTE} data-welcome-note='trial'>
                 Your free trial has started: nothing is charged until it ends, and we email you a week before.
-              </InlineAlert>
+              </p>
             ) : billingReturn === 'success' ? (
-              <InlineAlert tone='good'>
+              <p role='status' className={NOTE} data-welcome-note='paid'>
                 Thank you: your payment went through. Your plan shows on your account page as soon as Stripe confirms it.
-              </InlineAlert>
+              </p>
             ) : null}
             {user?.emailVerified === false ? (
-              // Rounded as the notes beside it (InlineAlert; 25 Dec 2026, the user's wish)
-              <p className='tone-info rounded-lg border px-3 py-2 text-sm leading-relaxed'>
+              <p className={NOTE} data-welcome-note='verify'>
                 We’ve emailed a link to {user.email}. Setting up your map works now; once you’ve verified your address,
                 you can add countries, trips and photos.
               </p>

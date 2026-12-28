@@ -87,7 +87,13 @@ test.describe('Map tips', () => {
     const tipsSwitch = preferences.getByRole('switch', { name: 'Tips when the map opens' });
     await expect(tipsSwitch).not.toBeChecked();
     await preferences.getByText('Tips when the map opens', { exact: true }).click();
-    await expect(tipsSwitch).toBeChecked();
+    // On, and as they haven't had their turn this visit (shown only from Settings) they open at
+    // once, over Settings, which hides the switch from the page's roles: read the setting instead
+    // (27 Dec 2026: checking the switch raced the tips opening, and lost on a busy machine)
+    await expect
+      .poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key) || 'null')?.mapSettings?.showTips, MOCK_STORE_KEY))
+      .not.toBe(false);
+    await expect(tipsDialog(page)).toBeVisible();
   });
 
   // 26 Nov 2026, the audit: on a phone's first visit the cookie pop-up covered the tips and

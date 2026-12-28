@@ -9,6 +9,9 @@ import ForgettenPasswordPage from '@/users/password/ForgettenPasswordPage';
 import ResetLostPasswordPage from '@/users/password/ResetLostPasswordPage';
 import VerifyEmailPage from '@/users/verify/VerifyEmailPage';
 
+// The pages' code, loaded at once: useNavigateToPage goes when it's in
+vi.mock('@/utils/navigation/lazyPages', () => ({ preloadPage: () => Promise.resolve() }));
+
 // The sign-in pages (src/users/): each a boarding-pass ticket with one <main> named by its
 // heading, and its form inside. The forms themselves are tested in components/forms.
 describe('the sign-in pages', () => {
@@ -95,8 +98,8 @@ describe('VerifyEmailPage', () => {
     expect(screen.getByText(/Redirecting in 5s/)).toBeTruthy();
     expect(screen.getByText('Go to Account')).toBeTruthy();
     for (let second = 0; second < 5; second += 1) await act(async () => vi.advanceTimersByTime(1000));
-    // useNavigateToPage goes 300 ms after it's asked
-    await act(async () => vi.advanceTimersByTime(300));
+    // useNavigateToPage goes once the page's code is in (mocked: at once)
+    await act(async () => {});
     expect(elsewhere().getAttribute('data-elsewhere')).toBe('/account');
   });
 
@@ -115,7 +118,7 @@ describe('VerifyEmailPage', () => {
     expect(verifyEmail).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/Redirecting in 5s/)).toBeTruthy();
     for (let second = 0; second < 5; second += 1) await act(async () => vi.advanceTimersByTime(1000));
-    await act(async () => vi.advanceTimersByTime(300));
+    await act(async () => {});
     expect(elsewhere().getAttribute('data-elsewhere')).toBe('/account');
   });
 
@@ -126,8 +129,8 @@ describe('VerifyEmailPage', () => {
     await act(async () => {});
     expect(screen.getByText('Go to Login')).toBeTruthy();
     for (let second = 0; second < 5; second += 1) await act(async () => vi.advanceTimersByTime(1000));
-    // useNavigateToPage goes 300 ms after it's asked
-    await act(async () => vi.advanceTimersByTime(300));
+    // useNavigateToPage goes once the page's code is in (mocked: at once)
+    await act(async () => {});
     expect(elsewhere().getAttribute('data-elsewhere')).toBe('/login');
   });
 

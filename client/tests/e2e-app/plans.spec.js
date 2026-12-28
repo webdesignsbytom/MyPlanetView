@@ -99,14 +99,17 @@ test.describe('Plans', () => {
     await expect(card.getByText(/^Renews on /)).toBeVisible();
     await expect(card).toContainText('You own 1 map. Your 3 free maps are all on your plan. You pay for 1 extra map (0 in use), each one more map on your plan.');
 
-    // An upgrade changes the subscription in place
+    // An upgrade changes the subscription in place, once asked (28 Dec 2026, the user's wish)
     await card.getByRole('button', { name: 'Upgrade to First Class' }).click();
+    const asked = page.getByRole('dialog', { name: 'Upgrade to First Class?' });
+    await expect(asked).toContainText('You’re on First Class from now, £7.99 a month. Stripe charges the difference today, for the time left until');
+    await asked.getByRole('button', { name: 'Upgrade to First Class' }).click();
     await expect(card.getByRole('status').filter({ hasText: 'Done: you’re on First Class, paid monthly.' })).toBeVisible();
     await expect(card.getByText('First Class', { exact: true }).first()).toBeVisible();
     await expect(card.getByText('Paid monthly, £7.99 a month')).toBeVisible();
 
     // An extra map on First Class costs more, and goes on the same payment
-    await expect(card.getByText(/^£5\.99 a month, on your monthly payment/)).toBeVisible();
+    await expect(card.getByText(/^£3\.99 a month, on your monthly payment/)).toBeVisible();
     await card.getByRole('button', { name: 'Add an extra map' }).click();
     await expect(card.getByRole('status').filter({ hasText: 'Done: you pay for 2 extra maps.' })).toBeVisible();
 
@@ -133,8 +136,9 @@ test.describe('Plans', () => {
     const stub = business.locator('[data-plan-stub]');
     await expect(stub.getByRole('button', { name: 'Pay yearly instead' })).toBeVisible();
     await expect(stub.locator('[data-barcode]')).toBeVisible();
-    // Side by side, their tear lines level, though First Class's stub has two buttons
-    await expect(card.locator('li[data-plan-choice="PREMIUM"] [data-plan-stub] button')).toHaveCount(2);
+    // Side by side, their tear lines level; a paying member is offered no trial, so First Class's
+    // stub has the upgrade alone (28 Dec 2026)
+    await expect(card.locator('li[data-plan-choice="PREMIUM"] [data-plan-stub] button')).toHaveCount(1);
     const tops = await tickets.evaluateAll((items) => items.map((item) => Math.round(item.querySelector('[data-plan-stub]').getBoundingClientRect().top)));
     expect(tops[0]).toBe(tops[1]);
   });
@@ -190,7 +194,10 @@ test.describe('Plans', () => {
     await card.getByText('Yearly', { exact: true }).click();
     await card.getByRole('button', { name: 'Upgrade to Business' }).click();
     await expect(page).toHaveURL(/\/account\?billing=success$/);
-    await expect(planCard(page).getByText(/^Thank you: checkout went through/)).toBeVisible();
+    // The page opens on the plan, already recorded (POST /billing/sync), not at its top
+    await expect(page.locator('#account-plan-heading')).toBeInViewport();
+    await expect(page.locator('#account-profile-heading')).not.toBeInViewport();
+    await expect(planCard(page).getByText('Thank you: checkout went through, and it’s all in place below.')).toBeVisible();
     await expect(planCard(page).getByText('Paid yearly, £47.99 a year')).toBeVisible();
   });
 

@@ -20,6 +20,8 @@ const SAY = { currency: 'GBP', currencyGuess: 'EUR' };
 
 const CASES = [
   ['getBilling', () => api.getBilling(), 'get', ['/api/billing', true, ASK]],
+  // Back from Checkout: what was paid for, recorded from Stripe (27 Dec 2026)
+  ['syncBilling', () => api.syncBilling(), 'post', ['/api/billing/sync', SAY]],
   ['startCheckout', () => api.startCheckout({ plan: 'REGULAR', interval: 'month' }), 'post', ['/api/billing/checkout', { plan: 'REGULAR', interval: 'month', extraMaps: 0, ...SAY }]],
   ['startCheckout', () => api.startCheckout({ plan: 'FREE', interval: 'year', extraMaps: 2 }), 'post', ['/api/billing/checkout', { plan: 'FREE', interval: 'year', extraMaps: 2, ...SAY }]],
   // From the plan page after sign-up: Stripe comes back to the map's setup (server utils/checkoutReturn.js)

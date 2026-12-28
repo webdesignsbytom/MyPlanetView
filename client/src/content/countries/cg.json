@@ -4,11 +4,11 @@
   "status": "draft",
   "lastChecked": null,
   "stamp": ["Mbote", "Congo", "Bienvenue"],
-  "summary": "Lowland gorillas in the northern rainforest, and Brazzaville's sapeurs and rumba.",
+  "summary": "Lowland gorillas in the northern rainforest, and Brazzaville's sapeurs and Pan-African Music Festival.",
   "overview": [
-    "The Republic of the Congo is the smaller of the two Congos, on the west bank of the great river. Most people live in the south, in Brazzaville and the Atlantic port of Pointe-Noire; the north is rainforest, threaded by rivers and with few roads. Brazzaville looks across the Congo River at Kinshasa, capital of the much larger DR Congo: apart from Rome and the Vatican, no two capitals in the world are closer. In the city, see the green-tiled Basilica of Sainte-Anne, the Poto-Poto school of painting, the rapids just downstream, and the music bars of Poto-Poto and Bacongo.",
-    "Most visitors come for Odzala-Kokoua National Park, created in 1935 and one of Africa's oldest, where western lowland gorillas are tracked on foot and forest elephants, buffalo and red river hogs come out into open clearings called bais. Nouabalé-Ndoki, further north where the country meets Cameroon and the Central African Republic, is wilder still. On the coast, Pointe-Noire has beaches, the eroded red cliffs of the Diosso Gorge and the old slave-trading port of Loango, and Conkouati-Douli National Park runs from forest and lagoons to the sea.",
-    "Brazzaville and Pointe-Noire are about 500 km apart, joined by a paved road, short flights and the old Congo-Ocean Railway when its trains are running. The northern parks are reached by small plane, or by long road and river journeys, almost always as part of an organised trip. Cards are taken in a few large hotels; everywhere else it's cash. Police checks are common, so keep your passport or a copy on you, and check your government's travel advice before you go."
+    "The Republic of the Congo is the smaller of the two Congos, on the west bank of the great river. Most people live in the south, in Brazzaville and the Atlantic port of Pointe-Noire; the north is rainforest, threaded by rivers and with few roads. Brazzaville looks across the Congo River at Kinshasa, capital of the much larger DR Congo: apart from Rome and the Vatican, no two capitals in the world are closer. In the city, see the Basilica of Sainte-Anne, the Poto-Poto school of painting, the rapids just downstream, and the bars of Poto-Poto and Bacongo.",
+    "Most visitors come for Odzala-Kokoua National Park, created in 1935 and one of Africa's oldest, where western lowland gorillas are tracked on foot and forest elephants come out into open clearings called bais. Nouabalé-Ndoki, further north where the country meets Cameroon and the Central African Republic, is wilder still. On the coast, Pointe-Noire has beaches, the eroded red cliffs of the Diosso Gorge and the old slave-trading port of Loango, and Conkouati-Douli National Park takes in forest and the country's only marine reserve.",
+    "Brazzaville and Pointe-Noire are about 500 km apart, joined by a paved road, short flights and the old Congo-Ocean Railway when its trains are running. The northern parks are reached by charter flight or a long, rough drive, and visits are usually arranged through the park lodges. Few hotels take cards, and nearly everything else is paid in cash. Police checks are common, so keep your passport or a copy on you, and check your government's travel advice before you go."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "good", "good", "best", "best", "best", "best", "good", "good", "good"],
@@ -16,98 +16,95 @@
       {
         "name": "Dry season",
         "months": [6, 7, 8, 9],
-        "text": "Next to no rain and a little cooler, in the mid-20s °C by day, under a lid of grey cloud that can sit over Brazzaville for days. The easiest months for road travel and forest walks."
+        "text": "Next to no rain and a little cooler, about 26–31°C by day, under often cloudy skies. The easiest months for road travel and forest walks."
       },
       {
         "name": "First rains",
         "months": [10, 11, 12],
-        "text": "Storms return in October, and November is usually Brazzaville's wettest month. The air turns hot and sticky, and the rain comes in short, heavy bursts, often in the afternoon or at night."
+        "text": "Storms return in October, and November is usually Brazzaville's wettest month. The air turns hot and sticky, with sunny spells between the showers."
       },
       {
         "name": "Main rains",
         "months": [1, 2, 3, 4, 5],
-        "text": "Hot and humid, around 30°C. The rain eases slightly in January and February in most years, then the storms build again in March and April, when dirt roads in the countryside can become impassable. They fade out through May."
+        "text": "Hot and humid, about 30–33°C by day. The rain eases slightly in January and February in most years, then the storms build again in March and April, when dirt roads in the countryside can become impassable. They fade out through May."
       }
     ],
-    "weather": "Hot and humid all year, with little change from month to month: about 30°C by day in the rainy months and a few degrees less in the dry season, with warm nights around 20°C. The south, Brazzaville and Pointe-Noire included, has a single long dry season from June to September and rain for the rest of the year, falling as heavy thunderstorms rather than all-day drizzle. The north, on the equator, gets rain in almost every month, with drier spells roughly from December to February and from June to August.",
+    "weather": "Hot and humid all year, with little change from month to month: about 30–33°C by day in the rainy months and a few degrees less in the dry season, with warm nights of about 20–24°C. The south, Brazzaville and Pointe-Noire included, has a single long dry season from June to September and rain for the rest of the year. The north, on the equator, gets rain in almost every month, with drier spells roughly from December to February and from June to August.",
     "festivals": [
       {
         "name": "Easter",
         "place": "Across the country",
         "when": "Usually in March or April: in 2027, 28 March",
         "months": [3, 4],
-        "text": "Most Congolese are Christian, Catholic or from the many Protestant and revival churches, and Easter weekend fills the churches with singing and the streets with people in their best clothes."
+        "text": "Most Congolese are Christian, Catholic or from the many Protestant and revival churches, and Easter Monday is a public holiday."
       },
       {
         "name": "Pan-African Music Festival (FESPAM)",
         "place": "Brazzaville",
-        "when": "Usually in July, about every two years",
-        "months": [7],
-        "text": "A week of concerts, parades and talks with musicians from across Africa and its diaspora, with Congolese rumba at the centre."
+        "when": "Usually in July or August, about every two years",
+        "months": [7, 8],
+        "text": "Concerts by Congolese bands and musicians from across Africa."
       },
       {
         "name": "Independence Day",
         "place": "Across the country",
         "when": "15 August",
         "months": [8],
-        "text": "The national day, marking independence from France in 1960, with a military parade in Brazzaville."
+        "text": "The national day, marking independence from France in 1960."
       },
       {
         "name": "Christmas and New Year",
         "place": "Across the country",
         "when": "25 December and 1 January",
         "months": [12, 1],
-        "text": "Church services, long family meals and loud music in the bars; Brazzaville and Pointe-Noire stay up late to see in the New Year."
+        "text": "Both are public holidays and among the most widely kept, with church services and family gatherings."
       }
     ],
     "regions": [
       {
         "name": "Odzala-Kokoua and the north",
-        "text": "Rainforest on the equator, humid in every month. Trips usually run in the drier spells, roughly June to September and December to February, when trails are less muddy; in the wettest weeks, river crossings and forest paths are hard going."
+        "text": "Rainforest on the equator, humid in every month. The drier spells run roughly from June to August and from December to February."
       },
       {
         "name": "Pointe-Noire and the coast",
-        "text": "The dry season here is cooler and greyer than inland, and the sea is cooler too. The water is warmest in the rainy months, when sunny spells come between the storms."
+        "text": "The dry season here is cooler and greyer than inland, and the sea cools to about 22°C in July and August. The water is warmest in the rainy months, when sunny spells come between the storms."
       }
     ]
   },
   "culture": {
-    "greetings": "Shake hands with everyone when you arrive and again when you leave, whether in an office, a shop or a small group. \"Bonjour\" is always right, and \"Mbote\" (hello), which works in both Lingala and Kituba, will raise a smile. Older people are called \"Papa\" and \"Maman\" as a mark of respect, even by strangers.",
+    "greetings": "\"Bonjour\" is always right, and \"Mbote\" is hello in Lingala.",
     "etiquette": [
-      "Never photograph soldiers, police, the presidential palace, the airport, bridges or government buildings, and ask before photographing people.",
-      "Carry your passport, or a copy, at all times: police and gendarmerie checkpoints are common in town and on the roads.",
-      "The sapeurs, Brazzaville's dandies in designer suits and polished shoes, enjoy an audience, but ask before you take a picture. Bacongo is their home ground.",
-      "Give and take things with your right hand, or with both hands when it's something that matters.",
-      "Bargain in markets such as the Marché Total in Bacongo; in shops and restaurants, prices are fixed.",
-      "On a gorilla trek, follow the trackers' rules on distance and face masks, and don't go if you have a cold: gorillas catch human illnesses."
+      "Carry a colour copy of your passport at all times: police checkpoints are common throughout the country.",
+      "The sapeurs, Brazzaville's dandies in designer clothes, enjoy an audience, but ask before you take a picture.",
+      "Bargain at the craft markets, such as the Marché du Plateau in Brazzaville; at the Marché Total in Bacongo, prices are fixed and marked."
     ],
-    "tipping": "Not expected in ordinary bars and cafés, but welcome in restaurants in Brazzaville and Pointe-Noire, where 5–10% is generous. In the national parks, guides, trackers and camp staff are usually tipped at the end of a stay.",
-    "dress": "Congolese dress with care, and neat clothes earn respect: the sapeurs are an extreme form of a common habit. Wear light cotton for the heat. In the forest, wear long sleeves and trousers in muted colours, and bring a rain jacket and boots that can get wet, since gorilla treks often wade through swamps and streams.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Wear light clothes of natural fibres for the heat, and add a sweater for the evenings from June to September. In the forest, wear long sleeves and trousers in muted colours, and bring a rain jacket and boots that can get wet.",
     "food": [
       {
         "name": "Saka-saka",
-        "text": "Cassava leaves pounded and simmered for hours with palm oil, peanut paste or smoked fish: the dark green stew at the heart of most family meals."
+        "text": "Cassava leaves pounded and stewed with palm oil, peanut paste or smoked fish, and eaten with rice, plantain or cassava paste."
       },
       {
         "name": "Chikwangue",
-        "text": "Fermented cassava dough, boiled in a wrapping of leaves into a firm, slightly sour loaf. It keeps for days and is sliced to eat with stews and grilled fish."
+        "text": "Fermented cassava paste, steamed or boiled in a wrapping of leaves. It keeps for several days in its leaves and is eaten with dishes in sauce."
       },
       {
         "name": "Maboké",
-        "text": "Fish, chicken or meat steamed in a parcel of leaves with onion, tomato and chilli, and opened at the table so the juices stay inside."
+        "text": "Fish, or sometimes meat, cooked with spices in a parcel of banana or cassava leaves."
       },
       {
         "name": "Grilled fish and plantain",
-        "text": "Riverside bars in Brazzaville and the beaches of Pointe-Noire grill whole fish and chicken, served with fried plantain and pili-pili, a fierce chilli sauce."
+        "text": "Fish and chicken grilled on a stick, eaten with plantain and pili-pili, a fierce chilli pepper served with nearly everything."
       },
       {
         "name": "Palm wine and beer",
-        "text": "Palm wine (malafu) is tapped fresh in the villages and turns sour within a day; in town, the usual beers are Ngok' and Primus, both brewed in the country."
+        "text": "Palm wine (malafu) is the villages' favourite, sweet when fresh and sourer after up to a day's fermenting; in town, the usual beers are N'Gok and Primus, both brewed in the country."
       }
     ],
     "phrases": {
       "language": "French",
-      "intro": "French is the language of the state, schools, signs and business. In the street, Lingala is the common language of Brazzaville and the north, and Kituba of Pointe-Noire and the south.",
+      "intro": "French is the official language. In the street, Lingala is the common language of Brazzaville and the north, and Kituba of Pointe-Noire and the south.",
       "items": [
         { "phrase": "Bonjour", "say": "bon-ZHOOR", "meaning": "Hello; good day" },
         { "phrase": "Bonsoir", "say": "bon-SWAHR", "meaning": "Good evening" },
@@ -116,7 +113,7 @@
         { "phrase": "C'est combien ?", "say": "say kom-BYAN", "meaning": "How much is it?" },
         { "phrase": "Excusez-moi", "say": "ex-kew-zay-MWAH", "meaning": "Excuse me" },
         { "phrase": "Je ne comprends pas", "say": "zhuh nuh kom-PRON pah", "meaning": "I don't understand" },
-        { "phrase": "Mbote", "say": "MBOH-teh", "meaning": "Hello (in Lingala and Kituba)" }
+        { "phrase": "Mbote", "say": "MBOH-teh", "meaning": "Hello (in Lingala)" }
       ]
     }
   },
