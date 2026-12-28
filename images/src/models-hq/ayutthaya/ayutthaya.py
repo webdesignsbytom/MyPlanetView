@@ -162,7 +162,7 @@ def weathered(name, stucco, stucco2, brick, brick2, mortar, patch, show):
 
 
 ROLES = {
-    'ch': cavity(weathered('ayChedi', '#a29c92', '#75706a', '#93604b', '#7e503d', '#5c4b42', 8.0, 0.5), 0.02, 0.55),
+    'ch': cavity(weathered('ayChedi', '#a09a90', '#706b64', '#8e5d49', '#7b4f3e', '#6a4c3e', 7.0, 0.37), 0.02, 0.55),
     'chj': material('ayChediJ', '#5e5149', 0.95),
     'brick': cavity(ashlar('ayBrick', '#9b5a3f', '#6a5044', '#894f39', 0.8, 0.27, S), 0.02, 0.6),
     'brickj': material('ayBrickJ', '#614a3e', 0.95),
@@ -181,7 +181,7 @@ ROLES = {
     'buddha': cavity(mt('ayBuddha', '#b9b1a3', 0.8, '#8a8377', 0.35, 0.12, 0.05), 0.012, 0.5),
     'sash': mt('aySash', '#e2892a', 0.72, '#d27a22', 0.3, 0.1, 0.05),
     'bark': mt('ayBark', '#6a5a4b', 0.9, '#5b4c3f', 0.4, 0.4, 0.08),
-    'root': mt('ayRoot', '#8a7d6e', 0.9, '#76695b', 0.3, 0.4, 0.06),
+    'root': mt('ayRoot', '#5f4f41', 0.9, '#6d5c4c', 0.3, 0.4, 0.06),
 }
 FOL = {k: mt(f'ayFol{k}', c, 0.85, v, 0.8, 0.35, 0.12) for k, (c, v) in enumerate(
     (('#4d7a35', '#43702e'), ('#5a8a3c', '#4f7d35'), ('#3f6a31', '#36602b'), ('#6b9442', '#5e873a')))}
@@ -528,11 +528,11 @@ for x, y in GB:
 
 
 # ------------------------------------------------------------------ the Viharn Phra Mongkhon Bophit
-VX = -45.0
-XW0, XW1, YF, YB = -52.5, -37.5, -14.0, 18.0
-TH, FL = 1.0, 1.7
-P1 = rect(-55.0, -20.6, -35.0, 20.6)
-P2 = rect(-53.9, -19.8, -36.1, 19.6)
+VX = -41.5
+XW0, XW1, YF, YB = -47.75, -35.25, -12.0, 14.0
+TH, FL = 0.9, 1.5
+P1 = rect(-50.0, -18.0, -33.0, 17.4)
+P2 = rect(-49.0, -17.2, -34.0, 16.6)
 K.solid('white', P1, -0.3, 0.78)
 K.band('trim', P1, -0.3, 0.28, 0.22)
 K.band('trim', P1, 0.55, 0.8, 0.16)
@@ -601,52 +601,52 @@ def opening(fx, fy, nx, ny, w, zb, zt, door=False):
     else:
         K.relief('trim', fx, fy, nx, ny, -0.05, 0.38, quad(-w / 2 - 0.6, zb - 0.32, w / 2 + 0.6, zb + 0.02))
         K.relief('gilt', fx, fy, nx, ny, -0.05, 0.3, quad(-w / 2 - 0.45, zb - 0.45, w / 2 + 0.45, zb - 0.32))
-    crown(fx, fy, nx, ny, w, zt, 1.35 if door else 1.0)
+    crown(fx, fy, nx, ny, w, zt, 1.0 if door else 0.85)
 
 
-WIN_Y = [YB - 3.4 - 4.6 * k for k in range(6)]
-WW, WZ0, WZ1 = 1.3, FL + 1.35, FL + 4.6
-FRONT_SEG = YF + 4.4                          # the side walls are lower under the front tier
+WIN_Y = [YB - 3.0 - 4.2 * k for k in range(5)]
+WW, WZ0, WZ1 = 1.2, FL + 1.2, FL + 4.1
+FRONT_SEG = YF + 3.8                          # the side walls are lower under the front tier
 for side in (-1, 1):
     xm = (XW0 + TH / 2) if side < 0 else (XW1 - TH / 2)
     fx = xm + side * TH / 2
     if side < 0:                              # runs from the back to the front, its outer face to -x
-        wall(xm, YB, xm, FRONT_SEG, TH, FL - 0.1, 13.7, [(YB - y, WW, WZ0, WZ1) for y in WIN_Y])
-        wall(xm, FRONT_SEG, xm, YF, TH, FL - 0.1, 11.9, [])
+        wall(xm, YB, xm, FRONT_SEG, TH, FL - 0.1, 12.0, [(YB - y, WW, WZ0, WZ1) for y in WIN_Y])
+        wall(xm, FRONT_SEG, xm, YF, TH, FL - 0.1, 10.4, [])
     else:
-        wall(xm, YF, xm, FRONT_SEG, TH, FL - 0.1, 11.9, [])
-        wall(xm, FRONT_SEG, xm, YB, TH, FL - 0.1, 13.7, [(y - FRONT_SEG, WW, WZ0, WZ1) for y in WIN_Y])
+        wall(xm, YF, xm, FRONT_SEG, TH, FL - 0.1, 10.4, [])
+        wall(xm, FRONT_SEG, xm, YB, TH, FL - 0.1, 12.0, [(y - FRONT_SEG, WW, WZ0, WZ1) for y in WIN_Y])
     for y in WIN_Y:
         opening(fx, y, side, 0.0, WW, WZ0, WZ1)
     # pilasters between the windows and at the corners, the gilt brackets under the skirt, the wall's foot moulding
-    for y in [YB - 0.45] + [w_ - 2.3 for w_ in WIN_Y] + [YF + 0.45]:
-        K.relief('trim', fx, y, side, 0.0, -0.05, 0.24, quad(-0.42, FL, 0.42, 10.6))
-        K.relief('gilt', fx, y, side, 0.0, -0.05, 0.3, quad(-0.5, 10.3, 0.5, 10.55))
-        K.relief('gilt', fx, y, side, 0.0, -0.05, 0.3, quad(-0.5, FL + 0.55, 0.5, FL + 0.7))
-        K.side_prism('gilt', fx, y, side, 0.0, 0.22, [(0.0, 7.4), (0.3, 7.4), (1.75, 9.0), (1.75, 9.2), (1.45, 9.2), (0.0, 8.1)])
+    for y in [YB - 0.4] + [w_ - 2.1 for w_ in WIN_Y] + [YF + 0.4]:
+        K.relief('trim', fx, y, side, 0.0, -0.05, 0.24, quad(-0.4, FL, 0.4, 9.2))
+        K.relief('gilt', fx, y, side, 0.0, -0.05, 0.3, quad(-0.48, 8.9, 0.48, 9.15))
+        K.relief('gilt', fx, y, side, 0.0, -0.05, 0.3, quad(-0.48, FL + 0.55, 0.48, FL + 0.7))
+        K.side_prism('gilt', fx, y, side, 0.0, 0.22, [(0.0, 6.4), (0.28, 6.4), (1.6, 7.85), (1.6, 8.05), (1.32, 8.05), (0.0, 7.05)])
     K.relief('trim', fx, (YF + YB) / 2, side, 0.0, -0.05, 0.16, quad(-(YB - YF) / 2, FL - 0.1, (YB - YF) / 2, FL + 0.45))
 # the front wall: three doorways deep in it; the back wall plain
-DOORS = [(2.3, 1.6, FL, FL + 4.4), (6.5, 2.2, FL, FL + 5.1), (10.7, 1.6, FL, FL + 4.4)]
-wall(XW0 + TH, YF + TH / 2, XW1 - TH, YF + TH / 2, TH, FL - 0.1, 10.5, DOORS)
+DOORS = [(2.1, 1.4, FL, FL + 3.5), (5.35, 2.0, FL, FL + 4.0), (8.6, 1.4, FL, FL + 3.5)]
+wall(XW0 + TH, YF + TH / 2, XW1 - TH, YF + TH / 2, TH, FL - 0.1, 9.0, DOORS)
 for uc, w, zb, zt in DOORS:
     opening(XW0 + TH + uc, YF, 0.0, -1.0, w, zb, zt, door=True)
-wall(XW1 - TH, YB - TH / 2, XW0 + TH, YB - TH / 2, TH, FL - 0.1, 10.5, [])
-K.relief('trim', VX, YF, 0.0, -1.0, -0.05, 0.16, quad(-7.5, FL - 0.1, -6.0, FL + 0.45))
-K.relief('trim', VX, YF, 0.0, -1.0, -0.05, 0.16, quad(6.0, FL - 0.1, 7.5, FL + 0.45))
+wall(XW1 - TH, YB - TH / 2, XW0 + TH, YB - TH / 2, TH, FL - 0.1, 9.0, [])
+K.relief('trim', VX, YF, 0.0, -1.0, -0.05, 0.16, quad(-6.25, FL - 0.1, -5.35, FL + 0.45))
+K.relief('trim', VX, YF, 0.0, -1.0, -0.05, 0.16, quad(5.35, FL - 0.1, 6.25, FL + 0.45))
 # the porch: square columns with lotus capitals, its beams
-PY = -18.2
-for x in (VX - 5.6, VX - 2.0, VX + 2.0, VX + 5.6):
-    K.box('trim', x - 0.62, PY - 0.62, x + 0.62, PY + 0.62, FL - 0.05, FL + 0.55)
-    K.box('white', x - 0.45, PY - 0.45, x + 0.45, PY + 0.45, FL + 0.5, 8.2)
+PY = -16.0
+for x in (VX - 4.7, VX - 1.75, VX + 1.75, VX + 4.7):
+    K.box('trim', x - 0.6, PY - 0.6, x + 0.6, PY + 0.6, FL - 0.05, FL + 0.5)
+    K.box('white', x - 0.42, PY - 0.42, x + 0.42, PY + 0.42, FL + 0.45, 7.0)
     for j in range(8):
         a = 2 * math.pi * (j + 0.5) / 8
-        K.blob('gilt', x + 0.52 * math.cos(a), PY + 0.52 * math.sin(a), 8.2, 0.3, 1.5)
-    K.box('gilt', x - 0.62, PY - 0.62, x + 0.62, PY + 0.62, 8.15, 8.4)
-    K.box('trim', x - 0.7, PY - 0.7, x + 0.7, PY + 0.7, 8.38, 8.62)
-K.box('white', VX - 6.2, PY - 0.5, VX + 6.2, PY + 0.5, 8.6, 9.2)
+        K.blob('gilt', x + 0.5 * math.cos(a), PY + 0.5 * math.sin(a), 7.0, 0.28, 1.5)
+    K.box('gilt', x - 0.6, PY - 0.6, x + 0.6, PY + 0.6, 6.95, 7.2)
+    K.box('trim', x - 0.68, PY - 0.68, x + 0.68, PY + 0.68, 7.18, 7.42)
+K.box('white', VX - 5.25, PY - 0.5, VX + 5.25, PY + 0.5, 7.4, 8.0)
 for s in (-1, 1):
-    K.box('white', VX + s * 5.6 - 0.45, PY, VX + s * 5.6 + 0.45, YF + 0.2, 8.6, 10.2)
-d_foot = stair('white', VX, -20.6, 0, -1, 0.0, FL, width=4.4, rise=0.28, tread=0.4, naga=True)
+    K.box('white', VX + s * 4.7 - 0.42, PY, VX + s * 4.7 + 0.42, YF + 0.2, 7.4, 8.9)
+d_foot = stair('white', VX, -18.0, 0, -1, 0.0, FL, width=3.8, rise=0.3, tread=0.4, naga=True)
 
 
 # ------------------------------------------------------------------ its tiered roofs
@@ -742,14 +742,14 @@ def tier(y0, y1, E, e, r, front=True, back=True, th=0.42):
         K.relief('gable', VX, y1 - 0.8, 0.0, 1.0, -0.3, 0.0, [(-E + 0.15, e - th - 0.05), (E - 0.15, e - th - 0.05), (0.0, r - th - 0.1)])
 
 
-tier(-10.4, 18.9, 9.0, 12.8, 22.4, front=True, back=False)          # the main tier
-tier(-15.0, -9.8, 9.0, 10.8, 20.4, back=False)                       # the front tier, stepping down
-tier(-19.4, -14.4, 6.6, 9.6, 16.6, back=False)                       # the porch's
-tier(18.3, 20.9, 9.0, 10.8, 20.4, front=False, back=True)            # the back tier
+tier(-8.4, 14.9, 7.6, 11.2, 19.6, front=True, back=False)           # the main tier
+tier(-13.0, -7.8, 7.6, 9.4, 17.8, back=False)                        # the front tier, stepping down
+tier(-17.2, -12.4, 5.6, 8.4, 14.4, back=False)                       # the porch's
+tier(14.3, 16.9, 7.6, 9.4, 17.8, front=False, back=True)             # the back tier
 for s in (-1, 1):                                                    # the skirts along the sides, on their brackets
-    for i, (a0, z0, a1, z1) in enumerate(((7.2, 10.95, 8.0, 10.42), (8.0, 10.42, 8.75, 9.93), (8.75, 9.93, 9.5, 9.45))):
+    for i, (a0, z0, a1, z1) in enumerate(((6.0, 9.6, 6.7, 9.17), (6.7, 9.17, 7.4, 8.73), (7.4, 8.73, 8.1, 8.3))):
         prof = [(VX + s * a0, z0 - 0.35), (VX + s * a0, z0 + 0.12), (VX + s * (a1 + 0.02), z1), (VX + s * (a1 + 0.02), z1 - 0.35)]
-        K.prism_y('tileG' if i == 2 else 'tile', -14.8, 18.9, prof)
+        K.prism_y('tileG' if i == 2 else 'tile', -12.8, 14.9, prof)
 
 
 # ------------------------------------------------------------------ the Buddhas (a CC0 scan, cut and stood)
@@ -791,41 +791,43 @@ def place(name, me, x, y, z, h, rot=0.0, tilt=0.0):
 
 src.matrix_world = Matrix.Translation(PL.p(BX, BY - 0.2, 3.3)) @ Matrix.Scale(6.4 * S, 4)
 for k, (x, y) in enumerate(GB):
-    z = 1.0 + 0.62
-    if k in (1, 4, 6):
-        place(f'ayGalleryBuddha{k}', HEADLESS, x, y, z, 2.6, rot=rng.uniform(-4, 4))
+    z = 1.0 + 0.7
+    if k in (1, 4):
+        place(f'ayGalleryBuddha{k}', HEADLESS, x, y, z, 3.0, rot=rng.uniform(-4, 4))
     else:
         rot = rng.uniform(-4, 4)
-        place(f'ayGalleryBuddha{k}', src.data, x, y, z, 2.6, rot=rot)
-        if k in (0, 2, 5, 7):
-            place(f'ayGallerySash{k}', SASH, x, y, z, 2.6, rot=rot)
+        place(f'ayGalleryBuddha{k}', src.data, x, y, z, 3.0, rot=rot)
+        if k in (0, 3, 6):
+            place(f'ayGallerySash{k}', SASH, x, y, z, 3.0, rot=rot)
 
 # the Buddha head held in the roots of a bodhi tree
 hb = [v.co for v in HEADONLY.vertices]
 hcx = (min(c.x for c in hb) + max(c.x for c in hb)) / 2
 hcy = (min(c.y for c in hb) + max(c.y for c in hb)) / 2
 HEADONLY.transform(Matrix.Translation((-hcx, -hcy, -NECK)))
-HX, HY = 31.5, -42.6
-HEAD_H = 2.1 / (1.0 - NECK)
-place('ayRootHead', HEADONLY, HX, HY, -0.15, HEAD_H, rot=-12.0, tilt=-6.0)
-TX, TY = 33.0, -39.6                                                  # the bodhi tree's trunks behind it
+print('HEAD', len(hb), 'vertices', round(max(c.x for c in hb) - min(c.x for c in hb), 3), round(max(c.z for c in hb) - min(c.z for c in hb), 3))
+HX, HY = 26.0, -38.2
+HH, HW = 2.6, 0.95                                                    # the head's height and half width, metres
+place('ayRootHead', HEADONLY, HX, HY, -0.12, HH / (1.0 - NECK), rot=-18.0, tilt=-5.0)
+TX, TY = 28.0, -34.0                                                  # the bodhi tree's trunks behind it
 ROOTS = []
 rr = random.Random(77)
-for k in range(16):
-    a = math.pi * (0.05 + 0.9 * k / 15)                               # over the head, from one side to the other
-    side = math.cos(a)
-    pts = [(TX + side * 0.6, TY + 0.4, 2.6 + rr.uniform(-0.2, 0.3)),
-           (HX + side * 0.9, HY + 0.7, 2.55 + 0.25 * math.sin(a)),
-           (HX + side * 1.25, HY + 0.1, 1.9 * math.sin(a) + 0.4),
-           (HX + side * 1.45, HY - 0.35 + rr.uniform(-0.2, 0.2), 0.7 * math.sin(a) + 0.1),
-           (HX + side * (1.7 + rr.uniform(0.2, 1.0)), HY - 0.6 + rr.uniform(-0.6, 0.4), -0.1)]
-    if abs(side) < 0.45:
-        pts = pts[:2] + [(HX + side * 0.6, HY + 0.45, 2.75), (HX + side * 1.4, HY + 0.2, 2.2), (HX + side * 1.6, HY - 0.2, 0.9), (HX + side * 1.9, HY - 0.5, -0.1)]
-    ROOTS.append((pts, rr.uniform(0.17, 0.3)))
-for k in range(14):
+for k in range(18):                                                   # roots from the trunk over the crown and down either side
+    sgn = -1.0 if k % 2 else 1.0
+    s_ = sgn * (0.15 + 0.85 * (k // 2) / 8)
+    wide = HW + 0.25 + 0.12 * (k // 2) + rr.uniform(0.0, 0.15)
+    pts = [(TX + s_ * 1.0, TY - 0.4, 3.4 + rr.uniform(-0.3, 0.3)),
+           (HX + s_ * 0.55 * HW, HY + 0.75, HH + 0.32 + rr.uniform(-0.05, 0.12)),
+           (HX + sgn * (HW * 0.75 + 0.15 * abs(s_)), HY + 0.25, HH * 0.86),
+           (HX + sgn * wide, HY - 0.2, HH * 0.45),
+           (HX + sgn * (wide + 0.2), HY - 0.75 + rr.uniform(-0.2, 0.2), 0.4),
+           (HX + sgn * (wide + 0.7 + rr.uniform(0.0, 1.0)), HY - 1.4 + rr.uniform(-0.6, 0.6), -0.1)]
+    ROOTS.append((pts, rr.uniform(0.17, 0.27)))
+for k in range(5):                                                    # a few low under the chin
+    u = -1.6 + 0.8 * k
+    ROOTS.append(([(HX + u - 0.6, HY + 0.2, 0.05), (HX + u * 0.6, HY - 0.95, 0.22), (HX + u + 0.4, HY - 1.6 - 0.3 * abs(u), -0.1)], rr.uniform(0.14, 0.22)))
+for k in range(14):                                                   # and out over the ground all round the trunk
     a = rr.uniform(0, 2 * math.pi)
-    if math.sin(a) < -0.3:
-        continue
     ln = rr.uniform(2.5, 5.0)
     ROOTS.append(([(TX + 0.5 * math.cos(a), TY + 0.5 * math.sin(a), 1.4), (TX + 1.4 * math.cos(a), TY + 1.4 * math.sin(a), 0.5),
                    (TX + ln * math.cos(a), TY + ln * math.sin(a), -0.05)], rr.uniform(0.2, 0.34)))
@@ -857,7 +859,7 @@ def crown_group(tone, x, y, z, r, squat, n, spread, rr_):
         TREE_BLOBS[tone].append((PL.p(x + o * math.cos(a), y + o * math.sin(a), z + rr_.uniform(-0.3, 0.25) * r), r * S * rr_.uniform(0.55, 0.8), squat * rr_.uniform(0.9, 1.1)))
 
 
-def rain_tree(x, y, h, seed, tone=0, spread=1.0):
+def rain_tree(x, y, h, seed, tone=0, spread=0.8):
     """A rain tree or tamarind: a short trunk forking into boughs, a broad crown of grouped blobs."""
     rr_ = random.Random(seed)
     fork = (x + rr_.uniform(-0.3, 0.3), y + rr_.uniform(-0.3, 0.3), h * 0.38)
@@ -879,8 +881,8 @@ for k in range(4):
     bx, by = TX + 0.7 * math.cos(a), TY + 0.55 + 0.6 * math.sin(a)
     limb([(bx, by, -0.3), (bx * 0.7 + TX * 0.3, by * 0.7 + (TY + 0.6) * 0.3, 3.5), (TX + 0.3 * math.cos(a), TY + 0.6 + 0.3 * math.sin(a), 6.0)], 0.75, 0.5)
 rain_tree(TX, TY + 0.6, 13.0, 91, tone=1, spread=0.9)
-for k, (x, y, h, tone) in enumerate(((-24.0, 42.0, 15.0, 0), (-4.0, 47.0, 14.0, 2), (19.0, 46.0, 15.0, 0), (36.0, 37.0, 13.5, 2), (-38.0, 32.0, 14.0, 1),
-                                     (51.0, -12.0, 9.0, 1))):
+for k, (x, y, h, tone) in enumerate(((-29.0, 37.0, 12.0, 0), (-6.0, 44.0, 13.0, 2), (18.0, 43.0, 13.0, 0), (35.0, 31.0, 11.0, 2), (-35.0, 27.0, 12.0, 1),
+                                     (49.0, -12.0, 9.0, 1))):
     rain_tree(x, y, h, 100 + k, tone)
 for tone, blobs in TREE_BLOBS.items():
     if blobs:
@@ -888,10 +890,10 @@ for tone, blobs in TREE_BLOBS.items():
 
 # ------------------------------------------------------------------ visitors
 SC = PL.people_scale(1.5)
-SPOTS = [(-20.0, -19.0), (-6.0, -18.0), (2.0, -20.5), (9.0, -17.5), (24.0, -19.5), (30.0, -17.0), (44.0, -18.5), (-30.0, -18.0),
-         (-44.0, -24.5), (-46.5, -25.5), (13.0, -13.5), (13.3, -8.0, 2.9), (-11.6, -9.5, 1.5), (-13.4, -14.5), (40.0, -14.0),
-         (8.0, -40.0, 1.2), (17.3, -35.5, 1.2), (13.0, -31.0, 1.2), (12.0, -53.5), (-26.0, -40.0), (-19.0, -40.5), (28.0, -45.0),
-         (26.0, -8.0), (0.5, -8.5), (50.0, 0.0), (-24.0, 12.0), (-32.0, 0.0)]
+SPOTS = [(-24.0, -16.0), (-8.0, -15.0), (0.0, -17.5), (6.0, -14.5), (20.0, -16.5), (27.0, -14.0), (40.0, -15.5), (-30.0, -15.0),
+         (-40.0, -22.0), (-43.0, -23.0), (10.3, -5.5, 2.9), (-13.6, -7.0, 1.2), (10.0, -10.0), (-14.5, -11.0), (34.0, -10.5),
+         (4.4, -38.0, 1.2), (14.6, -33.0, 1.2), (9.5, -28.5, 1.2), (9.5, -49.5), (-26.0, -36.0), (-18.0, -36.5), (24.5, -39.5),
+         (-2.0, -4.0), (22.0, -4.0), (46.0, 2.0), (-27.0, 14.0), (-31.0, 0.0)]
 K.people(SPOTS, SC, seed=1492)
 
 K.build(ROLES, 'ay')

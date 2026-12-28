@@ -313,7 +313,7 @@ GAPS = ((-7.5, 8.0, 6.0, 1.6),                               # Sycamore Gap: whe
 
 def VF(u):
     """The cliff's foot line: v of the front of the columns."""
-    return -8.5 + 0.0125 * u * u + 1.2 * math.sin(u / 7.0 + 0.4)
+    return -14.0 + 0.0125 * u * u + 1.2 * math.sin(u / 7.0 + 0.4)
 
 
 def dVF(u):
@@ -325,8 +325,8 @@ def nick(u):
 
 
 def crest_raw(u):
-    h = 15.2 + 0.9 * math.sin(u / 6.1 + 1.0) + 0.5 * math.sin(u / 2.6 + 0.3) + 0.25 * math.sin(u / 1.3 + 2.0)
-    h += 2.2 * math.exp(-((u + 18.0) / 7.0) ** 2)            # Highshield Crags' top, over the lough
+    h = 16.0 + 0.9 * math.sin(u / 6.1 + 1.0) + 0.5 * math.sin(u / 2.6 + 0.3) + 0.25 * math.sin(u / 1.3 + 2.0)
+    h += 2.6 * math.exp(-((u + 17.0) / 7.0) ** 2)            # Highshield Crags' top, over the lough
     return h - 0.003 * u * u
 
 
@@ -362,7 +362,7 @@ _t = (1.0, dVF(MU))
 _l = math.hypot(*_t)
 MT = (_t[0] / _l, _t[1] / _l)
 MN = (-MT[1], MT[0])
-MA, MB, MWW = 8.75, 16.3, 2.6                                # half its length, its depth from the Wall's middle, its walls' width
+MA, MB, MWW = 8.75, 16.6, 3.0                                # half its length, its depth from the Wall's middle, its walls' width
 
 
 def mc(a, b):
@@ -425,8 +425,8 @@ def mc_terrace(u, v, z):
     return z + (MZ0 - 0.06 * max(0.0, b - 3.0) - z) * w
 
 
-LU, LA, LB = -18.0, 11.0, 5.0                                 # Crag Lough: its middle, half its length and breadth
-LV = VF(LU) - 8.4
+LU, LA, LB = -12.5, 15.5, 6.2                                 # Crag Lough: its middle, half its length and breadth
+LV = VF(LU) - 9.8
 
 
 def lough_q(u, v):
@@ -451,6 +451,22 @@ def height(u, v):
 
 def world_h(x, y):
     return height(*uv(x / S, y / S)) * S
+
+
+_CLIFF = {}
+
+
+def cliff_h(u):
+    """How tall the cliff really stands here (after the crag is brought down toward the rim)."""
+    key = round(u * 10.0)
+    if key not in _CLIFF:
+        uu = key / 10.0
+        _CLIFF[key] = height(uu, VF(uu) + 2.9) - height(uu, VF(uu) - 0.5)
+    return _CLIFF[key]
+
+
+def craggy(u):
+    return sst(1.5, 4.5, cliff_h(u)) * cliffness(u)
 
 
 # ------------------------------------------------------------------ the lines: the Wall, the path, the field walls
@@ -485,7 +501,7 @@ PATH_PTS = path_line()
 PATH_KD = kd(PATH_PTS)
 ROAD_PTS = [mc(0.0, -1.6 + 0.25 * k) for k in range(int((MB + 2.4 + 1.6) / 0.25) + 1)]   # through the milecastle's gates
 ROAD_KD = kd(ROAD_PTS)
-TRACK_CTRL = [(-31.5, -21.0), (-24.0, -21.5), (-16.0, -20.8), (-10.0, -19.8), (-6.5, -17.0)]
+TRACK_CTRL = [(-21.0, -31.0), (-12.0, -32.0), (-2.0, -30.5), (5.0, -27.5), (6.5, -24.5)]
 TRACK_PTS = resample(TRACK_CTRL, 0.25)[0]
 TRACK_KD = kd(TRACK_PTS)
 
@@ -510,15 +526,20 @@ def pick(z, nzv, x, y):
     if near(PATH_KD, u, v) < 0.8 + 0.12 * n2(u, v, 1.3, 11.0) or near(ROAD_KD, u, v) < 0.9 or near(TRACK_KD, u, v) < 0.75:
         return GI['path']
     d = v - VF(u)
-    c = cliffness(u)
-    if -0.6 < d < 2.95 and c > 0.25 and nzv < 0.8:
-        return GI['crag']
-    tl = talus_len(u)
-    if c > 0.2 and -0.4 - tl * (0.75 + 0.3 * c) + 0.9 * n2(u, v, 0.45, 7.0) < d < 0.6:
-        return GI['scree']
+    if -9.5 < d < 3.0:
+        c = craggy(u)
+        if -0.6 < d < 2.95 and c > 0.25 and nzv < 0.8:
+            return GI['crag']
+        tl = talus_len(u)
+        if c > 0.2 and -0.4 - tl * (0.75 + 0.3 * c) + 0.9 * n2(u, v, 0.45, 7.0) < d < 0.6:
+            if d < -0.4 - 0.45 * tl and n2(u, v, 0.22, 14.0) + 0.5 * n2(u, v, 0.7, 15.0) > 0.18:
+                return GI['rough']                           # the talus grassed over at its foot in places
+            return GI['scree']
+    else:
+        c = 0.0
     if q < 1.22:
         return GI['rough']
-    if 2.2 < d < 3.8 + 1.2 * n2(u, v, 0.35, 8.0) and c > 0.3:
+    if 2.2 < d < 3.8 + 1.2 * n2(u, v, 0.35, 8.0) and craggy(u) > 0.3:
         return GI['heath']
     if nzv < 0.72:
         return GI['rough']
@@ -583,20 +604,20 @@ TUFTS = []
 def column(cu, cv, w, z0, z1, rr, tone):
     """A dolerite column: five to seven sides, chamfered arrises, cross-joints cut in as grooves where the
     column shifts a little, a broken top with its edge worn."""
-    sides = rr.choice((5, 6, 6, 6, 7))
+    sides = rr.choice((4, 5, 5, 6, 6, 6))
     a0 = rr.uniform(0.0, 2 * math.pi)
     corners = []
     for k in range(sides):
-        a = a0 + 2 * math.pi * k / sides + rr.uniform(-0.16, 0.16)
-        rad = 0.5 * w * rr.uniform(0.86, 1.08)
+        a = a0 + 2 * math.pi * k / sides + rr.uniform(-0.2, 0.2)
+        rad = 0.5 * w * rr.uniform(0.84, 1.1)
         corners.append((rad * math.cos(a), rad * math.sin(a)))
     ring = []
     for k in range(sides):
         px, py = corners[k]
         ax, ay = corners[k - 1]
         bx, by = corners[(k + 1) % sides]
-        ring.append((px + 0.13 * (ax - px), py + 0.13 * (ay - py)))
-        ring.append((px + 0.13 * (bx - px), py + 0.13 * (by - py)))
+        ring.append((px + 0.08 * (ax - px), py + 0.08 * (ay - py)))
+        ring.append((px + 0.08 * (bx - px), py + 0.08 * (by - py)))
     rings = [(z0, 1.0, 0.0, 0.0)]
     sx = sy = 0.0
     z = z0 + rr.uniform(0.5, 1.5)
@@ -632,29 +653,29 @@ def column(cu, cv, w, z0, z1, rr, tone):
 
 crr = random.Random(511)
 COLS = []
-for row, (dlo, dhi, drop_lo, drop_hi, skip) in enumerate(((0.2, 0.55, 0.5, 3.2, 0.1), (1.3, 1.75, 0.0, 1.0, 0.0))):
+# two rows packed so their faces meet: the front one standing proud or set back, its tops broken and stepping
+# down to ledges; the back one up to the crest; now and then a column gone, leaving a fissure
+for row, (dlo, dhi, drop_lo, drop_hi, skip) in enumerate(((0.0, 0.8, 0.2, 4.2, 0.07), (1.15, 1.75, 0.0, 1.1, 0.0))):
     u = -40.0
     while u < 40.0:
-        w = crr.uniform(1.2, 1.85)
+        w = crr.uniform(1.1, 1.9)
         uc = u + 0.5 * w
-        u += w * crr.uniform(0.84, 0.96)
-        if crr.random() < skip or cliffness(uc) < 0.3:
+        u += w * crr.uniform(0.66, 0.8)
+        if crr.random() < skip or craggy(uc) < 0.3:
             continue
         dc = crr.uniform(dlo, dhi)
         vc = VF(uc) + dc
-        if math.hypot(uc, vc) > 35.5:
-            continue
         top_ref = height(uc, VF(uc) + 2.9)
         foot = height(uc, VF(uc) - 0.5) - 0.9
-        top = top_ref - crr.uniform(drop_lo, drop_hi)
+        top = top_ref - (drop_lo + (drop_hi - drop_lo) * crr.random() ** 1.8)
         if top - foot < 2.2:
             continue
         COLS.append((uc, vc, w, foot, top, crr.random()))
         column(uc, vc, w, foot, top, crr, crr.choice((0, 0, 1, 2)))
-        if crr.random() < 0.45:                              # turf and heath on the ledge its broken top makes
-            for _k in range(crr.randint(2, 4)):
-                a, o = crr.uniform(0, 2 * math.pi), crr.uniform(0.0, 0.3) * w
-                TUFTS.append((T(uc + o * math.cos(a), vc + o * math.sin(a), top + 0.05), crr.uniform(0.18, 0.32) * w * S, 0.55))
+        if row == 0 and top < top_ref - 1.2 and crr.random() < 0.3:   # turf and heath on the ledge a broken top makes
+            for _k in range(crr.randint(2, 3)):
+                a, o = crr.uniform(0, 2 * math.pi), crr.uniform(0.0, 0.25) * w
+                TUFTS.append((T(uc + o * math.cos(a), vc + o * math.sin(a), top + 0.02), crr.uniform(0.15, 0.26) * w * S, 0.5))
 emit('hwColumns', CV, CF, [M['hwCol0'], M['hwCol1'], M['hwCol2']], CI)
 print('columns', len(COLS))
 
@@ -663,7 +684,7 @@ FV, FF = [], []
 for k in range(14):
     for _try in range(40):
         u = crr.uniform(-33.0, 30.0)
-        if cliffness(u) < 0.6:
+        if craggy(u) < 0.6:
             continue
         tl = talus_len(u)
         d = crr.uniform(-tl + 0.8, -1.2)
@@ -694,7 +715,7 @@ BV, BF, BI = [], [], []
 brr = random.Random(77)
 for _ in range(2600):
     u = brr.uniform(-36.0, 34.0)
-    c = cliffness(u)
+    c = craggy(u)
     if brr.random() > c:
         continue
     tl = talus_len(u)
@@ -917,8 +938,8 @@ def wall_pts(u0, u1):
 
 GATE = 1.55                                                  # half the gate passages' width
 ug0, ug1 = u_for_a(-GATE), u_for_a(GATE)
-masonry(wall_pts(WALL_U[0], ug0), WW, 6, 11, ruin=(True, False), piers=(False, True), turf=0.65)
-masonry(wall_pts(ug1, WALL_U[1]), WW, 6, 12, ruin=(False, True), piers=(True, False), turf=0.65)
+masonry(wall_pts(WALL_U[0], ug0), WW, 7, 11, ch=0.42, ruin=(True, False), piers=(False, True), turf=0.65)
+masonry(wall_pts(ug1, WALL_U[1]), WW, 7, 12, ch=0.42, ruin=(False, True), piers=(True, False), turf=0.65)
 threshold(*mc(-GATE, 0.0), *mc(GATE, 0.0), WW + 0.1, rng)
 
 # Milecastle 39: its east and west walls from the Wall's core, the south corners rounded, the south gate
@@ -938,8 +959,8 @@ def arc(ca, cb, a0, a1, n=10):
 
 east = [(-A_, b_wall(-A_) + 0.3), (-A_, B_ - RC)] + arc(-A_ + RC, B_ - RC, math.pi, 0.5 * math.pi)[1:] + [(-GATE, B_)]
 west = [(GATE, B_)] + arc(A_ - RC, B_ - RC, 0.5 * math.pi, 0.0)[:-1] + [(A_, B_ - RC), (A_, b_wall(A_) + 0.3)]
-masonry([mc(a, b) for a, b in east], MWW, 4, 21, ruin=(False, False), piers=(False, True), turf=0.25, low=0.15)
-masonry([mc(a, b) for a, b in west], MWW, 4, 22, ruin=(False, False), piers=(True, False), turf=0.25, low=0.15)
+masonry([mc(a, b) for a, b in east], MWW, 5, 21, ch=0.42, ruin=(False, False), piers=(False, True), turf=0.25, low=0.15)
+masonry([mc(a, b) for a, b in west], MWW, 5, 22, ch=0.42, ruin=(False, False), piers=(True, False), turf=0.25, low=0.15)
 threshold(*mc(-GATE, B_), *mc(GATE, B_), MWW + 0.1, rng)
 
 # the footings of its two buildings, either side of the road between the gates (a doorway on the road)
@@ -991,13 +1012,16 @@ emit('hwTurfCap', TV_, TF_, [M['hwGrass']], smooth=True)
 SV, SF, SI = [], [], []
 HV, HF = [], []
 FIELD_WALLS = [                                              # points, and whether each end is tumbled
-    ([(3.5, VF(3.5) - talus_len(3.5) - 0.5), (4.5, -22.0), (6.5, -30.0), (8.0, -34.0)], (True, True)),
-    ([(-2.5, -24.5), (6.0, -26.0), (16.0, -25.0), (25.0, -22.5), (31.0, -19.5)], (True, True)),
-    ([(-23.0, -24.0), (-23.5, -30.0), (-22.5, -33.5)], (True, True)),
-    ([(-21.5, VF(-21.5) + 10.6), (-22.5, 14.0), (-23.5, 24.0)], (True, True)),
-    ([(28.0, VF(28.0) + 10.6), (28.5, 14.0), (29.0, 20.0)], (True, True)),
-    ([(-22.5, 14.0), (-8.0, 15.5), (-1.5, 15.0)], (False, True)),
+    ([(8.0, VF(8.0) - talus_len(8.0) - 0.4), (8.6, -26.0), (9.2, -28.6)], (True, False)),
+    ([(7.5, -28.6), (16.0, -28.4), (25.0, -24.5), (31.0, -21.0)], (True, True)),
+    ([(18.5, -28.2), (18.0, -31.5), (17.5, -35.5)], (False, True)),
+    ([(-21.5, VF(-21.5) + 10.6), (-22.5, 12.0), (-23.5, 22.0)], (True, True)),
+    ([(28.0, VF(28.0) + 10.6), (28.5, 12.0), (29.0, 18.0)], (True, True)),
+    ([(-22.5, 12.0), (-8.0, 13.5), (-1.5, 13.0)], (False, True)),
 ]
+STELL = (21.5, -19.5, 3.6)                                   # a round sheepfold in the pasture, its gap to the south-west
+FIELD_WALLS.append(([(STELL[0] + STELL[2] * math.cos(a), STELL[1] + STELL[2] * math.sin(a))
+                     for a in (math.radians(-100.0 + 300.0 * k / 40) for k in range(41))], (True, True)))
 FW_KD = kd([p for w, _e in FIELD_WALLS for p in resample(w, 0.3)[0]])
 
 
@@ -1077,10 +1101,11 @@ RDV, RDF = [[], []], [[], []]
 rrd = random.Random(41)
 placed = 0
 for _ in range(4000):
-    a = rrd.uniform(0.0, 2 * math.pi)
-    if 0.2 * math.pi < a < 0.85 * math.pi:                  # not along the talus at its back
+    a = rrd.uniform(-math.pi, math.pi)
+    if 0.15 * math.pi < a < 0.88 * math.pi:                 # not along the talus at its back
         continue
-    if rrd.random() > 0.35 + 0.65 * sst(-0.2, 0.3, mnoise.noise(Vector((math.cos(a) * 2.0, math.sin(a) * 2.0, 3.3)))):
+    ends = sst(0.55, 0.85, abs(math.cos(a)))                 # reed beds at its two ends, only a fringe along the front
+    if rrd.random() > 0.12 + 0.88 * ends * sst(-0.3, 0.2, mnoise.noise(Vector((math.cos(a) * 2.0, math.sin(a) * 2.0, 3.3)))):
         continue
     qq = rrd.uniform(0.84, 1.08)
     u, v = LU + qq * LA * math.cos(a), LV + qq * LB * math.sin(a)
@@ -1110,7 +1135,7 @@ def busy(u, v, pad):
     if lough_q(u, v) < 1.12:
         return True
     d = v - VF(u)
-    if cliffness(u) > 0.2 and -talus_len(u) - 1.2 - pad < d < 3.2:
+    if craggy(u) > 0.2 and -talus_len(u) - 1.2 - pad < d < 3.2:
         return True
     return False
 
@@ -1120,24 +1145,24 @@ TRV, TRF = [], []
 PINE = [[], [], []]
 prr = random.Random(23)
 stand = []
-for _ in range(400):
-    u, v = prr.uniform(-34.0, -27.5), prr.uniform(-19.0, -10.0)
-    if math.hypot(u, v) > 34.0 or lough_q(u, v) < 1.2 or busy(u, v, 0.5) or any(math.hypot(u - a, v - b) < 2.6 for a, b, _h in stand):
+for _ in range(2000):
+    u, v = prr.uniform(-35.0, -25.0), prr.uniform(-24.0, -6.0)
+    if math.hypot(u, v) > 34.5 or lough_q(u, v) < 1.25 or busy(u, v, 0.5) or any(math.hypot(u - a, v - b) < 1.9 for a, b, _h in stand):
         continue
-    stand.append((u, v, prr.uniform(9.0, 12.5)))
-    if len(stand) >= 8:
+    stand.append((u, v, prr.uniform(7.5, 11.0)))
+    if len(stand) >= 14:
         break
 for u, v, h in stand:
     z = height(u, v)
     x, y = xy(u, v)
     lean = (prr.uniform(-0.4, 0.4), prr.uniform(-0.4, 0.4))
-    _prism(TRV, TRF, x * S, y * S, (z - 0.2) * S, (z + 0.8 * h) * S, 0.2 * S, 0.11 * S)
+    _prism(TRV, TRF, x * S, y * S, (z - 0.2) * S, (z + 0.82 * h) * S, 0.2 * S, 0.11 * S)
     tone = prr.randrange(3)
-    for _k in range(prr.randint(4, 7)):                     # the crown in flat clumps, a Scots pine's irregular top
-        a, o = prr.uniform(0, 2 * math.pi), prr.uniform(0.3, 1.6)
-        zz = z + h * prr.uniform(0.7, 0.97)
+    for _k in range(prr.randint(6, 9)):                     # the crown in flat clumps, a Scots pine's irregular top, meeting its neighbours'
+        a, o = prr.uniform(0, 2 * math.pi), prr.uniform(0.2, 1.5)
+        zz = z + h * prr.uniform(0.68, 0.97)
         PINE[(tone + (1 if prr.random() < 0.3 else 0)) % 3].append((T(u + lean[0] + o * math.cos(a), v + lean[1] + o * math.sin(a), zz),
-                                                                     prr.uniform(1.0, 1.6) * S, prr.uniform(0.5, 0.65)))
+                                                                     prr.uniform(0.8, 1.35) * S, prr.uniform(0.48, 0.62)))
 THORN = []
 for u, v, h in ((12.0, -24.2, 4.0), (24.5, -16.0, 3.6), (-26.0, 12.5, 4.2)):
     z = height(u, v)
