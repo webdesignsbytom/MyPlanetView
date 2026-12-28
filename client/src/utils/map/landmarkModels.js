@@ -7456,9 +7456,9 @@ export const LANDMARK_MODELS = [
     longitude: 49.10724,
     maps: ['RU'],
     landmark: 'Q603622',
-    aspect: 1.3511,
-    size: 0.808,
-    anchor: [0.5, 0.611],
+    aspect: 1.3284,
+    size: 0.822,
+    anchor: [0.5, 0.6182],
     images: {
       160: new URL('../../assets/map/landmarkModels/kazan-kremlin-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/kazan-kremlin-320.webp', import.meta.url).href,

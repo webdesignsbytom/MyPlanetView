@@ -258,6 +258,77 @@ export const colourablePlaces = (splitUk) => [
 /** The CSS token of the colour a place wears on the map (Antarctica is ice). */
 export const usualColourToken = (code) => (code === 'AQ' ? '--map-ice' : `--map-visit-${pastelNumberFor(code)}`);
 
+const VISIT_TOKENS = Object.freeze([1, 2, 3, 4, 5, 6, 7].map((n) => `--map-visit-${n}`));
+const SHUFFLE_TRIES = 60;
+// Below this a colour is a grey, which has no hue to compare
+const GREY_SATURATION = 0.2;
+const YELLOW_HUES = [40, 70];
+// "The same colour family" (red and pink, orange and amber…): hues about 30 degrees apart or less
+const FAMILY_DEGREES = 35;
+
+/** A "#rrggbb" colour's hue (0 to 360) and saturation (0 to 1). */
+function hueOf(hex) {
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(String(hex).slice(at, at + 2), 16) / 255 || 0);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const spread = max - min;
+  if (!spread) return { hue: 0, saturation: 0 };
+  const saturation = spread / (1 - Math.abs(max + min - 1));
+  const sixth = max === r ? ((g - b) / spread + 6) % 6 : max === g ? (b - r) / spread + 2 : (r - g) / spread + 4;
+  return { hue: sixth * 60, saturation };
+}
+
+function sameFamily(one, two) {
+  if (one === two) return true;
+  const a = hueOf(one);
+  const b = hueOf(two);
+  if (a.saturation < GREY_SATURATION || b.saturation < GREY_SATURATION) return false;
+  const apart = Math.abs(a.hue - b.hue);
+  return Math.min(apart, 360 - apart) <= FAMILY_DEGREES;
+}
+
+// The map's colour rules (23 Dec 2026, the user's): Russia is never yellow (too big to be);
+// Mexico is never Canada's colour; Greenland is never in Canada's, the US's or Mexico's family
+function breaksColourRules(colours) {
+  const russia = hueOf(colours.RU);
+  if (russia.saturation >= GREY_SATURATION && russia.hue >= YELLOW_HUES[0] && russia.hue <= YELLOW_HUES[1]) return true;
+  if (colours.MX === colours.CA) return true;
+  return ['CA', 'US', 'MX'].some((code) => sameFamily(colours.GL, colours[code]));
+}
+
+const shuffled = (list, random) => {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+};
+
+/**
+ * Settings' "Randomise colours" (28 Dec 2026, the user's wish): the map style's seven country
+ * colours (`usual`, by token) handed round again, a colour for every country and UK nation
+ * (both ways, so splitting the UK later still fits). It's the seven colours that are shuffled,
+ * not the countries, so countries that touch still never share one. Antarctica's and the
+ * regions' own colours (in `current`, the design's) stay; a region with none wears its
+ * country's. Tried again until the map looks different and keeps the colour rules above.
+ */
+export function shuffledCountryColours(usual, current, random = Math.random) {
+  const own = cleanCountryColours(current);
+  const codes = [...new Set([...countriesOnMap(false), ...countriesOnMap(true)].map((place) => place.code))].filter(
+    (code) => code !== 'AQ' && !REGION_PARENT[code],
+  );
+  const kept = Object.fromEntries(Object.entries(own).filter(([code]) => code === 'AQ' || REGION_PARENT[code]));
+  let colours = {};
+  for (let tries = 0; tries < SHUFFLE_TRIES; tries += 1) {
+    const order = shuffled(VISIT_TOKENS, random);
+    colours = Object.fromEntries(codes.map((code) => [code, usual[order[pastelNumberFor(code) - 1]]]));
+    const changed = codes.some((code) => colours[code] !== (own[code] ?? usual[usualColourToken(code)]));
+    if (changed && !breaksColourRules(colours)) break;
+  }
+  return cleanCountryColours({ ...kept, ...colours });
+}
+
 /**
  * A colour token's value as "#rrggbb" (a colour picker takes nothing else), read where
  * `element` sits: the token as written when it's already that, else as the browser resolves it.

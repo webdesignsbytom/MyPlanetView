@@ -17,7 +17,9 @@ import { SETTINGS_SUBHEADING } from '@/components/map/settings/settingsLook';
 // (DesignCountryColoursDialog, put in <body>: the panels can slide away, and a dialog inside a
 // moved panel would move with it). `usual` holds the style's colours by token.
 // `saving`: a colour on its way, a small spinner by "Country colours" (SavingSpinner).
-function DesignCountryColours({ countries, usual, onChange, onResetAll, saving = false }) {
+// "Randomise colours" under "Choose colours" (28 Dec 2026, the user's wish): `onRandomise`
+// hands the style's colours round again (mapDesign.js shuffledCountryColours).
+function DesignCountryColours({ countries, usual, onChange, onResetAll, onRandomise, saving = false }) {
   const splitUk = useSplitUk();
   const [open, setOpen] = useState(false);
   const places = useMemo(() => colourablePlaces(splitUk), [splitUk]);
@@ -31,9 +33,12 @@ function DesignCountryColours({ countries, usual, onChange, onResetAll, saving =
         <SavingSpinner saving={saving} />
       </span>
       <span className='text-sm text-atlas-muted'>{coloured ? `${coloured} of ${places.length} coloured your way` : 'The map style’s own colours'}</span>
-      <span className='grid justify-start pt-1'>
+      <span className='grid justify-items-start gap-2 pt-1'>
         <Button small quiet ariaExpanded={open} onClick={() => setOpen(true)}>
           Choose colours
+        </Button>
+        <Button small quiet onClick={onRandomise} data-randomise-colours=''>
+          Randomise colours
         </Button>
       </span>
       {open
