@@ -16376,9 +16376,9 @@ export const LANDMARK_MODELS = [
     longitude: 12.33894,
     maps: ['IT'],
     landmark: 'Q11352141',
-    aspect: 1.5089,
-    size: 0.723,
-    anchor: [0.5, 0.5657],
+    aspect: 1.542,
+    size: 0.708,
+    anchor: [0.5, 0.5562],
     images: {
       160: new URL('../../assets/map/landmarkModels/venice-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/venice-320.webp', import.meta.url).href,

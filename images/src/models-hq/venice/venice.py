@@ -103,7 +103,6 @@ MATS = {
     'statue': stone('vnStatue', '#ede6d8', '#dfd7c7', rough=0.7),
     'tile': cavity(material('vnTile', '#b86a4b', 0.8, vary='#a75f44', vary_scale=1.0 / (2.0 * S), bump=0.1,
                             bump_scale=1.0 / (0.25 * S)), 0.008, 0.65),
-    'tileRidge': material('vnTileRidge', '#a85e43', 0.8),
     'rustic': cavity(ashlar('vnRustic', '#e2dccd', '#a39a89', '#d8d1c1', 1.2, 0.6, S), 0.015, 0.45),
     'iron': material('vnIron', '#44413c', 0.5, metallic=0.5),
     'gondola': material('vnGondola', '#28292d', 0.25, coat=0.6),
@@ -119,7 +118,7 @@ MATS = {
 MATS['domeLead'] = banded(material('vnDomeLead', '#97a0a5', 0.42, vary='#8b9499', vary_scale=1.0 / (3.0 * S), metallic=0.3),
                           'Z', 0.314 / (1.3 * S), strength=0.25)
 SETTS = cavity(ashlar('vnSetts', '#8d8983', '#6e6a65', '#86827c', 1.0, 0.5, S), 0.01, 0.6)
-LAGOON = material('vnLagoon', '#3f8781', 0.08, vary='#48918a', vary_scale=4.0, coat=0.6, bump=0.1, bump_scale=60.0)
+LAGOON = material('vnLagoon', '#2c5a51', 0.2, vary='#325f55', vary_scale=4.0, coat=0.3, bump=0.1, bump_scale=60.0)
 _turf = bpy.data.objects['turf']
 _turf.data.materials[0] = LAGOON
 _turf.data.materials[1] = hq.matte_twin(LAGOON)
@@ -927,7 +926,7 @@ def basilica_upper():
         wa = w + 0.7
         wo = wa + 0.8
         rc = wa / 2 + (7.0 if w > 7.0 else 4.6)
-        og = ogee(uc, wo, Z_US, rc, 10, f=0.68)
+        og = ogee(uc, wo, Z_US, rc, 10, f=0.68 if w > 7.0 else 0.5)
         poly = og + [(uc + wa / 2, Z_US)] + head(uc, wa, Z_US, 'round', 16)[::-1][1:-1] + [(uc - wa / 2, Z_US)]
         holes = [quad(uc - 1.6, 23.95, uc + 1.6, 26.0)] if w > 7.0 else []
         pierced('trim', x, y, nx, ny, -0.8, 0.28, poly, holes)
@@ -948,7 +947,7 @@ def basilica_upper():
                 pu, pz = og[i]
                 statue(*at(x, y, nx, ny, pu, 0.0), pz - 0.1, 1.8, face, 'angel')
         else:
-            for du, dz, rr in ((-1.2, 22.9, 0.42), (1.2, 22.9, 0.42), (0.0, 23.0, 0.5)):
+            for du, dz, rr in ((-1.0, 22.5, 0.35), (1.0, 22.5, 0.35), (0.0, 23.2, 0.45)):
                 K.blob('trim', *at(x, y, nx, ny, uc + du, 0.3), dz, rr, 1.4)
             statue(*at(x, y, nx, ny, uc, 0.0), apex - 0.2, 2.2, face, 'saint')
     # the tabernacles between the crowns: a pier, four posts round a saint, gablets, a crocketed pinnacle
@@ -1336,12 +1335,12 @@ def prisons():
     K.box('back', PX0 + 0.8, PY0 + 3.4, PX1, PY1, -0.2, 6.6)
     K.box('rustic', PX1 - 0.8, PY0 + 0.8, PX1, PY0 + 3.4, -0.2, 6.6)
     course_roof('tile', (PX0 - 0.3, PY0 - 0.3, PX1 + 0.3, PY1 + 0.3), None, 15.0, 5.8, 3.0, 6)
-    slope_rolls('tileRidge', (PX0 - 0.3, PY0 - 0.3), (PX1 + 0.3, PY0 - 0.3), (0.0, 1.0), 15.0, 5.8, 3.0, 0.45, w=0.15)
-    slope_rolls('tileRidge', (PX0 - 0.3, PY1 + 0.3), (PX0 - 0.3, PY0 - 0.3), (1.0, 0.0), 15.0, 5.8, 3.0, 0.45, w=0.15)
-    ridge_rolls('tileRidge', (PX0 - 0.3, PY0 - 0.3, PX1 + 0.3, PY1 + 0.3), 15.0, 5.8, 3.0, w=0.34)
+    slope_rolls('tile', (PX0 - 0.3, PY0 - 0.3), (PX1 + 0.3, PY0 - 0.3), (0.0, 1.0), 15.0, 5.8, 3.0, 0.45, w=0.15)
+    slope_rolls('tile', (PX0 - 0.3, PY1 + 0.3), (PX0 - 0.3, PY0 - 0.3), (1.0, 0.0), 15.0, 5.8, 3.0, 0.45, w=0.15)
+    ridge_rolls('tile', (PX0 - 0.3, PY0 - 0.3, PX1 + 0.3, PY1 + 0.3), 15.0, 5.8, 3.0, w=0.34)
     for cx_, cy_ in ((86.0, 10.0), (88.0, 30.0)):
         K.box('tile', cx_ - 0.5, cy_ - 0.4, cx_ + 0.5, cy_ + 0.4, 16.0, 19.3)
-        K.box('tileRidge', cx_ - 0.65, cy_ - 0.55, cx_ + 0.65, cy_ + 0.55, 19.3, 19.6)
+        K.box('tile', cx_ - 0.65, cy_ - 0.55, cx_ + 0.65, cy_ + 0.55, 19.3, 19.6)
 
 
 def segment_arc(xc, chord, rise_, z_spring, n=16):
