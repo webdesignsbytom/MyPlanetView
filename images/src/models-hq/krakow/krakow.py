@@ -82,6 +82,16 @@ ROLES = {
     'canvas': material('krCanvas', '#f2ecdf', 0.8, vary='#e6dfcf', vary_scale=1.0 / S),
     'flowers': mosaic('krFlowers', ((2, '#d8433b'), (2, '#f0c23a'), (1.5, '#e98fb4'), (1, '#9b59b6'), (1.2, '#f4f2ec'), (2, '#4f8a3a')), scale=240.0, mortar='#4f8a3a'),
     'lampGlass': material('krLampGlass', '#f6e7b4', 0.4),
+    'band': cavity(material('krBand', '#6f6a64', 0.85, vary='#7c766f', vary_scale=1.0 / (0.6 * S), bump=0.08, bump_scale=1.0 / (0.2 * S)), 0.01, 0.6),
+    'canvasG': material('krCanvasG', '#3f6d57', 0.8, vary='#376250', vary_scale=1.0 / S),
+    'planter': plain('krPlanter', '#5b4a37', '#4f4030'),
+    'shrub': material('krShrub', '#4e7f3a', 0.85, vary='#5f9145', vary_scale=1.0 / (0.5 * S)),
+    'bucket': material('krBucket', '#8f9ba4', 0.4, vary='#7f8b94', vary_scale=1.0 / S, metallic=0.5),
+    'fRed': material('krFRed', '#d8433b', 0.7), 'fYel': material('krFYel', '#f0c23a', 0.7), 'fPink': material('krFPink', '#ec93b8', 0.7),
+    'fWhite': material('krFWhite', '#f6f3ec', 0.7), 'fPurple': material('krFPurple', '#8e5bb5', 0.7), 'fOrange': material('krFOrange', '#ef8a2e', 0.7),
+    'horseW': material('krHorseW', '#ece7de', 0.7), 'horseB': material('krHorseB', '#6e4a31', 0.7), 'horseG': material('krHorseG', '#a8a29a', 0.7),
+    'carK': plain('krCarK', '#3a3633', '#332f2c', 0.45), 'hood': material('krHood', '#403b37', 0.6), 'seat': material('krSeat', '#7b5a3c', 0.7),
+    'wheel': material('krWheel', '#4a3d33', 0.6),
 }
 PALETTE = ['#e9c47e', '#f1e2c0', '#e3a58c', '#c8d7ad', '#b7cbe0', '#f1d3a6', '#e8b9b2', '#f5ecd9', '#dcc596', '#cfe1cf']
 for _k, _c in enumerate(PALETTE):
@@ -1199,12 +1209,8 @@ def square():
         K.box('wood', px - 0.6, py - 0.6, px + 0.6, py + 0.6, 0.7, 0.78)
         K.box('iron', px - 0.05, py - 0.05, px + 0.05, py + 0.05, -0.2, 0.72)
     fr = random.Random(9)
-    for sx, sy in STALLS:
-        K.box('wood', sx - 1.6, sy - 1.0, sx + 1.6, sy + 1.0, -0.3, 0.95)
-        for _ in range(14):
-            K.blob('flowers', sx + fr.uniform(-1.3, 1.3), sy + fr.uniform(-0.75, 0.75), 1.15 + fr.uniform(0.0, 0.25), fr.uniform(0.22, 0.34))
-        K.box('iron', sx - 0.05, sy - 0.05, sx + 0.05, sy + 0.05, 0.9, 3.0)
-        K.polygon_roof('canvas', [(sx + 2.3 * math.cos(a), sy + 2.3 * math.sin(a)) for a in (math.pi / 8 + j * math.pi / 4 for j in range(8))], (sx, sy, 3.65), 2.9)
+    for k, (sx, sy) in enumerate(STALLS):
+        flower_stall(sx, sy, fr, 'canvasG' if k % 2 else 'canvas')
     for lx, ly in LAMPS:
         K.lamp(lx, ly, 4.2)
 
@@ -1217,14 +1223,153 @@ def south_row():
         x += w
 
 
+FLOWERS = ('fRed', 'fYel', 'fPink', 'fWhite', 'fPurple', 'fOrange')
+
+
+def octo(x, y, r, n=8):
+    return [(x + r * math.cos(2 * math.pi * (k + 0.5) / n), y + r * math.sin(2 * math.pi * (k + 0.5) / n)) for k in range(n)]
+
+
+def flower_stall(sx, sy, fr, canvas):
+    """A flower seller's stall: a stand stepping up in three tiers, rows of zinc buckets on each with their bunches, more buckets on
+    the setts before it, a big umbrella over it."""
+    K.box('wood', sx - 1.7, sy - 0.2, sx + 1.7, sy + 1.2, -0.3, 0.45)
+    K.box('wood', sx - 1.7, sy + 0.4, sx + 1.7, sy + 1.2, 0.4, 0.85)
+    K.box('wood', sx - 1.7, sy + 0.85, sx + 1.7, sy + 1.2, 0.8, 1.25)
+    for yy, zz in ((sy + 0.1, 0.45), (sy + 0.62, 0.85), (sy + 1.02, 1.25), (sy - 0.75, 0.0)):
+        for k in range(5):
+            bx = sx - 1.36 + 0.68 * k + fr.uniform(-0.06, 0.06)
+            K.solid('bucket', octo(bx, yy, 0.17), zz - 0.05, zz + 0.38)
+            role = FLOWERS[fr.randrange(len(FLOWERS))]
+            for _ in range(3):
+                K.blob(role, bx + fr.uniform(-0.12, 0.12), yy + fr.uniform(-0.1, 0.1), zz + 0.55 + fr.uniform(0.0, 0.15), fr.uniform(0.15, 0.21))
+            K.blob('shrub', bx, yy, zz + 0.42, 0.16)
+    K.box('iron', sx - 0.05, sy + 0.5, sx + 0.05, sy + 0.6, 1.2, 3.1)
+    K.solid(canvas, octo(sx, sy + 0.4, 2.5), 2.75, 2.92)
+    K.polygon_roof(canvas, octo(sx, sy + 0.4, 2.55), (sx, sy + 0.4, 3.7), 2.9)
+
+
+def garden(cx, cy, ang, w, d, canvas, seed):
+    """A café garden on the setts: a wooden deck, low planters with their shrubs round its front and ends, big square parasols,
+    tables and chairs under them."""
+    ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    rr = random.Random(seed)
+
+    def P(u, v):
+        return (cx + u * ca - v * sa, cy + u * sa + v * ca)
+
+    def rect(role, u0, v0, u1, v1, z0, z1):
+        K.solid(role, [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)], z0, z1)
+
+    rect('wood', -w / 2, -d / 2, w / 2, d / 2, -0.25, 0.14)
+    for u0, v0, u1, v1 in ((-w / 2, -d / 2, w / 2, -d / 2 + 0.55), (-w / 2, -d / 2 + 0.6, -w / 2 + 0.55, d / 2 - 0.4),
+                           (w / 2 - 0.55, -d / 2 + 0.6, w / 2, d / 2 - 0.4)):
+        rect('planter', u0, v0, u1, v1, 0.1, 0.72)
+        n = max(1, round(max(u1 - u0, v1 - v0) / 0.75))
+        for k in range(n):
+            t = (k + 0.5) / n
+            x, y = P(u0 + (u1 - u0) * t, v0 + (v1 - v0) * t) if u1 - u0 > v1 - v0 else P((u0 + u1) / 2, v0 + (v1 - v0) * t)
+            if u1 - u0 > v1 - v0:
+                x, y = P(u0 + (u1 - u0) * t, (v0 + v1) / 2)
+            K.blob('shrub' if rr.random() < 0.75 else FLOWERS[rr.randrange(len(FLOWERS))], x, y, 0.9, 0.36)
+    m = 2 if w < 10 else 3
+    for j in range(m):
+        pu = -w / 2 + w * (j + 0.5) / m
+        x, y = P(pu, 0.3)
+        K.box('iron', x - 0.07, y - 0.07, x + 0.07, y + 0.07, 0.1, 2.75)
+        h = min(1.9, w / (2 * m) + 0.15)
+        sq = [P(pu - h, 0.3 - h), P(pu + h, 0.3 - h), P(pu + h, 0.3 + h), P(pu - h, 0.3 + h)]
+        K.solid(canvas, sq, 2.45, 2.66)
+        K.polygon_roof(canvas, sq, (x, y, 3.3), 2.64)
+        for du in (-0.85, 0.85):
+            tx, ty = P(pu + du, 0.3)
+            K.solid('white', octo(tx, ty, 0.42), 0.74, 0.8)
+            K.box('iron', tx - 0.05, ty - 0.05, tx + 0.05, ty + 0.05, 0.12, 0.76)
+            for dv in (-0.7, 0.7):
+                qx, qy = P(pu + du, 0.3 + dv)
+                K.solid('iron', octo(qx, qy, 0.22, 4), 0.42, 0.48)
+                bx, by = P(pu + du, 0.3 + dv * 1.3)
+                K.solid('iron', octo(bx, by, 0.2, 4), 0.42, 0.92)
+
+
+def cafes():
+    for (cx, cy, ang), w, canvas in GARDENS:
+        garden(cx, cy, ang, w, 5.0, canvas, int(37 * cx + 11 * cy))
+
+
+def carriage(horse, body):
+    def dorozka():
+        """A dorożka waiting for its fare: the carriage with its folded hood and seats, spoked wheels on their axles, the driver's box
+        and lamps, two horses in the shafts."""
+        K.box(body, -0.7, -0.9, 0.7, 1.45, 0.75, 1.3)
+        K.box(body, -0.7, -1.25, 0.7, -0.85, 0.75, 1.62)
+        K.box(body, -0.62, -1.75, 0.62, -1.2, 1.3, 1.78)
+        K.box('seat', -0.58, -1.7, 0.58, -1.25, 1.75, 1.88)
+        K.box('seat', -0.62, 0.35, 0.62, 1.15, 1.28, 1.48)
+        K.box('seat', -0.62, 1.1, 0.62, 1.35, 1.28, 1.95)
+        side = Face(-0.72, 0.0, -0.72, 1.0)
+        hood = [(1.3 + 0.8 * math.cos(math.radians(a)), 1.3 + 0.8 * math.sin(math.radians(a))) for a in range(0, 125, 15)] + [(1.3, 1.3)]
+        side.prism('hood', hood, -1.44, 0.0)
+        for sx in (-0.78, 0.78):
+            K.blob('gold', sx, -1.3, 1.75, 0.1)
+        for yc, r in ((-0.55, 0.5), (1.05, 0.68)):
+            for xw in (-0.86, 0.86):
+                f = Face(xw, 0.0, xw, 1.0)
+                plate(K.bm('wheel'), f.F, circle(yc, r, r), [circle(yc, r, r - 0.07)], -0.04, 0.04)
+                f.prism('wheel', circle(yc, r, 0.11, 12), -0.07, 0.07)
+                for k in range(10):
+                    a = 2 * math.pi * k / 10
+                    strip(f, 'wheel', (yc, r), (yc + (r - 0.04) * math.cos(a), r + (r - 0.04) * math.sin(a)), 0.04, -0.02, 0.02)
+            beam('iron', (-0.86, yc, r), (0.86, yc, r), 0.07)
+        for sx in (-0.95, 0.95):
+            beam('wood', (sx * 0.5, -1.0, 0.95), (sx, -4.3, 1.3), 0.07)
+        for hx in (-0.45, 0.45):
+            for lx, ly in ((-0.13, -2.35), (0.13, -2.35), (-0.13, -3.75), (0.13, -3.75)):
+                K.box(horse, hx + lx - 0.06, ly - 0.06, hx + lx + 0.06, ly + 0.06, 0.0, 1.15)
+            for ly, z, r in ((-2.45, 1.38, 0.4), (-2.95, 1.36, 0.42), (-3.45, 1.4, 0.4), (-3.85, 1.62, 0.3), (-4.05, 1.9, 0.24), (-4.2, 2.08, 0.2),
+                             (-4.42, 1.98, 0.17), (-4.55, 1.86, 0.13)):
+                K.blob(horse, hx, ly, z, r)
+            K.blob(horse, hx, -2.05, 1.15, 0.14, 1.6)
+            K.blob('carK', hx, -3.72, 1.62, 0.33, 0.6)
+    return dorozka
+
+
+def paving():
+    """The square's darker granite bands laid in a grid over the setts, lined up with the Cloth Hall."""
+    a = math.radians(HALL[2])
+    d, n = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
+    for fam, (p, q, top) in enumerate(((d, n, 0.03), (n, d, 0.045))):
+        for k in range(-8, 9):
+            c = 10.0 * k + (HALL[1] * q[1] + HALL[0] * q[0]) % 10.0
+            L = math.sqrt(max(0.0, 85.0 ** 2 - c * c)) - 0.6
+            if L < 3.0:
+                continue
+            ends = [(c * q[0] + sgn * L * p[0], c * q[1] + sgn * L * p[1]) for sgn in (-1, 1)]
+            (ax, ay), (bx, by) = ends
+            K.solid('band', [(ax - 0.32 * q[0], ay - 0.32 * q[1]), (bx - 0.32 * q[0], by - 0.32 * q[1]), (bx + 0.32 * q[0], by + 0.32 * q[1]),
+                             (ax + 0.32 * q[0], ay + 0.32 * q[1])], -0.2, top)
+
+
 # ------------------------------------------------------------------ the scene: where each stands on the plan (metres; x south, y east)
 YH = 24.0                                       # the houses' fronts
 HALL, MARYS, TOWER, ADALBERT, POET = (-8.0, -44.0, 16.0), (-44.0, -10.0, 14.0), (34.0, -68.0, 10.0), (60.0, -36.0, 12.0), (-64.0, -26.0, 16.0)
 PARASOLS = ((-22.0, 18.5), (-15.0, 18.5), (-4.0, 18.0), (3.0, 18.0), (17.0, 18.5), (24.0, 18.5), (38.0, 18.0), (45.0, 18.0), (52.0, 18.0),
-            (59.0, 18.0), (-30.0, -76.0), (-23.0, -77.5), (-10.0, -77.0), (-3.0, -77.5), (4.0, -77.0), (11.0, -76.0))
+            (59.0, 18.0))
 SOUTH = (66.0, 20.0, -90.0)
-STALLS = ((-64.0, -48.0), (-74.0, -40.0), (-77.0, -29.0))
-LAMPS = ((-16.0, -71.0), (18.0, -73.0), (-38.0, -73.0), (-12.0, 14.0), (12.0, 14.0), (34.0, 15.0), (-52.0, -30.0), (48.0, -10.0))
+STALLS = ((-64.0, -49.0), (-71.5, -42.0), (-77.5, -33.0))
+
+
+def hall_front(t, out):
+    """A spot `out` metres before the Cloth Hall's front arcade, t metres along it from its middle, and the hall's turn."""
+    a = math.radians(HALL[2])
+    return (HALL[0] + t * math.cos(a) + (13.0 + out) * math.sin(a), HALL[1] + t * math.sin(a) - (13.0 + out) * math.cos(a), HALL[2])
+
+
+GARDENS = ((hall_front(-32.0, 8.0), 9.0, 'canvas'), (hall_front(-18.0, 8.0), 9.0, 'canvasG'), (hall_front(12.0, 8.0), 9.0, 'canvas'),
+           (hall_front(24.0, 8.0), 8.0, 'canvasG'), (hall_front(-10.0, 18.0), 10.0, 'canvasG'), (hall_front(6.0, 18.0), 10.0, 'canvas'),
+           ((56.0, -56.0, 10.0), 9.0, 'canvas'))
+CARRIAGES = (((-24.0, 5.0), 'horseW', 'carK'), ((-24.0, 14.0), 'horseB', 'trim'), ((-24.0, 23.0), 'horseG', 'carK'))
+LAMPS = (hall_front(-25.0, 8.0)[:2], hall_front(-6.0, 8.0)[:2], hall_front(18.0, 8.0)[:2], hall_front(-2.0, 18.0)[:2], (-12.0, 14.0), (12.0, 14.0), (34.0, 15.0), (-52.0, -30.0), (48.0, -10.0))
 
 src = import_model('nepomuk', 'mickiewiczFigure')
 stand_sourced(src, cut=0.2, turn=0.0, height=S, z=0.0, mat=ROLES['bronze'], report=False)
@@ -1238,6 +1383,14 @@ placed(adalbert, *ADALBERT)
 placed(monument, *POET, grow=1.4)
 placed(square, 0.0, 0.0, 0.0)
 placed(south_row, *SOUTH)
+placed(cafes, 0.0, 0.0, 0.0)
+placed(paving, 0.0, 0.0, 0.0)
+CAR_SPOTS = []
+for (lx, ly), horse, body in CARRIAGES:                                       # along St Mary's north side, facing the square
+    a = math.radians(MARYS[2])
+    x, y = MARYS[0] + lx * math.cos(a) - ly * math.sin(a), MARYS[1] + lx * math.sin(a) + ly * math.cos(a)
+    placed(carriage(horse, body), x, y, MARYS[2])
+    CAR_SPOTS.append((x, y))
 
 
 # ------------------------------------------------------------------ visitors on the square
@@ -1255,16 +1408,32 @@ def clear_of_buildings(x, y):
         return False
     if in_box(x, y, ADALBERT, -7.0, 7.0, -3.0, 20.0) or in_box(x, y, MARYS, -20.0, 19.0, -7.0, 70.0) or in_box(x, y, POET, -9.0, 9.0, -9.0, 9.0):
         return False
-    return all(math.hypot(x - a, y - b) > 3.6 for a, b in STALLS + PARASOLS)
+    if any(in_box(x, y, g, -w / 2 - 0.8, w / 2 + 0.8, -3.3, 3.3) for g, w, _ in GARDENS):
+        return False
+    if any(in_box(x, y, (cx, cy, MARYS[2]), -1.8, 1.8, -5.4, 2.4) for cx, cy in CAR_SPOTS):
+        return False
+    return all(math.hypot(x - a, y - b) > 3.2 for a, b in STALLS + PARASOLS)
 
 
 prng = random.Random(1257)
-SPOTS = []
-for _ in range(4000):
-    x, y = prng.uniform(-88.0, 88.0), prng.uniform(-88.0, 24.0)
-    if clear_of_buildings(x, y) and all(math.hypot(x - a, y - b) > 3.0 for a, b in SPOTS):
-        SPOTS.append((x, y))
-    if len(SPOTS) >= 46:
+SPOTS, HEADS = [], []
+for cx, cy in CAR_SPOTS:                                                      # the drivers by their carriages
+    a = math.radians(MARYS[2])
+    SPOTS.append((cx + 1.7 * math.cos(a) + 1.0 * math.sin(a), cy + 1.7 * math.sin(a) - 1.0 * math.cos(a)))
+for _ in range(8000):
+    x, y = prng.uniform(-86.0, 86.0), prng.uniform(-86.0, 24.0)
+    if not clear_of_buildings(x, y) or any(math.hypot(x - a, y - b) < 4.5 for a, b in HEADS):
+        continue
+    group = []
+    for j in range(prng.choice((1, 2, 2, 3, 3, 3, 4, 5))):
+        a, r = prng.uniform(0.0, 2 * math.pi), (0.0 if j == 0 else prng.uniform(0.75, 1.5))
+        gx, gy = x + r * math.cos(a), y + r * math.sin(a)
+        if clear_of_buildings(gx, gy) and all(math.hypot(gx - p, gy - q) > 0.72 for p, q in SPOTS + group):
+            group.append((gx, gy))
+    if group:
+        HEADS.append((x, y))
+        SPOTS += group
+    if len(SPOTS) >= 110:
         break
 K = Kit(PL)
 K.people(SPOTS, PL.people_scale(1.5), seed=5)

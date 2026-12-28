@@ -130,6 +130,20 @@ describe('MapDesignSection', () => {
     expect(e.change).toHaveBeenCalledWith({ countries: {} });
   });
 
+  it('randomises the countries’ colours with a button under "Choose colours", the same size and look', () => {
+    const e = editor();
+    useMapDesignEditor.mockReturnValue(e);
+    open();
+    const button = screen.getByText('Randomise colours').closest('button');
+    expect(button.className).toBe(screen.getByText('Choose colours').className);
+    fireEvent.click(button);
+    expect(e.change).toHaveBeenCalledTimes(1);
+    const { countries } = e.change.mock.calls[0][0];
+    // Every country gets one; Antarctica keeps the style's ice
+    expect(Object.keys(countries)).toEqual(expect.arrayContaining(['FR', 'RU', 'US', 'GB']));
+    expect(countries.AQ).toBeUndefined();
+  });
+
   it('hands the picture to the editor, and locks uploads for an unverified address', () => {
     const e = editor();
     useMapDesignEditor.mockReturnValue(e);

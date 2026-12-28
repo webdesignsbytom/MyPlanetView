@@ -37,7 +37,7 @@ function DesignCountryColours({ countries, usual, onChange, onResetAll, onRandom
         <Button small quiet ariaExpanded={open} onClick={() => setOpen(true)}>
           Choose colours
         </Button>
-        <Button small quiet onClick={onRandomise} data-randomise-colours=''>
+        <Button small quiet onClick={onRandomise}>
           Randomise colours
         </Button>
       </span>

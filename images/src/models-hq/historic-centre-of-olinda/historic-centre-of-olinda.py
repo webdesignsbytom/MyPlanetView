@@ -115,13 +115,13 @@ SIDE_A = [-90.0, -45.0, 0.0, 45.0, 90.0, 135.0, 180.0, 225.0]
 SIDE_E = [0.0, 0.0, 0.0, 3.0, 3.0, 3.0, 0.0, 0.0]       # the plateau reaches further back
 SIDE_N = [(math.cos(math.radians(a)), math.sin(math.radians(a))) for a in SIDE_A]
 HOUSE_J = (0, 1, 6, 7)                                # the sides lined with houses
-R0, D, ST = 16.0, 7.0, 3.5                            # the plateau's reach, a house's depth, a street's width
+R0, D, ST = 16.0, 7.6, 2.9                            # the plateau's reach, a house's depth, a street's width
 P = D + ST
 ROWS = [R0 + k * P for k in range(4)]                 # each row of houses' back line
-LEV = [12.5, 9.4, 6.3, 3.2, 0.3]                      # the plateau, then each row and the street in front of it
+LEV = [15.1, 11.4, 7.7, 4.0, 0.3]                      # the plateau, then each row and the street in front of it
 LADEIRAS = [-22.5, -67.5, -112.5, -157.5]
 LAD_U = [(math.cos(math.radians(b)), math.sin(math.radians(b))) for b in LADEIRAS]
-WL = 4.6
+WL = 4.0
 T225, C225 = math.tan(math.radians(22.5)), math.cos(math.radians(22.5))
 RAMP = [(R0, LEV[0])] + [(ROWS[k] + D + ST / 2, LEV[k + 1]) for k in range(4)]
 Z = LEV[0]
@@ -194,7 +194,7 @@ def pick(z, nzl, x, y):
         return PAVE
     if lad(mx, my)[0] < WL / 2 + 0.3:
         return COBBLE
-    if j == 0 and rho < ROWS[0] + D + ST / 2:
+    if j == 0 and rho < ROWS[0] + D + ST / 2 and abs(mx - C[0]) < 4.4:
         return COBBLE
     if j in HOUSE_J:
         for k in range(4):
@@ -876,7 +876,7 @@ def fits(F, u0, u1, zf):
     """Whether a house stands clear of the rim, its front and its street still on its own terrace."""
     for uu in (u0, u1):
         for vv in (-D / 2, D / 2):
-            if math.hypot(*lp_m(F, uu, vv)) > REACH - 3.6:
+            if math.hypot(*lp_m(F, uu, vv)) > REACH - 2.9:
                 return False
         if hm(*lp_m(F, uu, D / 2)) < zf - 0.2 or hm(*lp_m(F, uu, D / 2 + 1.5)) < zf - 0.6:
             return False
@@ -891,7 +891,7 @@ for k in range(4):
         if k == 0 and j == 0:
             continue
         F = side_frame(j, R_ + D / 2)
-        ulim = T225 * R_ - (WL / 2 + 0.45) / C225
+        ulim = T225 * (R_ + 0.35 * D) - (WL / 2 + 0.45) / C225
         u = -ulim
         prev = None
         while u < ulim - 3.6:
@@ -1096,7 +1096,7 @@ def plantable(x, y, m):
         return False
     if lad(x, y)[0] < WL / 2 + 0.9 + m * 0.3:
         return False
-    if j == 0 and rho < ROWS[0] + D + ST / 2 + 1.0:
+    if j == 0 and rho < ROWS[0] + D + ST / 2 + 1.0 and abs(x - C[0]) < 6.0:
         return False
     if j in HOUSE_J and any(ROWS[k] + D - 0.6 < rho < ROWS[k] + P + 0.4 for k in range(4)):
         return False
@@ -1188,9 +1188,9 @@ cands = []
 for k in range(4):                                    # coconut palms in the yards beside the ladeiras, and on the flanks
     for j in HOUSE_J:
         F = side_frame(j, ROWS[k] + D - 1.8)
-        ulim = T225 * ROWS[k] - (WL / 2 + 0.45) / C225
+        ulim = T225 * (ROWS[k] + 0.35 * D) - (WL / 2 + 0.45) / C225
         for s in (-1, 1):
-            cands.append(lp_m(F, s * (ulim + 1.6), 0.0))
+            cands.append(lp_m(F, s * (ulim + 1.0), 0.0))
 cands += [(tr.uniform(-REACH, REACH), tr.uniform(-REACH, REACH)) for _ in range(400)]
 for x, y in cands:
     if len(PALMS) >= 26:

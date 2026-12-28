@@ -127,6 +127,41 @@ test('the owner colours a country, the names and the grid; the map keeps them', 
   await expect.poll(() => tokenOnMap(page, '--map-names')).toBe('#ffffff');
 });
 
+// "Randomise colours" (28 Dec 2026, the user's wish): the style's own colours handed round again
+test('the owner randomises the country colours; countries that share a colour still do', async ({ page }) => {
+  await openMap(page);
+  const codes = ['FR', 'FI', 'ES', 'US', 'SO', 'MX', 'CA'];
+  const fills = async () => Object.fromEntries(await Promise.all(codes.map(async (code) => [code, await placeFill(page, code)])));
+  const before = await fills();
+  // France and Finland share a colour, as do the US and Somalia; Spain is France's neighbour
+  expect(before.FR).toBe(before.FI);
+  expect(before.US).toBe(before.SO);
+
+  const { settings, editor } = await openDesign(page);
+  await editor.getByRole('button', { name: 'Randomise colours' }).click();
+  // Switched on, every country coloured, and saved
+  await expect(designed(page)).toHaveCount(1);
+  await expect(editor.getByText(/^\d+ of \d+ coloured your way$/)).toBeVisible();
+  await expect(editor).toHaveAttribute('data-design-status', 'saved');
+  await expect.poll(() => savedCountry(page, 'RU')).toMatch(/^#[0-9a-f]{6}$/);
+
+  const first = await fills();
+  expect(codes.some((code) => first[code] !== before[code])).toBe(true);
+  expect(first.FR).toBe(first.FI);
+  expect(first.US).toBe(first.SO);
+  expect(first.FR).not.toBe(first.ES);
+  expect(first.MX).not.toBe(first.CA);
+
+  // Again: another mix
+  await editor.getByRole('button', { name: 'Randomise colours' }).click();
+  await expect(editor).toHaveAttribute('data-design-status', 'saved');
+  await expect.poll(async () => {
+    const second = await fills();
+    return codes.some((code) => second[code] !== first[code]);
+  }).toBe(true);
+  await closeSettings(settings);
+});
+
 test('a picture of the owner’s fills the sea, replaced or removed; a share link shows the design', async ({ page }) => {
   await openMap(page);
   const { settings, editor } = await openDesign(page);

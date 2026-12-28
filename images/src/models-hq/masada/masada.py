@@ -1126,37 +1126,49 @@ cylinder('bullwheel', M['steel'], 3.2 * S, 0.6 * S, PL.p(*FS(4.0, 0.0), VC_Z + 7
 
 # ------------------------------------------------------------------ the visitor centre: the hall, glazed behind its piers, the shaded plaza
 VZ = VC_Z
-def he(e):
-    return 192.0 + (e - 274.5) * 0.88
+E0, E1, N0, N1 = 192.0, 214.0, -170.0, -134.0                       # the hall: stone walls, tall windows set back in them
+K.box('concrete', E0 - 0.5, N0 - 0.5, E1 + 0.5, N1 + 0.5, VZ - 1.0, VZ + 0.5)
 
 
-def hn(n):
-    return -170.0 + (n + 151.5) * 0.766
+def hall_wall(fixed, out, a0, a1, centres, along_e, door=None):
+    """One wall of the hall, its outer face at `fixed`, `out` the way out (+1 or -1): solid below and above
+    the windows, piers between them, the glass 0.8 back from the face, a sill standing out under each."""
+    def bx(role, u0, u1, d0, d1, z0, z1):
+        f0, f1 = sorted((fixed - out * d0, fixed - out * d1))
+        if along_e:
+            K.box(role, u0, f0, u1, f1, VZ + z0, VZ + z1)
+        else:
+            K.box(role, f0, u0, f1, u1, VZ + z0, VZ + z1)
+    if door is None:
+        bx('clad', a0, a1, 0.0, 1.2, 0.5, 1.2)
+    else:
+        bx('clad', a0, door - 1.1, 0.0, 1.2, 0.5, 1.2)
+        bx('clad', door + 1.1, a1, 0.0, 1.2, 0.5, 1.2)
+        bx('window', door - 1.1, door + 1.1, 0.8, 1.0, 0.5, 1.2)
+    bx('clad', a0, a1, 0.0, 1.2, 8.6, 10.7)
+    edges = [a0] + [e for c in centres for e in (c - 1.1, c + 1.1)] + [a1]
+    for k in range(0, len(edges), 2):
+        bx('clad', edges[k], edges[k + 1], 0.0, 1.2, 1.2, 8.6)
+    for c in centres:
+        bx('window', c - 1.1, c + 1.1, 0.8, 1.0, 1.2, 8.6)
+        bx('steel', c - 1.1, c + 1.1, 0.72, 1.06, 5.5, 5.7)
+        if c != door:
+            bx('concrete', c - 1.35, c + 1.35, -0.32, 0.9, 1.0, 1.25)
+        bx('concrete', c - 1.25, c + 1.25, -0.12, 0.6, 8.6, 8.85)
 
 
-
-
-def hb(role, e0, n0, e1, n1, z0, z1):
-    K.box(role, he(e0), hn(n0), he(e1), hn(n1), z0, z1)
-
-
-hb('concrete', 274.5, -151.5, 299.5, -104.5, VZ - 1.0, VZ + 0.5)
-hb('clad', 297.0, -150.0, 298.4, -106.0, VZ + 0.5, VZ + 10.7)
-hb('clad', 277.0, -107.4, 298.4, -106.0, VZ + 0.5, VZ + 10.7)
-hb('clad', 277.0, -150.0, 298.4, -148.6, VZ + 0.5, VZ + 10.7)
-hb('window', 279.0, -148.6, 279.4, -107.4, VZ + 0.5, VZ + 10.6)
-for k in range(15):
-    n_ = -148.0 + 2.9 * k
-    hb('steel', 278.6, n_ - 0.16, 279.2, n_ + 0.16, VZ + 0.5, VZ + 10.6)
-hb('concrete', 278.3, -148.6, 279.2, -107.4, VZ + 5.2, VZ + 5.9)
-for k in range(6):
-    n_ = -147.0 + 8.0 * k
-    hb('concrete', 276.3, n_ - 0.45, 277.2, n_ + 0.45, VZ + 0.5, VZ + 10.7)
-ROOF = [(he(275.0), hn(-151.6)), (he(299.4), hn(-151.6)), (he(299.4), hn(-104.4)), (he(275.0), hn(-104.4))]
-K.solid('concrete', ROOF, VZ + 10.7, VZ + 11.9)
-K.band('clad', ROOF, VZ + 10.9, VZ + 11.6, 0.3)
-for e0, n0 in ((283.0, -140.0), (290.0, -120.0)):
-    hb('concrete', e0, n0, e0 + 4.0, n0 + 6.0, VZ + 11.8, VZ + 13.6)
+hall_wall(N1, 1.0, E0, E1, (195.5, 200.5, 205.5, 210.5), True)
+hall_wall(N0, -1.0, E0, E1, (195.5, 200.5, 205.5, 210.5), True)
+hall_wall(E1, 1.0, N0 + 1.2, N1 - 1.2, (-164.0, -157.5, -151.0, -144.5, -138.0), False)
+hall_wall(E0, -1.0, N0 + 1.2, N1 - 1.2, (-164.0, -157.5, -151.0, -144.5, -138.0), False, door=-151.0)
+K.box('concrete', E0 - 4.0, -155.0, E0 - 0.02, -147.0, VZ + 5.8, VZ + 6.4)    # the canopy over the door
+for n_ in (-154.5, -147.5):
+    K.box('steel', E0 - 3.7, n_ - 0.15, E0 - 3.4, n_ + 0.15, VZ + 0.5, VZ + 5.6)
+ROOF = [(E0 - 0.4, N0 - 0.4), (E1 + 0.4, N0 - 0.4), (E1 + 0.4, N1 + 0.4), (E0 - 0.4, N1 + 0.4)]
+K.solid('concrete', ROOF, VZ + 10.7, VZ + 11.6)
+K.band('clad', ROOF, VZ + 10.5, VZ + 12.4, 0.35)
+for e0, n0 in ((198.0, -162.0), (205.0, -146.0)):
+    K.box('concrete', e0, n0, e0 + 4.0, n0 + 5.0, VZ + 11.5, VZ + 13.4)
 
 
 # ------------------------------------------------------------------ the Roman camps and the siege wall: low walls of stone in relief
