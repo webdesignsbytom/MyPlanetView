@@ -454,7 +454,7 @@ def world_h(x, y):
 
 
 # ------------------------------------------------------------------ the lines: the Wall, the path, the field walls
-WALL_U = (-27.0, 26.5)
+WALL_U = (-27.0, 27.5)
 WALL_PTS = [(u, VF(u) + WD) for u in (WALL_U[0] + 0.25 * k for k in range(int((WALL_U[1] - WALL_U[0]) / 0.25) + 1))]
 WALL_KD = kd(WALL_PTS)
 
@@ -471,6 +471,11 @@ def path_line():
             hold = 1.0 - sst(MA + 0.8, MA + 5.0, abs(a))
             b = b + (MB + 2.4 - b) * hold
             u, v = mc(a, b)
+        a, b = tr_ab(u, v)
+        if abs(a) < 6.5:                                     # and round the turret's footings
+            hold = 1.0 - sst(3.6, 6.5, abs(a))
+            b = b + (6.9 - b) * hold
+            u, v = tr(a, b)
         if math.hypot(u, v) < 36.0:
             pts.append((u, v))
     return pts
@@ -480,7 +485,7 @@ PATH_PTS = path_line()
 PATH_KD = kd(PATH_PTS)
 ROAD_PTS = [mc(0.0, -1.6 + 0.25 * k) for k in range(int((MB + 2.4 + 1.6) / 0.25) + 1)]   # through the milecastle's gates
 ROAD_KD = kd(ROAD_PTS)
-TRACK_CTRL = [(-31.5, -21.0), (-24.0, -21.5), (-16.0, -20.8), (-9.0, -19.5), (-5.5, -16.0)]
+TRACK_CTRL = [(-31.5, -21.0), (-24.0, -21.5), (-16.0, -20.8), (-10.0, -19.8), (-6.5, -17.0)]
 TRACK_PTS = resample(TRACK_CTRL, 0.25)[0]
 TRACK_KD = kd(TRACK_PTS)
 
@@ -817,6 +822,12 @@ def masonry(pts, W, courses, seed, ch=0.4, ruin=(True, True), piers=(False, Fals
     if cur:
         runs.append(cur)
     turf_on = [mnoise.noise(Vector((i * ln.ds * 0.09, seed * 3.1, 2.0))) > 0.5 - turf for i in range(n)]
+
+    def on_pier(s):
+        return (piers[0] and s < plen[0] + 0.15) or (piers[1] and s > ln.L - plen[0] - 0.15)
+    for i in range(n):
+        if on_pier(i * ln.ds):
+            turf_on[i] = False
     for run in runs:
         b = len(OV)
         for i in run:
@@ -833,7 +844,7 @@ def masonry(pts, W, courses, seed, ch=0.4, ruin=(True, True), piers=(False, Fals
         OF.append((e + 3, e + 2, e + 1, e))
     for i in range(0, n, 2):
         s = i * ln.ds
-        if tops[i] == 0 or (turf_on[i] and tops[i] == courses):
+        if tops[i] == 0 or (turf_on[i] and tops[i] == courses) or on_pier(s):
             continue
         u, v, nu, nv = ln.at(s)
         for _k in range(3):
@@ -925,8 +936,8 @@ def arc(ca, cb, a0, a1, n=10):
     return [(ca + RC * math.cos(a0 + (a1 - a0) * k / n), cb + RC * math.sin(a0 + (a1 - a0) * k / n)) for k in range(n + 1)]
 
 
-east = [(-A_, b_wall(-A_) + 0.3), (-A_, B_ - RC)] + arc(-A_ + RC, B_ - RC, math.pi, 1.5 * math.pi)[1:] + [(-GATE, B_)]
-west = [(GATE, B_)] + arc(A_ - RC, B_ - RC, 1.5 * math.pi, 2 * math.pi)[:-1] + [(A_, B_ - RC), (A_, b_wall(A_) + 0.3)]
+east = [(-A_, b_wall(-A_) + 0.3), (-A_, B_ - RC)] + arc(-A_ + RC, B_ - RC, math.pi, 0.5 * math.pi)[1:] + [(-GATE, B_)]
+west = [(GATE, B_)] + arc(A_ - RC, B_ - RC, 0.5 * math.pi, 0.0)[:-1] + [(A_, B_ - RC), (A_, b_wall(A_) + 0.3)]
 masonry([mc(a, b) for a, b in east], MWW, 4, 21, ruin=(False, False), piers=(False, True), turf=0.25, low=0.15)
 masonry([mc(a, b) for a, b in west], MWW, 4, 22, ruin=(False, False), piers=(True, False), turf=0.25, low=0.15)
 threshold(*mc(-GATE, B_), *mc(GATE, B_), MWW + 0.1, rng)
@@ -942,17 +953,6 @@ for sgn, seed in ((-1.0, 31), (1.0, 33)):
         masonry([mc(a, b) for a, b in side], 0.7, 2, seed * 10 + k, ch=0.34, ruin=(False, False), turf=0.0, low=0.4, tail=0.3)
 
 # Turret 39a's footings, recessed into the Wall's south side on Peel Crags (its doorway in the south wall)
-TU = 22.4
-tt = (1.0, dVF(TU))
-tl_ = math.hypot(*tt)
-TT, TN = (tt[0] / tl_, tt[1] / tl_), (-tt[1] / tl_, tt[0] / tl_)
-TO = (TU, VF(TU) + WD)
-
-
-def tr(a, b):
-    return TO[0] + a * TT[0] + b * TN[0], TO[1] + a * TT[1] + b * TN[1]
-
-
 for k, side in enumerate(([(-2.6, 0.9), (-2.6, 4.6)], [(-3.0, 4.2), (0.4, 4.2)], [(1.6, 4.2), (3.0, 4.2)], [(2.6, 4.6), (2.6, 0.9)])):
     masonry([tr(a, b) for a, b in side], 0.95, 3, 60 + k, ch=0.36, ruin=(False, False), turf=0.0, low=0.5, tail=0.3)
 
@@ -990,18 +990,18 @@ emit('hwTurfCap', TV_, TF_, [M['hwGrass']], smooth=True)
 # ------------------------------------------------------------------ drystone field walls
 SV, SF, SI = [], [], []
 HV, HF = [], []
-FIELD_WALLS = [
-    [(3.5, VF(3.5) - talus_len(3.5) - 0.5), (4.5, -22.0), (6.5, -30.0), (8.0, -34.0)],
-    [(-2.5, -24.5), (6.0, -26.0), (16.0, -25.0), (25.0, -22.5), (31.0, -19.5)],
-    [(-23.0, -24.0), (-23.5, -30.0), (-22.5, -33.5)],
-    [(-21.5, VF(-21.5) + WD + 1.4), (-22.5, 14.0), (-23.5, 24.0)],
-    [(27.0, VF(27.0) + WD + 1.4), (28.5, 14.0), (29.0, 20.0)],
-    [(-22.5, 14.0), (-8.0, 15.5), (-1.5, 15.0)],
+FIELD_WALLS = [                                              # points, and whether each end is tumbled
+    ([(3.5, VF(3.5) - talus_len(3.5) - 0.5), (4.5, -22.0), (6.5, -30.0), (8.0, -34.0)], (True, True)),
+    ([(-2.5, -24.5), (6.0, -26.0), (16.0, -25.0), (25.0, -22.5), (31.0, -19.5)], (True, True)),
+    ([(-23.0, -24.0), (-23.5, -30.0), (-22.5, -33.5)], (True, True)),
+    ([(-21.5, VF(-21.5) + 10.6), (-22.5, 14.0), (-23.5, 24.0)], (True, True)),
+    ([(28.0, VF(28.0) + 10.6), (28.5, 14.0), (29.0, 20.0)], (True, True)),
+    ([(-22.5, 14.0), (-8.0, 15.5), (-1.5, 15.0)], (False, True)),
 ]
-FW_KD = kd([p for w in FIELD_WALLS for p in resample(w, 0.3)[0]])
+FW_KD = kd([p for w, _e in FIELD_WALLS for p in resample(w, 0.3)[0]])
 
 
-def drystone(pts, seed, h=1.3):
+def drystone(pts, seed, ends, h=1.3):
     """A Northumbrian drystone wall: two faces of rough stones in courses, battered in, on a hearting, a row of
     upright cope stones along the top; the ends tumbled down."""
     rr = random.Random(seed)
@@ -1015,7 +1015,7 @@ def drystone(pts, seed, h=1.3):
         return fl[i] + (fl[i + 1] - fl[i]) * (x - i)
 
     def tall(s):
-        return h * min(1.0, s / 1.4, (ln.L - s) / 1.4) ** 0.6
+        return h * max(0.0, min(1.0, s / 1.4 if ends[0] else 1.0, (ln.L - s) / 1.4 if ends[1] else 1.0)) ** 0.6
     # the hearting
     b = len(HV)
     n = len(ln.f)
@@ -1056,7 +1056,9 @@ def drystone(pts, seed, h=1.3):
             SI.extend([rr.randrange(2)] * (len(SF) - len(SI)))
         s += rr.uniform(0.2, 0.27)
     # tumbled stones at the ends
-    for e in (0.0, ln.L):
+    for e, on in zip((0.0, ln.L), ends):
+        if not on:
+            continue
         u, v, nu, nv = ln.at(e)
         for _k in range(5):
             uu, vv = u + rr.uniform(-1.0, 1.0), v + rr.uniform(-1.0, 1.0)
@@ -1064,8 +1066,8 @@ def drystone(pts, seed, h=1.3):
             SI.extend([rr.randrange(2)] * (len(SF) - len(SI)))
 
 
-for k, w in enumerate(FIELD_WALLS):
-    drystone([p for p in resample(w, 0.5)[0] if math.hypot(*p) < 35.5], 200 + k)
+for k, (w, ends) in enumerate(FIELD_WALLS):
+    drystone([p for p in resample(w, 0.5)[0] if math.hypot(*p) < 35.5], 200 + k, ends)
 emit('hwDryStones', SV, SF, [M['hwDry0'], M['hwDry1']], SI)
 emit('hwHearting', HV, HF, [M['hwHearting']])
 
@@ -1102,7 +1104,7 @@ def busy(u, v, pad):
     a, b = mc_ab(u, v)
     if abs(a) < MA + pad and -1.4 - pad < b < MB + pad:
         return True
-    ta, tb = (u - TO[0]) * TT[0] + (v - TO[1]) * TT[1], (u - TO[0]) * TN[0] + (v - TO[1]) * TN[1]
+    ta, tb = tr_ab(u, v)
     if abs(ta) < 3.2 + pad and 0.0 < tb < 5.2 + pad:
         return True
     if lough_q(u, v) < 1.12:
@@ -1213,4 +1215,14 @@ emit('hwSheepLegs', LV_, LF_, [M['hwSheepFace']], smooth=True)
 
 # ------------------------------------------------------------------ walkers: on the Wall path, in Sycamore Gap, at the milecastle, by the lough
 walk = []
-for fr in (0.0
+for fr in (0.08, 0.11, 0.24, 0.33, 0.36, 0.47, 0.71, 0.86, 0.9):
+    u, v, _a, _b = pl.at(fr * pl.L)
+    walk.append((u, v))
+walk += [mc(-1.0, 6.0), mc(0.6, 7.2)]
+tl2 = Line(TRACK_PTS, 0.2)
+for fr in (0.2, 0.24, 0.62):
+    u, v, _a, _b = tl2.at(fr * tl2.L)
+    walk.append((u, v))
+K.people([(*xy(u, v), height(u, v) - 0.05) for u, v in walk], PL.people_scale(1.5), seed=17)
+
+render('hadrians-wall')

@@ -9212,9 +9212,9 @@ export const LANDMARK_MODELS = [
     longitude: 35.35389,
     maps: ['IL'],
     landmark: 'Q186312',
-    aspect: 1.8981,
-    size: 0.575,
-    anchor: [0.5, 0.4535],
+    aspect: 1.6506,
+    size: 0.661,
+    anchor: [0.5, 0.5252],
     images: {
       160: new URL('../../assets/map/landmarkModels/masada-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/masada-320.webp', import.meta.url).href,

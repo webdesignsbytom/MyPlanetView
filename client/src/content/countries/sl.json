@@ -7,7 +7,7 @@
   "summary": "Beaches below forested hills, chimpanzees, river islands and the slave fort on Bunce Island.",
   "overview": [
     "Sierra Leone fits a lot into a small country. South of Freetown, the Western Area Peninsula has long white-sand beaches such as Lakka, River No. 2 and Tokeh, with forested hills behind them; Tacugama, a sanctuary for rescued chimpanzees, lies in those hills above the city; and boats go out to the Banana Islands off the peninsula's tip. Inland, Tiwai Island, in the Moa River, is home to eleven kinds of primate and the shy pygmy hippo. In the estuary of the Sierra Leone River, Bunce Island holds the ruins of a British slave fort, from which tens of thousands of Africans were shipped to the Americas, many to the rice plantations of South Carolina and Georgia.",
-    "Freetown was settled from 1787 by freed and formerly enslaved people from London, Nova Scotia and later Jamaica, and their descendants, the Krio, gave the country the language almost everyone shares. The city climbs steep hills and its traffic is slow; keke (motor tricycles) and okadas (motorbike taxis) weave through it. The airport is at Lungi, across the wide estuary: a water taxi crosses in under an hour, while the road round takes several. The main roads to Bo, Kenema and Makeni are paved, and shared taxis and buses run along them."
+    "Freetown was settled from 1787 by freed and formerly enslaved people from London, Nova Scotia and later Jamaica, and their descendants, the Krio, gave the country the language almost everyone shares. The city lies at the foot of the peninsula's mountains and its traffic is slow; keke (motor tricycles) and okadas (motorbike taxis) weave through it. The airport is at Lungi, across the wide estuary: a water taxi crosses in under an hour, while the road round takes several. The main roads to Bo, Kenema and Makeni are paved, and shared taxis and buses run along them."
   ],
   "whenToGo": {
     "months": ["best", "best", "best", "good", "good", "avoid", "avoid", "avoid", "avoid", "good", "best", "best"],
@@ -20,41 +20,34 @@
       {
         "name": "Build-up",
         "months": [4, 5],
-        "text": "The most humid weeks of the year, with thunderstorms gathering in the afternoons and the first real downpours in May."
+        "text": "The hottest weeks of the year, with strong thunderstorms as the rains begin and the first real downpours in May."
       },
       {
         "name": "Rainy season",
         "months": [6, 7, 8, 9],
-        "text": "Rain for days on end, heaviest in July and August, when Freetown gets more rain in a month than many European cities do in a year. Floods and landslides hit the city's hillsides, beach places close, and dirt roads upcountry get very hard going."
+        "text": "Rain for days on end, heaviest in July and August, when Freetown gets as much rain in a month as a fairly rainy city does in a year. Floods and landslides can hit the city's hillsides, and dirt roads upcountry get very hard going."
       },
       {
         "name": "Rains easing",
         "months": [10],
-        "text": "The storms come less often through October, the hills are lush, and the beach bars start to reopen."
+        "text": "The rain eases through October and has almost stopped by November."
       }
     ],
-    "weather": "Hot and humid all year, with daytime highs of about 28–32°C on the coast and little change between months. The rainy season runs from about May to October, peaking in July and August; Freetown gets around 3,000 mm or more a year, among the most of any West African city. From November to April it's mostly dry and sunny, with the harmattan's dusty haze from about December to February. Inland is a little hotter by day and cooler at night.",
+    "weather": "Hot and humid all year, with daytime highs of about 28–31°C on the coast and little change between months. The rainy season runs from about May to November, peaking in July and August; Freetown gets around 3,000 mm or more a year. From November to April it's mostly dry and sunny, with the harmattan's dusty haze from about December to February. Inland is a little hotter by day and cooler at night.",
     "festivals": [
-      {
-        "name": "Easter Monday kites",
-        "place": "Freetown, above all Lumley Beach",
-        "when": "Easter Monday: in 2027, 29 March",
-        "months": [3, 4],
-        "text": "Families picnic on the beach and on the hilltops, and the sky fills with kites, many of them homemade from paper, sticks and string."
-      },
       {
         "name": "Independence Day",
         "place": "Across Sierra Leone",
         "when": "27 April",
         "months": [4],
-        "text": "Celebrates independence from Britain in 1961, with parades, flags on every vehicle and parties into the night."
+        "text": "Celebrates independence from Britain in 1961."
       },
       {
-        "name": "Ramadan and Pray Day",
+        "name": "Ramadan and Eid al-Fitr",
         "place": "Across Sierra Leone",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "Most Sierra Leoneans are Muslim, and the end of the month of fasting, Eid al-Fitr, is known in Krio as Pray Day: crowds pray together in stadiums and open spaces, then visit friends and share food, and Christian neighbours join in."
+        "text": "Most Sierra Leoneans are Muslim, and the end of the month of fasting, Eid al-Fitr, is a three-day holiday of prayers and gifts, and Freetown's lantern clubs parade huge lanterns through the streets."
       },
       {
         "name": "Eid al-Adha",
@@ -68,22 +61,20 @@
         "place": "Freetown",
         "when": "25 December to 1 January",
         "months": [12, 1],
-        "text": "Freetown's masquerade societies take to the streets on the holidays, with masked dancers called devils followed by drummers and crowds. Churches are full, and so are the beaches."
+        "text": "Freetown's neighbourhoods hold their own Christmas street parades, with food and traditional music, and many Sierra Leoneans fly home for the holidays."
       }
     ]
   },
   "culture": {
-    "greetings": "Sierra Leoneans greet everyone, strangers included, and a greeting skipped is noticed. In Krio, \"Kushɛ\" is hello and \"Aw di bodi?\" (how's the body?) asks how you are; the answer is \"Di bodi fayn\". Older people are called \"Pa\" and \"Ma\", and \"Aunty\" and \"Uncle\" are polite for anyone a little older than you.",
+    "greetings": "In Krio, \"Kushɛ\" is hello and \"Aw di bodi?\" (how's the body?) asks how you are; the answer is \"Di bodi fayn\".",
     "etiquette": [
-      "Christians and Muslims live side by side, marry each other and celebrate each other's holidays. Expect both kinds of prayer at weddings and public events, and join in quietly.",
-      "State House, soldiers and police are not for photographing; most people are happy to pose if you ask first.",
-      "Give, take and eat with your right hand.",
+      "Christians and Muslims live side by side, and the main holidays of both faiths are national holidays. Muslim and Christian prayers usually open major political occasions.",
+      "Don't photograph military sites or government buildings, prisons and courthouses included.",
       "Bargain with a smile at craft stalls such as Freetown's Big Market on Wallace Johnson Street.",
-      "Rip currents can be strong off Lumley and the peninsula beaches, most of all in the rainy season, and lifeguards are few: ask which stretches are safe before going in.",
-      "At Tacugama, the chimpanzees are rescued animals: visits are guided and you watch them from a distance, never touching."
+      "Currents can be strong along the coast and there are no lifeguards on the beaches: ask locally about the sea before going in."
     ],
-    "tipping": "Not expected, but welcome for good service: about 10% in restaurants that don't add a service charge, and something for guides, drivers and boatmen.",
-    "dress": "Light, loose clothes for the heat. Freetown dresses smartly, especially for church on Sunday and for offices. Cover your shoulders and knees in mosques and villages, and keep swimwear for the beach.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Light, loose clothes for the heat.",
     "food": [
       {
         "name": "Cassava leaves",
@@ -91,23 +82,23 @@
       },
       {
         "name": "Groundnut soup",
-        "text": "A thick peanut stew with chicken or fish, eaten with rice or fufu."
+        "text": "A peanut stew, often with chicken, served over rice."
       },
       {
         "name": "Plasas",
-        "text": "The Krio word for any leaf stew over rice: potato leaves, cassava leaves or crain-crain, a slippery jute leaf, each cooked with palm oil and smoked fish."
+        "text": "A leaf stew over rice, made with potato leaves, cassava leaves or crain-crain, cooked with palm oil and fish."
       },
       {
         "name": "Akara",
-        "text": "Small fritters of mashed banana and rice flour, or of black-eyed beans, fried in the morning and sold warm by street sellers."
+        "text": "Small fritters of rice flour, mashed banana and sugar, made for weddings, parties and the birth of a child."
       },
       {
         "name": "Poyo",
-        "text": "Palm wine tapped from the trees, sweet and fizzy in the morning and much stronger by evening."
+        "text": "Palm wine tapped from the trees: sweet when fresh, it grows stronger and sourer as the day goes on."
       },
       {
         "name": "Ginger beer",
-        "text": "Homemade from fresh ginger, sugar and lime, with a kick that catches newcomers by surprise."
+        "text": "Homemade and non-alcoholic, from fresh ginger and sugar, sometimes with lime juice or cloves."
       }
     ],
     "phrases": {
@@ -118,9 +109,9 @@
         { "phrase": "Aw di bodi?", "say": "ow dee BOH-dee", "meaning": "How are you? (\"How's the body?\")" },
         { "phrase": "Di bodi fayn", "say": "dee BOH-dee FINE", "meaning": "I'm fine" },
         { "phrase": "Tɛnki", "say": "TEN-kee", "meaning": "Thank you" },
-        { "phrase": "Ow mɔch?", "say": "ow MUTCH", "meaning": "How much?" },
+        { "phrase": "Ɔmɔs fɔ am?", "say": "oh-mohs foh ahm", "meaning": "How much is this?" },
         { "phrase": "Wetin na yu nem?", "say": "weh-TIN nah yoo NEM", "meaning": "What's your name?" },
-        { "phrase": "A nɔ ɔndastand", "say": "ah naw un-dah-STAND", "meaning": "I don't understand" }
+        { "phrase": "A no undestan", "say": "ah no UN-der-stan", "meaning": "I don't understand" }
       ]
     }
   },
@@ -130,7 +121,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Leone (Le, SLE). New notes in 2022 dropped three zeros, so some prices are still quoted in old leones: check which is meant.",
+        "text": "Leone (Le, SLE). New notes in 2022 dropped three zeros, and the old notes stopped being legal tender in 2024.",
         "sources": [{ "property": "P38", "values": ["Q4587"] }]
       },
       {
@@ -141,7 +132,7 @@
       },
       {
         "key": "plugs",
-        "text": "Type G (three rectangular pins, as in the UK), 230 V",
+        "text": "Type G (three rectangular pins, as in the UK) and type D (three round pins), 220–230 V",
         "sources": [
           { "property": "P2853", "values": ["Q60740126", "Q1528507"] },
           { "property": "P2884", "values": ["230"] }
