@@ -262,6 +262,14 @@ describe('countrySchema', () => {
     expect(countryPageSchema({ ...japan, status: 'draft' }, japanMeta)['@type']).toBe('WebPage');
   });
 
+  // 29 Dec 2026, the user: posters only from the adventure-posters folder, never the old ones. A
+  // place with none yet (Aruba) has no picture of its own, so its Article names the default one.
+  it('gives the Article of a guide whose country has no poster the default picture', () => {
+    const aruba = { ...page, code: 'AW', name: 'Aruba', slug: 'aruba', status: 'checked', facts: { wikidata: 'Q21203' } };
+    const [, article] = countryPageSchema(aruba, { ...meta, path: '/travel/north-america/aruba' })['@graph'];
+    expect(article.image).toBe('https://myplanetview.me/brand/og-default.jpg');
+  });
+
   it('lists the guides on the index in the order shown', () => {
     const schema = countriesIndexSchema([{ ...page, path: '/travel/europe/spain' }, { name: 'Japan', slug: 'japan', path: '/travel/asia/japan' }], { path: '/travel', title: 'Guides', desc: 'All.' });
     expect(schema['@type']).toBe('CollectionPage');

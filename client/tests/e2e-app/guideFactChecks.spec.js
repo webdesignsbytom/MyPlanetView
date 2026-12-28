@@ -33,4 +33,13 @@ test.describe('the guides checked line by line', () => {
     await expect(page.locator('main')).not.toContainText("ship's doctor");
     await expect(page.locator('[data-guide-fact="driving"]')).toContainText('None for visitors');
   });
+
+  // 29 Dec 2026, the user: the posters come only from the adventure-posters folder, "never ever
+  // use the old incorrect images". Aruba has none there yet, so its guide shares the default picture.
+  test("Aruba's guide, with no poster yet, shares the default picture, never an old poster", async ({ page }) => {
+    await page.goto('/travel/north-america/aruba');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Aruba', { timeout: 30_000 });
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/brand\/og-default\.jpg$/);
+    await expect(page.locator('img[src*="visitCountryPosters/aw-"]')).toHaveCount(0);
+  });
 });
