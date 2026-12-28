@@ -26,12 +26,12 @@ import numpy as np
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-S = 0.004
+S = 0.0046
 PL = Plan(S)
 K = Kit(PL)
 REACH = PL.reach
 rng = random.Random(7301)
-TURN = math.radians(180.0)            # the plan (x east, y north) turned so the camera looks from the north-north-east
+TURN = math.radians(193.0)            # the plan (x east, y north) turned so the camera looks from the north-north-east
 RC = (-30.0, -8.0)                    # the plateau's middle
 TOP = 195.0                           # the summit
 MID, LOW = TOP - 18.0, TOP - 37.0     # the Northern Palace's middle and lower terraces
@@ -121,7 +121,7 @@ M['gravel'] = material('desertGravel', '#cdbf9f', 0.92, vary='#c0b090', vary_sca
 M['scree'] = cavity(material('masadaScree', '#c4a57c', 0.95, vary='#b5966e', vary_scale=1.0 / (6.0 * S), bump=0.7, bump_scale=1.0 / (0.9 * S)), 0.008, 0.5)
 M['outcrop'] = dolomite('masadaOutcrop', '#a88660', '#b69470')
 M['wadi'] = material('wadiGravel', '#e8dfcd', 0.9, vary='#dacfb8', vary_scale=1.0 / (4.0 * S), bump=0.35, bump_scale=1.0 / (0.6 * S))
-M['trail'] = material('snakePath', '#e8d9b8', 0.9, vary='#ddcca8', vary_scale=1.0 / (3.0 * S))
+M['trail'] = material('snakePath', '#dcc8a2', 0.9, vary='#d2bd95', vary_scale=1.0 / (3.0 * S))
 M['rampEarth'] = material('siegeRamp', '#cdb48a', 0.92, vary='#bfa57c', vary_scale=1.0 / (7.0 * S), bump=0.35, bump_scale=1.0 / (1.0 * S))
 M['asphalt'] = material('masadaRoad', '#6c6a66', 0.85, vary='#63615e', vary_scale=1.0 / (3.0 * S))
 M['saltShore'] = material('saltShore', '#ede7d7', 0.85, vary='#e1d9c5', vary_scale=1.0 / (5.0 * S), bump=0.2, bump_scale=1.0 / (0.8 * S))
@@ -252,7 +252,7 @@ def TP(u, v):
 
 
 S_SG = SO[near(*Q(92, -8))]          # the Snake Path gate
-S_CS = SO[near(*Q(82, 58))]           # the cable car's top station
+S_CS = SO[near(*Q(92, -50))]           # the cable car's top station
 S_W = SO[near(*Q(-88, -2))]           # the West Gate, where the ramp comes up
 S_NW = SO[near(*Q(-58, 92))]          # the Water Gate
 S_S = SO[near(*Q(56, -168))]          # the south gate
@@ -372,11 +372,11 @@ def feature(rel, a, b, c):
 
 
 GULLIES = [feature(p, max(w, 1.6 * d), d * 0.8, h) for p, w, d, h in (
-    ((46, 138), 6, 9, 10), ((76, 80), 8, 12, 8), ((88, 40), 5, 7, 14), ((92, -60), 7, 11, 9), ((86, -100), 5, 8, 16), ((70, -142), 8, 12, 7),
+    ((46, 138), 6, 9, 10), ((76, 80), 8, 12, 8), ((88, 40), 5, 7, 14), ((91, -76), 7, 11, 9), ((84, -112), 5, 8, 16), ((70, -142), 8, 12, 7),
     ((40, -182), 6, 9, 12), ((-36, -194), 7, 10, 9), ((-70, -156), 6, 9, 11), ((-88, -80), 7, 12, 8), ((-86, -30), 5, 8, 15), ((-72, 52), 7, 11, 9),
     ((-52, 108), 6, 9, 12))]
 BUTTRESSES = [feature(p, w, a, t) for p, w, a, t in (
-    ((60, 120), 9, 6, 6), ((82, 58), 13, 13, 17), ((91, 18), 9, 6, 12), ((90, -80), 10, 8, 10), ((80, -120), 8, 6, 16), ((56, -166), 10, 7, 8),
+    ((60, 120), 9, 6, 6), ((84, 62), 10, 7, 12), ((91, 14), 9, 6, 12), ((92, -50), 13, 13, 17), ((88, -96), 9, 7, 10), ((56, -166), 10, 7, 8),
     ((10, -200), 12, 8, 10), ((-56, -176), 9, 7, 12), ((-82, -120), 11, 8, 9), ((-90, -55), 9, 6, 14), ((-80, 20), 10, 7, 10), ((-64, 80), 9, 7, 12),
     ((-36, 140), 8, 6, 14))]
 rock_mass('masadaRock', OUT, TOP, -12.0, 11, GULLIES, BUTTRESSES)
@@ -463,7 +463,7 @@ for c, w, Dg, head in GULLIES:
     ax, ay = OUT[i][0] - NRM[i][0] * Dg * 0.5, OUT[i][1] - NRM[i][1] * Dg * 0.5
     Z_TALUS = smax(Z_TALUS, CF_PT[i] + 20.0 - 0.85 * np.hypot(X - ax, Y - ay), 3.0)
 
-SHORE = 318.0 + 9.0 * np.sin(Y / 43.0 + 1.2) + 5.0 * np.sin(Y / 16.0 + 0.4)
+SHORE = 280.0 + 9.0 * np.sin(Y / 43.0 + 1.2) + 5.0 * np.sin(Y / 16.0 + 0.4)
 Z_PLAIN = 3.0 + 2.2 * wav(70.0, 1) + 0.9 * wav(22.0, 2) + 0.35 * wav(7.0, 3)
 TOWARD = nsst(SHORE - 75.0, SHORE - 3.0, X)
 Z_PLAIN = Z_PLAIN * (1.0 - TOWARD) + 0.45 * TOWARD
@@ -477,16 +477,16 @@ WD = unit(-0.97, 0.22)
 DA = (X - W0[0]) * WD[0] + (Y - W0[1]) * WD[1]
 PWD = np.abs(-(X - W0[0]) * WD[1] + (Y - W0[1]) * WD[0])
 CREST = np.where(DA < 120.0, 138.0 - 33.0 / 120.0 * DA, 105.0 * np.clip(1.0 - (DA - 120.0) / 115.0, 0.0, 1.0))
-SP_RIB = 1.0 - np.abs(2.0 * ((DA / 13.0 + 0.5 * wav(21.0, 41)) % 1.0) - 1.0)
-Z_SPUR = CREST - 1.1 * np.maximum(0.0, PWD - 16.0) + 4.0 * (SP_RIB - 0.45) * nsst(18.0, 30.0, PWD) * np.clip(CREST / 60.0, 0.0, 1.0)
+SP_RIB = 1.0 - np.abs(2.0 * ((DA / 12.0 + 0.9 * wav(17.0, 41)) % 1.0) - 1.0)
+Z_SPUR = CREST - 1.1 * np.maximum(0.0, PWD - 16.0) + 2.6 * (SP_RIB - 0.45) * (0.6 + 0.8 * np.clip(wav(9.0, 42), 0.0, 1.0)) * nsst(18.0, 30.0, PWD) * np.clip(CREST / 60.0, 0.0, 1.0)
 Z_SPUR = np.where(DA > -20.0, Z_SPUR, -50.0)
 Z = smax(Z, Z_SPUR, 5.0)
 RAMP_TOP, RAMP_LEN = TOP - 6.0, 118.0
 RAMP_FOOT = 105.0 + 33.0 * (1.0 - RAMP_LEN / 120.0) + 1.0
 RHW = 11.0 + 6.0 * np.clip(DA / RAMP_LEN, 0.0, 1.0)
 Z_RAMP = RAMP_TOP - (RAMP_TOP - RAMP_FOOT) * DA / RAMP_LEN
-RILL = 1.0 - np.abs(2.0 * ((DA / 7.5 + 0.45 * wav(16.0, 43)) % 1.0) - 1.0)
-Z_RAMP = Z_RAMP - 0.012 * PWD * PWD - 1.15 * np.maximum(0.0, PWD - RHW) - 2.4 * (1.0 - RILL) * nsst(RHW, RHW + 5.0, PWD)
+RILL = 1.0 - np.abs(2.0 * ((DA / 9.0 + 0.9 * wav(14.0, 43)) % 1.0) - 1.0)
+Z_RAMP = Z_RAMP - 0.012 * PWD * PWD - 1.15 * np.maximum(0.0, PWD - RHW) - 1.5 * (1.0 - RILL) * (0.5 + np.clip(wav(8.0, 44), 0.0, 1.0)) * nsst(RHW, RHW + 5.0, PWD)
 Z_RAMP = np.where((DA > -3.0) & (DA < RAMP_LEN + 25.0), Z_RAMP, -50.0)
 RAMP = Z_RAMP > Z - 0.3
 Z = np.maximum(Z, Z_RAMP)
@@ -494,27 +494,27 @@ Z = np.maximum(Z, Z_RAMP)
 # the Snake Path's slope in the east, up to a landing under the gate
 GI_ = near(*at_s(S_SG))
 G0 = OUT[GI_]
-ED = unit(0.86, 0.51)
+ED = unit(0.9, 0.43)
 EP = (-ED[1], ED[0])
 DE = (X - G0[0]) * ED[0] + (Y - G0[1]) * ED[1]
 PE = -(X - G0[0]) * ED[1] + (Y - G0[1]) * ED[0]
 
 
 def snake_crest(d):
-    return np.where(d < 8.0, TOP - 9.0, (TOP - 9.0) * np.clip(1.0 - (d - 8.0) / 206.0, 0.0, 1.0) ** 1.6)
+    return np.where(d < 8.0, TOP - 9.0, (TOP - 9.0) * np.clip(1.0 - (d - 8.0) / 182.0, 0.0, 1.0) ** 1.6)
 
 
 APE = np.abs(PE)
 CREST_SN = snake_crest(DE)
-SN_RIB = 1.0 - np.abs(2.0 * ((DE / 15.0 + 0.4 * wav(25.0, 31)) % 1.0) - 1.0)
-Z_SN = CREST_SN - np.where(APE < 40.0, APE * APE / 110.0, 14.5 + 0.73 * (APE - 40.0))
-Z_SN = Z_SN + 5.0 * (SN_RIB - 0.45) * np.clip(APE / 16.0, 0.0, 1.0) * np.clip(CREST_SN / 120.0, 0.0, 1.0)
+SN_RIB = 1.0 - np.abs(2.0 * ((DE / 13.0 + 0.9 * wav(19.0, 31)) % 1.0) - 1.0)
+Z_SN = CREST_SN - np.where(APE < 32.0, APE * APE / 70.0, 14.6 + 0.92 * (APE - 32.0))
+Z_SN = Z_SN + 2.6 * (SN_RIB - 0.45) * (0.6 + 0.8 * np.clip(wav(9.0, 33), 0.0, 1.0)) * np.clip(APE / 16.0, 0.0, 1.0) * np.clip(CREST_SN / 120.0, 0.0, 1.0)
 Z_SN = np.where(DE > -10.0, Z_SN, -50.0)
 Z = smax(Z, Z_SN, 6.0)
 SNAKE_SLOPE = (Z_SN > Z - 3.0) & (DE > 4.0)
 
 # the wadi in the south
-WADI = [(-250.0, -230.0), (-150.0, -292.0), (-40.0, -322.0), (80.0, -306.0), (180.0, -255.0), (262.0, -205.0), (340.0, -170.0)]
+WADI = [(-230.0, -212.0), (-138.0, -268.0), (-36.0, -296.0), (74.0, -282.0), (166.0, -236.0), (240.0, -190.0), (312.0, -156.0)]
 WD_D, _ = seg_field(WADI)
 WADI_W = 13.0 + 4.0 * wav(30.0, 9)
 Z = Z - 2.6 * (1.0 - nsst(0.0, WADI_W, WD_D)) * nsst(0.9, 1.0, T_AP)
@@ -534,22 +534,16 @@ def pad(cx, cy, hw, hd, ang, margin=8.0, level=None):
     return lv, inside
 
 
-VC_Z, _ = pad(246.0, 120.0, 42.0, 28.0, 0.0, 10.0)
-PARK_Z, PARK = pad(232.0, 168.0, 14.0, 10.0, 0.5, 6.0)
-LS = (216.0, 126.0)                                                 # the cable car's lower station
+VC_Z, _ = pad(180.0, -148.0, 32.0, 25.0, 0.0, 10.0)
+LS = (160.0, -140.0)                                                 # the cable car's lower station
 pad(LS[0], LS[1], 13.0, 12.0, 0.0, 6.0, level=VC_Z)
-CAMP_NE = (192.0, -178.0, 30.0, 25.0, 0.18)
-CAMP_NW = (-215.0, 150.0, 28.0, 24.0, -0.22)
+CAMP_NE = (185.0, 170.0, 30.0, 25.0, 0.18)
+CAMP_NW = (-205.0, 140.0, 28.0, 24.0, -0.22)
 pad(CAMP_NE[0], CAMP_NE[1], CAMP_NE[2] + 2.0, CAMP_NE[3] + 2.0, CAMP_NE[4], 10.0)
 pad(CAMP_NW[0], CAMP_NW[1], CAMP_NW[2] + 2.0, CAMP_NW[3] + 2.0, CAMP_NW[4], 10.0)
-WALK_D, _ = seg_field([(236.0, 150.0), (234.0, 160.0)])
-PLAZA = (X > 203.0) & (X < 263.0) & (Y > 97.0) & (Y < 151.0)
+PLAZA = (X > 148.0) & (X < 196.0) & (Y > -168.0) & (Y < -122.0)
 
 # the road from the parking to the edge
-ROAD = [(238.0, 172.0), (248.0, 196.0), (258.0, 222.0), (268.0, 250.0)]
-RD_D, _ = seg_field(ROAD)
-Z = np.where(RD_D < 6.0, Z * nsst(3.5, 6.0, RD_D) + PARK_Z * (1.0 - nsst(3.5, 6.0, RD_D)), Z)
-IS_ROAD = (RD_D < 3.6) | PARK
 
 
 # the Snake Path: switchbacks up its slope, each cut level across it
@@ -571,7 +565,7 @@ while True:
     w = 10.0 + 14.0 * min(1.0, d / 120.0)
     slope = max(0.15, (crest_at(d) - crest_at(d + 2.0)) / 2.0)
     d += max(0.62 * w / slope, 4.6)
-    if d > 206.0:
+    if d > 186.0:
         break
     ZIGS.append((d, side * w))
     side = -side
@@ -579,7 +573,9 @@ SNAKE = []
 for d, p in ZIGS:
     x, y = G0[0] + ED[0] * d + EP[0] * p, G0[1] + ED[1] * d + EP[1] * p
     SNAKE.append((x, y, sample(Z, x, y) if d > 7.0 else TOP - 9.0))
-SNAKE.append((236.0, 104.0, VC_Z))
+for x, y in ((236.0, 40.0), (238.0, 10.0), (235.0, -20.0), (228.0, -50.0), (218.0, -78.0), (206.0, -102.0), (194.0, -120.0)):
+    SNAKE.append((x, y, sample(Z, x, y)))
+SNAKE.append((186.0, -130.0, VC_Z))
 SN_D, SN_A = seg_field([(x, y) for x, y, _ in SNAKE])
 SZ = np.array([z for _, _, z in SNAKE])
 k_ = np.clip(np.floor(SN_A).astype(np.int64), 0, len(SNAKE) - 2)
@@ -605,8 +601,7 @@ CLS[RAMP] = 6
 CLS[(DA > 0.0) & (DA < RAMP_LEN) & (PWD < 2.2)] = 5                 # the path up the ramp
 CLS[IN_WADI] = 4
 CLS[PLAZA] = 12
-CLS[IS_ROAD] = 7
-CLS[ON_TRAIL | (WALK_D < 1.8)] = 5
+CLS[ON_TRAIL] = 5
 CLS[(~SEA) & (X > SHORE - 10.0 - 4.0 * wav(8.0, 23))] = 8
 CLS[SEA] = 11
 CLS[SEA & (X < SHORE + 26.0 + 8.0 * wav(14.0, 24))] = 10
@@ -985,7 +980,7 @@ def strip(role, pts, half):
     bm.faces.new(rows[-1])
 
 
-for (x0, y0, z0), (x1, y1, z1) in zip(SNAKE, SNAKE[1:]):
+for (x0, y0, z0), (x1, y1, z1) in zip(SNAKE[:len(ZIGS)], SNAKE[1:len(ZIGS)]):
     L = math.hypot(x1 - x0, y1 - y0)
     if L < 3.0:
         continue
@@ -1119,11 +1114,18 @@ cylinder('bullwheel', M['steel'], 3.2 * S, 0.6 * S, PL.p(*FS(4.0, 0.0), VC_Z + 7
 
 # ------------------------------------------------------------------ the visitor centre: the hall, glazed behind its piers, the shaded plaza
 VZ = VC_Z
-HE, HN = -12.0, 248.0                                               # the hall drawn at its old spot, moved here
+def he(e):
+    return 192.0 + (e - 274.5) * 0.88
+
+
+def hn(n):
+    return -170.0 + (n + 151.5) * 0.766
+
+
 
 
 def hb(role, e0, n0, e1, n1, z0, z1):
-    K.box(role, e0 + HE, n0 + HN, e1 + HE, n1 + HN, z0, z1)
+    K.box(role, he(e0), hn(n0), he(e1), hn(n1), z0, z1)
 
 
 hb('concrete', 274.5, -151.5, 299.5, -104.5, VZ - 1.0, VZ + 0.5)
@@ -1138,18 +1140,11 @@ hb('concrete', 278.3, -148.6, 279.2, -107.4, VZ + 5.2, VZ + 5.9)
 for k in range(6):
     n_ = -147.0 + 8.0 * k
     hb('concrete', 276.3, n_ - 0.45, 277.2, n_ + 0.45, VZ + 0.5, VZ + 10.7)
-ROOF = [(275.0 + HE, -151.6 + HN), (299.4 + HE, -151.6 + HN), (299.4 + HE, -104.4 + HN), (275.0 + HE, -104.4 + HN)]
+ROOF = [(he(275.0), hn(-151.6)), (he(299.4), hn(-151.6)), (he(299.4), hn(-104.4)), (he(275.0), hn(-104.4))]
 K.solid('concrete', ROOF, VZ + 10.7, VZ + 11.9)
 K.band('clad', ROOF, VZ + 10.9, VZ + 11.6, 0.3)
 for e0, n0 in ((283.0, -140.0), (290.0, -120.0)):
     hb('concrete', e0, n0, e0 + 4.0, n0 + 6.0, VZ + 11.8, VZ + 13.6)
-for e in (255.0, 264.0, 273.0):
-    for n_ in (-145.0, -137.0, -129.0, -121.0, -113.0):
-        hb('concrete', e - 0.3, n_ - 0.3, e + 0.3, n_ + 0.3, VZ, VZ + 6.5)
-    hb('slats', e - 0.4, -146.0, e + 0.4, -112.0, VZ + 6.4, VZ + 7.2)
-for k in range(24):
-    n_ = -145.6 + 1.43 * k
-    hb('slats', 253.6, n_ - 0.25, 274.4, n_ + 0.25, VZ + 7.15, VZ + 7.6)
 
 
 # ------------------------------------------------------------------ the Roman camps and the siege wall: low walls of stone in relief
@@ -1199,7 +1194,7 @@ def camp(spec, seed):
 
 camp(CAMP_NE, 410)
 camp(CAMP_NW, 430)
-CIRC = [(-222.0, 170.0), (-170.0, 238.0), (-100.0, 290.0), (-30.0, 318.0), (40.0, 314.0), (110.0, 270.0), (170.0, 205.0)]
+CIRC = [(-178.0, 166.0), (-150.0, 209.0), (-88.0, 255.0), (-26.0, 280.0), (35.0, 276.0), (97.0, 238.0), (150.0, 180.0)]
 ground_wall(CIRC, 2.3, 2.6, 450)
 for (ax, ay), (bx, by) in zip(CIRC, CIRC[1:]):
     L = math.hypot(bx - ax, by - ay)
@@ -1242,9 +1237,9 @@ def acacia(x, y, h, r, seed):
         K.blob('acacia', tx + d_ * math.cos(a), ty + d_ * math.sin(a), g + h * rr.uniform(0.86, 1.0), r * rr.uniform(0.42, 0.6), 0.36)
 
 
-for k, (x_, y_) in enumerate(((-150.0, -290.0), (-122.0, -300.0), (28.0, -320.0), (62.0, -310.0), (150.0, -266.0), (250.0, -150.0),
-                               (238.0, -98.0), (290.0, -40.0), (226.0, -24.0), (62.0, 292.0), (-168.0, 208.0), (196.0, 160.0), (-290.0, 90.0),
-                               (276.0, 86.0), (200.0, 96.0))):
+for k, (x_, y_) in enumerate(((-132.0, -255.0), (-107.0, -264.0), (25.0, -282.0), (55.0, -273.0), (132.0, -234.0), (222.0, -150.0),
+                               (246.0, -90.0), (255.0, -35.0), (210.0, -24.0), (55.0, 257.0), (-148.0, 183.0), (132.0, 132.0), (-255.0, 79.0),
+                               (243.0, 86.0), (196.0, 96.0))):
     acacia(x_, y_, rng.uniform(5.0, 6.5), rng.uniform(3.6, 4.6), 600 + k)
 
 SPOTS = [(*TP(-21.0, 3.0), TOP), (*TP(-24.0, -4.0), TOP), (*TP(-9.0, 1.5), TOP), (*Q(1.0, 100.0), TOP), (*Q(1.0, 114.0), TOP), (*Q(-22.0, 4.0), TOP),
@@ -1259,7 +1254,7 @@ for k in (3, 7, 11, 15, 19, 23):
 for d_ in (30.0, 62.0, 95.0):
     x_, y_ = W0[0] + WD[0] * d_, W0[1] + WD[1] * d_
     SPOTS.append((x_, y_, gz(x_, y_)))
-for x_, y_ in ((232.0, 112.0), (236.0, 120.0), (241.0, 131.0), (248.0, 106.0), (245.0, 140.0), (222.0, 141.0), (253.0, 118.0)):
+for x_, y_ in ((176.0, -146.0), (181.0, -155.0), (186.0, -138.0), (172.0, -160.0), (190.0, -150.0), (184.0, -130.0)):
     SPOTS.append((x_, y_, VC_Z))
 K.people(SPOTS, PL.people_scale(1.5))
 

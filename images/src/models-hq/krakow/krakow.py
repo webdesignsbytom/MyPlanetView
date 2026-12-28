@@ -60,7 +60,7 @@ def plain(name, colour, dark, rough=0.72, metallic=0.0):
                            bump_scale=1.0 / (0.25 * S)), 0.012, 0.6)
 
 
-SETTS = cavity(rubble('krSetts', '#a49c90', '#7c766e', 0.55, 0.55, S, rough=0.88, vary='#b8b0a3', joint=0.07), 0.01, 0.6)
+SETTS = cavity(rubble('krSetts', '#a59d91', '#6c6760', 0.85, 0.85, S, rough=0.88, vary='#bab2a5', joint=0.1), 0.01, 0.6)
 ROLES = {
     'cloth': plaster('krCloth', '#ecd8a6'),
     'stone': cavity(material('krStone', '#e6dcc4', 0.74, vary='#d8ccb2', vary_scale=1.0 / S, bump=0.12, bump_scale=1.0 / (0.1 * S)), 0.012, 0.55),
@@ -548,14 +548,15 @@ def octagon(cx, cy, flat, z0, z1, role, t=0.6, dec=None):
     return vs
 
 
-def placed(fn, ox, oy, ang):
-    """Builds a part of the scene in its own axes (fn, with its own kit) and stands it at (ox, oy) on the plan, turned by ang degrees."""
+def placed(fn, ox, oy, ang, grow=1.0):
+    """Builds a part of the scene in its own axes (fn, with its own kit) and stands it at (ox, oy) on the plan, turned by ang degrees
+    and drawn `grow` times its size."""
     global K
     before = set(bpy.data.objects)
     K = Kit(PL)
     fn()
     K.build(ROLES, name=fn.__name__)
-    mtx = Matrix.Translation((ox * S, oy * S, 0.0)) @ Matrix.Rotation(math.radians(ang), 4, 'Z')
+    mtx = Matrix.Translation((ox * S, oy * S, G)) @ Matrix.Rotation(math.radians(ang), 4, 'Z') @ Matrix.Scale(grow, 4) @ Matrix.Translation((0.0, 0.0, -G))
     for ob in set(bpy.data.objects) - before:
         ob.matrix_world = mtx @ ob.matrix_world
 
@@ -710,7 +711,7 @@ def pavilion(e):
     z0 = AT + 0.6
     g = volute_gable(6.0, 5.4, z0, 4.4)
     oc = circle(6.0, z0 + 2.2, 0.55)
-    plate(K.bm('cloth'), front.F, [(0.6, z0 - 0.15)] + [(u, z) for u, z in g[1:-1]] + [(11.4, z0 - 0.15)], [oc], -0.75, -0.05)
+    plate(K.bm('cloth'), front.F, [(11.4, z0 - 0.15)] + g[1:-1] + [(0.6, z0 - 0.15)], [oc], -0.75, -0.05)
     front.prism('glass', circle(6.0, z0 + 2.2, 0.62), -0.55, -0.45)
     half_ring(front, 6.0, z0 + 2.2, 0.75, 0.57, -0.1, 0.06)
     for p, q in zip(g[1:-2], g[2:-1]):
@@ -1040,16 +1041,17 @@ def monument():
             cx, cy = 2.75 * sx, 2.75 * sy
             K.box('granite', cx - 0.85, cy - 0.85, cx + 0.85, cy + 0.85, 1.05, 2.0)
             K.box('granite', cx - 0.95, cy - 0.95, cx + 0.95, cy + 0.95, 1.95, 2.18)
-            statue(cx, cy, 2.15, 2.3, math.atan2(sy, sx) - math.pi / 2)
+            statue(cx, cy, 2.15, 2.6, math.atan2(sy, sx) - math.pi / 2)
     K.box('granite', -1.95, -1.95, 1.95, 1.95, 1.05, 2.9)
     K.band('granite', [(-1.95, -1.95), (1.95, -1.95), (1.95, 1.95), (-1.95, 1.95)], 2.75, 3.05, 0.15)
     K.box('granite', -1.55, -1.55, 1.55, 1.55, 2.85, 7.0)
+    K.band('granite', [(-1.55, -1.55), (1.55, -1.55), (1.55, 1.55), (-1.55, 1.55)], 2.9, 3.35, 0.22)
     for nx, ny in ((0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)):
         K.relief('granite', 1.55 * nx, 1.55 * ny, nx, ny, -0.05, 0.1, quad(-1.15, 3.3, 1.15, 6.6))
         K.relief('bronze', 1.55 * nx, 1.55 * ny, nx, ny, -0.05, 0.16, quad(-0.8, 4.3, 0.8, 5.4))
     K.cornice('granite', [(-1.55, -1.55), (1.55, -1.55), (1.55, 1.55), (-1.55, 1.55)], 7.4, 0.35, 0.6)
     K.box('granite', -1.3, -1.3, 1.3, 1.3, 7.3, 8.2)
-    statue(0.0, 0.0, 8.15, 3.9, -math.pi / 2)
+    statue(0.0, 0.0, 8.15, 4.6, -math.pi / 2)
 
 
 # ------------------------------------------------------------------ the tenements along the square's east side (on the plan's own axes)
@@ -1059,7 +1061,7 @@ def chimney(x, y, z0, h, wall):
     K.chimney(x, y, z0, h, 0.9, role=wall, cap='trim')
 
 
-def tenement(x0, x1, yf, depth, floors, kind, wall, seed, left_end=False):
+def tenement(x0, x1, yf, depth, floors, kind, wall, seed, left_end=False, right_end=False):
     """A burgher's house on the square: every shop window, portal and window cut into its front, frames, sills and hoods,
     string courses and cornices; on top a Renaissance attic, a scrolled gable, a pediment or plain eaves; a tiled roof in
     courses with dormers and chimneys."""
@@ -1120,7 +1122,7 @@ def tenement(x0, x1, yf, depth, floors, kind, wall, seed, left_end=False):
                 for u in (hw - 0.55 * (hw - 0.15), hw + 0.55 * (hw - 0.15)):
                     obelisk(f, u, e + 0.6 * min(6.5, w * 0.62), -0.3, 0.6, role='trim')
                 f.blob('trim', hw, e + min(6.5, w * 0.62) + 0.2, -0.3, 0.22)
-        elif side == 3 and left_end:
+        elif (side == 3 and left_end) or (side == 1 and right_end):
             m = max(2, int((depth - 2.0) / 3.2))
             for fl in range(floors):
                 z = 0.85 if fl == 0 else GF + ST * (fl - 1) + 0.75
@@ -1203,13 +1205,22 @@ def square():
         K.lamp(lx, ly, 4.2)
 
 
+def south_row():
+    """Three houses of the square's south side, their fronts facing north over the square, the nearest one's flank to the west."""
+    x = 0.0
+    for k, (w, kind, floors) in enumerate(((9.4, 'gable', 4), (10.2, 'eaves', 4), (9.0, 'attic', 3))):
+        tenement(x, x + w, 0.0, 14.0 if kind == 'eaves' else 15.0, floors, kind, f'p{(7 * k + 4) % len(PALETTE)}', 470 + k, right_end=(k == 2))
+        x += w
+
+
 # ------------------------------------------------------------------ the scene: where each stands on the plan (metres; x south, y east)
 YH = 24.0                                       # the houses' fronts
-HALL, MARYS, TOWER, ADALBERT, POET = (-8.0, -44.0, 16.0), (-44.0, -10.0, 14.0), (44.0, -62.0, 10.0), (68.0, 2.0, 12.0), (-64.0, -26.0, 16.0)
-PARASOLS = ((-22.0, 18.5), (-15.0, 18.5), (-4.0, 18.0), (3.0, 18.0), (17.0, 18.5), (24.0, 18.5), (38.0, 18.0), (45.0, 18.0),
-            (6.0, -74.0), (13.0, -72.5), (20.0, -71.0), (27.0, -69.5))
-STALLS = ((-38.0, -73.0), (-28.0, -76.5), (-18.0, -78.5))
-LAMPS = ((-6.0, -71.0), (34.0, -76.0), (-12.0, 14.0), (12.0, 14.0), (34.0, 15.0), (-52.0, -30.0), (55.0, -40.0))
+HALL, MARYS, TOWER, ADALBERT, POET = (-8.0, -44.0, 16.0), (-44.0, -10.0, 14.0), (34.0, -68.0, 10.0), (60.0, -36.0, 12.0), (-64.0, -26.0, 16.0)
+PARASOLS = ((-22.0, 18.5), (-15.0, 18.5), (-4.0, 18.0), (3.0, 18.0), (17.0, 18.5), (24.0, 18.5), (38.0, 18.0), (45.0, 18.0), (52.0, 18.0),
+            (59.0, 18.0), (-30.0, -76.0), (-23.0, -77.5), (-10.0, -77.0), (-3.0, -77.5), (4.0, -77.0), (11.0, -76.0))
+SOUTH = (66.0, 20.0, -90.0)
+STALLS = ((-64.0, -48.0), (-74.0, -40.0), (-77.0, -29.0))
+LAMPS = ((-16.0, -71.0), (18.0, -73.0), (-38.0, -73.0), (-12.0, 14.0), (12.0, 14.0), (34.0, 15.0), (-52.0, -30.0), (48.0, -10.0))
 
 src = import_model('nepomuk', 'mickiewiczFigure')
 stand_sourced(src, cut=0.2, turn=0.0, height=S, z=0.0, mat=ROLES['bronze'], report=False)
@@ -1220,8 +1231,9 @@ placed(cloth_hall, *HALL)
 placed(st_marys, *MARYS)
 placed(town_hall, *TOWER)
 placed(adalbert, *ADALBERT)
-placed(monument, *POET)
+placed(monument, *POET, grow=1.4)
 placed(square, 0.0, 0.0, 0.0)
+placed(south_row, *SOUTH)
 
 
 # ------------------------------------------------------------------ visitors on the square
@@ -1233,11 +1245,11 @@ def in_box(x, y, where, x0, x1, y0, y1):
 
 
 def clear_of_buildings(x, y):
-    if math.hypot(x, y) > PL.reach - 4.0 or y > YH - 2.0:
+    if math.hypot(x, y) > PL.reach - 4.0 or y > YH - 2.0 or (x > 63.0 and y > -12.0):
         return False
     if in_box(x, y, HALL, -CL - 6.5, CL + 6.5, -16.0, 16.0) or in_box(x, y, TOWER, -8.5, 8.5, -8.5, 8.5):
         return False
-    if in_box(x, y, ADALBERT, -7.0, 7.0, -3.0, 20.0) or in_box(x, y, MARYS, -20.0, 19.0, -7.0, 70.0) or in_box(x, y, POET, -6.5, 6.5, -6.5, 6.5):
+    if in_box(x, y, ADALBERT, -7.0, 7.0, -3.0, 20.0) or in_box(x, y, MARYS, -20.0, 19.0, -7.0, 70.0) or in_box(x, y, POET, -9.0, 9.0, -9.0, 9.0):
         return False
     return all(math.hypot(x - a, y - b) > 3.6 for a, b in STALLS + PARASOLS)
 

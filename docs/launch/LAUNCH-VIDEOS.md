@@ -75,7 +75,7 @@ The landmark videos (2, 8, 12, 16, 20, 24) can carry on as a series after the fi
 
 ## 6. The scripts
 
-**How to read them.** The times are the finished video's, after editing. "Words" are the words on screen; a dash means none. Every B and C video ends with the same two-second end card: the address and "Make your own map, free" (the site's own A videos already end that way). Each recording runs longer than its script; the waits and the typing are cut or sped up in CapCut.
+**How to read them.** The times are the finished video's, after editing. "Words" are the words on screen; a dash means none. Every B and C video ends with the same two-second end card: the address and "Make your own map, free" (the site's own A videos already end that way). Each recording runs longer than its script; the waits and the typing are cut or sped up in CapCut. Each script's "Sound" line names one of the four house tracks and the sound effects to add (section 9).
 
 **Before every B video:**
 - the phone in light mode, so the pages other than the map are the cream paper in every video;
@@ -100,7 +100,7 @@ Some videos change Hannah's map. Section 7 lists what to set back afterwards.
 | 2 s to the end | The map filling in, country by country, in the order she went, the latest named on the ticket | – |
 | The last seconds | The site's own end card | – |
 
-**Sound:** an upbeat track from the commercial library; if it lines up, cut so a beat lands as each country appears.
+**Sound:** The Reveal track, its start chosen so a beat lands as each new country appears. No effects: just the stamp as the end card lands.
 **Post:** POV: my map after 17 years of travel. Free to start: link in bio. `#travel #travelmap #countriesvisited #travelgoals`
 
 ### 2. Can you name this landmark? (Machu Picchu)
@@ -116,6 +116,7 @@ Some videos change Hannah's map. Section 7 lists what to set back afterwards.
 | 12–16 s | Press the model: its card opens, titled "Machu Picchu" | Machu Picchu, Peru |
 | 16–18 s | End card | myplanetview.me · Make your own map, free |
 
+**Sound:** The Quiz track. A paper slide as the ticket opens; a clock tick on each of 3, 2 and 1; the ding as the card opens with the name; the stamp as the end card lands.
 **Post:** Can you name this landmark? Answer in the comments. Free to start: link in bio. `#guessthelandmark #travelquiz #landmarks #peru`
 
 ### 3. What happens when you tick off a new country
@@ -132,6 +133,7 @@ Some videos change Hannah's map. Section 7 lists what to set back afterwards.
 | 18–20 s | End card | myplanetview.me · Make your own map, free |
 
 **After:** set Mexico back to "Not yet".
+**Sound:** The Reveal track, its start chosen so the drop lands on the stars at 8 s. A tick as "Visited" is chosen; the stamp as the passport stamp comes down on the ticket; the stamp as the end card lands.
 **Post:** What happens when you tick off a new country. Free to start: link in bio. `#travel #countriesvisited #travelmap #mexico`
 
 ### 4. My passport stamps itself
@@ -145,7 +147,7 @@ Some videos change Hannah's map. Section 7 lists what to set back afterwards.
 | 8 s to the end | The rest of the passport | – |
 | The last seconds | The site's own end card | – |
 
-**Sound:** a soft track; a stamp's thud from the commercial sound effects on the first two stamps, if there is one.
+**Sound:** The Playful track. The stamp on each of the first five stamps landing, then let the music carry; a page flick on each turn; the stamp as the end card lands.
 **Post:** My passport stamps itself. Free to start: link in bio. `#travel #passportstamps #travelmap #countriesvisited`
 
 ### 5. Pick your map's look
@@ -166,6 +168,7 @@ For each style in turn: Map settings → Map style → press the style → close
 | 18–20 s | End card | myplanetview.me · Make your own map, free |
 
 **After:** set the style back to the one you noted.
+**Sound:** The Playful track. A whoosh on each change of style; the stamp as the end card lands.
 **Post:** Pick your map's look: which one's yours? Free to start: link in bio. `#travelmap #mapart #travel #maps`
 
 ### 6. Guess the country from one landmark. 6 tries.
@@ -181,6 +184,7 @@ For each style in turn: Map settings → Map style → press the style → close
 | 14–18 s | The result squares and "Share your result" | A new one every day |
 | 18–22 s | End card | myplanetview.me/daily-landmark-game · Play today's, free |
 
+**Sound:** The Quiz track. A tick on each "Guess"; the ding on the win; the stamp as the end card lands.
 **Post:** Guess the country from one landmark. 6 tries. A new one every day, free: link in bio. `#dailygame #geography #travelquiz #guessthecountry`
 
 ### 7. Red string between every country, in the order we went
@@ -197,6 +201,7 @@ For each style in turn: Map settings → Map style → press the style → close
 | 16–18 s | End card | myplanetview.me · Make your own map, free |
 
 **After:** nothing: "Show on map" is ticked again.
+**Sound:** The Playful track. A whoosh as the strings appear at 7 s, then the music carries the pan; the stamp as the end card lands.
 **Post:** Red string between every country, in the order we went. Free to start: link in bio. `#travelmap #redstring #travel #pushpinmap`
 
 ### 8. Can you name this landmark? (Angkor Wat)
@@ -212,6 +217,7 @@ For each style in turn: Map settings → Map style → press the style → close
 | 12–16 s | Press the model: its card opens, titled "Angkor Wat" | Angkor Wat, Cambodia |
 | 16–18 s | End card | myplanetview.me · Make your own map, free |
 
+**Sound:** The Quiz track. A paper slide as the ticket opens; a clock tick on each of 3, 2 and 1; the ding as the card opens with the name; the stamp as the end card lands.
 **Post:** Can you name this landmark? Answer in the comments. Free to start: link in bio. `#guessthelandmark #travelquiz #landmarks #cambodia`
 
 ### 9. Send a postcard from your trip. No stamp needed.
@@ -230,6 +236,7 @@ For each style in turn: Map settings → Map style → press the style → close
 | 20–22 s | End card | myplanetview.me · Make your own map, free |
 
 **After:** nothing: the new postcard is listed on Hannah's account page; delete it there if you'd rather.
+**Sound:** The Calm track. A pen writing while the message is typed; a paper slide as the card turns over; the stamp on "Send the postcard", as if it's postmarked; the stamp as the end card lands.
 **Post:** Send a postcard from your trip. No stamp needed. Free to start: link in bio. `#postcard #travel #norway #northernlights`
 
 ### 10. How many of the UN's 193 have you been to?
@@ -244,6 +251,7 @@ For each style in turn: Map settings → Map style → press the style → close
 | 9–14 s | "Show the [N] to go": the list opens; scroll it slowly | [N] to go |
 | 14–16 s | End card | myplanetview.me · Make your own map, free |
 
+**Sound:** The Playful track. A page flick as the statistics open; a tick on "Show the [N] to go"; the stamp as the end card lands.
 **Post:** How many of the UN's 193 have you been to? Tell me in the comments. Free to start: link in bio. `#countriesvisited #travel #travelgoals #un193`
 
 ### 11. How many US states have you been to?
@@ -259,6 +267,7 @@ For each style in turn: Map settings → Map style → press the style → close
 | 17–19 s | End card | myplanetview.me · Make your own map, free |
 
 **After:** nothing: the four states are back as they were.
+**Sound:** The Playful track. A tick as each state colours in, on the beat if it lines up; the stamp as the end card lands.
 **Post:** How many US states have you been to? Free to start: link in bio. `#usa #50states #roadtrip #travelmap`
 
 ### 12. Can you name this landmark? (Petra)
@@ -274,6 +283,7 @@ For each style in turn: Map settings → Map style → press the style → close
 | 12–16 s | Press the model: its card opens, titled "Petra (the Treasury)" | Petra, Jordan |
 | 16–18 s | End card | myplanetview.me · Make your own map, free |
 
+**Sound:** The Quiz track. A paper slide as the ticket opens; a clock tick on each of 3, 2 and 1; the ding as the card opens with the name; the stamp as the end card lands.
 **Post:** Can you name this landmark? Answer in the comments. Free to start: link in bio. `#guessthelandmark #travelquiz #landmarks #jordan`
 
 ### 13. Every country you've been to, in gold
@@ -289,6 +299,7 @@ For each style in turn: Map settings → Map style → press the style → close
 | 14–16 s | End card | myplanetview.me · Make your own map, free |
 
 **After:** set Visited places back to what you noted.
+**Sound:** The Reveal track, its drop on the map turning gold at 7 s. A whoosh as it turns; the stamp as the end card lands.
 **Post:** Every country you've been to, in gold. Free to start: link in bio. `#travelmap #gold #travel #countriesvisited`
 
 ### 14. Ticking off the bucket list
@@ -305,6 +316,7 @@ For each style in turn: Map settings → Map style → press the style → close
 | 20–22 s | End card | myplanetview.me · Make your own map, free |
 
 **After:** nothing: the ticked item stays, as it fits her story.
+**Sound:** The Reveal track. A tick on "Tick it off"; the stamp as the gold "Done" stamp comes down; the stamp as the end card lands.
 **Post:** Ticking off the bucket list, one carbonara at a time. Free to start: link in bio. `#bucketlist #travel #rome #italy`
 
 ### 15. Send your map to family. No app, no account.
@@ -325,6 +337,7 @@ For each style in turn: Map settings → Map style → press the style → close
 | 18–20 s | Phone 2 holding on the map | – |
 | 20–22 s | End card | myplanetview.me · Make your own map, free |
 
+**Sound:** The Calm track. The ding as the message arrives on phone 2 at 8 s; the stamp as the end card lands.
 **Post:** Send your map to family. No app, no account: just a link. Free to start: link in bio. `#travel #family #travelmap #travelmemories`
 
 ### 16. Can you name this landmark? (Easter Island's moai)
@@ -340,6 +353,7 @@ For each style in turn: Map settings → Map style → press the style → close
 | 12–16 s | Press the model: its card opens, titled "Moai of Ahu Tongariki" | The moai of Easter Island, Chile |
 | 16–18 s | End card | myplanetview.me · Make your own map, free |
 
+**Sound:** The Quiz track. A paper slide as the ticket opens; a clock tick on each of 3, 2 and 1; the ding as the card opens with the name; the stamp as the end card lands.
 **Post:** Can you name this landmark? Answer in the comments. Free to start: link in bio. `#guessthelandmark #travelquiz #easterisland #chile`
 
 ### 17. Scan your boarding pass. Collect the airport.
@@ -359,6 +373,7 @@ The demo pass is made up, with no airline's name or logo, and says "not valid fo
 | 18–20 s | End card | myplanetview.me · Make your own map, free |
 
 **After:** nothing: the flights fit her Tromsø trip.
+**Sound:** The Playful track. The ding as the barcode is read; the stamp on each airport stamp as it shows; the stamp as the end card lands.
 **Post:** Scan your boarding pass. Collect the airport. Free to start: link in bio. `#flightlog #avgeek #travel #boardingpass`
 
 ### 18. 180 things to see once in your life
@@ -376,6 +391,7 @@ The demo pass is made up, with no airline's name or logo, and says "not valid fo
 | 20–22 s | End card | myplanetview.me · Make your own map, free |
 
 **After:** nothing: it fits her first dive.
+**Sound:** The Reveal track. A tick on the tick; the stamp as the gold stamp comes down; the stamp as the end card lands.
 **Post:** 180 things to see once in your life. How many have you seen? Free to start: link in bio. `#bucketlist #wildlife #onceinalifetime #travel`
 
 ### 19. We compared travel with friends
@@ -390,6 +406,7 @@ The demo pass is made up, with no airline's name or logo, and says "not valid fo
 | 12–16 s | Scroll down through the rest | Who's top in your group? |
 | 16–18 s | End card | myplanetview.me · Make your own map, free |
 
+**Sound:** The Playful track. A ding on each medal, bronze to gold, each a little higher (three glasses with different amounts of water); the stamp as the end card lands.
 **Post:** We compared travel with friends. It got competitive. Free to start: link in bio. `#travel #friends #travelgoals #countriesvisited`
 
 ### 20. Can you name this landmark? (Hagia Sophia)
@@ -405,6 +422,7 @@ The demo pass is made up, with no airline's name or logo, and says "not valid fo
 | 12–16 s | Press the model: its card opens, titled "Hagia Sophia" | Hagia Sophia, Istanbul |
 | 16–18 s | End card | myplanetview.me · Make your own map, free |
 
+**Sound:** The Quiz track. A paper slide as the ticket opens; a clock tick on each of 3, 2 and 1; the ding as the card opens with the name; the stamp as the end card lands.
 **Post:** Can you name this landmark? Answer in the comments. Free to start: link in bio. `#guessthelandmark #travelquiz #istanbul #turkey`
 
 ### 21. Ticking off the Trevi Fountain
@@ -421,6 +439,7 @@ The demo pass is made up, with no airline's name or logo, and says "not valid fo
 | 20–22 s | End card | myplanetview.me · Make your own map, free |
 
 **After:** nothing: it fits her Rome trip.
+**Sound:** The Reveal track, its drop on the stars at 9 s. A tick on "Been here"; the stamp as the passport stamp lands; the stamp as the end card lands.
 **Post:** Ticking off the Trevi Fountain. Free to start: link in bio. `#rome #trevifountain #italy #travel`
 
 ### 22. Our travels as a poster
@@ -436,6 +455,7 @@ The demo pass is made up, with no airline's name or logo, and says "not valid fo
 | 11–18 s | C: the poster, a slow zoom from the whole to one corner | A4 up to 70 × 50 cm |
 | 18–20 s | End card | myplanetview.me · Make your own map, free |
 
+**Sound:** The Calm track. A paper slide as the poster appears, then the music carries the slow zoom; the stamp as the end card lands.
 **Post:** Our travels as a poster. Free to start: link in bio. `#mapposter #travelposter #travel #homedecor`
 
 ### 23. 17 years of travel in 30 seconds
@@ -448,7 +468,7 @@ The demo pass is made up, with no airline's name or logo, and says "not valid fo
 | 2 s to the end | The photos in the order taken, each country's ticket before its photos | – |
 | The last seconds | The site's own end card | – |
 
-**Sound:** a building track from the commercial library.
+**Sound:** The Reveal track, chosen to build across the whole video. No effects: just the stamp as the end card lands.
 **Post:** 17 years of travel in 30 seconds. Free to start: link in bio. `#travel #travelmemories #travelphotos #countriesvisited`
 
 ### 24. Can you name this landmark? (Mount Fuji)
@@ -464,6 +484,7 @@ The demo pass is made up, with no airline's name or logo, and says "not valid fo
 | 12–16 s | Press the model: its card opens, titled "Mount Fuji" | Mount Fuji, Japan |
 | 16–18 s | End card | myplanetview.me · Make your own map, free |
 
+**Sound:** The Quiz track. A paper slide as the ticket opens; a clock tick on each of 3, 2 and 1; the ding as the card opens with the name; the stamp as the end card lands.
 **Post:** Can you name this landmark? Answer in the comments. Free to start: link in bio. `#guessthelandmark #travelquiz #mountfuji #japan`
 
 ### 25. How many capital cities have you been to?
@@ -482,6 +503,7 @@ The demo pass is made up, with no airline's name or logo, and says "not valid fo
 If the checklist shows "From your photos" at the top, use that capital's "Tick it" instead: the site found it from the photos, which is better to show.
 
 **After:** nothing: it fits her trip.
+**Sound:** The Playful track. A tick on Guatemala City; a page flick as the list scrolls; the stamp as the end card lands.
 **Post:** How many capital cities have you been to? Free to start: link in bio. `#capitalcities #travel #travelgoals #countriesvisited`
 
 ### 26. Which country is this? Our friends guess from our photos
@@ -501,6 +523,7 @@ If the checklist shows "From your photos" at the top, use that capital's "Tick i
 | 21–23 s | End card | myplanetview.me · Make your own map, free |
 
 **After:** nothing: Sam stays on the board (a made-up name).
+**Sound:** The Quiz track. A tick on each guess; the ding on the score; the stamp as the end card lands.
 **Post:** Which country is this? Our friends guess from our photos. Free to start: link in bio. `#travelgame #guessthecountry #travel #friends`
 
 ### 27. Your travel map as your lock screen
@@ -516,6 +539,7 @@ If the checklist shows "From your photos" at the top, use that capital's "Tick i
 | 13–15 s | End card | myplanetview.me · Make your own map, free |
 
 **After:** set your own lock screen back.
+**Sound:** The Calm track. A click as the phone locks; the music carries the wake; the stamp as the end card lands.
 **Post:** Your travel map as your lock screen. Free to start: link in bio. `#wallpaper #lockscreen #travelmap #travel`
 
 ### 28. All our travel photos, sorted by themselves
@@ -531,6 +555,7 @@ If the checklist shows "From your photos" at the top, use that capital's "Tick i
 | 12–16 s | By date taken; scroll | By date taken |
 | 16–18 s | End card | myplanetview.me · Make your own map, free |
 
+**Sound:** The Calm track. A page flick on each change of view; the stamp as the end card lands.
 **Post:** All our travel photos, sorted by themselves: by country, by trip, by date. Free to start: link in bio. `#travelphotos #photoalbum #travel #travelmemories`
 
 ### 29. Where to go in March
@@ -545,6 +570,7 @@ If the checklist shows "From your photos" at the top, use that capital's "Tick i
 | 14–16 s | Scroll on | – |
 | 16–18 s | End card | myplanetview.me · Make your own map, free |
 
+**Sound:** The Calm track. A page flick as it opens a country's part; the stamp as the end card lands.
 **Post:** Where to go in March. Free to start: link in bio. `#wheretogo #travelinspiration #march #travel`
 
 ### 30. [N] days until Seoul and Tokyo
@@ -559,6 +585,7 @@ If the checklist shows "From your photos" at the top, use that capital's "Tick i
 | 7–13 s | The trip's page: its stops, Seoul then Tokyo; scroll | Planned stop by stop |
 | 13–15 s | End card | myplanetview.me · Make your own map, free |
 
+**Sound:** The Playful track. A clock tick under the first 5 seconds; a paper slide as the trip opens; the stamp as the end card lands.
 **Post:** [N] days until Seoul and Tokyo. Free to start: link in bio. `#countdown #seoul #tokyo #travel`
 
 ## 7. Putting the demo map back
@@ -580,30 +607,72 @@ These are left as they are, as they fit Hannah's story: the postcard (9), "Carbo
 - **No intro and no logo at the start;** straight into the site working.
 - **Words on screen for anything said:** most people watch with the sound off.
 - **The end:** two seconds of the address and "Make your own map, free". The site's own videos (A) already end that way.
-- **Sound:** a business account may only use the platform's commercial sound library, so use that or none.
+- **Sound:** the sound effects in the edit, the music added on each platform when posting (section 9).
 - **The post's text:** the opening line again, "Free to start: link in bio", and 3 to 5 tags (`#travel #travelmap #countriesvisited` and one for the video's subject). Each script above has its own.
 
-## 9. Making all 30 in three sittings
+## 9. Sound
+
+The site makes no sound of its own, so the recordings are silent: every sound is added.
+
+**Two layers:**
+- **Sound effects, in the CapCut edit.** You record them yourself, so they're yours and allowed everywhere. They stay in the video on all three platforms.
+- **Music, added on each platform when posting.** A business account may only use that platform's commercial sound library, and a track from one platform's library can't go up on the others, so the music stays out of the CapCut edit. Post from the phone, where each platform's editor lets you add a sound. Where it lets you, set the music lower than the video's own sound, so the effects come through.
+
+**The four house tracks.** One track for each mood, chosen the first time it's needed and saved as a favourite on each platform. Then the same four go on every video, so the account has a sound of its own. Each platform has its own library, so pick the closest match on each.
+
+| Track | What it's like | Search the library for | Videos |
+| --- | --- | --- | --- |
+| Reveal | Upbeat and building, with a clear drop | upbeat, inspiring, uplifting | 1, 3, 13, 14, 18, 21, 23 |
+| Quiz | Tension and ticking, ending on a hit | suspense, quiz, countdown | 2, 6, 8, 12, 16, 20, 24, 26 |
+| Calm | Soft acoustic or lo-fi | acoustic, lo-fi, chill | 9, 15, 22, 27, 28, 29 |
+| Playful | Light and bouncy, plucked strings | playful, fun, pizzicato | 4, 5, 7, 10, 11, 17, 19, 25, 30 |
+
+Videos 3, 13 and 21 say where the track's drop should land. Where the platform lets you choose which part of a track plays, pick the part whose drop is that many seconds in.
+
+**The sound effects.** Record them once, in about 15 minutes, with the phone's voice recorder close up in a quiet room. Trim each in CapCut and keep them in `WorkTop/Design Files/MyPlanetView/launch-videos/sounds/`.
+
+| Effect | How to make it | Used for |
+| --- | --- | --- |
+| The stamp | A rubber stamp, or the heel of your hand, pressed hard on a wooden table | Stamps landing, and the end card of every video: the account's sign-off |
+| A tick | A pen ticking a box on paper, fast | Ticks, choices and guesses |
+| A page flick | A book's pages flicked under your thumb | The passport, lists, panels opening |
+| A paper slide | A card slid across a table | Tickets and cards opening, the postcard turning over |
+| A clock tick | A kitchen clock or timer, close up | The quizzes' countdowns, video 30 |
+| A ding | A spoon tapping a glass (three glasses holding different amounts of water for video 19's medals) | Answers, wins, a message arriving |
+| A whoosh | A ruler swished fast past the phone | Changes of look |
+| A pen writing | A pen writing a line on paper | The postcard's message |
+| A click | A pen's click | The phone locking (27) |
+
+Keep the effects short, and quieter than seems right: they make a press feel real, and shouldn't be noticed for themselves.
+
+**No voice** in the first 30: the words on screen carry everything.
+
+## 10. Making all 30 in three sittings
 
 1. **On the computer, about an hour:** videos 1, 4 and 23 with "Make a video", and the poster PNG for 22.
 2. **On the phone, two to three hours:**
    - first add the site to the home screen, so it opens without the browser's bar, and turn on Do Not Disturb;
    - record each B video in table order, the two-phone ones (15, 26) together;
    - or let Claude record the one-phone ones with the script, and skip most of this sitting;
-   - then set the demo map back (section 7).
+   - then set the demo map back (section 7);
+   - record the sound effects (section 9), about 15 minutes.
 3. **In CapCut, three to four hours:**
-   - make one template first: the font, the opening words' style, the end card;
-   - edit all 30 from it;
+   - make one template first: the font, the opening words' style, the end card with its stamp;
+   - edit all 30 from it, with each script's sound effects and no music;
    - save them numbered (`01-map-reveal.mp4`) in one folder.
 
-## 10. Checks before posting
+The music goes on when each video is posted: its script's house track, from that platform's library.
+
+## 11. Checks before posting
 
 - Only Hannah's account and her made-up friends are on screen: no real names, email addresses, phone numbers or other people's maps (the WhatsApp contact in 15 is "Mum").
 - Every photo shown is yours or public domain (PROMO-MATERIAL.md section 12).
 - No real boarding pass barcode: only Hannah's demo one (17).
 - The address is the real one.
 - It never says "app" (except "No app") or "Scratch Map".
+- It makes sense with the sound off.
+- The music is from that platform's own commercial library.
 
-## 11. After launch
+## 12. After launch
 
 Each Friday, look at the admin overview's sign-ups by source and each platform's views ([GO-LIVE.md](GO-LIVE.md) section 5). Make more of the kind that brings sign-ups, drop the kind that doesn't, and keep a week of videos ready ahead.

@@ -141,9 +141,9 @@ class Site:
         return z
 
     def pick(self, z, nzv, x, y):
-        xm, ym = x / S + CX0, y / S + CY0
-        if wall_d(xm, ym) < 1.0:
+        if math.hypot(x, y) > 1.36:
             return None
+        xm, ym = x / S + CX0, y / S + CY0
         if near_built(xm, ym, 1.4) or path_d(xm, ym) < 0.0:
             return I_PAVE
         return None
@@ -244,6 +244,15 @@ class Face:
 
     def build(self, role, outline, t):
         plate(self.K.bm(role), self.F, outline, self.holes, -t, 0.0)
+
+
+def course(g, role, z0, z1, d0, d1):
+    """A string course or plinth along a face, run past its corner (a left face, its plate stopping short of the front's,
+    runs on in front of the front's end, a hair higher so their tops never lie on each other)."""
+    if g.full > g.L + 0.01:
+        g.prism(role, quad(-0.05, z0 - 0.01, g.full + 0.05, z1 + 0.01), d0, d1 + 0.01)
+    else:
+        g.prism(role, quad(-0.05, z0, g.L + 0.05, z1), d0, d1)
 
 
 def strip(f, role, p, q, t, d0, d1):
@@ -492,8 +501,7 @@ def cross(x, y, z, h, kit=None):
     kit.blob('gold', x, y, z + 0.25, 0.32)
     kit.box('gold', x - 0.07, y - 0.07, x + 0.07, y + 0.07, z + 0.4, z + h)
     for zz, hw in ((0.84, 0.22), (0.64, 0.46)):
-        kit.box('gold', x - hw * CAMV[1] - 0.06 * CAMV[0], y + hw * CAMV[0] - 0.06 * CAMV[1], x + hw * CAMV[1] + 0.06 * CAMV[0], y - hw * CAMV[0] + 0.06 * CAMV[1],
-                z + h * zz, z + h * zz + 0.13)
+        kit.turned_box('gold', x, y, 2 * hw, 0.12, z + h * zz, z + h * zz + 0.13, math.atan2(CAMV[0], -CAMV[1]))
     px, py = -CAMV[1], CAMV[0]
     beam('gold', (x - px * 0.3, y - py * 0.3, z + h * 0.3), (x + px * 0.3, y + py * 0.3, z + h * 0.4), 0.11, kit=kit)
     kit.relief('gold', x, y, CAMV[0], CAMV[1], -0.05, 0.05, [(u, z + 0.35 + v) for u, v in crescent_outline(0.42)])
@@ -507,7 +515,7 @@ def star_finial(x, y, z, r, kit=None):
 
 
 # ------------------------------------------------------------------ roofs of green sheet iron
-def tent(x, y, z, R, h, sides=0, rot=0.0, seams=20, course=1.0, lip=0.06, upto=1.0, kit=None, name='tent', dormers=(), mat=None):
+def tent(x, y, z, R, h, sides=0, rot=0.0, seams=20, course=1.0, lip=0.06, upto=1.0, kit=None, name='tent', dormers=(), mat=None, seam='seam'):
     """A tent roof of sheet iron: its sheets in courses (each lower edge a lip), standing seams up it, its hips ribbed when
     it has sides; little gabled dormers (bearing, t up it, width, height) standing out of it."""
     kit = kit or K
@@ -531,12 +539,12 @@ def tent(x, y, z, R, h, sides=0, rot=0.0, seams=20, course=1.0, lip=0.06, upto=1
             mid = (a + b) / 2 + (math.pi if b < a else 0.0)
             if not faces_cam(mid, -0.45):
                 continue
-            beam('seam', (x + (R + 0.06) * c0[0], y + (R + 0.06) * c0[1], z + 0.02), (x + (rad(tt) + 0.06) * c0[0], y + (rad(tt) + 0.06) * c0[1], z + h * tt), 0.24, kit=kit)
+            beam(seam, (x + (R + 0.06) * c0[0], y + (R + 0.06) * c0[1], z + 0.02), (x + (rad(tt) + 0.06) * c0[0], y + (rad(tt) + 0.06) * c0[1], z + h * tt), 0.24, kit=kit)
             fn = (math.cos(mid), math.sin(mid))
             for j in range(1, per + 1):
                 f_ = j / (per + 1)
                 px, py = c0[0] + (c1[0] - c0[0]) * f_, c0[1] + (c1[1] - c0[1]) * f_
-                beam('seam', (x + R * px + 0.07 * fn[0], y + R * py + 0.07 * fn[1], z + 0.04),
+                beam(seam, (x + R * px + 0.07 * fn[0], y + R * py + 0.07 * fn[1], z + 0.04),
                      (x + rad(tt) * px + 0.07 * fn[0], y + rad(tt) * py + 0.07 * fn[1], z + h * tt), 0.13, kit=kit)
     else:
         for k in range(seams):
@@ -544,7 +552,7 @@ def tent(x, y, z, R, h, sides=0, rot=0.0, seams=20, course=1.0, lip=0.06, upto=1
             if not faces_cam(a, -0.45):
                 continue
             c, s_ = math.cos(a), math.sin(a)
-            beam('seam', (x + (R + 0.07) * c, y + (R + 0.07) * s_, z + 0.04), (x + (rad(tt) + 0.07) * c, y + (rad(tt) + 0.07) * s_, z + h * tt), 0.14, kit=kit)
+            beam(seam, (x + (R + 0.07) * c, y + (R + 0.07) * s_, z + 0.04), (x + (rad(tt) + 0.07) * c, y + (rad(tt) + 0.07) * s_, z + h * tt), 0.14, kit=kit)
     for a, t, w, hd in dormers:
         dormer(x, y, z, R, h, sides, a, t, w, hd, kit)
 
@@ -857,11 +865,10 @@ for k, (x, y, kind, th) in enumerate(TP):
 # ------------------------------------------------------------------ the Spasskaya gate tower
 x0, y0, x1, y1 = GX - 6.5, GY - 6.5, GX + 6.5, GY + 6.5
 fr = Face(x0, y0, x1, y0)
-lf = Face(x0, y1, x0, y0 + 4.6)
+lf = Face(x0, y1, x0, y0 + 4.6, full=13.0)
 GW, GH = 4.4, 7.6
 fr.holes.append(put(window_outline(GW, GH, 'round'), 6.5, -0.3))
 fr.prism('shade', put(offset_outline(window_outline(GW, GH, 'round'), 0.08), 6.5, -0.3), -4.5, -4.35)
-fr.prism('iron', quad(6.5 - GW / 2 + 0.05, -0.3, 6.5 - GW / 2 + 0.35, GH - 2.4), -4.35, -4.2)
 fr.prism('trim', put(band(GW + 0.9, GH + 0.45, GW + 0.04, GH + 0.02, 'round'), 6.5, -0.3), -0.1, 0.32)
 fr.prism('white', put(band(GW + 1.7, GH + 0.85, GW + 0.9, GH + 0.45, 'round'), 6.5, -0.3), -0.1, 0.2)
 fr.prism('trim', put(band(GW + 3.0, GH + 1.6, GW + 2.4, GH + 1.3, 'rect'), 6.5, -0.3), -0.1, 0.16)
@@ -891,7 +898,7 @@ T2 = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 def spass2(f, k):
     c = f.full / 2
     window(f, c, 17.0, 1.5, 3.6, 'round', 'trim', dep=0.45, fw=0.24, hood='keel')
-    for u in (0.35, f.full - 0.35):
+    for u in (0.37, f.full - 0.37):
         f.prism('trim', quad(u - 0.35, 14.9, u + 0.35, 22.4), -0.1, 0.22)
 
 
@@ -958,12 +965,12 @@ def mosque_window(f, u, z, w, h):
 
 fm = Face(KX - MB, KY - MB, KX + MB, KY - MB)
 lm = Face(KX - MB, KY + MB, KX - MB, KY - MB + 1.0, full=2 * MB)
-for c in (-8.0, 8.0):
+for c in (-8.4, 8.4):
     mosque_window(fm, MB + c, 3.3, 3.4, 8.2)
 for c in (-8.0, 0.0, 8.0):
     mosque_window(lm, MB - c, 3.3, 3.4, 8.2)
 for g in (fm, lm):
-    for u in (0.55, 2 * MB - 0.55, MB - 4.0, MB + 4.0):
+    for u in (0.57, g.L - 0.57, MB - 4.0, MB + 4.0):
         if g is fm and abs(u - MB) < 5.0:
             continue
         g.prism('trim', quad(u - 0.55, H0 - 0.1, u + 0.55, 14.6), -0.1, 0.3)
@@ -980,7 +987,7 @@ K.merlons(offset_outline(MQ, 0.2), 15.5, closed=True, w=0.62, h=0.75, step=1.3, 
 # the portal
 pf = Face(KX - 5.2, KY - 15.2, KX + 5.2, KY - 15.2)
 PW, PH = 6.0, 11.6
-pf.holes.append(put(window_outline(PW, PH, 'pointed'), 5.2, H0))
+pf.holes.append(put(window_outline(PW, PH, 'pointed'), 5.2, H0 + 0.02))
 for k, (wo, ho, wi, hi, d1) in enumerate(((PW + 0.7, PH + 0.42, PW + 0.02, PH + 0.02, 0.3), (PW + 1.4, PH + 0.84, PW + 0.7, PH + 0.42, 0.16))):
     pf.prism('trim', put(band(wo, ho, wi, hi, 'pointed'), 5.2, H0), -0.1, d1)
 pf.prism('trim', put(band(9.4, 14.9, 8.8, 14.5, 'rect'), 5.2, H0 - 0.2), -0.1, 0.2)
@@ -992,8 +999,8 @@ for k in range(7):
     pf.prism('trim', [(u - 0.36, 17.15), (u + 0.36, 17.15), (u, 17.75)], -0.66, 0.06)
 pb = Face(KX - 5.2, KY - 13.5, KX + 5.2, KY - 13.5)
 pb.holes.append(put(window_outline(2.8, 4.2, 'round'), 5.2, H0))
-pb.prism('door', put(offset_outline(window_outline(2.8, 4.2, 'round'), 0.07), 5.2, H0), -0.5, -0.38)
-pb.prism('gold', quad(5.2 - 0.04, H0, 5.2 + 0.04, H0 + 4.1), -0.41, -0.33)
+pb.prism('door', put(offset_outline(window_outline(2.8, 4.2, 'round'), 0.07), 5.2, H0), -0.42, -0.3)
+pb.prism('gold', quad(5.2 - 0.04, H0, 5.2 + 0.04, H0 + 4.1), -0.33, -0.25)
 doorway_frame = band(3.5, 4.55, 2.84, 4.22, 'round')
 pb.prism('trim', put(doorway_frame, 5.2, H0), -0.05, 0.2)
 window(pb, 5.2, 6.6, 3.0, 5.4, 'pointed', 'trim', glass='blue', dep=0.3, bars=False, fw=0.22, sill=True)
@@ -1046,7 +1053,7 @@ def dome_r(zz):
 for zz in (1.6, 7.2):
     rev(nm('kzDomeBand'), TRIM, [(dome_r(zz) - 0.1, DZ + zz), (dome_r(zz) + 0.12, DZ + zz), (dome_r(zz + 0.4) + 0.12, DZ + zz + 0.4), (dome_r(zz + 0.4) - 0.1, DZ + zz + 0.4)],
         KX, KY, 0.0, segs=128, ring=True)
-LZ = DZ + 14.9
+LZ = DZ + 14.4
 LO = ngon(KX, KY, 1.6, 8, math.pi / 8)
 
 
@@ -1095,7 +1102,7 @@ def minaret(mx, my):
             rev(nm('kzRailLow'), TRIM, [(Rb - 0.2, z1 + 0.45), (Rb - 0.04, z1 + 0.45), (Rb - 0.04, z1 + 0.53), (Rb - 0.2, z1 + 0.53)], mx, my, 0.0, segs=8, rot=math.pi / 8, ring=True)
     top = ngon(mx, my, 1.55, 8, math.pi / 8)
     cap(top, 50.7, out=0.35, h=0.3)
-    tent(mx, my, 50.85, 1.95, 9.2, sides=8, rot=math.pi / 8, seams=16, course=0.8, mat=TURQ, name='kzMinTent')
+    tent(mx, my, 50.85, 1.95, 9.2, sides=8, rot=math.pi / 8, seams=16, course=0.8, mat=TURQ, seam='turq', name='kzMinTent')
     crescent(mx, my, 50.85 + 9.1, 0.85)
 
 
@@ -1121,20 +1128,19 @@ def zak_outline(L, z0, n):
 
 
 fc = Face(CB0, CC0, CB1, CC0)
-lc = Face(CB0, CC1, CB0, CC0 + 1.0)
+lc = Face(CB0, CC1, CB0, CC0 + 1.0, full=14.0)
 for g, n in ((fc, 3), (lc, 3)):
     bw = g.L / n
     for b in range(n):
         uc = (b + 0.5) * bw
         window(g, uc, 2.4, 1.2, 3.0, 'round', 'trim', dep=0.45, fw=0.22, hood='keel')
         window(g, uc, 8.2, 1.05, 2.5, 'round', 'trim', dep=0.42, fw=0.2, hood='keel')
-        g.prism('trim', put(band(bw + 0.4, bw / 2 + 0.2, bw - 0.2, bw / 2 - 0.1, 'round'), uc, EAVE), -0.1, 0.2)
-        g.prism('roof', put(window_outline(bw + 0.3, bw / 2 + 0.15, 'round'), uc, EAVE - 0.02), -3.4, -0.6)
-    for b in range(n + 1):
-        u = min(max(b * bw, 0.35), g.L - 0.35)
+        g.prism('trim', put(band(bw + 0.4, bw / 2 + 0.22, bw - 0.2, bw / 2 - 0.08, 'round'), uc, EAVE), -0.1, 0.2)
+        g.prism('roof', put(window_outline(bw + 0.3, bw / 2 + 0.17, 'round'), uc, EAVE - 0.02), -3.4, -0.6)
+    for u in [0.37] + [b * bw for b in range(1, n)] + [g.full - 0.37]:
         g.prism('trim', quad(u - 0.35, -0.8, u + 0.35, EAVE), -0.1, 0.24)
-    g.prism('trim', quad(-0.05, 6.6, g.L, 6.95), -0.1, 0.24)
-    g.prism('white', quad(-0.05, -0.8, g.L, 0.9), -0.1, 0.32)
+    course(g, 'trim', 6.6, 6.95, -0.1, 0.24)
+    course(g, 'white', -0.8, 0.9, -0.1, 0.32)
     g.build('white', zak_outline(g.L, EAVE, n), 1.0)
 K.box('white', CB0 + 1.0, CC0 + 1.0, CB1, CC1, -0.8, EAVE - 0.03)
 hip_courses('roof', CB0 + 0.8, CC0 + 0.8, CB1, CC1, EAVE - 0.05, 4.0, over=0.0, courses=6, lip=0.08)
@@ -1176,7 +1182,7 @@ for dx, dy in ((-5.0, -4.0), (5.0, -4.0), (-5.0, 4.0), (5.0, 4.0)):
 rx0, rx1, ry0, ry1 = AX - 7.0, AX + 7.0, AY - 13.0, CC0 + 0.4
 RE = 8.0
 fr2 = Face(rx0, ry0, rx1, ry0)
-lr2 = Face(rx0, ry1, rx0, ry0 + 0.9)
+lr2 = Face(rx0, ry1, rx0, ry0 + 0.9, full=ry1 - ry0)
 doorway(fr2, 7.0, 0.0, 1.8, 3.2, 'round', 'trim', dep=0.5, orders=3)
 for u in (2.6, 11.4):
     window(fr2, u, 2.6, 1.1, 2.4, 'round', 'trim', dep=0.42, fw=0.2, hood='keel')
@@ -1188,18 +1194,18 @@ ring_relief(fr2, 'trim', 7.0, 9.5, 0.85, 0.62, -0.08, 0.16)
 for u in (2.0, 4.4):
     window(lr2, u, 2.6, 1.1, 2.4, 'round', 'trim', dep=0.42, fw=0.2, hood='keel')
 for g in (fr2, lr2):
-    g.prism('trim', quad(-0.05, RE - 0.45, g.L, RE), -0.1, 0.3)
-    g.prism('white', quad(-0.05, -0.8, g.L, 0.8), -0.1, 0.3)
+    course(g, 'trim', RE - 0.45, RE, -0.1, 0.3)
+    course(g, 'white', -0.8, 0.8, -0.1, 0.3)
 fr2.build('white', [(0.0, -0.8), (14.0, -0.8), (14.0, RE), (7.0, RE + 3.4), (0.0, RE)], 0.9)
 lr2.build('white', quad(0.0, -0.8, lr2.L, RE), 0.9)
 K.box('white', rx0 + 0.9, ry0 + 0.9, rx1, ry1, -0.8, RE - 0.03)
 strip(fr2, 'trim', (14.25, RE - 0.12), (7.0, RE + 3.5), 0.32, -0.3, 0.2)
 strip(fr2, 'trim', (7.0, RE + 3.5), (-0.25, RE - 0.12), 0.32, -0.3, 0.2)
-K.prism_y('roof', ry0 - 0.3, ry1 - 0.4, coursed_profile(rx0 - 0.45, rx1 + 0.45, RE - 0.22, AX, RE + 3.55, 6, 0.08))
-K.prism_y('seam', ry0 - 0.3, ry1 - 0.4, [(AX - 0.2, RE + 3.4), (AX + 0.2, RE + 3.4), (AX + 0.12, RE + 3.75), (AX - 0.12, RE + 3.75)])
+K.prism_y('roof', ry0 - 0.3, ry1 - 0.2, coursed_profile(rx0 - 0.45, rx1 + 0.45, RE - 0.22, AX, RE + 3.55, 6, 0.08))
+K.prism_y('seam', ry0 - 0.3, ry1 - 0.2, [(AX - 0.2, RE + 3.4), (AX + 0.2, RE + 3.4), (AX + 0.12, RE + 3.75), (AX - 0.12, RE + 3.75)])
 for k in range(1, 6):
     yy = ry0 - 0.3 + (ry1 - ry0 - 0.1) * k / 6
-    beam('seam', (rx0 - 0.4, yy, RE - 0.1), (AX - 0.15, yy, RE + 3.45), 0.12)
+    beam('seam', (rx0 - 0.4, yy, RE - 0.1), (AX - 0.15, yy, RE + 3.52), 0.12)
 
 # ------------------------------------------------------------------ the Soyembika Tower, leaning
 SOY0 = set(bpy.data.objects)
@@ -1216,7 +1222,7 @@ def soy_square(half, z0, z1, tf, tl, dress):
     l.build('brick', quad(0.0, z0, l.L, z1), tl)
     KS.box('brick', x0 + tl, y0 + tf, x1, y1, z0, z1 - 0.03)
     for g in (f, l):
-        for u in (0.3, g.full - 0.3):
+        for u in (0.32, g.full - 0.32):
             g.prism('trim', quad(u - 0.3, z0 + 0.6, u + 0.3, z1 - 0.3), -0.05, 0.14)
     pts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     KS.band('trim', pts, z1 - 0.75, z1 - 0.4, 0.18)
@@ -1291,8 +1297,7 @@ lp = Face(PX0, PY1, PX0, PY0 + 1.0, full=PY1 - PY0)
 
 def palace_bay(g, u):
     window(g, u, 1.5, 1.3, 2.6, 'round', 'palace', dep=0.42, fw=0.2)
-    window(g, u, 7.4, 1.4, 3.3, 'round', 'trim', dep=0.45, fw=0.22, hood='cornice')
-    g.prism('trim', quad(u - 0.95, 6.95, u + 0.95, 7.15), -0.08, 0.2)
+    window(g, u, 7.4, 1.3, 3.3, 'round', 'trim', dep=0.45, fw=0.2, hood='cornice')
 
 
 def rustic(g, ua, ub):
@@ -1301,21 +1306,21 @@ def rustic(g, ua, ub):
         g.prism('palace', quad(ua, z, ub, z + 0.58), -0.05, 0.1)
 
 
-for g, bays in ((fp, [1.5 + 3.0 * k for k in range(4)] + [23.5 + 3.0 * k for k in range(4)]), (lp, [1.7, 5.0, 8.3])):
-    edges = [b - 1.5 for b in bays] + [bays[-1] + 1.5]
+for g, bays in ((fp, [1.8 + 2.8 * k for k in range(4)] + [23.8 + 2.8 * k for k in range(4)]), (lp, [1.8, 4.6, 7.4])):
+    edges = sorted({round(b + s_ * 1.4, 3) for b in bays for s_ in (-1, 1)})
+    edges = [0.37] + edges[1:-1] + [g.full - 0.37]
     for u in bays:
         palace_bay(g, u)
-    for k, u in enumerate(edges):
+    for u in edges:
         if g is fp and RX0 - PX0 - 0.6 < u < RX1 - PX0 + 0.6:
             continue
-        uu = min(max(u, 0.42), g.full - 0.42)
-        g.prism('trim', quad(uu - 0.4, 6.3, uu + 0.4, 13.0), -0.08, 0.24)
-        g.prism('trim', quad(uu - 0.52, 12.65, uu + 0.52, 13.1), -0.08, 0.36)
-    for ua, ub in zip([0.0] + [b + 0.95 for b in bays], [b - 0.95 for b in bays] + [g.full]):
+        g.prism('trim', quad(u - 0.35, 6.3, u + 0.35, 12.8), -0.08, 0.24)
+        g.prism('trim', quad(u - 0.47, 12.4, u + 0.47, 12.85), -0.08, 0.36)
+    for ua, ub in zip([0.02] + [b + 0.9 for b in bays], [b - 0.9 for b in bays] + [g.full - 0.02]):
         if ub - ua > 0.2:
             rustic(g, ua, ub)
-    g.prism('trim', quad(-0.05, 5.95, g.L, 6.35), -0.1, 0.34)
-    g.prism('trim', quad(-0.05, 13.2, g.L, 13.6), -0.1, 0.26)
+    course(g, 'trim', 5.95, 6.35, -0.1, 0.34)
+    course(g, 'trim', 12.85, 13.15, -0.1, 0.26)
 fp.build('palace', quad(0.0, -0.8, fp.L, PE), 1.0)
 lp.build('palace', quad(0.0, -0.8, lp.L, PE), 1.0)
 K.box('palace', PX0 + 1.0, PY0 + 1.0, PX1, PY1, -0.8, PE - 0.03)
@@ -1325,7 +1330,7 @@ nd = int((PX1 - PX0) / 0.7)
 for k in range(nd):
     x = PX0 + (k + 0.5) * (PX1 - PX0) / nd
     if not RX0 - 0.6 < x < RX1 + 0.6:
-        K.box('trim', x - 0.14, PY0 - 0.32, x + 0.14, PY0 + 0.2, PE - 0.4, PE - 0.1)
+        K.box('trim', x - 0.14, PY0 - 0.3, x + 0.14, PY0 + 0.2, 13.3, 13.75)
 hip_courses('roof', PX0, PY0, PX1, PY1, PE + 0.55, 4.4, over=0.55, courses=7, lip=0.09)
 for x, y in ((-10.0, 36.5), (0.0, 37.5), (12.0, 36.5)):
     K.box('palace', x - 0.55, y - 0.55, x + 0.55, y + 0.55, PE + 2.0, PE + 5.6)
@@ -1334,16 +1339,16 @@ for x, y in ((-10.0, 36.5), (0.0, 37.5), (12.0, 36.5)):
 rf = Face(RX0, RYF, RX1, RYF)
 for u in (1.8, 8.2):
     palace_bay(rf, u)
-    rustic(rf, u - 1.3, u - 0.95)
-    rustic(rf, u + 0.95, u + 1.3)
+    rustic(rf, u - 1.3, u - 0.9)
+    rustic(rf, u + 0.9, u + 1.3)
 window(rf, 5.0, 7.4, 1.6, 3.6, 'round', 'trim', dep=0.45, fw=0.24, hood='pediment')
 doorway(rf, 5.0, 0.0, 2.0, 3.5, 'round', 'trim', dep=0.5, orders=2, step=False)
-for u in (0.4, 3.4, 6.6, 9.6):
+for u in (0.42, 3.4, 6.6, 9.58):
     rf.prism('trim', quad(u - 0.4, 6.3, u + 0.4, 14.9), -0.08, 0.3)
     rf.prism('trim', quad(u - 0.55, 14.4, u + 0.55, 14.9), -0.08, 0.44)
-for ua, ub in ((0.0, 0.5), (3.1, 3.7), (6.3, 6.9), (9.5, 10.0)):
+for ua, ub in ((0.02, 0.5), (3.1, 3.7), (6.3, 6.9), (9.5, 9.98)):
     rustic(rf, ua, ub)
-rf.prism('trim', quad(-0.05, 5.95, rf.L, 6.35), -0.1, 0.34)
+rf.prism('trim', quad(-0.05, 5.95, rf.L + 0.05, 6.35), -0.1, 0.34)
 rf.prism('trim', quad(-0.4, 15.4, rf.L + 0.4, 16.2), -1.6, 0.6)
 rf.prism('trim', quad(-0.2, 15.0, rf.L + 0.2, 15.42), -1.5, 0.38)
 rf.build('palace', quad(0.0, -0.8, rf.L, 15.42), 1.5)
@@ -1363,14 +1368,14 @@ def avoid(x, y, r):
     return not land.clear(x, y, r)
 
 
-GROVES = [(-34.0, -24.0, 8.0, 9), (30.0, -27.0, 8.5, 9), (-38.0, -4.0, 5.5, 5), (36.0, 26.0, 6.0, 5), (-40.0, 30.0, 4.5, 3),
+GROVES = [(-33.0, -13.0, 7.0, 8), (25.0, -22.0, 7.5, 8), (-36.0, 3.0, 5.0, 5), (30.0, 24.0, 5.0, 5), (-21.0, 32.0, 4.0, 4),
           (8.0, -31.0, 4.0, 3), (-9.0, -31.0, 4.0, 3)]
 for k, (x, y, r, cap_) in enumerate(GROVES):
     tx, ty = PL.xy(x, y)
     wood(land, (tx, ty, r * S), kind='broadleaf', size=0.055, density=1.6, cap=cap_, seed=11 + 5 * k, edge=0.12, gaps=0.1,
          colours=('#4a8a34', '#56973b', '#3f7a2e'), avoid=avoid)
 SPOTS = [(-1.5, -33.0), (2.0, -30.0), (-2.5, -26.5), (1.5, -24.0), (-4.0, -21.0), (5.5, -20.5), (-9.0, -19.0), (11.0, -19.5),
-         (-14.5, -21.5), (15.0, -22.0), (3.0, -18.0), (-1.0, -36.5), (19.5, -12.0), (-19.0, -6.0), (4.0, 27.0), (-8.0, 27.5)]
+         (-14.5, -21.5), (15.0, -22.0), (3.0, -18.0), (-1.0, -36.5), (19.5, -12.0), (-19.0, -6.0), (7.5, 26.8), (-8.0, 27.5)]
 K2 = Kit(PL)
 K2.people(SPOTS, PL.people_scale(1.5), seed=1552)
 
