@@ -145,8 +145,8 @@ def grove(u, v):
     return not any(a < u < c and b < v < d for a, b, c, d in GROVE_OUT)
 
 
-def ground_m(u, v):
-    """The ground's height in metres over the Drina at (u, v), and what it is."""
+def ground_raw(u, v):
+    """The ground's height in metres over the Drina at (u, v), and what it is, before the houses' terraces."""
     xl, xr = uL(v), uR(v)
     if xl < u < xr:
         return 0.0, 'water'
@@ -176,6 +176,25 @@ def ground_m(u, v):
     h = BR + 0.01 * e + max(knoll, side) + hill
     street = (u > UA1 + AB - 0.5 and abs(v) < 3.6) or (u > UA1 + 2.0 and -6.0 < v < 24.0 and abs(u - (UE1 + 3.0) - 0.15 * v) < 3.0)
     return h, ('paving' if street else ('forest' if hill > 1.2 else 'grass'))
+
+
+HOUSES = [(48.5, 9.0, 55.0, 15.0, 31, 'shutter'), (48.5, 19.4, 54.5, 24.9, 32, 'shutterG'),
+          (-67.0, 6.9, -61.0, 12.9, 34, 'shutter'), (-63.6, -53.0, -55.6, -44.5, 35, 'shutterG'), (-54.5, -59.8, -47.5, -52.4, 36, 'shutter')]
+TERRACE = {}
+
+
+def ground_m(u, v):
+    """The ground with a level terrace cut under each house, eased out over 4 metres round it."""
+    h, zone = ground_raw(u, v)
+    if zone not in ('grass', 'forest', 'paving'):
+        return h, zone
+    for x0, y0, x1, y1, *_ in HOUSES:
+        d = math.hypot(max(x0 - 1.5 - u, 0.0, u - x1 - 1.5), max(y0 - 1.5 - v, 0.0, v - y1 - 1.5))
+        if d < 4.0:
+            if (x0, y0) not in TERRACE:
+                TERRACE[(x0, y0)] = ground_raw(0.5 * (x0 + x1), 0.5 * (y0 + y1))[0]
+            h += (TERRACE[(x0, y0)] - h) * (1.0 - sst(0.0, 4.0, d))
+    return h, zone
 
 
 def H(x, y):
@@ -775,8 +794,6 @@ def house(x0, y0, x1, y1, seed, shutter='shutter', oh=0.8, door=True):
     return zr
 
 
-HOUSES = [(48.5, 9.0, 55.0, 15.0, 31, 'shutter'), (48.5, 19.4, 54.5, 24.9, 32, 'shutterG'),
-          (-67.0, 6.9, -61.0, 12.9, 34, 'shutter'), (-63.6, -53.0, -55.6, -44.5, 35, 'shutterG'), (-54.5, -59.8, -47.5, -52.4, 36, 'shutter')]
 for x0, y0, x1, y1, sd, sh in HOUSES:
     house(x0, y0, x1, y1, sd, sh)
 

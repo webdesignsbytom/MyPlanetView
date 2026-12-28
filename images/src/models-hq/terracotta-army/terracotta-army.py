@@ -145,7 +145,7 @@ def brick_floor(name):
 M['clay'] = clay('terracotta', False)
 M['clayRobe'] = clay('terracottaPainted', True)
 M['loess'] = material('loess', '#cfb68a', 0.93, vary='#c2a87a', vary_scale=7, bump=0.25, bump_scale=180)
-M['earth'] = layered('rammedEarth', ['#a3855f', '#b3936b', '#9a7b5a', '#ad8d67', '#a08260'], scale=75.0, distortion=0.8, rough=0.95, bump=0.35, bump_scale=240)
+M['earth'] = layered('rammedEarth', ['#8e7254', '#9c7e5c', '#86694e', '#977958', '#8b6f52'], scale=75.0, distortion=0.8, rough=0.95, bump=0.35, bump_scale=240)
 M['looseEarth'] = material('looseEarth', '#ab8b62', 0.95, vary='#9b7c56', vary_scale=40, bump=0.5, bump_scale=200)
 M['bricks'] = brick_floor('pitBricks')
 M['kerbCap'] = material('kerbCap', '#bdb4a5', 0.8, vary='#b0a696', vary_scale=20, bump=0.1, bump_scale=200)
@@ -712,7 +712,7 @@ if GENERAL is not None:                 # the scan's light copy, cut from its pl
 PX, PY0, PY1 = 9.35, -9.0, 9.0          # the pit's inner faces, in metres
 CH = 1.5                                 # its corners cut back
 FLOOR, PLAT = -0.64, 0.5                 # the pit's floor and the ground round it, metres above the tile's G
-CW, WW, WALL_H = 3.4, 1.7, 1.15          # a corridor's width, a partition wall's, its height
+CW, WW, WALL_H = 3.57, 1.47, 1.15        # a corridor's width, a partition wall's, its height
 cT, sT = math.cos(TURN), math.sin(TURN)
 
 
@@ -809,7 +809,7 @@ for row, (y, kinds) in enumerate(((-6.85, ('kneel', 'kneel2')), (-5.85, ('archer
         place(rng.choice(kinds), x, y + jit(0.05), turn=math.radians(rng.uniform(-5, 5)), scale=rng.uniform(0.97, 1.03))
 
 RANKS = [-3.5 + 1.15 * k for k in range(6)]
-COLS = [0.47, 1.28, 2.12, 2.93]
+COLS = [0.56, 1.37, 2.21, 3.02]
 GAPS = {(0, 5, 0), (3, 4, 3)}
 for c, (x0, x1) in enumerate(CORR):
     if c == 1:

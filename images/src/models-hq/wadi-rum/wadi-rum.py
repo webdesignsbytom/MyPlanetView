@@ -588,7 +588,7 @@ def tower(cu, cv, hw, hd, turn, wall, dome, seed, st, taper=0.06, flare=3.0, lob
                 best = max(best, sh * (1.0 - d2) ** 0.5)
         return best
     nd = max(12, int(0.8 * mr / 0.6))
-    steps = [(0.95, 0.3), (0.86, 0.5)] + [(0.8 - 0.76 * i / nd, None) for i in range(nd + 1)]
+    steps = [(0.96, 0.3), (0.9, 0.5)] + [(0.85 - 0.81 * i / nd, None) for i in range(nd + 1)]
     for s, dz in steps:
         ring = []
         for k, (ca, sa) in enumerate(cs):
@@ -598,14 +598,14 @@ def tower(cu, cv, hw, hd, turn, wall, dome, seed, st, taper=0.06, flare=3.0, lob
             if dz is not None:
                 zz, f = ztop[k] + dz * S, 0.0
             else:
-                f = sst(0.8, 0.66, s)
+                f = sst(0.85, 0.7, s)
                 lump = 1.4 * nz(qu / 5.0, qv / 5.0, sf + 11.0) + 0.55 * nz(qu / 2.2, qv / 2.2, sf + 12.0)
                 rise = f * (domes(lx, ly) + lump)
-                cleft = min(1.2 * jtop[k], 0.7 * max(0.0, rise)) * f * sst(0.45, 0.7, s)
+                cleft = min(0.6 * jtop[k], 0.5 * max(0.0, rise)) * f * sst(0.45, 0.7, s)
                 zz = ztop[k] + S * max(0.3, 0.5 + rise - cleft)
             vert = ROCK.verts.new(place(lx + lxT, ly + lyT, (zz - G) / S))
             vert[RCOL] = rock_colour(st, wall, b, 9.0, 0.0, qu, qv, sf, f)
-            vert[RWALL] = max(0.0, 1.0 - 4.0 * f)
+            vert[RWALL] = 0.35 * max(0.0, 1.0 - 4.0 * f)
             ring.append(vert)
         rings.append(ring)
     for a, b_ in zip(rings, rings[1:]):
