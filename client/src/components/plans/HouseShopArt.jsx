@@ -25,10 +25,13 @@ function HouseShopArt({ product: productKey }) {
   if (!product) return null;
   const variant = product.variants[0];
   const printFile = catalogueProduct(catalogue, productKey)?.variants?.find((v) => v.id === variant.id)?.printFile ?? null;
+  // The sample's the whole world, twice as wide as it's tall: a flat print goes sideways, so most of
+  // it shows (29 Dec 2026, the user: "why not use a landscape poster ... so the entire map would fit")
+  const orientation = product.layouts ? 'portrait' : 'landscape';
   return (
     <span className='grid place-items-center bg-photo-white' data-house-art={productKey}>
-      <span className='relative block aspect-[4/5] h-40 sm:h-auto sm:w-full'>
-        <ShopPreview source={sample} product={product} variant={variant} printFile={printFile} orientation='portrait' label='' fill className='mix-blend-multiply' />
+      <span className='relative block aspect-[4/3] w-full'>
+        <ShopPreview source={sample} product={product} variant={variant} printFile={printFile} orientation={orientation} label='' fill className='mix-blend-multiply' />
       </span>
     </span>
   );
