@@ -16849,9 +16849,9 @@ export const LANDMARK_MODELS = [
     longitude: 35.41993,
     maps: ['JO'],
     landmark: 'Q40729',
-    aspect: 1.6724,
-    size: 0.653,
-    anchor: [0.5, 0.5188],
+    aspect: 1.3958,
+    size: 0.782,
+    anchor: [0.5, 0.5982],
     images: {
       160: new URL('../../assets/map/landmarkModels/wadi-rum-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/wadi-rum-320.webp', import.meta.url).href,
