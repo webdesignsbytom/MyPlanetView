@@ -79,6 +79,9 @@ MATS = {
     'frondA': material('prFrondA', '#4d8b3b', 0.75, vary='#447d34', vary_scale=1.0 / (1.5 * S)),
     'frondB': material('prFrondB', '#60a046', 0.75, vary='#56903e', vary_scale=1.0 / (1.5 * S)),
     'nut': material('prNut', '#7d5c31', 0.7),
+    'grapeA': material('prGrapeA', '#5d8a3f', 0.8, vary='#527c37', vary_scale=1.0 / (1.0 * S), bump=0.35, bump_scale=1.0 / (0.2 * S)),
+    'grapeB': material('prGrapeB', '#6f9c49', 0.8, vary='#638e41', vary_scale=1.0 / (1.0 * S), bump=0.35, bump_scale=1.0 / (0.2 * S)),
+    'drift': cavity(material('prDrift', '#a89c8a', 0.85, vary='#968a78', vary_scale=1.0 / (0.6 * S), bump=0.3, bump_scale=1.0 / (0.1 * S)), 0.006, 0.6),
 }
 GM = [material('prSand', '#e5d4aa', 0.92, vary='#d8c598', vary_scale=1.0 / (4.0 * S), bump=0.3, bump_scale=1.0 / (0.4 * S)),
       material('prGrass', '#95ae5d', 0.9, vary='#879f52', vary_scale=1.0 / (3.0 * S), bump=0.3, bump_scale=1.0 / (0.4 * S)),
@@ -194,7 +197,7 @@ def ground_m(x, y):
     return Z0 * smooth(-w / BS)
 
 
-PATHS = [([(-9.2, -31.5), (-6.5, -38.0), (3.0, -44.0), (15.5, -46.0), (26.0, -41.0), (29.5, -31.0), (29.8, -15.0), (31.5, -5.0)], 1.25),
+PATHS = [([(-9.2, -31.5), (-6.5, -38.0), (3.0, -44.0), (15.5, -46.0), (26.0, -41.0), (29.5, -31.0), (33.0, -26.0), (35.8, -23.2)], 1.25),
          ([(-9.6, -21.0), (-10.0, -5.0)], 1.1), ([(-24.0, -4.5), (15.0, -4.5)], 1.1), ([(-16.0, -4.5), (-16.0, -1.0)], 1.0),
          ([(9.5, -4.5), (9.5, 0.0)], 1.0), ([(5.0, -4.5), (6.0, 14.5)], 1.0)]
 
@@ -609,7 +612,7 @@ def cannon(cx, cy, a, z):
 ZC0, ZC1 = Z0 + 0.85, ZR - 0.42
 NC = round((ZC1 - ZC0) / 0.5)
 HC = (ZC1 - ZC0) / NC
-LIP, JD, JG = 0.1, 0.07, 0.07                         # a course's lip, its joint's depth and height
+LIP, JD, JG = 0.1, 0.15, 0.1                          # a course's lip, its joint's depth and height
 
 
 def batter(z):
@@ -880,7 +883,7 @@ def palm(x, y, h, lean_a, lean, prng):
 
 prng = random.Random(77)
 PALMS = [(-26.0, 28.5, 9.5, 2.0), (-10.0, 33.0, 10.0, 1.6), (16.0, 37.5, 9.5, 1.3), (27.0, 33.0, 10.5, 0.8),
-         (33.5, 24.0, 9.0, 0.3), (41.0, 9.0, 10.0, 0.2), (34.0, 14.0, 9.0, 2.6)]
+         (33.5, 24.0, 9.0, 0.3), (34.0, 14.0, 9.0, 2.6), (42.0, -6.0, 9.5, 2.0), (44.0, 12.5, 9.0, 3.0)]
 for x, y, h, la in PALMS:
     if math.hypot(x, y) > 36.0:                        # near the rim: leaning in, never over the edge
         la = math.atan2(-y, -x) + max(-0.7, min(0.7, math.remainder(la - math.atan2(-y, -x), 2 * math.pi)))
@@ -924,6 +927,30 @@ for k_ in (0, 8):                                      # the riprap at the foot 
         if math.hypot(x, y) < REACH - 2.8:
             rock(x, y, rk.uniform(0.7, 1.2), 0.75)
 
+# ------------------------------------------------------------------ sea grapes, driftwood and rocks on the sand to the east and the front
+sg = random.Random(31)
+for x, y, r in ((30.5, -29.5, 2.2), (33.8, -30.5, 1.6), (41.5, -9.5, 2.0), (44.5, -3.0, 1.7), (31.0, -6.5, 1.8), (45.0, 18.0, 1.8),
+                (36.0, 19.5, 2.2), (29.0, 23.0, 1.6), (8.5, -43.5, 2.0), (19.5, -43.0, 1.6), (45.5, -12.0, 1.5), (22.5, 40.5, 2.0)):
+    if water(x, y) > -1.5 or math.hypot(x, y) > REACH - r - 1.0:
+        continue
+    for k in range(sg.randint(5, 8)):              # a low sea-grape bush: a group of round crowns
+        a, e = sg.uniform(0, 2 * math.pi), sg.uniform(0.0, 0.75) * r
+        rr = sg.uniform(0.55, 0.95) * r * 0.62
+        K.blob('grapeA' if k % 3 else 'grapeB', x + e * math.cos(a), y + e * math.sin(a), Z0 + rr * 0.75 + sg.uniform(0.0, 0.35), rr, 0.78)
+for x, y, a, L in ((43.0, -15.5, 0.6, 3.6), (27.0, -33.5, -0.4, 3.0), (13.0, -40.5, 1.9, 3.4), (-3.5, -40.0, 0.3, 2.8), (38.5, 16.5, 2.4, 3.2)):
+    if water(x, y) > -0.5:
+        continue
+    zg = ground_m(x, y) + 0.12
+    dx, dy = math.cos(a) * L / 2, math.sin(a) * L / 2
+    beam('drift', (x - dx, y - dy, zg), (x + dx * 0.1, y + dy * 0.1, zg + 0.06), 0.34, 0.3)
+    beam('drift', (x + dx * 0.05, y + dy * 0.05, zg + 0.05), (x + dx - dy * 0.25, y + dy + dx * 0.25, zg - 0.02), 0.28, 0.25)
+    beam('drift', (x + dx * 0.3, y + dy * 0.3, zg + 0.05), (x + dx * 0.3 + dy * 0.35, y + dy * 0.3 - dx * 0.35, zg + 0.2), 0.12, 0.11)
+for x, y, n in ((43.5, -7.5, 4), (39.0, 21.5, 3), (23.0, -43.0, 3), (31.5, 13.0, 3), (5.0, -46.0, 3)):
+    for k in range(n):
+        xx, yy = x + rk.uniform(-1.6, 1.6), y + rk.uniform(-1.6, 1.6)
+        if math.hypot(xx, yy) < REACH - 2.8:
+            rock(xx, yy, rk.uniform(0.45, 0.9), 0.75)
+
 # ------------------------------------------------------------------ visitors
 B = edge(1)
 A_ = edge(0)
@@ -931,7 +958,7 @@ walk = lambda e_, t_, d: (e_[0] + e_[2] * t_ * e_[6] - e_[4] * d, e_[1] + e_[3] 
 spots = [(*walk(B, 0.25, 7.4), ZR), (*walk(B, 0.42, 7.6), ZR), (*walk(A_, 0.5, 7.4), ZR), (*walk(edge(4), 0.3, 7.5), ZR),
          (*qp(-17.0, 1.5), QZ), (*qp(-12.5, 1.3), QZ),
          (-12.0, -8.0, Z0), (-6.5, -4.0, Z0), (3.0, -6.0, Z0), (8.0, -2.5, Z0), (-17.5, -3.0, Z0), (0.5, 4.0, Z0),
-         (-7.0, -36.0, ground_m(-7.0, -36.0)), (1.0, -42.5, ground_m(1.0, -42.5)), (31.0, -9.5, Z0), (29.5, -2.0, Z0), (38.0, 12.0, Z0),
+         (-7.0, -36.0, ground_m(-7.0, -36.0)), (1.0, -42.5, ground_m(1.0, -42.5)), (30.5, -9.0, Z0), (31.0, 0.0, Z0), (37.0, 13.0, Z0), (34.5, -24.8, Z0), (36.8, -25.0, Z0),
          (-15.0, -36.5, ground_m(-15.0, -36.5)), (30.5, -24.0, Z0)]
 K.people(spots, PL.people_scale(exaggerate=1.5), seed=5307)
 
@@ -940,31 +967,31 @@ K.build(MATS)
 # ------------------------------------------------------------------ the Giddy House: the brick artillery store, tilted half into the sand
 KG = Kit(PL)
 use(KG)
-HX, HY = 37.5, -4.0
-GX0, GX1, GY0, GY1 = HX - 6.25, HX + 6.25, HY - 3.5, HY + 3.5
-GT = Z0 + 4.3
-gw = lambda u: (u - 1.0, u + 1.0, [(u, 1.2, Z0 + 1.2, Z0 + 2.7, 'round', 'closed', {'frame': 'brickR', 'sill': 'stone', 'key': 'stone', 'b': 0.24})])
-block('brickG', GX0, GY0, GX1, GY1, Z0 - 3.4, GT, 0.45,
-      {'S': [gw(u) for u in (-3.9, 0.0, 3.9)],
-       'W': [(-1.3, 1.3, [(0.0, 1.5, Z0 + 0.05, Z0 + 2.3, 'round', 'door', {'frame': 'stone', 'b': 0.26, 'plaque': True})])]})
+HX, HY = 36.0, -17.5                                   # built square to the plan, then turned to face the camera and tipped
+GX0, GX1, GY0, GY1 = HX - 6.5, HX + 6.5, HY - 3.75, HY + 3.75
+GT = Z0 + 4.8
+gw = lambda u: (u - 1.0, u + 1.0, [(u, 1.2, Z0 + 1.2, Z0 + 2.8, 'round', 'closed', {'frame': 'brickR', 'sill': 'stone', 'key': 'stone', 'b': 0.24})])
+block('brickG', GX0, GY0, GX1, GY1, Z0 - 4.5, GT, 0.45,
+      {'S': [gw(u) for u in (-4.9, -1.9, 5.3)] + [(1.1, 3.3, [(2.2, 1.5, Z0 + 0.05, Z0 + 2.4, 'round', 'door', {'frame': 'stone', 'b': 0.26, 'plaque': True})])]})
 gol = [(GX0 + 0.05, GY0 + 0.05), (GX1 - 0.05, GY0 + 0.05), (GX1 - 0.05, GY1 - 0.05), (GX0 + 0.05, GY1 - 0.05)]
 K.band('stone', gol, Z0 - 0.5, Z0 + 0.45, 0.15)
 K.band('brickR', gol, GT - 0.75, GT - 0.5, 0.12)
 K.band('stone', gol, GT - 0.4, GT - 0.18, 0.18)
 K.band('stone', gol, GT - 0.2, GT + 0.02, 0.36)
-quoins(GX0, GY0, GX1, GY1, ('SW', 'SE', 'NW'), Z0 + 0.45, GT - 0.8, role='brickR', h=0.5)
+quoins(GX0, GY0, GX1, GY1, ('SW', 'SE'), Z0 + 0.45, GT - 0.8, role='brickR', h=0.5)
 coursed_hip('slate', GX0, GY0, GX1, GY1, GT, pitch=26.0, ov=0.45, course=0.55, lip=0.07, ridge='ridgeG')
 before = set(bpy.data.objects)
 KG.build(MATS, name='giddy')
-piv = PL.p(HX - 4.0, HY, Z0)
-TG = Matrix.Translation(piv) @ Matrix.Rotation(math.radians(-8.0), 4, 'X') @ Matrix.Rotation(math.radians(21.0), 4, 'Y') @ Matrix.Translation(-piv)
+cen, piv = PL.p(HX, HY, Z0), PL.p(HX + 3.0, HY, Z0)    # tipped about a line near its door: the west end sunk to its eaves
+TG = (Matrix.Translation(cen) @ Matrix.Rotation(math.radians(-32.0), 4, 'Z') @ Matrix.Translation(-cen)
+      @ Matrix.Translation(piv) @ Matrix.Rotation(math.radians(-8.0), 4, 'X') @ Matrix.Rotation(math.radians(-20.0), 4, 'Y') @ Matrix.Translation(-piv))
 for ob in set(bpy.data.objects) - before:
     ob.matrix_world = TG @ ob.matrix_world
 
 # ------------------------------------------------------------------ the Victoria Battery's gun pit beside it, its big gun on a traversing slide
 KB = Kit(PL)
 use(KB)
-BX, BY = 36.0, -20.0
+BX, BY = 40.0, 4.0
 
 
 def ring_solid(role, cx, cy, r0, r1, z0, z1, a0=0.0, a1=2 * math.pi, n=48):
