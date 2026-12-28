@@ -132,7 +132,7 @@ M['plaza'] = material('masadaPlaza', '#e7dfcf', 0.75, vary='#dbd1bf', vary_scale
 M['wall'] = cavity(rubble('masadaWall', '#c9ab80', '#836c50', 2.2, 0.9, S, vary='#bfa57f', joint=0.09), 0.006, 0.45)
 M['wallLight'] = cavity(rubble('masadaWallLight', '#ddc8a2', '#958164', 2.4, 1.0, S, vary='#cdb68f', joint=0.09), 0.006, 0.45)
 M['dressed'] = material('masadaDressed', '#e4d4b2', 0.75, vary='#d7c4a0', vary_scale=1.0 / (3.0 * S), bump=0.1, bump_scale=1.0 / (0.4 * S))
-M['plaster'] = material('masadaPlaster', '#efe8d8', 0.7, vary='#e3d9c6', vary_scale=1.0 / (4.0 * S))
+M['plaster'] = material('masadaPlaster', '#e3d6bc', 0.7, vary='#d8cab0', vary_scale=1.0 / (4.0 * S))
 M['floor'] = material('masadaFloor', '#d3c3a2', 0.85, vary='#c5b393', vary_scale=1.0 / (3.0 * S), bump=0.15, bump_scale=1.0 / (0.6 * S))
 M['concrete'] = material('vcConcrete', '#e7e0d2', 0.7, vary='#dcd4c4', vary_scale=1.0 / (8.0 * S))
 M['clad'] = material('vcStone', '#dac7a3', 0.8, vary='#ccb791', vary_scale=1.0 / (3.0 * S))

@@ -20,4 +20,5 @@
   piazza's balustrade, and Santa Rosalia on her pedestal) and ../../cesky-krumlov/ (in stone, the Virgin
   on top of the Marian plague column and the saints round it and on the castle's moat bridge) and
   ../../burgos-cathedral/ (in pale stone, the kings in the west front's gallery and the jamb and
-  portal figures), cut from the ground it was scanned on. Credit it wherever the model's picture is shown.
+  portal figures) and ../../reims/ (in cream stone, the Gallery of Kings, the jamb and gable statues),
+  cut from the ground it was scanned on. Credit it wherever the model's picture is shown.

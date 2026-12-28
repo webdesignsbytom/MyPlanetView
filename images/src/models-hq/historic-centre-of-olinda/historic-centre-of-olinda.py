@@ -738,12 +738,12 @@ for s in (-1, 1):
     urn(s * 2.68, YF - 0.05, ZC + 5.25, 0.7)
 
 # the towers: a solid shaft in two orders, the belfry open on every side with its bells, the bell-shaped cap
-TWR = []
+
 for s in (-1, 1):
     tx0, tx1 = sorted((s * 6.86, s * 12.6))
     tcx, tcy = (tx0 + tx1) / 2, (TY0 + TY1) / 2
     hw = (tx1 - tx0) / 2
-    TWR.append((tx0, tx1))
+
     lower = [(0.0, 1.2, Z + 2.3, Z + 4.2, 'seg', 'cwin'), (0.0, 1.1, Z + 9.0, Z + 10.9, 'seg', 'cwin', {'hood': True})]
     sides = {'S': lower}
     if s < 0:

@@ -5,4 +5,6 @@
 - Licence: CC BY 4.0, http://creativecommons.org/licenses/by/4.0/
 - Downloaded 26 Nov 2026 as glb (winged-victory.glb), unchanged.
 - Used in ../../buckingham-palace/: cut from its base, gilded and stood on the diorama's Victoria
-  Memorial as its winged Victory. Credit it wherever the model's picture is shown.
+  Memorial as its winged Victory; and ../../reims/: in cream stone, the angels in the tabernacles on
+  the buttresses and the Smiling Angel among the north portal's jambs. Credit it wherever the model's
+  picture is shown.

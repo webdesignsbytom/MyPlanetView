@@ -31,7 +31,7 @@ import scenery
 from mathutils.geometry import tessellate_polygon
 
 setup(base=False)
-S = 0.0262
+S = 0.0271
 CX0, CY0 = 0.0, 2.0
 PL = Plan(S, origin=(CX0, CY0))
 K = Kit(PL)
@@ -1368,11 +1368,11 @@ def avoid(x, y, r):
     return not land.clear(x, y, r)
 
 
-GROVES = [(-33.0, -13.0, 7.0, 8), (25.0, -22.0, 7.5, 8), (-36.0, 3.0, 5.0, 5), (30.0, 24.0, 5.0, 5), (-21.0, 32.0, 4.0, 4),
-          (8.0, -31.0, 4.0, 3), (-9.0, -31.0, 4.0, 3)]
+GROVES = [(-37.0, -4.0, 9.5, 18), (-35.5, 9.0, 4.5, 5), (24.0, -18.5, 7.0, 12), (24.5, 25.0, 6.0, 9), (-15.5, -30.0, 5.0, 6),
+          (18.5, -30.0, 5.0, 6), (-17.0, 33.0, 3.5, 3)]
 for k, (x, y, r, cap_) in enumerate(GROVES):
     tx, ty = PL.xy(x, y)
-    wood(land, (tx, ty, r * S), kind='broadleaf', size=0.055, density=1.6, cap=cap_, seed=11 + 5 * k, edge=0.12, gaps=0.1,
+    wood(land, (tx, ty, r * S), kind='broadleaf', size=0.064, density=1.7, cap=cap_, seed=11 + 5 * k, edge=0.1, gaps=0.0,
          colours=('#4a8a34', '#56973b', '#3f7a2e'), avoid=avoid)
 SPOTS = [(-1.5, -33.0), (2.0, -30.0), (-2.5, -26.5), (1.5, -24.0), (-4.0, -21.0), (5.5, -20.5), (-9.0, -19.0), (11.0, -19.5),
          (-14.5, -21.5), (15.0, -22.0), (3.0, -18.0), (-1.0, -36.5), (19.5, -12.0), (-19.0, -6.0), (7.5, 26.8), (-8.0, 27.5)]
