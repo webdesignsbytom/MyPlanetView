@@ -30,7 +30,7 @@ from scenery import Land
 
 setup(base=False)
 BEFORE = set(bpy.data.objects)
-PL = Plan(0.0235)
+PL = Plan(0.027)
 S = PL.S
 K = Kit(PL)
 rng = random.Random(1491)
@@ -147,9 +147,9 @@ def weathered(name, stucco, stucco2, brick, brick2, mortar, patch, show):
     mn.inputs['Roughness'].default_value = 0.62
     l.new(coord.outputs['Object'], mn.inputs['Vector'])
     mr = n.new('ShaderNodeValToRGB')
-    mr.color_ramp.elements[0].position = show - 0.025
+    mr.color_ramp.elements[0].position = show - 0.04
     mr.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    mr.color_ramp.elements[1].position = show + 0.025
+    mr.color_ramp.elements[1].position = show + 0.04
     mr.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
     l.new(mn.outputs['Fac'], mr.inputs['Fac'])
     mix = n.new('ShaderNodeMix')
@@ -162,9 +162,9 @@ def weathered(name, stucco, stucco2, brick, brick2, mortar, patch, show):
 
 
 ROLES = {
-    'ch': cavity(weathered('ayChedi', '#a9a398', '#837d74', '#a3593c', '#8d4b33', '#6d5a4f', 4.5, 0.42), 0.02, 0.55),
+    'ch': cavity(weathered('ayChedi', '#a29c92', '#75706a', '#93604b', '#7e503d', '#5c4b42', 8.0, 0.5), 0.02, 0.55),
     'chj': material('ayChediJ', '#5e5149', 0.95),
-    'brick': cavity(ashlar('ayBrick', '#a65b3d', '#6f5142', '#93503a', 0.8, 0.27, S), 0.02, 0.6),
+    'brick': cavity(ashlar('ayBrick', '#9b5a3f', '#6a5044', '#894f39', 0.8, 0.27, S), 0.02, 0.6),
     'brickj': material('ayBrickJ', '#614a3e', 0.95),
     'lat': cavity(ashlar('ayLaterite', '#9a6342', '#6a4d3c', '#8a5739', 1.1, 0.45, S), 0.02, 0.6),
     'latj': material('ayLateriteJ', '#5d473a', 0.95),
@@ -190,12 +190,13 @@ FOL = {k: mt(f'ayFol{k}', c, 0.85, v, 0.8, 0.35, 0.12) for k, (c, v) in enumerat
 land = Land(base=lambda tx, ty: 0.0, grass=('#76a148', '#80ab50'), earth='#a5845f', cut='#86694c')
 EARTH = land.mat(mt('ayEarth', '#b7976f', 0.95, '#aa8962', 2.5, 0.25, 0.08))
 PAVE = land.mat(ashlar('ayWalk', '#b88159', '#80593f', '#ab744f', 1.1, 0.75, S))
-COMPOUND = (-31.0, -13.0, 57.0, 27.0)
-WALK = (-35.0, -23.0, 62.0, -15.5)
-VIHARN_WALK = (-48.5, -27.0, -41.5, -22.0)
-RUIN = (1.0, -54.0, 25.0, -21.5)
-GALLERY = (-40.0, -39.0, -10.0, -31.0)
-HEAD = (27.0, -46.0, 39.0, -36.0)
+COMPOUND = (-31.0, -12.0, 52.0, 38.0)
+WALK = (-34.0, -19.5, 60.0, -13.0)
+VIHARN_WALK = (-44.5, -25.0, -38.5, -19.5)
+VIHARN_YARD = (-51.0, -19.0, -32.0, 18.5)
+RUIN = (-1.0, -49.0, 21.0, -19.0)
+GALLERY = (-36.5, -35.0, -10.0, -27.0)
+HEAD = (21.0, -42.0, 34.0, -29.0)
 
 
 class Site:
@@ -213,7 +214,7 @@ class Site:
             return PAVE
         if d_rect(xm, ym, COMPOUND) < 1.0 + 1.5 * nzv:
             return EARTH
-        for zone, m in ((RUIN, 2.0), (GALLERY, 2.0), (HEAD, 2.5)):
+        for zone, m in ((RUIN, 2.5), (GALLERY, 2.5), (HEAD, 3.0), (VIHARN_YARD, 1.5)):
             if d_rect(xm, ym, zone) < m + 2.0 * nzv:
                 return EARTH
         return 0
@@ -230,7 +231,7 @@ land.build()
 
 
 # ------------------------------------------------------------------ the chedis: bell, throne, rings, tip
-BELL = [(5.35, 0.0), (5.6, 0.5), (5.75, 1.4), (5.7, 2.6), (5.45, 3.9), (5.0, 5.2), (4.35, 6.5), (3.55, 7.7), (2.85, 8.7), (2.35, 9.45), (2.2, 9.7)]
+BELL = [(r, h * 1.1) for r, h in ((5.35, 0.0), (5.6, 0.5), (5.75, 1.4), (5.7, 2.6), (5.45, 3.9), (5.0, 5.2), (4.35, 6.5), (3.55, 7.7), (2.85, 8.7), (2.35, 9.45), (2.2, 9.7))]
 BELL_H = BELL[-1][1]
 
 
@@ -361,7 +362,7 @@ def portico(cx, cy, nx, ny, with_stair):
     mx, my = L(cx, cy, nx, ny, 0.0, (D0 + 0.85 + D1 - 1.0) / 2)
     chedi_top('ch', mx, my, z, 0.24, segs=24, rings=7)
     if with_stair:
-        stair('ch', cx, cy, nx, ny, 11.6, Z0)
+        stair('ch', cx, cy, nx, ny, 11.6, Z0, tread=0.26)
 
 
 def chedi(cx, cy, stairs):
@@ -375,10 +376,10 @@ def chedi(cx, cy, stairs):
     K.band('ch', o, 5.35, 5.6, 0.15)
     for n in ((0, -1), (1, 0), (0, 1), (-1, 0)):
         portico(cx, cy, n[0], n[1], n in stairs)
-    chedi_top('ch', cx, cy, 5.6, 1.0)
+    chedi_top('ch', cx, cy, 5.6, 1.0, rings=12)
 
 
-CH = [(-12.0, 6.0), (13.0, 6.0), (38.0, 6.0)]
+CH = [(-14.0, 8.0), (10.0, 8.0), (34.0, 8.0)]
 for k, (cx, cy) in enumerate(CH):
     st = [(0, -1), (0, 1)] + ([(-1, 0)] if k == 0 else []) + ([(1, 0)] if k == 2 else [])
     chedi(cx, cy, st)
@@ -424,11 +425,10 @@ def ruined_chedi(cx, cy, sc, keep, seed):
         K.turned_box('brick', cx + rad * math.cos(a), cy + rad * math.sin(a), rr.uniform(0.4, 0.8), rr.uniform(0.25, 0.45), -0.1, rr.uniform(0.12, 0.3), rr.uniform(0, 3))
 
 
-for x, y in ((7.6, 29.5), (32.6, 29.5), (-17.0, 30.5)):
+for x, y in ((5.2, 30.5), (29.2, 30.5), (-21.0, 30.5)):
     small_chedi(x, y, 0.3)
-ruined_chedi(47.0, -24.0, 0.36, 0.45, 11)
-ruined_chedi(-27.0, -12.5, 0.26, 0.55, 12)
-ruined_chedi(52.5, 22.0, 0.3, 0.35, 13)
+ruined_chedi(42.0, -21.0, 0.34, 0.45, 11)
+ruined_chedi(-24.5, -7.5, 0.26, 0.55, 12)
 
 
 # ------------------------------------------------------------------ broken brick walls
@@ -467,19 +467,19 @@ def ruin_wall(ax, ay, bx, by, th, hmin, hmax, seed, gaps=(), z0=0.0, role='brick
 
 
 # the great viharn's ruins in front of the chedis: platform, columns, walls, its seated Buddha
-RX0, RY0, RX1, RY1 = 3.0, -50.0, 23.0, -23.5
+RX0, RY0, RX1, RY1 = 0.0, -46.0, 19.0, -21.0
 coursed('lat', rect(RX0, RY0, RX1, RY1), -0.3, 0.6, pitch=0.45)
 coursed('brick', rect(RX0 + 0.7, RY0 + 0.7, RX1 - 0.7, RY1 - 0.7), 0.55, 1.1, pitch=0.45)
 K.solid('floor', rect(RX0 + 0.85, RY0 + 0.85, RX1 - 0.85, RY1 - 0.85), 1.0, 1.2)
 stair('lat', (RX0 + RX1) / 2, RY0, 0, -1, 0.0, 1.2, width=3.4, rise=0.3, tread=0.42)
-SLITS = [(u, u + 1.0, 1.0) for u in (2.6, 6.6, 10.6, 14.6, 18.6)]
+SLITS = [(u, u + 1.0, 1.0) for u in (2.2, 6.2, 10.2, 14.2, 18.2)]
 for k, (xa, ya, xb, yb, th, h0, h1, gaps) in enumerate((
         (RX0 + 1.2, RY1 - 0.8, RX0 + 1.2, RY0 + 0.8, 0.9, 0.6, 3.0, SLITS),
         (RX1 - 1.2, RY0 + 0.8, RX1 - 1.2, RY1 - 0.8, 0.9, 0.8, 3.4, SLITS),
         (RX1 - 1.2, RY1 - 1.2, RX0 + 1.2, RY1 - 1.2, 1.0, 2.6, 5.2, []),
-        (RX0 + 1.2, RY0 + 1.2, RX1 - 1.2, RY0 + 1.2, 0.9, 0.3, 1.5, [(7.6, 10.2)]))):
+        (RX0 + 1.2, RY0 + 1.2, RX1 - 1.2, RY0 + 1.2, 0.9, 0.3, 1.5, [(7.0, 9.6)]))):
     ruin_wall(xa, ya, xb, yb, th, h0, h1, 40 + k, gaps=gaps, z0=1.1)
-ruin_wall(-28.0, 34.5, 44.0, 34.5, 0.9, 1.2, 3.2, 61)                 # the gallery's broken wall behind the chedis
+ruin_wall(-27.0, 36.0, 33.0, 36.0, 0.9, 1.2, 3.2, 61)                 # the gallery's broken wall behind the chedis
 
 
 def brick_column(x, y, z0, h, r, rr):
@@ -496,35 +496,35 @@ def brick_column(x, y, z0, h, r, rr):
         cyl('brick', x - 0.3 * r * math.cos(a), y - 0.3 * r * math.sin(a), z + 0.2, z + 0.48, r * 0.4, segs=8)
 
 
-for x in (6.0, 10.2, 15.8, 20.0):
+for x in (2.8, 6.0, 13.0, 16.2):
     for j in range(7):
-        y = -46.5 + j * 3.15
-        inner = x in (10.2, 15.8)
-        if inner and y > -31.0:
+        y = -42.5 + j * 3.0
+        inner = x in (6.0, 13.0)
+        if inner and y > -29.0:
             continue
         brick_column(x, y, 1.15, rng.uniform(3.0, 6.8) if inner else rng.uniform(1.4, 3.8), 0.72 if inner else 0.55, rng)
 # the great seated Buddha on its lotus pedestal at the head of the hall
-BX, BY = (RX0 + RX1) / 2, -27.3
-coursed('brick', rect(BX - 3.6, BY - 2.4, BX + 3.6, BY + 2.0), 1.1, 2.3, pitch=0.4)
-K.solid('trim', rect(BX - 3.9, BY - 2.7, BX + 3.9, BY + 2.3), 2.25, 2.5)
-K.solid('trim', rect(BX - 3.3, BY - 2.1, BX + 3.3, BY + 1.7), 2.45, 3.0)
+BX, BY = (RX0 + RX1) / 2, -24.8
+coursed('brick', rect(BX - 3.4, BY - 2.2, BX + 3.4, BY + 1.8), 1.1, 2.3, pitch=0.4)
+K.solid('buddha', rect(BX - 3.7, BY - 2.5, BX + 3.7, BY + 2.1), 2.25, 2.5)
+K.solid('buddha', rect(BX - 3.1, BY - 1.9, BX + 3.1, BY + 1.5), 2.45, 3.0)
 for k in range(15):
-    u = -3.0 + 6.0 * k / 14
-    K.blob('trim', BX + u, BY - 2.15, 3.05, 0.34, 1.25)
-K.solid('trim', rect(BX - 3.6, BY - 2.4, BX + 3.6, BY + 2.0), 3.05, 3.3)
+    u = -2.8 + 5.6 * k / 14
+    K.blob('buddha', BX + u, BY - 1.95, 3.05, 0.34, 1.25)
+K.solid('buddha', rect(BX - 3.4, BY - 2.2, BX + 3.4, BY + 1.8), 3.05, 3.3)
 
 # the gallery of seated Buddhas before a broken wall, front left
-GX0, GX1, GY = -38.0, -12.0, -35.6
-coursed('brick', rect(GX0, GY - 1.6, GX1, GY + 1.8), -0.3, 0.9, pitch=0.4)
-K.solid('trim', rect(GX0 - 0.15, GY - 1.75, GX1 + 0.15, GY + 1.95), 0.85, 1.05)
-ruin_wall(GX0 - 0.5, GY + 2.6, GX1 + 0.5, GY + 2.6, 0.85, 1.4, 3.6, 51)
-ruin_wall(GX0 - 0.5, GY - 1.2, GX0 - 0.5, GY + 2.6, 0.85, 0.8, 2.6, 52)
-GB = [(GX0 + 2.0 + 3.15 * k, GY) for k in range(8)]
+GX0, GX1, GY = -34.5, -12.0, -31.5
+coursed('lat', rect(GX0, GY - 1.9, GX1, GY + 2.0), -0.3, 0.9, pitch=0.45)
+K.solid('lat', rect(GX0 - 0.15, GY - 2.05, GX1 + 0.15, GY + 2.15), 0.85, 1.05)
+ruin_wall(GX0 - 0.5, GY + 2.9, GX1 + 0.5, GY + 2.9, 0.85, 1.6, 3.8, 51)
+ruin_wall(GX0 - 0.5, GY - 1.4, GX0 - 0.5, GY + 2.9, 0.85, 0.8, 2.6, 52)
+GB = [(GX0 + 2.0 + 3.1 * k, GY) for k in range(7)]
 for x, y in GB:
-    turn('trim', x, y, 1.0, [(1.05, 0.0), (1.12, 0.18), (0.95, 0.32), (1.0, 0.5), (1.08, 0.62)], 20)
+    turn('buddha', x, y, 1.0, [(1.25, 0.0), (1.32, 0.2), (1.12, 0.36), (1.18, 0.56), (1.28, 0.7)], 20)
     for j in range(12):
         a = 2 * math.pi * (j + 0.5) / 12
-        K.blob('trim', x + 0.95 * math.cos(a), y + 0.95 * math.sin(a), 1.52, 0.24, 0.9)
+        K.blob('buddha', x + 1.13 * math.cos(a), y + 1.13 * math.sin(a), 1.6, 0.28, 0.9)
 
 
 # ------------------------------------------------------------------ the Viharn Phra Mongkhon Bophit

@@ -305,8 +305,8 @@ M['hwLough'] = lough_material()
 # ------------------------------------------------------------------ the ground, in metres above the base
 LEVEL = 0.25                                                 # the lough's surface
 ZF0 = 0.9                                                    # the pasture's level
-WD = 5.2                                                     # the Wall's middle, metres behind the cliff's foot line
-WW = 2.6                                                     # the Wall's width
+WD = 5.4                                                     # the Wall's middle, metres behind the cliff's foot line
+WW = 3.2                                                     # the Wall's width (drawn a little broad, so it reads)
 GAPS = ((-7.5, 8.0, 6.0, 1.6),                               # Sycamore Gap: where, how deep, how wide, its shape
         (9.5, 6.5, 9.0, 3.0))                                # Castle Nick, Milecastle 39 in it
 
