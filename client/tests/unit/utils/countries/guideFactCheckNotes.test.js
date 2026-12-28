@@ -70,6 +70,16 @@ describe('the line-by-line fact checks of the draft guides', () => {
       expect(text).not.toMatch(/\{[A-Za-z_]+\}/);
     });
 
+    // The user's choice for the stamps (29 Dec 2026), "Swap to a backed hello": a changed stamp is
+    // quoted as the guide has it, and greets with words the guide's checked lines have.
+    it('quotes a changed stamp as the guide has it, greeting with the guide’s own checked words', () => {
+      const changed = lines.map((line) => line.match(/the stamp now reads '(.*)', using only the guide's checked greeting/)).find(Boolean);
+      if (!changed) return;
+      expect(changed[1]).toBe(guide.stamp.join(' / '));
+      const { stamp, ...rest } = guide;
+      expect(strings(rest).some((s) => s.includes(stamp[0])), stamp[0]).toBe(true);
+    });
+
     it('gives no travel advice: no government warnings, and the facts box notes only name sources', () => {
       const { facts, ...rest } = guide;
       const shown = (item) => Object.fromEntries(Object.entries(item).filter(([key]) => key !== 'note' && key !== 'sources'));
