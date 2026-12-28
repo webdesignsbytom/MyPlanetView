@@ -211,7 +211,10 @@ def pick(z, nzl, x, y):
     mx, my = x / S, y / S
     w = water(mx, my)
     if w > 0.0:
-        return FOAM if w < 0.6 else SHAL if w < 3.5 else MID if w < 7.5 else SEA
+        if w < 0.6:
+            return FOAM
+        w = max(w, 1.6 * (math.hypot(mx, my) - REACH + 7.0))   # deepening offshore: one sea colour round the rim
+        return SHAL if w < 3.5 else MID if w < 7.5 else SEA
     if w > -0.9:
         return WET
     if on_path(mx, my):
@@ -876,16 +879,18 @@ def palm(x, y, h, lean_a, lean, prng):
 
 
 prng = random.Random(77)
-PALMS = [(-27.0, -10.5, 10.5, 0.5), (-26.0, 28.5, 9.5, 2.0), (-10.0, 33.0, 10.0, 1.6), (16.0, 37.5, 9.5, 1.3), (27.0, 33.0, 10.5, 0.8),
-         (33.5, 24.0, 9.0, 0.3), (41.0, 9.0, 10.0, 0.2), (34.0, 14.0, 9.0, 2.6), (26.0, -36.0, 9.0, -0.7)]
+PALMS = [(-26.0, 28.5, 9.5, 2.0), (-10.0, 33.0, 10.0, 1.6), (16.0, 37.5, 9.5, 1.3), (27.0, 33.0, 10.5, 0.8),
+         (33.5, 24.0, 9.0, 0.3), (41.0, 9.0, 10.0, 0.2), (34.0, 14.0, 9.0, 2.6)]
 for x, y, h, la in PALMS:
+    if math.hypot(x, y) > 36.0:                        # near the rim: leaning in, never over the edge
+        la = math.atan2(-y, -x) + max(-0.7, min(0.7, math.remainder(la - math.atan2(-y, -x), 2 * math.pi)))
     palm(x, y, h, la, prng.uniform(0.18, 0.3), prng)
 
 # ------------------------------------------------------------------ rocks at the water's edge, riprap round the bow
 rk = random.Random(19)
 
 
-def rock(x, y, r, squat=0.62):
+def rock(x, y, r, squat=0.8):
     bm = K.bm('rock')
     res = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0, matrix=Matrix.Translation(PL.p(x, y, ground_m(x, y) - 0.2 * r))
                                      @ Matrix.Rotation(rk.uniform(0, 6.28), 4, 'Z')
@@ -896,28 +901,28 @@ def rock(x, y, r, squat=0.62):
 
 placed = []
 tries = 0
-while len(placed) < 130 and tries < 20000:
+while len(placed) < 120 and tries < 20000:
     tries += 1
     x, y = rk.uniform(-REACH, REACH), rk.uniform(-REACH, REACH)
     if math.hypot(x, y) > REACH - 2.8 or not (x < -12.0 or y > 30.0):
         continue
     w = water(x, y)
-    if not -1.3 < w < 1.1:
+    if not -1.0 < w < 1.8:
         continue
-    r = rk.uniform(0.35, 1.0)
+    r = rk.uniform(0.5, 1.3)
     if any(math.hypot(x - px, y - py) < r + pr + 0.2 for px, py, pr in placed):
         continue
     placed.append((x, y, r))
     rock(x, y, r)
 for k_ in (0, 8):                                      # the riprap at the foot of the bow's faces
     ax, ay, ex, ey, nx, ny, L = edge(k_)
-    for i in range(16):
-        t_ = rk.uniform(0.0, 9.0)
+    for i in range(22):
+        t_ = rk.uniform(0.0, 11.0)
         u = t_ if k_ == 0 else L - t_
         d = rk.uniform(0.9, 2.6)
         x, y = ax + ex * u + nx * d, ay + ey * u + ny * d
         if math.hypot(x, y) < REACH - 2.8:
-            rock(x, y, rk.uniform(0.5, 0.95), 0.7)
+            rock(x, y, rk.uniform(0.7, 1.2), 0.75)
 
 # ------------------------------------------------------------------ visitors
 B = edge(1)
@@ -936,11 +941,11 @@ K.build(MATS)
 KG = Kit(PL)
 use(KG)
 HX, HY = 37.5, -4.0
-GX0, GX1, GY0, GY1 = HX - 5.5, HX + 5.5, HY - 3.25, HY + 3.25
-GT = Z0 + 3.9
-gw = lambda u: (u - 1.0, u + 1.0, [(u, 1.1, Z0 + 1.1, Z0 + 2.45, 'round', 'closed', {'frame': 'brickR', 'sill': 'stone', 'key': 'stone', 'b': 0.24})])
+GX0, GX1, GY0, GY1 = HX - 6.25, HX + 6.25, HY - 3.5, HY + 3.5
+GT = Z0 + 4.3
+gw = lambda u: (u - 1.0, u + 1.0, [(u, 1.2, Z0 + 1.2, Z0 + 2.7, 'round', 'closed', {'frame': 'brickR', 'sill': 'stone', 'key': 'stone', 'b': 0.24})])
 block('brickG', GX0, GY0, GX1, GY1, Z0 - 3.4, GT, 0.45,
-      {'S': [gw(u) for u in (-3.4, 0.0, 3.4)],
+      {'S': [gw(u) for u in (-3.9, 0.0, 3.9)],
        'W': [(-1.3, 1.3, [(0.0, 1.5, Z0 + 0.05, Z0 + 2.3, 'round', 'door', {'frame': 'stone', 'b': 0.26, 'plaque': True})])]})
 gol = [(GX0 + 0.05, GY0 + 0.05), (GX1 - 0.05, GY0 + 0.05), (GX1 - 0.05, GY1 - 0.05), (GX0 + 0.05, GY1 - 0.05)]
 K.band('stone', gol, Z0 - 0.5, Z0 + 0.45, 0.15)
@@ -951,7 +956,7 @@ quoins(GX0, GY0, GX1, GY1, ('SW', 'SE', 'NW'), Z0 + 0.45, GT - 0.8, role='brickR
 coursed_hip('slate', GX0, GY0, GX1, GY1, GT, pitch=26.0, ov=0.45, course=0.55, lip=0.07, ridge='ridgeG')
 before = set(bpy.data.objects)
 KG.build(MATS, name='giddy')
-piv = PL.p(HX - 1.0, HY, Z0)
+piv = PL.p(HX - 4.0, HY, Z0)
 TG = Matrix.Translation(piv) @ Matrix.Rotation(math.radians(-8.0), 4, 'X') @ Matrix.Rotation(math.radians(21.0), 4, 'Y') @ Matrix.Translation(-piv)
 for ob in set(bpy.data.objects) - before:
     ob.matrix_world = TG @ ob.matrix_world
@@ -960,26 +965,47 @@ for ob in set(bpy.data.objects) - before:
 KB = Kit(PL)
 use(KB)
 BX, BY = 36.0, -20.0
-K.solid('conc', circle(BX, BY, 4.4, 48), Z0 - 0.7, Z0 + 0.3)
-a0, a1 = math.radians(140.0), math.radians(320.0)
-par = circle(BX, BY, 4.4, 30, a0, a1, closed=False) + circle(BX, BY, 3.6, 30, a1, a0, closed=False)
-K.solid('conc', par, Z0 + 0.2, Z0 + 1.45)
-cop = circle(BX, BY, 4.52, 30, a0 - 0.02, a1 + 0.02, closed=False) + circle(BX, BY, 3.5, 30, a1 + 0.02, a0 - 0.02, closed=False)
-K.solid('stone', cop, Z0 + 1.42, Z0 + 1.58)
-rac = circle(BX, BY, 2.78, 48, 0.0, 2 * math.pi, closed=False) + circle(BX, BY, 2.58, 48, 2 * math.pi, 0.0, closed=False)
-K.solid('iron', rac, Z0 + 0.25, Z0 + 0.36)
+
+
+def ring_solid(role, cx, cy, r0, r1, z0, z1, a0=0.0, a1=2 * math.pi, n=48):
+    """A ring (or an arc of one) of r0 to r1, standing z0 to z1."""
+    full = abs(a1 - a0 - 2 * math.pi) < 1e-6
+    m = n if full else n + 1
+    bm = K.bm(role)
+    angs = [a0 + (a1 - a0) * k / n for k in range(m)]
+    v = lambda r, a, z: bm.verts.new(PL.p(cx + r * math.cos(a), cy + r * math.sin(a), z))
+    ob, ot, ib, it = ([v(r, a, z) for a in angs] for r, z in ((r1, z0), (r1, z1), (r0, z0), (r0, z1)))
+    for k in range(n):
+        j = (k + 1) % m
+        bm.faces.new((ob[k], ob[j], ot[j], ot[k]))
+        bm.faces.new((ib[j], ib[k], it[k], it[j]))
+        bm.faces.new((ot[k], ot[j], it[j], it[k]))
+        bm.faces.new((ib[k], ib[j], ob[j], ob[k]))
+    if not full:
+        bm.faces.new((ob[0], ot[0], it[0], ib[0]))
+        bm.faces.new((ob[-1], ib[-1], it[-1], ot[-1]))
+
+
+K.solid('conc', circle(BX, BY, 5.0, 56), Z0 - 0.7, Z0 + 0.3)
+a0, a1 = math.radians(125.0), math.radians(415.0)
+ring_solid('conc', BX, BY, 4.1, 5.0, Z0 + 0.2, Z0 + 1.6, a0, a1, 44)
+ring_solid('stone', BX, BY, 4.0, 5.12, Z0 + 1.57, Z0 + 1.72, a0 - 0.02, a1 + 0.02, 44)
+for a_ in (a0, a1):                                    # the piers at the entrance
+    px, py = BX + 4.55 * math.cos(a_), BY + 4.55 * math.sin(a_)
+    K.box('stone', px - 0.55, py - 0.55, px + 0.55, py + 0.55, Z0 + 0.2, Z0 + 1.95)
+ring_solid('iron', BX, BY, 2.9, 3.1, Z0 + 0.25, Z0 + 0.37, n=56)
 lathe_axis('iron', [(0.0, Z0 + 0.25), (0.42, Z0 + 0.25), (0.42, Z0 + 0.62), (0.0, Z0 + 0.62)], Vector((BX, BY, 0.0)), UP,
            Vector((1.0, 0.0, 0.0)), Vector((0.0, 1.0, 0.0)), segs=18)
-ga = math.radians(-125.0)
+ga = math.radians(-28.0)
 f = Vector((math.cos(ga), math.sin(ga), 0.0))
 s = Vector((-math.sin(ga), math.cos(ga), 0.0))
 o = Vector((BX, BY, Z0))
 for ss in (-0.6, 0.6):                                 # the slide's girders, its trucks on the racer
-    vbox('iron', o, f, s, -2.75, 1.4, ss - 0.13, ss + 0.13, 0.55, 0.95)
-    for ff in (-2.6, 1.2):
+    vbox('iron', o, f, s, -3.1, 1.4, ss - 0.13, ss + 0.13, 0.55, 0.95)
+    for ff in (-2.95, 1.2):
         c = o + f * ff + s * ss + UP * 0.6
         lathe_axis('iron', [(0.0, -0.08), (0.24, -0.08), (0.24, 0.08), (0.0, 0.08)], c, s, f, UP, segs=12)
-for ff in (-2.6, -0.6, 1.25):
+for ff in (-2.95, -0.6, 1.25):
     vbox('iron', o, f, s, ff - 0.12, ff + 0.12, -0.75, 0.75, 0.6, 0.9)
 for ss in (-0.62, 0.62):                               # the carriage's side plates
     vprism('iron', o, f, s, [(-1.1, 0.95), (0.9, 0.95), (0.9, 1.6), (0.35, 2.05), (-0.25, 2.05), (-1.1, 1.45)], ss - 0.06, ss + 0.06)

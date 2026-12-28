@@ -79,10 +79,10 @@ LW = ccw([(1.0, -18.0), (7.0, -29.0), (19.0, -35.0), (33.0, -36.0), (45.0, -31.0
           (37.0, 19.0), (24.0, 20.0), (11.0, 17.0), (1.0, 12.0)])
 HC_U = [18.0, 17.0, 15.0, 7.0, 6.0, 6.0, 9.0, 15.0, 18.0]          # each vertex's cliff height
 HC_M = [9.0, 8.0, 5.0, 3.0, 3.0, 4.0, 6.0, 0.0, 0.0]
-HC_L = [3.0, 6.0, 7.0, 5.0, 2.5, 1.0, 0.0, 1.0, 3.0, 3.0, 3.0, 3.0, 3.0]
+HC_L = [4.0, 8.0, 9.0, 7.0, 3.0, 1.0, 0.0, 1.0, 3.0, 3.0, 3.0, 3.0, 3.0]
 SF_L = [1.0, 1.0, 1.0, 1.0, 1.6, 2.6, 3.2, 2.6, 1.4, 1.0, 1.0, 1.0, 1.0]  # how gently the ground falls away (the gate's apron)
-TU, TM = 35.5, 30.5                                                     # the summit and the middle castle; the lower bailey
-                                                                        # slopes from 26.5 m by the middle castle down to the east
+TU, TM = 40.0, 35.0                                                     # the summit and the middle castle; the lower bailey
+                                                                        # slopes from 31 m by the middle castle down to the east
 
 
 # ------------------------------------------------------------------ the hill, worked out on a grid in metres
@@ -208,7 +208,7 @@ class Plateau:
 NZ1 = noise_grid(1.0 / 18.0, 1.7)
 pu = Plateau(U, TU + 0.5 * NZ1, HC_U, 11, hard=0.78)
 pm = Plateau(MC, TM + 0.3 * NZ1, HC_M, 23)
-pl_ = Plateau(LW, 26.5 - 0.27 * (X - 1.0) + 0.06 * (Y + 8.0) + 0.4 * NZ1, HC_L, 37, soft=SF_L)
+pl_ = Plateau(LW, 31.0 - 0.29 * (X - 1.0) + 0.06 * (Y + 8.0) + 0.4 * NZ1, HC_L, 37, soft=SF_L)
 SN = 2.5 * noise_grid(1.0 / 15.0, 5.5)
 hu, ru, bu = pu.solve(SN)
 hm, rm, bm_ = pm.solve(SN)
@@ -269,6 +269,8 @@ ZS = [sum(ZG[max(0, k - 7):k + 8]) / len(ZG[max(0, k - 7):k + 8]) for k in range
 LGZ0 = hg_at(GX, GY)
 ZR = [max(z, LGZ0 - 0.22 * sv) for z, sv in zip(ZS, RCUM)]
 MASON = [zr - zg > 0.5 for zr, zg in zip(ZR, ZG)]
+END_M = next((k for k, m in enumerate(MASON) if not m), len(MASON))  # masonry only in the ramp out of the gate
+MASON = [m and k < END_M for k, m in enumerate(MASON)]
 best_ = np.full(HG.shape, 1e9)
 kbest_ = np.full(HG.shape, -1)
 for k, (x, y) in enumerate(ROAD):
@@ -358,7 +360,7 @@ def hill_material():
     rockness = n.new('ShaderNodeMath')
     rockness.operation = 'MAXIMUM'
     l.new(in_cliff.outputs[0], rockness.inputs[0])
-    l.new(ramp_of(nzw.outputs[0], 0.66, 0.56), rockness.inputs[1])
+    l.new(ramp_of(nzw.outputs[0], 0.42, 0.32), rockness.inputs[1])
     mp = n.new('ShaderNodeMapping')
     mp.inputs['Scale'].default_value = (1.0, 1.0, 3.5)
     l.new(geo.outputs['Position'], mp.inputs['Vector'])

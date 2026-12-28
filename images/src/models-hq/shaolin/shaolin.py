@@ -160,6 +160,7 @@ PAG = {f'pg{k}': cavity(mt(f'slPag{k}', c, 0.88, v, 0.9, 0.3, 0.05), 0.02, 0.62)
     (('#b49c80', '#a68f73'), ('#a39079', '#95836d'), ('#c2b49d', '#b4a68f'), ('#9c958a', '#8f887d'), ('#bca88c', '#ad997e'), ('#c9c3b6', '#bcb6a9')))}
 ROLES.update(PAG)
 ROLES['pdoor'] = mt('slPagDoor', '#5b4636', 0.8, '#4f3d2f', 0.4)
+ROLES['soil'] = mt('slSoil', '#6e5c45', 0.95, '#62523e', 0.4, 0.3, 0.06)
 ROLES['lotus'] = cavity(mt('slLotus', '#c6bba6', 0.85, '#b9ae99', 0.4), 0.015, 0.6)
 FOL = {k: mt(f'slFol{k}', c, 0.85, v, 0.7, 0.35, 0.12) for k, (c, v) in enumerate(
     (('#4a6c3d', '#416036'), ('#567746', '#4c6a3e'), ('#44623f', '#3c5738'), ('#4e6c46', '#45603e')))}
@@ -641,42 +642,47 @@ paifang(AX - 13.5, -36.5, 0)
 paifang(AX + 13.5, -36.5, 1)
 
 
-def lion(xc, yc, side):
+def lion(xc, yc, side, k=1.35):
     """A stone guardian lion at the stair's foot, facing out over the plaza: a moulded plinth, the seated beast with its
     haunches, chest and straight forelegs, the big head ringed with curls of mane, a ball under the male's paw (east)
-    and a cub under the female's (west)."""
-    z0 = LP
-    K.box('stone', xc - 0.9, yc - 0.65, xc + 0.9, yc + 0.65, z0 - 0.2, z0 + 0.32)
-    K.box('stonej', xc - 0.76, yc - 0.52, xc + 0.76, yc + 0.52, z0 + 0.3, z0 + 0.8)
-    K.box('stone', xc - 0.86, yc - 0.6, xc + 0.86, yc + 0.6, z0 + 0.78, z0 + 1.0)
-    zt = z0 + 1.0
-    K.blob('rail', xc, yc + 0.2, zt + 0.42, 0.52, 0.85)                              # the haunches
+    and a cub under the female's (west). k scales it up to read at map size."""
+    def bx(role, x0, y0, x1, y1, z0_, z1_):
+        K.box(role, xc + x0 * k, yc + y0 * k, xc + x1 * k, yc + y1 * k, LP + z0_ * k, LP + z1_ * k)
+
+    def bl(dx, dy, dz, r, sq):
+        K.blob('rail', xc + dx * k, yc + dy * k, LP + dz * k, r * k, sq)
+
+    bx('stone', -0.9, -0.65, 0.9, 0.65, -0.15, 0.32)
+    bx('stonej', -0.76, -0.52, 0.76, 0.52, 0.3, 0.8)
+    bx('stone', -0.86, -0.6, 0.86, 0.6, 0.78, 1.0)
+    zt = 1.0
+    bl(0.0, 0.2, zt + 0.42, 0.52, 0.85)                                  # the haunches
     for s_ in (-1, 1):
-        K.blob('rail', xc + s_ * 0.38, yc + 0.18, zt + 0.3, 0.3, 0.9)                 # the hind legs folded under
-    K.blob('rail', xc, yc - 0.08, zt + 0.95, 0.42, 1.35)                             # the chest, upright
+        bl(s_ * 0.38, 0.18, zt + 0.3, 0.3, 0.9)                         # the hind legs folded under
+    bl(0.0, -0.08, zt + 0.95, 0.42, 1.35)                               # the chest, upright
     for s_ in (-1, 1):
-        cyl('rail', xc + s_ * 0.22, yc - 0.36, zt - 0.02, zt + 0.82, 0.13, 0.11, segs=8)   # the forelegs
-        K.blob('rail', xc + s_ * 0.22, yc - 0.44, zt + 0.08, 0.15, 0.7)                     # the paws
+        cyl('rail', xc + s_ * 0.22 * k, yc - 0.36 * k, LP + (zt - 0.02) * k, LP + (zt + 0.82) * k, 0.13 * k, 0.11 * k, segs=8)   # the forelegs
+        bl(s_ * 0.22, -0.44, zt + 0.08, 0.15, 0.7)                      # the paws
     zh = zt + 1.6
-    K.blob('rail', xc, yc - 0.2, zh, 0.4, 1.0)                                       # the head
-    K.blob('rail', xc, yc - 0.56, zh - 0.1, 0.19, 0.8)                               # the muzzle
+    bl(0.0, -0.2, zh, 0.4, 1.0)                                         # the head
+    bl(0.0, -0.56, zh - 0.1, 0.19, 0.8)                                 # the muzzle
     for s_ in (-1, 1):
-        K.blob('rail', xc + s_ * 0.16, yc - 0.5, zh + 0.1, 0.09, 1.0)                # the brows over the eyes
-    for j in range(11):                                                              # the curled mane round the head
+        bl(s_ * 0.16, -0.5, zh + 0.1, 0.09, 1.0)                        # the brows over the eyes
+    for j in range(11):                                                 # the curled mane round the head
         a = math.pi * (-0.1 + 1.2 * j / 10)
-        K.blob('rail', xc + 0.4 * math.cos(a), yc - 0.08 + 0.26 * math.sin(a), zh - 0.05 + 0.3 * math.sin(a) ** 2, 0.13, 1.0)
+        bl(0.4 * math.cos(a), -0.08 + 0.26 * math.sin(a), zh - 0.05 + 0.3 * math.sin(a) ** 2, 0.13, 1.0)
     for j in range(4):
-        K.blob('rail', xc + (j - 1.5) * 0.17, yc + 0.08, zh - 0.42, 0.12, 1.0)          # the curls down the back of the neck
-    K.blob('rail', xc - side * 0.2, yc + 0.62, zt + 0.5, 0.16, 1.2)                  # the curled tail
+        bl((j - 1.5) * 0.17, 0.08, zh - 0.42, 0.12, 1.0)                # the curls down the back of the neck
+    bl(-side * 0.2, 0.62, zt + 0.5, 0.16, 1.2)                          # the curled tail
     if side > 0:
-        K.blob('rail', xc + 0.3, yc - 0.52, zt + 0.17, 0.17, 1.0)                    # the ball
+        bl(0.3, -0.52, zt + 0.17, 0.17, 1.0)                            # the ball
     else:
-        K.blob('rail', xc - 0.32, yc - 0.42, zt + 0.16, 0.16, 0.9)                   # the cub
-        K.blob('rail', xc - 0.32, yc - 0.55, zt + 0.32, 0.11, 1.0)
+        bl(-0.32, -0.42, zt + 0.16, 0.16, 0.9)                          # the cub
+        bl(-0.32, -0.55, zt + 0.32, 0.11, 1.0)
 
 
-lion(AX - 5.4, -39.4, -1)
-lion(AX + 5.4, -39.4, 1)
+lion(AX - 5.9, -39.5, -1)
+lion(AX + 5.9, -39.5, 1)
 
 # the great bronze incense burner on the axis in front of the gate: a round moulded stand, three legs, the bowl with its
 # handles, and a two-tier pavilion lid
@@ -1105,6 +1111,7 @@ for k, (x, y) in enumerate(PAGODAS):
 
 
 # ------------------------------------------------------------------ trees: old cypresses and pines, their crowns grouped on real trunks
+FOL[4] = mt('slFol4', '#7d9c48', 0.85, '#6f8d3f', 0.7, 0.35, 0.12)          # the ginkgo's lighter green
 TREE_BLOBS = {k: [] for k in FOL}
 
 
@@ -1180,6 +1187,40 @@ def old_cypress(x, y, z, h, seed, tone=2):
 for k, (x, y, h) in enumerate(((AX + 16.0, -22.0, 11.0), (AX + 16.5, -13.5, 12.5), (AX - 17.0, -24.0, 9.5), (AX + 17.0, 18.0, 11.5),
                                (AX + 13.0, 36.0, 12.0), (AX - 13.0, 36.0, 11.0))):
     old_cypress(x, y, court_level(y), h, 70 + k, tone=2 + k % 2)
+
+
+def ginkgo(x, y, z, h, seed, tone=4):
+    """An old ginkgo: a straight thick trunk, boughs angled up all round, a broad uneven crown of grouped blobs."""
+    rr = random.Random(seed)
+    top = (x + rr.uniform(-0.3, 0.3), y + rr.uniform(-0.3, 0.3), z + h * 0.66)
+    limb([(x, y, z - 0.4), (x, y, z + h * 0.3), top], 0.045 * h, 0.026 * h)
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + rr.uniform(-0.3, 0.3)
+        sz = z + h * (0.36 + 0.05 * k)
+        reach = h * rr.uniform(0.17, 0.23)
+        px, py, pz = x + reach * math.cos(a), y + reach * math.sin(a), sz + h * 0.2
+        limb([(x, y, sz), (px, py, pz)], 0.017 * h, 0.009 * h)
+        pr = h * rr.uniform(0.11, 0.13)
+        crown(tone, px, py, pz + pr * 0.3, pr, 0.85, 4, pr * 1.2, rr)
+    pr = h * 0.15
+    crown(tone, top[0], top[1], z + h * 0.84, pr, 0.9, 6, pr * 1.3, rr)
+
+
+def tree_bed(x, y, z, hw):
+    """A raised stone bed round an old tree on the plaza: kerbs with a coping, the soil inside."""
+    for s_ in (-1, 1):
+        K.box('stone', x - hw, y + s_ * hw - 0.15, x + hw, y + s_ * hw + 0.15, z - 0.2, z + 0.55)
+        K.box('stone', x + s_ * hw - 0.15, y - hw + 0.15, x + s_ * hw + 0.15, y + hw - 0.15, z - 0.2, z + 0.55)
+        K.box('rail', x - hw - 0.06, y + s_ * hw - 0.21, x + hw + 0.06, y + s_ * hw + 0.21, z + 0.55, z + 0.68)
+        K.box('rail', x + s_ * hw - 0.21, y - hw + 0.21, x + s_ * hw + 0.21, y + hw - 0.21, z + 0.55, z + 0.68)
+    K.box('soil', x - hw + 0.15, y - hw + 0.15, x + hw - 0.15, y + hw - 0.15, z - 0.1, z + 0.42)
+
+
+# on the plaza: an old ginkgo east of the right archway and an old cypress west of the left one, each in its stone bed
+tree_bed(AX + 16.6, -30.4, LP, 1.5)
+ginkgo(AX + 16.6, -30.4, LP + 0.42, 11.5, 151)
+tree_bed(AX - 15.5, -29.6, LP, 1.4)
+old_cypress(AX - 15.5, -29.6, LP + 0.42, 10.0, 152, tone=3)
 # among the pagodas: old pines and cypresses
 for k, (x, y) in enumerate(TREES_PF):
     if k % 2:
@@ -1202,16 +1243,16 @@ for t in range(400):
     land.occupy(*PL.xy(x, y), 3.0 * S)
 # on the slopes: clumps of broadleaf wood round the pines, over the steep faces too, a few glades left open
 HILL_WOOD = []
-for t in range(5000):
-    if len(HILL_WOOD) >= 170:
+for t in range(15000):
+    if len(HILL_WOOD) >= 320:
         break
     a = rng.uniform(-45.0, 128.0)
     r = rng.uniform(27.0, 43.5)
     x, y = r * math.sin(math.radians(a)), r * math.cos(math.radians(a))
     rad = rng.uniform(2.0, 3.0)
-    if hill(x, y) < 1.1 or d_compound(x, y) < 4.5 or r + 1.7 * rad > 46.8 or scenery._nz(x * 0.08, y * 0.08, 3.3) > 0.38:
+    if hill(x, y) < 0.8 or d_compound(x, y) < 4.5 or r + 1.7 * rad > 46.8:
         continue
-    if any(math.hypot(x - px, y - py) < 0.9 * (rad + pr) for px, py, pr in HILL_WOOD) or any(math.hypot(x - px, y - py) < rad + 1.4 for px, py in HILL_PINES):
+    if any(math.hypot(x - px, y - py) < 0.82 * (rad + pr) for px, py, pr in HILL_WOOD) or any(math.hypot(x - px, y - py) < rad + 1.4 for px, py in HILL_PINES):
         continue
     HILL_WOOD.append((x, y, rad))
     hz = min(hg(x + dx, y + dy) for dx, dy in ((0, 0), (rad, 0), (-rad, 0), (0, rad), (0, -rad)))
@@ -1240,7 +1281,7 @@ grass_drifts(land, lambda x, y: 0.3 if forest_zone(x / S, y / S) or hill(x / S, 
 # ------------------------------------------------------------------ people: on the plaza and the stair, in the courts, among the pagodas
 SC = PL.people_scale(1.5)
 SPOTS = [(AX - 9.0, -44.0, LP), (AX - 4.5, -46.5, LP), (AX + 5.5, -42.8, LP), (AX + 8.0, -45.0, LP), (AX + 13.0, -41.0, LP), (AX - 13.0, -38.5, LP),
-         (AX + 1.2, -39.6, LP + 0.8), (AX - 2.0, -38.4, LP + 1.6), (AX + 15.0, -32.0, LP), (AX - 15.5, -31.0, LP),
+         (AX + 1.2, -39.6, LP + 0.8), (AX - 2.0, -38.4, LP + 1.6), (AX + 16.5, -34.5, LP), (AX - 16.5, -33.5, LP),
          (AX - 4.0, -20.0, L1), (AX + 4.5, -17.0, L1), (AX - 7.5, -14.0, L1), (AX + 9.0, -21.5, L1), (AX + 1.0, -11.8, L1 + 0.5),
          (AX - 5.0, 6.0, L2), (AX + 4.0, 9.5, L2), (AX - 1.5, 13.5, L2 + 0.4), (AX + 7.0, 4.0, L2),
          (AX - 6.0, 17.8, LM), (AX + 5.5, 18.6, LM), (AX - 3.0, -31.5, LG), (AX + 4.5, -35.6, LG),

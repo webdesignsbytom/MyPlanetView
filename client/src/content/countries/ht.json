@@ -11,7 +11,7 @@
     "Brightly painted tap-taps (shared pick-ups and buses) are the commonest public transport, while visitors are safer with a driver or guide they trust. Roads are rough and slow, and power cuts are common, so much of the power comes from generators. The currency is the gourde, though most businesses take US dollars."
   ],
   "whenToGo": {
-    "months": ["best", "best", "best", "good", "good", "good", "good", "good", "good", "good", "good", "best"],
+    "months": ["best", "best", "best", "good", "good", "good", "good", "good", "avoid", "avoid", "good", "best"],
     "seasons": [
       {
         "name": "Dry season",

@@ -47,8 +47,8 @@ def stone(name, base, vary, rough=0.76, bump=0.12, cav=0.55):
 
 
 MATS = {
-    'wall': cavity(ashlar('rmWall', '#ddd3be', '#b8ad97', '#d3c8b2', 1.3, 0.62, S), 0.012, 0.5),
-    'pier': cavity(ashlar('rmPier', '#d4c9b3', '#b1a690', '#cabfa9', 1.1, 0.55, S), 0.012, 0.5),
+    'wall': cavity(ashlar('rmWall', '#ddd3be', '#ccc2ac', '#d3c8b2', 1.3, 0.62, S), 0.012, 0.5),
+    'pier': cavity(ashlar('rmPier', '#d4c9b3', '#c3b8a2', '#cabfa9', 1.1, 0.55, S), 0.012, 0.5),
     'trim': stone('rmTrim', '#ebe3d2', '#e0d7c4', rough=0.7),
     'statue': stone('rmStatue', '#e6dcc8', '#d8cdb7', rough=0.72),
     'glass': material('rmGlass', '#2d4877', 0.35, vary='#433f78', vary_scale=1.0 / (1.2 * S)),
@@ -63,7 +63,7 @@ MATS = {
     'louvre': material('rmLouvre', '#6a6159', 0.8),
     'slate': cavity(material('rmSlate', '#57626f', 0.55, vary='#4e5965', vary_scale=1.0 / (3.0 * S), bump=0.12, bump_scale=1.0 / (0.25 * S)), 0.006, 0.65),
     'sridge': material('rmSlateRidge', '#48515d', 0.5, metallic=0.2),
-    'tau': cavity(ashlar('rmTau', '#e7dcc6', '#c3b79f', '#ddd1ba', 1.0, 0.45, S), 0.01, 0.5),
+    'tau': cavity(ashlar('rmTau', '#e7dcc6', '#d2c6af', '#ddd1ba', 1.0, 0.45, S), 0.01, 0.5),
     'htrim': stone('rmHTrim', '#f2ecde', '#e7e0d0', rough=0.7),
     'hglass': material('rmHGlass', '#45596b', 0.4, vary='#51677b', vary_scale=1.0 / (2.0 * S)),
     'sash': material('rmSash', '#efebe2', 0.6),
@@ -212,7 +212,8 @@ def face(role, ax, ay, bx, by, zb, zt, t, holes, ext=0.05):
     if hi > cur + 1e-4:
         piece(quad(cur, zb, hi, zt))
     for o in ops:
-        FILL[o[5]](x, y, nx, ny, t, o) if o[5] else None
+        if o[5]:
+            FILL[o[5]](x, y, nx, ny, t, o)
     return x, y, nx, ny, L
 
 
@@ -642,7 +643,7 @@ def cone_prof(r_e, z_e, r_t, z_t, n, lip=0.12):
         t0, t1 = i / n, (i + 1) / n
         pts.append((r_e + (r_t - r_e) * t0, z_e + (z_t - z_e) * t0 + lip))
         pts.append((r_e + (r_t - r_e) * t1, z_e + (z_t - z_e) * t1))
-    return pts[:1] + pts[1:] + [(r_t, z_t - 0.01)][:0]
+    return pts
 
 
 # ================================================================== the plan
@@ -680,7 +681,6 @@ def porch(cx, bw, w0, wn, n, s0, sn, z_top, apex, group, angel=None, figures=7, 
     for k in range(1, n + 1):
         df = -depth + depth * k / n - (0.08 if k == n else 0.0)
         R('trim', -depth - 0.02, df, band(0.0, ws[k] + (0.04 if k == n else 0.0), ws[k - 1], -0.2, ss[k], ss[k - 1], 'pointed'))
-        R('trim', -depth - 0.02, df + 0.12, quad(-ws[k] / 2, -0.2, ws[k] / 2 - 0.0, 0.0)) if False else None
         wm, sm = (ws[k] + ws[k - 1]) / 2, (ss[k] + ss[k - 1]) / 2
         pts = head(0.0, wm, sm, 'pointed', 16)
         for j in range(1, len(pts) - 1, 2):
@@ -841,7 +841,8 @@ for sx in (-1, 1):
             K.box('trim', px - 0.17, py - 0.17, px + 0.17, py + 0.17, B0, B1 + 1.6)
         for z0, z1 in ((B0, B0 + 0.6), (64.6, 65.0), (70.6, 71.0), (75.4, 75.8), (B1 + 1.4, B1 + 1.9)):
             K.band('trim', corners, z0, z1, 0.12)
-            K.solid('trim', corners, z0, z0 + 0.08) if z0 > B1 else None
+            if z0 > B1:
+                K.solid('trim', corners, z0, z0 + 0.08)
         lathe(f'rmNewel{sx}{cx:.0f}{cy:.0f}', MATS['pier'], [(0.55 * S, 0.0), (0.55 * S, (B1 + 1.5 - B0) * S)], PL.p(cx, cy, B0), segs=10)
         for k in range(8):
             a = math.pi / 8 + k * math.pi / 4 + math.pi / 8
@@ -921,7 +922,6 @@ for sx in (-1, 1):
         first = y0 < 5
         if north:
             K.box('wall', tx0 + 1.2, y0 + (1.2 if first else 0.0), tx1, y1, -0.2, 56.97)
-            hw = [(ym - y0 + 0.0, 2.4, 20.0, 27.6, 'pointed', 'lancet', {'lights': 1}), (ym - y0, 3.0, 42.0, 51.0, 'pointed', 'louvre', {'lights': 2, 'order': 0.22})]
             face('wall', tx0, y1, tx0, y0 + (1.26 if first else 0.0), -0.2, 57.0, 1.2,
                  [(y1 - ym, 2.4, 20.0, 27.6, 'pointed', 'lancet', {'lights': 1}), (y1 - ym, 3.0, 42.0, 51.0, 'pointed', 'louvre', {'lights': 2, 'order': 0.22})])
             if first:
@@ -956,11 +956,8 @@ for sx in (-1, 1):
         K.relief('trim', xm0, 13.8, -1.0, 0.0, -0.3, 0.35, quad(-6.0, 17.2, 6.0, 17.8))
         cornice(xm0, TV1 + 1.0, xm0, TV0 - 1.0, EAVE, out=0.5)
         gable_front(xm0, 13.8, -1.0, 0.0, 6.5, EAVE - 0.02, RIDGE + 1.5, 7.4, group=[(0.0, 3.4, 'saint'), (-1.3, 2.6, 'angel'), (1.3, 2.6, 'angel')])
-        for (yy, w_, ya) in ((Y_TR + 3.0, 2.6, Y_TR - 1.0), (TV1 + 3.0, 2.6, TV1 - 1.0)):
-            pass
     else:
         K.box('wall', min(xm0, 23.0 * sx), TV0 - 1.0, max(xm0, 23.0 * sx), TV1 + 1.0, -0.2, EAVE - 0.03)
-        K.prism_y('wall', TV0 - 1.0, TV1 + 1.0, [(xm0, 0.0), (xm0, 0.0)]) if False else None
         gable_front(xm0, 13.8, 1.0, 0.0, 6.5, EAVE - 0.02, RIDGE + 1.5, 7.4, group=[])
 
 # ================================================================== the choir, the apse, the ambulatory and its chapels
@@ -1102,8 +1099,6 @@ def mansard(x0, y0, x1, y1, ze, dormers=()):
         i0, i1 = 0.9 * k / 5, 0.9 * (k + 1) / 5
         za, zb = ze + br * k / 5, ze + br * (k + 1) / 5
         r = lambda i, z: [(x0 - 0.3 + i, y0 - 0.3 + i, z), (x1 + 0.3 - i, y0 - 0.3 + i, z), (x1 + 0.3 - i, y1 + 0.3 - i, z), (x0 - 0.3 + i, y1 + 0.3 - i, z)]
-        lf = [(x0 - 0.3 + i, y0 - 0.3 + i, z) for i, z in ((0, 0),)]
-        bm = K.bm('slate')
         rings = [r(i0, za - 0.04), r(i0 - 0.06, za + 0.1), r(i1, zb)]
         loft('slate', rings)
     i = 0.9
@@ -1231,8 +1226,6 @@ K.build(MATS, 'rm')
 
 def sourced_mesh(folder, cut, faces, mat):
     src = import_model(folder, 'rm' + folder)
-    if src is None:
-        return None
     stand_sourced(src, cut=cut, turn=0.0, height=1.0, z=0.0, mat=None, report=False)
     if len(src.data.polygons) > faces:
         mod = src.modifiers.new('decimate', 'DECIMATE')
@@ -1249,16 +1242,12 @@ def sourced_mesh(folder, cut, faces, mat):
 
 
 MESHES = {'saint': sourced_mesh('madonnina', 0.34, 3000, MATS['statue']), 'angel': sourced_mesh('winged-victory', 0.1, 3000, MATS['statue'])}
-MESHES['gilt'] = MESHES['angel'].copy() if MESHES['angel'] is not None else None
-if MESHES['gilt'] is not None:
-    MESHES['gilt'].materials.clear()
-    MESHES['gilt'].materials.append(MATS['gilt'])
+MESHES['gilt'] = MESHES['angel'].copy()
+MESHES['gilt'].materials.clear()
+MESHES['gilt'].materials.append(MATS['gilt'])
 TURNS = {'saint': math.pi / 2, 'angel': math.pi / 2, 'gilt': math.pi / 2}
 for k, (kind, x, y, z, h, facing) in enumerate(STATUES):
-    me = MESHES.get(kind)
-    if me is None:
-        continue
-    ob = bpy.data.objects.new(f'rmStatue{k}', me)
+    ob = bpy.data.objects.new(f'rmStatue{k}', MESHES[kind])
     bpy.context.scene.collection.objects.link(ob)
     ob.matrix_world = Matrix.Translation(PL.p(x, y, z)) @ Matrix.Rotation(facing + TURNS[kind], 4, 'Z') @ Matrix.Scale(h * S, 4)
 
