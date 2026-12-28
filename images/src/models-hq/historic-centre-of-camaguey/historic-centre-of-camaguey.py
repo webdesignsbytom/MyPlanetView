@@ -243,7 +243,7 @@ def rev(name, mat, prof, x, y, z, segs=32, smooth=True, rot=0.0):
     bm.free()
     me.materials.append(mat)
     ob = bpy.data.objects.new(name, me)
-    COL.objects.link(ob)
+    bpy.context.scene.collection.objects.link(ob)
     return ob
 
 
@@ -338,7 +338,7 @@ def reja(f, u, z, w, h, wood, shut, frame='trim', dep=0.3):
         baluster(wood, x, y, z + 0.07, h - 0.07, 0.052)
     zt = z + h + 0.14
     f.prism(frame, quad(u - hw - 0.18, zt, u + hw + 0.18, zt + 0.12), -0.05, D + 0.18)
-    f.side('tileP', u, 2 * hw + 0.5, [(-0.05, zt + 0.12), (D + 0.26, zt + 0.12), (D + 0.26, zt + 0.19), (-0.05, zt + 0.46)])
+    f.side('tileP', u, 2 * hw + 0.34, [(-0.05, zt + 0.12), (D + 0.26, zt + 0.12), (D + 0.26, zt + 0.19), (-0.05, zt + 0.46)])
 
 
 def framed_window(f, u, z, w, h, fill, frame='trim', dep=0.35, shape='rect', hood='cornice', sill=True, fw=0.2):
@@ -570,8 +570,8 @@ def tower(tx0, tx1, left):
     K.band('trim', octo, 17.05, 17.4, 0.12)
     K.cornice('trim', octo, 18.6, out=0.28, h=0.45)
     for k in range(8):
-        a = k * math.pi / 4
-        K.turned_box('trim', cx + R8 * 0.97 * math.cos(a), cy + R8 * 0.97 * math.sin(a), 0.3, 0.3, 17.4, 18.2, a + math.pi / 4)
+        a = math.pi / 8 + k * math.pi / 4
+        K.turned_box('trim', cx + R8 * 0.97 * math.cos(a), cy + R8 * 0.97 * math.sin(a), 0.3, 0.3, 17.4, 18.2, a)
     ribs = coursed_dome(nm('cupola'), ROLES['cupola'], cx, cy, 18.55, 1.32, 1.85, n=6)
     for k in range(8):
         a = k * math.pi / 4 + math.pi / 8
@@ -776,9 +776,9 @@ def house(x0, y0, x1, y1, front, ze, tone, seed, plan, side_plan=(), skip=()):
             gaps = []
             for kind, u in plan:
                 if kind == 'win':
-                    reja(f, u, 0.72, 1.15, 2.95, wood, shut)
+                    reja(f, u, 0.72, 1.0, 2.95, wood, shut)
                 else:
-                    dw = door_framed(f, u, 0.1, 1.5, 3.4, leaf, 'trim', top=hr.choice(('cornice', 'pediment', 'seg')))
+                    dw = door_framed(f, u, 0.22, 1.3, 3.4, leaf, 'trim', top=hr.choice(('cornice', 'pediment', 'seg')), pw=0.2)
                     gaps.append((u - dw / 2, u + dw / 2))
             runs_with_gaps(f, zoc, -0.06, L + 0.06, -0.2, 0.5, 0.06, gaps)
             for uu in (0.22, L - 0.22):
@@ -790,7 +790,7 @@ def house(x0, y0, x1, y1, front, ze, tone, seed, plan, side_plan=(), skip=()):
                                           (ov - 0.1, zu - (ov - 0.1) * PITCH + 0.03), (-0.1, zu + 0.1 * PITCH + 0.03)])
         elif side == vis_side and side_plan:
             for kind, u in side_plan:
-                reja(f, u, 0.72, 1.05, 2.7, wood, shut)
+                reja(f, u, 0.72, 1.0, 2.7, wood, shut)
             runs_with_gaps(f, zoc, -0.06, L + 0.06, -0.2, 0.5, 0.06)
             pilaster(f, 'trim', L - 0.22 if front == 'S' else 0.22, 0.5, ze - 0.78, w=0.44, out=0.14)
 
