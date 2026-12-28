@@ -993,15 +993,26 @@ def front_ops(h, lo, hi, hr_):
 def end_ops(h, fx, fy, nx, ny, lo, hi, front_at_hi, hr_):
     """Windows on a house's end wall where the ground lets them in, nearest the front."""
     ns, zf = h['ns'], h['zf']
-    ucs = [hi - 1.5, hi - 4.3] if front_at_hi else [lo + 1.5, lo + 4.3]
+    ucs = [hi - 1.35, hi - 3.6, hi - 5.85] if front_at_hi else [lo + 1.35, lo + 3.6, lo + 5.85]
     ops = []
     for uc in ucs:
-        g = hm(*at(fx, fy, nx, ny, uc, 0.8))
+        g = max(hm(*at(fx, fy, nx, ny, uc + du, 0.35)) for du in (-1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5))
         rows = [(zf + 1.0, zf + 2.45)] + [(zf + EAVE_GF + EAVE_UF * (f - 1) + 0.85, zf + EAVE_GF + EAVE_UF * (f - 1) + 2.3) for f in range(1, ns)]
         for z0_, z1_ in rows:
-            if z0_ > g + 0.45 and z1_ < h['zt'] - 0.75:
+            if z0_ > g + 0.8 and z1_ < h['zt'] - 0.75:
                 ops.append((uc, 0.95, z0_, z1_, 'seg', hr_.choice(('shut', 'win')), h['opt']))
     return ops
+
+
+def plinth_steps(ex, ey, enx, eny, lo, hi, zb, zf):
+    """A stone base stepping up the street along an end wall, so the rising ground meets a built course, not a cut."""
+    n = max(3, int(round((hi - lo) / 1.4)))
+    for i in range(n):
+        a, b = lo + (hi - lo) * i / n, lo + (hi - lo) * (i + 1) / n
+        g = max(hm(*at(ex, ey, enx, eny, u_, 0.35)) for u_ in (a, (a + b) / 2, b))
+        top = max(zf + 0.55, g + 0.5)
+        K.relief('cStone', ex, ey, enx, eny, -0.05, 0.13, rect(a, zb + 0.02, b, top - 0.1))
+        K.relief('cStone', ex, ey, enx, eny, -0.05, 0.19, rect(a, top - 0.1, b, top + 0.02))
 
 
 def build_house(h):
@@ -1055,7 +1066,10 @@ def build_house(h):
         eops = end_ops(h, ex, ey, enx, eny, elo, ehi, front_at_hi, hr_)
         wall(role, ex, ey, enx, eny, elo, ehi, zb, zt, tw, eops)
         uu = (hd - 0.19) if front_at_hi else (-hd + 0.19)
-        K.relief(trim, ex, ey, enx, eny, -0.05, 0.09, rect(uu - 0.19, zb + 0.02, uu + 0.19, zt - 0.47))
+        for u_ in (uu, -uu):                          # pilasters at both corners of the gable end
+            K.relief(trim, ex, ey, enx, eny, -0.05, 0.09, rect(u_ - 0.19, zb + 0.02, u_ + 0.19, zt - 0.47))
+        K.relief(trim, ex, ey, enx, eny, -0.05, 0.12, rect(-hd + 0.38, zt - 0.32, hd - 0.38, zt - 0.02))
+        plinth_steps(ex, ey, enx, eny, -hd + 0.38, hd - 0.38, zb, zf)
     gable_roof(F, u0, u1, hd, zt, 27.0, f'tile{hr_.randrange(len(ROOFS))}', role, ovf=0.55, ovb=0.45,
                ovg0=0.28 if h.get('left_open') else 0.1, ovg1=0.28 if h.get('right_open') else 0.1)
 
@@ -1155,6 +1169,25 @@ for _ in range(8000):                                 # shrubs in the yards and 
         a = tr.uniform(0, 2 * math.pi)
         BL[ci].append((PL.p(x + 0.6 * r * math.cos(a), y + 0.6 * r * math.sin(a), z + r * 0.4), r * 0.7 * S, 0.8))
     BUSHES.append((x, y, r))
+yr = random.Random(5150)
+for h in HOUSES:                                      # shrubs in the yards left between a row's end and its ladeira
+    ox, oy, tx, ty, nx, ny = h['F']
+    for side_open, sgn, ue in ((h['left_open'], -1.0, h['u0']), (h['right_open'], 1.0, h['u1'])):
+        if not side_open or lad(*lp_m(h['F'], ue + sgn * 1.2, D / 2 - 0.6))[0] > WL / 2 + 3.5:
+            continue
+        for vv in (D / 2 - 0.55, D / 2 - 1.6, D / 2 - 2.7, D / 2 - 3.8):
+            for off in (0.75, 1.5, 2.3):
+                r = yr.uniform(0.55, 0.75)
+                x, y = lp_m(h['F'], ue + sgn * (0.2 + off), vv)
+                if lad(x, y)[0] < WL / 2 + 0.3 + 0.35 * r or math.hypot(x, y) > REACH - 2.4 or in_houses(x, y, r * 0.55):
+                    continue
+                if any(math.hypot(x - a, y - b) < (r + c) * 0.62 for a, b, c in TREES + BUSHES):
+                    continue
+                z = hm(x, y)
+                ci = yr.randrange(len(LEAVES))
+                BL[ci].append((PL.p(x, y, z + r * 0.5), r * S, 0.8))
+                BL[ci].append((PL.p(x + 0.3 * r * ny, y - 0.3 * r * nx, z + r * 0.35), r * 0.75 * S, 0.8))
+                BUSHES.append((x, y, r))
 for ci, blobs in enumerate(BL):
     if blobs:
         blob_cloud(f'mangoCrowns{ci}', LEAVES[ci], blobs, subdivisions=2)
@@ -1236,8 +1269,14 @@ pr = random.Random(2414)
 
 
 def add_spot(x, y, z):
-    if math.hypot(x, y) < REACH - 3.0 and not in_houses(x, y, 0.4) and all(math.hypot(x - p, y - q) > 1.8 for p, q, _ in SPOTS):
-        SPOTS.append((x, y, z))
+    if math.hypot(x, y) > REACH - 3.0 or in_houses(x, y, 0.4) or any(math.hypot(x - p, y - q) < 1.8 for p, q, _ in SPOTS):
+        return
+    if any(math.hypot(x - a, y - b) < c * 0.85 + 0.6 for a, b, c in TREES + BUSHES) or any(math.hypot(x - a, y - b) < 1.2 for a, b in PALMS):
+        return                                        # nobody stands among the trunks
+    rho, j = rho_of(x, y)
+    if rho > R0 + 0.3 and not (street_band(x, y, rho, j, -0.2, 0.25) or lad(x, y)[0] < WL / 2 + 0.2 or (j == 0 and rho < ROWS[0] + D + ST / 2 and abs(x - C[0]) < 3.4)):
+        return                                        # only on the square, the stair and the streets
+    SPOTS.append((x, y, z))
 
 
 for _ in range(10):
