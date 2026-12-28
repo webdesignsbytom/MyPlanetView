@@ -705,3 +705,673 @@ HERAKLES = [('ell', (0.6, 0.0, 0.42), 0.42, (1.25, 1.0, 0.85)), ('cap', (0.3, 0.
             ('ell', (2.8, -0.3, 0.12), 0.11, (2.0, 1.0, 0.8)),
             ('ell', (0.3, 0.0, 0.08), 0.6, (3.2, 1.3, 0.22)), ('ball', (-1.95, -0.25, 0.22), 0.27)]
 meta('herakles', CARVED, HERAKLES, basis((htx, hty, 0.0), (hnx, hny, 0.0), (0.0, 0.0, 1.0), PL.p(*hp_(0.0, -2.0), LEDGE_TOP - 0.05)), res=0.05)
+
+
+# ------------------------------------------------------------------ the caravanserai's plan, in metres
+CXm, CY = 8.0, -27.0
+X0, X1, Y0, Y1 = -15.0, 31.0, -48.0, -6.0
+RD, PORT, CELL = 8.5, 2.6, 0.4                      # a range's depth, its porticoes' depth, the cells' front wall
+IX0, IX1, IY0, IY1 = X0 + RD, X1 - RD, Y0 + RD, Y1 - RD
+WH, FL = 7.9, 0.85                                  # the ranges' tops, the porticoes' raised floors
+PW, IW, IH, PH = 9.0, 5.0, 6.55, 10.4               # a court iwan: its pishtaq's width, the opening, the pishtaq's height
+PWE, IWE, IHE, PHE, PRJ = 14.0, 6.4, 10.4, 14.2, 2.2  # the entrance pishtaq, standing PRJ out from the front
+FS = (CXm, Y0, 0.0, -1.0)                           # the front (u east, d out to the south)
+FW = (X0, CY, -1.0, 0.0)                            # the west side (u south)
+CN, CS, CW, CE = (CXm, IY1, 0.0, -1.0), (CXm, IY0, 0.0, 1.0), (IX0, CY, 1.0, 0.0), (IX1, CY, -1.0, 0.0)   # the court's sides
+
+
+def in_serai(x, y, m):
+    return X0 - 3.6 - m < x < X1 + 3.6 + m and Y0 - PRJ - 1.0 - m < y < Y1 + 3.6 + m
+
+
+# ------------------------------------------------------------------ the ground: the plain, scree at the cliff's foot, the spring pool, the track to the gate
+def quiet(s):
+    q = 1.0
+    for c, w, v in ((0.5 * (SF0 + SF1), 0.5 * (SF1 - SF0) + 2.0, 0.15), (SP, 13.0, 0.3), (SH, 7.0, 0.25)):
+        q = min(q, v + (1.0 - v) * sst(w, w + 4.0, abs(s - c)))
+    return q
+
+
+def scree_top(s):
+    h = 2.0 + 0.9 * nz(s / 9.0, 0.3, 5.1)
+    for cg, w, D, fz, cone in GULLIES:
+        h += cone * max(0.0, 1.0 - abs(s - cg) / (2.4 * w)) ** 1.5
+    return max(0.0, h * quiet(s) * taper(s))
+
+
+HS = [scree_top(k * 0.5) for k in range(int(LEN / 0.5) + 2)]
+
+
+def scree_hs(s):
+    f = min(len(HS) - 1.001, max(0.0, s / 0.5))
+    i = int(f)
+    return HS[i] + (HS[i + 1] - HS[i]) * (f - i)
+
+
+def scree_len(hs):
+    return 3.0 + 2.4 * hs
+
+
+def scree_h(s, d):
+    hs = scree_hs(s)
+    if hs <= 0.0:
+        return 0.0
+    if d <= 0.0:
+        return hs * sst(-22.0, -10.0, d)
+    t = d / scree_len(hs)
+    return hs * (1.0 - t) ** 1.7 if t < 1.0 else 0.0
+
+
+PCX, PCY, PA, PB, PANG = -0.56 / S, 0.035 / S, 8.6, 3.3, math.radians(-8.0)
+
+
+def pool_q(x, y):
+    dx, dy = x - PCX, y - PCY
+    u = dx * math.cos(PANG) + dy * math.sin(PANG)
+    v = -dx * math.sin(PANG) + dy * math.cos(PANG)
+    return (abs(u / PA) ** 4 + abs(v / PB) ** 4) ** 0.25
+
+
+def pool_pt(a, ea, eb):
+    c, s_ = math.cos(a), math.sin(a)
+    u = ea * math.copysign(abs(c) ** 0.5, c)
+    v = eb * math.copysign(abs(s_) ** 0.5, s_)
+    return PCX + u * math.cos(PANG) - v * math.sin(PANG), PCY + u * math.sin(PANG) + v * math.cos(PANG)
+
+
+TRACK = [(CXm, Y0 - PRJ - 0.4), (4.0, -54.0), (-4.0, -56.4), (-18.0, -56.6), (-32.0, -52.0), (-44.0, -44.0)]
+
+
+def track(x, y):
+    """The track's half width nearest (x, y) metres, narrowing to nothing over its last 8 m, and how far off its line."""
+    best, total, along = 1e9, 0.0, 0.0
+    for (ax, ay), (bx, by) in zip(TRACK, TRACK[1:]):
+        dx, dy = bx - ax, by - ay
+        seg = math.hypot(dx, dy)
+        t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (seg * seg)))
+        d = math.hypot(x - ax - t * dx, y - ay - t * dy)
+        if d < best:
+            best, along = d, total + t * seg
+        total += seg
+    return 2.4 * sst(0.0, 8.0, total - along) + 0.25 * nz(x / 3.0, y / 3.0, 2.0), best
+
+
+class Scree:
+    order = 1
+
+    def __init__(self, land_):
+        self.i = land_.mat(cavity(material('biScree', '#aaa59a', 0.95, vary='#9b968a', vary_scale=1.0 / (3.0 * S), bump=0.7,
+                                           bump_scale=1.0 / (0.35 * S)), 0.01, 0.5))
+
+    def shape(self, x, y, z):
+        s, d = line_coord(x / S, y / S)
+        return z + scree_h(s, d) * S
+
+    def pick(self, z, nzv, x, y):
+        s, d = line_coord(x / S, y / S)
+        hs = scree_hs(s)
+        if hs > 0.05 and d < scree_len(hs) * (0.9 + 0.12 * nz(x * 60.0, y * 60.0, 3.3)):
+            return self.i
+        return None
+
+    def clear(self, x, y, r):
+        s, d = line_coord(x / S, y / S)
+        return d > scree_len(scree_hs(s)) + 1.5 + r / S
+
+    def dress(self):
+        """The boulders are laid once the tile is."""
+
+
+class Pool:
+    order = 2
+
+    def __init__(self, land_):
+        self.meadow = land_.mat(material('biMeadow', '#8c9f55', 0.9, vary='#7f9550', vary_scale=1.0 / (6.0 * S), bump=0.2, bump_scale=1.0 / (0.4 * S)))
+        self.bed = land_.mat(material('biPoolBed', '#6e6a55', 0.9))
+
+    def shape(self, x, y, z):
+        return z - S * sst(1.08, 0.97, pool_q(x / S, y / S))
+
+    def pick(self, z, nzv, x, y):
+        q = pool_q(x / S, y / S)
+        if q < 1.05:
+            return self.bed
+        if q < 1.75 + 0.25 * nz(x * 30.0, y * 30.0, 8.0):
+            return self.meadow
+        return None
+
+    def clear(self, x, y, r):
+        return pool_q(x / S, y / S) > 1.3 + r / S / PB
+
+    def dress(self):
+        """The water and its kerb are laid once the tile is."""
+
+
+class Track:
+    order = 3
+
+    def __init__(self, land_):
+        self.i = land_.mat(material('biTrack', '#c6b58e', 0.95, vary='#baa982', vary_scale=1.0 / (4.0 * S), bump=0.25, bump_scale=1.0 / (0.3 * S)))
+
+    def shape(self, x, y, z):
+        return z
+
+    def pick(self, z, nzv, x, y):
+        half, d = track(x / S, y / S)
+        return self.i if d < half else None
+
+    def clear(self, x, y, r):
+        half, d = track(x / S, y / S)
+        return d > half + 0.8 + r / S
+
+    def dress(self):
+        """Nothing to lay: the track is its colour."""
+
+
+land = Land(base=lambda x, y: 0.0011 * nz(x * 2.2, y * 2.2, 1.3), grass=('#aea56f', '#a29a64'), earth='#a39c86')
+SCREE = land.add(Scree(land))
+land.add(Pool(land))
+TRK = land.add(Track(land))
+land.build()
+
+
+def gz(x, y):
+    return land.z(x * S, y * S) / S
+
+
+def near_herakles(x, y, m=0.0):
+    hx_, hy_ = hp_(0.0, -2.5)
+    return math.hypot(x - hx_, y - hy_) < 7.5 + m
+
+
+# boulders fallen on the scree, the bigger ones further out
+_rr = random.Random(313)
+_bl = [[], []]
+for _ in range(6000):
+    if len(_bl[0]) + len(_bl[1]) > 430:
+        break
+    s = _rr.uniform(0.0, LEN)
+    hs = scree_hs(s)
+    if hs < 0.5:
+        continue
+    L = scree_len(hs)
+    d = L * 1.02 * _rr.random() ** 0.8
+    r = 0.22 + 0.95 * _rr.random() ** 2.4 * (0.6 + 0.6 * d / L)
+    if d < rock(s, 0.5) + r + 0.3:
+        continue
+    px, py, tx, ty = foot(s)
+    x, y = px + ty * d, py - tx * d
+    if pool_q(x, y) < 1.4 or in_serai(x, y, 1.0) or near_herakles(x, y) or math.hypot(x, y) * S > 1.38:
+        continue
+    _bl[_rr.random() < 0.5].append((PL.p(x, y, gz(x, y) + 0.25 * r), r * S, _rr.uniform(0.55, 0.8)))
+for _k in range(2):
+    blob_cloud(f'biBoulders{_k}', BOULDER[_k], _bl[_k], subdivisions=1)
+
+# the spring pool: level, matte water in its kerb of stone blocks
+WATER = material('biSpring', '#5d8a84', 0.42, vary='#527d78', vary_scale=1.0 / (5.0 * S))
+slab('biSpringWater', WATER, [(x * S, y * S) for x, y in (pool_pt(2 * math.pi * k / 64, PA + 0.25, PB + 0.25) for k in range(64))],
+     G - 0.9 * S, G - 0.12 * S, ground=False)
+for _k in range(44):
+    a0, a1 = 2 * math.pi * (_k + 0.04) / 44, 2 * math.pi * (_k + 0.96) / 44
+    K.solid('kerb', [pool_pt(a0, PA, PB), pool_pt(a1, PA, PB), pool_pt(a1, PA + 0.85, PB + 0.85), pool_pt(a0, PA + 0.85, PB + 0.85)], -0.35, 0.28)
+
+
+# ------------------------------------------------------------------ the caravanserai: walls built in layers, every opening cut right through its layer
+def W(F, u, d):
+    x, y, nx, ny = F
+    return x - ny * u + nx * d, y + nx * u + ny * d
+
+
+def lbox(role, F, u0, u1, d0, d1, z0, z1):
+    (ax, ay), (bx, by) = W(F, u0, d0), W(F, u1, d1)
+    K.box(role, ax, ay, bx, by, z0, z1)
+
+
+def quad(u0, u1, z0, z1):
+    return [(u0, z0), (u1, z0), (u1, z1), (u0, z1)]
+
+
+def arch(w, h, u=0.0, z=0.0, shape='pointed', n=6):
+    """An opening's outline from its foot, (u, z) points: foot left, foot right, up the right side, over, down the left;
+    a Persian two-centred pointed arch, a round one or a rectangle."""
+    if shape == 'rect':
+        pts = [(-w / 2, 0.0), (w / 2, 0.0), (w / 2, h), (-w / 2, h)]
+    elif shape == 'round':
+        r = w / 2
+        pts = [(-w / 2, 0.0), (w / 2, 0.0)] + [(r * math.cos(math.pi * k / (2 * n)), h - r + r * math.sin(math.pi * k / (2 * n))) for k in range(2 * n + 1)]
+    else:
+        R = 0.6 * w
+        c = R - w / 2
+        ta = math.acos(c / R)
+        hs = max(0.05, h - R * math.sin(ta))
+        right = [(-c + R * math.cos(ta * k / n), hs + R * math.sin(ta * k / n)) for k in range(n + 1)]
+        pts = [(-w / 2, 0.0), (w / 2, 0.0)] + right + [(-x, zz) for x, zz in reversed(right[:-1])]
+    return [(u + a, z + b) for a, b in pts]
+
+
+def band(wo, ho, wi, hi, u=0.0, z=0.0, shape='pointed'):
+    """The band between two arches with the same foot: a frame, an order, a rib."""
+    o, i = arch(wo, ho, u, z, shape), arch(wi, hi, u, z, shape)
+    return o[1:] + o[:1] + list(reversed(i[1:] + i[:1]))
+
+
+def spandrels(wo, ho, a, top, z):
+    """The two spandrels between an arch (its outline wo x ho from z) and the square frame round it (a either side, up to top)."""
+    o = arch(wo, ho, 0.0, z)
+    n = (len(o) - 3) // 2
+    right, apex, left = o[2:2 + n], o[2 + n], o[3 + n:]
+    hs = o[2][1]
+    return [[(-a, hs), (-a, top), (0.0, top), apex] + left, [(a, hs), (a, top), (0.0, top), apex] + list(reversed(right))]
+
+
+def holed(role, F, d0, d1, outer, holes=()):
+    """A wall's layer from d0 to d1 off its face: the outline `outer` of (u, z) points with `holes` cut right through it."""
+    loops = [outer] + list(holes)
+    tris = tessellate_polygon([[Vector((u, z, 0.0)) for u, z in lp] for lp in loops])
+    flat = [p for lp in loops for p in lp]
+    bm_ = K.bm(role)
+    fr = [bm_.verts.new(PL.p(*W(F, u, d1), z)) for u, z in flat]
+    bk = [bm_.verts.new(PL.p(*W(F, u, d0), z)) for u, z in flat]
+    for a, b, c in tris:
+        bm_.faces.new((fr[a], fr[b], fr[c]))
+        bm_.faces.new((bk[c], bk[b], bk[a]))
+    i = 0
+    for lp in loops:
+        n = len(lp)
+        for k in range(n):
+            j = (k + 1) % n
+            bm_.faces.new((fr[i + k], fr[i + j], bk[i + j], bk[i + k]))
+        i += n
+
+
+def rel(role, F, d0, d1, profile):
+    K.relief(role, F[0], F[1], F[2], F[3], d0, d1, profile)
+
+
+def frame(F, d, u, z, w, h, shape='pointed', t=0.28, out=0.1, role='trim'):
+    """A moulded frame standing out round an opening."""
+    rel(role, F, d - 0.08, d + out, band(w + 2 * t, h + t, w + 0.05, h + 0.03, u, z, shape))
+
+
+def door(F, d_back, u, z, w, h, shape='pointed'):
+    """A door's leaf set into the wall at the back of its opening, its iron bands across it."""
+    rel('door', F, d_back - 0.05, d_back + 0.09, arch(w + 0.14, h + 0.08, u, z - 0.04, shape))
+    for zz in (z + h * 0.22, z + h * 0.52):
+        rel('iron', F, d_back, d_back + 0.13, quad(u - w / 2 - 0.05, u + w / 2 + 0.05, zz, zz + 0.09))
+    rel('iron', F, d_back, d_back + 0.12, quad(u - 0.035, u + 0.035, z, z + h * 0.78))
+
+
+def window(F, d_back, u, z, w, h, shape='round', bars=3):
+    """A window's dark at the back of its opening, its grille standing in front of it."""
+    rel('dark', F, d_back - 0.05, d_back + 0.04, arch(w + 0.14, h + 0.08, u, z - 0.04, shape))
+    for k in range(bars):
+        uu = u - w / 2 + w * (k + 1) / (bars + 1)
+        rel('iron', F, d_back + 0.04, d_back + 0.16, quad(uu - 0.04, uu + 0.04, z - 0.05, z + h + 0.05))
+    rel('iron', F, d_back + 0.04, d_back + 0.16, quad(u - w / 2 - 0.05, u + w / 2 + 0.05, z + h * 0.45, z + h * 0.45 + 0.08))
+
+
+def letters(F, d, u0, u1, z, h, n):
+    """White calligraphy standing out on a tile band: tall strokes and short ones on a running line."""
+    rr = random.Random(int(abs(u0) * 100 + z * 10))
+    for k in range(n):
+        u = u0 + (u1 - u0) * (k + 0.5) / n
+        hh = h * (0.92 if k % 3 == 0 else rr.uniform(0.35, 0.6))
+        rel('letter', F, d - 0.05, d + 0.05, quad(u - 0.07, u + 0.07, z, z + hh))
+    rel('letter', F, d - 0.05, d + 0.04, quad(u0, u1, z, z + 0.09))
+
+
+def shaft(name, x, y, z0, z1, r):
+    """A slender corner shaft (guldasta) with its ring and a little tiled cupola."""
+    h = z1 - z0
+    lathe(name, BRICK, [(r * 1.25 * S, 0.0), (r * 1.25 * S, 1.3 * S), (r * S, 1.4 * S), (r * S, (h - 0.6) * S), (r * 1.35 * S, (h - 0.55) * S),
+                        (r * 1.35 * S, h * S), (0.0, h * S)], PL.p(x, y, z0), segs=16)
+    lathe(name + 'Cap', TILE, [(r * 1.2 * S, 0.0), (r * 1.1 * S, r * 0.7 * S), (r * 0.7 * S, r * 1.35 * S), (r * 0.25 * S, r * 1.8 * S), (0.0, r * 1.95 * S)],
+          PL.p(x, y, z1 - 0.02), segs=16, smooth=True)
+
+
+def court_side(F, lh, cornered, iwd, outer, mid_from=None):
+    """One side of the court in frame F (d = 0 on the court's face, out into the court): the range's mass, the cells' wall
+    with their doors and windows, the arcade of pointed arches on its raised floor in front of them, each arch framed with
+    a tiled panel over it, the iwan in its pishtaq in the middle. Returns the bays' places along the side."""
+    ext = lh + PORT if cornered else lh
+    ext2 = lh + PORT + CELL if cornered else lh + PORT
+    core = lh + RD if cornered else lh + PORT + CELL
+    nb = 3 if lh > 13.0 else 2
+    a0, a1 = PW / 2 + 0.75, lh - 0.75
+    pitch = (a1 - a0) / nb
+    right = [a0 + pitch * (k + 0.5) for k in range(nb)]
+    bays = [-b for b in reversed(right)] + right
+    bw, bh = pitch - 1.05, 4.5
+    for sg in (-1.0, 1.0):
+        ua, ub = sorted((sg * PW / 2, sg * ext))
+        mine = [b for b in bays if ua < b < ub]
+        holed('brick', F, -PORT, 0.0, quad(ua, ub, -0.4, WH), [arch(bw, bh, b, FL) for b in mine])
+        ua2, ub2 = sorted((sg * PW / 2, sg * ext2))
+        holes = []
+        for b in mine:
+            holes += [arch(1.3, 2.45, b, FL), arch(0.8, 1.05, b, FL + 3.05, 'round')]
+        holed('brick2', F, -PORT - CELL, -PORT, quad(ua2, ub2, -0.4, WH), holes)
+        uc0, uc1 = sorted((sg * PW / 2, sg * core))
+        lbox('brick', F, uc0, uc1, -RD + outer, -PORT - CELL, -0.4, WH)
+        sa, sb = sorted((sg * PW / 2, sg * lh))
+        lbox('trim', F, sa, sb, -0.1, 0.13, 6.95, 7.2)
+        for b in mine:
+            frame(F, 0.0, b, FL, bw, bh)
+            door(F, -PORT - CELL, b, FL, 1.3, 2.45)
+            window(F, -PORT - CELL, b, FL + 3.05, 0.8, 1.05)
+            rel('stone', F, -0.1, 0.14, quad(b - bw / 2 - 0.35, b + bw / 2 + 0.35, FL - 0.22, FL + 0.03))
+            pz = FL + bh + 0.55
+            rel('tile2', F, -0.08, 0.04, quad(b - 0.5, b + 0.5, pz, pz + 0.6))
+            for q in (quad(b - 0.62, b + 0.62, pz - 0.12, pz), quad(b - 0.62, b + 0.62, pz + 0.6, pz + 0.72),
+                      quad(b - 0.62, b - 0.5, pz, pz + 0.6), quad(b + 0.5, b + 0.62, pz, pz + 0.6)):
+                rel('trim', F, -0.08, 0.12, q)
+            K.blob('letter', *W(F, b, 0.08), pz + 0.3, 0.17, 0.9)
+    # the iwan: its vault through the pishtaq, the pishtaq's face with its niches, the back wall with its door and window
+    holed('brick', F, -iwd, 0.0, quad(-PW / 2, PW / 2, -0.4, PH), [arch(IW, IH, 0.0, FL)])
+    holed('brick', F, 0.0, 0.55, quad(-PW / 2, PW / 2, -0.4, PH),
+          [arch(IW, IH, 0.0, FL)] + [arch(0.62, 1.9, sg * 3.95, zz) for sg in (-1.0, 1.0) for zz in (1.4, 4.4)])
+    holed('brick2', F, -iwd - CELL, -iwd, quad(-PW / 2, PW / 2, -0.4, PH), [arch(1.6, 2.8, 0.0, FL), arch(1.3, 1.5, 0.0, FL + 3.55)])
+    door(F, -iwd - CELL, 0.0, FL, 1.6, 2.8)
+    window(F, -iwd - CELL, 0.0, FL + 3.55, 1.3, 1.5, 'pointed', 4)
+    lbox('brick', F, -PW / 2, PW / 2, -RD + outer if mid_from is None else mid_from, -iwd - CELL, -0.4, WH)
+    rel('stone', F, 0.4, 0.68, quad(-IW / 2 - 0.3, IW / 2 + 0.3, FL - 0.22, FL + 0.03))
+    a, top = IW / 2 + 0.6, FL + IH + 0.75
+    rel('trim', F, 0.45, 0.72, band(IW + 0.9, IH + 0.5, IW + 0.06, IH + 0.03, 0.0, FL))
+    rel('tile2', F, 0.45, 0.7, [(a + 0.32, FL), (a + 0.32, top + 0.32), (-a - 0.32, top + 0.32), (-a - 0.32, FL), (-a, FL), (-a, top), (a, top), (a, FL)])
+    for poly in spandrels(IW + 0.8, IH + 0.45, a + 0.05, top + 0.05, FL):
+        rel('tile', F, 0.45, 0.62, poly)
+    for sg in (-1.0, 1.0):
+        K.blob('letter', *W(F, sg * (a - 0.55), 0.62), top - 0.55, 0.22, 0.9)
+    zb = top + 0.6
+    rel('tile', F, 0.45, 0.62, quad(-PW / 2 + 0.45, PW / 2 - 0.45, zb, zb + 0.85))
+    rel('trim', F, 0.45, 0.74, quad(-PW / 2 + 0.3, PW / 2 - 0.3, zb - 0.18, zb))
+    rel('trim', F, 0.45, 0.74, quad(-PW / 2 + 0.3, PW / 2 - 0.3, zb + 0.85, zb + 1.03))
+    letters(F, 0.62, -PW / 2 + 0.75, PW / 2 - 0.75, zb + 0.12, 0.62, 15)
+    rel('trim', F, -iwd - CELL - 0.1, 0.75, quad(-PW / 2 - 0.15, PW / 2 + 0.15, PH - 0.05, PH + 0.3))
+    for sg in (-1.0, 1.0):
+        shaft(f'iwanShaft{F[0]:.0f}{F[1]:.0f}{sg:+.0f}', *W(F, sg * PW / 2, 0.55), -0.4, PH + 0.9, 0.26)
+    return bays
+
+
+BRICK = cavity(ashlar('biBrick', '#c9a476', '#dccaa6', '#bf9a6c', 0.9, 0.32, S), 0.012, 0.5)
+BRICK2 = cavity(ashlar('biBrickIn', '#b99468', '#d0bd98', '#ae8a5f', 0.9, 0.32, S), 0.012, 0.45)
+TRIM = cavity(material('biTrim', '#dcc59c', 0.85, vary='#d2b98f', vary_scale=1.0 / (1.5 * S)), 0.01, 0.5)
+STONE = cavity(ashlar('biStone', '#bdb6a6', '#a59e8e', '#b4ad9d', 1.2, 0.6, S), 0.01, 0.5)
+TILE = material('biTile', '#2f8d9e', 0.35, vary='#28779a', vary_scale=1.0 / (0.7 * S), coat=0.3)
+TILE2 = material('biTileDeep', '#285f8f', 0.35, vary='#2f7aa0', vary_scale=1.0 / (0.7 * S), coat=0.3)
+LETTER = material('biLetter', '#f0ead9', 0.45)
+DOOR = material('biDoor', '#5b3e27', 0.7, vary='#4a321f', vary_scale=1.0 / (0.4 * S))
+DARK = material('biDark', '#2e2924', 0.95)
+IRON = material('biIron', '#3d3a36', 0.5, metallic=0.4)
+ROOF = material('biRoof', '#cbb68f', 0.92, vary='#c0aa83', vary_scale=1.0 / (4.0 * S), bump=0.25, bump_scale=1.0 / (0.3 * S))
+DOME = banded(cavity(material('biDome', '#c79f6c', 0.88, vary='#bb9463', vary_scale=1.0 / (1.0 * S)), 0.01, 0.55), 'Z', 0.314 / (0.36 * S), 0.35)
+PAVE = cavity(ashlar('biPave', '#cdb994', '#b6a27e', '#c4b08a', 1.0, 1.0, S), 0.01, 0.6)
+
+BAYS = {}
+BAYS['N'] = court_side(CN, 14.5, True, 5.0, 0.0)
+BAYS['S'] = court_side(CS, 14.5, True, 3.2, 1.75, mid_from=-4.6)
+BAYS['W'] = court_side(CW, 12.5, False, 5.0, 0.5)
+BAYS['E'] = court_side(CE, 12.5, False, 5.0, 0.0)
+
+# the entrance: the pishtaq's vault, its face with its niches, the gate in the wall at the back of the iwan
+holed('brick', FS, -3.9, PRJ - 0.6, quad(-PWE / 2, PWE / 2, -0.4, PHE), [arch(IWE, IHE, 0.0, 0.2)])
+holed('brick', FS, PRJ - 0.6, PRJ, quad(-PWE / 2, PWE / 2, -0.4, PHE),
+      [arch(IWE, IHE, 0.0, 0.2)] + [arch(1.25, h, sg * 5.8, z) for sg in (-1.0, 1.0) for z, h in ((1.4, 4.2), (6.4, 4.0))])
+holed('brick2', FS, -3.9, -3.5, arch(IWE + 0.3, IHE + 0.15, 0.0, 0.1), [arch(2.6, 4.4, 0.0, 0.24), arch(2.0, 2.3, 0.0, 5.3)])
+door(FS, -3.9, 0.0, 0.24, 2.6, 4.4)
+window(FS, -3.9, 0.0, 5.3, 2.0, 2.3, 'pointed', 5)
+for d0, d1 in ((-0.55, -0.15), (-2.55, -2.15)):                                # transverse ribs across the vault
+    rel('brick2', FS, d0, d1, band(IWE + 0.1, IHE + 0.05, IWE - 0.5, IHE - 0.3, 0.0, 0.2))
+rel('trim', FS, 1.2, PRJ + 0.08, band(IWE + 0.1, IHE + 0.05, IWE - 0.45, IHE - 0.28, 0.0, 0.2))      # the inner order at the mouth
+for sg, fx in ((1.0, (CXm + IWE / 2, Y0 - 0.85, -1.0, 0.0)), (-1.0, (CXm - IWE / 2, Y0 - 0.85, 1.0, 0.0))):
+    for u in (-1.6, 1.6):                                                    # blind panels in the iwan's side walls
+        for z, h in ((1.2, 3.4), (5.0, 1.6)):
+            frame(fx, 0.0, u, z, 1.5, h, t=0.22, out=0.12)
+            rel('brick2', fx, -0.08, 0.03, quad(u - 0.75, u + 0.75, z, z + 0.12))
+aE, topE = IWE / 2 + 0.9, 0.2 + IHE + 1.2
+rel('tile', FS, PRJ - 0.1, PRJ + 0.17, band(IWE + 1.0, IHE + 0.6, IWE + 0.06, IHE + 0.03, 0.0, 0.2))     # the tile frame round the arch
+rel('letter', FS, PRJ - 0.1, PRJ + 0.2, band(IWE + 0.22, IHE + 0.13, IWE + 0.06, IHE + 0.03, 0.0, 0.2))
+rel('tile2', FS, PRJ - 0.1, PRJ + 0.15, [(aE + 0.45, 0.2), (aE + 0.45, topE + 0.45), (-aE - 0.45, topE + 0.45), (-aE - 0.45, 0.2), (-aE, 0.2),
+                                         (-aE, topE), (aE, topE), (aE, 0.2)])
+for poly in spandrels(IWE + 0.9, IHE + 0.55, aE + 0.05, topE + 0.05, 0.2):
+    rel('tile', FS, PRJ - 0.1, PRJ + 0.08, poly)
+for sg in (-1.0, 1.0):
+    K.blob('letter', *W(FS, sg * (aE - 0.75), PRJ + 0.08), topE - 0.8, 0.32, 0.9)
+    for z, h in ((1.4, 4.2), (6.4, 4.0)):
+        frame(FS, PRJ, sg * 5.8, z, 1.25, h, t=0.25, out=0.12)
+zbE = topE + 0.75                                                            # the band of tile over the gate, its white letters
+rel('tile', FS, PRJ - 0.1, PRJ + 0.1, quad(-PWE / 2 + 0.45, PWE / 2 - 0.45, zbE, zbE + 1.1))
+rel('trim', FS, PRJ - 0.1, PRJ + 0.22, quad(-PWE / 2 + 0.3, PWE / 2 - 0.3, zbE - 0.2, zbE))
+rel('trim', FS, PRJ - 0.1, PRJ + 0.22, quad(-PWE / 2 + 0.3, PWE / 2 - 0.3, zbE + 1.1, zbE + 1.3))
+letters(FS, PRJ + 0.1, -PWE / 2 + 0.8, PWE / 2 - 0.8, zbE + 0.14, 0.82, 27)
+rel('trim', FS, -4.0, PRJ + 0.22, quad(-PWE / 2 - 0.2, PWE / 2 + 0.2, PHE - 0.05, PHE + 0.32))
+for sg in (-1.0, 1.0):
+    shaft(f'guldasta{sg:+.0f}', *W(FS, sg * PWE / 2, PRJ), -0.4, PHE + 1.8, 0.45)
+    rel('stone', FS, PRJ - 0.3, PRJ + 0.25, quad(min(sg * 3.3, sg * (PWE / 2 + 0.25)), max(sg * 3.3, sg * (PWE / 2 + 0.25)), -0.4, 0.95))
+rel('stone', FS, 1.6, PRJ + 0.5, quad(-IWE / 2 - 0.05, IWE / 2 + 0.05, -0.4, 0.27))                  # the threshold
+
+# the front: deep niches with windows at their backs; the west side: slit windows; plinths, string courses, dentils, parapets
+NICHES = (9.4, 12.8, 16.2)
+for sg in (-1.0, 1.0):
+    ua, ub = sorted((sg * PWE / 2, sg * 23.0))
+    holed('brick', FS, -1.4, 0.0, quad(ua, ub, -0.4, WH), [arch(2.6, 5.0, sg * c, 1.0) for c in NICHES])
+    holed('brick2', FS, -1.75, -1.4, quad(ua, ub, -0.4, WH), [arch(0.8, 1.2, sg * c, 2.9, 'round') for c in NICHES])
+    for c in NICHES:
+        frame(FS, 0.0, sg * c, 1.0, 2.6, 5.0, t=0.32)
+        window(FS, -1.75, sg * c, 2.9, 0.8, 1.2)
+        rel('tile2', FS, -0.08, 0.05, quad(sg * c - 0.55, sg * c + 0.55, 6.5, 6.75))
+SLITS = (4.0, 8.0, 12.0)
+holed('brick', FW, -0.5, 0.0, quad(-15.5, 15.5, -0.4, WH), [arch(0.55, 1.6, sg * c, 4.4, 'round') for sg in (-1.0, 1.0) for c in SLITS])
+for sg in (-1.0, 1.0):
+    for c in SLITS:
+        window(FW, -0.5, sg * c, 4.4, 0.55, 1.6, 'round', 1)
+        frame(FW, 0.0, sg * c, 4.4, 0.55, 1.6, 'round', t=0.22)
+K.box('stone', X0 - 0.25, Y0 - 0.28, CXm - PWE / 2, Y0 + 0.3, -0.4, 0.95)
+K.box('stone', CXm + PWE / 2, Y0 - 0.28, X1 + 0.25, Y0 + 0.3, -0.4, 0.95)
+K.box('stone', X0 - 0.28, Y0 + 0.3, X0 + 0.3, Y1 + 0.25, -0.4, 0.93)
+K.box('stone', X0 + 0.3, Y1 - 0.3, X1 - 0.3, Y1 + 0.28, -0.4, 0.95)
+K.box('stone', X1 - 0.3, Y0 + 0.3, X1 + 0.28, Y1 - 0.3, -0.4, 0.93)
+for F, spans in ((FS, ((-19.8, -PWE / 2), (PWE / 2, 19.8))), (FW, ((-17.8, -3.0), (3.0, 17.8)))):
+    for ua, ub in spans:
+        lbox('trim', F, ua, ub, -0.1, 0.16, 6.95, 7.2)
+        u = ua + 0.3
+        while u < ub - 0.2:
+            lbox('trim', F, u - 0.15, u + 0.15, -0.1, 0.25, 7.35, 7.6)
+            u += 0.6
+for F, ua, ub in ((FS, -23.0, -PWE / 2), (FS, PWE / 2, 23.0), (FW, -21.0, 21.0), ((CXm, Y1, 0.0, 1.0), -23.0, 23.0), ((X1, CY, 1.0, 0.0), -21.0, 21.0)):
+    lbox('brick', F, ua, ub, -0.6, 0.06, 7.85, 8.95)
+    lbox('trim', F, ua, ub, -0.7, 0.2, 8.93, 9.15)
+COURT = [(IX0, IY0), (IX1, IY0), (IX1, IY1), (IX0, IY1)]
+K.band('brick', offset_outline(COURT, -0.06), 7.85, 8.6, 0.51)
+K.band('trim', offset_outline(COURT, -0.12), 8.58, 8.75, 0.63)
+for x0, y0, x1, y1 in ((X0 + 0.3, Y0 + 0.3, CXm - PWE / 2, IY0 - 0.2), (CXm + PWE / 2, Y0 + 0.3, X1 - 0.3, IY0 - 0.2), (CXm - PWE / 2, Y0 + 3.9, CXm + PWE / 2, IY0 - 0.2),
+                       (X0 + 0.3, IY1 + 0.2, X1 - 0.3, Y1 - 0.3), (X0 + 0.3, IY0 - 0.2, IX0 - 0.2, IY1 + 0.2), (IX1 + 0.2, IY0 - 0.2, X1 - 0.3, IY1 + 0.2)):
+    K.box('roof', x0, y0, x1, y1, 7.85, 8.1)
+
+
+def dome(name, x, y, r, rise, drum, courses=7):
+    """A brick dome over a cell on its square drum, laid in courses, each standing a lip out from the one above."""
+    K.box('brick', x - drum / 2, y - drum / 2, x + drum / 2, y + drum / 2, 7.95, 8.42)
+    K.box('trim', x - drum / 2 - 0.12, y - drum / 2 - 0.12, x + drum / 2 + 0.12, y + drum / 2 + 0.12, 8.3, 8.5)
+    prof = []
+    for k in range(courses):
+        a0, a1 = 0.465 * math.pi * k / courses, 0.465 * math.pi * (k + 1) / courses
+        prof += [(r * math.cos(a0) + 0.07, rise * math.sin(a0)), (r * math.cos(a1), rise * math.sin(a1))]
+    prof.append((0.0, rise * 1.01))
+    lathe(name, DOME, [(a * S, b * S) for a, b in prof], PL.p(x, y, 8.47), segs=36)
+
+
+for side, F in (('N', CN), ('S', CS), ('W', CW), ('E', CE)):
+    for b in BAYS[side]:
+        x, y = W(F, b, -5.6)
+        if side == 'S' and abs(x - CXm) < PWE / 2 + 1.6:
+            continue
+        dome(f'dome{side}{b:+.0f}', x, y, 1.35, 1.0, 3.0)
+for x, y in ((X0 + 4.4, Y0 + 4.4), (X1 - 4.4, Y0 + 4.4), (X0 + 4.4, Y1 - 4.4), (X1 - 4.4, Y1 - 4.4)):
+    dome(f'domeCorner{x:+.0f}{y:+.0f}', x, y, 2.0, 1.45, 4.4, courses=9)
+
+
+def tower(name, x, y, r, h):
+    """A round tower of brick: its battered base, a moulded ring, a band of blind arches, its parapet and coping."""
+    lathe(name, BRICK, [((r + 0.25) * S, -0.4 * S), ((r + 0.25) * S, 1.0 * S), ((r + 0.05) * S, 1.15 * S), (r * S, (h - 2.6) * S),
+                        ((r + 0.22) * S, (h - 2.55) * S), ((r + 0.22) * S, (h - 2.2) * S), ((r - 0.05) * S, (h - 2.15) * S),
+                        ((r - 0.1) * S, h * S), (0.0, h * S)], PL.p(x, y, 0.0), segs=48)
+    annulus(name + 'Parapet', BRICK, (r + 0.02) * S, (r - 0.45) * S, G + (h - 0.05) * S, G + (h + 0.85) * S, segs=48, center=PL.xy(x, y))
+    annulus(name + 'Coping', TRIM, (r + 0.18) * S, (r - 0.58) * S, G + (h + 0.83) * S, G + (h + 1.05) * S, segs=48, center=PL.xy(x, y))
+    n = int(2 * math.pi * r / 1.45)
+    for k in range(n):
+        a = 2 * math.pi * (k + 0.5) / n
+        c, s_ = math.cos(a), math.sin(a)
+        F = (x + (r - 0.08) * c, y + (r - 0.08) * s_, c, s_)
+        frame(F, 0.0, 0.0, h - 1.95, 0.8, 1.45, t=0.2, out=0.12)
+
+
+for k, (x, y) in enumerate(((X0, Y0), (X1, Y0), (X0, Y1), (X1, Y1))):
+    tower(f'cornerTower{k}', x, y, 3.3, 10.0)
+for k, (x, y) in enumerate(((X0, CY), (CXm, Y1), (X1, CY))):
+    tower(f'sideTower{k}', x, y, 2.7, 9.4)
+
+# the court: paved, the platform in its middle with steps and a pool
+K.box('pave', IX0, IY0, IX1, IY1, -0.3, 0.12)
+for x0, y0, x1, y1 in ((-3.4, -3.4, 3.4, -2.2), (-3.4, 2.2, 3.4, 3.4), (-3.4, -2.2, -2.2, 2.2), (2.2, -2.2, 3.4, 2.2)):
+    K.box('stone', CXm + x0, CY + y0, CXm + x1, CY + y1, -0.3, 0.8)
+K.band('stone', [(CXm - 3.4, CY - 3.4), (CXm + 3.4, CY - 3.4), (CXm + 3.4, CY + 3.4), (CXm - 3.4, CY + 3.4)], 0.72, 0.88, 0.14)
+K.box('stone', CXm - 2.25, CY - 2.25, CXm + 2.25, CY + 2.25, -0.3, 0.33)
+K.box('water', CXm - 2.25, CY - 2.25, CXm + 2.25, CY + 2.25, 0.32, 0.64)
+for nx, ny in ((0.0, -1.0), (0.0, 1.0), (-1.0, 0.0), (1.0, 0.0)):
+    F = (CXm + 3.4 * nx, CY + 3.4 * ny, nx, ny)
+    lbox('stone', F, -1.0, 1.0, -0.05, 0.55, -0.3, 0.27)
+    lbox('stone', F, -1.0, 1.0, -0.05, 0.28, -0.3, 0.54)
+
+
+# ------------------------------------------------------------------ trees: poplars in groves, willows by the water
+TRUNK = material('biTrunk', '#5e4b38', 0.9)
+POPLAR = [material(f'biPoplar{k}', c, 0.85, vary=v, vary_scale=1.0 / (1.5 * S), bump=0.4, bump_scale=1.0 / (0.35 * S))
+          for k, (c, v) in enumerate((('#6a8a3a', '#5f7f34'), ('#78964a', '#6c8a42'), ('#5d7c36', '#53702f')))]
+WILLOW = [material(f'biWillow{k}', c, 0.85, vary=v, vary_scale=1.0 / (1.5 * S), bump=0.4, bump_scale=1.0 / (0.35 * S))
+          for k, (c, v) in enumerate((('#93a65e', '#869a54'), ('#86995a', '#7a8d4f')))]
+POP, WIL = [[], [], []], [[], []]
+
+
+def free(x, y, m):
+    return (math.hypot(x, y) * S < 1.36 - m * S and not in_serai(x, y, m) and pool_q(x, y) > 1.3 and not near_herakles(x, y, m)
+            and SCREE.clear(x * S, y * S, m * S) and TRK.clear(x * S, y * S, m * S))
+
+
+def poplar(x, y, h, tone, rr):
+    """A Lombardy poplar: a tall narrow crown of lumps, its trunk showing below."""
+    z = gz(x, y)
+    R = h * rr.uniform(0.12, 0.145)
+    z0 = z + 0.3 * h
+    for k in range(6):
+        t = (k + 0.5) / 6
+        r = R * (1.0 - 0.6 * t ** 1.7) * rr.uniform(0.92, 1.08)
+        POP[tone].append((PL.p(x + rr.uniform(-0.12, 0.12) * R, y + rr.uniform(-0.12, 0.12) * R, z0 + (z + h - z0) * t - 0.2 * R), r * S, 1.5))
+    for k in range(5):
+        t = rr.uniform(0.15, 0.8)
+        a = rr.uniform(0.0, 2.0 * math.pi)
+        r = R * (1.0 - 0.6 * t ** 1.7) * 0.6
+        POP[tone].append((PL.p(x + 0.62 * R * math.cos(a), y + 0.62 * R * math.sin(a), z0 + (z + h - z0) * t), r * S, 1.3))
+    K.box('trunk', x - 0.16, y - 0.16, x + 0.16, y + 0.16, z - 0.3, z0 + 1.0)
+
+
+def willow(x, y, h, tone, rr):
+    """A willow: a broad round crown with its branches hanging round it nearly to the ground."""
+    z = gz(x, y)
+    R = h * 0.4
+    zc = z + h * 0.6
+    WIL[tone].append((PL.p(x, y, zc), R * S, 0.75))
+    for k in range(8):
+        a = 2 * math.pi * k / 8 + rr.uniform(-0.3, 0.3)
+        o = R * rr.uniform(0.55, 0.75)
+        WIL[tone].append((PL.p(x + o * math.cos(a), y + o * math.sin(a), zc - R * rr.uniform(0.3, 0.5)), R * rr.uniform(0.4, 0.52) * S, 1.35))
+    for k in range(3):
+        a = rr.uniform(0.0, 2.0 * math.pi)
+        WIL[tone].append((PL.p(x + 0.3 * R * math.cos(a), y + 0.3 * R * math.sin(a), zc + 0.35 * R), R * 0.55 * S, 0.8))
+    K.box('trunk', x - 0.25, y - 0.25, x + 0.25, y + 0.25, z - 0.3, zc - 0.2 * R)
+
+
+_rr = random.Random(902)
+for xs, y_top in (((0.88, 0.97, 1.06, 1.15), -0.42), ((-1.08, -1.17, -1.26), -0.5)):
+    for i, xt in enumerate(xs):
+        yt = y_top - 0.035 * (i % 2)
+        while True:
+            x, y = (xt + _rr.uniform(-0.015, 0.015)) / S, (yt + _rr.uniform(-0.015, 0.015)) / S
+            if math.hypot(xt, yt) > 1.36:
+                break
+            if free(x, y, 2.0):
+                poplar(x, y, _rr.uniform(12.5, 16.0), int(_rr.random() * 3), _rr)
+            yt -= 0.075
+for xt, yt, h in ((-0.36, -0.07, 9.5), (-0.49, -0.13, 8.5), (-0.8, -0.1, 8.5), (-1.1, 0.12, 10.0), (-1.18, -0.02, 9.0), (-0.62, -1.05, 9.5),
+                  (-0.86, -0.86, 9.0)):
+    if free(xt / S, yt / S, 1.0):
+        willow(xt / S, yt / S, h, int(_rr.random() * 2), _rr)
+for k in range(3):
+    if POP[k]:
+        blob_cloud(f'biPoplars{k}', POPLAR[k], POP[k], subdivisions=2)
+for k in range(2):
+    if WIL[k]:
+        blob_cloud(f'biWillows{k}', WILLOW[k], WIL[k], subdivisions=2)
+grass_drifts(land, None, size=0.03, density=1.1, cap=420, seed=64, colours=('#a7a064', '#9a945a', '#b3ab70'),
+             avoid=lambda x, y, r: in_serai(x / S, y / S, r / S + 1.0) or pool_q(x / S, y / S) < 1.4 or near_herakles(x / S, y / S))
+
+
+# ------------------------------------------------------------------ camels, sculpted, drawn half as large again as life like the people
+CAMEL = material('biCamel', '#c19a66', 0.85, vary='#b08a58', vary_scale=1.0 / (0.6 * S), bump=0.3, bump_scale=1.0 / (0.15 * S))
+CAMEL_PARTS = [('ell', (0.0, 0.0, 1.55), 0.42, (2.0, 0.95, 1.0)), ('ell', (-0.1, 0.0, 1.98), 0.3, (1.35, 0.95, 1.0)), ('ball', (0.62, 0.0, 1.5), 0.33),
+               ('ell', (-0.62, 0.0, 1.55), 0.32, (1.0, 1.0, 1.05)), ('cap', (0.78, 0.0, 1.62), (1.18, 0.0, 1.42), 0.15),
+               ('cap', (1.18, 0.0, 1.42), (1.38, 0.0, 2.05), 0.13), ('ell', (1.55, 0.0, 2.1), 0.15, (1.9, 0.85, 0.95)),
+               ('cap', (-0.98, 0.0, 1.6), (-1.06, 0.0, 1.1), 0.04)]
+for _b in (0.19, -0.19):
+    CAMEL_PARTS += [('cap', (0.58, _b, 1.3), (0.6, _b, 0.68), 0.1), ('cap', (0.6, _b, 0.68), (0.62, _b, 0.08), 0.065), ('ell', (0.66, _b, 0.06), 0.09, (1.5, 1.0, 0.6)),
+                    ('cap', (-0.62, _b, 1.35), (-0.5, _b, 0.75), 0.13), ('cap', (-0.5, _b, 0.75), (-0.62, _b, 0.08), 0.065), ('ell', (-0.58, _b, 0.06), 0.09, (1.5, 1.0, 0.6))]
+CE_ = 1.5
+
+
+def scaled(parts, f):
+    out = []
+    for el in parts:
+        if el[0] == 'cap':
+            out.append(('cap', tuple(c * f for c in el[1]), tuple(c * f for c in el[2]), el[3] * f))
+        elif el[0] == 'ell':
+            out.append(('ell', tuple(c * f for c in el[1]), el[2] * f, el[3]))
+        else:
+            out.append(('ball', tuple(c * f for c in el[1]), el[2] * f))
+    return out
+
+
+def camel(name, x, y, a, load):
+    z = gz(x, y) - 0.05
+    meta(name, CAMEL, scaled(CAMEL_PARTS, CE_), Matrix.Translation(PL.p(x, y, z)) @ Matrix.Rotation(a, 4, 'Z'), res=0.035)
+    if load:
+        c, s_ = math.cos(a), math.sin(a)
+        K.turned_box('rug', x - 0.1 * CE_ * c, y - 0.1 * CE_ * s_, 1.0 * CE_, 1.05 * CE_, z + 2.05 * CE_, z + 2.2 * CE_, a)
+        for b in (-1.0, 1.0):
+            bx, by = x - 0.15 * CE_ * c - b * 0.5 * CE_ * s_, y - 0.15 * CE_ * s_ + b * 0.5 * CE_ * c
+            K.turned_box('bundle', bx, by, 0.75 * CE_, 0.3 * CE_, z + 1.35 * CE_, z + 1.95 * CE_, a)
+
+
+for k, (x, y, a, load) in enumerate(((-5.5, -56.2, 0.03, True), (-10.6, -56.4, 0.0, True), (-15.7, -56.5, -0.05, True), (CXm + 5.5, CY + 5.2, -0.7, False))):
+    camel(f'camel{"ABCD"[k]}', x, y, a, load)
+
+# people at the gate, on the track, in the court, by the pool, at Herakles and at the cliff's foot
+spots = [(CXm - 2.4, Y0 - PRJ - 1.2), (CXm + 2.8, Y0 - PRJ - 0.9), (CXm + 0.6, Y0 - PRJ - 3.0), (-1.6, -55.6), (-24.0, -55.0), (-20.6, -55.6),
+         (CXm - 4.0, CY + 4.5), (CXm + 6.5, CY - 2.0), (CXm + 1.2, CY + 7.5), (CXm - 8.0, CY - 5.0), (CXm + 11.0, CY + 9.0)]
+spots = [(x, y, gz(x, y)) for x, y in spots[:6]] + [(x, y, 0.12) for x, y in spots[6:]]
+for xt, yt in ((-0.47, -0.06), (-0.66, -0.04), (-0.27, 0.02), (0.6, 0.27), (0.78, 0.3)):
+    spots.append((xt / S, yt / S, gz(xt / S, yt / S)))
+for u, d in ((-2.4, 2.2), (1.6, 2.6)):
+    x, y = hp_(u, d)
+    spots.append((x, y, gz(x, y)))
+K.people(spots, PL.people_scale(1.5), seed=6547)
+
+K.build({'brick': BRICK, 'brick2': BRICK2, 'trim': TRIM, 'stone': STONE, 'tile': TILE, 'tile2': TILE2, 'letter': LETTER, 'door': DOOR,
+         'dark': DARK, 'iron': IRON, 'roof': ROOF, 'pave': PAVE, 'kerb': STONE, 'water': WATER, 'carved': CARVED, 'trunk': TRUNK,
+         'rug': material('biRug', '#3f6d8c', 0.85), 'bundle': material('biBundle', '#c8963e', 0.85)})
+
+R_TURN = Matrix.Rotation(math.radians(-24.0), 4, 'Z')   # the cliff nearly square to the camera, the caravanserai's west side just showing
+for ob in set(bpy.data.objects) - BEFORE:
+    if ob.parent is None:
+        ob.matrix_world = R_TURN @ ob.matrix_world
+
+render('bisotun')

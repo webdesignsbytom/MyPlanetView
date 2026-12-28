@@ -21,7 +21,6 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import *
-from scenery import wood
 
 setup()
 S = 0.036
@@ -49,7 +48,7 @@ TOWERS = [(GX - 10.8, GY, (60.0, 302.0), 'towerL'), (GX + 10.8, GY, (-122.0, 120
 
 
 # ------------------------------------------------------------------ materials
-def brick(name, base, alt, mortar, drum=None, bw=0.84, bh=0.3, rough=0.84, coat=0.0, bump=0.55):
+def brick(name, base, alt, mortar, drum=None, bw=0.56, bh=0.21, rough=0.84, coat=0.0, bump=0.5):
     """Coursed brick in running bond, each brick its own shade between base and alt, the joints pressed in. Laid on
     a wall's face by the object's own space, or round a drum (`drum` its radius in metres, the object's origin on
     its axis), so the courses run unbroken round a tower."""
@@ -93,7 +92,7 @@ def brick(name, base, alt, mortar, drum=None, bw=0.84, bh=0.3, rough=0.84, coat=
     br.inputs['Color2'].default_value = lin(alt)
     br.inputs['Mortar'].default_value = lin(mortar)
     br.inputs['Scale'].default_value = 1.0
-    br.inputs['Mortar Size'].default_value = 0.05 * S
+    br.inputs['Mortar Size'].default_value = 0.042 * S
     br.inputs['Bias'].default_value = 0.0
     br.inputs['Brick Width'].default_value = bw * S
     br.inputs['Row Height'].default_value = bh * S
@@ -113,16 +112,16 @@ def plain(name, base, vary, rough=0.8, scale=1.5, bump=0.0, ao=True):
     return cavity(m, 0.01, 0.55) if ao else m
 
 
-TBRICK = brick('htDrum', '#8e3e2a', '#74321f', '#a28c77', drum=TR)
-GBRICK = brick('htBrick', '#8e3e2a', '#74321f', '#a28c77')
+TBRICK = brick('htDrum', '#8e3e2a', '#74321f', '#9a8572', drum=TR)
+GBRICK = brick('htBrick', '#8e3e2a', '#74321f', '#9a8572')
 GLAZE_T = brick('htGlazeDrum', '#2e2a2b', '#433b3b', '#625850', drum=TR + 0.1, rough=0.34, coat=0.3, bump=0.35)
 GLAZE_F = brick('htGlaze', '#2e2a2b', '#433b3b', '#625850', rough=0.34, coat=0.3, bump=0.35)
-WB = [brick('htWb0', '#87402e', '#703424', '#a69380'), brick('htWb1', '#9a4e36', '#833f2b', '#ac9985'),
-      brick('htWb2', '#773a2c', '#632f25', '#9d8b78')]
+WB = [brick('htWb0', '#87402e', '#703424', '#9c8a78'), brick('htWb1', '#9a4e36', '#833f2b', '#a3907d'),
+      brick('htWb2', '#773a2c', '#632f25', '#948270')]
 TERRA = plain('htTerra', '#a86e48', '#9c6440', bump=0.1)
 TILE = plain('htTile', '#d29a6b', '#c68d5f', bump=0.12)
 TERRAL = material('htTerraL', '#e8c398', 0.75)
-STONE = plain('htStone', '#d6ccb6', '#c9bea6', scale=1.0)
+STONE = plain('htStone', '#cfc4ad', '#c2b79f', scale=1.0)
 COPING = plain('htCoping', '#bdb6a8', '#aea798', scale=1.0)
 GRANITE = plain('htGranite', '#9e9991', '#8c877f', scale=0.5, bump=0.1)
 GLASS = material('htGlass', '#3c4b59', 0.35, vary='#4a5b6b', vary_scale=1.0 / (1.5 * S))
@@ -137,8 +136,11 @@ DOORG = material('htDoorG', '#3e5f4b', 0.7, vary='#355343', vary_scale=1.0 / (0.
 WOOD = material('htWood', '#6b4a31', 0.75)
 ROPE = material('htRope', '#9a8866', 0.9)
 PLASTER = plain('htPlaster', '#ebe5d7', '#ded7c7', scale=1.0)
-SETTS = cavity(rubble('htSetts', '#a59e91', '#8a8377', 0.5, 0.42, S, rough=0.86, vary='#b5ae9f', joint=0.06), 0.01, 0.6)
-WATER = material('htWater', '#3c6c85', 0.12, vary='#477990', vary_scale=1.0 / (8.0 * S), bump=0.05, bump_scale=1.0 / (1.2 * S), coat=0.6)
+SETTS = cavity(rubble('htSetts', '#a39c8e', '#625c52', 0.45, 0.4, S, rough=0.86, vary='#bdb5a5', joint=0.075), 0.01, 0.6)
+WATER = material('htWater', '#36667f', 0.14, vary='#43758d', vary_scale=1.0 / (8.0 * S), bump=0.12, bump_scale=1.0 / (2.5 * S), coat=0.5)
+LAWN = material('htLawn', '#5d8d3a', 0.9, vary='#679743', vary_scale=1.0 / (2.0 * S), bump=0.3, bump_scale=1.0 / (0.3 * S))
+LEAVES = [material(f'htLeaf{k}', c, 0.85, vary=v, vary_scale=1.0 / (1.6 * S), bump=0.35, bump_scale=1.0 / (0.35 * S))
+          for k, (c, v) in enumerate((('#3d6a2b', '#48762f'), ('#4a7832', '#55843a'), ('#355e27', '#3f6a2d')))]
 HULL = material('htHull', '#2b3a4f', 0.5)
 ROLES = {'brick': GBRICK, 'glaze': GLAZE_F, 'terra': TERRA, 'tile': TILE, 'terraL': TERRAL, 'stone': STONE, 'coping': COPING,
          'granite': GRANITE, 'glass': GLASS, 'shade': SHADE, 'leaded': LEADED, 'white': WHITE, 'slate': SLATE, 'lead': LEAD,
@@ -495,7 +497,7 @@ for k in range(4):
     hi, ho = PW / 2 + SW * k, PW / 2 + SW * (k + 1) if k < 3 else PW / 2 + SW * 3 + 0.4
     for s in (-1, 1):
         u0, u1 = sorted((s * (hi + 0.03), s * (ho - 0.03)))
-        MR('stone', d - 0.06, d + (0.2 if k == 3 else 0.12), quad(u0, zi - 0.3, u1, zi + 0.02))
+        MR('terra', d - 0.06, d + (0.2 if k == 3 else 0.12), quad(u0, zi - 0.3, u1, zi + 0.02))
 for s in (-1, 1):                                       # the plinth either side of the passage
     MR('brick', -0.2, 0.3, hquad(s * 4.2, s * 7.3, -0.3, 0.82))
     MR('glaze', -0.2, 0.18, hquad(s * 4.2, s * 7.3, 0.8, 1.16))
@@ -701,8 +703,8 @@ for k, (x0, w, yf, depth, e, style, bi) in enumerate(WH):
 
 # ------------------------------------------------------------------ the square, the street, the quay and the Trave
 Q = lambda pts: [(x * S, y * S) for x, y in pts]
-for name, pts in (('htSquare', [(-60, -60), (60, -60), (60, -12), (-20.5, -12), (-20.5, -6.5), (-60, -6.5)]), ('htStreet', [(-20.5, -12), (-11.5, -12), (-11.5, 2), (-20.5, 2)]),
-                  ('htYard', [(-1.0, -12), (60, -12), (60, 2), (-1.0, 2)]), ('htQuayside', [(-60, 2), (60, 2), (60, 11.0), (-60, 11.0)])):
+for name, pts in (('htSquare', [(-60, -60), (60, -60), (60, -12), (-60, -12)]), ('htStreet', [(-60, -12), (-11.5, -12), (-11.5, 2), (-60, 2)]),
+                  ('htYard', [(-11.5, -12), (60, -12), (60, 2), (-11.5, 2)]), ('htQuayside', [(-60, 2), (60, 2), (60, 11.0), (-60, 11.0)])):
     slab(name, SETTS, Q(pts), G - 0.002, G + 0.0012, margin=0.005)
 slab('htTrave', WATER, Q([(-60, 11.0), (60, 11.0), (60, 60), (-60, 60)]), G - 0.0008, G + 0.0004, margin=0.005)
 slab('htQuayEdge', GRANITE, Q([(-60, 10.7), (60, 10.7), (60, 11.7), (-60, 11.7)]), G - 0.001, G + 0.33 * S, margin=0.075, ground=False)
@@ -733,15 +735,42 @@ SPOTS += [(5.0, -9.0), (9.5, -11.5), (14.0, -8.5), (18.5, -13.0), (23.0, -9.5), 
 K.people([(x, y - 8.0, 0.04) for x, y in SPOTS], PL.people_scale(1.5), seed=1478)
 
 
-def clear_of_buildings(x, y, r):
-    xm, ym, rm = x / S, y / S, r / S + 1.5
-    if GX - 18.0 - rm < xm < GX + 18.0 + rm and GY - 7.5 - rm < ym < BY + 1.0 + rm:
-        return True
-    return 0.5 - rm < xm < 38.5 + rm and -17.0 - rm < ym < -6.5 + rm
+CROWNS = [[], [], []]
 
 
-wood(None, (-34.5 * S, -2.5 * S, 9.0 * S), kind='broadleaf', size=0.075, cap=16, seed=5, gaps=0.0, avoid=clear_of_buildings)
-wood(None, (24.0 * S, -30.0 * S, 5.5 * S), kind='broadleaf', size=0.07, cap=6, seed=9, gaps=0.0, avoid=clear_of_buildings)
+def lime(x, y, h, r, seed):
+    """A lime tree: its trunk, and a lumpy crown of a few smooth blobs grouped round the main one."""
+    rr = random.Random(seed)
+    cylinder(nm('htTrunk'), M['trunk'], 0.24 * S, 0.62 * h * S, PL.p(x, y, 0.0), segs=8, r2=0.15 * S)
+    cz, crowns = 0.68 * h, CROWNS[seed % 3]
+    crowns.append((PL.p(x, y, cz), r * S, 0.84))
+    crowns.append((PL.p(x, y, cz + 0.4 * r), 0.62 * r * S, 0.8))
+    for k in range(4):
+        a, o = rr.uniform(0.0, 2 * math.pi), rr.uniform(0.45, 0.65) * r
+        crowns.append((PL.p(x + o * math.cos(a), y + o * math.sin(a), cz - rr.uniform(0.1, 0.4) * r), rr.uniform(0.5, 0.66) * r * S, rr.uniform(0.72, 0.86)))
+
+
+def bed(cx, cy, rx, ry, seed):
+    """A lawn bed in the setts, raised in its granite kerb."""
+    pts = [(cx + rx * math.cos(2 * math.pi * k / 40), cy + ry * math.sin(2 * math.pi * k / 40)) for k in range(40)]
+    slab(nm('htBed'), LAWN, Q(pts), G + 0.0006, G + 0.14 * S, margin=0.06, ground=False)
+    for k in range(40):
+        a = 2 * math.pi * (k + 0.5) / 40
+        px, py = cx + (rx + 0.14) * math.cos(a), cy + (ry + 0.14) * math.sin(a)
+        tx, ty = -(rx + 0.14) * math.sin(a), (ry + 0.14) * math.cos(a)
+        K.turned_box('granite', px, py, 2 * math.pi / 40 * math.hypot(tx, ty) + 0.04, 0.26, 0.0, 0.24, math.atan2(ty, tx))
+
+
+bed(-32.6, -0.8, 5.4, 6.2, 1)
+for k, (x, y, h, r) in enumerate(((-31.0, -5.2, 8.2, 2.5), (-35.4, -2.6, 7.4, 2.3), (-30.2, -0.6, 8.8, 2.6), (-35.6, 2.2, 7.8, 2.3),
+                                  (-31.8, 3.6, 8.4, 2.5), (-27.6, 4.6, 7.6, 2.3))):
+    lime(x, y, h, r, 11 + k)
+bed(12.3, -31.0, 3.9, 3.4, 2)
+for k, (x, y, h, r) in enumerate(((10.4, -31.4, 7.6, 2.2), (13.6, -29.6, 8.2, 2.3), (13.8, -32.8, 7.2, 2.0))):
+    lime(x, y, h, r, 21 + k)
+for k, blobs in enumerate(CROWNS):
+    if blobs:
+        blob_cloud(f'htCrowns{k}', LEAVES[k], blobs, subdivisions=2)
 
 K.build(ROLES, 'ht')
 build_groups()

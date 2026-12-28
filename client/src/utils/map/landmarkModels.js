@@ -1927,9 +1927,9 @@ export const LANDMARK_MODELS = [
     longitude: 103.8162,
     maps: ['SG'],
     landmark: 'Q3046409',
-    aspect: 1.7271,
-    size: 0.632,
-    anchor: [0.5, 0.5034],
+    aspect: 1.7706,
+    size: 0.616,
+    anchor: [0.5, 0.4899],
     images: {
       160: new URL('../../assets/map/landmarkModels/botanic-gardens-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/botanic-gardens-320.webp', import.meta.url).href,
