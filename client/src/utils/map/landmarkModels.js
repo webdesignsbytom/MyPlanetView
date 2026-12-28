@@ -15389,9 +15389,9 @@ export const LANDMARK_MODELS = [
     longitude: 109.25389,
     maps: ['CN'],
     landmark: 'Q910180',
-    aspect: 1.7366,
-    size: 0.629,
-    anchor: [0.5, 0.4997],
+    aspect: 2.1941,
+    size: 0.497,
+    anchor: [0.5, 0.3685],
     images: {
       160: new URL('../../assets/map/landmarkModels/terracotta-army-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/terracotta-army-320.webp', import.meta.url).href,
