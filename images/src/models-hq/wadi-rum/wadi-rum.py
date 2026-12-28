@@ -22,7 +22,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from hq import *
 from parts import Kit
-from scenery import _block, _mesh
+from scenery import _block, _mesh, _stone
 from mathutils import Vector, Matrix, Euler
 from mathutils import noise as mnoise
 from mathutils.bvhtree import BVHTree
@@ -395,7 +395,7 @@ FOOTS = []          # (cu, cv, cos, sin, N, reach at the foot, its largest, talu
 GRAN = [lin(c) for c in ('#55433f', '#6b544e', '#84665b')]
 REDS = [lin(c) for c in ('#8a3d2c', '#9c4731', '#b05539', '#bd6644', '#a3553e', '#c27650', '#93432f')]
 DISI = [lin(c) for c in ('#cfa074', '#d9ad80', '#c4926a', '#e0b88d', '#d3a679')]
-DOMES = [lin(c) for c in ('#d9b085', '#cc9a6c', '#e2c096')]
+DOMES = [lin(c) for c in ('#d6aa7c', '#c99568', '#e0bc90')]
 VARN = lin('#4a3027')
 ORNG = lin('#d58f5b')
 NOTCH_D = lin('#9a7055')
@@ -432,8 +432,8 @@ def rock_colour(st, zn, b, h, nh, pu, pv, sf, q):
     c = mixc(mixc(r, d, wd), g, wg)
     if q > 0.0 and zn >= zG:
         dm = mixc(DOMES[0], DOMES[2], 0.5 + 0.9 * nz(pu / 5.0, pv / 5.0, zn / 5.0 + sf))
-        dm = mixc(dm, ORNG, 0.7 * max(0.0, nz(pu / 11.0, pv / 11.0, zn / 9.0 + sf + 3.0)))
-        dm = mixc(dm, DOME_D, 0.5 * sst(0.0, 0.3, nz(pu / 6.0, pv / 6.0, zn / 6.0 + sf + 9.0)))
+        dm = mixc(dm, ORNG, 0.85 * max(0.0, nz(pu / 11.0, pv / 11.0, zn / 9.0 + sf + 3.0)))
+        dm = mixc(dm, DOME_D, 0.6 * sst(0.0, 0.3, nz(pu / 6.0, pv / 6.0, zn / 6.0 + sf + 9.0)))
         c = mixc(c, dm, sst(0.0, 0.3, q))
     else:
         s = nz(pu / 2.2, pv / 2.2, zn / 26.0 + sf + 7.0)
@@ -646,7 +646,6 @@ for group, st in ((BACK, ST_BACK), (LEFT, ST_LEFT), (RIGHT, ST_RIGHT)):
 tower(-41, 8, 6.5, 5.5, 20, 7, 4, 401, ST_KNOLL, taper=0.1, flare=1.5, talus=(2.0, 4.0))
 tower(42, -28, 5.5, 4.5, -25, 4, 3.5, 402, ST_GRAN, taper=0.12, flare=1.0, talus=(1.5, 3.0))
 tower(47, -22, 3.5, 3.0, 10, 2.5, 2.5, 403, ST_GRAN, taper=0.12, flare=0.8, talus=(1.0, 2.5))
-tower(-12, -77, 5.0, 4.0, 5, 2.5, 3.0, 404, ST_GRAN, taper=0.12, flare=1.0, talus=(1.2, 3.0))
 rock = multi('wrJebels', ROCK, [M['wrRock']], smooth=True)
 rock.data.set_sharp_from_angle(angle=math.radians(50.0))
 
@@ -911,6 +910,11 @@ for _ in range(14000):
     x, y = XY(u, v)
     V, F = BV[kind]
     _block(V, F, x * S, y * S, z * S, r * S, rng)
+V, F = BV['gran']                                                # rounded granite boulders heaped at the front
+for k, (u, v, r) in enumerate(((-12.0, -77.0, 2.6), (-9.0, -75.5, 1.9), (-14.5, -74.5, 1.7), (-11.0, -79.5, 1.5), (-7.0, -78.0, 1.2),
+                               (-15.5, -78.5, 1.1), (-11.5, -75.0, 1.4))):
+    x, y = XY(u, v)
+    _stone(V, F, (x * S, y * S, G + (ground_h(u, v) + 0.45 * r) * S), r * S, 0.85 * r * S, 0.7 * r * S, rng.uniform(0.0, TAU), 37.0 + 3.1 * k)
 for kind, (V, F) in BV.items():
     if V:
         _mesh(f'wrScree_{kind}', V, F, [BLOCKS[kind]], smooth=False)
