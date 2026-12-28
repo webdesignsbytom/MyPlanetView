@@ -115,13 +115,13 @@ M['cliffA'] = dolomite('masadaCliffA', '#b48c5e', '#c19b6c')
 M['cliffB'] = dolomite('masadaCliffB', '#c6a274', '#d1b084')
 M['cliffC'] = dolomite('masadaCliffC', '#9f7a52', '#ad8860')
 M['ledge'] = cavity(material('masadaLedge', '#d6c09a', 0.95, vary='#c8af88', vary_scale=1.0 / (5.0 * S), bump=0.6, bump_scale=1.0 / (0.7 * S)), 0.01, 0.4)
-M['summit'] = material('masadaSummit', '#e0d3b4', 0.92, vary='#d3c4a2', vary_scale=1.0 / (14.0 * S), bump=0.3, bump_scale=1.0 / (0.8 * S))
+M['summit'] = material('masadaSummit', '#dacdac', 0.92, vary='#cdbd99', vary_scale=1.0 / (14.0 * S), bump=0.3, bump_scale=1.0 / (0.8 * S))
 M['desert'] = material('judaeanDesert', '#ddd3bc', 0.92, vary='#d1c5aa', vary_scale=1.0 / (30.0 * S), bump=0.3, bump_scale=1.0 / (1.0 * S))
 M['gravel'] = material('desertGravel', '#cdbf9f', 0.92, vary='#c0b090', vary_scale=1.0 / (8.0 * S), bump=0.4, bump_scale=1.0 / (0.8 * S))
 M['scree'] = cavity(material('masadaScree', '#c4a57c', 0.95, vary='#b5966e', vary_scale=1.0 / (6.0 * S), bump=0.7, bump_scale=1.0 / (0.9 * S)), 0.008, 0.5)
 M['outcrop'] = dolomite('masadaOutcrop', '#a88660', '#b69470')
 M['wadi'] = material('wadiGravel', '#e8dfcd', 0.9, vary='#dacfb8', vary_scale=1.0 / (4.0 * S), bump=0.35, bump_scale=1.0 / (0.6 * S))
-M['trail'] = material('snakePath', '#dcc8a2', 0.9, vary='#d2bd95', vary_scale=1.0 / (3.0 * S))
+M['trail'] = material('snakePath', '#d5bf97', 0.9, vary='#cab38b', vary_scale=1.0 / (3.0 * S))
 M['rampEarth'] = material('siegeRamp', '#cdb48a', 0.92, vary='#bfa57c', vary_scale=1.0 / (7.0 * S), bump=0.35, bump_scale=1.0 / (1.0 * S))
 M['asphalt'] = material('masadaRoad', '#6c6a66', 0.85, vary='#63615e', vary_scale=1.0 / (3.0 * S))
 M['saltShore'] = material('saltShore', '#ede7d7', 0.85, vary='#e1d9c5', vary_scale=1.0 / (5.0 * S), bump=0.2, bump_scale=1.0 / (0.8 * S))
@@ -1180,11 +1180,19 @@ def ground_wall(line, h, w, seed, step=2.0):
 def camp(spec, seed):
     cx, cy, hw, hd, ang = spec
     f = frame(cx, cy, ang)
-    ring = superellipse(0.0, 0.0, 1.0, 0.0, hw, hd, 7.0, 120)
-    for g in range(4):                                              # the rampart in four stretches, a gate in each side
-        a0, a1 = (g * 30 + 3) % 120, (g * 30 + 27) % 120
-        idx = [(a0 + j) % 120 for j in range(25)]
-        ground_wall([f(*ring[i]) for i in idx], 2.6, 2.8, seed + g)
+    loc = resample(superellipse(0.0, 0.0, 1.0, 0.0, hw, hd, 7.0, 240), 1.5)
+    runs, cur = [], []
+    for u, v in loc:                                                # the rampart, broken only by a gate in each side
+        if (abs(u) > hw - 3.0 and abs(v) < 5.0) or (abs(v) > hd - 3.0 and abs(u) < 5.0):
+            if cur:
+                runs.append(cur)
+            cur = []
+        else:
+            cur.append(f(u, v))
+    if cur:
+        runs.append(cur)
+    for g, run in enumerate(runs):
+        ground_wall(run, 2.6, 2.8, seed + g)
     for gx_, gy_, along in ((hw + 7.0, 0.0, 'v'), (-hw - 7.0, 0.0, 'v'), (0.0, hd + 7.0, 'u'), (0.0, -hd - 7.0, 'u')):
         a_ = f(gx_, gy_ - 5.0) if along == 'v' else f(gx_ - 5.0, gy_)
         b_ = f(gx_, gy_ + 5.0) if along == 'v' else f(gx_ + 5.0, gy_)

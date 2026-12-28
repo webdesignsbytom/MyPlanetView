@@ -117,6 +117,17 @@ def head_band(uc, zs, ro, ri, n=12):
     return outer + inner[::-1]
 
 
+def seg_band(uc, z_foot, half, rise, th, n=12):
+    """A segmental arch's band (a pediment's curve) over a chord of half-width `half` at z_foot, rising `rise`, th thick."""
+    R = (half * half + rise * rise) / (2 * rise)
+    zc = z_foot + rise - R
+    a0 = math.asin(half / R)
+    angs = [math.pi / 2 + a0 - 2 * a0 * k / n for k in range(n + 1)]
+    outer = [(uc + R * math.cos(a), zc + R * math.sin(a)) for a in angs]
+    inner = [(uc + (R - th) * math.cos(a), zc + (R - th) * math.sin(a)) for a in angs]
+    return outer + inner[::-1]
+
+
 def circle(uc, zc, r, n=24):
     return [(uc + r * math.cos(2 * math.pi * k / n), zc + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
 
@@ -401,7 +412,7 @@ def door_framed(f, u, z, w, h, leaf, frame='trim', dep=0.36, shape='rect', top='
     if top == 'pediment':
         f.prism(frame, [(u - W / 2 - 0.08, ztop + 0.5), (u + W / 2 + 0.08, ztop + 0.5), (u, ztop + 0.5 + 0.42)], -0.05, 0.24)
     elif top == 'seg':
-        f.prism(frame, head_band(u, ztop + 0.5 - W * 0.32, W * 0.62, W * 0.62 - 0.18, n=14)[3:-3], -0.05, 0.24)
+        f.prism(frame, seg_band(u, ztop + 0.5, W / 2 + 0.08, 0.5, 0.17, n=14), -0.05, 0.24)
     f.prism('stone', quad(u - w / 2 - 0.08, z - 0.2, u + w / 2 + 0.08, z + 0.02), -dep, 0.3)
     return 2 * pu + pw + 0.12
 
@@ -415,7 +426,7 @@ def open_arch(f, u, z, w, h, frame, ring=0.2, proud=0.08, key=True, imposts=True
         f.prism(frame, [(u - 0.16, z + h - 0.06), (u + 0.16, z + h - 0.06), (u + 0.22, z + h + ring + 0.16), (u - 0.22, z + h + ring + 0.16)], -0.05, proud + 0.08)
     if imposts:
         for s in (-1, 1):
-            a0, a1 = sorted((u + s * (w / 2 + 0.01), u + s * (w / 2 + ring + 0.12)))
+            a0, a1 = sorted((u + s * (w / 2 + 0.01), u + s * (w / 2 + ring + 0.04)))
             f.prism(frame, quad(a0, zs - 0.2, a1, zs), -0.05, proud + 0.04)
 
 
@@ -487,43 +498,45 @@ def coursed_dome(name, mat, x, y, z, R, H, n=6, lip=0.09):
     return [(R * math.cos((math.pi / 2) * c / n) + lip + 0.03, H * math.sin((math.pi / 2) * c / n) + lip * 0.6) for c in range(n)] + [(0.05, H + 0.02)]
 
 
+
+
 # ================================================================== the layout (plan metres; the camera looks in from -x, -y)
 BF = -2.0                                             # the church's front (its central bay); the towers stand 0.6 before it
 TL = (-17.1, -13.1)                                   # the left tower's x
 TR = (-5.5, -1.5)                                     # the right tower's x
 TY0, TY1 = BF - 0.6, 1.4                              # the towers' front and back
 NX0, NX1, NY1 = -16.3, -2.3, 19.0                     # the nave
-CX = (TL[1] + TR[0]) / 2                              # the facade's middle (-9.3)
+ZE_N = 11.55                                          # the nave's eaves
 CW = -1.0                                             # the convent's front (x), the houses' fronts in line with it
-CY0, CY1 = -11.6, 10.0                                # the convent's south and north
+CY0, CY1, CX1 = -11.6, 10.0, 15.5                     # the convent's south, north and east
+PX0, PX1, PY0, PY1 = 5.2, 10.2, -5.6, 4.4             # its patio
+ZE_C = 9.98                                           # its eaves
 ARC0 = TY0                                            # the arcade runs from the tower's front line south to the convent's corner
 
 
 # ------------------------------------------------------------------ the atrium before the church
 K.box('flag', TL[0] - 0.4, BF - 2.4, TR[1] + 0.3, BF + 0.2, -0.05, 0.18)
 K.box('flag', TL[0] - 0.1, BF - 1.6, TR[1] + 0.05, BF + 0.25, 0.1, 0.35)
-K.box('stone', TL[0] - 0.45, BF - 2.45, TL[0] - 0.25, BF + 0.2, -0.04, 0.22)
 
 
 # ------------------------------------------------------------------ the church: the towers
 def tower(tx0, tx1, left):
-    tw = tx1 - tx0
-
     def dec(f, side):
         L = f.L
         if side == 0:                                 # the front: the side door, the oculus, the upper window
             dw = door_framed(f, L / 2, 0.35, 1.4, 3.2, 'door', 'trim', shape='round', top='seg')
             oculus(f, L / 2, 6.1, 0.4)
             framed_window(f, L / 2, 8.75, 0.85, 1.6, 'glass', hood='cornice')
-            runs_with_gaps(f, 'trim', -0.04, L + 0.04, 0.35, 0.85, 0.1, [(L / 2 - dw / 2, L / 2 + dw / 2)])
-        elif side == 3 and left or side == 1 and not left:
+            runs_with_gaps(f, 'trim', -0.096 if left else -0.04, L + 0.04, 0.35, 0.85, 0.1, [(L / 2 - dw / 2, L / 2 + dw / 2)])
+            f.run('trim', [(-0.05, 7.88), (0.16, 7.88), (0.16, 8.12), (-0.05, 8.12)], -0.156 if left else -0.02, L + 0.02)
+        elif side == 3 and left:                      # the outer side we see
             framed_window(f, L / 2, 4.4, 0.8, 1.4, 'glass', hood='cornice')
             framed_window(f, L / 2, 8.75, 0.85, 1.6, 'glass', hood='cornice')
-            runs_with_gaps(f, 'trim', 0.0, L, 0.35, 0.85, 0.1)
-        if side in (0, 3) if left else side in (0, 1):
+            runs_with_gaps(f, 'trim', 0.0, L + 0.096, 0.0, 0.85, 0.1)
+            f.run('trim', [(-0.05, 7.88), (0.16, 7.88), (0.16, 8.12), (-0.05, 8.12)], -0.02, L + 0.156)
+        if side == 0 or (side == 3 and left):
             for uu in (0.32, L - 0.32):
                 pilaster(f, 'trim', uu, 0.35, 12.05, w=0.56, out=0.18)
-            f.run('trim', [(-0.05, 7.88), (0.16, 7.88), (0.16, 8.12), (-0.05, 8.12)], -0.02, L + 0.02)
 
     outline = [(tx0, TY0), (tx1, TY0), (tx1, TY1), (tx0, TY1)]
     walls4(tx0, TY0, tx1, TY1, -0.2, 12.7, 'church', 0.7, dec)
@@ -546,11 +559,11 @@ def tower(tx0, tx1, left):
     K.cornice('trim', [(bx0, by0), (bx1, by0), (bx1, by1), (bx0, by1)], 17.3, out=0.45, h=0.75)
     cx, cy = (tx0 + tx1) / 2, (TY0 + TY1) / 2
     rev(nm('bell'), M['bronze'], [(0.004, 0.02), (0.5, 0.0), (0.53, 0.06), (0.35, 0.32), (0.31, 0.72), (0.22, 0.9), (0.004, 0.95)], cx, cy, 14.85, segs=20)
-    K.box('beam', cx - 1.45, cy - 0.09, cx + 1.45, cy + 0.09, 15.8, 16.02)
-    for sx in (bx0 + 0.12, bx1 - 0.12):
-        for sy in (by0 + 0.12, by1 - 0.12):
+    K.box('beam', cx - 1.2, cy - 0.09, cx + 1.2, cy + 0.09, 15.8, 16.02)
+    for sx in (bx0 - 0.14, bx1 + 0.14):
+        for sy in (by0 - 0.14, by1 + 0.14):
             urn('trim', sx, sy, 17.3, 1.25)
-    # the drum, the ribbed cupola in courses, the lantern and its cross
+    # the drum, the ribbed cupola in courses, the open lantern and its cross
     R8 = 1.3 / math.cos(math.pi / 8)
     octo = [(cx + R8 * math.cos(math.pi / 8 + k * math.pi / 4), cy + R8 * math.sin(math.pi / 8 + k * math.pi / 4)) for k in range(8)]
     K.solid('church', octo, 17.05, 18.45)
@@ -558,19 +571,20 @@ def tower(tx0, tx1, left):
     K.cornice('trim', octo, 18.6, out=0.28, h=0.45)
     for k in range(8):
         a = k * math.pi / 4
-        K.turned_box('trim', cx + (1.3 * math.cos(a) / math.cos(math.pi / 8)) * 0.97, cy + (1.3 * math.sin(a) / math.cos(math.pi / 8)) * 0.97, 0.3, 0.3, 17.4, 18.2, a + math.pi / 4)
+        K.turned_box('trim', cx + R8 * 0.97 * math.cos(a), cy + R8 * 0.97 * math.sin(a), 0.3, 0.3, 17.4, 18.2, a + math.pi / 4)
     ribs = coursed_dome(nm('cupola'), ROLES['cupola'], cx, cy, 18.55, 1.32, 1.85, n=6)
     for k in range(8):
         a = k * math.pi / 4 + math.pi / 8
         pts = [(cx + r * math.cos(a), cy + r * math.sin(a), 18.55 + zz) for r, zz in ribs]
         for A, B in zip(pts, pts[1:]):
             beam('trim', A, B, 0.16)
-    lathe_bm('trim', [(0.45, 0.0), (0.45, 0.14), (0.34, 0.16), (0.34, 0.72), (0.46, 0.74), (0.46, 0.86), (0.24, 1.0), (0.12, 1.14), (0.1, 1.24), (0.16, 1.3),
-                      (0.02, 1.42)], cx, cy, 20.3, segs=8)
+    lathe_bm('trim', [(0.46, 0.0), (0.46, 0.14), (0.001, 0.15)], cx, cy, 20.3, segs=8)
+    lathe_bm('shade', [(0.17, 0.0), (0.17, 0.66), (0.001, 0.67)], cx, cy, 20.38, segs=8)
     for k in range(8):
-        a = k * math.pi / 4
-        K.turned_box('shade', cx + 0.3 * math.cos(a), cy + 0.3 * math.sin(a), 0.1, 0.2, 20.5, 20.98, a)
-    cross('iron', cx, cy, 21.68, 0.0, -1.0, 1.5)
+        a = k * math.pi / 4 + math.pi / 8
+        K.turned_box('trim', cx + 0.33 * math.cos(a), cy + 0.33 * math.sin(a), 0.11, 0.11, 20.4, 20.98, a)
+    lathe_bm('trim', [(0.47, 0.0), (0.47, 0.12), (0.26, 0.26), (0.12, 0.42), (0.1, 0.5), (0.16, 0.56), (0.02, 0.68)], cx, cy, 20.96, segs=8)
+    cross('iron', cx, cy, 21.6, 0.0, -1.0, 1.5)
 
 
 tower(*TL, True)
@@ -578,10 +592,9 @@ tower(*TR, False)
 
 
 # ------------------------------------------------------------------ the church: the central bay, its portal, window and Baroque gable
-def bay(f, side):
+def bay(f):
     L, uc = f.L, f.L / 2
-    portal(f, uc, 0.35, 2.4, 4.6, 'door', 'trim', orders=2, step=0.28)
-    wo, ho = 2.4 + 0.56, 4.6 + 0.56
+    wo, ho = portal(f, uc, 0.35, 2.4, 4.6, 'door', 'trim', orders=2, step=0.28)
     pu = wo / 2 + 0.48
     ztop = 0.35 + ho + 0.32
     for s in (-1, 1):
@@ -589,13 +602,12 @@ def bay(f, side):
         f.prism('trim', quad(c - 0.38, 0.35, c + 0.38, 1.25), -0.05, 0.42)                       # the pedestal
         f.prism('trim', quad(c - 0.28, 1.25, c + 0.28, ztop), -0.05, 0.3)                        # the pilaster
         f.prism('trim', quad(c - 0.36, ztop - 0.36, c + 0.36, ztop), -0.05, 0.4)                 # its capital
-        f.prism('trim', quad(c - 0.33, 1.25, c + 0.33, 1.6), -0.05, 0.36)
+        f.prism('trim', quad(c - 0.33, 1.25, c + 0.33, 1.6), -0.05, 0.36)                        # its base
     W = 2 * pu + 0.9
     f.prism('trim', quad(uc - W / 2, ztop, uc + W / 2, ztop + 0.32), -0.05, 0.32)                # the architrave
     f.prism('church', quad(uc - W / 2 + 0.05, ztop + 0.32, uc + W / 2 - 0.05, ztop + 0.7), -0.05, 0.25)   # the frieze
     f.prism('trim', quad(uc - W / 2 - 0.18, ztop + 0.7, uc + W / 2 + 0.18, ztop + 0.92), -0.05, 0.5)     # the cornice
-    zs = ztop + 0.92 - W * 0.55 * 0.62
-    f.prism('trim', [(a, b) for a, b in head_band(uc, zs, W * 0.55, W * 0.55 - 0.24, n=18) if b >= ztop + 0.9], -0.05, 0.42)
+    f.prism('trim', seg_band(uc, ztop + 0.92, W / 2 + 0.1, 0.78, 0.24, n=18), -0.05, 0.42)       # the segmental pediment
     f.prism('trim', [(uc - 0.3, 0.35 + ho - 0.08), (uc + 0.3, 0.35 + ho - 0.08), (uc + 0.38, ztop + 0.02), (uc - 0.38, ztop + 0.02)], -0.05, 0.36)
     # the choir window over it, the string course, the bay's pilasters, plinth and cornice
     framed_window(f, uc, 8.65, 1.5, 2.55, 'glass', hood='arch', fw=0.24)
@@ -608,13 +620,12 @@ def bay(f, side):
 
 
 FB = Face(TL[1] - 0.05, BF, TR[0] + 0.05, BF)
-bay(FB, 0)
+bay(FB)
 FB.build('church', quad(0.0, -0.2, FB.L, 12.9), 0.8)
-# the gable: concave scrolls rising to convex shoulders and a crest, its coping, oculus, scroll eyes, urns and cross
-G0, GH = 12.75, 4.7
+# the gable: concave scrolls rising to convex shoulders and a crest, its coping, oculus, scroll bosses, urns and cross
+G0 = 12.75
 GU = FB.L / 2
-half = []
-half += [(3.85, 0.0), (3.85, 0.95)]
+half = [(3.85, 0.0), (3.85, 0.95)]
 half += [(3.85 - 1.05 * math.sin(t), 2.0 - 1.05 * math.cos(t)) for t in (math.pi / 2 * k / 6 for k in range(1, 7))]
 half += [(2.55, 2.15)]
 half += [(0.62 + 1.93 * math.cos(t), 2.15 + 2.05 * math.sin(t)) for t in (math.pi / 2 * k / 8 for k in range(1, 8))]
@@ -629,21 +640,17 @@ for (u0, z0), (u1, z1) in zip(edge, edge[1:]):
     nu, nz = (z1 - z0) / L, -(u1 - u0) / L
     if nz < 0:
         nu, nz = -nu, -nz
-    if (u0 + u1) / 2 > GU and nu < -0.2 and nz < 0.2:
-        nu, nz = -nu, -nz
     GF.prism('trim', [(u0 - nu * 0.04, z0 - nz * 0.04), (u1 - nu * 0.04, z1 - nz * 0.04), (u1 + nu * 0.24, z1 + nz * 0.24), (u0 + nu * 0.24, z0 + nz * 0.24)], -0.08, 0.18)
 for s in (-1, 1):
-    GF.prism('trim', circle(GU + s * 2.95, G0 + 1.55, 0.3, 16), -0.05, 0.3)
-    GF.prism('church', circle(GU + s * 2.95, G0 + 1.55, 0.14, 12), -0.05, 0.36)
-    x, y = GF.xy(GU + s * 3.25, -0.3)
-    urn('trim', x, y, G0 + 0.95 + 0.25, 1.5)
+    GF.prism('trim', circle(GU + s * 3.35, G0 + 0.62, 0.3, 16), -0.05, 0.3)
+    GF.prism('church', circle(GU + s * 3.35, G0 + 0.62, 0.13, 12), -0.05, 0.36)
 x, y = GF.xy(GU, -0.3)
-lathe_bm('trim', [(0.3, 0.0), (0.3, 0.2), (0.18, 0.28), (0.12, 0.4)], x, y, G0 + 4.55, segs=8)
-cross('iron', x, y, G0 + 4.9, 0.0, -1.0, 1.6)
+lathe_bm('trim', [(0.3, 0.0), (0.3, 0.2), (0.18, 0.28), (0.12, 0.4)], x, y, G0 + 4.5, segs=8)
+cross('iron', x, y, G0 + 4.88, 0.0, -1.0, 1.6)
 for uu in (0.6, FB.L - 0.6):
-    x, y = FB.xy(uu, -0.2)
-    lathe_bm('trim', [(0.45, 0.0), (0.45, 0.35), (0.34, 0.4), (0.34, 0.5)], x, y, 13.0, segs=4, rot=math.pi / 4)
-    urn('trim', x, y, 13.5, 1.6)
+    x, y = FB.xy(uu, 0.3)
+    lathe_bm('trim', [(0.4, 0.0), (0.4, 0.4), (0.3, 0.45), (0.3, 0.52)], x, y, 13.0, segs=4, rot=math.pi / 4)
+    urn('trim', x, y, 13.52, 1.4)
 
 
 # ------------------------------------------------------------------ the church: the nave, its side wall and roof
@@ -651,7 +658,7 @@ def nave(f, side):
     L = f.L
     if side == 3:                                     # the long side we see: buttress-pilasters, windows, the side door
         for uu in (0.45, 5.25, 15.3):
-            f.side('church', uu, 0.95, [(-0.3, -0.2), (0.75, -0.2), (0.75, 6.8), (0.48, 7.6), (0.48, 10.2), (-0.3, 10.2)])
+            f.side('church', uu, 0.95, [(-0.3, -0.2), (0.75, -0.2), (0.75, 6.8), (0.48, 7.6), (0.48, 10.4), (-0.3, 10.4)])
             f.side('trim', uu, 1.05, [(-0.3, -0.2), (0.85, -0.2), (0.85, 0.9), (-0.3, 0.9)])
         for uu in (2.8, 7.7, 12.85):
             framed_window(f, uu, 6.7, 1.3, 2.5, 'glass', shape='round', hood='arch', fw=0.22)
@@ -660,16 +667,25 @@ def nave(f, side):
         f.run('trim', [(-0.05, 5.6), (0.16, 5.6), (0.16, 5.84), (-0.05, 5.84)], 0.0, L)
 
 
-walls4(NX0, TY1, NX1, NY1, -0.2, 11.05, 'church', 0.8, nave, skip=(0,),
-       tops=lambda side, ua, ub: [(ua, -0.2), (ub, -0.2), (ub, 11.05), ((ua + ub) / 2, 11.0 + (NX1 - NX0) / 2 * math.tan(math.radians(30.0))), (ua, 11.05)]
-       if side == 2 else quad(ua, -0.2, ub, 11.05))
-K.cornice('trim', [(NX0, TY1), (NX1, TY1), (NX1, NY1), (NX0, NY1)], 11.15, out=0.55, h=0.75)
-gable_roof('roof', NX0, BF + 0.1, NX1, NY1, 11.1, 'y', tp=math.tan(math.radians(30.0)), ov=0.5, ovg=0.3, course=0.6)
+def nave_tops(side, ua, ub):
+    if side == 2:
+        return [(ua, -0.2), (ub, -0.2), (ub, ZE_N + 0.03), ((ua + ub) / 2, ZE_N - 0.05 + (NX1 - NX0) / 2 * PITCH + 0.1), (ua, ZE_N + 0.03)]
+    return quad(ua, -0.2, ub, ZE_N + 0.03)
+
+
+walls4(NX0, TY1, NX1, NY1, -0.2, ZE_N, 'church', 0.8, nave, nave_tops, skip=(0,))
+K.cornice('trim', [(NX0, TY1), (NX1, TY1), (NX1, NY1), (NX0, NY1)], 11.2, out=0.55, h=0.75)
+gable_roof('roof', NX0, BF + 0.45, NX1, NY1, ZE_N, 'y', ov=0.5, ovg=0.3, course=0.6)
 
 
 # ------------------------------------------------------------------ the convent: the arcade in real depth, balconies above, its wings round a patio
 BAYS = [ARC0 - 0.35 - 2.1 * (k + 0.5) for k in range(4)]          # the arcade bays' middles (y)
 WIN_HIDDEN = [8.0, 4.5, 1.0]                                     # windows behind the church (y)
+WR, ER = (CW + PX0) / 2, (PX1 + CX1) / 2                         # the west and east wings' ridges (x)
+ZT_C = ZE_C + 0.03
+ZG_W = ZE_C - 0.05 + (PX0 - CW) / 2 * PITCH + 0.1
+ZG_E = ZE_C - 0.05 + (CX1 - PX1) / 2 * PITCH + 0.1
+ZG_S = ZE_C - 0.05 + (PY0 - CY0) / 2 * PITCH + 0.1
 
 
 def convent(f, side):
@@ -680,17 +696,15 @@ def convent(f, side):
             u = uy(y)
             open_arch(f, u, 0.1, 1.6, 3.4, 'trim', ring=0.18, proud=0.07)
             balcony_window(f, u, 5.42, 1.1, 2.55, 'wdB', 'shG')
-        piers = [uy(ARC0 - 0.35)] + [uy(y) + 1.05 for y in BAYS]
-        for u in piers:
+        for u in [uy(ARC0 - 0.3)] + [uy(y) + 1.05 for y in BAYS]:
             f.prism('trim', quad(u - 0.15, 0.24, u + 0.15, 4.3), -0.05, 0.13)
-            f.prism('trim', quad(u - 0.22, 0.24, u + 0.22, 0.6), -0.05, 0.18)
-            f.prism('trim', quad(u - 0.21, 4.0, u + 0.21, 4.3), -0.05, 0.2)
+            f.prism('trim', quad(u - 0.21, 0.24, u + 0.21, 0.6), -0.05, 0.18)
+            f.prism('trim', quad(u - 0.2, 4.0, u + 0.2, 4.3), -0.05, 0.2)
         for y in WIN_HIDDEN:
             framed_window(f, uy(y), 5.7, 1.1, 2.2, 'shG', hood='cornice')
             framed_window(f, uy(y), 1.1, 1.0, 1.9, 'shG', hood='cornice')
         runs_with_gaps(f, 'trim', 0.0, L + 0.075, -0.2, 0.55, 0.08, [(uy(y) - 0.8, uy(y) + 0.8) for y in BAYS])
         f.run('trim', [(-0.05, 4.45), (0.2, 4.45), (0.2, 4.72), (-0.05, 4.72)], 0.0, L + 0.196)
-        pilaster(f, 'trim', L - 0.32, 0.55, 9.0, w=0.55, out=0.15)
     elif side == 0:                                   # the south side, over the houses' roofs: u runs east from x = CW
         for u in (3.1, 8.4, 11.6, 14.8):
             framed_window(f, u, 5.7, 1.1, 2.2, 'shG', hood='cornice')
@@ -698,16 +712,24 @@ def convent(f, side):
             framed_window(f, u, 1.1, 1.0, 1.9, 'shG', hood='cornice')
         runs_with_gaps(f, 'trim', -0.075, L, -0.2, 0.55, 0.08)
         f.run('trim', [(-0.05, 4.45), (0.2, 4.45), (0.2, 4.72), (-0.05, 4.72)], -0.196, L)
-        pilaster(f, 'trim', 0.32, 0.55, 9.0, w=0.55, out=0.15)
+        pilaster(f, 'trim', 0.34, 0.55, 9.0, w=0.55, out=0.15)
 
 
-CX1 = 15.5
-PX0, PX1, PY0, PY1 = 5.2, 10.2, -5.6, 4.4                          # the patio
-walls4(CW, CY0, CX1, CY1, -0.2, 9.5, 'convent', 0.7, convent)
-walls4(PX0, PY0, PX1, PY1, -0.2, 9.5, 'convent', 0.4)
-K.cornice('trim', [(CW, CY0), (CX1, CY0), (CX1, CY1), (CW, CY1)], 9.6, out=0.55, h=0.75)
-K.cornice('trim', offset_outline([(PX0, PY0), (PX1, PY0), (PX1, PY1), (PX0, PY1)], 0.0), 9.6, out=-0.35, h=0.5)
-# the gallery behind the arcade: its floor and step, ceiling, back wall with doors and windows, and its north end
+def convent_tops(side, ua, ub):
+    """The outer walls up under the eaves, rising into the gable ends of the wings whose roofs end over them."""
+    if side == 0:                                     # south: the west wing's gable end (u = x - CW)
+        return [(ua, -0.2), (ub, -0.2), (ub, ZT_C), (PX0 - CW, ZT_C), (WR - CW, ZG_W), (ua, ZT_C)]
+    if side == 1:                                     # east: the south wing's gable end (u = y - CY0)
+        return [(ua, -0.2), (ub, -0.2), (ub, ZT_C), (PY0 - CY0, ZT_C), ((PY0 - CY0) / 2, ZG_S), (ua, ZT_C)]
+    if side == 2:                                     # north: both side wings' gable ends (u = CX1 - x)
+        return [(ua, -0.2), (ub, -0.2), (ub, ZT_C), (CX1 - WR, ZG_W), (CX1 - PX0, ZT_C), (CX1 - PX1, ZT_C), (CX1 - ER, ZG_E), (ua, ZT_C)]
+    return quad(ua, -0.2, ub, ZT_C)
+
+
+walls4(CW, CY0, CX1, CY1, -0.2, ZT_C, 'convent', 0.7, convent, convent_tops)
+walls4(PX0, PY0, PX1, PY1, -0.2, ZT_C, 'convent', 0.4)
+K.cornice('trim', [(CW, CY0), (CX1, CY0), (CX1, CY1), (CW, CY1)], 9.62, out=0.55, h=0.75)
+# the gallery behind the arcade: its floor and step, beamed ceiling, back wall with doors and rejas, and its north end
 K.box('flag', CW - 0.6, CY0 + 0.2, 2.25, ARC0, -0.05, 0.24)
 K.box('stone', CW - 0.9, CY0 + 0.2, CW - 0.55, ARC0, -0.05, 0.12)
 K.box('convent', CW + 0.62, CY0 + 0.62, 2.28, ARC0 + 0.05, 4.22, 4.62)
@@ -725,18 +747,12 @@ GB.build('convent', quad(0.0, 0.0, GB.L, 4.4), 0.35)
 GN = Face(CW + 0.65, ARC0, 2.25, ARC0)
 door_framed(GN, GN.L / 2, 0.24, 0.95, 2.5, 'door', 'trim', shape='rect', top='cornice', pw=0.18)
 GN.build('convent', quad(0.0, 0.0, GN.L, 4.3), 0.3)
-# the wings' roofs: west and east along y, south and north along x between their ridges
-WR = (CW + PX0) / 2
-ER = (PX1 + CX1) / 2
-gable_roof('roof', CW, CY0, PX0, CY1, 9.55, 'y', ov=0.55)
-gable_roof('roof', PX1, CY0, CX1, CY1, 9.55, 'y', ov=0.55)
-gable_roof('roof', WR, CY0, ER, PY0, 9.55, 'x', ov=0.55, ovg=0.0)
-gable_roof('roof', WR, PY1, ER, CY1, 9.55, 'x', ov=0.55, ovg=0.0)
-# the patio: its well and a tinajon, a laurel in the middle
-lathe_bm('trim', [(0.75, 0.0), (0.75, 0.85), (0.62, 0.9), (0.62, 0.95), (0.001, 0.95)], 7.7, 1.8, 0.0, segs=16)
-K.box('beam', 7.0, 1.74, 8.4, 1.86, 1.9, 2.0)
-for s in (-1, 1):
-    K.box('beam', 7.7 + s * 0.62 - 0.05, 1.75, 7.7 + s * 0.62 + 0.05, 1.85, 0.9, 1.95)
+# the wings' roofs: the west wing's runs the whole length, the south wing's from it to the east end, the east and north
+# wings' between the ridges
+gable_roof('roof', CW, CY0, PX0, CY1, ZE_C, 'y', ov=0.55)
+gable_roof('roof', WR + 0.3, CY0, CX1, PY0, ZE_C, 'x', ov=0.55)
+gable_roof('roof', PX1, (CY0 + PY0) / 2 + 0.3, CX1, CY1, ZE_C, 'y', ov=0.55)
+gable_roof('roof', WR + 0.3, PY1, ER - 0.3, CY1, ZE_C, 'x', ov=0.55)
 
 
 # ------------------------------------------------------------------ the colonial houses
@@ -766,16 +782,17 @@ def house(x0, y0, x1, y1, front, ze, tone, seed, plan, side_plan=(), skip=()):
                     gaps.append((u - dw / 2, u + dw / 2))
             runs_with_gaps(f, zoc, -0.06, L + 0.06, -0.2, 0.5, 0.06, gaps)
             for uu in (0.22, L - 0.22):
-                pilaster(f, 'trim', uu, 0.5, ze - 0.62, w=0.44, out=0.14)
-            for k in range(int((L - 0.4) / 0.62) + 1):
-                uu = 0.2 + (L - 0.4) * k / int((L - 0.4) / 0.62)
+                pilaster(f, 'trim', uu, 0.5, ze - 0.78, w=0.44, out=0.14)
+            nb = int((L - 0.4) / 0.62)
+            for k in range(nb + 1):
+                uu = 0.2 + (L - 0.4) * k / nb
                 f.side('beam', uu, 0.13, [(-0.1, ze - 0.52), (0.14, ze - 0.52), (ov - 0.1, zu - (ov - 0.1) * PITCH - 0.13),
                                           (ov - 0.1, zu - (ov - 0.1) * PITCH + 0.03), (-0.1, zu + 0.1 * PITCH + 0.03)])
         elif side == vis_side and side_plan:
             for kind, u in side_plan:
                 reja(f, u, 0.72, 1.05, 2.7, wood, shut)
             runs_with_gaps(f, zoc, -0.06, L + 0.06, -0.2, 0.5, 0.06)
-            pilaster(f, 'trim', L - 0.22 if front == 'S' else 0.22, 0.5, ze - 0.62, w=0.44, out=0.14)
+            pilaster(f, 'trim', L - 0.22 if front == 'S' else 0.22, 0.5, ze - 0.78, w=0.44, out=0.14)
 
     def tops(side, ua, ub):
         if side in gs:
@@ -803,12 +820,14 @@ K.box('flag', -24.7, BF - 1.7, -17.4, BF + 0.05, -0.05, 0.2)
 K.box('stone', -24.7, BF - 1.95, -17.4, BF - 1.65, -0.05, 0.24)
 
 
-# ------------------------------------------------------------------ the square: bands of flags across the setts, its middle
+# ------------------------------------------------------------------ the square: bands of flags across the setts, its round middle
 MX, MY = -10.9, -11.3                                 # the square's middle
-for a0, a1, b0, b1 in ((-17.0, -4.6, -17.0, -16.4), (-17.0, -4.6, -5.6, -5.0), (-17.0, -16.4, -17.0, -5.0), (-5.2, -4.6, -17.0, -5.0)):
+for a0, a1, b0, b1 in ((-17.0, -4.6, -17.0, -16.4), (-17.0, -4.6, -5.6, -5.0)):
     K.box('flag', a0, b0, a1, b1, -0.03, 0.05)
+for a0, a1 in ((-17.0, -16.4), (-5.2, -4.6)):
+    K.box('flag', a0, -16.4, a1, -5.6, -0.03, 0.05)
 for ang in (math.pi / 4, -math.pi / 4):
-    K.turned_box('flag', MX, MY, 15.0, 0.55, -0.025, 0.045, ang)
+    K.turned_box('flag', MX, MY, 15.0, 0.55, -0.025, 0.04, ang)
 K.solid('stone', [(MX + 2.75 * math.cos(2 * math.pi * k / 40), MY + 2.75 * math.sin(2 * math.pi * k / 40)) for k in range(40)], -0.04, 0.17)
 K.solid('flag', [(MX + 2.45 * math.cos(2 * math.pi * k / 40), MY + 2.45 * math.sin(2 * math.pi * k / 40)) for k in range(40)], 0.0, 0.21)
 
@@ -820,31 +839,30 @@ JAR = [(0.3, 0.0), (0.36, 0.02), (0.44, 0.1), (0.58, 0.25), (0.68, 0.4), (0.715,
 JARS = []
 
 
-def tinajon(x, y, s=1.0, sunk=0.0, tone=0):
-    z = -sunk * 1.7 * s
+def tinajon(x, y, s=1.0, sunk=0.0, tone=0, z0=0.0):
+    z = z0 - sunk * 1.7 * s
     rev(nm('tinajon'), CLAY[tone % 3], [(r * s, h * s) for r, h in JAR], x, y, z, segs=28, rot=rng.uniform(0, 1))
     JARS.append((x, y, 0.83 * s))
     if sunk:
         n = 28
-        r0, r1 = 0.78 * s + 0.05, 0.78 * s + 0.32
+        r0, r1 = 0.8 * s, 0.8 * s + 0.3
         for k in range(n):
             a, b = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
             K.solid('stone', [(x + r0 * math.cos(a), y + r0 * math.sin(a)), (x + r1 * math.cos(a), y + r1 * math.sin(a)),
-                              (x + r1 * math.cos(b), y + r1 * math.sin(b)), (x + r0 * math.cos(b), y + r0 * math.sin(b))], -0.04, 0.12)
+                              (x + r1 * math.cos(b), y + r1 * math.sin(b)), (x + r0 * math.cos(b), y + r0 * math.sin(b))], z0 - 0.04, z0 + 0.12)
 
 
-tinajon(MX + 0.75, MY + 0.55, 1.35, 0.0, 0)          # round the square's middle
-tinajon(MX - 0.95, MY + 0.35, 1.15, 0.0, 1)
-tinajon(MX + 0.1, MY - 1.05, 1.2, 0.42, 2)
-tinajon(CW - 1.1, HY[0] - 3.85, 1.15, 0.0, 1)        # by the houses' doors
-tinajon(CW - 1.15, HY[1] - 3.15, 1.05, 0.0, 2)
-tinajon(-18.6, BF - 1.0, 1.1, 0.0, 0)
-tinajon(CW - 0.25, ARC0 - 0.75, 1.05, 0.0, 2)        # in the gallery
-tinajon(-20.6, -9.6, 1.25, 0.0, 2)                    # a group on the square's west side
-tinajon(-19.1, -8.3, 1.05, 0.38, 0)
+for k, (s, tone) in enumerate(((1.35, 0), (1.15, 1), (1.2, 2))):    # round the square's middle
+    a = math.pi / 2 + 2 * math.pi * k / 3
+    tinajon(MX + 1.3 * math.cos(a), MY + 1.3 * math.sin(a), s, 0.0, tone, 0.21)
+tinajon(CW - 1.3, HY[0] - 0.15, 0.95, 0.0, 1, 0.2)   # on the pavements by the houses
+tinajon(CW - 1.3, HY[1] - 0.3, 1.0, 0.0, 2, 0.2)
+tinajon(-24.0, BF - 1.3, 0.95, 0.0, 0, 0.2)
+tinajon(CW - 1.6, -6.5, 1.1, 0.0, 2)                  # by the arcade
+tinajon(-21.0, -7.0, 1.25, 0.0, 2)                    # a pair on the square's west side, one half sunk
+tinajon(-19.4, -5.9, 1.05, 0.38, 0)
 tinajon(-8.4, -20.4, 1.2, 0.0, 1)                     # and on its south side
-tinajon(-6.6, -21.2, 1.0, 0.0, 0)
-tinajon(7.7, 0.6, 1.05, 0.0, 1)                       # in the patio
+tinajon(-6.4, -21.0, 1.05, 0.36, 0)
 
 
 # ------------------------------------------------------------------ lamp posts, wall lanterns and benches
@@ -863,10 +881,11 @@ def lamp(x, y, h=3.9):
 
 
 def wall_lantern(f, u, z):
+    """An iron lantern on its bracket, out from a wall."""
     x0, y0 = f.xy(u, -0.05)
-    x1, y1 = f.xy(u, 0.6)
+    x1, y1 = f.xy(u, 0.66)
     beam('iron', (x0, y0, z + 0.55), (x1, y1, z + 0.55), 0.07)
-    beam('iron', (x0, y0, z + 0.05), (*f.xy(u, 0.45), z + 0.5), 0.05)
+    beam('iron', (x0, y0, z + 0.05), (*f.xy(u, 0.45), z + 0.52), 0.05)
     x, y = f.xy(u, 0.62)
     K.box('iron', x - 0.03, y - 0.03, x + 0.03, y + 0.03, z + 0.42, z + 0.56)
     K.box('lampGlass', x - 0.13, y - 0.13, x + 0.13, y + 0.13, z - 0.08, z + 0.36)
@@ -878,7 +897,7 @@ def bench(x, y, ang):
     """A bench facing ang: three seat slats and two back slats on iron ends with arms."""
     fx, fy = math.cos(ang), math.sin(ang)
     a = ang + math.pi / 2
-    for k, d in enumerate((0.16, 0.0, -0.16)):
+    for d in (0.16, 0.0, -0.16):
         K.turned_box('beam', x + fx * d, y + fy * d, 1.9, 0.13, 0.42, 0.48, a)
     for z in (0.62, 0.82):
         K.turned_box('beam', x - fx * 0.3, y - fy * 0.3, 1.9, 0.06, z, z + 0.13, a)
@@ -886,22 +905,18 @@ def bench(x, y, ang):
         cx, cy = x - fy * s, y + fx * s
         K.turned_box('iron', cx + fx * 0.2, cy + fy * 0.2, 0.06, 0.07, 0.0, 0.66, a)
         K.turned_box('iron', cx - fx * 0.28, cy - fy * 0.28, 0.06, 0.07, 0.0, 0.98, a)
-        K.turned_box('iron', cx - fx * 0.04, cy - fy * 0.04, 0.06, 0.52, 0.36, 0.42, ang)
-        K.turned_box('iron', cx - fx * 0.04, cy - fy * 0.04, 0.06, 0.52, 0.62, 0.68, ang)
+        K.turned_box('iron', cx - fx * 0.04, cy - fy * 0.04, 0.52, 0.06, 0.36, 0.42, ang)
+        K.turned_box('iron', cx - fx * 0.04, cy - fy * 0.04, 0.52, 0.06, 0.62, 0.68, ang)
 
 
-for lx, ly in ((TL[0] - 0.9, BF - 2.0), (TR[1] - 0.2, BF - 2.6), (CW - 2.2, HY[0] - 0.6), (CW - 2.2, HY[2] + 0.8), (-24.0, BF - 2.2),
-               (MX - 3.4, MY + 3.4), (MX + 3.4, MY - 3.4)):
+for lx, ly in ((-18.0, -4.6), (-2.8, -5.0), (-3.3, -13.6), (-3.3, -23.2), (-22.0, -4.6), (MX - 3.4, MY + 3.4), (MX + 3.4, MY - 3.4)):
     lamp(lx, ly)
 for f_, u_ in ((Face(CW, HY[0], CW, HY[1]), 2.35), (Face(CW, HY[1], CW, HY[2]), 2.95), (Face(-24.4, BF, -17.6, BF), 2.35)):
-    wall_lantern(f_, u_, 4.15)
-for t in (0.0, 1.0, 2.0, 3.0):
-    a = math.pi / 4 + t * math.pi / 2 + math.pi / 4
-    if t == 3.0:
-        continue
+    wall_lantern(f_, u_, 4.6)
+for a in (math.pi / 2, math.pi, 1.5 * math.pi):
     bench(MX + 4.2 * math.cos(a), MY + 4.2 * math.sin(a), a + math.pi)
-bench(-21.0, -13.2, 0.0)
-bench(-13.0, -21.0, math.pi / 2)
+bench(-18.2, -11.0, 0.0)
+bench(-11.0, -18.2, math.pi / 2)
 
 
 # ------------------------------------------------------------------ laurels in groups: trunks, boughs and grouped smooth crowns; tree pits
@@ -927,29 +942,29 @@ def laurel(x, y, h, r, tone, pit=True):
         K.solid('soil', [(x + 0.87 * math.cos(2 * math.pi * k / n), y + 0.87 * math.sin(2 * math.pi * k / n)) for k in range(n)], -0.04, 0.09)
 
 
-TREES = [(-21.4, -12.0, 5.0, 2.3, 0), (-19.4, -15.4, 4.6, 2.1, 1), (-12.4, -21.6, 4.8, 2.2, 2), (-15.6, -19.4, 4.4, 2.0, 0),     # the square's front corners
-         (-21.6, 8.6, 8.2, 2.9, 1), (-19.0, 11.8, 7.6, 2.7, 0), (-23.0, 5.6, 6.8, 2.5, 2),                                         # behind the house on the left
-         (9.6, -20.0, 7.4, 2.7, 2), (12.4, -17.2, 8.0, 2.8, 0), (8.2, -16.0, 6.6, 2.4, 1),                                          # behind the houses on the right
-         (18.6, -6.4, 8.0, 2.8, 1), (20.6, -2.6, 7.2, 2.6, 2),                                                                       # beyond the convent
-         (7.6, -2.6, 10.6, 2.6, 0)]                                                                                                 # in the patio
-for tx, ty, th, tr, tone in TREES:
-    laurel(tx, ty, th, tr, tone, pit=ty < -10.0 and tx < -10.0)
+TREES = [(-19.4, -13.1, 4.0, 1.75, 0, True), (-20.95, -11.05, 3.7, 1.6, 1, True),          # the square's front corners, kept low
+         (-13.1, -19.4, 4.0, 1.75, 2, True), (-11.05, -20.95, 3.7, 1.6, 0, True),
+         (-21.6, 6.8, 7.5, 2.3, 1, False), (-20.0, 10.6, 8.0, 2.3, 0, False),               # behind the house on the left
+         (10.2, -19.6, 7.4, 2.4, 2, False), (12.6, -16.6, 8.0, 2.4, 0, False),              # behind the houses on the right
+         (19.6, -6.0, 8.0, 2.6, 1, False), (21.0, -1.6, 7.2, 2.5, 2, False)]                # beyond the convent
+for tx, ty, th, tr, tone, pit in TREES:
+    laurel(tx, ty, th, tr, tone, pit)
 for tone in range(3):
     blob_cloud(f'cgCrowns{tone}', CROWNS[tone], LEAF[tone], subdivisions=2)
 
 
 # ------------------------------------------------------------------ people about the square, on the pavements, the atrium and in the gallery
-SPOTS = [(-7.2, -4.4, 0.35), (-12.6, -4.0, 0.18), (CW - 0.9, -7.4, 0.24), (CW - 0.4, -9.6, 0.24), (CW - 1.0, -14.6, 0.2), (CW - 0.9, -21.4, 0.2),
+SPOTS = [(-7.2, -4.0, 0.18), (-12.6, -4.0, 0.18), (0.9, -7.4, 0.24), (0.6, -9.6, 0.24), (CW - 1.0, -14.6, 0.2), (CW - 0.9, -21.4, 0.2),
          (-21.0, BF - 0.9, 0.2)]
 for _ in range(3000):
     if len(SPOTS) >= 19:
         break
-    x, y = rng.uniform(-22.0, -3.5), rng.uniform(-22.0, -4.6)
+    x, y = rng.uniform(-22.0, -3.5), rng.uniform(-22.0, -4.8)
     if PL.r(x, y) > REACH - 3.0:
         continue
     if math.hypot(x - MX, y - MY) < 3.2 or any(math.hypot(x - jx, y - jy) < jr + 0.9 for jx, jy, jr in JARS):
         continue
-    if any(math.hypot(x - tx, y - ty) < 1.6 for tx, ty, _h, _r, _t in TREES):
+    if any(math.hypot(x - t[0], y - t[1]) < 1.6 for t in TREES):
         continue
     if any(math.hypot(x - p, y - q) < 2.2 for p, q, _z in SPOTS):
         continue

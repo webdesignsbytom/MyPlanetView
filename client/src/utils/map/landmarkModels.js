@@ -12442,9 +12442,9 @@ export const LANDMARK_MODELS = [
     longitude: 4.03278,
     maps: ['FR'],
     landmark: 'Q16912637',
-    aspect: 1.621,
-    size: 0.673,
-    anchor: [0.5, 0.5339],
+    aspect: 1.4051,
+    size: 0.777,
+    anchor: [0.5, 0.5959],
     images: {
       160: new URL('../../assets/map/landmarkModels/reims-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/reims-320.webp', import.meta.url).href,

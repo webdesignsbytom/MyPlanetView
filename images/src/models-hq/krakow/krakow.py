@@ -1061,7 +1061,7 @@ def chimney(x, y, z0, h, wall):
     K.chimney(x, y, z0, h, 0.9, role=wall, cap='trim')
 
 
-def tenement(x0, x1, yf, depth, floors, kind, wall, seed, left_end=False, right_end=False):
+def tenement(x0, x1, yf, depth, floors, kind, wall, seed, left_end=False, right_end=False, ends=(True, True)):
     """A burgher's house on the square: every shop window, portal and window cut into its front, frames, sills and hoods,
     string courses and cornices; on top a Renaissance attic, a scrolled gable, a pediment or plain eaves; a tiled roof in
     courses with dormers and chimneys."""
@@ -1140,11 +1140,12 @@ def tenement(x0, x1, yf, depth, floors, kind, wall, seed, left_end=False, right_
     if kind in ('eaves', 'pediment'):
         sl = 0.95
         apex = e + 0.08 + (0.7 + depth / 2) * sl
-        gable_x('roofX', x0 - 0.02, x1 + 0.02, yf, yb, e + 0.08 + 0.7 * sl, apex, over=0.7)
+        gable_x('roofX', x0 + (0.45 if ends[0] else -0.02), x1 - (0.45 if ends[1] else -0.02), yf, yb, e + 0.08 + 0.7 * sl, apex, over=0.7)
         yc = yf + depth / 2
-        for g_ in (Face(x0 - 0.05, yb, x0 - 0.05, yf), Face(x1 + 0.05, yf, x1 + 0.05, yb)):       # the gable ends, an attic window cut in each
-            window(g_, depth / 2, e + 1.0, 0.8, 1.3, 'round', 'trim', dep=0.3, fw=0.14)
-            g_.build(wall, [(0.1, e + 0.05), (depth - 0.1, e + 0.05), (depth / 2, apex - 0.35)], 0.3)
+        for g_, open_ in ((Face(x0 - 0.05, yb, x0 - 0.05, yf), ends[0]), (Face(x1 + 0.05, yf, x1 + 0.05, yb), ends[1])):
+            if open_:                                                                # a gable end over a lower roof: an attic window cut in
+                window(g_, depth / 2, e + 1.0, 0.8, 1.3, 'round', 'trim', dep=0.3, fw=0.14)
+            g_.build(wall, [(0.1, e + 0.05), (depth - 0.1, e + 0.05), (depth / 2, apex - 0.35)], 0.6 if open_ else 0.3)
         nd = 1 if w < 9.0 else 2
         for j in range(nd):
             xc = x0 + w * (j + 0.5) / nd
@@ -1186,7 +1187,9 @@ def square():
         floors = 4 if kind in ('eaves', 'pediment') else hr.choice((3, 4))
         depth = 14.0 if kind in ('eaves', 'pediment') else 17.0
         yf = YH + (0.15 if k % 2 else -0.1)
-        tenement(x, x + w, yf, depth, floors, kind, f'p{(3 * k + 2) % len(PALETTE)}', 400 + k, left_end=(k == 0))
+        flat = ('eaves', 'pediment')
+        ends = (k == 0 or kinds[(k - 1) % len(kinds)] not in flat, kinds[(k + 1) % len(kinds)] not in flat)
+        tenement(x, x + w, yf, depth, floors, kind, f'p{(3 * k + 2) % len(PALETTE)}', 400 + k, left_end=(k == 0), ends=ends)
         x += w
         k += 1
     for px, py in PARASOLS:

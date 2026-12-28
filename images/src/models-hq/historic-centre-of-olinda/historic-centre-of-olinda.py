@@ -175,7 +175,8 @@ def hm(x, y):
     dl, rs = lad(x, y)
     if dl < WL / 2 + 0.7:
         z += (ramp(rs) - z) * (1.0 - sst(WL / 2, WL / 2 + 0.7, dl))
-    return z * (1.0 - sst(REACH - 7.0, REACH - 1.4, r))
+    w = 2.6 + 0.75 * z                                 # higher ground comes down over a wider band inside the rim
+    return z * (1.0 - sst(REACH - 1.2 - w, REACH - 1.2, r))
 
 
 def H(x, y):
@@ -871,6 +872,17 @@ def lp_m(F, u, v):
     return ox + u * tx + v * nx, oy + u * ty + v * ny
 
 
+def fits(F, u0, u1, zf):
+    """Whether a house stands clear of the rim, its front and its street still on its own terrace."""
+    for uu in (u0, u1):
+        for vv in (-D / 2, D / 2):
+            if math.hypot(*lp_m(F, uu, vv)) > REACH - 3.6:
+                return False
+        if hm(*lp_m(F, uu, D / 2)) < zf - 0.2 or hm(*lp_m(F, uu, D / 2 + 1.5)) < zf - 0.6:
+            return False
+    return True
+
+
 HOUSES = []
 hr = random.Random(77)
 for k in range(4):
@@ -890,10 +902,16 @@ for k in range(4):
                 W = 6.0
             u0, u1 = u + 0.02, u + W - 0.02
             u += W
-            if not all(math.hypot(*lp_m(F, uu, vv)) < REACH - 6.6 for uu in (u0, u1) for vv in (-D / 2, D / 2)):
+            zf = LEV[k + 1]
+            while u1 - u0 >= 3.6 and not fits(F, u0, u1, zf):
+                if u0 + u1 < 0:                       # narrower, from the end nearer the rim
+                    u0 += 0.4
+                else:
+                    u1 -= 0.4
+            if u1 - u0 < 3.6:
                 prev = None
                 continue
-            zf = LEV[k + 1]
+            W = u1 - u0
             ns = hr.choice(((1, 2, 2), (1, 2, 2, 2), (1, 1, 2, 2, 3), (1, 2, 2))[k])
             if W < 5.0 and ns == 3:
                 ns = 2
@@ -1089,17 +1107,34 @@ def plantable(x, y, m):
     return True
 
 
-for _ in range(9000):
-    if len(TREES) >= 95:
+for _ in range(20000):
+    if len(TREES) >= 170:
         break
     x, y = tr.uniform(-REACH, REACH), tr.uniform(-REACH, REACH)
     r = tr.uniform(1.7, 2.6)
-    if not plantable(x, y, r) or any(math.hypot(x - a, y - b) < (r + c) * 0.82 for a, b, c in TREES):
+    if not plantable(x, y, r) or any(math.hypot(x - a, y - b) < (r + c) * 0.74 for a, b, c in TREES):
         continue
     z = hm(x, y)
     if blocks_view(x, y, z + r * 1.55 + 1.0, r * 1.2):
         continue
     mango(x, y, z, r)
+BUSHES = []
+for _ in range(8000):                                 # shrubs in the yards and along the foot of the town
+    if len(BUSHES) >= 140:
+        break
+    x, y = tr.uniform(-REACH, REACH), tr.uniform(-REACH, REACH)
+    r = tr.uniform(0.9, 1.4)
+    if not plantable(x, y, 0.2) or any(math.hypot(x - a, y - b) < r + c * 0.7 for a, b, c in TREES + BUSHES):
+        continue
+    z = hm(x, y)
+    if blocks_view(x, y, z + r * 0.7, r * 0.8):
+        continue
+    ci = tr.randrange(len(LEAVES))
+    BL[ci].append((PL.p(x, y, z + r * 0.55), r * S, 0.78))
+    for _ in range(2):
+        a = tr.uniform(0, 2 * math.pi)
+        BL[ci].append((PL.p(x + 0.6 * r * math.cos(a), y + 0.6 * r * math.sin(a), z + r * 0.4), r * 0.7 * S, 0.8))
+    BUSHES.append((x, y, r))
 for ci, blobs in enumerate(BL):
     if blobs:
         blob_cloud(f'mangoCrowns{ci}', LEAVES[ci], blobs, subdivisions=2)
@@ -1209,5 +1244,5 @@ RZ = Matrix.Rotation(TURN, 4, 'Z')
 for ob in bpy.data.objects:
     if ob.type in ('MESH', 'CURVE'):
         ob.matrix_world = RZ @ ob.matrix_world
-print('HOUSES', len(HOUSES), 'TREES', len(TREES), 'PALMS', len(PALMS), 'PEOPLE', len(SPOTS))
+print('HOUSES', len(HOUSES), 'TREES', len(TREES), 'BUSHES', len(BUSHES), 'PALMS', len(PALMS), 'PEOPLE', len(SPOTS))
 render('historic-centre-of-olinda')
