@@ -6,10 +6,10 @@
   "stamp": ["Zdravstvuyte", "Rossiya"],
   "summary": "Moscow's Kremlin, St Petersburg's palaces and canals, Lake Baikal and the Trans-Siberian railway.",
   "overview": [
-    "The world's largest country stretches across eleven time zones from the Baltic to the Pacific, but most visitors to Russia start at its western end. Moscow has the red walls and cathedrals of the Kremlin, Red Square with the striped domes of St Basil's, the Tretyakov Gallery and a metro whose stations are lined with marble and chandeliers. St Petersburg, built by Peter the Great on the Neva in the 18th century, has the Hermitage in the Winter Palace, canals and bridges, and the palaces and fountains of Peterhof and Tsarskoye Selo just outside. North-east of Moscow, the Golden Ring of old towns, among them Suzdal, Vladimir, Sergiev Posad and Yaroslavl, keeps onion-domed churches and wooden houses, and on the Volga, the kremlin of Kazan has a mosque and an Orthodox cathedral side by side.",
+    "The world's largest country stretches across eleven time zones from the Baltic to the Pacific, but most visitors to Russia start at its western end. Moscow has the walls and cathedrals of the Kremlin, Red Square with the bright onion domes of St Basil's, the Tretyakov Gallery and a metro whose stations are lined with marble and chandeliers. St Petersburg, built by Peter the Great on the Neva in the 18th century, has the Hermitage in the Winter Palace, canals and bridges, and the palaces and fountains of Peterhof and Tsarskoye Selo just outside. North-east of Moscow, the Golden Ring of old towns, among them Suzdal, Vladimir, Sergiev Posad and Yaroslavl, keeps onion-domed churches, and on the Volga, the kremlin of Kazan has a mosque and an Orthodox cathedral side by side.",
     "Further east, the Trans-Siberian Railway runs about 9,300 km from Moscow to Vladivostok, a week on the train without a break. Lake Baikal, in southern Siberia, is the deepest lake on Earth, over 1,600 m, and holds about a fifth of the world's unfrozen fresh surface water. Kamchatka, in the far east, has volcanoes, geysers and bears; in the south-west, Sochi lies on the Black Sea below the Caucasus, where Mount Elbrus is Europe's highest peak.",
-    "Long-distance trains with sleeper berths and domestic flights cover the distances, and the big cities have good metros. Signs are in Cyrillic, and English is less common outside Moscow and St Petersburg, so a translation app helps.",
-    "Many governments advise against all or most travel to Russia. Conditions change, so check your own government's current advice before planning a trip."
+    "Long-distance trains with sleeper berths and domestic flights cover the distances, and the big cities have good metros. Signs are in Cyrillic, and little English is spoken, even in Moscow and St Petersburg, so a translation app helps.",
+    "The UK government advises against all travel to Russia. Conditions change, so check your own government's current advice before planning a trip."
   ],
   "whenToGo": {
     "stripLabel": "Moscow, St Petersburg and the west of the country, where most trips begin. Siberia, the far east and the Black Sea differ a lot, and each has a strip of its own below.",
@@ -28,22 +28,22 @@
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Warm, with days of 20–25°C in Moscow and St Petersburg, occasional heatwaves above 30°C and thunderstorms. White nights light St Petersburg from late May to mid-July, and its bridges over the Neva open at night to let ships through. The busiest season; mosquitoes are thick in the north and in Siberia."
+        "text": "Warm, with days of 20–25°C in Moscow and St Petersburg, occasional heatwaves above 30°C and thunderstorms. White nights light St Petersburg from mid-May to late July, and its bridges over the Neva open at night to let ships through. The busiest season."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September brings “golden autumn”, with the birch woods turning yellow, but the days shorten fast. October is cool and wet, sometimes with the first snow, and November is dark and grey."
+        "text": "September is often warm and dry, with the leaves turning yellow, but the nights turn cold. October is cool and wet, sometimes with the first snow, and November is dark and grey."
       }
     ],
-    "weather": "Most of Russia has a continental climate of long, cold winters and short, warm summers, growing harsher further east. Moscow averages about −6°C in January, with spells near −20°C, and reaches about 24°C by day in July. St Petersburg, on the Baltic, is a little milder and damper in winter but much darker, with about six hours of daylight at midwinter and white nights in June. Siberia's winters are among the coldest anywhere people live: Yakutsk averages close to −40°C in January. Summer is the wettest season. Only the coast around Sochi, on the Black Sea, breaks the pattern: it's humid and subtropical.",
+    "weather": "Most of Russia has a continental climate of long, cold winters and short, warm summers, growing harsher further east. Moscow averages about −6 to −7°C in January, with spells near −20°C, and reaches about 24°C by day in July. St Petersburg, on the Baltic, is a little milder in winter but much darker, with about six hours of daylight at midwinter and white nights in June. Siberia's winters are among the coldest anywhere people live: Yakutsk averages about −37°C in January. Summer is the wettest season. Only the coast around Sochi, on the Black Sea, breaks the pattern: it's humid and subtropical.",
     "festivals": [
       {
         "name": "New Year and Orthodox Christmas",
         "place": "Across Russia",
         "when": "31 December to 8 January",
         "months": [12, 1],
-        "text": "New Year's Eve is the main celebration, with Ded Moroz (Grandfather Frost), fireworks and a long family feast. The public holidays run to 8 January and take in Orthodox Christmas on the 7th, so offices close and trains and hotels are busy."
+        "text": "New Year's Eve is the main celebration, with Ded Moroz (Grandfather Frost) and a feast. The public holidays run to 8 January and take in Orthodox Christmas on the 7th, so offices close."
       },
       {
         "name": "Maslenitsa",
@@ -62,7 +62,7 @@
       {
         "name": "Scarlet Sails",
         "place": "St Petersburg",
-        "when": "Usually in late June",
+        "when": "During the White Nights Festival, in June",
         "months": [6],
         "text": "A night-time celebration for school leavers on the Neva during the white nights, with a tall ship under scarlet sails, music and fireworks."
       },
@@ -71,39 +71,37 @@
         "place": "Kazan and across Tatarstan",
         "when": "Usually in June",
         "months": [6],
-        "text": "The Tatar festival marking the end of spring sowing, with belt wrestling, horse races, sack races and a climb up a greased pole for a prize at the top."
+        "text": "The Tatar festival marking the end of spring sowing, with Tatar wrestling, horse races, sack races and pole climbing."
       }
     ],
     "regions": [
       {
         "name": "Siberia and Lake Baikal",
-        "months": ["avoid", "good", "good", "avoid", "good", "best", "best", "best", "best", "good", "avoid", "avoid"],
-        "text": "Irkutsk, the gateway to Lake Baikal, averages below −15°C in January, with spells near −35°C. In February and March the lake's ice is thick enough to walk and drive on, and clear enough to see into, which draws photographers and skaters; in April it starts to break up, and tracks turn to mud. Summer is short and warm, around 20–25°C by day, though the lake itself stays cold, and September turns the larches gold."
+        "months": ["avoid", "good", "good", "avoid", "good", "best", "best", "best", "good", "good", "avoid", "avoid"],
+        "text": "Irkutsk, the gateway to Lake Baikal, averages below −15°C in January. From early January to May or June the lake is frozen, with ice thick enough to drive on in winter; in April the thaw turns tracks to mud. Summer is short and warm, around 23–26°C by day, though the lake itself stays cold."
       },
       {
         "name": "The far east",
-        "months": ["avoid", "avoid", "good", "good", "good", "good", "best", "best", "best", "good", "avoid", "avoid"],
-        "text": "Kamchatka's volcanoes, geysers and brown bears are reached by small plane and helicopter, and its hiking season is short, from about July to September; late winter and spring bring deep snow for ski touring. Vladivostok, at the end of the Trans-Siberian, has cold, dry, windy winters and foggy early summers, with its clearest and warmest weather in August and September."
+        "months": ["avoid", "avoid", "avoid", "good", "good", "good", "best", "best", "best", "good", "avoid", "avoid"],
+        "text": "Kamchatka's volcanoes, geysers and brown bears are reached by plane and helicopter, and its high season is short, from about June to September. Vladivostok, at the end of the Trans-Siberian, has cold, dry, windy winters and foggy early summers, with its clearest and warmest weather in August and September."
       },
       {
         "name": "The Black Sea coast and the Caucasus",
         "months": ["good", "good", "good", "good", "best", "best", "good", "good", "best", "best", "good", "good"],
-        "text": "Sochi has the mildest winters in Russia, around 10°C by day and often wet, while the ski slopes of Krasnaya Polyana, about an hour inland, have snow from about December to April. Summers on the coast are hot and humid, with the sea at about 25°C; September and October are warm and quieter. Mount Elbrus, 5,642 m, is climbed in summer, from about June to September."
+        "text": "Sochi has the mildest winters in Russia, around 10°C by day and often wet, while the ski slopes of Krasnaya Polyana, about an hour inland, have their full season in February and March. Summers on the coast are hot and humid, with the sea at about 25°C; September and October are warm and quieter. Mount Elbrus, 5,642 m, is climbed in summer, from about June to September."
       }
     ]
   },
   "culture": {
-    "greetings": "Men shake hands firmly on meeting; a woman usually offers her hand first if she wants to shake. Strangers rarely smile in the street, which is reserve rather than rudeness, and warmth comes quickly once you're introduced. Formal Russian uses the first name and patronymic (Ivan Petrovich). “Zdravstvuyte” is the polite hello, “Privet” the one for friends.",
+    "greetings": "Strangers rarely smile in the street, which is reserve rather than rudeness. Formal Russian uses the first name and patronymic (Ivan Petrovich). “Zdravstvuyte” is the polite hello, “Privet” the one for friends.",
     "etiquette": [
       "Don't shake hands or pass things across a doorway: it's thought unlucky.",
-      "When invited home, bring an odd number of flowers, or a cake or chocolates, and take your shoes off at the door; slippers (tapochki) will be offered.",
-      "Leave your coat in the cloakroom (garderob) at museums, theatres and restaurants: wearing it inside isn't done.",
-      "Toasts are short speeches, and everyone drinks together. With vodka, eat a bite of something after each glass.",
-      "In Orthodox churches, women cover their hair and wear a skirt, and men take their hats off.",
+      "When invited home, bring an odd number of flowers, or something to eat or drink, and take your shoes off at the door.",
+      "In Orthodox churches, women cover their hair, men take their hats off, and everyone dresses modestly.",
       "Carry your passport: police may ask to see it."
     ],
-    "tipping": "Service is rarely added to the bill, so leave about 10% in restaurants; round up for taxis.",
-    "dress": "In winter, a proper coat, hat, gloves and boots that grip on ice; buildings are well heated, so dress in layers you can take off. In summer, light clothes and a jacket for the evenings. Russians dress up for the theatre and the ballet.",
+    "tipping": "Service is rarely added to the bill, so leave up to about 10% in restaurants; taxis aren't usually tipped.",
+    "dress": "In winter, a proper coat, hat, gloves and boots that grip on ice, and clothes in layers. In summer, light clothes and a jacket for the evenings.",
     "food": [
       {
         "name": "Pelmeni",
@@ -111,7 +109,7 @@
       },
       {
         "name": "Bliny",
-        "text": "Thin pancakes eaten with sour cream, jam, smoked fish or red caviar, and above all during Maslenitsa."
+        "text": "Thin pancakes eaten with butter, sour cream, jam or caviar, and above all during Maslenitsa."
       },
       {
         "name": "Shchi",
@@ -119,27 +117,27 @@
       },
       {
         "name": "Salat Olivye",
-        "text": "Diced potato, carrot, pickles, peas and ham or sausage in mayonnaise: no New Year table is without it."
+        "text": "Diced potato, carrot, pickles, peas and ham or sausage in mayonnaise: one of the main dishes of the New Year table."
       },
       {
         "name": "Pirozhki",
-        "text": "Small baked or fried buns filled with cabbage, potato, egg and spring onion, or meat, sold in bakeries and at stations."
+        "text": "Small baked or fried buns filled with cabbage, potato, egg and spring onion, or meat, and sold as street food."
       },
       {
         "name": "Kvass and vodka",
-        "text": "Kvass is a lightly fermented drink made from rye bread, drunk cold in summer. Vodka is drunk neat and chilled, always with food."
+        "text": "Kvass is a lightly fermented drink made from rye bread. Vodka is drunk neat and chilled."
       }
     ],
     "phrases": {
       "language": "Russian",
-      "intro": "Russian is written in Cyrillic; learning the alphabet takes an afternoon and makes signs and menus far easier.",
+      "intro": "Russian is written in Cyrillic; learning the alphabet is easy and makes signs and street names far easier to read.",
       "items": [
         { "phrase": "Zdravstvuyte (Здравствуйте)", "say": "ZDRAST-vooy-tyeh", "meaning": "Hello (polite)" },
         { "phrase": "Privet (Привет)", "say": "pree-VYET", "meaning": "Hi" },
         { "phrase": "Spasibo (Спасибо)", "say": "spah-SEE-bah", "meaning": "Thank you" },
         { "phrase": "Pozhaluysta (Пожалуйста)", "say": "pah-ZHAH-loo-stah", "meaning": "Please; you're welcome" },
         { "phrase": "Izvinite (Извините)", "say": "eez-vee-NEE-tyeh", "meaning": "Excuse me; sorry" },
-        { "phrase": "Skolko stoit? (Сколько стоит?)", "say": "SKOL-kah STOH-eet", "meaning": "How much is it?" },
+        { "phrase": "Skolko eto stoit? (Сколько это стоит?)", "say": "SKOL-kah EH-tah STOH-eet", "meaning": "How much is this?" },
         { "phrase": "Ya ne ponimayu (Я не понимаю)", "say": "yah nyeh pah-nee-MAH-yoo", "meaning": "I don't understand" },
         { "phrase": "Vy govorite po-angliyski? (Вы говорите по-английски?)", "say": "vy gah-vah-REE-tyeh pah-an-GLEE-skee", "meaning": "Do you speak English?" }
       ]
@@ -162,7 +160,7 @@
       },
       {
         "key": "plugs",
-        "text": "Types C and F (two round pins), 220 V",
+        "text": "Types C and F (two round pins), 220–230 V",
         "sources": [
           { "property": "P2853", "values": ["Q1378312", "Q1123613"] },
           { "property": "P2884", "values": ["220"] }

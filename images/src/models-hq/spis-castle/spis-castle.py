@@ -179,11 +179,12 @@ class Plateau:
             mid = 0.5 * (lo + hi)
             qc = np.minimum(mid, Hc)
             e = np.maximum(0.0, mid - Hc)
-            # each bed broken along the brink into blocks standing out or set back by their joints
+            # each bed broken along the brink into blocks standing out or set back by their joints; the gullies
+            # cut the cliff and its scree, and fade out on the grass below
             bedi = np.searchsorted(self.bq, qc + dip) - 1
             blen = 2.2 + 2.6 * hash2(bedi, 3.1)
             jit = 1.4 * (hash2(bedi, np.floor((so + 5.3 * bedi) / blen)) - 0.35) * sst_np(0.4, 1.6, mid) * (mid < Hc)
-            f = (np.interp(qc + dip, self.bq, self.bc) - base + jit + gul * sst_np(0.5, 3.0, mid) + 1.0 * e + 0.035 * e * e
+            f = (np.interp(qc + dip, self.bq, self.bc) - base + jit + gul * sst_np(0.5, 3.0, mid) * (1.0 - 0.85 * sst_np(0.0, 7.0, e)) + 1.0 * e + 0.035 * e * e
                  + sn * sst_np(0.0, 6.0, e))
             ok = f >= dd
             hi = np.where(ok, mid, hi)

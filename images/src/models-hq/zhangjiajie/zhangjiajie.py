@@ -174,7 +174,7 @@ STREAM_UV = ((-110, -16), (-86, -38), (-60, -57), (-34, -66), (-6, -72), (20, -7
 STREAM = catmull([XY(u, v) for u, v in STREAM_UV], 0.5)
 FLOW = line_tree(STREAM)
 MAIN_UV = ((-104, -6), (-84, -28), (-60, -47), (-34, -55.5), (-6, -61.5), (20, -59.5), (46, -53.5), (68, -50.5), (88, -37.5), (106, -17))
-BRANCH_UV = ((40, -52), (41.5, -40), (43.5, -27), (42.6, -13.5))
+BRANCH_UV = ((40, -52), (42, -40), (45.5, -28), (47, -18.5))
 FRONT_UV = ((-0.7, -81.5), (-2.2, -90), (-3.6, -98))
 PATHS = [catmull([XY(u, v) for u, v in MAIN_UV], 0.4), catmull([XY(u, v) for u, v in BRANCH_UV], 0.4), catmull([XY(u, v) for u, v in FRONT_UV], 0.4)]
 PATH_PTS = [q for p in PATHS for q in p]
@@ -442,7 +442,7 @@ def ew(lx, ly, z):
     return (EC[0] + lx, EC[1] + ly)
 
 
-FOOTS.append((EC[0], EC[1] - 2.75, 0.0, 20.0, 15.75))
+FOOTS.append((EC[0], EC[1] - 5.0, 0.0, 20.0, 18.0))
 er = random.Random(9090)
 EB, ES = bedding(er, 150)
 BAY = {1: (-0.8, 0.1)}
@@ -453,7 +453,7 @@ for rect, top, ext, clamp, crown, plants in (
         ((-20.0, -0.65, -9.95, 13.0), 144.0, (False, False, True, True), None, 'rough', (True,) * 4),
         ((9.95, -0.65, 20.0, 13.0), 142.0, (False, True, True, False), None, 'rough', (True,) * 4),
         ((-9.25, -9.2, 9.25, 13.0), 140.0, (True, False, True, False), {0: (-0.8, 0.0)}, 'flat', (False, True, True, True)),
-        ((-9.25, -18.5, 9.25, -1.0), 40.0, (True, True, False, True), {0: (-0.5, 0.3)}, 'flat', (False, False, False, False))):
+        ((-9.25, -23.0, 9.25, -1.0), 40.0, (True, True, False, True), {0: (-0.5, 0.3)}, 'flat', (False, False, False, False))):
     rock_column(ew, rect, EB, ES, top, ext, er, clamp=clamp, crown=crown, plants=plants, tops=crown == 'rough')
 rock_column(ew, (-17.4, -10.4, 17.4, 10.4), EB, ES, 37.0, (False,) * 4, er, crown='flat', clefts=False, tops=False)
 
@@ -552,7 +552,8 @@ Z0, ZT = 40.9, 139.0
 XC = (-8.5, -2.83, 2.83, 8.5)
 YF, YB = -17.7, -9.7                                  # the frame's front and back faces
 SHAFTS = (-5.67, 0.0, 5.67)
-eb('concrete', -9.4, -18.3, 9.4, -9.3, 39.2, Z0)     # the footing on the rock spur
+CY0, CY1 = -22.2, -18.3                               # the cars run outside the frame, in front of it
+eb('concrete', -9.4, -22.8, 9.4, -9.3, 39.2, Z0)     # the footing and the bottom landing on the rock spur
 for x in XC:
     eb('steel', x - 0.45, YF, x + 0.45, YF + 0.9, Z0 - 0.1, ZT + 0.05)
     eb('steel', x - 0.45, YB - 0.9, x + 0.45, YB, Z0 - 0.1, ZT + 0.05)
@@ -569,30 +570,37 @@ for k, zz in enumerate(levels):
         for x in (XC[0], XC[-1]):                     # the sides braced crosswise
             strut('steel', (x - 0.03, YF + 0.5, zz + 0.3), (x - 0.03, YB - 0.5, zz + 5.7), 0.34)
             strut('steel', (x + 0.03, YF + 0.5, zz + 5.7), (x + 0.03, YB - 0.5, zz + 0.3), 0.34)
-        for a, b in zip(XC, XC[1:]):                  # the front braced too, lightly, the cars showing between
-            strut('steel', (a + 0.45, YF + 0.42, zz + 0.35), (b - 0.45, YF + 0.42, zz + 5.65), 0.24)
-            strut('steel', (a + 0.45, YF + 0.48, zz + 5.65), (b - 0.45, YF + 0.48, zz + 0.35), 0.24)
+        for a, b in zip(XC, XC[1:]):                  # the front braced crosswise, the shafts' glass set back behind
+            strut('steel', (a + 0.45, YF + 0.42, zz + 0.35), (b - 0.45, YF + 0.42, zz + 5.65), 0.3)
+            strut('steel', (a + 0.45, YF + 0.48, zz + 5.65), (b - 0.45, YF + 0.48, zz + 0.35), 0.3)
+            eb('glass', a + 0.5, YF + 0.95, b - 0.5, YF + 1.1, zz + 0.36, zz + 5.64)
         for x in (XC[0], XC[-1]):                     # the sides glazed, set back behind the bracing
             gx = 8.0 if x > 0 else -8.1
             eb('glass', gx, YF + 0.95, gx + 0.1, YB - 0.95, zz + 0.32, zz + 5.68)
-for x in SHAFTS:                                      # guide rails
-    for g in (-2.45, 2.45):
-        eb('steel', x + g - 0.13, -15.3, x + g + 0.13, -14.9, Z0, ZT)
+for x in SHAFTS:                                      # each car's pair of guide rails on the frame's front
+    for g in (-1.7, 1.7):
+        eb('steel', x + g - 0.16, CY1 - 0.05, x + g + 0.16, YF + 0.05, Z0, ZT)
+for x in XC:                                          # brackets carrying the upper station out over the cars' landing
+    strut('steel', (x, YF + 0.3, ZT - 7.5), (x, -22.7, ZT - 0.12), 0.4)
 
 
 def car(x, z):
-    """A double-deck glass car: floor, roof with its machinery, the mid-floor band, corner posts and
-    mullions round panes set back from its frame."""
-    eb('car', x - 2.25, -16.75, x + 2.25, -12.9, z, z + 0.4)
-    eb('car', x - 2.25, -16.75, x + 2.25, -12.9, z + 6.4, z + 6.8)
-    eb('steel', x - 1.2, -15.5, x + 1.2, -13.5, z + 6.78, z + 7.5)
-    eb('car', x - 2.3, -16.8, x + 2.3, -12.85, z + 3.25, z + 3.55)
-    for px in (x - 2.1, x + 2.1):
-        for py in (-16.6, -13.05):
-            eb('car', px - 0.15, py - 0.15, px + 0.15, py + 0.17, z + 0.38, z + 6.42)
+    """A double-deck panoramic car running outside the frame: floor and roof slabs, the machinery on
+    its roof, the band at its upper deck, corner posts and mullions round panes set back from its
+    edges, its sling on the two guide rails behind it."""
+    y0, y1 = CY0, CY1
+    eb('car', x - 2.25, y0, x + 2.25, y1, z, z + 0.4)
+    eb('car', x - 2.25, y0, x + 2.25, y1, z + 6.4, z + 6.8)
+    eb('steel', x - 1.2, y0 + 1.2, x + 1.2, y1 - 0.4, z + 6.78, z + 7.4)
+    eb('car', x - 2.3, y0 - 0.05, x + 2.3, y1 - 0.02, z + 3.25, z + 3.55)
+    for px in (x - 2.08, x + 2.08):
+        for py in (y0 + 0.17, y1 - 0.17):
+            eb('car', px - 0.15, py - 0.15, px + 0.15, py + 0.15, z + 0.38, z + 6.42)
     for mx in (x - 0.75, x + 0.75):
-        eb('car', mx - 0.08, -16.62, mx + 0.08, -16.42, z + 0.38, z + 6.42)
-    eb('carGlass', x - 2.05, -16.45, x + 2.05, -13.0, z + 0.36, z + 6.44)
+        eb('car', mx - 0.08, y0 + 0.08, mx + 0.08, y0 + 0.3, z + 0.38, z + 6.42)
+    eb('carGlass', x - 2.05, y0 + 0.28, x + 2.05, y1 - 0.1, z + 0.36, z + 6.44)
+    for g in (-1.7, 1.7):
+        eb('steel', x + g - 0.2, y1 - 0.12, x + g + 0.2, y1 + 0.02, z - 0.6, z + 7.2)
 
 
 for x, z in zip(SHAFTS, (58.0, 89.0, 114.0)):
@@ -612,47 +620,57 @@ def recessed_front(x0, x1, y, z0, z1, piers, role='wall', depth=0.6, mull='steel
         eb(sill_role, a1 - 0.05, y - 0.25, b0 + 0.05, y + 0.05, z0 - 0.02, z0 + 0.14)
 
 
-# the lower station at the cliff's foot
-zg = max(H(EC[0] + x, EC[1] + y) for x in (-10, 0, 10) for y in (-27.5, -23.5, -19.8)) + 0.15
-eb('concrete', -10.5, -28.0, 10.5, -19.4, zg - 1.4, zg + 0.45)
-eb('glass', -9.3, -26.9, 9.3, -19.6, zg + 0.45, zg + 9.1)
+def recessed_west(x, piers, z0, z1, role='wall', depth=0.6, mull='steel', transom=None, sill_role='trim'):
+    """The same for a side facing west, its glass face at x; piers are (y0, y1) spans."""
+    for py0, py1 in piers:
+        eb(role, x - depth - 0.02, py0, x + 0.3, py1, z0, z1)
+    for (a0, a1), (b0, b1) in zip(piers, piers[1:]):
+        mid = (a1 + b0) / 2
+        eb(mull, x - 0.22, mid - 0.09, x + 0.05, mid + 0.09, z0, z1)
+        if transom:
+            eb(mull, x - 0.2, a1 - 0.02, x + 0.05, b0 + 0.02, transom - 0.08, transom + 0.08)
+        eb(sill_role, x - 0.25, a1 - 0.05, x + 0.05, b0 + 0.05, z0 - 0.02, z0 + 0.14)
+
+
+# the lower station at the cliff's foot, in front of the rock spur
+zg = max(H(EC[0] + x, EC[1] + y) for x in (-10, 0, 10) for y in (-32.0, -28.0, -24.3)) + 0.15
+eb('concrete', -10.5, -32.5, 10.5, -23.9, zg - 1.4, zg + 0.45)
+eb('glass', -9.3, -31.4, 9.3, -24.1, zg + 0.45, zg + 9.1)
 FRONT_PIERS = ((-10.1, -9.2), (-5.95, -5.05), (5.05, 5.95), (9.2, 10.1))
+WEST_PIERS = ((-32.1, -31.2), (-28.4, -27.5), (-25.1, -24.1))
 for z0, z1, tr in ((zg + 0.45, zg + 4.5, zg + 3.3), (zg + 5.5, zg + 9.0, None)):
-    recessed_front(-10.1, 10.1, -26.9, z0, z1, FRONT_PIERS, transom=tr)
-eb('wall', -10.15, -27.72, 10.15, -26.6, zg + 4.5, zg + 5.5)          # the band between the floors
-eb('wall', -10.25, -27.82, 10.25, -26.55, zg + 9.0, zg + 10.2)        # the fascia
-eb('trim', -10.5, -28.05, 10.5, -19.5, zg + 10.15, zg + 10.45)        # the roof's edge
-eb('wall', -9.6, -26.7, 9.6, -19.6, zg + 9.05, zg + 10.18)
-for y0, y1 in ((-27.6, -26.7), (-23.9, -23.0), (-20.6, -19.6)):     # the west side: piers, its glass behind
-    eb('wall', -10.12, y0, -9.15, y1, zg + 0.45, zg + 9.02)
-for z0, z1 in ((zg + 0.45, zg + 4.5), (zg + 5.5, zg + 9.0)):
-    for ya, yb in ((-26.7, -23.9), (-23.0, -20.6)):
-        mid = (ya + yb) / 2
-        eb('steel', -9.52, mid - 0.09, -9.2, mid + 0.09, z0, z1)
-        eb('trim', -9.65, ya - 0.05, -9.25, yb + 0.05, z0 - 0.02, z0 + 0.14)
-eb('wall', -10.18, -27.65, -9.1, -19.6, zg + 4.52, zg + 5.48)
-eb('wall', -10.3, -27.75, -9.05, -19.6, zg + 9.02, zg + 10.18)
-eb('trim', -5.6, -31.0, 5.6, -27.3, zg + 4.1, zg + 4.45)              # the entrance canopy on two posts
+    recessed_front(-10.1, 10.1, -31.4, z0, z1, FRONT_PIERS, transom=tr)
+    recessed_west(-9.3, WEST_PIERS, z0 + 0.02, z1 + 0.02, transom=tr)
+eb('wall', -10.15, -32.22, 10.15, -31.1, zg + 4.5, zg + 5.5)          # the band between the floors
+eb('wall', -10.18, -32.15, -9.1, -24.1, zg + 4.52, zg + 5.48)
+eb('wall', -10.25, -32.32, 10.25, -31.05, zg + 9.0, zg + 10.2)        # the fascia
+eb('wall', -10.3, -32.25, -9.05, -24.1, zg + 9.02, zg + 10.18)
+eb('wall', -9.6, -31.2, 9.6, -24.1, zg + 9.05, zg + 10.18)
+eb('trim', -10.5, -32.55, 10.5, -24.0, zg + 10.15, zg + 10.45)        # the roof's edge
+eb('trim', -5.6, -35.5, 5.6, -31.8, zg + 4.1, zg + 4.45)              # the entrance canopy on two posts
 for x in (-5.0, 5.0):
-    eb('steel', x - 0.14, -30.7, x + 0.14, -30.42, zg + 0.3, zg + 4.12)
+    eb('steel', x - 0.14, -35.2, x + 0.14, -34.92, zg + 0.3, zg + 4.12)
 for x in (-1.6, 1.6):                                                   # the doors' frames
-    eb('steel', x - 0.1, -27.12, x + 0.1, -26.85, zg + 0.45, zg + 3.3)
+    eb('steel', x - 0.1, -31.62, x + 0.1, -31.35, zg + 0.45, zg + 3.3)
 for k in range(9):                                                      # the roof's railing
     x = -9.8 + k * 19.6 / 8
-    eb('rail', x - 0.06, -27.9, x + 0.06, -27.78, zg + 10.45, zg + 11.4)
-eb('rail', -9.9, -27.93, 9.9, -27.75, zg + 11.35, zg + 11.48)
+    eb('rail', x - 0.06, -32.4, x + 0.06, -32.28, zg + 10.45, zg + 11.4)
+eb('rail', -9.9, -32.43, 9.9, -32.25, zg + 11.35, zg + 11.48)
 
-# the upper station on the frame, bridged to the clifftop terrace
-eb('wall', -9.4, -18.8, 9.4, -9.9, ZT - 0.1, 140.4)
-eb('glass', -8.6, -18.0, 8.6, -10.0, 140.4, 145.6)
-recessed_front(-9.2, 9.2, -18.0, 140.6, 145.55, ((-9.25, -8.35), (-3.55, -2.65), (2.65, 3.55), (8.35, 9.25)), transom=143.6)
-eb('wall', -9.45, -18.9, 9.45, -9.9, 145.55, 146.7)
-eb('trim', -9.6, -19.05, 9.6, -9.85, 146.65, 146.95)
-eb('trim', -9.45, -18.95, 9.45, -17.55, 140.3, 140.62)
+# the upper station on the frame, out over the cars' top landing, bridged to the clifftop terrace
+UY = -23.2
+eb('wall', -9.4, UY, 9.4, -9.9, ZT - 0.1, 140.4)
+eb('glass', -8.6, UY + 0.8, 8.6, -10.0, 140.4, 145.6)
+recessed_front(-9.2, 9.2, UY + 0.8, 140.6, 145.55, ((-9.25, -8.35), (-3.55, -2.65), (2.65, 3.55), (8.35, 9.25)), transom=143.6)
+recessed_west(-8.6, ((UY + 0.15, UY + 1.05), (-18.9, -18.0), (-14.9, -14.0)), 140.62, 145.53, transom=143.62)
+eb('wall', -9.45, UY - 0.1, 9.45, -9.9, 145.55, 146.7)
+eb('trim', -9.6, UY - 0.25, 9.6, -9.85, 146.65, 146.95)
+eb('trim', -9.45, UY - 0.15, 9.45, UY + 1.25, 140.3, 140.62)
+eb('trim', -9.5, UY - 0.12, -8.15, -10.0, 140.32, 140.6)
 for k in range(9):
     x = -9.3 + k * 18.6 / 8
-    eb('rail', x - 0.06, -18.95, x + 0.06, -18.83, 146.95, 147.9)
-eb('rail', -9.4, -18.98, 9.4, -18.8, 147.85, 147.98)
+    eb('rail', x - 0.06, UY - 0.15, x + 0.06, UY - 0.03, 146.95, 147.9)
+eb('rail', -9.4, UY - 0.18, 9.4, UY, 147.85, 147.98)
 eb('paving', -3.0, -10.3, 3.0, -9.0, 140.0, 140.6)                     # the walk across onto the rock
 eb('paving', -8.4, -9.6, 8.4, 6.0, 139.8, 140.5)                       # the viewing terrace
 TERRACE_RAIL = [(-8.2, -9.4), (-8.2, 5.8), (8.2, 5.8), (8.2, -9.4)]
@@ -718,7 +736,7 @@ flagstones(PATHS[1], 2.4, 12)
 flagstones(PATHS[2], 2.4, 13)
 for x in (-6.0, -2.0, 2.0, 6.0):                                       # the flagged step before the station's doors
     for k in range(3):
-        y = -29.2 - k * 1.1
+        y = -33.7 - k * 1.1
         eb('flag', x - 1.9, y - 0.5, x + 1.9, y + 0.5, H(EC[0] + x, EC[1] + y) - 0.25, zg + 0.12 - k * 0.08)
 
 
@@ -878,7 +896,9 @@ def leafy(x, y, h, r, rr, trunk=True):
 
 ROCK.normal_update()
 BVH = BVHTree.FromBMesh(ROCK)
-finish('Quartz sandstone pillars', ROCK, M['zjRock'], smooth_sides=False)
+ROCK_OB = finish('Quartz sandstone pillars', ROCK, M['zjRock'], smooth_sides=False)
+bev = ROCK_OB.modifiers.new('Weathered edges', 'BEVEL')
+bev.width, bev.segments, bev.limit_method, bev.angle_limit = 0.22 * S, 1, 'ANGLE', math.radians(40.0)
 
 
 def rock_top(x, y, z_hint):
@@ -891,9 +911,9 @@ def rock_top(x, y, z_hint):
 def keep_clear(x, y, z):
     """Nothing grows on the lift, its stations or the terrace."""
     lx, ly = x - EC[0], y - EC[1]
-    if -11.5 < lx < 11.5 and -32.0 < ly < -8.4 and z > 30.0:
+    if -11.5 < lx < 11.5 and -26.0 < ly < -8.4 and z > 30.0:
         return False
-    if -9.5 < lx < 12.0 and -20.0 < ly < 7.5 and z > 120.0:
+    if -9.5 < lx < 12.0 and -24.0 < ly < 7.5 and z > 120.0:
         return False
     return True
 
@@ -944,11 +964,11 @@ def tree_room(x, y, r):
     if foot_gap(x, y) < 0.35 * r:
         return 0.0
     lx, ly = x - EC[0], y - EC[1]
-    if -12.0 < lx < 12.0 and -33.0 < ly < -18.0:
+    if -12.0 < lx < 12.0 and -37.5 < ly < -22.0:
         return 0.0
     u, v = UV(x, y)
-    if 22.0 < u < 58.0 and -36.0 < v < -6.0:                          # low before the lower station
-        return 3.5 if v < -22.0 else 0.0
+    if 26.0 < u < 64.0 and -40.0 < v < -10.0:                         # low before the lower station
+        return 3.5 if v < -27.0 else 0.0
     sv = UV(*STREAM[FLOW.find((x, y, 0.0))[1]].xy)[1]
     if v < sv:                                                          # on the stream's near bank, low
         return 7.0
@@ -957,7 +977,7 @@ def tree_room(x, y, r):
 
 trees = {}
 placed = []
-for k in range(9000):
+for k in range(15000):
     x, y = rng.uniform(-R, R), rng.uniform(-R, R)
     r = rng.uniform(3.2, 5.4)
     cap = tree_room(x, y, r)
@@ -969,7 +989,7 @@ for k in range(9000):
             continue
     key = (int((x + 200) // 10), int((y + 200) // 10))
     near = [t for i in (-1, 0, 1) for j in (-1, 0, 1) for t in trees.get((key[0] + i, key[1] + j), [])]
-    if any(math.hypot(x - tx, y - ty) < 0.72 * (r + tr) for tx, ty, tr in near):
+    if any(math.hypot(x - tx, y - ty) < 0.62 * (r + tr) for tx, ty, tr in near):
         continue
     trees.setdefault(key, []).append((x, y, r))
     h = min(cap, rng.uniform(10.0, 16.0)) if cap > 8.0 else rng.uniform(cap * 0.6, cap)
@@ -984,7 +1004,7 @@ for k in range(140):                                                    # underg
     if PL.r(x, y) > R - 4.5 or wet(x, y) < 1.0 or path_gap(x, y) < 2.3 or on_bridge(x, y, 1.0) or foot_gap(x, y) < 0.5:
         continue
     lx, ly = x - EC[0], y - EC[1]
-    if -12.0 < lx < 12.0 and -33.0 < ly < -18.0:
+    if -12.0 < lx < 12.0 and -37.5 < ly < -22.0:
         continue
     shrub(x, y, H(x, y), rng.uniform(0.8, 1.5), rng)
 
@@ -1009,7 +1029,7 @@ for i in (60, 110, 150, 230, 300, 360, 420, 470, 540):
 for i in (40, 90):
     q = PATHS[1][min(i, len(PATHS[1]) - 1)]
     spots.append((q.x, q.y, H(q.x, q.y) + 0.16))
-for lx, ly in ((-3.0, -30.2), (2.5, -31.0)):
+for lx, ly in ((-3.0, -34.7), (2.5, -35.5)):
     spots.append((EC[0] + lx, EC[1] + ly, zg + 0.1))
 bm_ = ((BR0[0] + BR1[0]) / 2, (BR0[1] + BR1[1]) / 2)
 spots.append((bm_[0] + 0.5, bm_[1], DECK(0.0)))

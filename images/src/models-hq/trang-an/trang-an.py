@@ -1054,8 +1054,4 @@ for role, bm in ROUND.items():
 for k, blobs in enumerate(CROWNS):
     if blobs:
         blob_cloud(f'taCrowns{k}', TONES[k], blobs, subdivisions=2)
-if os.environ.get('TA_CROP'):  # TEMP
-    SCENE.render.use_border = True  # TEMP
-    SCENE.render.use_crop_to_border = True  # TEMP
-    (SCENE.render.border_min_x, SCENE.render.border_min_y, SCENE.render.border_max_x, SCENE.render.border_max_y) = map(float, os.environ['TA_CROP'].split(','))  # TEMP
 render('trang-an')
