@@ -24,7 +24,7 @@ from scenery import _tussock, _block
 from mathutils import Vector, Matrix, noise as mnoise
 
 setup(base=False)
-S = 0.023
+S = 0.024
 OY = 10.0                                              # the tile's middle, in the plan
 PL = Plan(S, origin=(0.0, OY))
 REACH = PL.reach
@@ -159,8 +159,8 @@ GROUND = [meadow, forest_floor, ROCKS[0], water, bank, setts, rough, MATS['path'
 W_MEADOW, W_FOREST, W_ROCK, W_WATER, W_BANK, W_SETTS, W_ROUGH, W_PATH = range(8)
 
 # ------------------------------------------------------------------ the ground: the valley floor, the gorge, the shelf, the slope up to the valve house
-ZL, ZP = 12.0, 28.0                                    # the shelf Vemork stands on; the top of the penstocks
-YS0, YS1 = 22.0, 40.5                                  # the penstocks' slope between them
+ZL, ZP = 12.0, 34.0                                    # the shelf Vemork stands on; the top of the penstocks
+YS0, YS1 = 20.0, 37.0                                  # the penstocks' slope between them
 RIV, NW, TZ = 4.2, 1.4, 0.9                            # the river's half width, the rock face's run, the valley floor
 BX = 34.0                                              # the suspension bridge's line
 HILL = (34.0, -23.0)                                   # the hill across the gorge the bridge lands on
@@ -181,7 +181,7 @@ def shelf(X, Y):
     elif Y < YS1:
         z = ZL + (ZP - ZL) * (Y - YS0) / (YS1 - YS0)
     else:
-        z = ZP + 0.05 * (Y - YS1)
+        z = ZP
     if Y > YS0 - 3.0 and abs(X) > 21.0:
         z += 1.4 * nz(X / 11.0, Y / 11.0, 0.7) * smooth((abs(X) - 21.0) / 6.0) * smooth((Y - YS0 + 3.0) / 4.0)
     return z
@@ -210,7 +210,7 @@ def H(X, Y):
     """The ground's height in metres; whatever stands up comes down to the turf's top over a band inside the rim."""
     h = H0(X, Y)
     r = math.hypot(X, Y - OY)
-    return h * smooth((REACH - 0.6 - r) / (4.0 + 0.6 * h))
+    return h * smooth((REACH - 0.6 - r) / (4.0 + 0.3 * h))
 
 
 def ground_at(y):
@@ -218,19 +218,17 @@ def ground_at(y):
     return shelf(0.0, y)
 
 
-VH = (-15.5, 15.5, 42.5, 49.5)                         # the valve house
+VH = (-15.5, 15.5, 39.5, 46.0)                         # the valve house
 
 
 def in_forest(X, Y):
-    if Y > YS0 - 4.0 and (abs(X) > 20.0 or Y > VH[3] + 2.5) and Y > brink(X) + 2.0:
-        if 13.0 < X < 42.0 and Y < 17.0:
-            return False
-        return abs(X) > 44.0 or Y > YS0 - 4.0 + (0.0 if abs(X) > 20.0 else 99.0) or Y > 16.0
-    if Y > brink(X) + 2.0 and abs(X) > 45.0:
-        return True
-    if hill(X, Y) > 3.0 and Y < yr(X) - RIV and not (abs(X - BX) < 4.5 and Y > -29.0):
-        return True
-    return False
+    if Y > brink(X) + 2.0:
+        return abs(X) > 44.0 or (Y > YS0 + 0.5 and abs(X) > 20.0) or Y > VH[3] + 2.5
+    if Y > yr(X) - RIV - 2.0:
+        return False
+    if abs(X - BX) < 4.5 and Y > -29.0:
+        return False
+    return hill(X, Y) > 3.0 or X < -36.0 or (X > 19.0 and Y < -27.0)
 
 
 def pick(z, nzf, x, y):
@@ -239,10 +237,16 @@ def pick(z, nzf, x, y):
     d = Y - yr(X)
     if abs(d) < RIV + 0.05 and zm < 0.1:
         return W_WATER
+    if d < 0.0:
+        if d > -RIV - 1.9:
+            return W_BANK
+        if nzf < 0.42:
+            return W_ROCK
+        if abs(X - BX) < 1.7 and -36.0 < Y < -19.0:
+            return W_PATH
+        return W_FOREST if in_forest(X, Y) else W_MEADOW
     if nzf < 0.62:
         return W_ROCK
-    if -RIV - 1.9 < d < 0.0:
-        return W_BANK
     if d > 0.0 and zm > ZL - 1.5:
         if Y < YS0 + 0.3 and -44.0 < X < 44.0:
             return W_SETTS
@@ -250,8 +254,6 @@ def pick(z, nzf, x, y):
             return W_ROUGH
         if abs(X) < 19.5 and Y < VH[3] + 2.5:
             return W_PATH
-    if abs(X - BX) < 1.7 and -29.0 < Y < -19.0:
-        return W_PATH
     if in_forest(X, Y):
         return W_FOREST
     return W_MEADOW
@@ -680,16 +682,16 @@ TT = 1.0
 K.box('wall', TX0 + TT, TY0 + TT, TX1, TY1, ZL - 0.8, TE - 0.05)
 plinth(tw_out, ZL - 0.8, ZL + 2.85, off=0.04, gaps={0: (1.85, 5.15)})
 BELL = (ZL + 20.3, ZL + 23.4)
-holes_s = [(0.0, 2.4, ZL + 0.02, ZL + 3.0, 'round'), (0.0, 1.4, ZL + 6.6, ZL + 10.4, 'round'), (0.0, 1.1, ZL + 16.5, ZL + 18.1, 'round'),
+holes_s = [(0.0, 2.4, ZL + 0.2, ZL + 3.0, 'round'), (0.0, 1.4, ZL + 6.6, ZL + 10.4, 'round'), (0.0, 1.1, ZL + 16.5, ZL + 18.1, 'round'),
            (-0.85, 1.15, BELL[0], BELL[1], 'round'), (0.85, 1.15, BELL[0], BELL[1], 'round')]
 holes_w = [(0.0, 1.1, ZL + 16.5, ZL + 18.1, 'round'), (-0.85, 1.15, BELL[0], BELL[1], 'round'), (0.85, 1.15, BELL[0], BELL[1], 'round')]
 ts = pierce('wall', *side(TX0, TY0, TX1, TY1, 'S', 0.02), ZL - 0.8, TE - 0.02, -TT - 0.05, 0.0, holes_s)
 tws = pierce('wall', *side(TX0, TY0, TX1, TY1, 'W', 0.02), ZL - 0.8, TE - 0.02, -TT - 0.05, 0.0, holes_w)
-f_door(ts, 0.0, 2.4, ZL + 0.02, ZL + 3.0, -TT, leaf_top=ZL + 2.95)
+f_door(ts, 0.0, 2.4, ZL + 0.2, ZL + 3.0, -TT, leaf_top=ZL + 2.95)
 f_voussoirs(ts, 0.0, 2.4, ZL + 3.0, long_=0.55, short=0.4, n=11, key=0.7)
 R('trim', ts, -0.05, 0.16, quad(-1.85, ZL - 0.2, -1.2, ZL + 3.0))
 R('trim', ts, -0.05, 0.16, quad(1.2, ZL - 0.2, 1.85, ZL + 3.0))
-K.box('plinth', TX0 + 1.9, TY0 - 1.6, TX1 - 1.9, TY0 + 0.1, ZL - 0.4, ZL + 0.0)            # the step at the door
+K.box('plinth', TX0 + 1.9, TY0 - 1.6, TX1 - 1.9, TY0 + 0.1, ZL - 0.4, ZL + 0.17)            # the step at the door
 f_arch_window(ts, 0.0, 1.4, ZL + 6.6, ZL + 10.4, -TT, 0.0, mullions=1, transom=1.0)
 f_voussoirs(ts, 0.0, 1.4, ZL + 10.4, long_=0.42, short=0.3, n=9, key=0.55)
 for w_ in (ts, tws):
@@ -734,13 +736,13 @@ for uc, ww, z0, z1, shape in gholes:
         R('rtrim', gs, -0.05, 0.16, quad(uc - ww / 2 - 0.3, z1 + 0.02, uc + ww / 2 + 0.3, z1 + 0.45))
     else:
         f_rect_window(gs, uc, ww, z0, z1, -GT, cols=3, rows=4)
-for x in [(GBAYS[k] + GBAYS[k + 1]) / 2 for k in range(5)] + [39.35]:
+for x in [(GBAYS[k] + GBAYS[k + 1]) / 2 for k in range(5)] + [39.5]:
     u = x - gmid
-    wd = 0.32 if x < 39.0 else 0.62
+    wd = 0.32 if x < 39.0 else 0.48
     R('rtrim', gs, -0.05, 0.16, quad(u - wd, ZL + 0.55, u + wd, GE - 1.1))
 for f in range(1, 5):                                  # floor bands
     R('rtrim', gs, -0.05, 0.1, quad(21.05 - gmid, ZL + 3.6 * f + 0.4, GX1 + 0.02 - gmid, ZL + 3.6 * f + 0.62))
-K.box('concrete', GBAYS[2] - 1.8, GY0 - 1.7, GBAYS[2] + 1.8, GY0 + 0.1, ZL - 0.4, ZL + 0.6)   # the loading dock
+K.box('concrete', GBAYS[2] - 1.8, GY0 - 1.7, GBAYS[2] + 1.8, GY0 + 0.1, ZL - 0.4, ZL + 0.62)   # the loading dock
 ring_band('rtrim', gx, GE - 1.05, GE - 0.75, -0.05, 0.2)
 ring_band('rtrim', gx, GE - 0.6, GE - 0.2, -0.05, 0.55)
 ring_band('rtrim', gx, GE - 0.2, GE, -0.05, 0.7)
@@ -798,19 +800,24 @@ def zc(y):
 
 
 DIR = (0.0, YS1 - YS0, ZP - ZL)
+YM = (YS0 + YS1) / 2
+ANCH = [(YS0 - 1.2, YS0 + 1.4), (YM - 1.0, YM + 1.0), (YS1 - 1.1, YS1 + 1.1)]
+COLLARS = [(15.05, True), (16.4, False), (YS0 - 2.4, False), (VH[2] - 0.05, True)] + [(y, True) for ab in ANCH for y in ab]
+for a, b in ((ANCH[0][1], ANCH[1][0]), (ANCH[1][1], ANCH[2][0])):
+    COLLARS += [(a + (b - a) * f, False) for f in (0.33, 0.67)]
+SADDLES = [17.7] + [a + (b - a) * f for a, b in ((ANCH[0][1], ANCH[1][0]), (ANCH[1][1], ANCH[2][0])) for f in (0.16, 0.5, 0.84)]
 for k, x in enumerate(PIPES):
-    tube(f'rjPenstock{k}', MATS['pipe'], [T(x, 43.8, ZP + 1.6), T(x, YS1, ZP + 1.6), T(x, YS0, ZL + 1.6), T(x, 14.6, ZL + 1.6)], PR * S, resolution=4)
-    for y, big in ((16.4, False), (19.4, False), (24.4, False), (26.7, False), (29.3, False), (33.8, False), (36.1, False), (38.3, False),
-                   (15.05, True), (20.8, True), (23.4, True), (30.6, True), (32.6, True), (39.4, True), (41.6, True), (42.45, True)):
+    tube(f'rjPenstock{k}', MATS['pipe'], [T(x, VH[2] + 1.3, ZP + 1.6), T(x, YS1, ZP + 1.6), T(x, YS0, ZL + 1.6), T(x, 14.6, ZL + 1.6)], PR * S, resolution=4)
+    for y, big in COLLARS:
         ax = DIR if YS0 < y < YS1 else 'y'
         cyl('collar', x, y, zc(y), ax, 1.12 if big else 1.02, 0.42 if big else 0.26, segs=24)
-    for ys in (18.0, 25.4, 28.0, 35.0, 37.2):        # the saddles: a cradle under each pipe, sheared to its slope
+    for ys in SADDLES:                                 # the saddles: a cradle under each pipe, sheared to its slope
         prof = [(-1.05, -2.3), (1.05, -2.3), (1.05, -0.32)] + [(0.94 * math.cos(math.radians(a)), 0.94 * math.sin(math.radians(a)))
                                                               for a in range(-20, -165, -12)] + [(-1.05, -0.32)]
         y0, y1 = ys - 0.42, ys + 0.42
         bm = K.bm('concrete')
         add_prism(bm, [bm.verts.new(PL.p(x + px, y0, zc(y0) + pz)) for px, pz in prof], [bm.verts.new(PL.p(x + px, y1, zc(y1) + pz)) for px, pz in prof])
-for ya, yb in ((20.8, 23.4), (30.6, 32.6), (39.4, 41.6)):   # the anchor blocks across all ten at the bends
+for ya, yb in ANCH:                                    # the anchor blocks across all ten at the bends
     prof = [(ya, ground_at(ya) - 0.7), (yb, ground_at(yb) - 0.7), (yb, zc(yb) + 1.2), (yb - 0.45, zc(yb - 0.45) + 1.55),
             ((ya + yb) / 2, zc((ya + yb) / 2) + 1.62), (ya + 0.45, zc(ya + 0.45) + 1.55), (ya, zc(ya) + 1.2)]
     K.prism_x('concrete', PIPES[0] - 1.9, PIPES[-1] + 1.9, prof)
@@ -819,34 +826,34 @@ SX0, SX1 = -18.4, -16.9                                # the stair beside the pi
 for k in range(NSTEP):
     y0 = YS0 + (YS1 - YS0) * k / NSTEP
     y1 = YS0 + (YS1 - YS0) * (k + 1) / NSTEP
-    K.box('concrete', SX0, y0, SX1, y1 + 0.02, ground_at(y0) - 0.5, ZL + (ZP - ZL) * (k + 1) / NSTEP)
+    K.box('concrete', SX0, y0, SX1, y1, ground_at(y0) - 0.5, ZL + (ZP - ZL) * (k + 1) / NSTEP)
 for k in range(0, NSTEP + 1, 4):
     y = YS0 + (YS1 - YS0) * k / NSTEP
     K.box('iron', SX1 - 0.12, y - 0.06, SX1, y + 0.06, ground_at(y) - 0.1, ground_at(y) + 1.15)
 rod('iron', (SX1 - 0.06, YS0, ZL + 1.15), (SX1 - 0.06, YS1, ZP + 1.15), 0.1, 0.1)
 
 # ---- the valve house at the top: granite, its arched windows over the pipes, the door, the slate roof
-vh = rect_pts(*VH[:2], *VH[2:]) if False else [(VH[0], VH[2]), (VH[1], VH[2]), (VH[1], VH[3]), (VH[0], VH[3])]
-VT, VE = 0.9, ZP + 7.2
+vh = [(VH[0], VH[2]), (VH[1], VH[2]), (VH[1], VH[3]), (VH[0], VH[3])]
+VT, VE = 0.9, ZP + 6.8
 vmid = 0.0
 K.box('wall', VH[0] + VT, VH[2] + VT, VH[1], VH[3], ZP - 0.8, VE - 0.05)
-plinth(vh, ZP - 0.8, ZP + 1.1, gaps={3: (2.45, 4.55)})
+plinth(vh, ZP - 0.8, ZP + 1.1, gaps={3: ((VH[3] - VH[2]) / 2 - 1.05, (VH[3] - VH[2]) / 2 + 1.05)})
 VWIN = [-12.5 + 5.0 * k for k in range(6)]
-vs_ = pierce('wall', *side(VH[0], VH[2], VH[1], VH[3], 'S', 0.02), ZP + 0.9, VE - 0.02, -VT - 0.05, 0.0, [(x, 1.6, ZP + 3.0, ZP + 5.0, 'round') for x in VWIN])
-vw = pierce('wall', *side(VH[0], VH[2], VH[1], VH[3], 'W', 0.02), ZP - 0.8, VE - 0.02, -VT - 0.05, 0.0, [(0.0, 1.8, ZP + 0.05, ZP + 2.7, 'round')])
+vs_ = pierce('wall', *side(VH[0], VH[2], VH[1], VH[3], 'S', 0.02), ZP + 0.9, VE - 0.02, -VT - 0.05, 0.0, [(x, 1.7, ZP + 3.1, ZP + 5.1, 'round') for x in VWIN])
+vw = pierce('wall', *side(VH[0], VH[2], VH[1], VH[3], 'W', 0.02), ZP - 0.8, VE - 0.02, -VT - 0.05, 0.0, [(0.0, 1.8, ZP + 0.2, ZP + 2.7, 'round')])
 for x in VWIN:
-    f_arch_window(vs_, x, 1.6, ZP + 3.0, ZP + 5.0, -VT, 0.0, mullions=2, transom=0.75)
-    f_voussoirs(vs_, x, 1.6, ZP + 5.0, long_=0.4, short=0.3, n=9, key=0.5)
-f_door(vw, 0.0, 1.8, ZP + 0.05, ZP + 2.7, -VT, leaf_top=ZP + 2.65)
+    f_arch_window(vs_, x, 1.7, ZP + 3.1, ZP + 5.1, -VT, 0.0, mullions=2, transom=0.75)
+    f_voussoirs(vs_, x, 1.7, ZP + 5.1, long_=0.4, short=0.3, n=9, key=0.5)
+f_door(vw, 0.0, 1.8, ZP + 0.2, ZP + 2.7, -VT, leaf_top=ZP + 2.65)
 f_voussoirs(vw, 0.0, 1.8, ZP + 2.7, long_=0.45, short=0.32, n=11, key=0.55)
-K.box('plinth', VH[0] - 1.3, 44.9, VH[0] + 0.1, 47.1, ZP - 0.5, ZP + 0.0)
+K.box('plinth', VH[0] - 1.3, (VH[2] + VH[3]) / 2 - 1.1, VH[0] + 0.1, (VH[2] + VH[3]) / 2 + 1.1, ZP - 0.5, ZP + 0.17)
 for x in (VH[0], VH[1]):
     sx = -1 if x < 0 else 1
     quoins(x, VH[2], sx, -1, ZP + 1.12, VE - 1.1, step=0.75)
 entablature(vh, VE, 0.72, dentil_edges=(0, 3))
 hip_slate(VH[0], VH[2], VH[1], VH[3], VE, 3.4, over=0.95, course=0.55)
 for x in (-9.0, 9.0):
-    K.chimney(x, 47.6, VE + 1.2, 3.0, w=0.9, role='wall', cap='trim')
+    K.chimney(x, VH[3] - 1.9, VE + 1.2, 3.0, w=0.9, role='wall', cap='trim')
 
 
 # ================================================================== the gorge: the rock face under the shelf, the talus, boulders and white water
@@ -993,14 +1000,14 @@ emit('rjStones', BV, BF, STONES, BI)
 blob_cloud('rjFoam', MATS['foam'], FOAM, subdivisions=1)
 
 # ================================================================== the suspension bridge across the gorge
-DECK = ZL + 0.45
+DECK = ZL + 0.3
 BY_S, BY_N = -21.2, -5.2
 TW_S, TW_N = -19.7, -6.6
 TOP = DECK + 7.0
 AN_S, AN_N = -25.0, -3.1
 HALF, LEG = 1.6, 1.95
-K.box('concrete', BX - 2.4, BY_S - 0.4, BX + 2.4, -18.6, ZL - 1.2, DECK - 0.58)
-K.box('concrete', BX - 2.4, -7.2, BX + 2.4, BY_N + 0.4, ZL - 1.2, DECK - 0.58)
+K.box('concrete', BX - 2.4, BY_S - 0.4, BX + 2.4, -18.6, ZL - 1.2, DECK - 0.16)
+K.box('concrete', BX - 2.4, -7.2, BX + 2.4, BY_N + 0.4, ZL - 1.2, DECK - 0.16)
 for s_ in (-1, 1):
     x = BX + s_ * HALF
     K.box('steel', x - 0.1, BY_S, x + 0.1, BY_N, DECK - 0.62, DECK + 0.14)
@@ -1043,8 +1050,9 @@ for s_ in (-1, 1):
         y += 1.0
 
 # ================================================================== the railway on the valley floor, its train and buffer stop
-RY = -26.0
-RX0, RX1 = -70.0, 17.6
+RY = -41.0
+RX0, RX1 = -26.5, 26.5
+DXT = 8.0                                              # the train's place along the track
 
 
 def track_piece(role, xa, xb, ya, yb, za, zb):
@@ -1057,7 +1065,7 @@ def track_piece(role, xa, xb, ya, yb, za, zb):
     lo, hi = [], []
     for x, y in pts:
         X, Y = x / S, y / S + OY
-        g = H(X, RY)
+        g = TZ
         lo.append(bm.verts.new(PL.p(X, Y, g + za)))
         hi.append(bm.verts.new(PL.p(X, Y, g + zb)))
     add_prism(bm, lo, hi)
@@ -1066,7 +1074,7 @@ def track_piece(role, xa, xb, ya, yb, za, zb):
 x = RX0
 while x < RX1:
     xb = min(RX1, x + 0.72)
-    track_piece('ballast', x, xb, RY - 2.2, RY + 2.2, -0.3, 0.12)
+    track_piece('ballast', x, xb, RY - 2.2, RY + 2.2, -1.1, 0.12)
     track_piece('ballast', x, xb, RY - 1.75, RY + 1.75, 0.1, 0.42)
     track_piece('sleeper', x + 0.2, x + 0.48, RY - 1.3, RY + 1.3, 0.38, 0.6)
     for s_ in (-1, 1):
@@ -1076,15 +1084,18 @@ while x < RX1:
         track_piece('rail', x, xb, yc_ - 0.065, yc_ + 0.065, 0.74, 0.84)
     x = xb
 g = TZ
-K.box('concrete', RX1, RY - 1.9, RX1 + 1.3, RY + 1.9, g - 0.3, g + 1.25)              # the buffer stop
-K.box('sleeper', RX1 - 0.25, RY - 1.6, RX1 + 0.02, RY + 1.6, g + 1.05, g + 1.55)
+for xe, sg in ((RX0, -1), (RX1, 1)):                  # the buffer stops at both ends of the siding
+    xa, xb = sorted((xe, xe + sg * 1.3))
+    K.box('concrete', xa, RY - 1.9, xb, RY + 1.9, g - 1.1, g + 1.25)
+    xa, xb = sorted((xe - sg * 0.25, xe + sg * 0.02))
+    K.box('sleeper', xa, RY - 1.6, xb, RY + 1.6, g + 1.05, g + 1.55)
 RT = g + 0.84                                          # the rails' top
 
 
 def wheelset(x):
     for s_ in (-1, 1):
-        cyl('wheel', x, RY + s_ * 0.75, RT + 0.47, 'y', 0.47, 0.13, segs=18)
-        cyl('wheel', x, RY + s_ * 0.88, RT + 0.47, 'y', 0.16, 0.16, segs=10)
+        cyl('wheel', x, RY + s_ * 0.75, RT + 0.48, 'y', 0.47, 0.13, segs=18)
+        cyl('wheel', x, RY + s_ * 0.88, RT + 0.48, 'y', 0.16, 0.16, segs=10)
 
 
 def buffers(x, sgn):
@@ -1100,17 +1111,17 @@ def arc_roof(role, x0, x1, y0, y1, z, rise_, n=10):
 
 
 # the electric locomotive: its box cab body with recessed windows, doors and louvres, the pantographs, the bogies
-LO0, LO1 = -1.4, 10.6
+LO0, LO1 = -1.4 + DXT, 10.6 + DXT
 BY0, BY1 = RY - 1.45, RY + 1.45
 ZB0, ZB1 = RT + 1.0, RT + 3.75
 K.box('under', LO0 + 0.25, RY - 1.2, LO1 - 0.25, RY + 1.2, RT + 0.55, ZB0 + 0.04)
 K.box('loco', LO0 + 0.3, BY0 + 0.25, LO1, BY1, ZB0, ZB1)
-lholes = [(-5.4, 0.9, ZB0 + 1.55, ZB0 + 2.45, 'rect'), (5.4, 0.9, ZB0 + 1.55, ZB0 + 2.45, 'rect'),
-          (-4.2, 0.75, ZB0 + 0.25, ZB0 + 2.45, 'rect'), (4.2, 0.75, ZB0 + 0.25, ZB0 + 2.45, 'rect'),
+lholes = [(-5.0, 0.9, ZB0 + 1.55, ZB0 + 2.45, 'rect'), (5.0, 0.9, ZB0 + 1.55, ZB0 + 2.45, 'rect'),
+          (-3.9, 0.75, ZB0 + 0.25, ZB0 + 2.45, 'rect'), (3.9, 0.75, ZB0 + 0.25, ZB0 + 2.45, 'rect'),
           (-1.75, 1.3, ZB0 + 1.3, ZB0 + 2.3, 'rect'), (0.0, 1.3, ZB0 + 1.3, ZB0 + 2.3, 'rect'), (1.75, 1.3, ZB0 + 1.3, ZB0 + 2.3, 'rect')]
-lw = pierce('loco', *side(LO0, BY0, LO1, BY1, 'S', 0.0), ZB0, ZB1, -0.3, 0.0, lholes)
+lw = pierce('loco', *side(LO0, BY0, LO1, BY1, 'S', 0.02), ZB0, ZB1, -0.3, 0.0, lholes)
 for uc, ww, z0, z1, shape in lholes:
-    if abs(uc) > 5.0:
+    if abs(uc) > 4.5:
         R('glass', lw, -0.28, -0.22, quad(uc - ww / 2 - 0.02, z0 - 0.02, uc + ww / 2 + 0.02, z1 + 0.02))
         R('bar', lw, -0.27, -0.12, band_u(uc, ww + 0.02, ww - 0.16, z0 - 0.02, z1 + 0.02, z1 - 0.08, 'rect'))
     elif abs(uc) > 3.0:
@@ -1123,14 +1134,13 @@ for uc, ww, z0, z1, shape in lholes:
         while z < z1 - 0.1:
             R('loco', lw, -0.28, -0.06, quad(uc - ww / 2, z, uc + ww / 2, z + 0.09))
             z += 0.2
-lwe = pierce('loco', *side(LO0, BY0, LO1, BY1, 'W', 0.0), ZB0, ZB1, -0.3, 0.0, [(-0.72, 0.95, ZB0 + 1.55, ZB0 + 2.45, 'rect'), (0.72, 0.95, ZB0 + 1.55, ZB0 + 2.45, 'rect')])
+lwe = pierce('loco', *side(LO0, BY0, LO1, BY1, 'W', 0.02), ZB0, ZB1, -0.3, 0.0, [(-0.72, 0.95, ZB0 + 1.55, ZB0 + 2.45, 'rect'), (0.72, 0.95, ZB0 + 1.55, ZB0 + 2.45, 'rect')])
 for uc in (-0.72, 0.72):
     R('glass', lwe, -0.28, -0.22, quad(uc - 0.5, ZB0 + 1.53, uc + 0.5, ZB0 + 2.47))
     R('bar', lwe, -0.27, -0.12, band_u(uc, 0.97, 0.8, ZB0 + 1.53, ZB0 + 2.47, ZB0 + 2.38, 'rect'))
 for s_ in (-1, 1):
     K.blob('lampGlass', LO0 - 0.05, RY + s_ * 1.0, ZB0 + 0.55, 0.18)
 K.blob('lampGlass', LO0 - 0.05, RY, ZB1 - 0.3, 0.16)
-R('loco', lw, -0.02, 0.06, quad(-6.0, ZB0 + 0.85, 6.0, ZB0 + 0.95))
 arc_roof('roofg', LO0 + 0.15, LO1 + 0.1, BY0 - 0.08, BY1 + 0.08, ZB1, 0.42)
 for px in (1.8, 7.4):                                  # the diamond pantographs on their insulators
     zr = ZB1 + 0.42
@@ -1164,7 +1174,7 @@ def wagon(x0, x1, role):
     K.box(role, x0 + 0.25, RY - 1.4, x1 - 0.25, RY + 1.4, RT + 1.02, RT + 3.45)
     w = frame((x0 + 0.25, RY - 1.4), (x1 - 0.25, RY - 1.4))
     L = w[4]
-    for u in (-L / 2 + 0.08, -L / 2 + L / 4, L / 4 - 0.0 + L / 4 - 0.0 - L / 4, L / 2 - 0.08):
+    for u in (-L / 2 + 0.08, -L / 4, L / 4, L / 2 - 0.08):
         R('under', w, -0.02, 0.07, quad(u - 0.08, RT + 1.02, u + 0.08, RT + 3.45))
     R(role, w, -0.02, 0.07, quad(-0.95, RT + 1.12, 0.95, RT + 3.3))
     for u0, u1 in ((-0.95, 0.95),):
@@ -1188,8 +1198,8 @@ def wagon(x0, x1, role):
         buffers(xe, sg)
 
 
-for x0, x1, role in ((-11.3, -2.6, 'wagonA'), (-21.0, -12.3, 'wagonB'), (-30.7, -22.0, 'wagonC')):
-    wagon(x0, x1, role)
+for x0, x1, role in ((-11.18, -2.48, 'wagonA'), (-20.96, -12.26, 'wagonB'), (-30.74, -22.04, 'wagonC')):
+    wagon(x0 + DXT, x1 + DXT, role)
 
 
 # ================================================================== the workers' houses with their gardens
@@ -1214,13 +1224,20 @@ def house_window(w, uc, ww, z0, z1, back):
     """A house window: its white frame and sill standing out, a little hood over it, the glass at the back of the
     reveal in its sash with a cross of glazing bars."""
     hw = ww / 2
-    R('glass' if False else 'hglass', w, back - 0.03, back + 0.03, quad(uc - hw - 0.02, z0 - 0.02, uc + hw + 0.02, z1 + 0.02))
+    R('hglass', w, back - 0.03, back + 0.03, quad(uc - hw - 0.02, z0 - 0.02, uc + hw + 0.02, z1 + 0.02))
     R('htrim', w, back - 0.02, back + 0.1, band_u(uc, ww + 0.02, ww - 0.2, z0 - 0.02, z1 + 0.02, z1 - 0.1, 'rect'))
     R('htrim', w, back, back + 0.1, quad(uc - 0.06, z0, uc + 0.06, z1))
     R('htrim', w, back, back + 0.1, quad(uc - hw, z0 + (z1 - z0) * 0.58 - 0.06, uc + hw, z0 + (z1 - z0) * 0.58 + 0.06))
     R('htrim', w, -0.04, 0.08, band_u(uc, ww + 0.36, ww + 0.02, z0 - 0.02, z1 + 0.18, z1 + 0.02, 'rect'))
     R('htrim', w, back - 0.02, 0.17, quad(uc - hw - 0.24, z0 - 0.16, uc + hw + 0.24, z0 + 0.04))
     R('htrim', w, -0.04, 0.2, quad(uc - hw - 0.3, z1 + 0.18, uc + hw + 0.3, z1 + 0.32))
+
+
+def shell(a0, a1, z0, ridge, z1, courses, lip, th=0.3):
+    """A gable roof's end profile as a shell `th` thick under its coursed slates, so the gable walls show under it."""
+    pts = coursed_profile(a0, a1, z0, ridge, z1, courses, lip)
+    run = abs(ridge - a0)
+    return pts + [(ridge, z1 - th * math.hypot(run, z1 - z0) / run)]
 
 
 def house(x0, x1, y0, y1, paint):
@@ -1249,13 +1266,11 @@ def house(x0, x1, y0, y1, paint):
     half = (y1 - y0) / 2
     gable_face(paint, hw_, he - 0.02, he + rise_ - 0.35, half, -ht - 0.05, 0.0, (0.8, he + 0.75, he + 1.75))
     house_window(hw_, 0.0, 0.8, he + 0.75, he + 1.75, -ht)
-    K.solid(paint, [(x1 - ht - 0.02, y0), (x1, y0), (x1, y1), (x1 - ht - 0.02, y1)], he - 0.1, he)
-    K.prism_y(paint, y0 + 0.02, y1 - 0.02, [(x1 - 0.32, he - 0.05), (x1 - 0.02, he - 0.05), (x1 - 0.02, he + rise_ - 0.6)]) if False else None
     K.prism_x(paint, x1 - 0.32, x1 - 0.02, [(y0 + 0.02, he - 0.05), (y1 - 0.02, he - 0.05), ((y0 + y1) / 2, he + rise_ - 0.35)])
     for w_, uu in ((hs, (x1 - x0) / 2 - 0.13), (hs, -(x1 - x0) / 2 + 0.13), (hw_, (y1 - y0) / 2 - 0.13)):
         R('htrim', w_, -0.04, 0.07, quad(uu - 0.13, g_ + 0.5, uu + 0.13, he))
     ring_band('htrim', out, he - 0.3, he - 0.02, -0.06, 0.1)
-    K.prism_x('hroof', x0 - 0.45, x1 + 0.45, coursed_profile(y0 - 0.55, y1 + 0.55, he - 0.2, (y0 + y1) / 2, he + rise_, 7, 0.14))
+    K.prism_x('hroof', x0 - 0.45, x1 + 0.45, shell(y0 - 0.55, y1 + 0.55, he - 0.2, (y0 + y1) / 2, he + rise_, 7, 0.14))
     rod('lead', (x0 - 0.45, (y0 + y1) / 2, he + rise_ + 0.08), (x1 + 0.45, (y0 + y1) / 2, he + rise_ + 0.08), 0.3, 0.24)
     for xe in (x0 - 0.5, x1 + 0.5):                    # white bargeboards up the gables
         yc_ = (y0 + y1) / 2
@@ -1274,8 +1289,8 @@ def house(x0, x1, y0, y1, paint):
 
 
 HOUSES = [(-33.0, -24.0), (-20.0, -11.0), (-7.0, 2.0), (6.0, 15.0)]
-HY_0, HY_1 = -36.5, -29.6
-FY = -39.4                                             # the garden fence
+HY_0, HY_1 = -31.2, -24.3
+FY = -35.4                                             # the garden fence
 doors = []
 for k, (x0, x1) in enumerate(HOUSES):
     doors.append(house(x0, x1, HY_0, HY_1, f'h{(k + 1) % 4}'))
@@ -1331,7 +1346,7 @@ for x in range(21, 41, 3):
     for z in range(1, 24, 4):
         SAMPLES.append((float(x), GY0 - 0.7, ZL + z))
 for x in (-14.0, -7.0, 0.0, 7.0, 14.0):
-    for y in range(15, 44, 3):
+    for y in range(15, int(VH[2]) + 1, 3):
         SAMPLES.append((x, float(y), zc(y) + 0.5))
 for x in range(-15, 16, 5):
     for z in (1.0, 4.0, 7.0, 10.0):
@@ -1412,6 +1427,10 @@ def busy(X, Y):
         return True
     if abs(X - BX) < 4.5 and -29.5 < Y < -18.0:
         return True
+    if RX0 - 2.5 < X < RX1 + 2.5 and RY - 3.0 < Y < RY + 3.2:
+        return True
+    if -36.0 < X < 17.5 and FY - 0.6 < Y < HY_1 + 1.0:
+        return True
     return False
 
 
@@ -1421,13 +1440,15 @@ grid_ = {}
 for _ in range(26000):
     X, Y = tr.uniform(-64.0, 64.0), tr.uniform(-56.0, 75.0)
     r0 = PL.r(X, Y)
-    if r0 > REACH - 3.5 or not in_forest(X, Y) or busy(X, Y):
+    if r0 > REACH - 1.2 or not in_forest(X, Y) or busy(X, Y):
         continue
     if nz(X / 9.0, Y / 9.0, 4.4) > 0.38:              # glades
         continue
     birchy = nz(X / 13.0, Y / 13.0, 9.1) > 0.12
     h = tr.uniform(7.0, 10.0) if birchy else tr.uniform(9.5, 14.5)
     h *= 0.75 + 0.25 * smooth((REACH - 2.0 - r0) / 8.0)
+    if r0 + 0.27 * h > REACH - 0.6:
+        continue
     gx_, gy_ = int(X // 4), int(Y // 4)
     sp = 2.3 if not birchy else 2.6
     if any(math.hypot(X - ox, Y - oy) < sp for i in (-1, 0, 1) for j in (-1, 0, 1) for ox, oy in grid_.get((gx_ + i, gy_ + j), ())):
@@ -1443,11 +1464,11 @@ for _ in range(26000):
         spruce(X, Y, h, tr, tone)
     placed.append((X, Y))
 print('TREES', len(placed))
-for X, Y, h in ((-37.2, -33.0, 8.5), (-36.0, -30.6, 7.2), (-22.0, -32.6, 8.0), (-9.0, -33.4, 7.6), (4.0, -32.2, 8.2), (18.6, -33.5, 8.6),
-                (20.2, -30.8, 7.4), (-14.0, -43.5, 7.8), (-16.0, -45.2, 6.8), (8.0, -43.0, 7.6), (-30.0, -42.6, 7.0), (-46.0, -30.0, 8.0)):
+for X, Y, h in ((-37.5, -28.5, 8.5), (-36.6, -25.6, 7.2), (-22.0, -22.6, 8.0), (-9.0, -22.4, 7.6), (4.0, -22.8, 8.2), (18.0, -29.5, 8.6),
+                (20.6, -33.2, 7.4), (23.0, -30.6, 8.0), (-30.0, -36.8, 7.0), (-38.5, -34.0, 7.8), (17.8, -25.8, 7.0)):
     if PL.r(X, Y) < REACH - 3.5 and not blocks_view(X, Y, 0.2 * h, TZ + h):
         birch(X, Y, h, tr, tr.randrange(3), z=TZ)
-for X, Y, h in ((-47.5, -33.0, 11.0), (-50.0, -29.5, 12.0), (-44.0, -37.0, 10.0)):
+for X, Y, h in ((-43.0, -31.0, 11.0), (-45.5, -27.5, 12.0), (-41.0, -35.5, 10.0)):
     if PL.r(X, Y) < REACH - 3.5 and not blocks_view(X, Y, 0.2 * h, H(X, Y) + h):
         spruce(X, Y, h, tr, tr.randrange(3))
 SPRUCE_MATS = [material(f'rjSpruce{k}', c, 0.88, vary=v, vary_scale=1.0 / (1.6 * S), bump=0.4, bump_scale=1.0 / (0.25 * S))
@@ -1500,12 +1521,12 @@ emit('rjOutcrops', RV, RF, STONES, RI)
 
 # ================================================================== people
 spots = [(-20.0, brink(-20.0) + 1.6, ZL), (-6.0, brink(-6.0) + 1.8, ZL), (5.5, brink(5.5) + 1.5, ZL), (24.0, brink(24.0) + 2.0, ZL),
-         (-36.5, brink(-36.5) + 1.9, ZL), (BX - 0.6, -12.0, DECK), (BX + 0.5, -15.5, DECK), (-6.0, 41.2, ZP + 0.04), (7.5, 41.0, ZP + 0.03),
-         (-17.65, 30.3, ZL + (ZP - ZL) * 15 / NSTEP), (-22.0, FY - 1.2, TZ), (-4.5, HY_1 + 1.0, TZ), (5.0, FY - 1.6, TZ),
-         (-12.5, RY - 3.3, TZ), (13.0, RY - 2.9, TZ), (-27.0, FY - 2.2, TZ)]
+         (-36.5, brink(-36.5) + 1.9, ZL), (BX - 0.6, -12.0, DECK), (BX + 0.5, -15.5, DECK), (-17.6, VH[2] + 1.6, ZP), (17.2, VH[2] + 1.0, ZP),
+         (-17.65, YS0 + (YS1 - YS0) * 15.5 / NSTEP, ZL + (ZP - ZL) * 16 / NSTEP), (-22.0, FY + 1.0, TZ), (-4.5, FY - 1.6, TZ), (5.0, FY + 1.2, TZ),
+         (-24.5, RY + 2.9, TZ), (21.5, RY + 2.6, TZ), (-27.0, FY - 1.4, TZ)]
 K.people(spots, PL.people_scale(1.5), seed=1911)
 
-K.build({**MATS, 'foam': MATS['foam']})
+K.build(MATS)
 Rz = Matrix.Rotation(ROT, 4, 'Z')
 for ob in [land] + list(set(bpy.data.objects) - BEFORE):
     ob.matrix_world = Rz @ ob.matrix_world

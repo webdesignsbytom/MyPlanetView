@@ -113,7 +113,7 @@ MATS = {
     'mast': material('vnMast', '#8c6c4a', 0.6),
     'band': cavity(ashlar('vnBand', '#e8e3d7', '#c9c2b2', '#dfd9cb', 1.0, 0.5, S), 0.01, 0.6),
     'pole': striped('vnPole', ['#f1eee7', '#2c5896'], 'Z', 0.314 / (0.55 * S)),
-    'porphyry': marble('vnPorphyry', '#6e4a52', '#62414a'),
+    'granite': marble('vnGranite', '#9a948d', '#86807a', rough=0.45),
 }
 MATS['domeLead'] = banded(material('vnDomeLead', '#97a0a5', 0.42, vary='#8b9499', vary_scale=1.0 / (3.0 * S), metallic=0.3),
                           'Z', 0.314 / (1.3 * S), strength=0.25)
@@ -300,7 +300,7 @@ def rod(role, a, b, w, h):
 
 # ------------------------------------------------------------------ statues, filled in from the sourced scans at the end
 STATUES = []                                          # (kind, x, y, z, height, turn, slim, squash)
-SPAN = {'saint': 0.45, 'angel': 0.78, 'gilt': 0.78, 'mark': 0.6, 'horse': 2.0, 'lion': 1.5, 'lionGilt': 1.5}
+SPAN = {'saint': 0.45, 'angel': 0.78, 'gilt': 0.78, 'mark': 0.6, 'horse': 2.0, 'lion': 1.5, 'lionGilt': 1.5, 'lionBronze': 1.5}
 
 
 def statue(x, y, z, h, facing, kind='saint', fit=None, squash=1.0):
@@ -395,7 +395,9 @@ def course_roof(role, outer, inner, ze, run, rise_, n, lip=0.13):
     def rings(f, dz):
         z = ze + rise_ * f + dz
         o = [bm.verts.new(PL.p(px, py, z)) for px, py in rect_ring(*outer, -run * f)]
-        i = [bm.verts.new(PL.p(px, py, z)) for px, py in rect_ring(*inner, run * f)] if inner else None
+        i = None
+        if inner:
+            i = [bm.verts.new(PL.p(px, py, z)) for px, py in rect_ring(*inner, run * f)]
         return o, i
     top = 1.0 - 0.15 / run
     for k in range(n):
@@ -608,7 +610,7 @@ def portico_back(x, y, nx, ny, hl, cols, bay, lo, hi, flo, fhi):
         uc = (cols[k] + cols[k + 1]) / 2
         if lo + 1.6 < uc < hi - 1.6:
             (doors if k % 3 == 1 else wins).append(uc)
-    pierced('back', xb, yb, nx, ny, -0.6, 0.0, quad(lo, -0.2, hi, Z_A), [outline(u, 1.7, 0.0, 3.3, 'round', 0.24) for u in doors]
+    pierced('back', xb, yb, nx, ny, -0.6, 0.0, quad(lo, -0.3, hi, Z_A), [outline(u, 1.7, 0.0, 3.3, 'round', 0.24) for u in doors]
             + [outline(u, 1.2, 2.2, 3.6, 'round', FW) for u in wins])
     for u in doors:
         door(xb, yb, nx, ny, 0.6, u, 1.7, 0.0, 3.3, 'round', frame='istria', fw=0.24)
@@ -859,7 +861,7 @@ def basilica_lower():
         wi = w - 0.7 * n
         wd, hd = (3.6, 6.0) if n == 3 else (2.6, 4.6)
         zl = hd + 0.7
-        pierced('marble', xb, yb, nx, ny, -0.55, 0.0, quad(uc - w / 2 - 0.1, -0.2, uc + w / 2 + 0.1, Z_T),
+        pierced('marble', xb, yb, nx, ny, -0.55, 0.0, quad(uc - w / 2 - 0.1, -0.3, uc + w / 2 + 0.1, Z_T),
                 [outline(uc, wd, 0.0, hd, 'rect', 0.25), outline(uc, wi - 0.5, zl, sp, 'round')])
         door(xb, yb, nx, ny, 0.55, uc, wd, 0.0, hd, 'rect', leaf='bronzeDoor', frame='trim', fw=0.25)
         K.relief('mosaic', xb, yb, nx, ny, -0.5, -0.42, outline(uc, wi - 0.5, zl, sp, 'round', 0.03))
@@ -879,10 +881,10 @@ def basilica_lower():
                    [(0.27, 0.0), (0.27, 0.15), (0.21, 0.25), (0.2, 4.95), (0.28, 5.3), (0.0, 5.3)], 10)
         for zz in (13.3, ):
             R_('trim', -0.05, 0.12, circle(pc, zz + 0.45, 0.62, 20))
-            R_('porphyry', 0.1, 0.16, circle(pc, zz + 0.45, 0.42, 20))
+            R_('verde', 0.1, 0.16, circle(pc, zz + 0.45, 0.42, 20))
     cornice(x, y, nx, ny, -24.5, 24.5, Z_T + 0.05)
-    K.box('marble', -8.0, 79.5, -4.0, 128.5, Z_T - 0.3, Z_T)
-    balustrade(x, y, nx, ny, -24.5, 24.5, Z_T)
+    K.box('marble', -5.8, 79.5, -4.0, 128.5, Z_T - 0.3, Z_T)
+    balustrade(x, y, nx, ny, -24.5, 24.5, Z_T + 0.05)
     for k, u in enumerate((-4.3, -1.5, 1.5, 4.3)):
         K.box('marble', *at(x, y, nx, ny, u - 0.55, -0.7), *at(x, y, nx, ny, u + 0.55, -3.9), Z_T, Z_T + 0.9)
         statue(*at(x, y, nx, ny, u, -2.3), Z_T + 0.9, 1.85, math.pi + (0.2, -0.12, 0.12, -0.2)[k], 'horse')
@@ -923,21 +925,23 @@ def basilica_upper():
         # the crown: an ogee over the arch, its tympanum carved, gilt crockets up its edges, a statue on its point
         wa = w + 0.7
         wo = wa + 0.8
-        rc = wa / 2 + (5.8 if w > 7.0 else 4.6)
+        rc = wa / 2 + (7.0 if w > 7.0 else 4.6)
         og = ogee(uc, wo, Z_US, rc, 10, f=0.68)
         poly = og + [(uc + wa / 2, Z_US)] + head(uc, wa, Z_US, 'round', 16)[::-1][1:-1] + [(uc - wa / 2, Z_US)]
-        holes = [quad(uc - 1.8, 23.55, uc + 1.8, 25.3)] if w > 7.0 else []
+        holes = [quad(uc - 1.6, 23.95, uc + 1.6, 26.0)] if w > 7.0 else []
         pierced('trim', x, y, nx, ny, -0.8, 0.28, poly, holes)
         for i in range(2, len(og) - 2, 2):
             pu, pz = og[i]
+            if abs(pu - uc) < 0.4:
+                continue
             s_ = -1.0 if pu < uc else 1.0
             K.blob('gilt', *at(x, y, nx, ny, pu + s_ * 0.22, 0.1), pz + 0.22, 0.27, 0.9)
         apex = Z_US + rc
         if w > 7.0:
-            R_('starBlue', -0.72, -0.62, quad(uc - 1.85, 23.5, uc + 1.85, 25.35))
-            lion_relief(*at(x, y, nx, ny, uc, -0.45), 23.62, 2.4, nx, ny, 'lionGilt', 0.35)
+            R_('starBlue', -0.72, -0.62, quad(uc - 1.65, 23.9, uc + 1.65, 26.05))
+            lion_relief(*at(x, y, nx, ny, uc, -0.45), 24.05, 2.6, nx, ny, 'lionGilt', 0.35)
             for k in range(14):
-                K.blob('gilt', *at(x, y, nx, ny, uc + rng.uniform(-1.7, 1.7), -0.6), rng.uniform(23.7, 25.2), 0.07)
+                K.blob('gilt', *at(x, y, nx, ny, uc + rng.uniform(-1.45, 1.45), -0.6), rng.uniform(24.0, 25.9), 0.07)
             statue(*at(x, y, nx, ny, uc, 0.0), apex - 0.2, 2.9, face, 'mark')
             for i in (len(og) // 4, 3 * len(og) // 4):
                 pu, pz = og[i]
@@ -966,7 +970,7 @@ def basilica_south():
     cornice and the terrace's balustrade round the corner; the Pillars of Acre in front."""
     x, y, nx, ny, hl = frame(-8.0, 79.5, 0.0, 79.5)
     R_ = lambda role, d0, d1, prof: K.relief(role, x, y, nx, ny, d0, d1, prof)
-    pierced('marble', x, y, nx, ny, -0.6, 0.0, quad(-hl, -0.2, hl, Z_T), [outline(1.0, 4.4, 0.6, 7.2, 'round')])
+    pierced('marble', x, y, nx, ny, -0.6, 0.0, quad(-hl + 2.2, -0.2, hl, Z_T), [outline(1.0, 4.4, 0.6, 7.2, 'round')])
     R_('marble', -0.58, -0.52, outline(1.0, 4.4, 0.6, 7.2, 'round', 0.04))
     R_('mosaic', -0.52, -0.46, outline(1.0, 4.1, 6.0, 7.2, 'round'))
     R_('trim', -0.52, -0.4, quad(-1.05, 5.8, 3.05, 6.0))
@@ -975,7 +979,7 @@ def basilica_south():
         wbox('marble', x, y, nx, ny, u - 0.5, u + 0.5, 0.0, 0.7, -0.2, 0.6)
         turned('verde', *at(x, y, nx, ny, u, 0.35), 0.6, [(0.32, 0.0), (0.32, 0.15), (0.25, 0.25), (0.24, 5.9), (0.33, 6.3), (0.0, 6.3)], 10)
     cornice(x, y, nx, ny, -hl, hl, Z_T + 0.05)
-    balustrade(x, y, nx, ny, -hl, -hl + 4.0, Z_T)
+    balustrade(x, y, nx, ny, -hl + 2.2, -hl + 4.0, Z_T + 0.05)
     for px, py in ((-6.3, 77.0), (-2.9, 77.0)):
         K.box('trim', px - 0.65, py - 0.65, px + 0.65, py + 0.65, 0.0, 0.45)
         K.box('trim', px - 0.5, py - 0.5, px + 0.5, py + 0.5, 0.45, 4.0)
@@ -1005,7 +1009,7 @@ def dome(cx, cy, r, z0, scale):
         K.relief('trim', cx + rc * ca, cy + rc * sa, ca, sa, -0.25, 0.14, quad(-0.28, z0, 0.28, z1))
     turned('trim', cx, cy, z1 - 0.1, [(rc + 0.32, 0.0), (rc + 0.32, 0.45), (0.0, 0.45)], 32)
     base = z1 + 0.3
-    prof = [(rr * scale * r / 6.2, zz * scale) for rr, zz in ((6.55, 0.0), (6.9, 1.2), (6.95, 2.4), (6.7, 3.8), (6.1, 5.3), (5.1, 6.7), (3.7, 7.9),
+    prof = [(rr * r / 6.2, zz * scale) for rr, zz in ((6.55, 0.0), (6.9, 1.2), (6.95, 2.4), (6.7, 3.8), (6.1, 5.3), (5.1, 6.7), (3.7, 7.9),
                                                               (2.2, 8.8), (1.0, 9.3), (0.0, 9.45))]
     lathe(f'vnDome{cx:.0f}{cy:.0f}', MATS['domeLead'], [(rr * S, zz * S) for rr, zz in prof], PL.p(cx, cy, base), segs=48, smooth=True)
     for k in range(24):
@@ -1033,7 +1037,7 @@ K.box('marble', -5.2, 80.1, 0.0, 128.5, -0.2, Z_T)
 K.box('marble', -2.35, 94.5, 23.0, 113.5, -0.2, 23.9)
 K.box('marble', 23.0, 79.5, 41.0, 128.5, -0.2, 23.9)
 K.box('marble', 41.0, 94.5, 58.0, 113.5, -0.2, 23.9)
-for bx0, by0, bx1, by1 in ((0.0, 79.5, 23.0, 94.5), (0.0, 113.5, 23.0, 128.5), (41.0, 79.5, 58.0, 94.5), (41.0, 113.5, 58.0, 128.5)):
+for bx0, by0, bx1, by1 in ((0.0, 79.5, 23.0, 94.5), (0.0, 113.5, 23.0, 128.5), (41.0, 79.5, 58.0, 94.5), (41.0, 113.5, 54.0, 127.0)):
     K.box('marble', bx0, by0, bx1, by1, -0.2, 17.5)
     K.box('lead', bx0 - 0.2, by0 - 0.2, bx1 + 0.2, by1 + 0.2, 17.5, 17.8)
 K.prism_x('lead', -2.6, 23.0, coursed_profile(94.2, 113.8, 23.9, 104.0, 26.4, 4))
@@ -1045,3 +1049,578 @@ for yy in [80.2 + 1.4 * k for k in range(35)]:
     rod('roll', (22.9, yy, 24.15), (31.85, yy, 26.55), 0.16, 0.16)
 for cx_, cy_, r_, sc in ((12.0, 104.0, 6.2, 1.0), (32.0, 104.0, 6.8, 1.1), (51.0, 104.0, 6.2, 1.0), (32.0, 86.0, 6.0, 0.97), (32.0, 122.0, 6.0, 0.97)):
     dome(cx_, cy_, r_, 23.5, sc)
+
+
+# ================================================================== the Campanile
+CX_, CY_ = -27.0, 68.0                                # its middle
+H_ = 5.6                                              # the shaft's half-width at its pilaster strips
+BAYS = [(-3.9, -2.75), (-1.95, -0.4), (0.4, 1.95), (2.75, 3.9)]
+FACES = ((0.0, -1.0), (-1.0, 0.0), (0.0, 1.0), (1.0, 0.0))
+
+
+def campanile():
+    """The brick shaft with its pilaster strips and the arches heading its sunk panels (slit windows in them), the
+    white belfry open on its arcades round the bells, the attic with the lions and Justice, the copper spire laid in
+    sheets with its seams, and the gilt angel."""
+    K.box('istria', CX_ - 6.2, CY_ - 6.2, CX_ + 6.2, CY_ + 6.2, -0.2, 0.9)
+    K.box('istria', CX_ - 5.95, CY_ - 5.95, CX_ + 5.95, CY_ + 5.95, 0.9, 1.6)
+    K.box('trim', CX_ - 6.05, CY_ - 6.05, CX_ + 6.05, CY_ + 6.05, 1.6, 2.0)
+    K.box('brick', CX_ - 4.9, CY_ - 4.9, CX_ + 4.9, CY_ + 4.9, 2.0, 50.0)
+    for nx, ny in FACES:
+        x, y = CX_ + nx * 4.9, CY_ + ny * 4.9
+        vis = seen(nx, ny)
+        for b0, b1 in BAYS:
+            bc, bw = (b0 + b1) / 2, b1 - b0
+            slits = [outline(bc, 0.32, z, z + 1.5, 'round', 0.0) for z in (9.0, 21.0, 33.0)] if vis else []
+            pierced('brick', x, y, nx, ny, 0.0, 0.3, quad(b0, 2.0, b1, 47.0), slits)
+        for u0, u1 in ((-5.6, -3.9), (-2.75, -1.95), (-0.4, 0.4), (1.95, 2.75), (3.9, 5.6)):
+            wbox('brick', x, y, nx, ny, u0, u1, 0.0, 0.7, 2.0, 46.0)
+        pts = [(-5.6, 50.0), (-5.6, 46.0)]
+        for b0, b1 in BAYS:
+            pts += [(b0, 46.0)] + head((b0 + b1) / 2, b1 - b0, 46.0, 'round', 10) + [(b1, 46.0)]
+        pts += [(5.6, 46.0), (5.6, 50.0)]
+        pierced('brick', x, y, nx, ny, 0.0, 0.7, pts)
+        for b0, b1 in BAYS:
+            K.relief('brick', x, y, nx, ny, 0.25, 0.42, band((b0 + b1) / 2, b1 - b0 + 0.02, b1 - b0 - 0.3, 45.5, 46.0, 46.0, 'round'))
+        # the belfry: corner piers, three columns, the arcade's band, balustrades between
+        bx, by = CX_ + nx * H_, CY_ + ny * H_
+        pts = [(-5.6, 55.6)]
+        for uc in (-3.0, -1.0, 1.0, 3.0):
+            pts += [(uc - 0.82, 55.6)] + head(uc, 1.64, 55.6, 'round', 10) + [(uc + 0.82, 55.6)]
+        pts += [(5.6, 55.6), (5.6, 58.4), (-5.6, 58.4)]
+        pierced('trim', bx, by, nx, ny, -0.7, 0.0, pts)
+        wbox('istria', bx, by, nx, ny, -5.6, -3.82, -1.4, 0.0, 50.6, 55.6)
+        for uc in (-2.0, 0.0, 2.0):
+            turned('trim', *at(bx, by, nx, ny, uc, -0.35), 50.6, [(0.34, 0.0), (0.34, 0.2), (0.26, 0.32), (0.24, 4.6), (0.36, 4.75), (0.36, 5.0), (0.0, 5.0)], 12)
+        for u0, u1 in ((-3.82, -2.3), (-1.7, -0.3), (0.3, 1.7), (2.3, 3.82)):
+            n = int((u1 - u0) / 0.32)
+            K.relief('trim', bx, by, nx, ny, -0.5, -0.2, quad(u0, 50.6, u1, 50.8))
+            K.relief('trim', bx, by, nx, ny, -0.52, -0.18, quad(u0, 51.6, u1, 51.78))
+            for k in range(n):
+                u = u0 + (u1 - u0) * (k + 0.5) / n
+                K.relief('trim', bx, by, nx, ny, -0.42, -0.28, quad(u - 0.06, 50.8, u + 0.06, 51.6))
+        cornice(bx, by, nx, ny, -5.6, 5.6, 50.6, dentils=vis, role='trim')
+        cornice(bx, by, nx, ny, -5.6, 5.6, 59.0, dentils=vis, role='trim')
+        # the attic: brick between white pilasters, a lion on two faces, Justice on the others
+        ax_, ay_ = CX_ + nx * 5.2, CY_ + ny * 5.2
+        for u0, u1 in ((-5.6, -4.5), (4.5, 5.6)):
+            wbox('istria', ax_, ay_, nx, ny, u0, u1, -0.6, 0.4, 59.0, 66.4)
+        if vis:
+            K.relief('trim', ax_, ay_, nx, ny, -0.05, 0.75, quad(-3.6, 59.75, 3.6, 60.15))
+            if ny != 0.0:
+                lion_relief(*at(ax_, ay_, nx, ny, 0.0, 0.42), 60.15, 5.2, nx, ny, 'lion', 0.32)
+            else:
+                statue(*at(ax_, ay_, nx, ny, 0.0, 0.4), 60.15, 4.6, math.atan2(ny, nx), 'saint', squash=0.5)
+                for s_ in (-1, 1):
+                    lion_relief(*at(ax_, ay_, nx, ny, s_ * 2.3, 0.35), 60.15, 1.9, nx, ny, 'lion', 0.35)
+            K.relief('trim', ax_, ay_, nx, ny, -0.05, 0.2, band(0.0, 8.0, 7.5, 59.75, 61.9, 61.9, 'round'))
+        cornice(ax_, ay_, nx, ny, -5.6, 5.6, 67.0, dentils=vis)
+    K.box('istria', CX_ - 5.6, CY_ - 5.6, CX_ + 5.6, CY_ + 5.6, 49.6, 50.6)
+    K.box('trim', CX_ - 5.6, CY_ - 5.6, CX_ + 5.6, CY_ + 5.6, 58.4, 59.0)
+    K.box('brick', CX_ - 5.2, CY_ - 5.2, CX_ + 5.2, CY_ + 5.2, 59.0, 66.9)
+    # the bells on their frame
+    K.box('wood', CX_ - 3.4, CY_ - 0.2, CX_ + 3.4, CY_ + 0.2, 57.2, 57.6)
+    for k, (bu, br) in enumerate(((-2.4, 0.75), (-1.2, 0.95), (0.0, 1.2), (1.2, 0.95), (2.4, 0.75))):
+        turned('bell', CX_ + bu, CY_, 57.2 - 1.9 * br, [(br, 0.0), (br * 0.95, 0.15 * br), (br * 0.7, 0.7 * br), (br * 0.62, 1.4 * br), (br * 0.4, 1.75 * br), (0.0, 1.9 * br)], 16)
+    # the copper spire in courses of sheets, its seams and hip rolls, the angel
+    course_roof('copper', (CX_ - 5.0, CY_ - 5.0, CX_ + 5.0, CY_ + 5.0), None, 67.0, 5.0, 27.4, 14, lip=0.11)
+    for p0, p1, inward in (((CX_ - 5.0, CY_ - 5.0), (CX_ + 5.0, CY_ - 5.0), (0.0, 1.0)), ((CX_ - 5.0, CY_ + 5.0), (CX_ - 5.0, CY_ - 5.0), (1.0, 0.0))):
+        slope_rolls('seam', p0, p1, inward, 67.0, 5.0, 27.4, 0.95, w=0.13)
+    ridge_rolls('seam', (CX_ - 5.0, CY_ - 5.0, CX_ + 5.0, CY_ + 5.0), 67.0, 5.0, 27.4, w=0.3)
+    turned('gilt', CX_, CY_, 93.45, [(0.5, 0.0), (0.5, 0.3), (0.3, 0.6), (0.0, 0.7)], 12)
+    statue(CX_, CY_, 94.1, 3.8, math.atan2(CAMY, CAMX), 'gilt')
+
+
+campanile()
+
+
+# ================================================================== the Piazzetta's columns
+def piazzetta_column(x, y, granite, beast):
+    """A column on its three steps: the carved base, the granite shaft, the Veneto-Byzantine capital, the block it
+    carries and the lion or St Theodore."""
+    for k, (hw, z0, z1) in enumerate(((2.6, -0.2, 0.4), (2.15, 0.4, 0.8), (1.7, 0.8, 1.2))):
+        K.box('istria', x - hw, y - hw, x + hw, y + hw, z0, z1)
+    turned('istria', x, y, 1.2, [(1.35, 0.0), (1.35, 0.35), (1.15, 0.6), (1.15, 1.6), (1.0, 1.85), (1.0, 2.0), (0.0, 2.0)], 8)
+    for k in range(8):
+        a = 2 * math.pi * (k + 0.5) / 8
+        K.blob('istria', x + 1.18 * math.cos(a), y + 1.18 * math.sin(a), 2.1, 0.3, 1.3)
+    turned(granite, x, y, 3.2, [(0.92, 0.0), (0.88, 0.3), (0.84, 5.0), (0.76, 11.0), (0.72, 11.6), (0.0, 11.6)], 24)
+    turned('trim', x, y, 14.8, [(0.8, 0.0), (0.8, 0.2), (0.95, 0.6), (1.2, 1.15), (1.25, 1.35), (0.0, 1.35)], 16)
+    leafy(x, y, 15.35, 0.95, 8, 'trim')
+    K.box('trim', x - 1.25, y - 1.25, x + 1.25, y + 1.25, 16.15, 16.55)
+    K.box('istria', x - 1.05, y - 1.05, x + 1.05, y + 1.05, 16.55, 17.3)
+    if beast == 'lion':
+        STATUES.append(('lionBronze', x, y, 17.3, 4.2 / 1.48, math.atan2(CAMX, -CAMY), 1.0, 1.0))
+    else:
+        K.box('istria', x - 0.55, y - 0.55, x + 0.55, y + 0.55, 17.3, 17.7)
+        statue(x, y, 17.7, 3.4, math.atan2(CAMY, CAMX) + 0.35, 'mark')
+
+
+piazzetta_column(-7.0, -11.0, 'granite', 'lion')
+piazzetta_column(-33.0, -11.0, 'granite', 'theodore')
+
+
+# ================================================================== the Libreria Marciana (its front's design on the faces the camera sees)
+LX0, LY0, LX1, LY1 = -53.0, -1.0, -40.0, 52.0
+L_DEEP = 4.4                                          # its portico's depth
+
+
+def obelisk(x, y, z0, h, w):
+    loft('istria', [[(x - w / 2, y - w / 2, z0), (x + w / 2, y - w / 2, z0), (x + w / 2, y + w / 2, z0), (x - w / 2, y + w / 2, z0)],
+                    [(x - w / 5, y - w / 5, z0 + h), (x + w / 5, y - w / 5, z0 + h), (x + w / 5, y + w / 5, z0 + h), (x - w / 5, y + w / 5, z0 + h)]])
+    K.blob('gilt', x, y, z0 + h + 0.15, w * 0.32)
+
+
+def libreria_face(ax, ay, bx, by, nb):
+    """Sansovino's front: the Doric arcade between its half-columns, the shops' doors behind, the triglyph frieze; the
+    Ionic floor of arched windows on their balustrades between smaller columns; the deep frieze with its oval windows
+    and garlands; the cornice, the balustrade with its statues."""
+    x, y, nx, ny, hl = frame(ax, ay, bx, by)
+    R_ = lambda role, d0, d1, prof: K.relief(role, x, y, nx, ny, d0, d1, prof)
+    face = math.atan2(ny, nx)
+    bay = 2 * hl / nb
+    cs = [-hl + bay * k for k in range(nb + 1)]
+    mids = [-hl + bay * (k + 0.5) for k in range(nb)]
+    aw = 0.56 * bay
+    pts = [(-hl, -0.2)]
+    for uc in mids:
+        pts += [(uc - aw / 2, -0.2)] + head(uc, aw, 4.8, 'round', 12) + [(uc + aw / 2, -0.2)]
+    pts += [(hl, -0.2), (hl, 9.6), (-hl, 9.6)]
+    pierced('istria', x, y, nx, ny, -0.9, 0.0, pts)
+    for uc in mids:
+        R_('trim', -0.05, 0.12, band(uc, aw + 0.5, aw + 0.02, 4.8, 4.8, 4.8, 'round'))
+        K.blob('trim', *at(x, y, nx, ny, uc, 0.12), 4.8 + aw / 2 + 0.3, 0.28, 1.4)
+        for s_ in (-1, 1):
+            K.blob('trim', *at(x, y, nx, ny, uc + s_ * (aw / 2 + 0.55), 0.05), 6.6, 0.32, 0.6)
+            K.blob('trim', *at(x, y, nx, ny, uc + s_ * (aw / 2 + 0.95), 0.05), 6.35, 0.26, 0.6)
+            R_('trim', -0.05, 0.1, quad(uc + s_ * (aw / 2) - 0.3, 4.5, uc + s_ * (aw / 2) + 0.3, 4.8))
+    for u in cs:
+        wbox('istria', x, y, nx, ny, u - 0.6, u + 0.6, 0.0, 0.75, -0.2, 0.4)
+        turned('istria', *at(x, y, nx, ny, u, 0.18), 0.4, [(0.55, 0.0), (0.55, 0.2), (0.45, 0.35), (0.43, 6.6), (0.5, 6.75), (0.6, 7.0), (0.62, 7.2), (0.0, 7.2)], 16)
+    R_('trim', -0.05, 0.85, quad(-hl - 0.3, 7.6, hl + 0.3, 8.1))
+    R_('istria', -0.05, 0.7, quad(-hl - 0.25, 8.1, hl + 0.25, 8.9))
+    n = int(2 * hl / 1.3)
+    for k in range(n):
+        u = -hl + 2 * hl * (k + 0.5) / n
+        R_('trim', 0.6, 0.85, quad(u - 0.22, 8.1, u + 0.22, 8.9))
+        if k < n - 1:
+            K.blob('trim', *at(x, y, nx, ny, u + 2 * hl / n / 2, 0.72), 8.5, 0.18, 0.7)
+    cornice(x, y, nx, ny, -hl - 0.3, hl + 0.3, 9.6)
+    # the shops behind the arcade
+    xb, yb = at(x, y, nx, ny, 0.0, -L_DEEP)
+    pierced('back', xb, yb, nx, ny, -0.6, 0.0, quad(-hl, -0.3, hl, 8.0),
+            [outline(uc, 1.6, 0.0, 3.4, 'rect', 0.2) for uc in mids] + [outline(uc, 1.3, 4.3, 5.4, 'rect', FW) for uc in mids])
+    for uc in mids:
+        door(xb, yb, nx, ny, 0.6, uc, 1.6, 0.0, 3.4, 'rect', frame='istria', fw=0.2)
+        window(xb, yb, nx, ny, 0.6, uc, 1.3, 4.3, 5.4, 'rect', frame='istria', surround=0.1, grille='iron', bars=False)
+    wbox('back', x, y, nx, ny, -hl, hl, -0.9, -L_DEEP, 7.4, 8.0)
+    # the Ionic floor
+    pts = [(-hl, 9.6), (hl, 9.6), (hl, 18.0), (-hl, 18.0)]
+    holes = [outline(uc, 1.9, 10.75, 13.6, 'round', FW) for uc in mids]
+    ovals = [[(uc + 0.6 * math.cos(2 * math.pi * k / 20), 17.0 + 0.36 * math.sin(2 * math.pi * k / 20)) for k in range(20)] for uc in mids]
+    pierced('istria', x, y, nx, ny, -0.6, 0.0, pts, holes + ovals)
+    R_('istria', -0.05, 0.5, quad(-hl - 0.2, 9.6, hl + 0.2, 10.55))
+    for uc in mids:
+        window(x, y, nx, ny, 0.6, uc, 1.9, 10.75, 13.6, 'round', surround=0.12, sill=False, rail=True, hood=True)
+        for s_ in (-1, 1):
+            turned('trim', *at(x, y, nx, ny, uc + s_ * 1.48, 0.12), 10.55, [(0.17, 0.0), (0.17, 0.12), (0.13, 0.2), (0.12, 2.9), (0.2, 3.05), (0.0, 3.05)], 10)
+            K.blob('trim', *at(x, y, nx, ny, uc + s_ * 1.0, 0.05), 14.9, 0.3, 0.55)
+        R_('glass', -0.56, -0.5, [(uc + 0.62 * math.cos(2 * math.pi * k / 20), 17.0 + 0.38 * math.sin(2 * math.pi * k / 20)) for k in range(20)])
+        R_('trim', -0.04, 0.12, band(uc, 1.5, 1.22, 16.9, 16.9, 16.9, 'round'))
+        for s_ in (-1, 1):
+            for j in range(5):
+                t = j / 4
+                K.blob('trim', *at(x, y, nx, ny, uc + s_ * (0.85 + 0.6 * t), 0.12), 17.55 - 0.55 * math.sin(math.pi * t), 0.15)
+    for u in cs:
+        wbox('istria', x, y, nx, ny, u - 0.48, u + 0.48, 0.0, 0.6, 10.55, 11.2)
+        turned('istria', *at(x, y, nx, ny, u, 0.16), 11.2, [(0.38, 0.0), (0.38, 0.15), (0.32, 0.25), (0.3, 4.35), (0.42, 4.5), (0.45, 4.65), (0.0, 4.65)], 16)
+        K.blob('trim', *at(x, y, nx, ny, u, 0.45), 15.65, 0.2, 0.8)
+        K.blob('trim', *at(x, y, nx, ny, u + 0.2, 0.42), 15.62, 0.16)
+        K.blob('trim', *at(x, y, nx, ny, u - 0.2, 0.42), 15.62, 0.16)
+    R_('trim', -0.05, 0.62, quad(-hl - 0.25, 15.85, hl + 0.25, 16.3))
+    cornice(x, y, nx, ny, -hl - 0.3, hl + 0.3, 18.75)
+    balustrade(x, y, nx, ny, -hl, hl, 18.75, 0.0, 0.42)
+    for k, u in enumerate(cs):
+        wbox('istria', x, y, nx, ny, u - 0.42, u + 0.42, -0.2, 0.62, 18.75, 20.05)
+        if 0 < k < len(cs) - 1:
+            statue(*at(x, y, nx, ny, u, 0.2), 20.05, 1.9, face, 'saint')
+
+
+libreria_face(LX0, LY0, LX1, LY0, 3)
+libreria_face(LX0, LY1, LX0, LY0, 14)
+K.box('istria', LX1 - 0.6, LY0, LX1, LY0 + L_DEEP + 0.6, -0.2, 8.0)
+K.box('istria', LX0, LY1 - 0.6, LX0 + L_DEEP + 0.6, LY1, -0.2, 8.0)
+K.box('back', LX0 + 0.9, LY0 + L_DEEP, LX0 + L_DEEP, LY1 - 0.6, 7.4, 8.0)
+K.box('back', LX0 + L_DEEP + 0.6, LY0 + L_DEEP + 0.6, LX1, LY1, -0.2, 9.6)
+K.box('istria', LX0 + 0.6, LY0 + 0.6, LX1, LY1, 9.6, 18.75)
+K.box('istria', LX1 - 0.5, LY0, LX1, LY1, -0.2, 18.75)
+K.box('istria', LX0, LY1 - 0.5, LX1, LY1, -0.2, 18.75)
+for ox, oy in ((LX0, LY0), (LX1, LY0), (LX0, LY1)):
+    K.box('istria', ox - 0.5, oy - 0.5, ox + 0.5, oy + 0.5, 18.75, 20.05)
+    obelisk(ox, oy, 20.05, 3.2, 0.7)
+course_roof('lead', (LX0 + 0.5, LY0 + 0.5, LX1 - 0.3, LY1 - 0.3), None, 18.9, 6.0, 3.4, 4)
+slope_rolls('roll', (LX0 + 0.5, LY0 + 0.5), (LX1 - 0.3, LY0 + 0.5), (0.0, 1.0), 18.9, 6.0, 3.4, 1.0)
+slope_rolls('roll', (LX0 + 0.5, LY1 - 0.3), (LX0 + 0.5, LY0 + 0.5), (1.0, 0.0), 18.9, 6.0, 3.4, 1.0)
+ridge_rolls('roll', (LX0 + 0.5, LY0 + 0.5, LX1 - 0.3, LY1 - 0.3), 18.9, 6.0, 3.4)
+
+
+# ================================================================== the Prisons, the Bridge of Sighs and the Ponte della Paglia
+PX0, PY0, PX1, PY1 = 80.5, -4.0, 93.0, 48.0
+
+
+def voussoirs(x, y, nx, ny, uc, r, zc, a0, a1, n, depth, role='rustic', d0=-0.05, d1=0.16):
+    """Rusticated voussoirs round an arch (radius r about (uc, zc), from angle a0 to a1), every other one longer."""
+    for k in range(n):
+        t0, t1 = a0 + (a1 - a0) * (k + 0.08) / n, a0 + (a1 - a0) * (k + 0.92) / n
+        dd = depth * (1.25 if k % 2 else 1.0)
+        K.relief(role, x, y, nx, ny, d0, d1, [(uc + r * math.cos(t0), zc + r * math.sin(t0)), (uc + r * math.cos(t1), zc + r * math.sin(t1)),
+                                             (uc + (r + dd) * math.cos(t1), zc + (r + dd) * math.sin(t1)), (uc + (r + dd) * math.cos(t0), zc + (r + dd) * math.sin(t0))])
+
+
+def prisons():
+    """The New Prisons: a rusticated portico of three arches on the quay, the barred windows above between paired
+    columns under their pediments, the cornice and the tiled roof; its side on the canal, barred too."""
+    x, y, nx, ny, hl = frame(PX0, PY0, PX1, PY0)
+    R_ = lambda role, d0, d1, prof: K.relief(role, x, y, nx, ny, d0, d1, prof)
+    mids = (-3.9, 0.0, 3.9)
+    pts = [(-hl, -0.2)]
+    for uc in mids:
+        pts += [(uc - 1.3, -0.2)] + head(uc, 2.6, 3.6, 'round', 12) + [(uc + 1.3, -0.2)]
+    pts += [(hl, -0.2), (hl, 6.6), (-hl, 6.6)]
+    pierced('rustic', x, y, nx, ny, -0.8, 0.0, pts)
+    for uc in mids:
+        voussoirs(x, y, nx, ny, uc, 1.3, 3.6, 0.0, math.pi, 9, 0.6)
+        R_('rustic', -0.05, 0.12, quad(uc - 1.62, 3.3, uc - 1.25, 3.6))
+        R_('rustic', -0.05, 0.12, quad(uc + 1.25, 3.3, uc + 1.62, 3.6))
+    for u in (-hl + 0.45, -1.95, 1.95, hl - 0.45):
+        for k in range(6):
+            R_('rustic', -0.02, 0.14 + 0.04 * (k % 2), quad(u - 0.45, 0.1 + 1.0 * k, u + 0.45, 0.95 + 1.0 * k))
+    xb, yb = at(x, y, nx, ny, 0.0, -3.4)
+    pierced('back', xb, yb, nx, ny, -0.6, 0.0, quad(-hl + 0.8, -0.3, hl - 0.8, 6.6),
+            [outline(0.0, 1.5, 0.0, 3.2, 'round', 0.22), outline(-3.9, 1.0, 1.4, 2.6, 'rect', FW), outline(3.9, 1.0, 1.4, 2.6, 'rect', FW)])
+    door(xb, yb, nx, ny, 0.6, 0.0, 1.5, 0.0, 3.2, 'round', frame='istria', fw=0.22)
+    for uc in (-3.9, 3.9):
+        window(xb, yb, nx, ny, 0.6, uc, 1.0, 1.4, 2.6, 'rect', frame='istria', surround=0.1, grille='iron', bars=False)
+    wbox('back', x, y, nx, ny, -hl + 0.8, hl - 0.8, -0.8, -3.4, 5.9, 6.6)
+    R_('istria', -0.05, 0.4, quad(-hl - 0.1, 6.6, hl + 0.1, 7.1))
+    pierced('istria', x, y, nx, ny, -0.7, 0.0, quad(-hl, 7.1, hl, 15.0), [outline(uc, 1.5, 8.2, 10.9, 'rect', FW) for uc in mids])
+    for k, uc in enumerate(mids):
+        window(x, y, nx, ny, 0.7, uc, 1.5, 8.2, 10.9, 'rect', surround=0.14, grille='iron', bars=False)
+        R_('trim', -0.05, 0.42, quad(uc - 1.35, 7.4, uc + 1.35, 7.85))
+        R_('trim', -0.05, 0.36, quad(uc - 1.2, 11.35, uc + 1.2, 11.65))
+        if k == 1:
+            R_('trim', -0.05, 0.34, band(uc, 2.6, 2.0, 11.65, 11.65, 11.65, 'seg'))
+        else:
+            R_('trim', -0.05, 0.34, [(uc - 1.3, 11.65), (uc + 1.3, 11.65), (uc, 12.45)])
+            R_('istria', 0.1, 0.3, [(uc - 0.95, 11.75), (uc + 0.95, 11.75), (uc, 12.25)])
+    for u, pair in ((-5.85, (0.0,)), (-1.95, (-0.32, 0.32)), (1.95, (-0.32, 0.32)), (5.85, (0.0,))):
+        for s_ in pair:
+            turned('istria', *at(x, y, nx, ny, u + s_, 0.18), 7.1, [(0.22, 0.0), (0.22, 0.12), (0.17, 0.2), (0.16, 6.0), (0.24, 6.15), (0.0, 6.15)], 10)
+    for zz in (13.25, ):
+        R_('trim', -0.05, 0.4, quad(-hl - 0.2, zz, hl + 0.2, zz + 0.4))
+    cornice(x, y, nx, ny, -hl - 0.2, hl + 0.2, 15.0)
+    # the canal side: rusticated to the floor, barred windows; plain where the palace hides it
+    x, y, nx, ny, hl = frame(PX0, PY1, PX0, PY0 + 0.8)
+    pierced('rustic', x, y, nx, ny, -0.8, 0.0, quad(-hl, WATER - 0.3, hl, 6.6),
+            [outline(u, 0.9, 1.5, 2.7, 'rect', FW) for u in (hl - 2.6, hl - 14.9)])
+    for u in (hl - 2.6, hl - 14.9):
+        window(x, y, nx, ny, 0.8, u, 0.9, 1.5, 2.7, 'rect', frame='istria', surround=0.1, grille='iron', bars=False)
+    pierced('istria', x, y, nx, ny, -0.8, 0.0, quad(-hl, 6.6, hl, 15.0), [outline(u, 1.3, 8.2, 10.6, 'rect', FW) for u in (hl - 2.6, hl - 14.9)])
+    for u in (hl - 2.6, hl - 14.9):
+        window(x, y, nx, ny, 0.8, u, 1.3, 8.2, 10.6, 'rect', surround=0.12, grille='iron', bars=False, hood=False)
+        K.relief('trim', x, y, nx, ny, -0.05, 0.34, quad(u - 1.05, 11.05, u + 1.05, 11.35))
+    K.relief('istria', x, y, nx, ny, -0.05, 0.4, quad(-hl - 0.1, 6.6, hl + 0.1, 7.1))
+    cornice(x, y, nx, ny, -hl, hl + 0.2, 15.0)
+    K.box('back', PX0 + 0.8, PY0 + 0.7, PX1, PY1, 6.6, 15.0)
+    K.box('back', PX0 + 0.8, PY0 + 3.4, PX1, PY1, -0.2, 6.6)
+    K.box('rustic', PX1 - 0.8, PY0 + 0.8, PX1, PY0 + 3.4, -0.2, 6.6)
+    course_roof('tile', (PX0 - 0.3, PY0 - 0.3, PX1 + 0.3, PY1 + 0.3), None, 15.0, 5.8, 3.0, 6)
+    slope_rolls('tileRidge', (PX0 - 0.3, PY0 - 0.3), (PX1 + 0.3, PY0 - 0.3), (0.0, 1.0), 15.0, 5.8, 3.0, 0.45, w=0.15)
+    slope_rolls('tileRidge', (PX0 - 0.3, PY1 + 0.3), (PX0 - 0.3, PY0 - 0.3), (1.0, 0.0), 15.0, 5.8, 3.0, 0.45, w=0.15)
+    ridge_rolls('tileRidge', (PX0 - 0.3, PY0 - 0.3, PX1 + 0.3, PY1 + 0.3), 15.0, 5.8, 3.0, w=0.34)
+    for cx_, cy_ in ((86.0, 10.0), (88.0, 30.0)):
+        K.box('tile', cx_ - 0.5, cy_ - 0.4, cx_ + 0.5, cy_ + 0.4, 16.0, 19.3)
+        K.box('tileRidge', cx_ - 0.65, cy_ - 0.55, cx_ + 0.65, cy_ + 0.55, 19.3, 19.6)
+
+
+def segment_arc(xc, chord, rise_, z_spring, n=16):
+    """A segmental arch's curve from its left springing to its right: (u, z) points."""
+    R = (chord * chord / 4 + rise_ * rise_) / (2 * rise_)
+    a0 = math.asin(chord / 2 / R)
+    zc = z_spring + rise_ - R
+    return [(xc + R * math.sin(-a0 + 2 * a0 * k / n), zc + R * math.cos(-a0 + 2 * a0 * k / n)) for k in range(n + 1)], R, zc, a0
+
+
+def bridge_of_sighs():
+    """The enclosed white bridge from the palace to the prisons: its arch over the canal with its voussoirs and the
+    mask on its key, the two windows behind their stone grilles, rusticated pilasters, the cornice and the scrolled
+    crest with the doge's arms."""
+    x, y, nx, ny, hl = frame(71.0, 1.5, 80.5, 1.5)
+    R_ = lambda role, d0, d1, prof: K.relief(role, x, y, nx, ny, d0, d1, prof)
+    arc, R, zc, a0 = segment_arc(0.0, 2 * hl, 1.6, 2.6)
+    top = [(u, 9.8 + 0.5 * math.cos(math.pi * u / (2 * hl))) for u in [hl - 2 * hl * k / 12 for k in range(13)]]
+    outline_ = arc + top
+    pierced('istria', x, y, nx, ny, -0.5, 0.0, outline_, [outline(u, 0.85, 5.4, 6.9, 'rect', FW) for u in (-1.7, 1.7)])
+    for u in (-1.7, 1.7):
+        window(x, y, nx, ny, 0.5, u, 0.85, 5.4, 6.9, 'rect', surround=0.14, grille='trim', bars=False)
+        R_('trim', -0.05, 0.3, quad(u - 0.85, 7.25, u + 0.85, 7.5))
+    voussoirs(x, y, nx, ny, 0.0, R, zc, math.pi / 2 - a0 + 0.02, math.pi / 2 + a0 - 0.02, 15, 0.55, 'trim', -0.05, 0.14)
+    K.blob('trim', *at(x, y, nx, ny, 0.0, 0.18), 4.55, 0.32, 1.2)
+    for u in (-hl + 0.35, hl - 0.35):
+        for k in range(7):
+            R_('rustic', -0.02, 0.2, quad(u - 0.35, 2.7 + 1.0 * k, u + 0.35, 3.55 + 1.0 * k))
+    K.prism_y('istria', 1.95, 5.5, [(75.75 + u, z) for u, z in outline_])
+    R_('trim', -0.05, 0.3, [(u, z + 0.05) for u, z in top] + [(u, z - 0.25) for u, z in reversed(top)])
+    for s_ in (-1, 1):
+        K.blob('trim', *at(x, y, nx, ny, s_ * 1.1, 0.1), 10.55, 0.35, 0.7)
+        K.blob('trim', *at(x, y, nx, ny, s_ * 0.6, 0.1), 10.9, 0.28, 0.8)
+    R_('trim', -0.05, 0.22, circle(0.0, 10.95, 0.5, 18))
+    K.blob('trim', *at(x, y, nx, ny, 0.0, 0.1), 11.6, 0.25, 1.4)
+
+
+def ponte_della_paglia():
+    """The quay's bridge over the canal: its arch, the steps up and down, the balustrades of little columns."""
+    arc, R, zc, a0 = segment_arc(75.75, 9.5, 1.95, WATER - 0.05)
+    prof = [(69.0, -0.3), (71.0, -0.3)] + arc + [(80.5, -0.3), (82.5, -0.3)]
+    run, rr = 0.85, 1.9 / 7
+    east, west = [], []
+    for i in range(7):
+        east += [(82.5 - run * i, rr * i), (82.5 - run * i, rr * (i + 1))]
+        west += [(69.0 + run * i, rr * i), (69.0 + run * i, rr * (i + 1))]
+    prof += east + west[::-1]
+    K.prism_y('istria', -15.8, -8.2, prof)
+    x, y, nx, ny = 75.75, -15.8, 0.0, -1.0
+    voussoirs(x, y, nx, ny, 0.0, R, zc, math.pi / 2 - a0 + 0.02, math.pi / 2 + a0 - 0.02, 17, 0.5, 'trim', -0.05, 0.12)
+
+    def deck(u):
+        return max(0.0, min(1.9, (6.75 - abs(u)) / (7 * run) * 1.9 + 0.12))
+    for yy, d0 in ((-15.8, 0.0), (-8.5, 0.0)):
+        us = [-6.75 + 13.5 * k / 40 for k in range(41)]
+        line = [(75.75 + u, deck(u)) for u in us]
+        K.prism_y('istria', yy, yy + 0.3, [(px, pz - 0.15) for px, pz in line] + [(px, pz + 0.3) for px, pz in reversed(line)])
+        K.prism_y('istria', yy - 0.03, yy + 0.33, [(px, pz + 1.0) for px, pz in line] + [(px, pz + 1.2) for px, pz in reversed(line)])
+        for k in range(38):
+            u = -6.55 + 13.1 * (k + 0.5) / 38
+            K.box('trim', 75.75 + u - 0.07, yy + 0.08, 75.75 + u + 0.07, yy + 0.22, deck(u) + 0.3, deck(u) + 1.0)
+    for px in (69.0, 82.5):
+        for yy in (-15.8, -8.5):
+            K.box('istria', px - 0.25, yy - 0.05, px + 0.25, yy + 0.35, -0.1, 1.45)
+
+
+prisons()
+bridge_of_sighs()
+ponte_della_paglia()
+
+
+# ================================================================== the quays: trachyte setts, the Istrian bands in them, the kerbs and steps
+PAVE = PL.p(0.0, 0.0, 0.0).z
+slab('vnPaveW', SETTS, [PL.xy(x, y) for x, y in ((-150.0, -16.0), (71.0, -16.0), (71.0, 200.0), (-150.0, 200.0))], G - 0.004, PAVE)
+slab('vnPaveE', SETTS, [PL.xy(x, y) for x, y in ((80.5, -16.0), (200.0, -16.0), (200.0, 200.0), (80.5, 200.0))], G - 0.004, PAVE)
+EDGE = 0.045                                          # the kerbs and bands stop where the paving does
+K.clipped('istria', [(-150.0, -16.3), (70.6, -16.3), (70.6, -15.5), (-150.0, -15.5)], WATER - 0.25, 0.08, EDGE)
+K.clipped('istria', [(70.4, -16.3), (71.2, -16.3), (71.2, 0.0), (70.4, 0.0)], WATER - 0.25, 0.08, EDGE)
+K.clipped('istria', [(80.3, -16.3), (200.0, -16.3), (200.0, -15.5), (80.3, -15.5)], WATER - 0.25, 0.08, EDGE)
+K.clipped('istria', [(80.3, -16.3), (81.1, -16.3), (81.1, -4.0), (80.3, -4.0)], WATER - 0.25, 0.08, EDGE)
+for k, (y0, y1, zt) in enumerate(((-16.9, -16.25, -0.3), (-17.5, -16.85, -0.52))):
+    K.box('istria', -24.6, y0, -15.4, y1, WATER - 0.3, zt)
+OBST = [(0.0, 0.0, 71.0, 75.0), (-8.9, 79.0, 60.0, 135.0), (LX0 - 1.0, LY0 - 1.0, LX1 + 0.3, LY1 + 0.5), (CX_ - 6.6, CY_ - 6.6, CX_ + 6.6, CY_ + 6.6),
+        (-9.9, -13.9, -4.1, -8.1), (-35.9, -13.9, -30.1, -8.1), (-7.3, 76.0, -1.9, 78.0), (0.0, 74.6, 23.0, 80.0), (69.0, -16.5, 82.5, -8.0),
+        (71.0, -16.5, 80.5, 200.0), (PX0, PY0, PX1 + 0.5, PY1 + 0.5)]
+
+
+def free(x, y, pad=0.3):
+    return not any(x0 - pad < x < x1 + pad and y0 - pad < y < y1 + pad for x0, y0, x1, y1 in OBST) and PL.r(x, y) < PL.reach - 2.6
+
+
+def band_line(ax, ay, bx, by, z1, w=0.45):
+    """An Istrian band set in the setts from a to b, standing a hair proud, stopping short of what stands on them."""
+    L = math.hypot(bx - ax, by - ay)
+    n = max(1, int(L / 0.5))
+    ux, uy = (bx - ax) / L, (by - ay) / L
+    px, py = -uy * w / 2, ux * w / 2
+    keep = [free(ax + (bx - ax) * (k + 0.5) / n, ay + (by - ay) * (k + 0.5) / n) for k in range(n)]
+    run0 = None
+    for k in range(n + 1):
+        ok = k < n and keep[k]
+        if ok and run0 is None:
+            run0 = k
+        elif not ok and run0 is not None:
+            a, b = L * run0 / n, L * k / n
+            if b - a > 0.8:
+                K.clipped('band', [(ax + ux * a - px, ay + uy * a - py), (ax + ux * b - px, ay + uy * b - py), (ax + ux * b + px, ay + uy * b + py),
+                                   (ax + ux * a + px, ay + uy * a + py)], -0.03, z1, EDGE)
+            run0 = None
+
+
+def band_grid(xs, ys):
+    for x in xs:
+        band_line(x, ys[0], x, ys[-1], 0.06)
+    for y in ys:
+        band_line(xs[0], y, xs[-1], y, 0.065)
+    for x0, x1 in zip(xs, xs[1:]):
+        for y0, y1 in zip(ys, ys[1:]):
+            xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
+            for a, b in (((xm, y0), (x1, ym)), ((x1, ym), (xm, y1)), ((xm, y1), (x0, ym)), ((x0, ym), (xm, y0))):
+                band_line(*a, *b, 0.055, 0.3)
+
+
+band_grid([-39.6, -32.0, -24.0, -16.0, -8.0, -0.4], [-15.2, -6.0, 3.5, 13.0, 22.5, 32.0, 41.5, 51.0, 60.5, 70.0, 79.0])
+band_grid([-50.0, -40.0, -32.0, -24.0, -16.0, -9.2], [79.0, 88.5, 98.0, 107.5, 117.0, 126.5])
+band_grid([-0.4, 8.6, 17.6, 26.6, 35.6, 44.6, 53.6, 62.6, 69.6], [-15.2, -7.6, -0.4])
+band_grid([-60.0, -50.0, -39.6], [-15.2, -6.0])
+
+
+# ================================================================== gondolas at their striped poles, and on the water
+def gondola(x, y, a, rower=False):
+    """A gondola a (radians) along its length, its bow there: the black hull lofted in sections, open over its floor,
+    the steel ferro with its teeth at the bow, the seats, the gilt sea-horses, the forcola and, rowed, its oar."""
+    L = 10.8
+    ca, sa = math.cos(a), math.sin(a)
+
+    def P(s, v, z=0.0):
+        return (x + ca * s - sa * v, y + sa * s + ca * v, z)
+
+    def top_at(t):
+        return WATER + 0.5 + 0.45 * abs(t) ** 3 + (0.35 * t ** 8 if t > 0 else 0.0)
+    rings = []
+    for k in range(19):
+        t = -1.0 + 2.0 * k / 18
+        w = 0.06 + 0.66 * max(0.0, 1.0 - abs(t) ** 2.2) ** 0.75
+        top = top_at(t)
+        bot = WATER - 0.18 + 0.55 * abs(t) ** 2.5
+        g = min(0.09, 0.4 * w)
+        fl = max(bot + 0.06, top - 0.3)
+        sec = [(-w, top), (-0.97 * w, top - 0.35 * (top - bot)), (-0.72 * w, bot + 0.1 * (top - bot)), (-0.25 * w, bot), (0.25 * w, bot),
+               (0.72 * w, bot + 0.1 * (top - bot)), (0.97 * w, top - 0.35 * (top - bot)), (w, top), (w - g, top), (w - g, fl), (-w + g, fl), (-w + g, top)]
+        rings.append([P(L / 2 * t, v, z) for v, z in sec])
+    loft('gondola', rings)
+    z0 = top_at(1.0) - 0.15
+    ferro = [(5.2, z0), (5.6, z0 + 0.08), (5.72, z0 + 0.45), (5.6, z0 + 0.95), (5.78, z0 + 1.12), (5.42, z0 + 1.22), (5.28, z0 + 0.98),
+             (5.36, z0 + 0.45), (5.16, z0 + 0.2)]
+    K.relief('steel', x, y, -sa, ca, -0.045, 0.045, [(-s, z) for s, z in ferro][::-1])
+    for j in range(6):
+        zz = z0 + 0.18 + 0.12 * j
+        K.relief('steel', x, y, -sa, ca, -0.04, 0.04, [(-5.6, zz), (-5.6, zz + 0.055), (-6.0, zz + 0.055), (-6.0, zz)])
+    K.blob('steel', *P(-5.42, 0.0), top_at(-1.0) + 0.05, 0.13, 1.2)
+    fx, fy, _ = P(0.0, 0.0)
+    K.turned_box('wood', fx, fy, 4.0, 0.95, WATER + 0.18, WATER + 0.24, a)
+    sx_, sy_, _ = P(-0.6, 0.0)
+    K.turned_box('seat', sx_, sy_, 1.0, 1.0, WATER + 0.18, WATER + 0.62, a)
+    sx_, sy_, _ = P(-1.2, 0.0)
+    K.turned_box('seat', sx_, sy_, 0.25, 1.0, WATER + 0.62, WATER + 1.0, a)
+    sx_, sy_, _ = P(0.9, 0.0)
+    K.turned_box('seat', sx_, sy_, 0.55, 0.85, WATER + 0.18, WATER + 0.52, a)
+    for v in (-0.72, 0.72):
+        K.blob('gilt', *P(0.2, v), top_at(0.04) + 0.05, 0.13, 1.3)
+    ox_, oy_, _ = P(-2.7, 0.6)
+    K.turned_box('wood', ox_, oy_, 0.2, 0.14, top_at(-0.5) - 0.1, top_at(-0.5) + 0.62, a)
+    if rower:
+        rod('wood', P(-2.7, 0.62, top_at(-0.5) + 0.55), P(1.8, 1.9, WATER - 0.25), 0.11, 0.11)
+        return [P(-4.25, 0.0, top_at(-0.79) - 0.08)]
+    return []
+
+
+def pole(x, y):
+    turned('pole', x, y, WATER - 0.4, [(0.15, 0.0), (0.15, 4.4), (0.0, 4.4)], 12)
+    K.blob('gilt', x, y, WATER + 4.15, 0.2)
+
+
+ROWERS = []
+for gx in (-24.0, -21.6, -19.2, -16.8, 13.0, 15.4, 17.8):
+    gondola(gx, -23.0, -math.pi / 2)
+for px in (-25.2, -22.8, -20.4, -18.0, -15.6, 11.8, 14.2, 16.6, 19.0):
+    for py in (-18.3, -27.7):
+        pole(px, py)
+ROWERS += gondola(33.0, -31.5, math.pi, True)
+ROWERS += gondola(52.0, -27.0, 0.25, True)
+ROWERS += gondola(75.75, -1.2, math.pi / 2, True)
+
+
+# ================================================================== people on the quays, in the porticoes, on the bridge
+def step_z(x):
+    u = abs(x - 75.75)
+    if u <= 1.65:
+        return 1.9
+    i = int((6.75 - u) / 0.85)
+    return 1.9 / 7 * (i + 1)
+
+
+SPOTS = []
+prng = random.Random(4417)
+for (x0, x1, y0, y1), want in (((-45.0, 68.0, -14.8, -1.0), 30), ((-39.0, -1.0, -1.0, 78.0), 36), ((-50.0, -9.5, 79.0, 130.0), 16),
+                               ((81.5, 96.0, -14.8, -5.0), 5)):
+    got = 0
+    for _ in range(4000):
+        if got >= want:
+            break
+        x, y = prng.uniform(x0, x1), prng.uniform(y0, y1)
+        if free(x, y, 1.0) and all(math.hypot(x - sx, y - sy) > 1.6 for sx, sy, *_ in SPOTS):
+            SPOTS.append((x, y))
+            got += 1
+for k in range(6):
+    SPOTS.append((0.9 + prng.uniform(0.0, 3.0), 5.0 + 11.0 * k + prng.uniform(0.0, 5.0)))
+for k in range(5):
+    SPOTS.append((6.0 + 12.0 * k + prng.uniform(0.0, 5.0), 0.9 + prng.uniform(0.0, 3.0)))
+for k in range(4):
+    SPOTS.append((LX0 + 1.4 + prng.uniform(0.0, 2.2), 6.0 + 11.0 * k + prng.uniform(0.0, 4.0)))
+for x in (70.2, 72.6, 75.0, 76.8, 79.3):
+    SPOTS.append((x, prng.uniform(-14.6, -9.4), step_z(x)))
+K.people(SPOTS, PL.people_scale(1.5), seed=1931)
+K.people(ROWERS, PL.people_scale(1.5), seed=77)
+
+
+# ================================================================== build, the statues, turn the scene and render
+K.build(MATS, 'vn')
+for role, bm_ in SM.items():
+    finish(f'vnTurned_{role}', bm_, MATS[role], smooth_sides=True)
+
+
+def sourced_mesh(folder, cut, faces, mat, keep=None):
+    src = import_model(folder, 'vn' + folder)
+    if keep is not None:
+        b = bmesh.new()
+        b.from_mesh(src.data)
+        bmesh.ops.delete(b, geom=[v for v in b.verts if not keep(v.co)], context='VERTS')
+        bmesh.ops.holes_fill(b, edges=b.edges[:], sides=0)
+        b.to_mesh(src.data)
+        b.free()
+    stand_sourced(src, cut=cut, turn=0.0, height=1.0, z=0.0, mat=None, report=False)
+    if len(src.data.polygons) > faces:
+        mod = src.modifiers.new('decimate', 'DECIMATE')
+        mod.ratio = faces / len(src.data.polygons)
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(src.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(src, do_unlink=True)
+    me.materials.clear()
+    me.materials.append(mat)
+    for p in me.polygons:
+        p.material_index = 0
+        p.use_smooth = True
+    return me
+
+
+def recoloured(me, mat):
+    out = me.copy()
+    out.materials.clear()
+    out.materials.append(mat)
+    return out
+
+
+MESHES = {'saint': sourced_mesh('madonnina', 0.34, 3000, MATS['statue']),
+          'angel': sourced_mesh('winged-victory', 0.1, 3000, MATS['statue']),
+          'mark': sourced_mesh('st-mark-statue', 0.0, 3000, MATS['statue']),
+          'horse': sourced_mesh('equestrian-napoleon', 0.0, 4000, MATS['horse'], keep=lambda c: c.z > 36.5 and not (c.z > 63.0 and -13.0 < c.y < 13.0)),
+          'lion': sourced_mesh('lion-of-st-mark', 0.0, 3000, MATS['trim'], keep=lambda c: c.z > 9.72)}
+MESHES['gilt'] = recoloured(MESHES['angel'], MATS['gilt'])
+MESHES['lionGilt'] = recoloured(MESHES['lion'], MATS['gilt'])
+MESHES['lionBronze'] = recoloured(MESHES['lion'], MATS['bronze'])
+for k, (kind, x, y, z, h, rot, slim, squash) in enumerate(STATUES):
+    ob = bpy.data.objects.new(f'vnStatue{k}', MESHES[kind])
+    bpy.context.scene.collection.objects.link(ob)
+    ob.matrix_world = Matrix.Translation(PL.p(x, y, z)) @ Matrix.Rotation(rot, 4, 'Z') @ Matrix.Scale(h * S, 4) @ Matrix.Diagonal((slim, squash, 1.0, 1.0))
+
+R = Matrix.Rotation(TURN, 4, 'Z')
+for ob in set(bpy.data.objects) - BEFORE:
+    ob.matrix_world = R @ ob.matrix_world
+print('STATUES', len(STATUES), 'PEOPLE', len(SPOTS) + len(ROWERS))
+render('venice')
