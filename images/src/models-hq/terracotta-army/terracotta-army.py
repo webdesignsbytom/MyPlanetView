@@ -22,7 +22,7 @@ from parts import *
 
 setup(base=False)
 rng = random.Random(1974)
-PL = Plan(0.11)
+PL = Plan(0.165)
 S = PL.S
 K = Kit(PL)
 UID = itertools.count()
@@ -149,7 +149,7 @@ M['earth'] = layered('rammedEarth', ['#8e7254', '#9c7e5c', '#86694e', '#977958',
 M['looseEarth'] = material('looseEarth', '#ab8b62', 0.95, vary='#9b7c56', vary_scale=40, bump=0.5, bump_scale=200)
 M['bricks'] = brick_floor('pitBricks')
 M['kerbCap'] = material('kerbCap', '#bdb4a5', 0.8, vary='#b0a696', vary_scale=20, bump=0.1, bump_scale=200)
-M['rail'] = material('pitRail', '#454b50', 0.42, metallic=0.6)
+M['rail'] = material('pitRail', '#646b71', 0.45, metallic=0.45)
 M['chariotWood'] = material('chariotWood', '#62503c', 0.9, vary='#54432f', vary_scale=60, bump=0.2, bump_scale=300)
 M['charred'] = material('charredBeam', '#56493b', 0.95, vary='#4a3f33', vary_scale=40, bump=0.3, bump_scale=200)
 M['harness'] = material('harness', '#5e554b', 0.7, vary='#544c43', vary_scale=40)
@@ -709,32 +709,38 @@ if GENERAL is not None:                 # the scan's light copy, cut from its pl
 
 
 # ------------------------------------------------------------------ the ground: the loess, the pit sunk in it
-PX, PY0, PY1 = 9.35, -9.0, 9.0          # the pit's inner faces, in metres
-CH = 1.5                                 # its corners cut back
-FLOOR, PLAT = -0.64, 0.5                 # the pit's floor and the ground round it, metres above the tile's G
-CW, WW, WALL_H = 3.57, 1.47, 1.15        # a corridor's width, a partition wall's, its height
+PX = PY = 6.83                           # the pit's inner faces, in metres
+CH = 3.36                                # its corners cut back, so the pit reaches near the rim all round
+FLOOR, PLAT = -0.42, 0.42                # the pit's floor and the ground round it, metres above the tile's G
+CW, WW, WALL_H = 3.57, 1.47, 0.92        # a corridor's width, a partition wall's, its height
+KERB = 0.6                               # the pit's edge: its earth face and the walkway's kerb on top
 cT, sT = math.cos(TURN), math.sin(TURN)
+
+
+def outside(x, y):
+    """How far (x, y) lies outside the pit's inner faces, in metres."""
+    return max(abs(x) - PX, abs(y) - PY, (abs(x) + abs(y) - (PX + PY - CH)) / math.sqrt(2.0))
 
 
 def ground_h(wx, wy):
     x, y = (cT * wx + sT * wy) / S, (-sT * wx + cT * wy) / S
-    d = max(abs(x) - PX, PY0 - y, y - PY1, (abs(x) + abs(y) - (PX + PY1 - CH)) / math.sqrt(2.0))
-    t = min(1.0, max(0.0, (d - 0.15) / 0.4))
-    return -0.07 + (PLAT * S + 0.07) * t
+    t = min(1.0, max(0.0, (outside(x, y) - 0.15) / 0.35))
+    low = (FLOOR - 0.045) * S                   # under the floor's bricks, above the wood
+    return low + (PLAT * S - low) * t
 
 
 ground_tile(ground_h, [M['loess']], lambda z, nz, x, y: 0)
 BEFORE = set(bpy.data.objects)
 
-PIT = [(-PX + CH, PY0), (PX - CH, PY0), (PX, PY0 + CH), (PX, PY1 - CH), (PX - CH, PY1), (-PX + CH, PY1), (-PX, PY1 - CH), (-PX, PY0 + CH)]
-K.band('earth', PIT, FLOOR - 0.1, PLAT + 0.04, 0.7)
-K.band('kerb', offset_outline(PIT, -0.03), PLAT + 0.02, PLAT + 0.1, 0.78)
+PIT = [(-PX + CH, -PY), (PX - CH, -PY), (PX, -PY + CH), (PX, PY - CH), (PX - CH, PY), (-PX + CH, PY), (-PX, PY - CH), (-PX, -PY + CH)]
+K.band('earth', PIT, FLOOR - 0.06, PLAT + 0.04, KERB)
+K.band('kerb', offset_outline(PIT, -0.03), PLAT + 0.02, PLAT + 0.1, KERB + 0.08)
 K.solid('bricks', offset_outline(PIT, 0.1), FLOOR - 0.02, FLOOR)
 
 # ------------------------------------------------------------------ the partition walls: rammed earth, the roof beams' imprints across the top, the posts' down the sides
-CORR = [(-PX + k * (CW + WW), -PX + k * (CW + WW) + CW) for k in range(4)]
-WALLS = [(b, b + WW) for _, b in CORR[:3]]
-WY0, WY1 = -4.2, PY1 + 0.3
+CORR = [(-PX + k * (CW + WW), -PX + k * (CW + WW) + CW) for k in range(3)]
+WALLS = [(b, b + WW) for _, b in CORR[:2]]
+WY0, WY1 = -2.6, PY + 0.3
 
 
 def partition(xa, xb, ya, yb, seed):
@@ -762,8 +768,7 @@ def partition(xa, xb, ya, yb, seed):
     rings = [section(ya + dy, FLOOR + WALL_H * share, 0.0) for dy, share in ((0.0, 0.3), (0.08, 0.55), (0.18, 0.8), (0.28, 0.95))]
     rings += [section(y, FLOOR + WALL_H - groove(y), inset(y)) for y in ys]
     fs = skin(bm, rings, 0, smooth=False)
-    n = len(rings) - 1
-    for j in range(n):
+    for j in range(len(rings) - 1):
         for k in (2, 3, 4):
             fs[j * 8 + k].smooth = True
 
@@ -774,9 +779,9 @@ for k, (xa, xb) in enumerate(WALLS):
 # the decayed timber sleepers at the foot of each wall and along the pit's sides
 for xa, xb in WALLS:
     for x0, x1 in ((xa - 0.2, xa + 0.02), (xb - 0.02, xb + 0.2)):
-        K.box('charred', x0, WY0 + 0.3, x1, PY1, FLOOR - 0.01, FLOOR + 0.06)
+        K.box('charred', x0, WY0 + 0.3, x1, PY, FLOOR - 0.01, FLOOR + 0.06)
 for x0, x1 in ((-PX - 0.02, -PX + 0.2), (PX - 0.2, PX + 0.02)):
-    K.box('charred', x0, WY0 + 0.3, x1, PY1 - CH, FLOOR - 0.01, FLOOR + 0.06)
+    K.box('charred', x0, WY0 + 0.3, x1, PY - CH, FLOOR - 0.01, FLOOR + 0.06)
 
 
 # ------------------------------------------------------------------ the rail round the pit's edge
@@ -790,7 +795,7 @@ def rail_run(xa, ya, xb, yb):
         sweep(bm, [PL.p(xa, ya, z), PL.p(xb, yb, z)], [r * S, r * S], 0, n=8, steps=1)
 
 
-RAIL = offset_outline(PIT, 0.32)
+RAIL = offset_outline(PIT, 0.3)
 for k in range(len(RAIL)):
     rail_run(*RAIL[k], *RAIL[(k + 1) % len(RAIL)])
 
@@ -802,44 +807,37 @@ def jit(a=0.04):
 
 INF = ['infKnot', 'infCap', 'infBun', 'infKnot2', 'infKnot', 'infCap', 'robeKnot']
 # the vanguard across the front: kneeling archers, standing archers, then unarmoured bowmen in robes
-for row, (y, kinds) in enumerate(((-6.85, ('kneel', 'kneel2')), (-5.85, ('archer', 'archer2')), (-4.85, ('robeKnot', 'robeBun', 'robeCap')))):
-    n = 19 if row else 18
+for y, kinds in ((-5.1, ('kneel', 'kneel2')), (-4.1, ('archer', 'archer2')), (-3.1, ('robeKnot', 'robeBun', 'robeCap'))):
+    xm = min(PX, PX + PY - CH - abs(y) - 0.3) - 0.55
+    n = round(2 * xm / 0.94) + 1
     for k in range(n):
-        x = -PX + 0.55 + (2 * PX - 1.1) * k / (n - 1) + jit(0.05)
+        x = -xm + 2 * xm * k / (n - 1) + jit(0.05)
         place(rng.choice(kinds), x, y + jit(0.05), turn=math.radians(rng.uniform(-5, 5)), scale=rng.uniform(0.97, 1.03))
 
-RANKS = [-3.5 + 1.15 * k for k in range(6)]
+# armoured infantry four abreast in the outer corridors, an officer at the head of one, the general at the other's
+RANKS = [-1.95 + 1.15 * k for k in range(4)]
 COLS = [0.56, 1.37, 2.21, 3.02]
-GAPS = {(0, 5, 0), (3, 4, 3)}
-for c, (x0, x1) in enumerate(CORR):
-    if c == 1:
-        continue
+for c in (0, 2):
+    x0, x1 = CORR[c]
     for r, y in enumerate(RANKS):
         for j, u in enumerate(COLS):
-            if (c, r, j) in GAPS:
-                continue
-            x = x0 + u
             kind = rng.choice(INF)
             if r == 0 and c == 2:
                 if j == 1 and 'general' in FIGS:
                     place('general', (x0 + x1) / 2, y - 0.1, turn=math.radians(3))
                 continue
-            if r == 0 and (c, j) in ((0, 1), (3, 2)):
+            if r == 0 and j == 1:
                 kind = 'officer'
-            place(kind, x + jit(), y + jit(), turn=math.radians(rng.uniform(-5, 5)), scale=rng.uniform(0.97, 1.03))
+            place(kind, x0 + u + jit(), y + jit(), turn=math.radians(rng.uniform(-5, 5)), scale=rng.uniform(0.97, 1.03))
 
-# the chariot team in the second corridor: four horses abreast, the chariot's remains, its crew, the ranks behind
-CX = sum(CORR[1]) / 2
-CY = -0.85
+# the chariot team in the middle corridor: four horses abreast, the chariot's remains, its charioteer and two warriors
+CX, CY = sum(CORR[1]) / 2, 0.45
 for k, (dx, kind) in enumerate(((-1.2, 'horseL'), (-0.4, 'horse'), (0.4, 'horseR'), (1.2, 'horse'))):
     place(kind, CX + dx, CY - 2.0 + (0.06 if k % 2 else -0.04), turn=math.radians((-3, 1, -1, 3)[k]))
 place('chariot', CX, CY)
 place('charioteer', CX, CY - 0.05)
 for dx in (-0.78, 0.78):
     place(rng.choice(('infKnot', 'infCap')), CX + dx, CY + 1.0, turn=math.radians(rng.uniform(-4, 4)))
-for y in (1.3, 2.4):
-    for u in COLS:
-        place(rng.choice(INF), CORR[1][0] + u + jit(), y + jit(), turn=math.radians(rng.uniform(-5, 5)), scale=rng.uniform(0.97, 1.03))
 
 # ------------------------------------------------------------------ the restoration area at the back: figures broken, headless, lying, in pieces
 LIE_BACK = Matrix.Translation((0, 0, 0.16)) @ Matrix.Rotation(-math.pi / 2, 4, 'X')
@@ -852,36 +850,32 @@ def head_down(a, axis):
     return Matrix.Rotation(a, 4, axis) @ Matrix.Translation((0, 0, -0.06))
 
 
-c0, c1, c2, c3 = (sum(cc) / 2 for cc in CORR)
-place('headless', c0 - 0.9, 4.0, turn=math.radians(-5))
-place('lower', c0 + 0.8, 4.3, turn=math.radians(9))
-place('fallen', c0 - 0.3, 6.1, turn=math.radians(78), tilt=LIE_BACK)
-place('upper', c0 + 1.0, 7.7, turn=math.radians(-25), tilt=UP_SIDE)
-place('head0', c0 + 1.25, 5.4, tilt=head_down(1.3, 'X'), z=0.09)
-place('head1', c0 + 1.5, 5.75, turn=0.6, tilt=head_down(1.4, 'Y'), z=0.09)
-place('lower', c0 - 1.1, 8.1, turn=math.radians(12))
-place('lowerRobe', c1 + 0.75, 3.9, turn=math.radians(8))
-place('headless', c1 - 0.8, 4.1, turn=math.radians(-6))
-place('upper', c1 - 0.1, 6.0, turn=math.radians(100), tilt=UP_BACK)
-place('fallen', c1 + 0.5, 7.7, turn=math.radians(-80), tilt=LIE_SIDE)
-place('head2', c1 + 1.05, 5.2, turn=-0.4, tilt=head_down(-1.4, 'Y'), z=0.09)
-for dx in (-0.85, 0.0, 0.85):
-    place(rng.choice(('infKnot', 'infBun', 'infCap')), c2 + dx + jit(), 4.0 + jit(), turn=math.radians(rng.uniform(-6, 6)))
-place('fallen', c2 + 0.1, 6.4, turn=math.radians(-95), tilt=LIE_SIDE)
-place('lower', c2 - 1.0, 7.9, turn=math.radians(-7))
-place('upper', c2 + 0.9, 8.0, turn=math.radians(70), tilt=UP_BACK)
-place('infKnot2', c3 - 1.35, 4.3, turn=math.radians(-8), tilt=Matrix.Rotation(math.radians(-14), 4, 'Y'))
-place('lower', c3 + 0.6, 4.0, turn=math.radians(-15))
-place('headless', c3 + 0.5, 6.3, turn=math.radians(10))
-place('head0', c3 - 0.6, 6.9, turn=2.2, tilt=head_down(1.35, 'X'), z=0.09)
-place('fallen', c3 - 0.3, 7.7, turn=math.radians(95), tilt=LIE_BACK)
+c0, c1, c2 = (sum(cc) / 2 for cc in CORR)
+place('headless', c0 - 0.7, 2.6, turn=math.radians(-5))
+place('lower', c0 + 0.9, 2.9, turn=math.radians(9))
+place('fallen', c0 - 0.7, 3.95, turn=math.radians(-78), tilt=LIE_BACK)
+place('head0', c0 + 1.1, 3.4, tilt=head_down(1.3, 'X'), z=0.09)
+place('upper', c0 + 0.9, 5.3, turn=math.radians(-25), tilt=UP_SIDE)
+place('head1', c0 + 0.15, 4.85, turn=0.6, tilt=head_down(1.4, 'Y'), z=0.09)
+place('headless', c1 - 0.8, 2.65, turn=math.radians(-6))
+place('lowerRobe', c1 + 0.75, 2.75, turn=math.radians(8))
+place('upper', c1 - 0.1, 4.1, turn=math.radians(100), tilt=UP_BACK)
+place('head2', c1 - 1.2, 5.2, turn=-0.4, tilt=head_down(-1.4, 'Y'), z=0.09)
+place('fallen', c1 + 0.5, 5.6, turn=math.radians(-80), tilt=LIE_SIDE)
+place('lower', c1 - 0.9, 6.0, turn=math.radians(12))
+place('infBun', c2 + 0.9, 2.5, turn=math.radians(4))
+place('infKnot', c2 - 0.1, 2.6, turn=math.radians(-3))
+place('infKnot2', CORR[2][0] + 0.35, 2.9, turn=math.radians(-8), tilt=Matrix.Rotation(math.radians(-14), 4, 'Y'))
+place('head0', c2 + 0.65, 3.7, turn=2.2, tilt=head_down(1.35, 'X'), z=0.09)
+place('lower', c2 + 0.15, 4.3, turn=math.radians(-15))
+place('fallen', CORR[2][0] + 0.55, 5.9, turn=math.radians(-90), tilt=LIE_SIDE)
 
-# pieces on the floor: shards of armour and robe, an arm, broken bases
+# pieces on the floor: shards of armour and robe, broken bases
 SHARDS = []
-for cx_, y0_, y1_ in ((c0, 3.6, 8.7), (c1, 3.4, 8.7), (c2, 4.6, 8.7), (c3, 3.6, 8.7)):
-    for k in range(16):
+for cx_, y0_, y1_ in ((c0, 2.4, 5.6), (c1, 2.4, 6.6), (c2, 3.2, 6.4)):
+    for k in range(18):
         x, y = cx_ + rng.uniform(-1.4, 1.4), rng.uniform(y0_, y1_)
-        if abs(x) + abs(y) < PX + PY1 - CH - 0.4:
+        if outside(x, y) < -0.35:
             SHARDS.append((x, y, rng.uniform(0.05, 0.13)))
 bm_ = bmesh.new()
 for x, y, r in SHARDS:
@@ -900,27 +894,28 @@ shards.matrix_world = Matrix.Translation(PL.p(0, 0, FLOOR)) @ Matrix.Scale(S, 4)
 
 # loose earth from the dig heaped against the back of the pit
 HEAPS = []
-for cx_ in (c1 - 0.9, c2 + 1.0, c3 + 0.4):
+for cx_ in (c0 + 0.9, c1 + 0.6, c2 - 0.9):
     for k in range(7):
-        x, y = cx_ + rng.uniform(-0.9, 0.9), rng.uniform(8.0, 8.85)
-        if abs(x) + abs(y) < PX + PY1 - CH - 0.3:
-            HEAPS.append((PL.p(x, y, FLOOR + 0.05).to_tuple(), rng.uniform(0.35, 0.6) * S, 0.55))
+        x, y = cx_ + rng.uniform(-0.8, 0.8), rng.uniform(6.0, 6.7)
+        if outside(x, y) < -0.4:
+            HEAPS.append((PL.p(x, y, FLOOR + 0.05).to_tuple(), rng.uniform(0.3, 0.5) * S, 0.55))
 blob_cloud('earthHeaps', M['looseEarth'], HEAPS)
 
-# charred roof beams: some still bridging the corridors at the back, some fallen into them, stubs in the walls' grooves
+# charred roof beams: two still bridging corridors at the back, stubs lying in the walls' grooves
 bm_ = K.bm('charred')
-for xa, xb, y, z0, z1 in ((CORR[1][0] - 0.6, CORR[1][1] + 0.6, 8.55, WALL_H - 0.04, WALL_H - 0.03), (CORR[3][0] - 0.6, CORR[3][1] + 0.3, 7.6, WALL_H - 0.04, WALL_H - 0.05),
-                          (CORR[0][0] + 0.3, CORR[0][1] - 0.1, 7.0, 0.14, 0.12), (CORR[2][0] + 0.4, CORR[2][1] + 0.4, 8.6, 0.12, WALL_H - 0.04)):
-    sweep(bm_, [PL.p(xa, y, FLOOR + z0), PL.p(xb, y + 0.25, FLOOR + z1)], [0.13 * S, 0.12 * S], 0, n=10, steps=1)
+for xa, xb, y in ((WALLS[0][1] - 0.6, WALLS[1][0] + 0.6, 6.45), (WALLS[1][0] + 0.75, CORR[2][1] - 1.25, 5.0)):
+    sweep(bm_, [PL.p(xa, y, FLOOR + WALL_H - 0.04), PL.p(xb, y + 0.25, FLOOR + WALL_H - 0.04)], [0.13 * S, 0.12 * S], 0, n=10, steps=1)
 for xa, xb in WALLS:
     for k in range(5):
-        y = WY0 + 0.15 + 0.3 * rng.randrange(38, 44)
+        y = WY0 + 0.15 + 0.3 * rng.randrange(22, 31)
         sweep(bm_, [PL.p(xa + 0.05, y, FLOOR + WALL_H - 0.03), PL.p(xb - 0.05, y, FLOOR + WALL_H - 0.03)], [0.11 * S, 0.11 * S], 0, n=10, steps=1)
 
 K.build({'earth': M['earth'], 'kerb': M['kerbCap'], 'bricks': M['bricks'], 'rail': M['rail'], 'charred': M['charred']}, 'pit')
 
-# ------------------------------------------------------------------ visitors on the ground above the pit
-K.people([(4.4, -10.25, PLAT), (5.6, -10.1, PLAT), (10.45, -2.2, PLAT)], PL.people_scale(1.5), seed=1974)
+# ------------------------------------------------------------------ a few visitors on the ground above the pit, drawn at life size beside the figures
+vr = random.Random(1974)
+for k, (x, y) in enumerate(((0.9, -8.0), (2.1, -7.9), (7.95, -1.0))):
+    person(f'visitor{k}', *PL.xy(x, y), vr.uniform(0, 2 * math.pi), vr.choice(('white', 'blue', 'yellow', 'green')), scale=PL.people_scale(1.0), z=PL.p(0, 0, PLAT).z)
 
 R = Matrix.Rotation(TURN, 4, 'Z')
 for ob in set(bpy.data.objects) - BEFORE:
