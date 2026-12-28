@@ -134,7 +134,7 @@ M['wallLight'] = cavity(rubble('masadaWallLight', '#ddc8a2', '#958164', 2.4, 1.0
 M['dressed'] = material('masadaDressed', '#e4d4b2', 0.75, vary='#d7c4a0', vary_scale=1.0 / (3.0 * S), bump=0.1, bump_scale=1.0 / (0.4 * S))
 M['plaster'] = material('masadaPlaster', '#e3d6bc', 0.7, vary='#d8cab0', vary_scale=1.0 / (4.0 * S))
 M['floor'] = material('masadaFloor', '#d3c3a2', 0.85, vary='#c5b393', vary_scale=1.0 / (3.0 * S), bump=0.15, bump_scale=1.0 / (0.6 * S))
-M['concrete'] = material('vcConcrete', '#e7e0d2', 0.7, vary='#dcd4c4', vary_scale=1.0 / (8.0 * S))
+M['concrete'] = material('vcConcrete', '#dcd2bf', 0.7, vary='#d1c6b2', vary_scale=1.0 / (8.0 * S))
 M['clad'] = material('vcStone', '#dac7a3', 0.8, vary='#ccb791', vary_scale=1.0 / (3.0 * S))
 M['pylon'] = material('pylonSteel', '#a7aeb3', 0.4, metallic=0.7)
 M['cable'] = material('cableSteel', '#303336', 0.45, metallic=0.6)
@@ -604,7 +604,7 @@ CLS[PLAZA] = 12
 CLS[ON_TRAIL] = 5
 CLS[(~SEA) & (X > SHORE - 10.0 - 4.0 * wav(8.0, 23))] = 8
 CLS[SEA] = 11
-CLS[SEA & (X < SHORE + 26.0 + 8.0 * wav(14.0, 24))] = 10
+CLS[SEA & (X < SHORE + 46.0 + 8.0 * wav(14.0, 24))] = 10
 CLS[SALT] = 9
 GMATS = [M['desert'], M['gravel'], M['scree'], M['outcrop'], M['wadi'], M['trail'], M['rampEarth'], M['asphalt'], M['saltShore'], M['salt'],
          M['seaShallow'], M['seaDeep'], M['plaza']]
@@ -1004,10 +1004,22 @@ C0, CN = OUT[CI], NRM[CI]
 CT = (-CN[1], CN[0])
 CF_ = frame(C0[0], C0[1], math.atan2(CN[1], CN[0]))                 # u out from the cliff, v along it
 K.solid('concrete', [CF_(1.0, -8.0), CF_(13.5, -8.0), CF_(13.5, 8.0), CF_(1.0, 8.0)], 170.0, 178.2)
-for u0, u1, v0, v1, z0, z1 in ((1.0, 2.2, -8.0, 8.0, 178.2, 189.0), (1.0, 13.5, -8.0, -7.0, 178.2, 189.0), (1.0, 13.5, 7.0, 8.0, 178.2, 189.0),
-                               (12.5, 13.5, -7.0, -4.5, 178.2, 189.0), (12.5, 13.5, 4.5, 7.0, 178.2, 189.0), (12.5, 13.5, -4.5, 4.5, 184.6, 189.0)):
+for u0, u1, v0, v1, z0, z1 in ((1.0, 2.2, -8.0, 8.0, 178.2, 189.0), (12.5, 13.5, -7.0, -4.5, 178.2, 189.0), (12.5, 13.5, 4.5, 7.0, 178.2, 189.0),
+                               (12.5, 13.5, -4.5, 4.5, 184.6, 189.0)):
     K.solid('concrete', [CF_(u0, v0), CF_(u1, v0), CF_(u1, v1), CF_(u0, v1)], z0, z1)
-K.solid('concrete', [CF_(0.5, -8.6), CF_(14.2, -8.6), CF_(14.2, 8.6), CF_(0.5, 8.6)], 189.0, 190.2)
+for sv in (-1.0, 1.0):                                              # the side walls: a band of glass set back between piers
+    va, vb = sorted((sv * 7.0, sv * 8.0))
+    for u0, u1, z0, z1 in ((1.0, 13.5, 178.2, 181.6), (1.0, 13.5, 186.0, 189.0), (1.0, 2.2, 181.6, 186.0), (5.6, 6.4, 181.6, 186.0),
+                           (9.4, 10.2, 181.6, 186.0), (12.5, 13.5, 181.6, 186.0)):
+        K.solid('concrete', [CF_(u0, va), CF_(u1, va), CF_(u1, vb), CF_(u0, vb)], z0, z1)
+    gv = sorted((sv * 7.25, sv * 7.45))
+    K.solid('window', [CF_(2.2, gv[0]), CF_(12.5, gv[0]), CF_(12.5, gv[1]), CF_(2.2, gv[1])], 181.6, 186.0)
+    sl = sorted((sv * 7.4, sv * 8.35))
+    K.solid('concrete', [CF_(1.0, sl[0]), CF_(13.5, sl[0]), CF_(13.5, sl[1]), CF_(1.0, sl[1])], 181.3, 181.75)
+    for u in (3.9, 7.9, 11.4):
+        K.solid('steel', [CF_(u - 0.12, gv[0] - 0.1), CF_(u + 0.12, gv[0] - 0.1), CF_(u + 0.12, gv[1] + 0.1), CF_(u - 0.12, gv[1] + 0.1)], 181.6, 186.0)
+K.solid('concrete', [CF_(0.5, -9.2), CF_(15.0, -9.2), CF_(15.0, 9.2), CF_(0.5, 9.2)], 189.0, 190.4)
+K.band('steel', [CF_(0.5, -9.2), CF_(15.0, -9.2), CF_(15.0, 9.2), CF_(0.5, 9.2)], 189.1, 189.6, 0.15)
 K.solid('steel', [CF_(10.6, -3.8), CF_(12.4, -3.8), CF_(12.4, 3.8), CF_(10.6, 3.8)], 178.2, 183.0)
 stairs(CF_(4.0, -9.4), CF_(-1.8, -17.5), 190.2, TOP + 0.2, 3.0, 6, base=176.0)
 P_TOP = CF_(13.5, 0.0)

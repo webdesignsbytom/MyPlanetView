@@ -1142,8 +1142,9 @@ def tenement(x0, x1, yf, depth, floors, kind, wall, seed, left_end=False, right_
         apex = e + 0.08 + (0.7 + depth / 2) * sl
         gable_x('roofX', x0 - 0.02, x1 + 0.02, yf, yb, e + 0.08 + 0.7 * sl, apex, over=0.7)
         yc = yf + depth / 2
-        for xg in (x0 - 0.05, x1 - 0.25):
-            K.prism_x(wall, xg, xg + 0.3, [(yf + 0.1, e + 0.05), (yb - 0.1, e + 0.05), (yc, apex - 0.35)])
+        for g_ in (Face(x0 - 0.05, yb, x0 - 0.05, yf), Face(x1 + 0.05, yf, x1 + 0.05, yb)):       # the gable ends, an attic window cut in each
+            window(g_, depth / 2, e + 1.0, 0.8, 1.3, 'round', 'trim', dep=0.3, fw=0.14)
+            g_.build(wall, [(0.1, e + 0.05), (depth - 0.1, e + 0.05), (depth / 2, apex - 0.35)], 0.3)
         nd = 1 if w < 9.0 else 2
         for j in range(nd):
             xc = x0 + w * (j + 0.5) / nd
@@ -1208,7 +1209,7 @@ def square():
 def south_row():
     """Three houses of the square's south side, their fronts facing north over the square, the nearest one's flank to the west."""
     x = 0.0
-    for k, (w, kind, floors) in enumerate(((9.4, 'gable', 4), (10.2, 'eaves', 4), (9.0, 'attic', 3))):
+    for k, (w, kind, floors) in enumerate(((9.4, 'gable', 4), (10.2, 'eaves', 4), (9.0, 'attic', 4))):
         tenement(x, x + w, 0.0, 14.0 if kind == 'eaves' else 15.0, floors, kind, f'p{(7 * k + 4) % len(PALETTE)}', 470 + k, right_end=(k == 2))
         x += w
 
