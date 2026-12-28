@@ -247,6 +247,7 @@ M['hwFace0'] = sandstone('hwFace0', '#b3a588', '#bdb093')
 M['hwFace1'] = sandstone('hwFace1', '#a3967b', '#aea084')
 M['hwFace2'] = sandstone('hwFace2', '#c0b394', '#c9bd9f')
 M['hwDressed'] = sandstone('hwDressed', '#c4b89b', '#cdc2a6', 0.6)
+M['hwStep'] = sandstone('hwStep', '#958e80', '#a09889', 0.5)
 M['hwCore'] = material('hwCore', '#857c6b', 0.95, vary='#776f60', vary_scale=60, bump=0.8, bump_scale=1500)
 M['hwRubble'] = sandstone('hwRubble', '#9e937c', '#aa9f88', 0.5)
 M['hwDry0'] = cavity(material('hwDry0', '#8c887f', 0.9, vary='#7d7972', vary_scale=60, bump=0.6, bump_scale=1300), 0.006, 0.5)
@@ -352,7 +353,9 @@ def field(u, v):
 
 
 def cliffness(u):
-    return sst(2.0, 5.5, crest(u) - ZF0 - talus_h(u))
+    """1 where the crag breaks off in a cliff, 0 where its face is a grass slope (in the nicks, and at both ends,
+    where the cliff dies away into the slope as the crest comes down)."""
+    return sst(2.0, 5.5, crest(u) - ZF0 - talus_h(u)) * (1.0 - sst(22.5, 30.0, abs(u)))
 
 
 # Milecastle 39: its frame on the Wall's line in Castle Nick (a along the Wall, b south from its middle)
@@ -661,14 +664,16 @@ for row, (dlo, dhi, drop_lo, drop_hi, skip) in enumerate(((0.0, 0.8, 0.2, 4.2, 0
         w = crr.uniform(1.1, 1.9)
         uc = u + 0.5 * w
         u += w * crr.uniform(0.66, 0.8)
-        if crr.random() < skip or craggy(uc) < 0.3:
+        cg = craggy(uc)
+        if crr.random() < skip or cg < 0.12:
             continue
         dc = crr.uniform(dlo, dhi)
         vc = VF(uc) + dc
         top_ref = height(uc, VF(uc) + 2.9)
         foot = height(uc, VF(uc) - 0.5) - 0.9
         top = top_ref - (drop_lo + (drop_hi - drop_lo) * crr.random() ** 1.8)
-        if top - foot < 2.2:
+        top = foot + 0.9 + (top - foot - 0.9) * sst(0.12, 0.8, cg) * crr.uniform(0.75, 1.0) ** (1.0 - cg)   # dying away at the crag's ends
+        if top - foot < 1.7:
             continue
         COLS.append((uc, vc, w, foot, top, crr.random()))
         column(uc, vc, w, foot, top, crr, crr.choice((0, 0, 1, 2)))
@@ -980,6 +985,7 @@ for k, side in enumerate(([(-2.6, 0.9), (-2.6, 4.6)], [(-3.0, 4.2), (0.4, 4.2)],
 
 # the path's stone steps where it climbs in and out of the nicks and down the crag's ends
 srr = random.Random(91)
+SPV, SPF = [], []
 pl = Line(PATH_PTS, 0.2)
 s = 0.0
 while s < pl.L - 1.0:
@@ -987,22 +993,25 @@ while s < pl.L - 1.0:
     u2, v2, _a, _b = pl.at(s + 0.6)
     z, z2 = height(u, v), height(u2, v2)
     if abs(z2 - z) / 0.6 > 0.22 and near(WALL_KD, u, v) > WW / 2 + 1.0:
-        zt = max(z, z2)
-        b = len(DV)
+        # a step: its tread flush with the ground at its uphill edge, so only its riser shows on the downhill side
+        b = len(SPV)
         tu, tv = nv, -nu
         cu, cv = 0.5 * (u + u2), 0.5 * (v + v2)
-        for e in (-0.18, 0.18):
-            for a in (-0.68, 0.68):
-                for zz in (min(z, z2) - 0.35, zt - 0.4 * abs(z2 - z) + 0.12):
-                    DV.append(T(cu + tu * e + nu * a, cv + tv * e + nv * a, zz))
-        DF.extend([(b, b + 2, b + 3, b + 1), (b + 4, b + 5, b + 7, b + 6), (b, b + 1, b + 5, b + 4),
-                   (b + 2, b + 6, b + 7, b + 3), (b + 1, b + 3, b + 7, b + 5), (b, b + 4, b + 6, b + 2)])
+        g = {(e, a): height(cu + tu * e + nu * a, cv + tv * e + nv * a) for e in (-0.2, 0.2) for a in (-0.7, 0.7)}
+        z_lo = min(g.values()) - 0.3
+        for e in (-0.2, 0.2):
+            for a in (-0.7, 0.7):
+                for zz in (z_lo, max(g[(-0.2, a)], g[(0.2, a)]) + 0.04):
+                    SPV.append(T(cu + tu * e + nu * a, cv + tv * e + nv * a, zz))
+        SPF.extend([(b, b + 2, b + 3, b + 1), (b + 4, b + 5, b + 7, b + 6), (b, b + 1, b + 5, b + 4),
+                    (b + 2, b + 6, b + 7, b + 3), (b + 1, b + 3, b + 7, b + 5), (b, b + 4, b + 6, b + 2)])
         s += srr.uniform(0.7, 0.85)
     else:
         s += 0.3
 
 emit('hwWallStones', WV, WF, [M['hwFace0'], M['hwFace1'], M['hwFace2']], WI, bevel=0.035)
 emit('hwDressed', DV, DF, [M['hwDressed']], bevel=0.04)
+emit('hwSteps', SPV, SPF, [M['hwStep']], bevel=0.04)
 emit('hwCore', OV, OF, [M['hwCore']])
 emit('hwRubble', RV, RF, [M['hwRubble']])
 emit('hwTurfCap', TV_, TF_, [M['hwGrass']], smooth=True)

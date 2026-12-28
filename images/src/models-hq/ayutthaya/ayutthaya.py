@@ -196,7 +196,7 @@ VIHARN_WALK = (-44.5, -25.0, -38.5, -19.5)
 VIHARN_YARD = (-51.0, -19.0, -32.0, 18.5)
 RUIN = (-1.0, -49.0, 21.0, -19.0)
 GALLERY = (-36.5, -35.0, -10.0, -27.0)
-HEAD = (21.0, -42.0, 34.0, -29.0)
+HEAD = (21.0, -43.0, 37.0, -19.5)
 
 
 class Site:
@@ -388,6 +388,8 @@ for (ax, ay), (bx, by) in zip(CH, CH[1:]):
     xa, xb = ax + 11.3, bx - 11.3
     coursed('brick', rect(xa, ay - 2.5, xb, ay + 2.5), -0.3, 3.2)
     coursed('brick', rect(xa + 0.2, ay - 2.5, xb - 0.2, ay - 0.4), 3.1, 4.1)
+    coursed('ch', rect(ax + 10.6, ay - 2.0, bx - 10.6, ay + 2.0), 3.0, 9.3)        # a stucco wall set back between the porticoes
+    K.solid('ch', rect(ax + 10.6, ay - 2.25, bx - 10.6, ay + 2.25), 9.25, 9.6)
 
 
 # ------------------------------------------------------------------ smaller chedis and ruined ones
@@ -805,9 +807,8 @@ hb = [v.co for v in HEADONLY.vertices]
 hcx = (min(c.x for c in hb) + max(c.x for c in hb)) / 2
 hcy = (min(c.y for c in hb) + max(c.y for c in hb)) / 2
 HEADONLY.transform(Matrix.Translation((-hcx, -hcy, -NECK)))
-print('HEAD', len(hb), 'vertices', round(max(c.x for c in hb) - min(c.x for c in hb), 3), round(max(c.z for c in hb) - min(c.z for c in hb), 3))
-HX, HY = 26.0, -38.2
-HH, HW = 2.6, 0.95                                                    # the head's height and half width, metres
+HX, HY = 26.0, -38.6
+HH, HW = 3.3, 1.2                                                     # the head's height and half width, metres
 place('ayRootHead', HEADONLY, HX, HY, -0.12, HH / (1.0 - NECK), rot=-18.0, tilt=-5.0)
 TX, TY = 28.0, -34.0                                                  # the bodhi tree's trunks behind it
 ROOTS = []
@@ -892,7 +893,7 @@ for tone, blobs in TREE_BLOBS.items():
 SC = PL.people_scale(1.5)
 SPOTS = [(-24.0, -16.0), (-8.0, -15.0), (0.0, -17.5), (6.0, -14.5), (20.0, -16.5), (27.0, -14.0), (40.0, -15.5), (-30.0, -15.0),
          (-40.0, -22.0), (-43.0, -23.0), (10.3, -5.5, 2.9), (-13.6, -7.0, 1.2), (10.0, -10.0), (-14.5, -11.0), (34.0, -10.5),
-         (4.4, -38.0, 1.2), (14.6, -33.0, 1.2), (9.5, -28.5, 1.2), (9.5, -49.5), (-26.0, -36.0), (-18.0, -36.5), (24.5, -39.5),
+         (4.4, -38.0, 1.2), (14.6, -33.0, 1.2), (9.5, -28.5, 1.2), (9.5, -49.5), (-26.0, -36.0), (-18.0, -36.5), (22.0, -34.5),
          (-2.0, -4.0), (22.0, -4.0), (46.0, 2.0), (-27.0, 14.0), (-31.0, 0.0)]
 K.people(SPOTS, SC, seed=1492)
 
