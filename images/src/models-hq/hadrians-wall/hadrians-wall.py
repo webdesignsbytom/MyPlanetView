@@ -307,8 +307,8 @@ LEVEL = 0.25                                                 # the lough's surfa
 ZF0 = 0.9                                                    # the pasture's level
 WD = 5.2                                                     # the Wall's middle, metres behind the cliff's foot line
 WW = 2.6                                                     # the Wall's width
-GAPS = ((-7.0, 8.0, 6.0, 1.6),                               # Sycamore Gap: where, how deep, how wide, its shape
-        (9.0, 6.5, 11.0, 3.0))                               # Castle Nick, Milecastle 39 in it
+GAPS = ((-7.5, 8.0, 6.0, 1.6),                               # Sycamore Gap: where, how deep, how wide, its shape
+        (9.5, 6.5, 9.0, 3.0))                                # Castle Nick, Milecastle 39 in it
 
 
 def VF(u):
@@ -330,8 +330,13 @@ def crest_raw(u):
     return h - 0.003 * u * u
 
 
+def soft(x, k=1.0):
+    """max(0, x) with its corner rounded (0 below 0, x - k/2 above k)."""
+    return 0.0 if x <= 0.0 else (x * x / (2 * k) if x < k else x - k / 2)
+
+
 def crest(u):
-    return crest_raw(u) - nick(u)
+    return crest_raw(u) - soft(nick(u))
 
 
 def talus_len(u):
@@ -351,7 +356,7 @@ def cliffness(u):
 
 
 # Milecastle 39: its frame on the Wall's line in Castle Nick (a along the Wall, b south from its middle)
-MU = 9.0
+MU = 9.5
 MO = (MU, VF(MU) + WD)
 _t = (1.0, dVF(MU))
 _l = math.hypot(*_t)
@@ -369,14 +374,32 @@ def mc_ab(u, v):
     return du * MT[0] + dv * MT[1], du * MN[0] + dv * MN[1]
 
 
+# Turret 39a: its frame on the Wall's line on Peel Crags
+TU = 23.0
+_t = (1.0, dVF(TU))
+_l = math.hypot(*_t)
+TT = (_t[0] / _l, _t[1] / _l)
+TN = (-TT[1], TT[0])
+TO = (TU, VF(TU) + WD)
+
+
+def tr(a, b):
+    return TO[0] + a * TT[0] + b * TN[0], TO[1] + a * TT[1] + b * TN[1]
+
+
+def tr_ab(u, v):
+    du, dv = u - TO[0], v - TO[1]
+    return du * TT[0] + dv * TT[1], du * TN[0] + dv * TN[1]
+
+
 def raw(u, v):
     d = v - VF(u)
     zf = field(u, v)
     if d >= 2.9:                                             # the crest and the gentle south side
         dd = d - 2.9
-        crag = crest_raw(u) - 0.05 * dd - 0.006 * dd * dd + 0.3 * n2(u, v, 0.08, 5.0) * sst(0.0, 6.0, dd)
-        gap = crest(u) - 0.045 * dd
-        return max(smin(crag, gap, 1.5), zf)
+        fall = 0.05 * dd + 0.006 * dd * dd
+        z = crest_raw(u) - fall - soft(nick(u) - fall + 0.045 * dd)   # the nicks' floors run on south, falling gently, till the slope meets them
+        return max(z + 0.3 * n2(u, v, 0.08, 5.0) * sst(0.0, 6.0, dd), zf)
     hc = crest(u)
     c = cliffness(u)
     tl, th = talus_len(u), talus_h(u)
@@ -1190,14 +1213,4 @@ emit('hwSheepLegs', LV_, LF_, [M['hwSheepFace']], smooth=True)
 
 # ------------------------------------------------------------------ walkers: on the Wall path, in Sycamore Gap, at the milecastle, by the lough
 walk = []
-for fr in (0.08, 0.11, 0.24, 0.33, 0.36, 0.47, 0.71, 0.86, 0.9):
-    u, v, _a, _b = pl.at(fr * pl.L)
-    walk.append((u, v))
-walk += [mc(-1.0, 6.0), mc(0.6, 7.2)]
-tl2 = Line(TRACK_PTS, 0.2)
-for fr in (0.2, 0.24, 0.62):
-    u, v, _a, _b = tl2.at(fr * tl2.L)
-    walk.append((u, v))
-K.people([(*xy(u, v), height(u, v) - 0.05) for u, v in walk], PL.people_scale(1.5), seed=17)
-
-render('hadrians-wall')
+for fr in (0.0

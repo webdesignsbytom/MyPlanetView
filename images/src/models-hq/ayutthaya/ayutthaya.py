@@ -688,7 +688,7 @@ def gable_end(y0, E, e, r, th, face=-1.0, board=True):
         for s in (-1, 1):
             K.relief('gilt', VX, yb, 0.0, ny, -0.05, 0.12, [(s * (E - 0.2), base), (s * (E - 0.85), base), (0.0, top - 0.65), (0.0, top)])
         K.relief('gilt', VX, yb, 0.0, ny, -0.05, 0.14, quad(-E + 0.2, base - 0.05, E - 0.2, base + 0.45))
-        K.relief('gilt', VX, yb, 0.0, ny, -0.32, 0.18, quad(-E - 0.1, base - 0.75, E + 0.1, base - 0.05))
+        K.relief('gilt', VX, yb, 0.0, ny, -0.32, 0.18, quad(-E - 0.1, base - 0.4, E + 0.1, base - 0.05))
         hgt = top - base
         fz = base + 0.55
         K.relief('gilt', VX, yb, 0.0, ny, -0.05, 0.2, [(0.0, fz), (0.55, fz + 0.3), (0.7, fz + hgt * 0.32), (0.45, fz + hgt * 0.45), (0.25, fz + hgt * 0.5),
@@ -696,6 +696,9 @@ def gable_end(y0, E, e, r, th, face=-1.0, board=True):
         for s in (-1, 1):                                                # the figure's spread wings
             K.relief('gilt', VX, yb, 0.0, ny, -0.05, 0.16, [(s * u, fz + v) for u, v in ((0.55, hgt * 0.2), (1.9, hgt * 0.24), (2.6, hgt * 0.3), (1.6, hgt * 0.33),
                                                                                          (2.2, hgt * 0.4), (0.7, hgt * 0.36))])
+
+        def in_figure(u, z):
+            return (abs(u) < 1.0 and z < fz + hgt * 0.66) or (abs(u) < 2.9 and fz + hgt * 0.14 < z < fz + hgt * 0.46)
         rows = int((hgt - 0.6) / 0.95)
         for i in range(rows):                                            # rows of flame scrolls (kanok) round it
             zz = base + 0.65 + i * 0.95
@@ -703,7 +706,7 @@ def gable_end(y0, E, e, r, th, face=-1.0, board=True):
             m = int(half / 0.85)
             for j in range(-m, m + 1):
                 u = j * 0.85 + (0.42 if i % 2 else 0.0)
-                if abs(u) > half or (abs(u) < 2.9 and zz < fz + hgt * 0.45 and abs(u) < 0.9 + 2.0 * (zz - fz) / max(hgt * 0.45, 0.1)):
+                if abs(u) > half or in_figure(u, zz) or in_figure(u, zz + 0.7):
                     continue
                 lean = 0.12 if u >= 0 else -0.12
                 K.relief('gilt', VX + u, yb, 0.0, ny, -0.05, 0.11, [(-0.28, zz), (0.28, zz), (0.3 + lean, zz + 0.25), (0.1 + lean * 2, zz + 0.55),
@@ -719,7 +722,7 @@ def gable_end(y0, E, e, r, th, face=-1.0, board=True):
             fins.append((ux, uz))
             if 0 < i < n:
                 fins.append((ux + s * 0.12 * E / Ls, uz + 0.42))
-        K.relief('gilt', VX, y0, 0.0, ny, -0.3, 0.12, pts + fins[1:] + [(s * (E + 0.12), e + 0.22)])
+        K.relief('gilt', VX, y0, 0.0, ny, -0.3, 0.12, pts + fins)
         hx = s * (E + 0.12)                                              # the hang hong at its foot
         K.relief('gilt', VX + hx, y0, 0.0, ny, -0.3, 0.14, [(s * u, e - th - 0.12 + v) for u, v in ((-0.2, 0.0), (0.35, 0.0), (0.75, 0.35), (0.85, 0.9),
                                                                                                     (0.6, 1.3), (0.35, 1.15), (0.55, 0.85), (0.4, 0.45),
@@ -781,7 +784,7 @@ SASH.transform(Matrix.Translation((0.0, 0.09, 0.5)) @ Matrix.Scale(1.03, 4) @ Ma
 
 def place(name, me, x, y, z, h, rot=0.0, tilt=0.0):
     ob = bpy.data.objects.new(name, me)
-    COL.objects.link(ob)
+    bpy.context.scene.collection.objects.link(ob)
     ob.matrix_world = Matrix.Translation(PL.p(x, y, z)) @ Matrix.Rotation(math.radians(rot), 4, 'Z') @ Matrix.Rotation(math.radians(tilt), 4, 'X') @ Matrix.Scale(h * S, 4)
     return ob
 
@@ -818,14 +821,14 @@ for k in range(16):
            (HX + side * (1.7 + rr.uniform(0.2, 1.0)), HY - 0.6 + rr.uniform(-0.6, 0.4), -0.1)]
     if abs(side) < 0.45:
         pts = pts[:2] + [(HX + side * 0.6, HY + 0.45, 2.75), (HX + side * 1.4, HY + 0.2, 2.2), (HX + side * 1.6, HY - 0.2, 0.9), (HX + side * 1.9, HY - 0.5, -0.1)]
-    ROOTS.append((pts, rr.uniform(0.1, 0.18)))
+    ROOTS.append((pts, rr.uniform(0.17, 0.3)))
 for k in range(14):
     a = rr.uniform(0, 2 * math.pi)
     if math.sin(a) < -0.3:
         continue
     ln = rr.uniform(2.5, 5.0)
     ROOTS.append(([(TX + 0.5 * math.cos(a), TY + 0.5 * math.sin(a), 1.4), (TX + 1.4 * math.cos(a), TY + 1.4 * math.sin(a), 0.5),
-                   (TX + ln * math.cos(a), TY + ln * math.sin(a), -0.05)], rr.uniform(0.12, 0.25)))
+                   (TX + ln * math.cos(a), TY + ln * math.sin(a), -0.05)], rr.uniform(0.2, 0.34)))
 for k, (pts, rad) in enumerate(ROOTS):
     tube(f'ayRoot{k}', ROLES['root'], [PL.p(*q) for q in pts], rad * S, resolution=1)
 TREE_BLOBS = {k: [] for k in FOL}
@@ -876,8 +879,8 @@ for k in range(4):
     bx, by = TX + 0.7 * math.cos(a), TY + 0.55 + 0.6 * math.sin(a)
     limb([(bx, by, -0.3), (bx * 0.7 + TX * 0.3, by * 0.7 + (TY + 0.6) * 0.3, 3.5), (TX + 0.3 * math.cos(a), TY + 0.6 + 0.3 * math.sin(a), 6.0)], 0.75, 0.5)
 rain_tree(TX, TY + 0.6, 13.0, 91, tone=1, spread=0.9)
-for k, (x, y, h, tone) in enumerate(((-24.0, 42.0, 15.0, 0), (-4.0, 47.0, 14.0, 2), (19.0, 46.0, 15.5, 0), (40.0, 38.0, 14.0, 2), (-41.0, 34.0, 15.0, 1),
-                                     (-31.0, -47.0, 10.0, 3), (-55.0, -26.0, 9.0, 0), (55.0, -13.0, 10.0, 1))):
+for k, (x, y, h, tone) in enumerate(((-24.0, 42.0, 15.0, 0), (-4.0, 47.0, 14.0, 2), (19.0, 46.0, 15.0, 0), (36.0, 37.0, 13.5, 2), (-38.0, 32.0, 14.0, 1),
+                                     (51.0, -12.0, 9.0, 1))):
     rain_tree(x, y, h, 100 + k, tone)
 for tone, blobs in TREE_BLOBS.items():
     if blobs:
@@ -886,9 +889,9 @@ for tone, blobs in TREE_BLOBS.items():
 # ------------------------------------------------------------------ visitors
 SC = PL.people_scale(1.5)
 SPOTS = [(-20.0, -19.0), (-6.0, -18.0), (2.0, -20.5), (9.0, -17.5), (24.0, -19.5), (30.0, -17.0), (44.0, -18.5), (-30.0, -18.0),
-         (-44.0, -24.5), (-46.5, -25.5), (13.0, -13.5), (11.5, -12.2, 0.9), (-12.0, -12.0, 0.6), (-13.4, -14.5), (40.0, -14.0),
-         (8.0, -40.0, 1.2), (17.0, -35.0, 1.2), (13.0, -31.0, 1.2), (12.0, -53.5), (-26.0, -40.0), (-19.0, -40.5), (28.5, -44.5),
-         (26.0, -8.0), (0.5, -8.5), (50.0, 0.0), (-22.0, 10.0), (-32.0, 0.0)]
+         (-44.0, -24.5), (-46.5, -25.5), (13.0, -13.5), (13.3, -8.0, 2.9), (-11.6, -9.5, 1.5), (-13.4, -14.5), (40.0, -14.0),
+         (8.0, -40.0, 1.2), (17.3, -35.5, 1.2), (13.0, -31.0, 1.2), (12.0, -53.5), (-26.0, -40.0), (-19.0, -40.5), (28.0, -45.0),
+         (26.0, -8.0), (0.5, -8.5), (50.0, 0.0), (-24.0, 12.0), (-32.0, 0.0)]
 K.people(SPOTS, SC, seed=1492)
 
 K.build(ROLES, 'ay')
