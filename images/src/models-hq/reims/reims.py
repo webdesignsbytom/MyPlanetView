@@ -1193,10 +1193,9 @@ for k, (lx, ly) in enumerate(((-30.0, -66.0), (-46.0, -36.0), (-52.0, -18.0), (-
         K.box('iron', lx - 0.3, ly - 0.3, lx + 0.3, ly + 0.3, 4.85, 5.0)
 
 # plane trees in groups: pale trunks and grouped smooth crowns
-TREES = [(-36.0, 30.0), (-42.0, 36.0), (-34.0, 41.0), (-46.0, 26.0), (-26.0, 52.0), (-18.0, 60.0), (34.0, 4.0), (42.0, 10.0), (36.0, 20.0),
-         (27.0, 38.0), (33.0, 30.0),
-         (-55.0, -25.0), (-60.0, -15.0), (-51.5, -15.5),              # two groups along the north side of the square
-         (-58.5, 1.0), (-53.0, 9.0), (-61.5, 9.5)]
+# a row along the north rim, clear of the cathedral as we see it (each crown below the walls behind it)
+TREES = [(-57.0, -32.0), (-55.0, -25.0), (-61.0, -17.0), (-63.0, -6.0), (-60.0, 4.0), (-56.0, 12.0), (-48.0, 24.0), (-42.0, 36.0),
+         (-36.0, 44.0), (-26.0, 52.0), (-18.0, 60.0), (34.0, 4.0), (42.0, 10.0), (36.0, 20.0), (27.0, 38.0), (33.0, 30.0)]
 LEAF = [[], [], []]
 for k, (tx, ty) in enumerate(TREES):
     if PL.r(tx, ty) > PL.reach - 6.0:
@@ -1225,6 +1224,8 @@ for _ in range(400):
     if (-26.0 < x < 26.0 and y > BF - 1.0) or (x > -22.0 and y > NB0 - 2.0) or (JX - 4.0 < x < JX + 4.0 and JY - 3.5 < y < JY + 3.5):
         continue
     if 28.0 < x < 52.0 and y > -46.0:
+        continue
+    if any(math.hypot(x - tx, y - ty) < 2.2 for tx, ty in TREES):
         continue
     SPOTS.append((x, y))
 K.people(SPOTS, PL.people_scale(1.5), seed=1211)
