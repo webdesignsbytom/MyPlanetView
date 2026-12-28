@@ -355,7 +355,7 @@ def field(u, v):
 def cliffness(u):
     """1 where the crag breaks off in a cliff, 0 where its face is a grass slope (in the nicks, and at both ends,
     where the cliff dies away into the slope as the crest comes down)."""
-    ends = sst(16.5, 26.0, u) if u > 0.0 else sst(18.0, 27.5, -u)
+    ends = sst(14.5, 26.0, u) if u > 0.0 else sst(14.5, 28.0, -u)
     return sst(2.0, 5.5, crest(u) - ZF0 - talus_h(u)) * (1.0 - ends)
 
 
@@ -414,7 +414,7 @@ def raw(u, v):
         zc = zf + th + (hc - 2.3 - zf - th) * sst(-0.4, 2.0, d)
     else:
         zc = hc - 2.3 + 2.3 * sst(2.0, 2.9, d)
-    zs = zf + (hc - zf) * sst(2.9 - 13.0, 2.9, d)           # in the nicks a grass slope
+    zs = zf + (hc - zf) * sst(2.9 - 13.0 - 7.0 * (1.0 - c), 2.9, d)   # in the nicks and at the crag's ends a grass slope
     return c * zc + (1.0 - c) * zs
 
 
@@ -447,9 +447,9 @@ def height(u, v):
     if z > zf:                                               # every rise brought down to the pasture inside the rim
         z = zf + (z - zf) * (1.0 - sst(25.0, 37.0, r))
     q = lough_q(u, v)
-    if q < 1.8:
+    if q < 1.8:                                              # the basin, its banks easing back into the slopes (no step where it ends)
         bed = LEVEL + 0.12 - 1.3 * (1.0 - q * q) if q < 1.0 else LEVEL + 0.12 + 2.2 * (q - 1.0) ** 1.3
-        z = smin(z, bed, 0.3)
+        z += (smin(z, bed, 0.3) - z) * (1.0 - sst(1.25, 1.8, q))
     return z
 
 
@@ -532,10 +532,10 @@ def pick(z, nzv, x, y):
     d = v - VF(u)
     if -9.5 < d < 3.0:
         c = craggy(u)
-        if -0.6 < d < 2.95 and c > 0.25 and nzv < 0.8:
+        if -0.6 < d < 2.95 and c > 0.9 + 0.06 * n2(u, v, 0.6, 16.0) and nzv < 0.8:   # only where the columns stand tall
             return GI['crag']
-        tl = talus_len(u)
-        if c > 0.2 and -0.4 - tl * (0.75 + 0.3 * c) + 0.9 * n2(u, v, 0.45, 7.0) < d < 0.6:
+        tl = talus_len(u) * (0.75 + 0.3 * c) * (0.15 + 0.85 * sst(0.35, 0.85, c))   # the scree narrowing as the cliff dies away
+        if c > 0.35 and -0.4 - tl + 0.9 * n2(u, v, 0.45, 7.0) < d < 0.6:
             if d < -0.4 - 0.45 * tl and n2(u, v, 0.22, 14.0) + 0.5 * n2(u, v, 0.7, 15.0) > 0.18:
                 return GI['rough']                           # the talus grassed over at its foot in places
             return GI['scree']
@@ -673,7 +673,7 @@ for row, (dlo, dhi, drop_lo, drop_hi, skip) in enumerate(((0.0, 0.8, 0.2, 4.2, 0
         top_ref = height(uc, VF(uc) + 2.9)
         foot = height(uc, VF(uc) - 0.5) - 0.9
         top = top_ref - (drop_lo + (drop_hi - drop_lo) * crr.random() ** 1.8)
-        top = foot + 0.9 + (top - foot - 0.9) * sst(0.12, 0.95, cg) * crr.uniform(0.6, 1.0) ** (1.0 - cg)   # dying away at the crag's ends
+        top = foot + 0.9 + (top - foot - 0.9) * sst(0.2, 1.0, cg) ** 2 * crr.uniform(0.6, 1.0) ** (1.0 - cg)   # stepping down at the crag's ends
         if top - foot < 1.7:
             continue
         COLS.append((uc, vc, w, foot, top, crr.random()))
@@ -725,7 +725,7 @@ for _ in range(2600):
     if brr.random() > c:
         continue
     tl = talus_len(u)
-    d = brr.uniform(-tl - 1.0, -0.3)
+    d = brr.uniform(-tl - 1.0, -0.3) * (0.2 + 0.8 * sst(0.35, 0.85, c))   # the fan narrowing with the scree
     v = VF(u) + d
     if math.hypot(u, v) > 35.5 or near(PATH_KD, u, v) < 1.2 or near(TRACK_KD, u, v) < 1.5:
         continue

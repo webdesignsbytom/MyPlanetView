@@ -922,9 +922,9 @@ export const LANDMARK_MODELS = [
     maps: ['TH'],
     landmark: 'Q1025100',
     onMap: false,
-    aspect: 1.9269,
-    size: 0.566,
-    anchor: [0.5, 0.4457],
+    aspect: 1.7248,
+    size: 0.633,
+    anchor: [0.5, 0.503],
     images: {
       160: new URL('../../assets/map/landmarkModels/ayutthaya-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/ayutthaya-320.webp', import.meta.url).href,
