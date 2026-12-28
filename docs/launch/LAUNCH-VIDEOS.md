@@ -105,12 +105,12 @@ Some videos change Hannah's map. Section 7 lists what to set back afterwards.
 
 ### 2. Can you name this landmark? (Machu Picchu)
 
-**How:** B. **Before:** press Peru, then "Open country", and find Machu Picchu's model (south-east, near Cusco). Close it again.
+**How:** B. **Before:** press Peru, then "Open country", and find Machu Picchu's model (south-east, near Cusco). Close it again. Close any notes over the map first. A test of this video, made on the copy of the site on Claude's computer (28 Dec 2026), is in `WorkTop/Design Files/MyPlanetView/launch-videos/02-machu-picchu-quiz-test.webm`; it found that Peru's ticket opens with a poster of Machu Picchu, hence the cut in all six quiz videos.
 
 | Time | On screen | Words |
 | --- | --- | --- |
-| 0–3 s | The world map; press Peru; its ticket opens | Can you name this landmark? |
-| 3–6 s | "Open country": Peru's own map with its models | – |
+| 0–3 s | The world map, zoomed in so Peru is in the middle; press Peru | Can you name this landmark? |
+| 3–6 s | Cut straight to Peru's own map with its models: press "Open country" off camera, as the ticket's poster can show the landmark itself | – |
 | 6–9 s | Pinch slowly in on Machu Picchu's model until it fills the middle (or zoom in CapCut instead) | – |
 | 9–12 s | Hold still on the model | Answer in the comments · 3 · 2 · 1 (big, one number a second) |
 | 12–16 s | Press the model: its card opens, titled "Machu Picchu" | Machu Picchu, Peru |
@@ -210,8 +210,8 @@ For each style in turn: Map settings → Map style → press the style → close
 
 | Time | On screen | Words |
 | --- | --- | --- |
-| 0–3 s | The world map; press Cambodia; its ticket opens | Can you name this landmark? |
-| 3–6 s | "Open country": Cambodia's own map with its models | – |
+| 0–3 s | The world map, zoomed in so Cambodia is in the middle; press Cambodia | Can you name this landmark? |
+| 3–6 s | Cut straight to Cambodia's own map with its models: press "Open country" off camera, as the ticket's poster can show the landmark itself | – |
 | 6–9 s | Pinch slowly in on Angkor Wat's model | – |
 | 9–12 s | Hold still on the model | Answer in the comments · 3 · 2 · 1 |
 | 12–16 s | Press the model: its card opens, titled "Angkor Wat" | Angkor Wat, Cambodia |
@@ -276,8 +276,8 @@ For each style in turn: Map settings → Map style → press the style → close
 
 | Time | On screen | Words |
 | --- | --- | --- |
-| 0–3 s | The world map; press Jordan; its ticket opens | Can you name this landmark? |
-| 3–6 s | "Open country": Jordan's own map | – |
+| 0–3 s | The world map, zoomed in so Jordan is in the middle; press Jordan | Can you name this landmark? |
+| 3–6 s | Cut straight to Jordan's own map with its models: press "Open country" off camera, as the ticket's poster can show the landmark itself | – |
 | 6–9 s | Pinch slowly in on Petra's model | – |
 | 9–12 s | Hold still on the model | Answer in the comments · 3 · 2 · 1 |
 | 12–16 s | Press the model: its card opens, titled "Petra (the Treasury)" | Petra, Jordan |
@@ -346,8 +346,8 @@ For each style in turn: Map settings → Map style → press the style → close
 
 | Time | On screen | Words |
 | --- | --- | --- |
-| 0–3 s | The world map; press Chile; its ticket opens | Can you name this landmark? |
-| 3–6 s | "Open country": Chile's own map | – |
+| 0–3 s | The world map, zoomed in so Chile is in the middle; press Chile | Can you name this landmark? |
+| 3–6 s | Cut straight to Chile's own map with its models: press "Open country" off camera, as the ticket's poster can show the landmark itself | – |
 | 6–9 s | Pinch slowly in on the moai's model | – |
 | 9–12 s | Hold still on the model | Answer in the comments · 3 · 2 · 1 |
 | 12–16 s | Press the model: its card opens, titled "Moai of Ahu Tongariki" | The moai of Easter Island, Chile |
@@ -415,8 +415,8 @@ The demo pass is made up, with no airline's name or logo, and says "not valid fo
 
 | Time | On screen | Words |
 | --- | --- | --- |
-| 0–3 s | The world map; press Turkey; its ticket opens | Can you name this landmark? |
-| 3–6 s | "Open country": Turkey's own map | – |
+| 0–3 s | The world map, zoomed in so Turkey is in the middle; press Turkey | Can you name this landmark? |
+| 3–6 s | Cut straight to Turkey's own map with its models: press "Open country" off camera, as the ticket's poster can show the landmark itself | – |
 | 6–9 s | Pinch slowly in on Hagia Sophia's model | – |
 | 9–12 s | Hold still on the model | Answer in the comments · 3 · 2 · 1 |
 | 12–16 s | Press the model: its card opens, titled "Hagia Sophia" | Hagia Sophia, Istanbul |
@@ -477,8 +477,8 @@ The demo pass is made up, with no airline's name or logo, and says "not valid fo
 
 | Time | On screen | Words |
 | --- | --- | --- |
-| 0–3 s | The world map; press Japan; its ticket opens | Can you name this landmark? |
-| 3–6 s | "Open country": Japan's own map | – |
+| 0–3 s | The world map, zoomed in so Japan is in the middle; press Japan | Can you name this landmark? |
+| 3–6 s | Cut straight to Japan's own map with its models: press "Open country" off camera, as the ticket's poster can show the landmark itself | – |
 | 6–9 s | Pinch slowly in on Mount Fuji's model | – |
 | 9–12 s | Hold still on the model | Answer in the comments · 3 · 2 · 1 |
 | 12–16 s | Press the model: its card opens, titled "Mount Fuji" | Mount Fuji, Japan |

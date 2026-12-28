@@ -196,14 +196,24 @@ def pick(z, nzl, x, y):
         return COBBLE
     if j == 0 and rho < ROWS[0] + D + ST / 2 and abs(mx - C[0]) < 4.4:
         return COBBLE
-    if j in HOUSE_J:
-        for k in range(4):
-            if ROWS[k] + D - 0.2 < rho < ROWS[k] + P + 0.25:
-                return COBBLE
+    if street_band(mx, my, rho, j, -0.2, 0.25):
+        return COBBLE
     return GARDEN
 
 
-land = ground_tile(H, GM, pick, rings=380, segs=1200)
+def street_band(x, y, rho, j, a, b):
+    """Whether a point lies on the street in front of a run of houses (a row with no houses has none)."""
+    if j not in HOUSE_J:
+        return False
+    u = (x - C[0]) * -SIDE_N[j][1] + (y - C[1]) * SIDE_N[j][0]
+    for k in range(4):
+        if ROWS[k] + D + a < rho < ROWS[k] + P + b:
+            run = RUNS.get((j, k))
+            if run and run[0] < u < run[1]:
+                return True
+    return False
+
+
 
 
 # ------------------------------------------------------------------ walls with real openings
@@ -931,6 +941,16 @@ for k in range(4):
             HOUSES.append(h)
             prev = h
 
+RUNS = {(0, 0): (-1e9, 1e9)}                          # the street across the stair's foot
+for k in range(4):
+    for j in HOUSE_J:
+        us = [(h['u0'], h['u1']) for h in HOUSES if h['j'] == j and h['k'] == k]
+        if us:
+            ulim = T225 * (ROWS[k] + 0.35 * D) - (WL / 2 + 0.45) / C225
+            lo_, hi_ = min(a for a, _ in us), max(b for _, b in us)
+            RUNS[(j, k)] = (-1e9 if lo_ < -ulim + 0.6 else lo_ - 1.5, 1e9 if hi_ > ulim - 0.6 else hi_ + 1.5)
+land = ground_tile(H, GM, pick, rings=380, segs=1200)
+
 
 def front_ops(h, lo, hi, hr_):
     """A house's front: its door and windows on the ground floor, windows or balconied doors above."""
@@ -1098,7 +1118,7 @@ def plantable(x, y, m):
         return False
     if j == 0 and rho < ROWS[0] + D + ST / 2 + 1.0 and abs(x - C[0]) < 6.0:
         return False
-    if j in HOUSE_J and any(ROWS[k] + D - 0.6 < rho < ROWS[k] + P + 0.4 for k in range(4)):
+    if street_band(x, y, rho, j, -0.6, 0.4):
         return False
     if in_houses(x, y, 1.0 + m * 0.5):
         return False
