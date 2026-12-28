@@ -131,8 +131,8 @@ def mt(name, c, rough, v, m, bump=0.0, bm=0.1, metallic=0.0):
 ROLES = {
     'plaster': mt('slPlaster', '#ad4231', 0.82, '#9f3a2b', 1.6, 0.12, 0.25),
     'col': mt('slCol', '#a9372b', 0.5, '#9a3126', 0.8),
-    'lat': mt('slLat', '#6e4330', 0.6, '#623a29', 0.6, 0.1, 0.1),
-    'latb': mt('slLatB', '#80513a', 0.6, '#744830', 0.5),
+    'lat': mt('slLat', '#7d4b31', 0.6, '#71432b', 0.6, 0.1, 0.1),
+    'latb': mt('slLatB', '#a06a40', 0.55, '#93603a', 0.5),
     'shade': material('slShade', '#2e2621', 0.9),
     'door': mt('slDoor', '#97372b', 0.45, '#8a3127', 0.8, 0.1, 0.15),
     'gilt': material('slGilt', '#c9a147', 0.35, metallic=0.65),
@@ -169,13 +169,12 @@ GRASS = ('#6e8a44', '#78924d')
 land = Land(base=lambda tx, ty: hg(tx / S, ty / S) * S, grass=GRASS, earth='#8b7a5d', cut='#6f604a')
 FLAGS = land.mat(ashlar('slFlags', '#c4beaf', '#9a9487', '#bab4a4', 1.3, 0.85, S))
 FLOOR = land.mat(mt('slFloor', '#8e8a63', 0.95, '#837f59', 2.5, 0.3, 0.1))
-ROCK = land.mat(layered('slRock', ['#8e877b', '#7d766b', '#9f988b'], scale=1.0 / (6.0 * S), distortion=2.5, rough=0.9, bump=0.5,
-                        bump_scale=1.0 / (0.4 * S)))
+ROCK = land.mat(mt('slRock', '#7d7869', 0.92, '#6b675a', 1.5, 0.6, 0.3))
 PATH = land.mat(mt('slPath', '#a8987b', 0.95, '#9a8a6e', 2.0, 0.3, 0.1))
 
 
 def forest_zone(x, y):
-    return x < -12.0 and hill(x, y) < 1.0
+    return (x < -12.0 or (x < -7.5 and y < FRONT - 1.0)) and hill(x, y) < 1.0
 
 
 class Site:
@@ -191,11 +190,11 @@ class Site:
             return FLAGS
         if in_compound(xm, ym, 0.8) or in_rect(xm, ym, GATE_P, 0.8):
             return 1
-        if hill(xm, ym) > 1.2 and nzv < 0.8:
+        if hill(xm, ym) > 1.2 and nzv < 0.6:
             return ROCK
-        if -14.0 < xm < -10.6 or (forest_zone(xm, ym) and abs(ym + 33.0 + 0.04 * xm) < 1.3):
+        if -14.0 < xm < -10.6 and ym > FRONT - 1.0:
             return PATH
-        if forest_zone(xm, ym) and scenery._nz(xm * 0.16, ym * 0.16, 7.7) > -0.08:
+        if forest_zone(xm, ym) and scenery._nz(xm * 0.3, ym * 0.3, 7.7) + 0.5 * scenery._nz(xm * 0.9, ym * 0.9, 2.1) > -0.12:
             return FLOOR
         return None
 
@@ -446,9 +445,25 @@ def gable_fish(cx, cy, z0, w, ridge, h, gable):
         K.relief('gilt', cx + sx * (half + 0.18), cy, sx, 0.0, -0.06, 0.08, [(-0.1, zc - 1.3), (0.1, zc - 1.3), (0.1, zc - 0.5), (-0.1, zc - 0.5)])
 
 
+CHIWEN = [(-0.25, 0.0), (1.5, 0.0), (1.25, 0.5), (0.9, 0.9), (0.8, 1.5), (0.95, 1.9), (1.25, 2.1), (1.45, 1.95), (1.5, 2.25), (1.2, 2.55),
+          (0.75, 2.5), (0.35, 2.2), (0.1, 2.6), (-0.15, 2.3), (-0.3, 1.6), (-0.3, 0.6)]
+
+
+def chiwen(cx, cy, z0, w, ridge, h, gable, ridge_h):
+    """The dragon-tail ornaments on the ridge's ends, curling up and in."""
+    half = w / 2 - (w / 2 - ridge / 2) * gable
+    k = ridge_h / 1.4 * 0.95
+    zb = z0 + h + ridge_h * 0.7
+    for sx in (-1, 1):
+        K.relief('ridge', cx + sx * (half - 0.1), cy, 0.0, -1.0, -0.3 * k, 0.3 * k, [(-sx * u * k, zb + z * k) for u, z in CHIWEN])
+        K.relief('ridge', cx + sx * (half - 0.1), cy, 0.0, -1.0, -0.38 * k, 0.38 * k, [(-sx * u * k, zb + z * k) for u, z in
+                                                                                       ((0.2, 0.0), (1.3, 0.0), (1.2, 0.35), (0.3, 0.35))])
+
+
 def hall_roof(name, cx, cy, z0, w, d, ridge, h, kick, ridge_h=1.4, beast_n=5, beast_r=0.24, roll_step=1.0):
-    K.east_roof(name, ROLES['tile'], cx, cy, z0, w, d, ridge, h, kick, ridge_h=ridge_h, roll_step=roll_step, roll_r=0.2, ends='chiwen',
-                ends_mat=ROLES['ridge'], gable=0.5, gable_mat=ROLES['gable'])
+    K.east_roof(name, ROLES['tile'], cx, cy, z0, w, d, ridge, h, kick, ridge_h=ridge_h, roll_step=roll_step, roll_r=0.2,
+                gable=0.5, gable_mat=ROLES['gable'])
+    chiwen(cx, cy, z0, w, ridge, h, 0.5, ridge_h)
     beasts(cx, cy, z0, w, d, ridge, h, kick, 0.5, ridge_h, beast_n, beast_r)
     gable_fish(cx, cy, z0, w, ridge, h, 0.5)
 
@@ -580,8 +595,8 @@ K.box('plaster', AX - DW / 2, GY1 - 0.4, AX + DW / 2, GY1 + 0.37, LG + DH + 0.3,
 K.relief('shade', AX, GY1 + 0.37, 0.0, 1.0, -0.9, -0.3, quad(-DW / 2, LG, DW / 2, LG + DH))
 beams(rect(AX - 7.0, GY0, AX + 7.0, GY1), LG + GH)
 braces(GXS, GY0, -1.0, LG + GH - 0.82)
-zt = bracket_ring(AX - 7.0, GY0, AX + 7.0, GY1, LG + GH, 0.85)
-hall_roof('gateRoof', AX, (GY0 + GY1) / 2, zt + 0.42, 14.0 + 4.8, 7.2 + 4.8, 7.0, 4.4, 1.4, ridge_h=1.25, beast_n=4, beast_r=0.22, roll_step=0.95)
+zt = bracket_ring(AX - 7.0, GY0, AX + 7.0, GY1, LG + GH, 1.0)
+hall_roof('gateRoof', AX, (GY0 + GY1) / 2, zt + 0.42, 14.0 + 4.3, 7.2 + 4.3, 7.0, 4.4, 1.4, ridge_h=1.25, beast_n=4, beast_r=0.22, roll_step=0.95)
 stair_y(AX, 5.0, GY1 + 2.6, L1, LG, sgn=1, cheeks=False)   # steps down from the gate into the first court
 
 # ------------------------------------------------------------------ the Hall of the Heavenly Kings
@@ -607,13 +622,13 @@ for i in range(5):
 for x in TXS:                                            # the porch's tie beams from the front columns to the wall
     K.box('beamG', x - 0.16, TY0, x + 0.16, TYW, LT + TH - 1.05, LT + TH - 0.82)
 xa, xb = TXS[0], TXS[-1]
-solid_wall(xa - 0.4, TYW, xa + 0.4, TY1, LT, LT + TH - 0.8)
-solid_wall(xb - 0.4, TYW, xb + 0.4, TY1, LT, LT + TH - 0.8)
+pierced_wall(xa, TY1, xa, TYW, 0.8, LT, LT + TH - 0.8, [(TY1 - (TCY + 1.4 + TYW) / 2, 2.6, LT + 1.4, LT + TH - 1.0), (TY1 - (TCY + 1.4 + TY1) / 2, 1.8, LT + 1.4, LT + TH - 1.0)], leaves=2)
+pierced_wall(xb, TYW, xb, TY1, 0.8, LT, LT + TH - 0.8, [((TCY + 1.4 + TYW) / 2 - TYW, 2.6, LT + 1.4, LT + TH - 1.0), ((TCY + 1.4 + TY1) / 2 - TYW, 1.8, LT + 1.4, LT + TH - 1.0)], leaves=2)
 solid_wall(xa, TY1 - 0.4, xb, TY1 + 0.4, LT, LT + TH - 0.8, lift=0.02)
 beams(rect(TXS[0], TY0, TXS[-1], TY1), LT + TH)
 braces(TXS, TY0, -1.0, LT + TH - 0.82)
-zt = bracket_ring(TXS[0], TY0, TXS[-1], TY1, LT + TH, 0.85)
-hall_roof('tianwangRoof', AX, TCY, zt + 0.42, 18.6 + 5.0, 9.6 + 5.0, 9.0, 5.4, 1.5, ridge_h=1.35, beast_n=5)
+zt = bracket_ring(TXS[0], TY0, TXS[-1], TY1, LT + TH, 1.0)
+hall_roof('tianwangRoof', AX, TCY, zt + 0.42, 18.6 + 4.4, 9.6 + 4.4, 9.0, 5.4, 1.5, ridge_h=1.35, beast_n=5)
 
 # ------------------------------------------------------------------ the drum tower (west) and the bell tower (east)
 for k, sx in enumerate((-1, 1)):
@@ -729,10 +744,10 @@ pierced_wall(xb, MYW, xb, MY1 + 0.4, 0.8, LM, LM + MH - 0.8, [(y - MYW, 2.4, LM 
 solid_wall(xa + 0.4, MY1 - 0.4, xb - 0.4, MY1 + 0.4, LM, LM + MH - 0.8, lift=0.02)
 beams(rect(MXS[0], MY0, MXS[-1], MY1), LM + MH)
 braces(MXS, MY0, -1.0, LM + MH - 0.82)
-zt = bracket_ring(MXS[0], MY0, MXS[-1], MY1, LM + MH, 0.85)
+zt = bracket_ring(MXS[0], MY0, MXS[-1], MY1, LM + MH, 1.0)
 ZL = zt + 0.42
-K.east_roof('mahaviraSkirt', ROLES['tile'], AX, MCY, ZL, 24.2 + 5.0, 11.2 + 5.0, 13.0, 3.0, 1.3, ridge_h=1.0, roll_step=1.0, roll_r=0.2)
-beasts(AX, MCY, ZL, 24.2 + 5.0, 11.2 + 5.0, 13.0, 3.0, 1.3, None, 1.0, 3, 0.22)
+K.east_roof('mahaviraSkirt', ROLES['tile'], AX, MCY, ZL, 24.2 + 4.4, 11.2 + 4.4, 13.0, 3.0, 1.3, ridge_h=1.0, roll_step=1.0, roll_r=0.2)
+beasts(AX, MCY, ZL, 24.2 + 4.4, 11.2 + 4.4, 13.0, 3.0, 1.3, None, 1.0, 3, 0.22)
 # the upper storey: its red walls standing out of the skirt roof, engaged columns, the clerestory of lattice windows
 UX0, UX1, UY0, UY1 = MXS[1], MXS[-2], MCY - 3.4, MCY + 3.4
 ZU0, ZU1 = ZL + 0.2, ZL + 4.1
@@ -751,8 +766,8 @@ for y in (MCY,):
         cyl('col', x, y, ZU0, ZU1, 0.33, 0.31, segs=14)
 beams(rect(UX0, UY0, UX1, UY1), ZU1)
 braces(uxs, UY0, -1.0, ZU1 - 0.82)
-zt = bracket_ring(UX0, UY0, UX1, UY1, ZU1, 0.8)
-hall_roof('mahaviraRoof', AX, MCY, zt + 0.42, (UX1 - UX0) + 5.8, (UY1 - UY0) + 5.8, 12.0, 5.8, 1.7, ridge_h=1.55, beast_n=6, beast_r=0.26)
+zt = bracket_ring(UX0, UY0, UX1, UY1, ZU1, 0.95)
+hall_roof('mahaviraRoof', AX, MCY, zt + 0.42, (UX1 - UX0) + 5.2, (UY1 - UY0) + 5.2, 12.0, 5.8, 1.7, ridge_h=1.55, beast_n=6, beast_r=0.26)
 
 # ------------------------------------------------------------------ steles in the first court
 for k, (x, y) in enumerate(((AX - 15.5, -21.0), (AX - 15.5, -15.5), (AX + 15.5, -21.0), (AX + 15.5, -15.5), (AX - 15.5, -10.0))):
@@ -952,12 +967,12 @@ def bell_stupa(cx, cy, z, R, role):
 
 UID = iter(range(100000))
 PAGODAS = []
-for j in range(14):
-    yy = -38.5 + 6.0 * j
+for j in range(15):
+    yy = -42.5 + 6.0 * j
     for i in range(6):
         x = -16.5 - 6.1 * i + (3.0 if j % 2 else 0.0) + rng.uniform(-1.2, 1.2)
         y = yy + rng.uniform(-1.1, 1.1)
-        if x > -15.5 or math.hypot(x, y) > 42.0 or hill(x, y) > 0.5 or abs(y + 33.0 + 0.04 * x) < 2.6:
+        if x > (-10.0 if y < FRONT - 3.0 else -15.5) or math.hypot(x, y) > 42.8 or hill(x, y) > 0.5:
             continue
         PAGODAS.append((x, y))
 TREES_PF = []
@@ -1094,10 +1109,10 @@ def avoid(x, y, r):
 
 
 def hill_mask(x, y):
-    return (hill(x / S, y / S) - 2.2) / 6.0
+    return (hill(x / S, y / S) - 1.6) / 5.0
 
 
-wood(land, hill_mask, kind='broadleaf', size=0.065, density=1.3, cap=110, seed=57, avoid=avoid, gaps=0.3, edge=0.2,
+wood(land, hill_mask, kind='broadleaf', size=0.06, density=1.8, cap=190, seed=57, avoid=avoid, gaps=0.15, edge=0.2,
      colours=('#3f6a2f', '#4b7534', '#365a2b'))
 grass_drifts(land, lambda x, y: 0.3 if forest_zone(x / S, y / S) or hill(x / S, y / S) > 0.5 else -1.0, size=0.022, density=0.55, cap=160, seed=37,
              avoid=avoid, colours=('#748a44', '#82944d', '#6a823e'))
