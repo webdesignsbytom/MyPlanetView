@@ -227,7 +227,7 @@ PEAKS = [(s_at_x(-1.0), 6.0, 9.0), (s_at_x(-0.62), 10.0, 11.0), (s_at_x(-0.24), 
 SD = s_at_x(-0.30)                                  # the Darius panel's middle
 SF0, SF1 = s_at_x(0.40), s_at_x(0.93)               # the Farhad Tarash
 SH = s_at_x(-0.885)                                 # Herakles
-SP = s_at_x(-0.56)                                  # the spring pool
+SP = s_at_x(-0.6)                                   # the spring pool
 
 
 class Panel:
@@ -711,7 +711,8 @@ meta('herakles', CARVED, HERAKLES, basis((htx, hty, 0.0), (hnx, hny, 0.0), (0.0,
 
 # ------------------------------------------------------------------ the caravanserai's plan, in metres
 CXm, CY = 8.0, -27.0
-X0, X1, Y0, Y1 = -15.0, 31.0, -48.0, -6.0
+X0, X1, Y0, Y1 = -18.0, 34.0, -48.0, -6.0
+HX = (X1 - X0) / 2                                  # the front's half width
 RD, PORT, CELL = 8.5, 2.6, 0.4                      # a range's depth, its porticoes' depth, the cells' front wall
 IX0, IX1, IY0, IY1 = X0 + RD, X1 - RD, Y0 + RD, Y1 - RD
 WH, FL = 7.9, 0.85                                  # the ranges' tops, the porticoes' raised floors
@@ -764,7 +765,7 @@ def scree_h(s, d):
     return hs * (1.0 - t) ** 1.7 if t < 1.0 else 0.0
 
 
-PCX, PCY, PA, PB, PANG = -0.56 / S, 0.035 / S, 8.6, 3.3, math.radians(-8.0)
+PCX, PCY, PA, PB, PANG = -0.6 / S, 0.05 / S, 8.6, 3.3, math.radians(-8.0)
 
 
 def pool_q(x, y):
@@ -781,7 +782,7 @@ def pool_pt(a, ea, eb):
     return PCX + u * math.cos(PANG) - v * math.sin(PANG), PCY + u * math.sin(PANG) + v * math.cos(PANG)
 
 
-TRACK = [(CXm, Y0 - PRJ - 0.4), (4.0, -54.0), (-4.0, -56.4), (-18.0, -56.6), (-32.0, -52.0), (-44.0, -44.0)]
+TRACK = [(CXm, Y0 - PRJ - 0.4), (4.0, -54.0), (-4.0, -56.4), (-18.0, -56.6), (-30.0, -50.5), (-40.0, -41.0)]
 
 
 def track(x, y):
@@ -795,7 +796,7 @@ def track(x, y):
         if d < best:
             best, along = d, total + t * seg
         total += seg
-    return 2.4 * sst(0.0, 8.0, total - along) + 0.25 * nz(x / 3.0, y / 3.0, 2.0), best
+    return 2.2 * sst(0.0, 8.0, total - along) + 0.25 * nz(x / 3.0, y / 3.0, 2.0), best
 
 
 class Scree:
@@ -1044,8 +1045,8 @@ def court_side(F, lh, cornered, iwd, outer, mid_from=None):
     ext = lh + PORT if cornered else lh
     ext2 = lh + PORT + CELL if cornered else lh + PORT
     core = lh + RD if cornered else lh + PORT + CELL
-    nb = 3 if lh > 13.0 else 2
     a0, a1 = PW / 2 + 0.75, lh - 0.75
+    nb = max(2, int((a1 - a0) / 3.3 + 0.5))
     pitch = (a1 - a0) / nb
     right = [a0 + pitch * (k + 0.5) for k in range(nb)]
     bays = [-b for b in reversed(right)] + right
@@ -1118,10 +1119,10 @@ DOME = banded(cavity(material('biDome', '#c79f6c', 0.88, vary='#bb9463', vary_sc
 PAVE = cavity(ashlar('biPave', '#cdb994', '#b6a27e', '#c4b08a', 1.0, 1.0, S), 0.01, 0.6)
 
 BAYS = {}
-BAYS['N'] = court_side(CN, 14.5, True, 5.0, 0.0)
-BAYS['S'] = court_side(CS, 14.5, True, 3.2, 1.75, mid_from=-4.6)
-BAYS['W'] = court_side(CW, 12.5, False, 5.0, 0.5)
-BAYS['E'] = court_side(CE, 12.5, False, 5.0, 0.0)
+BAYS['N'] = court_side(CN, (IX1 - IX0) / 2, True, 5.0, 0.0)
+BAYS['S'] = court_side(CS, (IX1 - IX0) / 2, True, 3.2, 1.75, mid_from=-4.6)
+BAYS['W'] = court_side(CW, (IY1 - IY0) / 2, False, 5.0, 0.5)
+BAYS['E'] = court_side(CE, (IY1 - IY0) / 2, False, 5.0, 0.0)
 
 # the entrance: the pishtaq's vault, its face with its niches, the gate in the wall at the back of the iwan
 holed('brick', FS, -3.9, PRJ - 1.6, quad(-PWE / 2, PWE / 2, -0.4, 11.4), [arch(IWE, IHE, 0.0, 0.2)])
@@ -1163,9 +1164,9 @@ for sg in (-1.0, 1.0):
 rel('stone', FS, 1.6, PRJ + 0.5, quad(-IWE / 2 - 0.05, IWE / 2 + 0.05, -0.4, 0.27))                  # the threshold
 
 # the front: deep niches with windows at their backs; the west side: slit windows; plinths, string courses, dentils, parapets
-NICHES = (9.4, 12.8, 16.2)
+NICHES = (9.5, 13.0, 16.5, 20.0)
 for sg in (-1.0, 1.0):
-    ua, ub = sorted((sg * PWE / 2, sg * 23.0))
+    ua, ub = sorted((sg * PWE / 2, sg * HX))
     holed('brick', FS, -1.4, 0.0, quad(ua, ub, -0.4, WH), [arch(2.6, 5.0, sg * c, 1.0) for c in NICHES])
     holed('brick2', FS, -1.75, -1.4, quad(ua, ub, -0.4, WH), [arch(0.8, 1.2, sg * c, 2.9, 'round') for c in NICHES])
     for c in NICHES:
@@ -1183,14 +1184,14 @@ K.box('stone', CXm + PWE / 2, Y0 - 0.28, X1 + 0.25, Y0 + 0.3, -0.4, 0.95)
 K.box('stone', X0 - 0.28, Y0 + 0.3, X0 + 0.3, Y1 + 0.25, -0.4, 0.93)
 K.box('stone', X0 + 0.3, Y1 - 0.3, X1 - 0.3, Y1 + 0.28, -0.4, 0.95)
 K.box('stone', X1 - 0.3, Y0 + 0.3, X1 + 0.28, Y1 - 0.3, -0.4, 0.93)
-for F, spans in ((FS, ((-19.8, -PWE / 2), (PWE / 2, 19.8))), (FW, ((-17.8, -3.0), (3.0, 17.8)))):
+for F, spans in ((FS, ((-HX + 3.2, -PWE / 2), (PWE / 2, HX - 3.2))), (FW, ((-17.8, -3.0), (3.0, 17.8)))):
     for ua, ub in spans:
         lbox('trim', F, ua, ub, -0.1, 0.16, 6.95, 7.2)
         u = ua + 0.3
         while u < ub - 0.2:
             lbox('trim', F, u - 0.15, u + 0.15, -0.1, 0.25, 7.35, 7.6)
             u += 0.6
-for F, ua, ub in ((FS, -23.0, -PWE / 2), (FS, PWE / 2, 23.0), (FW, -21.0, 21.0), ((CXm, Y1, 0.0, 1.0), -23.0, 23.0), ((X1, CY, 1.0, 0.0), -21.0, 21.0)):
+for F, ua, ub in ((FS, -HX, -PWE / 2), (FS, PWE / 2, HX), (FW, -21.0, 21.0), ((CXm, Y1, 0.0, 1.0), -HX, HX), ((X1, CY, 1.0, 0.0), -21.0, 21.0)):
     lbox('brick', F, ua, ub, -0.6, 0.06, 7.85, 8.95)
     lbox('trim', F, ua, ub, -0.7, 0.2, 8.93, 9.15)
 COURT = [(IX0, IY0), (IX1, IY0), (IX1, IY1), (IX0, IY1)]
@@ -1304,7 +1305,7 @@ def willow(x, y, h, tone, rr):
 
 
 _rr = random.Random(902)
-for xs, y_top in (((0.88, 0.97, 1.06, 1.15), -0.42), ((-1.08, -1.17, -1.26), -0.5)):
+for xs, y_top in (((0.97, 1.06, 1.15, 1.24), -0.42), ((-1.08, -1.17, -1.26), -0.5)):
     for i, xt in enumerate(xs):
         yt = y_top - 0.035 * (i % 2)
         while True:
@@ -1314,7 +1315,7 @@ for xs, y_top in (((0.88, 0.97, 1.06, 1.15), -0.42), ((-1.08, -1.17, -1.26), -0.
             if free(x, y, 2.0):
                 poplar(x, y, _rr.uniform(12.5, 16.0), int(_rr.random() * 3), _rr)
             yt -= 0.075
-for xt, yt, h in ((-0.32, 0.06, 9.0), (-0.84, 0.02, 8.0), (-1.1, 0.12, 10.0), (-1.18, -0.02, 9.0), (-0.62, -1.05, 9.5), (-0.86, -0.86, 9.0)):
+for xt, yt, h in ((-0.4, 0.13, 9.0), (-1.1, 0.12, 10.0), (-1.18, -0.02, 9.0), (-0.62, -1.05, 9.5), (-0.86, -0.86, 9.0)):
     if free(xt / S, yt / S, 1.0):
         willow(xt / S, yt / S, h, int(_rr.random() * 2), _rr)
 for k in range(3):

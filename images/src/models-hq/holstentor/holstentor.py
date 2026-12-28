@@ -710,7 +710,7 @@ for k, (x0, w, yf, depth, e, style, bi) in enumerate(WH):
 # ------------------------------------------------------------------ the square, the gardens, the quay and the Trave
 Q = lambda pts: [(x * S, y * S) for x, y in pts]
 QY = 7.5                                    # the quay's edge, the Trave behind it
-RC = 33.4                                   # how far out the gardens reach
+RC = 35.0                                   # how far out the gardens reach
 slab('htSquare', SETTS, Q([(-60, -60), (60, -60), (60, QY), (-60, QY)]), G - 0.002, G + 0.0012, margin=0.005)
 slab('htTrave', WATER, Q([(-60, QY), (60, QY), (60, 60), (-60, 60)]), G - 0.0008, G + 0.0004, margin=0.005)
 slab('htQuayEdge', GRANITE, Q([(-60, QY - 0.3), (60, QY - 0.3), (60, QY + 0.7), (-60, QY + 0.7)]), G - 0.001, G + 0.33 * S, margin=0.075, ground=False)

@@ -27,7 +27,9 @@ const STAMP_TONES = Object.freeze({
  * "From My Planet View: …", opening its page in the same tab; the button is drawn, not a second
  * link. Seen (half on screen for a second) and pressed, it tells analytics which card it was,
  * nothing more. FoundingCardTile draws the founding card through it too. `onOpen`: called as it's
- * pressed, before the page changes (a slideshow closes itself first).
+ * pressed, before the page changes (a slideshow closes itself first). It's a cream card
+ * (atlas-tokens-cream) wherever it sits: on the map page's navy the poster colours turn cream,
+ * which hid its words.
  */
 export function HouseCardFrame({ cardKey, to, label, stamp, stampTone = 'border-poster-red-deep text-poster-red-deep', hook, info, cta, picture, onOpen = null }) {
   const seen = useCallback(() => trackHouseCardShown(cardKey), [cardKey]);
@@ -43,7 +45,7 @@ export function HouseCardFrame({ cardKey, to, label, stamp, stampTone = 'border-
       }}
       aria-label={label}
       data-house-card={cardKey}
-      className='grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 rounded-md border-2 border-poster-brown bg-poster-cream p-2 text-left text-poster-ink shadow-paper focus-visible:outline-2 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-4 sm:p-3'
+      className='atlas-tokens-cream grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 rounded-md border-2 border-poster-brown bg-poster-cream p-2 text-left text-poster-ink shadow-paper focus-visible:outline-2 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-4 sm:p-3'
     >
       <picture className='block aspect-square overflow-hidden rounded-sm'>
         <source type='image/avif' srcSet={picture.avif} />
