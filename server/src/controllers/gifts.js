@@ -130,6 +130,7 @@ export const getGiftHandler = handler(D, 'Get gift', async (req, res) => {
 const REDEEM_ERRORS = {
   notFound: (req, res) => notFound(req, res, D, EVENT_MESSAGES.giftNotFound),
   used: (req, res) => conflict(req, res, D, EVENT_MESSAGES.giftUsed),
+  refunded: (req, res) => conflict(req, res, D, EVENT_MESSAGES.giftRefunded),
   covered: (req, res) => conflict(req, res, D, EVENT_MESSAGES.giftCovered),
 };
 

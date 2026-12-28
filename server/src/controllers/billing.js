@@ -510,7 +510,9 @@ export const portalHandler = handler(D, 'Billing portal', async (req, res) => {
   }
   const stripe = await stripeClient();
   const session = await stripe.billingPortal.sessions.create(
-    portalSessionParams({ customerId: sub.stripeCustomerId, subscriptionId: sub.stripeSubscriptionId, returnUrl: accountUrl(), flow }),
+    // Back on the account page's plan, with what was changed there recorded (28 Dec 2026: it came
+    // back at the page's top)
+    portalSessionParams({ customerId: sub.stripeCustomerId, subscriptionId: sub.stripeSubscriptionId, returnUrl: accountUrl('?billing=portal'), flow }),
   );
   return sendDataResponse(res, 200, { url: session.url });
 });

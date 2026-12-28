@@ -113,9 +113,11 @@ test.describe('Plans', () => {
     await card.getByRole('button', { name: 'Add an extra map' }).click();
     await expect(card.getByRole('status').filter({ hasText: 'Done: you pay for 2 extra maps.' })).toBeVisible();
 
-    // Stripe's billing page is the account page in mock mode
+    // Stripe's billing page is the account page in mock mode, back on the plan (28 Dec 2026: it came
+    // back at the page's top)
     await card.getByRole('button', { name: 'Manage billing' }).click();
-    await expect(page).toHaveURL(/\/account$/);
+    await expect(page).toHaveURL(/\/account\?billing=portal$/);
+    await expect(planCard(page).getByRole('heading', { name: 'Your plan' })).toBeInViewport();
   });
 
   // 21 Dec 2026, the user's wish: "give this section for upgrading our ticket style"

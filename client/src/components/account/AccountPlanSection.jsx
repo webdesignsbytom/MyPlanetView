@@ -82,13 +82,14 @@ function AccountPlanSection() {
 
   const reread = useCallback(() => getBilling().then((next) => alive.current && setBilling(next)), []);
 
-  // Back from Checkout, what was paid for is recorded first: the server asks Stripe for it rather
-  // than waiting for Stripe's notice (27 Dec 2026), and a plain read stands in if that fails
-  const [backFromCheckout] = useState(() => billingReturn === 'success' || billingReturn === 'trial');
+  // Back from Checkout or Stripe's billing page (`portal`), what was paid for or changed there is
+  // recorded first: the server asks Stripe for it rather than waiting for Stripe's notice (27 Dec
+  // 2026), and a plain read stands in if that fails
+  const [backFromCheckout] = useState(() => ['success', 'trial', 'portal'].includes(billingReturn));
 
-  // Back from Checkout, paid or not, the page opens on this card, which says how it went (28 Dec
-  // 2026: it came back at the page's top, the plan far below)
-  const [arrivedFromCheckout] = useState(() => ['success', 'trial', 'cancelled'].includes(billingReturn));
+  // Back from Checkout, paid or not, or from Stripe's billing page, the page opens on this card,
+  // which says how it went (28 Dec 2026: it came back at the page's top, the plan far below)
+  const [arrivedFromCheckout] = useState(() => ['success', 'trial', 'cancelled', 'portal'].includes(billingReturn));
   useEffect(() => {
     if (arrivedFromCheckout) goToAccountSection('plan', { instant: true });
   }, [arrivedFromCheckout]);
@@ -142,8 +143,8 @@ function AccountPlanSection() {
 
   // The new map that was waiting for this payment
   useEffect(() => {
-    // A trial's Checkout is never the payment a new map waits on
-    if (!userId || !billingReturn || billingReturn === 'trial') return;
+    // A trial's Checkout is never the payment a new map waits on, nor is Stripe's billing page
+    if (!userId || !['success', 'cancelled'].includes(billingReturn)) return;
     const body = readPendingMap(userId);
     if (!body) return;
     if (billingReturn === 'success') makePendingMap(body);

@@ -16,6 +16,7 @@ const M = {
   invalidGiftText: 'Keep the name to 60 characters and the message to 300.',
   giftNotFound: 'That gift code doesn’t exist. Check it and try again.',
   giftUsed: 'That gift has already been used.',
+  giftRefunded: 'That gift was refunded, so it can’t be redeemed.',
   giftCovered: 'You already have that plan or a better one, so keep this gift for someone else.',
 };
 
@@ -103,7 +104,8 @@ export function registerGiftRoutes() {
     const code = normaliseShareCode(body?.code);
     const gift = code && gifts().find((g) => g.code === code && g.paidAt);
     if (!gift) return fail(404, M.giftNotFound);
-    if (gift.redeemedAt || gift.refundedAt) return fail(409, M.giftUsed);
+    if (gift.refundedAt) return fail(409, M.giftRefunded);
+    if (gift.redeemedAt) return fail(409, M.giftUsed);
     const userId = me().id;
     const rank = planOf(gift.plan).rank;
     const sub = subscriptionOf(userId);

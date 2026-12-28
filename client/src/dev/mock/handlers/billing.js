@@ -64,7 +64,8 @@ const M = {
 const CHECKOUT_DONE_URL = '/account?billing=success';
 const TRIAL_DONE_URL = '/account?billing=trial';
 const doneUrl = (body, url) => (body?.from === 'sign-up' ? url.replace('/account', '/welcome') : url);
-const PORTAL_URL = '/account';
+// Back on the account page's plan, as the server's portal return (28 Dec 2026)
+const PORTAL_URL = '/account?billing=portal';
 const LEAVING_PLAN_TTL_MS = HOUR_MS;
 
 const signedOut = () => fail(401, 'No valid session. Please sign in.');

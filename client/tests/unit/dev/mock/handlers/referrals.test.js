@@ -43,6 +43,9 @@ describe('give a month, get a month', () => {
       { referrerId: USER, kind: 'CREDIT', createdAt: new Date(Date.now() - 400 * 86400000).toISOString() },
     ];
     expect((await get('/api/users/referral')).data.referral).toMatchObject({ friendsJoined: 1, friendsPaid: 3, monthsEarned: 2, monthsLeftThisYear: 11 });
+    // A friend who paid before verifying their address joined too
+    db().referralRewards[0].friendId = 'f2';
+    expect((await get('/api/users/referral')).data.referral).toMatchObject({ friendsJoined: 2, friendsPaid: 3 });
   });
 
   it('needs a verified email to make the code', async () => {

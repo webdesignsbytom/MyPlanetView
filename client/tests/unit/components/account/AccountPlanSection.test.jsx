@@ -328,6 +328,20 @@ describe('AccountPlanSection', () => {
     expect(note.textContent).toBe('Your free trial has started: nothing is charged until it ends, and we email you a week before.');
   });
 
+  // 28 Dec 2026: back from cancelling on Stripe's page, it came back at the page's top
+  it('back from Stripe’s billing page: opens on this card with what was changed there recorded, and says nothing', async () => {
+    syncBilling.mockReset();
+    syncBilling.mockResolvedValue({ ...BASE, plan: 'REGULAR', status: 'active', cancelAtPeriodEnd: true });
+    getBilling.mockResolvedValue(BASE);
+    open('?billing=portal');
+    await flush();
+    expect(syncBilling).toHaveBeenCalledTimes(1);
+    expect(goToAccountSection).toHaveBeenCalledWith('plan', { instant: true });
+    expect(screen.queryByText(/Checkout was cancelled/)).toBeNull();
+    expect(screen.queryByText(/payment went through/)).toBeNull();
+    expect(createMap).not.toHaveBeenCalled();
+  });
+
   it.each(['success', 'trial', 'cancelled'])('back from Checkout (%s): opens the page on this card, at once', async (how) => {
     getBilling.mockResolvedValue(BASE);
     open(`?billing=${how}`);

@@ -404,6 +404,7 @@ export const EVENT_MESSAGES = {
   invalidGiftText: `Keep the name to 60 characters and the message to 300.`,
   giftNotFound: `That gift code doesn't exist. Check it and try again.`,
   giftUsed: `That gift has already been used.`,
+  giftRefunded: `That gift was refunded, so it can't be redeemed.`,
   giftCovered: `You already have that plan or a better one, so keep this gift for someone else.`,
   // Year in travel (docs/API.md "Year in travel")
   invalidRecapYear: `Choose a year from 1900 to next year.`,

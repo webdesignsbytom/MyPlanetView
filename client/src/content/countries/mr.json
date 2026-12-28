@@ -6,10 +6,10 @@
   "stamp": ["Salam", "Mūrītānyā", "Marhba"],
   "summary": "Chinguetti's old libraries, the Banc d'Arguin's birds and the desert's iron-ore train.",
   "overview": [
-    "Mauritania is where the Sahara meets the Atlantic: a huge, mostly empty country of dunes, stony plateaus and a long, wild coast, with a strip of farmland along the Senegal River in the south. Its old caravan towns are the main draw. On the Adrar plateau, reached through the market town of Atar, Chinguetti and Ouadane have stone houses, mosques and family libraries that still keep manuscripts several centuries old. The palm oasis of Terjit lies in a gorge nearby, and north-east of Ouadane the Richat Structure, rings of rock about 40 km across, makes sense only from the air.",
-    "On the coast, the Banc d'Arguin National Park protects shallows and islands where millions of migrating birds spend the winter, and where Imraguen fishermen still go out in sailing boats, as motorboats are banned. Nouadhibou, the fishing port at the northern end, is where the iron-ore train arrives from the mines at Zouérat, about 700 km away by rail; often more than 2 km long, it's one of the longest trains in the world.",
-    "Nouakchott, the capital, was built almost from nothing around independence in 1960. Paved roads link the main towns, and visitors reach the desert sites by 4×4 with a driver, usually arranged through a local agency. Alcohol isn't sold openly, and outside Nouakchott and Nouadhibou you'll need cash for almost everything.",
-    "Many governments advise against all travel to the east, near the border with Mali, and to the remote north, and against some travel elsewhere in the interior. Advice changes with conditions, so check your own government's before setting off."
+    "Mauritania is where the Sahara meets the Atlantic: a huge, mostly empty country of dunes, stony plateaus and a long, wild coast, with a strip of farmland along the Senegal River in the south. Its old caravan towns are the main draw. On the Adrar plateau, reached through the town of Atar, Chinguetti and Ouadane have old stone houses and mosques, and Chinguetti's libraries still keep manuscripts several centuries old. The palm oasis of Terjit lies in a gorge 45 km south of Atar, and beyond Ouadane the Richat Structure, rings of rock about 40 km across, looks like a crater from space.",
+    "On the coast, the Banc d'Arguin National Park protects shallows and islands where millions of migrating birds spend the winter, and where the Imraguen still fish; motorboats are banned. Nouadhibou, the port at the northern end, is where the iron-ore train arrives from the mines at Zouérat, about 700 km away by rail; up to 2.5 km long, it's one of the longest trains in the world.",
+    "Nouakchott, the capital, was built almost from nothing around independence in 1960. Paved roads, often in poor condition, link the main towns; outside the towns, the UK advises a 4×4, no travel at night and a convoy with an experienced guide, Chinguetti and Tichit included, and guides and agencies are easy to find. Alcohol and pork are illegal to bring in or consume, for Muslims and non-Muslims alike, and the country runs on cash: only a few hotels in Nouakchott and Nouadhibou take cards.",
+    "The UK advises against all travel to the east and north-east, beyond a line through Kankossa, Akhreijit, Ghallaouia, Zouérat and Fderîck, and within 25 km of the border with Mali, and against all but essential travel to much of the rest of the interior and near the border with Western Sahara. Advice changes with conditions, so check your own government's before setting off."
   ],
   "whenToGo": {
     "months": ["best", "best", "good", "good", "avoid", "avoid", "avoid", "avoid", "avoid", "good", "best", "best"],
@@ -25,53 +25,39 @@
         "text": "The heat builds fast inland, above 40°C in the Adrar by May, and dusty winds and sandstorms are common. The coast stays more bearable."
       },
       {
-        "name": "Rains and date harvest",
+        "name": "Rainy season",
         "months": [7, 8, 9, 10],
-        "text": "Humid heat, with storms in the south from about July to September. Mauritanian families head for the Adrar's oases for the date harvest (guetna) in July and August. October is still hot."
+        "text": "Humid heat, with storms in the south from about July to September. October is still hot."
       }
     ],
-    "weather": "A desert climate almost everywhere. Nouakchott, cooled by the sea, is about 29°C by day in January, with cool nights, and in the low to mid-30s through the summer. Inland, at Atar and Chinguetti, winter days are around 25 to 28°C and nights can fall to about 5°C, while summer afternoons go well past 40°C. The only real rain comes from about July to September, mostly in the south along the Senegal River; the Adrar gets almost none. Dust in the air often hazes the sky in winter and spring.",
+    "weather": "A desert climate almost everywhere. Nouakchott, cooled by the sea, is about 29°C by day in January, with cool nights, and in the low to mid-30s through the summer. Inland, at Atar, winter days are around 28–30°C and nights about 15–17°C, while summer afternoons reach 40–42°C. The only real rain comes from about July to September, mostly in the south along the Senegal River; the Adrar gets almost none. Dust in the air often hazes the sky in winter and spring.",
     "festivals": [
       {
         "name": "Ramadan and Eid al-Fitr",
         "place": "Across Mauritania",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "The whole country fasts by day, and offices keep short hours. After sunset, families break the fast with dates, zrig and soup, then tea late into the night. Eid al-Fitr is a holiday of visits and new clothes."
+        "text": "Nearly everyone is Muslim and fasts by day: don't eat, drink or smoke in public in daylight, even in your car, and check when shops and restaurants open. Eid al-Fitr, Korité, is a public holiday, when new clothes are made."
       },
       {
         "name": "Eid al-Adha (Tabaski)",
         "place": "Across Mauritania",
-        "when": "About ten weeks after Ramadan ends: in 2027, in May",
+        "when": "About ten weeks after Ramadan ends: in 2027, about mid-May",
         "months": [5],
-        "text": "The biggest feast of the year. Sheep fill the markets beforehand, each family slaughters one on the day, and Nouakchott empties as people travel to their home villages."
-      },
-      {
-        "name": "Guetna (the date harvest)",
-        "place": "The Adrar oases, around Atar",
-        "when": "Usually July and August",
-        "months": [7, 8],
-        "text": "When the dates ripen, families camp in the palm groves for weeks to eat them fresh, with music and long evenings of tea. It's in the hottest months, so few foreign visitors see it."
-      },
-      {
-        "name": "Festival of the Ancient Cities",
-        "place": "Chinguetti, Ouadane, Tichitt or Oualata, in turn",
-        "when": "Usually late in the year, around November or December",
-        "months": [11, 12],
-        "text": "A few days of music, poetry, camel races and crafts, held in a different one of the four old caravan towns each year."
+        "text": "The 'greater Eid', the feast of the sacrifice, when families who can afford it sacrifice a sheep, goat or camel."
       },
       {
         "name": "Independence Day",
         "place": "Across Mauritania",
         "when": "28 November",
         "months": [11],
-        "text": "Mauritania's day of independence in 1960: offices close, and the government holds ceremonies in Nouakchott."
+        "text": "Mauritania's day of independence from France in 1960, a public holiday."
       }
     ],
     "regions": [
       {
         "name": "The coast",
-        "text": "Nouakchott, the Banc d'Arguin and Nouadhibou are cooled by the Atlantic and often windy. Nouadhibou rarely gets very hot. The birds are at their best from about November to March."
+        "text": "Nouakchott, the Banc d'Arguin and Nouadhibou are cooled by the Atlantic and often windy. Nouadhibou rarely gets very hot. The birds are at their best in the northern winter."
       },
       {
         "name": "The Senegal River valley",
@@ -80,50 +66,44 @@
     ]
   },
   "culture": {
-    "greetings": "Greetings come first and take time: \"Salam alaykum\", then a string of questions (\"Ishtari?\", what's new?) about health, family and the journey, each answered with \"labas\". Men shake hands, softly and at length. Many Mauritanian women don't touch hands with men outside the family; a nod and the spoken greeting are enough.",
+    "greetings": "Greet people with \"Salam alaykum\". Men and women don't shake hands with each other: say hello and touch your hand to your heart instead.",
     "etiquette": [
-      "Tea is made slowly, often by the youngest man present, and offered in three rounds. Accepting is polite, and refusing all three can seem cold.",
-      "In a tent or a home, take your shoes off, sit on the mats with your feet tucked away rather than pointed at anyone, and eat from the shared dish with your right hand.",
-      "Many Mauritanians, women above all, would rather not be photographed: ask, and accept a no. Military sites and checkpoints are off limits to cameras.",
-      "Mauritania is an Islamic republic, and alcohol is all but unobtainable: don't bring any.",
-      "If you visit in Ramadan, plan to eat indoors: outside hotels, very little opens by day."
+      "Tea is made slowly and served in three glasses, and the whole ritual takes about an hour: if you're offered tea in a home, it's impolite to leave before the second glass.",
+      "Meals are often eaten from a shared dish: eat with your right hand, as the left is kept for the toilet.",
+      "Ask before you photograph people: the police and members of the public may object if you don't. Don't photograph government or military sites or the security forces.",
+      "Mauritania is an Islamic republic, and bringing in or consuming alcohol or pork is illegal for everyone: baggage is scanned at Nouakchott airport, and they are confiscated.",
+      "If you visit in Ramadan, don't eat, drink, smoke or chew gum in public by day, even in your car, and check when shops and restaurants open."
     ],
-    "tipping": "Mauritanians rarely tip each other. Drivers and cooks who have looked after you in the desert are the exception; in restaurants used to foreigners, rounding up is enough.",
-    "dress": "Long, loose and covering: trousers and long sleeves for men, and for women clothes that cover arms and legs, with a scarf for the head. Mauritanian men wear the boubou, a wide robe in pale blue or white, and women the colourful melhfa. A turban or scarf protects against sun and blown sand, and desert nights need a fleece.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Long, loose and covering, off the beach: no shorts or sleeveless tops for men, and for women clothes that cover the shoulders, arms and legs; a headscarf isn't required, but it is polite. Moorish men wear the deraa, a wide boubou robe in white or shades of blue, and women the melhfa, a long cloth wrapped round the head and body. A turban or scarf protects against sun and blown sand, and desert nights need a sweater.",
     "food": [
       {
         "name": "Méchoui",
-        "text": "A whole lamb or goat roasted slowly over coals, the dish for guests and feasts. The meat is pulled apart by hand from a shared tray."
+        "text": "A whole lamb or sheep roasted slowly beside the embers, the dish for guests and feasts. The meat comes away by hand, with no cutlery."
       },
       {
-        "name": "Tichtar",
-        "text": "Strips of camel or mutton dried in the sun, then cooked in a stew with vegetables and served over rice or couscous."
-      },
-      {
-        "name": "Mullet and bottarga",
-        "text": "Fish is plentiful on the coast, and grilled mullet is common. The Imraguen salt and dry the mullet's roe into bottarga, sold in thin slices."
+        "name": "Mullet",
+        "text": "Fish is a staple on the coast, where the Imraguen fish for mullet."
       },
       {
         "name": "Camel milk",
-        "text": "Drunk fresh, often warm from the herd, or soured and thinned with water and sugar as zrig, the drink of hot afternoons."
+        "text": "Drunk fresh, or fermented and mixed with water as zrig."
       },
       {
         "name": "Dates",
-        "text": "The Adrar's palm groves grow many kinds of date, eaten fresh at the summer harvest and dried for the rest of the year. Ramadan's fast is broken with them."
+        "text": "The Adrar's oases have large palm groves, and their dates are eaten fresh or dried. Ramadan's fast is broken with them."
       },
       {
         "name": "Tea",
-        "text": "Chinese green tea, boiled with plenty of sugar and sometimes mint, poured back and forth until it foams. The first glass is strong and bitter, the next ones sweeter."
+        "text": "Green tea brewed with plenty of sugar and often mint, poured from a height until it foams. Three glasses are usual, and the taste changes from one to the next."
       }
     ],
     "phrases": {
       "language": "Hassaniya Arabic",
-      "intro": "French is spoken in hotels, shops and offices in Nouakchott and Nouadhibou, and Pulaar, Soninke and Wolof in the south. Spellings in Latin letters vary.",
+      "intro": "French is widely used in business and government, and Pulaar, Soninke and Wolof are spoken in the south. Spellings in Latin letters vary.",
       "items": [
         { "phrase": "Salam alaykum (السلام عليكم)", "say": "sa-LAAM a-LAY-kum", "meaning": "Peace be upon you: the greeting to start with" },
-        { "phrase": "Ishtari? (اشطاري)", "say": "ish-TAA-ree", "meaning": "What's new? (part of every greeting)" },
         { "phrase": "Labas (لاباس)", "say": "LAA-bas", "meaning": "Fine; no trouble" },
-        { "phrase": "Kettar kheirak (كثر خيرك)", "say": "KET-tar KHAY-rak", "meaning": "Thank you (\"may your good increase\")" },
         { "phrase": "Bismillah (بسم الله)", "say": "bis-MIL-lah", "meaning": "In the name of God: said before eating or setting off" },
         { "phrase": "Insha'Allah (إن شاء الله)", "say": "in-SHAA-al-lah", "meaning": "God willing" },
         { "phrase": "Ma'a salama (مع السلامة)", "say": "ma-sa-LAA-ma", "meaning": "Goodbye" }

@@ -65,9 +65,10 @@ describe('PlanSummary', () => {
     );
   });
 
-  it('warns about a failed payment', () => {
+  it('warns about a failed payment, with no renewal day', () => {
     const lines = textOf({ plan: 'REGULAR', source: 'STRIPE', status: 'past_due', interval: 'MONTH', renewsAt: '2026-12-05' });
     expect(lines).toContain('Your last payment didn’t go through. Stripe will try again; check your card under Manage billing.');
+    expect(lines.some((line) => line.includes('Renews'))).toBe(false);
   });
 
   // 28 Dec 2026, the user's decision: a paused plan charges nothing, so it isn't in force

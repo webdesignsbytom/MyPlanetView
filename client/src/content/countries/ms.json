@@ -4,11 +4,11 @@
   "status": "draft",
   "lastChecked": null,
   "stamp": ["Good morning", "Montserrat", "Emerald Isle"],
-  "summary": "A volcano buried its capital: a ghost town seen from the hills, rainforest and black-sand coves.",
+  "summary": "A volcano buried its capital: a ghost town seen from the hills, rainforest and sandy coves.",
   "overview": [
-    "Montserrat is a small, steep British Overseas Territory, about 16 km long, with fewer than 5,000 people. It's called the Emerald Isle of the Caribbean for its green hills and its Irish past: many of its early settlers came from Ireland, and immigration officers traditionally stamp visitors' passports with a shamrock.",
-    "Its modern story was written by the Soufrière Hills volcano, which woke in 1995 after centuries of quiet. Eruptions over the following years buried the capital, Plymouth, in ash and mud, closed the old airport and drove about two-thirds of the islanders abroad. The south is still an exclusion zone, entered only with permission and on terms set by the volcano's hazard level, but the ruined town can be seen from Garibaldi Hill, and the Montserrat Volcano Observatory, which watches the mountain day and night, has a visitor centre looking towards the dome.",
-    "Life goes on in the north: around Little Bay, with the ferry port and a new capital slowly growing beside it, and Brades, the seat of government. Trails climb into the Centre Hills, home of the Montserrat oriole, a bird found nowhere else. Most beaches are black volcanic sand; Rendezvous Bay, the one white-sand beach, is reached by boat or a steep walk over the headland. Visitors come over from Antigua by small plane or ferry, then hire a car or a taxi driver who doubles as a guide."
+    "Montserrat is a small, steep British Overseas Territory, about 16 km long, with fewer than 5,000 people. It's called the Emerald Isle of the Caribbean for its likeness to the coast of Ireland and its Irish past: many of its early settlers came from Ireland, and a shamrock appears in its passport stamps.",
+    "Its modern story was written by the Soufrière Hills volcano, which woke in 1995 after centuries of quiet. Eruptions over the following years buried the capital, Plymouth, in ash and mud, closed the old airport and drove about two-thirds of the islanders abroad. The south is still an exclusion zone, closed to visitors, and access to the zones north of it depends on the volcano's hazard level, but the ruined town can be seen from Garibaldi Hill, and the Montserrat Volcano Observatory, which keeps watch on the mountain, has a visitor centre with a view of the volcano.",
+    "Life goes on in the north: around Little Bay, with the ferry port and a new capital slowly growing beside it, and Brades, the seat of government since 1998 and the capital since November 2025. Trails climb into the Centre Hills, home of the Montserrat oriole, a bird found nowhere else. Its beaches are quiet, sandy coves, most of them on the west coast. Visitors come over from Antigua by small plane or ferry, then hire a car or take a taxi or a guided tour."
   ],
   "whenToGo": {
     "months": ["best", "best", "best", "best", "good", "good", "good", "good", "avoid", "good", "good", "best"],
@@ -16,12 +16,12 @@
       {
         "name": "Dry season",
         "months": [1, 2, 3, 4],
-        "text": "Sunny days of about 28–29°C, fresher nights and steady trade winds: the driest weeks, and the best for hiking the Centre Hills and diving off the west coast. St Patrick's Festival falls in March."
+        "text": "Sunny days of about 29–30°C, fresher nights and steady trade winds: the driest weeks, and good for hiking the Centre Hills and diving. St Patrick's Festival falls in March."
       },
       {
         "name": "Early summer",
         "months": [5, 6, 7],
-        "text": "Hotter and stiller, with showers more frequent from June. The sea is warm and visitors are few."
+        "text": "Hotter and stiller, with showers more frequent from June. The sea is warm, about 27.5–28.5°C."
       },
       {
         "name": "Storm season",
@@ -31,24 +31,24 @@
       {
         "name": "Festival month",
         "months": [12],
-        "text": "Showers thin out as the dry season begins, and the island's Christmas carnival runs through the second half of the month, when many Montserratians living abroad come home."
+        "text": "Showers thin out as the dry season begins, and the island's Christmas carnival runs through the second half of the month."
       }
     ],
-    "weather": "Warm all year, about 24–31°C, with little difference between winter and summer. The hills catch cloud and rain, so the Centre Hills stay green and their trails are often muddy, while the coast is drier. Most rain falls from about June to November, in short, heavy showers, and the Atlantic hurricane season covers the same months: Hurricane Hugo did great damage in 1989, six years before the volcano woke.",
+    "weather": "Warm all year, with days of about 29–32°C and nights of about 21–25°C, and little difference between winter and summer. The hills catch more rain, so the Centre Hills stay green and forested, while the coast is drier. Most rain falls from about June to November, in short, heavy showers, and the Atlantic hurricane season covers the same months: Hurricane Hugo did great damage in 1989, six years before the volcano woke.",
     "festivals": [
       {
         "name": "St Patrick's Festival",
         "place": "Across the island",
-        "when": "Around 17 March, over about ten days",
+        "when": "The week or ten days up to 17 March",
         "months": [3],
-        "text": "17 March is a public holiday, for the Irish saint and for an uprising planned by enslaved Africans on St Patrick's Day 1768. The festival around it brings masquerade dancers, music and local food."
+        "text": "17 March is a public holiday, for the Irish saint and for an uprising planned by enslaved Africans on St Patrick's Day 1768. The festival around it brings music, dance, local food and traditional costumes."
       },
       {
         "name": "August Monday (Emancipation Day)",
         "place": "Across Montserrat",
         "when": "The first Monday in August",
         "months": [8],
-        "text": "A holiday weekend marking the end of slavery, with music, food and family gatherings."
+        "text": "A public holiday marking the end of slavery in 1834."
       },
       {
         "name": "Festival",
@@ -60,44 +60,41 @@
     ]
   },
   "culture": {
-    "greetings": "With so few people on the island, greetings are personal: say \"Good morning\" or \"Good afternoon\" to people you pass on the road and to everyone in a shop, and expect drivers to wave. A handshake is usual on meeting, and first names follow quickly.",
+    "greetings": "Say \"Good morning\" or \"Good afternoon\" to the people you meet.",
     "etiquette": [
       "Respect the exclusion zone: entering it without permission is against the law and dangerous, and its limits can change with the volcano's hazard level.",
-      "People are happy to chat, but ask before taking their picture.",
-      "Shops, restaurants and fuel stations are few and close early, and many are shut on Sundays: carry some cash and plan meals ahead.",
+      "There are only two fuel stations, few restaurants open for dinner and most want a booking, and smaller shops may take only cash: plan meals ahead.",
       "On the longer Centre Hills trails, walk with a local guide and tell someone your plans.",
       "If you see a mountain chicken, the island's giant frog, leave it alone: it's critically endangered and protected."
     ],
-    "tipping": "About 10% in restaurants if no service charge has been added, and a tip for guides, taxi drivers and boat crews who have looked after you.",
-    "dress": "Casual and light, with a cover-up for anywhere off the sand. Sturdy shoes for the hill trails, which are steep and slippery after rain, and a rain jacket in the wet months.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture; check hotel bills, as a few add a 10% service charge.",
+    "dress": "Casual and light, with a sun hat. Sturdy shoes for the hill trails, and a light raincoat for the showers.",
     "food": [
       {
         "name": "Goat water",
-        "text": "The national dish: a thick, spiced stew of goat, served with crusty bread rolls at festivals and family gatherings."
+        "text": "The national dish: a spicy stew of goat, served with crusty bread rolls at weddings, parties and other celebrations."
       },
       {
         "name": "Mountain chicken",
-        "text": "Not a bird but a giant frog, once the island's favourite delicacy. Disease and the eruptions brought it close to extinction, so it's now protected and off every menu."
+        "text": "Not a bird but a giant frog, once a local delicacy. Hunting, disease and the eruptions brought it close to extinction, so it is now protected."
       },
       {
         "name": "Johnny cakes",
-        "text": "Slightly sweet fried dough, eaten at breakfast with saltfish or alongside fried fish."
+        "text": "Fried dough, eaten with saltfish or alongside fried fish."
       },
       {
         "name": "Fresh fish",
-        "text": "Snapper, mahi-mahi and wahoo caught off the island, grilled or fried at the few beach bars and restaurants."
+        "text": "Fish such as mahi-mahi, mostly grilled or fried, at the few beach bars and restaurants."
       }
     ],
     "phrases": {
       "language": "Montserrat English",
       "intro": "English is the language of the island. These are words and names you'll hear.",
       "items": [
-        { "phrase": "Montserrat", "say": "mont-ser-RAT", "meaning": "The island, with the stress at the end" },
+        { "phrase": "Montserrat", "say": "mont-ser-RAT", "meaning": "The island: most English speakers stress the end, Montserratians the start" },
         { "phrase": "Montserratian", "say": "mont-ser-RAY-shun", "meaning": "Someone from Montserrat" },
-        { "phrase": "Alliouagana", "say": "al-ee-wah-GAH-nah", "meaning": "The island's old Kalinago name, said to mean \"land of the prickly bush\"" },
-        { "phrase": "Good morning", "meaning": "The way to start any conversation, even with a stranger on the road" },
-        { "phrase": "Masquerade", "say": "mas-keh-RAYD", "meaning": "Costumed dancers with masks and tall headdresses, out at St Patrick's and Christmas" },
-        { "phrase": "Jump-up", "say": "JUMP-up", "meaning": "Dancing in the street behind a band" },
+        { "phrase": "Good morning", "meaning": "The greeting for anyone in the morning, friend or stranger" },
+        { "phrase": "Masquerade", "say": "mas-keh-RAYD", "meaning": "Dancers in bright costumes who parade the streets at Christmas and on New Year's Day" },
         { "phrase": "Goat water", "meaning": "The national dish, a goat stew" }
       ]
     }

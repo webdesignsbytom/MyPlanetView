@@ -212,6 +212,9 @@ describe('gifts', () => {
     const gift = await buyGift(buyer);
     expect((await sendEvent('charge.refunded', { object: 'charge', refunded: true, payment_intent: gift.stripePaymentIntentId })).status).toBe(200);
     expect(data(await anon().get(`/api/gifts/${gift.code}`)).gift.status).toBe('REFUNDED');
-    expect((await jo.agent.post('/api/gifts/redeem').send({ code: gift.code })).status).toBe(409);
+    const refused = await jo.agent.post('/api/gifts/redeem').send({ code: gift.code });
+    expect(refused.status).toBe(409);
+    // Says it was refunded, not that it was used (a page left open while it was refunded)
+    expect(refused.body.message).toBe("That gift was refunded, so it can't be redeemed.");
   });
 });

@@ -69,7 +69,10 @@ function referralView(code) {
     code: code?.code ?? null,
     friendDays: FRIEND_TRIAL_DAYS,
     perYear: PER_YEAR,
-    friendsJoined: code ? db.users.filter((u) => u.promoCodeId === code.id && u.emailVerified !== false).length : 0,
+    // Verified, or went on to pay (unverified is allowed: the plan page pays before the email link)
+    friendsJoined: code
+      ? db.users.filter((u) => u.promoCodeId === code.id && (u.emailVerified !== false || (db.referralRewards || []).some((r) => r.friendId === u.id))).length
+      : 0,
     friendsPaid: rewards.length,
     monthsEarned: given.length,
     monthsLeftThisYear: Math.max(0, PER_YEAR - thisYear),

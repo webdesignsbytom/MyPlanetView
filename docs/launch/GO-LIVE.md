@@ -62,6 +62,7 @@ In order, one task a line; a task with several steps links to the doc that has t
 
 ### Payments live
 32. Swap in Stripe's live keys and do one full round live: pay, add an extra map, switch to yearly, cancel, and refund yourself. In test mode first, a friend's trial running out into a paid month, so the inviter's month of credit goes through Stripe's customer balance.
+    - Before that round, in the live Stripe account (28 Dec 2026, the user's wishes): **Settings → Branding**: icon `client/public/brand/logo.png` (leave the wide Logo empty, or it replaces the stamp and name), brand colour `#04295b` (the site's navy: the payment page's left side), accent colour `#742015` (the main buttons' burgundy: Stripe's Pay button), and a serif font if one's offered. And **Settings → Billing → Customer portal**: turn off pausing a subscription (the site counts a paused plan as Economy anyway).
 
 ### Measurement
 33. GA4, after launch (the rest was set up 26 Dec 2026; LAUNCH-CHECKLIST section 6):

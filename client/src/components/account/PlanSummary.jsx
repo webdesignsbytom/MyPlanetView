@@ -50,9 +50,10 @@ function PlanSummary({ billing }) {
   // A special offer this subscription took (HISTORY.md job 22): kept for as long as it lives
   const dealKept = !founding && subscribed && billing.dealKept ? billing.dealKept : null;
   // Paused on Stripe's billing page: nothing charged, so the plan isn't in force (the server's
-  // `paused`, 28 Dec 2026) and nothing renews until it's resumed
+  // `paused`, 28 Dec 2026) and nothing renews until it's resumed. A failed payment says so instead
+  // of a renewal day (28 Dec 2026: "Renews on" under "didn't go through" read oddly)
   const paused = billing.status === 'paused';
-  const renewal = !subscribed || paused
+  const renewal = !subscribed || paused || billing.status === 'past_due'
     ? null
     : billing.cancelAtPeriodEnd
       ? trialing

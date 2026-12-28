@@ -85,15 +85,16 @@ export const findGiftByCode = (code) =>
 /**
  * Redeem a gift for `userId`, with its row locked so it's redeemed once: a membership of its
  * plan for its months (after any of the same plan the account has running: gifts stack).
- * -> `{ grant }`, or `{ error }`: 'notFound' (no such paid gift), 'used' (redeemed or
- * refunded), 'covered' (the account already pays for that plan or better, or has it for life).
+ * -> `{ grant }`, or `{ error }`: 'notFound' (no such paid gift), 'used' (redeemed), 'refunded'
+ * (its payment was given back), 'covered' (the account already pays for that plan or better, or has it for life).
  */
 export const redeemGiftInDB = ({ code, userId, now = new Date() }) =>
   prisma.$transaction(async (tx) => {
     const [locked] = await tx.$queryRaw`SELECT "id" FROM "gift_code" WHERE "code" = ${code} AND "paidAt" IS NOT NULL FOR UPDATE`;
     if (!locked) return { error: 'notFound' };
     const gift = await tx.giftCode.findUnique({ where: { id: locked.id }, select: { id: true, plan: true, months: true, redeemedAt: true, refundedAt: true } });
-    if (gift.redeemedAt || gift.refundedAt) return { error: 'used' };
+    if (gift.refundedAt) return { error: 'refunded' };
+    if (gift.redeemedAt) return { error: 'used' };
 
     const [subscription, grants] = await Promise.all([
       tx.subscription.findUnique({ where: { userId }, select: { plan: true, status: true } }),

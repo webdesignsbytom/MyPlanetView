@@ -547,7 +547,7 @@ describe('changing a subscription', () => {
     expect(data(res)).toEqual({ url: 'https://billing.stripe.test/p/session' });
     expect(callsTo('billingPortal.sessions.create')[0].args[0]).toEqual({
       customer: `cus_it_${s.user.id}`,
-      return_url: 'http://localhost:5173/account',
+      return_url: 'http://localhost:5173/account?billing=portal',
     });
     const none = await signUp('NoCustomer');
     expect((await none.agent.post('/api/billing/portal')).status).toBe(409);
@@ -560,11 +560,11 @@ describe('changing a subscription', () => {
     expect(data(res)).toEqual({ url: 'https://billing.stripe.test/p/session' });
     expect(callsTo('billingPortal.sessions.create').at(-1).args[0]).toEqual({
       customer: `cus_it_${s.user.id}`,
-      return_url: 'http://localhost:5173/account',
+      return_url: 'http://localhost:5173/account?billing=portal',
       flow_data: {
         type: 'subscription_cancel',
         subscription_cancel: { subscription: s.subscriptionId },
-        after_completion: { type: 'redirect', redirect: { return_url: 'http://localhost:5173/account' } },
+        after_completion: { type: 'redirect', redirect: { return_url: 'http://localhost:5173/account?billing=portal' } },
       },
     });
 

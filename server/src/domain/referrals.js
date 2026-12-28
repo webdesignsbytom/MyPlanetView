@@ -22,8 +22,13 @@ export const findReferralCode = (userId) => prisma.promoCode.findUnique({ where:
 export const createReferralCodeInDB = (userId, code) =>
   prisma.promoCode.create({ data: { code, label: REFERRAL_LABEL, ownerId: userId }, select: CODE_SELECT });
 
-/** Friends who signed up with the code and verified their address. */
-export const countReferralSignUps = (promoCodeId) => prisma.profile.count({ where: { promoCodeId, user: { emailVerified: true } } });
+/**
+ * Friends who signed up with the code and verified their address, or went on to pay (the plan
+ * page after sign-up pays before the email link, so a friend can pay unverified: 28 Dec 2026,
+ * the card said 0 joined and 1 paid).
+ */
+export const countReferralSignUps = (promoCodeId) =>
+  prisma.profile.count({ where: { promoCodeId, user: { OR: [{ emailVerified: true }, { referredBy: { isNot: null } }] } } });
 
 /** The member's rewards, newest first. */
 export const findReferralRewards = (userId) =>

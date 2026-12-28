@@ -311,7 +311,7 @@ describe('changing plan and extra maps', () => {
   });
 
   it('opens the portal only with a billing account', async () => {
-    expect((await post('/api/billing/portal')).data).toEqual({ url: '/account' });
+    expect((await post('/api/billing/portal')).data).toEqual({ url: '/account?billing=portal' });
     noSubscription();
     expect((await post('/api/billing/portal')).status).toBe(409);
   });
@@ -319,7 +319,7 @@ describe('changing plan and extra maps', () => {
   // 24 Dec 2026, the user's wish: the account page's Economy ticket, as the server's flow 'cancel'
   it('cancels the subscription at the end of its period on flow "cancel", once', async () => {
     expect((await post('/api/billing/portal', { flow: 'refund' })).status).toBe(400);
-    expect((await post('/api/billing/portal', { flow: 'cancel' })).data).toEqual({ url: '/account' });
+    expect((await post('/api/billing/portal', { flow: 'cancel' })).data).toEqual({ url: '/account?billing=portal' });
     expect(subscriptionOf(USER)).toMatchObject({ plan: 'REGULAR', cancelAtPeriodEnd: true });
     expect((await get('/api/billing')).data).toMatchObject({ plan: 'REGULAR', cancelAtPeriodEnd: true });
     const again = await post('/api/billing/portal', { flow: 'cancel' });

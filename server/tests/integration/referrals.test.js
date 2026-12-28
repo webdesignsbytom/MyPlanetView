@@ -55,12 +55,12 @@ afterAll(async () => {
 });
 
 /** A friend signing up with the member's code (verified), as the sign-up page sends it. */
-async function friendWith(code, label) {
+async function friendWith(code, label, { verified = true } = {}) {
   const email = testEmail(label);
   const agent = request.agent(app).set('Origin', ORIGIN);
   const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label, promoCode: code });
   expect(res.status).toBe(200);
-  const user = await prisma.user.update({ where: { email }, data: { emailVerified: true } });
+  const user = await prisma.user.update({ where: { email }, data: { emailVerified: verified } });
   trackUser(user.id);
   return { agent, user };
 }
@@ -155,9 +155,13 @@ describe('give a month, get a month', () => {
     const payer = await signUp('Paula Payer');
     await givePlan(payer.user.id, { plan: 'PREMIUM' });
     const payersCode = data(await payer.agent.post('/api/users/referral')).referral.code;
-    const friend = await friendWith(payersCode, 'Finn Friend');
+    // The friend pays from the plan page before verifying their address (allowed)
+    const friend = await friendWith(payersCode, 'Finn Friend', { verified: false });
+    expect(await referralOf(payer)).toMatchObject({ friendsJoined: 0, friendsPaid: 0 });
     fake.calls.length = 0;
     await friendSubscription(friend, 'active');
+    // Paying, they count as joined (the card never says 0 joined and 1 paid)
+    expect(await referralOf(payer)).toMatchObject({ friendsJoined: 1, friendsPaid: 1 });
     const credits = fake.calls.filter((c) => c.name === 'customers.createBalanceTransaction');
     expect(credits).toHaveLength(1);
     const [customer, params, options] = credits[0].args;

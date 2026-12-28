@@ -83,4 +83,13 @@ describe('redeeming a gift', () => {
     signOut();
     expect((await post('/api/gifts/redeem', { code })).status).toBe(401);
   });
+
+  it('says a refunded gift was refunded, not used', async () => {
+    noSubscription();
+    const code = boughtBySam('REGULAR', 'GGGGHHHHJJJJ');
+    db().gifts.find((gift) => gift.code === code).refundedAt = new Date().toISOString();
+    const refused = await post('/api/gifts/redeem', { code });
+    expect(refused.status).toBe(409);
+    expect(refused.message).toBe('That gift was refunded, so it can’t be redeemed.');
+  });
 });
