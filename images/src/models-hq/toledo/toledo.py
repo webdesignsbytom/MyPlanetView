@@ -98,18 +98,18 @@ for k, (c, v) in enumerate(ROOFS):
 OLIVES = [material(f'tdOlive{k}', c, 0.85, vary=v, vary_scale=1.0 / (1.5 * S), bump=0.35, bump_scale=1.0 / (0.3 * S))
           for k, (c, v) in enumerate((('#7e8c56', '#717f4c'), ('#6d7c4a', '#627042'), ('#8b9762', '#7d8957')))]
 GM = [material('tdScrub', '#9c955c', 0.92, vary='#8a8a50', vary_scale=1.0 / (5.0 * S), bump=0.35, bump_scale=1.0 / (0.5 * S)),
-      cavity(material('tdRock', '#8b7a63', 0.9, vary='#6f614d', vary_scale=1.0 / (1.6 * S), bump=0.8, bump_scale=1.0 / (0.5 * S)), 0.02, 0.65),
-      material('tdStreet', '#c9b99c', 0.86, vary='#bcab8d', vary_scale=1.0 / (2.0 * S), bump=0.2, bump_scale=1.0 / (0.25 * S)),
+      cavity(material('tdRock', '#806f59', 0.9, vary='#665846', vary_scale=1.0 / (1.6 * S), bump=0.8, bump_scale=1.0 / (0.5 * S)), 0.02, 0.65),
+      material('tdStreet', '#c2b092', 0.86, vary='#b39f80', vary_scale=1.0 / (2.0 * S), bump=0.2, bump_scale=1.0 / (0.25 * S)),
       material('tdTagus', '#4b7b70', 0.28, vary='#568779', vary_scale=1.0 / (6.0 * S), bump=0.03, bump_scale=1.0 / (1.5 * S)),
       material('tdBank', '#bda477', 0.92, vary='#ae956a', vary_scale=1.0 / (2.0 * S), bump=0.3, bump_scale=1.0 / (0.4 * S)),
       material('tdPlaza', '#ddd0b5', 0.8, vary='#d1c3a6', vary_scale=1.0 / (2.0 * S), bump=0.12, bump_scale=1.0 / (0.3 * S)),
-      cavity(material('tdRockL', '#a08e73', 0.9, vary='#8a7a61', vary_scale=1.0 / (2.0 * S), bump=0.6, bump_scale=1.0 / (0.5 * S)), 0.02, 0.6)]
+      cavity(material('tdRockL', '#988564', 0.9, vary='#7f6e52', vary_scale=1.0 / (2.0 * S), bump=0.6, bump_scale=1.0 / (0.5 * S)), 0.02, 0.6)]
 SCRUB, ROCK, STREET, WATER, BANK, PLAZA, ROCKL = range(7)
 
 # ------------------------------------------------------------------ the lie of the land
-RIVER = [(-100.0, 32.0), (-80.0, 18.0), (-71.0, -2.0), (-66.0, -24.0), (-54.0, -44.0), (-32.0, -60.0), (-2.0, -68.0), (28.0, -64.0),
+RIVER = [(-100.0, 32.0), (-80.0, 18.0), (-71.0, -2.0), (-66.0, -24.0), (-54.0, -44.0), (-32.0, -59.0), (-2.0, -66.0), (28.0, -62.0),
          (50.0, -50.0), (62.0, -28.0), (67.0, -2.0), (68.0, 24.0), (74.0, 48.0), (92.0, 70.0)]
-HW = 6.0                                              # the river's half width
+HW = 5.0                                              # the river's half width
 CITYPOLY = RIVER + [(92.0, 140.0), (-100.0, 140.0)]
 ZC = 19.5                                             # the cathedral's floor above the river
 ZA = 25.0                                             # the Alcazar's platform
@@ -1364,7 +1364,6 @@ def street_d(x, y):
 
 
 HOUSES = []
-REJ = [0] * 6
 STEP = 7.4
 for j in range(-13, 14):
     for i in range(-13, 14):
@@ -1373,20 +1372,15 @@ for j in range(-13, 14):
         w, d = STEP - rng.uniform(0.5, 1.7), STEP - rng.uniform(0.5, 1.5)
         x0, y0, x1, y1 = x - w / 2, y - d / 2, x + w / 2, y + d / 2
         if math.hypot(x, y) + max(w, d) / 2 > REACH - 6.5:
-            REJ[0] += 1
             continue
         if any(in_rect(x, y, r, max(w, d) / 2) for r in KEEP_OUT):
-            REJ[1] += 1
             continue
         if street_d(x, y) < max(w, d) / 2 + 0.5:
-            REJ[2] += 1
             continue
         if not all(inside(px, py) and river_d(px, py) - HW > CL + 1.2 for px, py in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))):
-            REJ[3] += 1
             continue
         glo, ghi = footing(x0, y0, x1, y1)
         if ghi - glo > 5.2:
-            REJ[4] += 1
             continue
         HOUSES.append((x0, y0, x1, y1))
 # then smaller houses into the gaps left, so the town packs close down the slopes
@@ -1459,6 +1453,16 @@ for k in range(9):
     x, y = gr.uniform(-60.0, 60.0), gr.uniform(60.0, 78.0)
     if math.hypot(x, y) < REACH - 8.0 and inside(x, y) and river_d(x, y) > HW + 4.0 and not any(in_rect(x, y, r, 3.0) for r in KEEP_OUT):
         GROVES.append((x, y))
+for _ in range(3000):                                 # groups on the city's slopes, below the houses
+    if len(GROVES) >= 34:
+        break
+    x, y = gr.uniform(-75.0, 75.0), gr.uniform(-75.0, 75.0)
+    e = river_d(x, y) - HW
+    if not inside(x, y) or not CL + 1.0 < e < 10.0 + 11.0 * sst(0.0, 1.0, (-12.0 - y) / 20.0) or math.hypot(x, y) > REACH - 8.0:
+        continue
+    if any(math.hypot(x - gx, y - gy) < 11.0 for gx, gy in GROVES):
+        continue
+    GROVES.append((x, y))
 OLV = []
 for gx, gy in GROVES:
     rot = gr.uniform(0, math.pi)
@@ -1469,6 +1473,8 @@ for gx, gy in GROVES:
                 continue
             x, y = gx + u * math.cos(rot) - v * math.sin(rot), gy + u * math.sin(rot) + v * math.cos(rot)
             if math.hypot(x, y) > REACH - 4.5 or river_d(x, y) < HW + 1.5 or any(in_rect(x, y, sh, 1.5) for sh in SHELVES):
+                continue
+            if inside(x, y) and river_d(x, y) - HW < CL - 0.5:
                 continue
             if any(in_rect(x, y, r, 1.0) for r in KEEP_OUT) or any(math.hypot(x - (h[0] + h[2]) / 2, y - (h[1] + h[3]) / 2) < 6.5 for h in HOUSES):
                 continue
@@ -1502,6 +1508,5 @@ R = Matrix.Rotation(TURN, 4, 'Z')
 for ob in bpy.data.objects:
     if ob.type == 'MESH':
         ob.matrix_world = R @ ob.matrix_world
-print('REJ', REJ, 'BELLS', [(round(x_), round(y_)) for x_, y_ in BELLS])
 print('HOUSES', NBIG, len(HOUSES), 'OLIVES', len(OLV), 'BOULDERS', nb)
 render('toledo')

@@ -160,8 +160,8 @@ class Plateau:
         q, bq, bc, tones, last = -8.0, [-8.0], [0.0], [], -1
         while q < 45.0:
             hard_bed = r.random() < hard
-            t = r.uniform(1.0, 2.6) if hard_bed else r.uniform(0.45, 1.0)
-            cot = r.uniform(0.04, 0.14) if hard_bed else r.uniform(0.9, 1.5)
+            t = r.uniform(1.1, 2.8) if hard_bed else r.uniform(0.5, 1.2)
+            cot = r.uniform(0.04, 0.14) if hard_bed else r.uniform(1.2, 1.9)
             q += t
             bq.append(q)
             bc.append(bc[-1] + t * cot)
@@ -182,7 +182,7 @@ class Plateau:
             # each bed broken along the brink into blocks standing out or set back by their joints
             bedi = np.searchsorted(self.bq, qc + dip) - 1
             blen = 2.2 + 2.6 * hash2(bedi, 3.1)
-            jit = 1.1 * (hash2(bedi, np.floor((so + 5.3 * bedi) / blen)) - 0.35) * sst_np(0.4, 1.6, mid) * (mid < Hc)
+            jit = 1.4 * (hash2(bedi, np.floor((so + 5.3 * bedi) / blen)) - 0.35) * sst_np(0.4, 1.6, mid) * (mid < Hc)
             f = (np.interp(qc + dip, self.bq, self.bc) - base + jit + gul * sst_np(0.5, 3.0, mid) + 1.0 * e + 0.035 * e * e
                  + sn * sst_np(0.0, 6.0, e))
             ok = f >= dd
@@ -247,8 +247,8 @@ def pick(z, nzv, x, y):
 
 def hill_material():
     """The hill: grass, and the travertine where it stands steep in the cliffs (the 'cliff' mask) or anywhere very
-    steep, the change following the slope smoothly; the rock in pale creams and greys in beds, its joints dark and
-    pressed in, its hollows shaded."""
+    steep, the change following the slope smoothly; the rock in pale creams and greys, its broken bedding lines
+    pressed in, grey streaks running down it, its hollows shaded."""
     mat = material('spHill', '#7aab48', 0.9, vary='#6a9a3f', vary_scale=6, bump=0.15, bump_scale=320)
     nt = mat.node_tree
     n, l = nt.nodes, nt.links
@@ -294,29 +294,53 @@ def hill_material():
     l.new(mp.outputs['Vector'], tn.inputs['Vector'])
     tones = n.new('ShaderNodeValToRGB')
     els = tones.color_ramp.elements
-    els[0].position, els[0].color = 0.36, lin('#bdb5a3')
-    els[1].position, els[1].color = 0.66, lin('#cec7b6')
-    for pos, c in ((0.46, '#d6d0c2'), (0.54, '#e1dcd0'), (0.6, '#c9c1ae')):
+    els[0].position, els[0].color = 0.36, lin('#c4bca9')
+    els[1].position, els[1].color = 0.66, lin('#d3ccbb')
+    for pos, c in ((0.46, '#ddd7c9'), (0.54, '#e6e1d5'), (0.6, '#cdc5b2')):
         e_ = els.new(pos)
         e_.color = lin(c)
     l.new(tn.outputs['Fac'], tones.inputs['Fac'])
-    mpj = n.new('ShaderNodeMapping')
-    mpj.inputs['Scale'].default_value = (1.0, 1.0, 1.8)
-    l.new(geo.outputs['Position'], mpj.inputs['Vector'])
-    joints = n.new('ShaderNodeTexVoronoi')
-    joints.feature = 'DISTANCE_TO_EDGE'
-    joints.inputs['Scale'].default_value = 30.0
-    l.new(mpj.outputs['Vector'], joints.inputs['Vector'])
-    jr = n.new('ShaderNodeValToRGB')
-    jr.color_ramp.elements[0].position, jr.color_ramp.elements[0].color = 0.0, lin('#7f7667')
-    jr.color_ramp.elements[1].position, jr.color_ramp.elements[1].color = 0.07, (1.0, 1.0, 1.0, 1.0)
-    l.new(joints.outputs['Distance'], jr.inputs['Fac'])
+    beds = n.new('ShaderNodeTexWave')                                   # the bedding planes: thin wavy level lines
+    beds.wave_type, beds.bands_direction = 'BANDS', 'Z'
+    beds.inputs['Scale'].default_value = 11.0
+    beds.inputs['Distortion'].default_value = 3.0
+    beds.inputs['Detail'].default_value = 2.0
+    beds.inputs['Detail Scale'].default_value = 1.5
+    l.new(geo.outputs['Position'], beds.inputs['Vector'])
+    brk = n.new('ShaderNodeTexNoise')                                   # the lines come and go along the face
+    brk.inputs['Scale'].default_value = 22.0
+    l.new(geo.outputs['Position'], brk.inputs['Vector'])
+    line = n.new('ShaderNodeMath')
+    line.operation = 'MULTIPLY'
+    l.new(ramp_of(beds.outputs['Fac'], 0.88, 0.99), line.inputs[0])
+    l.new(ramp_of(brk.outputs['Fac'], 0.42, 0.58), line.inputs[1])
+    br = n.new('ShaderNodeValToRGB')
+    br.color_ramp.elements[0].position, br.color_ramp.elements[0].color = 0.0, (1.0, 1.0, 1.0, 1.0)
+    br.color_ramp.elements[1].position, br.color_ramp.elements[1].color = 1.0, lin('#b3a998')
+    l.new(line.outputs[0], br.inputs['Fac'])
+    mps = n.new('ShaderNodeMapping')                                    # grey weathering streaks running down the face
+    mps.inputs['Scale'].default_value = (1.0, 1.0, 0.12)
+    l.new(geo.outputs['Position'], mps.inputs['Vector'])
+    stk = n.new('ShaderNodeTexNoise')
+    stk.inputs['Scale'].default_value = 16.0
+    stk.inputs['Detail'].default_value = 3.0
+    l.new(mps.outputs['Vector'], stk.inputs['Vector'])
+    sr = n.new('ShaderNodeValToRGB')
+    sr.color_ramp.elements[0].position, sr.color_ramp.elements[0].color = 0.45, (1.0, 1.0, 1.0, 1.0)
+    sr.color_ramp.elements[1].position, sr.color_ramp.elements[1].color = 0.72, lin('#cbc3b4')
+    l.new(stk.outputs['Fac'], sr.inputs['Fac'])
+    cuts = n.new('ShaderNodeMix')
+    cuts.data_type = 'RGBA'
+    cuts.blend_type = 'MULTIPLY'
+    cuts.inputs[0].default_value = 1.0
+    l.new(br.outputs['Color'], cuts.inputs[6])
+    l.new(sr.outputs['Color'], cuts.inputs[7])
     rock = n.new('ShaderNodeMix')
     rock.data_type = 'RGBA'
     rock.blend_type = 'MULTIPLY'
     rock.inputs[0].default_value = 1.0
     l.new(tones.outputs['Color'], rock.inputs[6])
-    l.new(jr.outputs['Color'], rock.inputs[7])
+    l.new(cuts.outputs[2], rock.inputs[7])
     mix = n.new('ShaderNodeMix')
     mix.data_type = 'RGBA'
     l.new(rockness.outputs[0], mix.inputs[0])
@@ -325,7 +349,7 @@ def hill_material():
     l.new(mix.outputs[2], bsdf.inputs['Base Color'])
     bump = n.new('ShaderNodeBump')
     bump.inputs['Distance'].default_value = 0.004
-    l.new(jr.outputs['Color'], bump.inputs['Height'])
+    l.new(br.outputs['Color'], bump.inputs['Height'])
     l.new(rockness.outputs[0], bump.inputs['Strength'])
     if old_normal is not None:
         l.new(old_normal, bump.inputs['Normal'])

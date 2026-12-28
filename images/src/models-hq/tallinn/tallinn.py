@@ -64,7 +64,7 @@ OX0, OY0, OX1, OY1 = 14.0, 24.0, 26.0, 36.0     # St Olaf's tower; its nave runs
 NAVE_X1 = 44.0
 
 # ------------------------------------------------------------------ the ground: the Lower Town's setts, Toompea's cliff, grass outside the walls
-SETTS = cavity(ashlar('tlSetts', '#a9a398', '#817c72', '#9e988d', 0.55, 0.42, S), 0.01, 0.6)
+SETTS = cavity(rubble('tlSetts', '#a7a196', '#969085', 0.6, 0.6, S, rough=0.86, vary='#b0aa9e', joint=0.05), 0.01, 0.6)
 land = Land(base=lambda x, y: 0.0, grass=('#69a443', '#73ad4a'))
 cliff(land, [(x * S, y * S) for x, y in CLIFF], TH, seed=11, colours=('#b4ab95', '#a49c87', '#beb6a1', '#988f7b'), talus='#a29b89',
       fade=0.06, back=None)
@@ -961,10 +961,18 @@ hlo, hhi = footing(HX0, HY0, HX1, HY1)
 HZ, HH = max(hhi, CZ), 31.0
 for (ax, ay, bx, by) in ((HX0, HY0, HX1, HY0), (HX0, HY1, HX0, HY0 + 0.6)):
     hf = Face(ax, ay, bx, by)
-    for z in (HZ + 4.0, HZ + 9.5, HZ + 15.0, HZ + 20.5):
-        slit(hf, hf.L / 2, z, 0.36, 1.7, dep=0.6)
-    window(hf, hf.L / 2, HZ + 24.5, 0.8, 1.5, 'round', 'dress', dep=0.45, fw=0.16, bars=False)
-    hf.build('lime', quad(-0.03, hlo - 1.0, hf.L, HZ + HH - 3.0), 1.2)
+    hL = hf.L
+    for z in (HZ + 3.4, HZ + 13.2, HZ + 21.6):
+        for t in (0.28, 0.72):
+            slit(hf, hL * t, z, 0.4, 1.9, dep=0.6)
+    window(hf, hL / 2, HZ + 8.2, 0.95, 1.7, 'rect', 'dress', dep=0.45, fw=0.18, bars=False)
+    window(hf, hL / 2, HZ + 17.4, 0.95, 1.8, 'round', 'dress', dep=0.45, fw=0.18, bars=False)
+    for t in (0.3, 0.7):
+        window(hf, hL * t, HZ + 24.7, 0.8, 1.5, 'round', 'dress', dep=0.45, fw=0.16, bars=False)
+    ue = hL + 0.47 if ax == bx else hL
+    for zc in (HZ + 11.3, HZ + 20.3):
+        hf.prism('dress', quad(-0.12 if ay == by else 0.0, zc, ue, zc + 0.3), -0.1, 0.12)
+    hf.build('lime', quad(-0.03, hlo - 1.0, hL, HZ + HH - 3.0), 1.2)
 K.box('lime', HX0 + 0.6, HY0 + 0.6, HX1, HY1, hlo - 1.0, HZ + HH - 3.0)
 HSQ = [(HX0, HY0), (HX1, HY0), (HX1, HY1), (HX0, HY1)]
 for k in range(4):
@@ -1196,6 +1204,39 @@ def toompea_slope(x, y):
 
 
 wood(land, area=toompea_slope, kind='broadleaf', size=0.05, cap=150, seed=21, colours=GREENS, gaps=0.08, avoid=near_built)
+
+
+def bank_wood(seed=41, cap=170):
+    """Crowns grouped down Toompea's steep bank to the rim, where the woods leave a bare lawn (they keep off slopes that steep):
+    the same soft lumpy crowns, in the same three greens, each set on the lowest ground under it."""
+    r_ = random.Random(seed)
+    mats = [material(nm('tlBank'), c, 0.85, vary=scenery._shade(c, 0.9), vary_scale=40.0, bump=0.35, bump_scale=120.0) for c in GREENS]
+    blobs = [[] for _ in GREENS]
+    placed = 0
+    for _ in range(cap * 300):
+        if placed >= cap:
+            break
+        x, y = r_.uniform(-1.5, 0.3), r_.uniform(-0.6, 1.5)
+        if toompea_slope(x, y) <= 0.0 or land.slope(x, y) < 0.25:
+            continue
+        r = 0.05 * (0.6 + 0.7 * r_.random())
+        if math.hypot(x, y) + 1.35 * r > scenery.REACH - 0.02 or not land.clear(x, y, 0.5 * r) or near_built(x, y, r):
+            continue
+        ti = int(1.5 * (math.sin(x * 9.0 + 1.3) + math.cos(y * 7.0)) + 3.0 + r_.uniform(-0.6, 0.6)) % 3
+        cz = land.ground(x, y, 0.5 * r) + r * r_.uniform(1.1, 1.35)
+        blobs[ti].append(((x, y, G + cz), r * r_.uniform(0.85, 1.0), r_.uniform(0.66, 0.82)))
+        for _ in range(r_.randint(2, 4)):
+            a, o = r_.uniform(0.0, 2 * math.pi), r_.uniform(0.45, 0.7) * r
+            blobs[ti].append(((x + o * math.cos(a), y + o * math.sin(a), G + cz - r_.uniform(0.05, 0.4) * r), r * r_.uniform(0.42, 0.66),
+                              r_.uniform(0.65, 0.85)))
+        land.occupy(x, y, r)
+        placed += 1
+    for mat, bl in zip(mats, blobs):
+        if bl:
+            blob_cloud(nm('tlBankWood'), mat, bl, subdivisions=2)
+
+
+bank_wood()
 wood(land, area=(0.12, 1.28, 0.14), kind='broadleaf', size=0.045, cap=14, seed=23, colours=GREENS, gaps=0.1, avoid=near_built)
 wood(land, area=(1.36, -0.32, 0.09), kind='broadleaf', size=0.045, cap=8, seed=29, colours=GREENS, gaps=0.1, avoid=near_built)
 

@@ -32,13 +32,6 @@ S = PL.S
 K = Kit(PL)
 TAU = 2 * math.pi
 rng = random.Random(1438)
-import time
-T0 = time.time()
-
-
-def stage(msg):
-    print(f'STAGE {msg} {time.time() - T0:.1f}s', flush=True)
-
 
 SCENE = bpy.context.scene
 CAM = Vector((-math.sin(math.radians(32)), -math.cos(math.radians(32)), 0.0))     # toward the camera, in plan
@@ -289,7 +282,6 @@ values = {'water': np.clip(0.5 - d, 0.0, 1.0), 'shade': shade, 'shore': np.where
 for key, vals in values.items():
     land.data.attributes.new(key, 'FLOAT', 'POINT').data.foreach_set('value', vals.astype(np.float32))
 
-stage('ground')
 
 # ------------------------------------------------------------------ shared pieces
 ROUND = {}
@@ -580,7 +572,6 @@ for k, (cx, cy, R, h, ex, rot, wall, lean, seed) in enumerate(TOWERS):
     clothe(bm, h, R, off, cave)
     multi(f'taTower{k}', bm, [M['taKarst']], smooth=True)
 
-stage('towers')
 
 # ------------------------------------------------------------------ the temple's island
 # The island and its temple are laid out in their own metres about IC and drawn 1.3 times larger about WC, their
@@ -968,13 +959,13 @@ def polar(th, r):
     return (r * math.cos(th), r * math.sin(th))
 
 
-TH = [math.radians(172.0 + 6.0 * k) for k in range(8)]
+TH = [math.radians(168.5 + 6.25 * k) for k in range(9)]
 pr = random.Random(9)
 RW = []
 for k, th in enumerate(TH):
-    r0 = shore_r(th) + 3.0
+    r0 = shore_r(th) + 2.2
     jit = [0.0, pr.uniform(-0.7, 0.7), 0.0]
-    RW.append([r0, (r0 + 79.3) / 2 + jit[1], 79.3])
+    RW.append([r0, (r0 + 79.8) / 2 + jit[1], 79.8])
 THJ = [[th + (math.radians(pr.uniform(-0.8, 0.8)) if 0 < k < len(TH) - 1 else 0.0) for _ in range(3)] for k, th in enumerate(TH)]
 
 
@@ -1002,7 +993,8 @@ for th, r in ((math.radians(186.0), 70.0), (math.radians(205.0), 73.5)):
     person(f'taFarmer{r}', *PL.xy(fx, fy), th + 2.0, 'blue', scale=PS, z=PL.p(0, 0, 0.7).z)
     hat(Vector((fx * S, fy * S, PL.p(0, 0, 0.7).z + 0.071 * PS)), 0.6)
 # groves at the bank's two ends
-for x, y, hh, rr in ((-71.0, 12.5, 8.0, 3.6), (-68.5, 7.0, 6.5, 3.0), (-58.7, -44.2, 7.0, 3.4), (-56.6, -49.2, 6.0, 3.0)):
+for th, r, hh, rr in ((163.5, 79.6, 7.0, 2.6), (166.5, 77.6, 6.0, 2.4), (220.5, 75.8, 7.0, 2.8), (223.0, 77.4, 6.0, 2.5)):
+    x, y = polar(math.radians(th), r)
     tree(x, y, H(x, y), hh, rr, r_)
 
 # lotus leaves in the shallows by the island and the bank
@@ -1025,10 +1017,4 @@ for role, bm in ROUND.items():
 for k, blobs in enumerate(CROWNS):
     if blobs:
         blob_cloud(f'taCrowns{k}', TONES[k], blobs, subdivisions=2)
-stage('built')
-if os.environ.get('TA_CROP'):
-    SCENE.render.use_border = True
-    SCENE.render.use_crop_to_border = True
-    (SCENE.render.border_min_x, SCENE.render.border_min_y, SCENE.render.border_max_x, SCENE.render.border_max_y) = map(float, os.environ['TA_CROP'].split(','))
 render('trang-an')
-stage('rendered')
