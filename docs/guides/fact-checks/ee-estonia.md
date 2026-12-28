@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/ee.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 30 small fixes.
 
-- **The stamp, 'Tere / Eesti / Tere tulemast'.** A judgement call, left as it is.
+- **The stamp, 'Tere / Eesti / Tere tulemast'.** With a small fix (29 Dec 2026, at the user's word): 'Tere tulemast' couldn't be backed by two sources, so the stamp now reads 'Tere / Eesti', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Tallinn's old town ringed by its medieval wall, the boardwalks across raised bogs, the islands, and Estonians doing almost everything online.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Estonia is the northernmost of the three Baltic states, a small, low country of forest, bog and more than 2,000…** Confirmed. Sources: [Wikivoyage, Estonia](https://en.wikivoyage.org/wiki/Estonia), [Wikipedia, Estonia](https://en.wikipedia.org/wiki/Estonia), [Wikipedia, Gulf of Finland](https://en.wikipedia.org/wiki/Gulf_of_Finland).

@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/mg.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 35 small fixes.
 
-- **The stamp, 'Salama / Madagasikara / Tongasoa'.** A judgement call, left as it is.
+- **The stamp, 'Salama / Madagasikara / Tongasoa'.** With a small fix (29 Dec 2026, at the user's word): 'Tongasoa' couldn't be backed by two sources, so the stamp now reads 'Salama / Madagasikara', using only the guide's checked greeting.
 - **The summary.** With a small fix: lemurs live only on Madagascar (Wikipedia's Lemur page; Wikivoyage counts more than 100 species), and the Tsingy de Bemaraha is a forest of razor-sharp limestone needles (Wikivoyage; Wikipedia's Tsingy de Bemaraha pages), but the baobabs line one avenue, the Avenue of the Baobabs near Morondava, not several. So it now says "Lemurs found nowhere else, the Avenue of the Baobabs and razor-sharp limestone forests."
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Madagascar broke away from the rest of Africa so long ago that most of its plants and animals live nowhere else.** Confirmed. Sources: [Wikipedia, Madagascar](https://en.wikipedia.org/wiki/Madagascar), [Wikivoyage, Madagascar](https://en.wikivoyage.org/wiki/Madagascar), [Wikivoyage, Wildlife of Madagascar](https://en.wikivoyage.org/wiki/Wildlife_of_Madagascar).

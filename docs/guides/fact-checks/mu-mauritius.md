@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/mu.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 40 small fixes.
 
-- **The stamp, 'Bonzour / Moris / Byenveni'.** A judgement call, left as it is.
+- **The stamp, 'Bonzour / Moris / Byenveni'.** With a small fix (29 Dec 2026, at the user's word): 'Byenveni' couldn't be backed by two sources, so the stamp now reads 'Bonzour / Moris', using only the guide's checked greeting.
 - **The summary.** With a small fix: the checked lines below have the lagoons sheltered by the coral reef that almost rings the island, the Hindu festivals (Thaipoosam Cavadee, Maha Shivaratri and Divali) and dholl puri as street food sold by hawkers, but no page mentions roadside stalls, so "roadside stalls" becomes "street hawkers". So it now says "Reef-sheltered lagoons, Hindu festivals and dholl puri from street hawkers."
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Mauritius is a volcanic island about 65 km long, ringed almost all the way round by a coral reef, so most of its…** Confirmed. Sources: [Wikipedia, Mauritius](https://en.wikipedia.org/wiki/Mauritius), [Wikipedia, Geography of Mauritius](https://en.wikipedia.org/wiki/Geography_of_Mauritius), [Wikivoyage, Mauritius](https://en.wikivoyage.org/wiki/Mauritius).

@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/ro.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 32 small fixes.
 
-- **The stamp, 'Bună ziua / România'.** A judgement call, left as it is.
+- **The stamp, 'Bună ziua / România'.** With a small fix (29 Dec 2026, at the user's word): 'Bună ziua' couldn't be backed by two sources, so the stamp now reads 'Bună! / România', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Bucovina's painted monasteries such as Voroneț and Sucevița, the fortified churches of Saxon villages such as Biertan and Viscri, the Carpathians' brown bears and the Danube Delta's pelicans.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **The Carpathians bend through the middle of Romania in a great arc, and inside it lies Transylvania: the old Saxon towns…** Confirmed. Sources: [Wikipedia, Vlad the Impaler](https://en.wikipedia.org/wiki/Vlad_the_Impaler), [Wikivoyage, Sighișoara](https://en.wikivoyage.org/wiki/Sighi%C8%99oara), [Wikipedia, Sighișoara](https://en.wikipedia.org/wiki/Sighi%C8%99oara), [Wikipedia, Brașov](https://en.wikipedia.org/wiki/Bra%C8%99ov).

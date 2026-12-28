@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/ir.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 45 small fixes.
 
-- **The stamp, 'Salaam / Iran / Khosh amadid'.** A judgement call, left as it is.
+- **The stamp, 'Salaam / Iran / Khosh amadid'.** With a small fix (29 Dec 2026, at the user's word): 'Khosh amadid' couldn't be backed by two sources, so the stamp now reads 'Salaam / Iran', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Isfahan's tiled Imam Mosque and the Sheikh Lotfollah Mosque, Persepolis, Shiraz, the city of poets and gardens, and Yazd's wind towers; the mosques' tiled domes are in Wikipedia's Shah Mosque and Sheikh Lotfollah Mosque pages.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Iran, the old Persia, has some of the finest buildings in the Islamic world and the ruins of empires far older.** A judgement call, left as it is: Wikipedia's Iran page says the country was historically known as Persia and has one of the richest art heritages in history, architecture among it, and Wikivoyage, Iran, gives Persepolis and Pasargad, capitals of the Achaemenid Empire, built over 2,500 years ago.

@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/dz.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 44 small fixes.
 
-- **The stamp, 'Saha / El Djazaïr / Marhba'.** A judgement call, left as it is.
+- **The stamp, 'Saha / El Djazaïr / Marhba'.** With a small fix (29 Dec 2026, at the user's word): 'Marhba' couldn't be backed by two sources, so the stamp now reads 'Saha / El Djazaïr', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the Roman towns of Timgad and Djémila, the old Ottoman Casbah of Algiers and the rock paintings and engravings of the Tassili n'Ajjer, far into the Sahara.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Algeria is Africa's largest country, and most of it is Sahara.** Confirmed. Sources: [Wikipedia, Algeria](https://en.wikipedia.org/wiki/Algeria), [Wikivoyage, Algeria](https://en.wikivoyage.org/wiki/Algeria), [Wikipedia, Tourism in Algeria](https://en.wikipedia.org/wiki/Tourism_in_Algeria).

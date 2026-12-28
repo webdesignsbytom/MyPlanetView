@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/rs.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 25 small fixes.
 
-- **The stamp, 'Zdravo / Srbija / Dobrodošli'.** A judgement call, left as it is.
+- **The stamp, 'Zdravo / Srbija / Dobrodošli'.** With a small fix (29 Dec 2026, at the user's word): 'Dobrodošli' couldn't be backed by two sources, so the stamp now reads 'Zdravo / Srbija', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Kalemegdan fortress above the meeting of the rivers, the splavovi (floating bars and clubs) on the Sava and the Danube, the medieval monasteries of Studenica and Sopoćani, and the Iron Gates gorge of the Danube.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Serbia's flat north, the farmland of Vojvodina, gives way to wooded hills and mountains as you travel south.** Confirmed. Sources: [Wikipedia, Serbia](https://en.wikipedia.org/wiki/Serbia), [Wikipedia, Vojvodina](https://en.wikipedia.org/wiki/Vojvodina).

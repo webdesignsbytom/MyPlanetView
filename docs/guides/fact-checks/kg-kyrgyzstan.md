@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/kg.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 42 small fixes.
 
-- **The stamp, 'Salam / Kyrgyzstan / Kosh keliniz'.** A judgement call, left as it is.
+- **The stamp, 'Salam / Kyrgyzstan / Kosh keliniz'.** With a small fix (29 Dec 2026, at the user's word): 'Kosh keliniz' couldn't be backed by two sources, so the stamp now reads 'Salam / Kyrgyzstan', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the yurt camps on the high summer pastures, the shores of Issyk-Kul and the horse treks in the Tian Shan.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Kyrgyzstan is almost all mountains.** Confirmed. Sources: [Wikivoyage, Kyrgyzstan](https://en.wikivoyage.org/wiki/Kyrgyzstan), [Climates to Travel, Kyrgyzstan](https://www.climatestotravel.com/climate/kyrgyzstan).

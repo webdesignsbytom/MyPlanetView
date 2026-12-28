@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/dm.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 36 small fixes.
 
-- **The stamp, 'Bonjou / Dominica / Byenvini'.** A judgement call, left as it is.
+- **The stamp, 'Bonjou / Dominica / Byenvini'.** With a small fix (29 Dec 2026, at the user's word): 'Byenvini' couldn't be backed by two sources, so the stamp now reads 'Bonjou / Dominica', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the forest and its trails, the Waitukubuli National Trail among them, the Boiling Lake, the sperm whales off the west coast and the steep volcanic island; the hot springs are confirmed by Wikipedia's Dominica and Morne Trois Pitons National Park pages and by Wikivoyage, and the rainforest by Wikipedia's Dominica and Geography of Dominica pages and Climates to Travel.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Dominica (say dom-in-EE-ka** Confirmed by one source (Wikipedia, Dominica: the name is stressed on the second i). Left as it is.

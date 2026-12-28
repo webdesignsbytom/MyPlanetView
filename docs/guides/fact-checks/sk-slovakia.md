@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/sk.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 31 small fixes.
 
-- **The stamp, 'Dobrý deň / Slovensko / Vitajte'.** A judgement call, left as it is.
+- **The stamp, 'Dobrý deň / Slovensko / Vitajte'.** With a small fix (29 Dec 2026, at the user's word): 'Vitajte' couldn't be backed by two sources, so the stamp now reads 'Dobrý deň / Slovensko', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the High Tatras' peaks and rocky passes (their granite walls are on the Gerlachovský štít page alone, a minor detail), the many castles, most of them in ruins, Spiš Castle on its hill among them, and Bratislava's small historic centre on the Danube.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **The Carpathians cover much of Slovakia's north and centre.** Confirmed. Sources: [Climates to Travel, Slovakia](https://www.climatestotravel.com/climate/slovakia), [Wikivoyage, Slovakia](https://en.wikivoyage.org/wiki/Slovakia), [Wikipedia, Carpathian Mountains](https://en.wikipedia.org/wiki/Carpathian_Mountains).

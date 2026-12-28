@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/bg.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 36 small fixes.
 
-- **The stamp, 'Zdraveyte / Balgariya / Dobre doshli'.** A judgement call, left as it is.
+- **The stamp, 'Zdraveyte / Balgariya / Dobre doshli'.** With a small fix (29 Dec 2026, at the user's word): 'Dobre doshli' couldn't be backed by two sources, so the stamp now reads 'Zdraveyte / Balgariya', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Rila Monastery's painted walls, Plovdiv's Roman theatre, the Black Sea beaches and the Rila, Pirin and Rhodope mountains.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **"three high mountain ranges in the south-west"** With a small fix: the Black Sea coast, Rila, Pirin and the Rhodopes, the Thracian tombs and the monasteries are confirmed; the three ranges are not all in the south-west, as the Rhodopes lie east of Rila and Pirin. So it now says "Bulgaria fits a great deal into a modest area: the Black Sea coast in the east, the Rila, Pirin and Rhodope mountains in the south and south-west, and Thracian tombs, Roman ruins and Orthodox monasteries almost everywhere in between." Sources: [Wikipedia, Geography of Bulgaria](https://en.wikipedia.org/wiki/Geography_of_Bulgaria), [Wikivoyage, Bulgaria](https://en.wikivoyage.org/wiki/Bulgaria).

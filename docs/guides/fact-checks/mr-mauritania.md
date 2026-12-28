@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/mr.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 40 small fixes.
 
-- **The stamp, 'Salam / Mūrītānyā / Marhba'.** A judgement call, left as it is.
+- **The stamp, 'Salam / Mūrītānyā / Marhba'.** With a small fix (29 Dec 2026, at the user's word): 'Marhba' couldn't be backed by two sources, so the stamp now reads 'Salam / Mūrītānyā', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Chinguetti's manuscript libraries (Wikipedia's and Wikivoyage's Chinguetti pages), the Banc d'Arguin's millions of wintering birds and the iron-ore train from Zouérat to Nouadhibou.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Mauritania is where the Sahara meets the Atlantic: a huge, mostly empty country of dunes, stony plateaus and a long…** Confirmed. Sources: [Wikipedia, Geography of Mauritania](https://en.wikipedia.org/wiki/Geography_of_Mauritania), [Wikipedia, Mauritania](https://en.wikipedia.org/wiki/Mauritania), [Wikivoyage, Mauritania](https://en.wikivoyage.org/wiki/Mauritania).

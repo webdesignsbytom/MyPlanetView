@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/bo.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 45 small fixes.
 
-- **The stamp, 'Kamisaraki / Bolivia / Bienvenidos'.** A judgement call, left as it is.
+- **The stamp, 'Kamisaraki / Bolivia / Bienvenidos'.** With a small fix (29 Dec 2026, at the user's word): 'Kamisaraki' couldn't be backed by two sources, so the stamp now reads 'Buenos días / Bolivia / Bienvenidos', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the Salar de Uyuni, the boats from Copacabana to Isla del Sol on Lake Titicaca, La Paz's cable cars and the Andes above 3,500 m.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Bolivia has the largest share of indigenous people of any South American country, and much of what visitors come for…** Confirmed. Sources: [Wikipedia, Bolivia](https://en.wikipedia.org/wiki/Bolivia), [Wikivoyage, Bolivia](https://en.wikivoyage.org/wiki/Bolivia).

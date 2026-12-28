@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/az.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 43 small fixes.
 
-- **The stamp, 'Salam / Azərbaycan / Xoş gəlmisiniz'.** A judgement call, left as it is.
+- **The stamp, 'Salam / Azərbaycan / Xoş gəlmisiniz'.** With a small fix (29 Dec 2026, at the user's word): 'Xoş gəlmisiniz' couldn't be backed by two sources, so the stamp now reads 'Salam / Azərbaycan', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Baku's walled old city and the Flame Towers, the mud volcanoes near Gobustan and Sheki's caravanserai built for Silk Road caravans.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Azerbaijan lies where the Caucasus Mountains run down to the Caspian Sea, and most visits begin in Baku, the capital.** Confirmed. Sources: [Wikipedia, Geography of Azerbaijan](https://en.wikipedia.org/wiki/Geography_of_Azerbaijan), [Wikipedia, Caucasus Mountains](https://en.wikipedia.org/wiki/Caucasus_Mountains), [Wikivoyage, Azerbaijan](https://en.wikivoyage.org/wiki/Azerbaijan).

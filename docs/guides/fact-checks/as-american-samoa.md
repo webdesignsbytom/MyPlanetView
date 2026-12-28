@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/as.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 37 small fixes.
 
-- **The stamp, 'Tālofa / Amerika Sāmoa / Susū mai'.** A judgement call, left as it is.
+- **The stamp, 'Tālofa / Amerika Sāmoa / Susū mai'.** With a small fix (29 Dec 2026, at the user's word): 'Susū mai' couldn't be backed by two sources, so the stamp now reads 'Tālofa / Amerika Sāmoa', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the US territory at the eastern end of the Samoan chain, the national park's rainforest, the long, deep Pago Pago Harbor and Sundays kept for church, rest and quiet.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **American Samoa is the eastern end of the Samoan chain, a US territory since 1900 where Samoan custom still runs daily…** Confirmed. Sources: [Wikipedia, American Samoa](https://en.wikipedia.org/wiki/American_Samoa), [Wikipedia, Tutuila](https://en.wikipedia.org/wiki/Tutuila), [Wikivoyage, American Samoa](https://en.wikivoyage.org/wiki/American_Samoa).

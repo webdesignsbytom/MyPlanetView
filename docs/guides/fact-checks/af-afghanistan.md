@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/af.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 45 small fixes.
 
-- **The stamp, 'Salaam / Khush amadid / Afghanistan'.** A judgement call, left as it is.
+- **The stamp, 'Salaam / Khush amadid / Afghanistan'.** With a small fix (29 Dec 2026, at the user's word): 'Khush amadid' couldn't be backed by two sources, so the stamp now reads 'Salaam / Afghanistan', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the blue-tiled shrine at Mazar-i-Sharif and Herat's tiled Friday Mosque, the empty niches of Bamiyan's Buddhas and the Hindu Kush.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Afghanistan is a mountain country: the Hindu Kush runs across its middle, and most people live in the valleys and on…** Confirmed. Sources: [Wikipedia, Afghanistan](https://en.wikipedia.org/wiki/Afghanistan), [Wikivoyage, Afghanistan](https://en.wikivoyage.org/wiki/Afghanistan).

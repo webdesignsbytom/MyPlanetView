@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/cf.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 30 small fixes.
 
-- **The stamp, 'Bara ala / Centrafrique'.** A judgement call, left as it is.
+- **The stamp, 'Bara ala / Centrafrique'.** With a small fix (29 Dec 2026, at the user's word): 'Bara ala' couldn't be backed by two sources, so the stamp now reads 'Balâo / Centrafrique', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the forest elephants in the Dzanga Bai, the habituated western lowland gorillas and the BaAka who lead forest walks.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **The Central African Republic lies at the very centre of the continent: a rolling plateau of savanna and woodland in the…** Confirmed. Sources: [Climates to Travel, Central African Republic](https://www.climatestotravel.com/climate/central-african-republic), [Wikipedia, Central African Republic](https://en.wikipedia.org/wiki/Central_African_Republic), [Wikipedia, Geography of the Central African Republic](https://en.wikipedia.org/wiki/Geography_of_the_Central_African_Republic).

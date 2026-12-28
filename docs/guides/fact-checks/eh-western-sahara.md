@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/eh.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 41 small fixes.
 
-- **The stamp, 'Salam / Es-Sahra / Marhba'.** A judgement call, left as it is.
+- **The stamp, 'Salam / Es-Sahra / Marhba'.** With a small fix (29 Dec 2026, at the user's word): 'Marhba' couldn't be backed by two sources, so the stamp now reads 'Salam / Es-Sahra', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the desert on the Atlantic coast, the town of Laayoune and the lagoon at Dakhla, a centre for kitesurfing.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Western Sahara is a thinly peopled stretch of desert on the Atlantic, between Morocco and Mauritania, and its status is…** Confirmed. Sources: [Wikipedia, Western Sahara](https://en.wikipedia.org/wiki/Western_Sahara), [Wikipedia, Geography of Western Sahara](https://en.wikipedia.org/wiki/Geography_of_Western_Sahara).

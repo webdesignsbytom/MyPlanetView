@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/rw.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 32 small fixes.
 
-- **The stamp, 'Muraho / Rwanda / Murakaza neza'.** A judgement call, left as it is.
+- **The stamp, 'Muraho / Rwanda / Murakaza neza'.** With a small fix (29 Dec 2026, at the user's word): 'Murakaza neza' couldn't be backed by two sources, so the stamp now reads 'Muraho / Rwanda', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the mountain gorillas tracked in Volcanoes National Park on the Virunga volcanoes, the chimpanzees of Nyungwe and the lakeside towns along Lake Kivu.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Rwanda is small, green and steep, the "land of a thousand hills", with almost every slope farmed in terraces of beans…** Confirmed. Sources: [Wikipedia, Rwanda](https://en.wikipedia.org/wiki/Rwanda), [Wikivoyage, Rwanda](https://en.wikivoyage.org/wiki/Rwanda), [Wikipedia, Tourism in Rwanda](https://en.wikipedia.org/wiki/Tourism_in_Rwanda), [Climates to Travel, Rwanda](https://www.climatestotravel.com/climate/rwanda).

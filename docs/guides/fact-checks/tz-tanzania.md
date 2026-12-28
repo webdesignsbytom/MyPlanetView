@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/tz.json`) checked against at least two sources on 29 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 28 small fixes.
 
-- **The stamp, 'Shikamoo / Tanzania / Karibu sana'.** A judgement call, left as it is.
+- **The stamp, 'Shikamoo / Tanzania / Karibu sana'.** With a small fix (29 Dec 2026, at the user's word): 'Karibu sana' couldn't be backed by two sources, so the stamp now reads 'Shikamoo / Tanzania', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Kilimanjaro, Africa's highest mountain (Wikipedia's Geography of Tanzania and Mount Kilimanjaro pages; Climates to Travel), the wildebeest calving on the Serengeti's southern plains early in the year (Wikipedia's Serengeti and Lake Ndutu pages; Wikivoyage's Serengeti page), and Zanzibar, famous for its spices and its clove and nutmeg farms (Wikipedia's Zanzibar and Geography of Tanzania pages; Wikivoyage's Zanzibar page).
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Tanzania holds some of Africa's finest wildlife country.** A judgement call, left as it is: Wikipedia's Serengeti page calls it some of East Africa's finest wildlife areas.

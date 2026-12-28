@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/lt.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 33 small fixes.
 
-- **The stamp, 'Labas / Lietuva / Sveiki atvykę'.** A judgement call, left as it is.
+- **The stamp, 'Labas / Lietuva / Sveiki atvykę'.** With a small fix (29 Dec 2026, at the user's word): 'Sveiki atvykę' couldn't be backed by two sources, so the stamp now reads 'Labas / Lietuva', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Vilnius's baroque Old Town, Trakai's castle on an island in Lake Galvė and the Curonian Spit, home to Europe's highest drifting dunes.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **"Lithuania is the largest and southernmost of the three Baltic states, a country of lakes, forests and wooden villages"** With a small fix: Wikivoyage calls it the largest of the three Baltic states and a country of traditional villages, forests and lakes, and Wikipedia's Vilnius page has the grand duchy reaching from the Baltic to the Black Sea by the 15th century, as Wikivoyage has the Commonwealth; 'southernmost' and 'wooden villages' couldn't be backed by two sources. So it now says "Lithuania is the largest of the three Baltic states, a country of lakes, forests and traditional villages". Sources: [Wikivoyage, Lithuania](https://en.wikivoyage.org/wiki/Lithuania), [Wikipedia, Vilnius](https://en.wikipedia.org/wiki/Vilnius).

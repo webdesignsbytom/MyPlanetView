@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/gp.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 44 small fixes.
 
-- **The stamp, 'Bonjou / Gwadloup'.** A judgement call, left as it is.
+- **The stamp, 'Bonjou / Gwadloup'.** With a small fix (29 Dec 2026, at the user's word): 'Bonjou' couldn't be backed by two sources, so the stamp now reads 'Bonjour / Gwadloup', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the two islands in the shape of a butterfly, the volcano and rainforest of Basse-Terre, the western wing, and the beaches of Grande-Terre, the eastern one.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Guadeloupe is a region of France, and so part of the European Union, using the euro.** Confirmed. Sources: [Wikivoyage, Guadeloupe](https://en.wikivoyage.org/wiki/Guadeloupe), [Wikipedia, Guadeloupe](https://en.wikipedia.org/wiki/Guadeloupe).

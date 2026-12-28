@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/zm.json`) checked against at least two sources on 29 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 30 small fixes.
 
-- **The stamp, 'Muli shani? / Zambia / Mwaiseni'.** A judgement call, left as it is.
+- **The stamp, 'Muli shani? / Zambia / Mwaiseni'.** With a small fix (29 Dec 2026, at the user's word): 'Mwaiseni' couldn't be backed by two sources, so the stamp now reads 'Muli shani? / Zambia', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Victoria Falls seen from the Zambian side, with paths by the Eastern Cataract and over the Knife-Edge Bridge in Mosi-oa-Tunya National Park (Wikipedia's Mosi-oa-Tunya National Park and Victoria Falls pages; Wikivoyage's Victoria Falls and Livingstone pages), walking safaris in South Luangwa, the home of the walking safari (Wikipedia's South Luangwa National Park page; Wikivoyage's South Luangwa page), and canoe trips on the Zambezi in the Lower Zambezi (Wikivoyage's Lower Zambezi and Zambia pages).
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Zambia is a landlocked country of high plateau, big rivers and wild, uncrowded parks.** A judgement call, left as it is: Wikipedia's Zambia page has a landlocked country mostly of high plateaus dissected by river valleys, with the Zambezi's tributaries the Kafue and the Luangwa flowing mainly in Zambia, and Wikivoyage's Zambia page has its national parks not 'commercialised' as in other countries.

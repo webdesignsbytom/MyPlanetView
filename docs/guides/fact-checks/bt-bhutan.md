@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/bt.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 38 small fixes.
 
-- **The stamp, 'Kuzuzangpo / Druk Yul / Tashi delek'.** A judgement call, left as it is.
+- **The stamp, 'Kuzuzangpo / Druk Yul / Tashi delek'.** With a small fix (29 Dec 2026, at the user's word): 'Tashi delek' couldn't be backed by two sources, so the stamp now reads 'Kuzuzangpo / Druk Yul', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Tiger's Nest on its cliff above the Paro valley, the dzongs (fortress-monasteries) and the masked dances of the tsechus.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Bhutan is a small Buddhist kingdom in the eastern Himalaya, between India and Tibet, that has guarded its way of life…** Confirmed. Sources: [Wikivoyage, Bhutan](https://en.wikivoyage.org/wiki/Bhutan), [Wikipedia, Bhutan](https://en.wikipedia.org/wiki/Bhutan).

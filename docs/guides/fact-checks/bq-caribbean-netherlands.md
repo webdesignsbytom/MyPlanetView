@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/bq.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 35 small fixes.
 
-- **The stamp, 'Bon bini / Boneiru / Saba · Statia'.** A judgement call, left as it is.
+- **The stamp, 'Bon bini / Boneiru / Saba · Statia'.** With a small fix (29 Dec 2026, at the user's word): 'Bon bini' couldn't be backed by two sources, so the stamp now reads 'Bon dia / Boneiru / Saba · Statia', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Bonaire's shore diving and flamingos, Saba's single steep volcano and the crater of The Quill on Statia.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **The Caribbean Netherlands are three small islands that became special municipalities of the Netherlands in 2010, and…** Confirmed. Sources: [Wikipedia, Caribbean Netherlands](https://en.wikipedia.org/wiki/Caribbean_Netherlands), [Wikipedia, Bonaire](https://en.wikipedia.org/wiki/Bonaire).

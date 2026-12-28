@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/zw.json`) checked against at least two sources on 29 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 41 small fixes.
 
-- **The stamp, 'Mhoro / Zimbabwe / Mauya'.** A judgement call, left as it is.
+- **The stamp, 'Mhoro / Zimbabwe / Mauya'.** With a small fix (29 Dec 2026, at the user's word): 'Mauya' couldn't be backed by two sources, so the stamp now reads 'Mhoro / Zimbabwe', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Victoria Falls, 1,708 m wide, one of the world's largest sheets of falling water (Wikipedia's Victoria Falls page; Wikivoyage's world's largest curtain of falling water), Hwange, the largest national park, with its elephants (Wikivoyage's over 30,000; Wikipedia's Hwange page on the large elephant population), and Great Zimbabwe's stone walls, built without mortar (Wikipedia's Great Zimbabwe page; Wikivoyage's Great Zimbabwe page).
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Zimbabwe looks straight at the long face of Victoria Falls.** A judgement call, left as it is: Wikipedia's Victoria Falls page has the whole 1,708 m width of the river dropping into a chasm and far more visitors on the Zimbabwean side, and Wikivoyage's Victoria Falls page the Zimbabwean park the main viewing area, its path giving several viewing angles of the falls.

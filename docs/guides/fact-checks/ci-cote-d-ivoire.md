@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/ci.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 52 small fixes.
 
-- **The stamp, 'Akwaba / Côte d'Ivoire'.** A judgement call, left as it is.
+- **The stamp, 'Akwaba / Côte d'Ivoire'.** With a small fix (29 Dec 2026, at the user's word): 'Akwaba' couldn't be backed by two sources, so the stamp now reads 'Bonjour / Côte d'Ivoire', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Abidjan round the Ébrié Lagoon, Grand-Bassam, the first colonial capital, Yamoussoukro's Basilica of Our Lady of Peace and the rainforest of Taï National Park.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **"the world's largest grower of cocoa and one of West Africa's busiest economies."** With a small fix: Wikipedia calls the country the world's largest exporter of cocoa beans and records some of Africa's fastest growth since 2011, and Wikipedia's Baoulé page also has it as the largest cocoa exporter; Wikivoyage's Abidjan page calls the city the region's economic power base. So it now says "Côte d'Ivoire is the world's largest exporter of cocoa beans and one of West Africa's fastest-growing economies." Sources: [Wikipedia, Ivory Coast](https://en.wikipedia.org/wiki/Ivory_Coast), [Wikipedia, Baoulé people](https://en.wikipedia.org/wiki/Baoul%C3%A9_people), [Wikivoyage, Abidjan](https://en.wikivoyage.org/wiki/Abidjan).

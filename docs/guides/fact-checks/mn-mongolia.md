@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/mn.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 47 small fixes.
 
-- **The stamp, 'Sain uu / Mongol Uls / Tavtai moril'.** A judgement call, left as it is.
+- **The stamp, 'Sain uu / Mongol Uls / Tavtai moril'.** With a small fix (29 Dec 2026, at the user's word): 'Sain uu' and 'Tavtai moril' couldn't be backed by two sources, so the stamp now reads 'Sain baina uu? / Mongol Uls', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the herders' gers on the grassland, the Gobi's singing dunes (Khongoryn Els, the "Singing Sands" on Wikipedia and Wikivoyage's Gobi page) and Naadam's horse races in July.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Mongolia is a vast country of grassland, mountains and desert with only about three and a half million people, nearly…** Confirmed. Sources: [Wikipedia, Mongolia](https://en.wikipedia.org/wiki/Mongolia), [Wikivoyage, Mongolia](https://en.wikivoyage.org/wiki/Mongolia).

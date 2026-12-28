@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/na.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 39 small fixes.
 
-- **The stamp, 'Goeiedag / Namibia / Welkom'.** A judgement call, left as it is.
+- **The stamp, 'Goeiedag / Namibia / Welkom'.** With a small fix (29 Dec 2026, at the user's word): 'Goeiedag' couldn't be backed by two sources, so the stamp now reads 'Goeiemôre / Namibia / Welkom', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the red dunes of Sossusvlei in the Namib, one of the oldest deserts in the world, Etosha's waterholes, and the long, mostly gravel roads, with a hired car one of the two ways Wikivoyage gives to see the country.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Namibia is a big, dry, thinly peopled country on Africa's south-west coast, and its landscapes are the draw.** Confirmed. Sources: [Wikipedia, Namibia](https://en.wikipedia.org/wiki/Namibia), [Wikipedia, Geography of Namibia](https://en.wikipedia.org/wiki/Geography_of_Namibia), [Wikipedia, Culture of Namibia](https://en.wikipedia.org/wiki/Culture_of_Namibia).

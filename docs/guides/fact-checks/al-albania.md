@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/al.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 41 small fixes.
 
-- **The stamp, 'Përshëndetje / Shqipëria / Mirë se vini'.** A judgement call, left as it is.
+- **The stamp, 'Përshëndetje / Shqipëria / Mirë se vini'.** With a small fix (29 Dec 2026, at the user's word): 'Mirë se vini' couldn't be backed by two sources, so the stamp now reads 'Përshëndetje / Shqipëria', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the Ottoman-era towns of Berat and Gjirokastër, the Albanian Alps in the north, the bays of the Ionian Riviera and the country cut off from the world for much of the 20th century.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **"Albania spent most of the 20th century cut off"** With a small fix: the isolation was of the communist period, from 1944 to the early 1990s, not most of the century; tourism has been growing since the start of the 21st century and has boomed since 2019. So it now says "Albania spent much of the 20th century cut off". Sources: [Wikipedia, Albania](https://en.wikipedia.org/wiki/Albania), [Wikipedia, Tourism in Albania](https://en.wikipedia.org/wiki/Tourism_in_Albania).

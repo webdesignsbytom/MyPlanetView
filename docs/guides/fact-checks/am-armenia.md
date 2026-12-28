@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/am.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 48 small fixes.
 
-- **The stamp, 'Barev / Hayastan / Bari galust'.** A judgement call, left as it is.
+- **The stamp, 'Barev / Hayastan / Bari galust'.** With a small fix (29 Dec 2026, at the user's word): 'Bari galust' couldn't be backed by two sources, so the stamp now reads 'Barev / Hayastan', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the monasteries of Geghard, Noravank and Tatev among gorges and cliffs, Lake Sevan, Yerevan's outdoor cafés and Mount Ararat across the border (Wikipedia's Yerevan and Mount Ararat pages both say it can be seen from the city).
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Armenia is a small, high, landlocked country in the southern Caucasus, and it was the first to make Christianity its…** Confirmed. Sources: [Wikipedia, Yerevan](https://en.wikipedia.org/wiki/Yerevan), [Wikipedia, Armenia](https://en.wikipedia.org/wiki/Armenia), [Wikivoyage, Armenia](https://en.wikivoyage.org/wiki/Armenia).

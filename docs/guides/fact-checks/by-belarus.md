@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/by.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 34 small fixes.
 
-- **The stamp, 'Dobry dzień / Bielaruś'.** A judgement call, left as it is.
+- **The stamp, 'Dobry dzień / Bielaruś'.** With a small fix (29 Dec 2026, at the user's word): 'Dobry dzień' couldn't be backed by two sources, so the stamp now reads 'Zdravstvuyte / Bielaruś', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Minsk's broad avenues of Stalinist buildings, Mir Castle and the Nesvizh palace on UNESCO's list, and the Belovezhskaya Pushcha, a primeval forest with European bison.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Belarus is a flat land of forest, farmland, marshes and lakes, bordered by Poland, Lithuania, Latvia, Russia and…** Confirmed. Sources: [Wikipedia, Belarus](https://en.wikipedia.org/wiki/Belarus), [Wikivoyage, Belarus](https://en.wikivoyage.org/wiki/Belarus), [Wikipedia, Geography of Belarus](https://en.wikipedia.org/wiki/Geography_of_Belarus).

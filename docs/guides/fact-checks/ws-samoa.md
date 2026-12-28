@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/ws.json`) checked against at least two sources on 29 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 40 small fixes.
 
-- **The stamp, 'Tālofa lava / Sāmoa / Afio mai'.** A judgement call, left as it is.
+- **The stamp, 'Tālofa lava / Sāmoa / Afio mai'.** With a small fix (29 Dec 2026, at the user's word): 'Afio mai' couldn't be backed by two sources, so the stamp now reads 'Tālofa lava / Sāmoa', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the beach fales many visitors stay in (Wikivoyage's Samoa, Upolu and Savai'i pages; Wikipedia's Savai'i page), the Saleaula lava fields (Wikipedia's Samoa and Savai'i pages; Wikivoyage's Savai'i page), swimming holes such as the To Sua Ocean Trench and the pool below the Papase'ea Sliding Rocks (Wikipedia's Samoa page; Wikivoyage), the two main volcanic islands, Upolu and Savai'i (Wikipedia's Samoa page; Wikivoyage), and fa'a Sāmoa, the Samoan way, still a strong force in daily life (Wikipedia's Samoa and Faʻa Sāmoa pages).
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Samoa is two large volcanic islands, Upolu and Savai'i, and a few small ones, home to about 200,000 people who live…** Confirmed. Sources: [Wikipedia, Samoa](https://en.wikipedia.org/wiki/Samoa), [Wikivoyage, Samoa](https://en.wikivoyage.org/wiki/Samoa), [Wikipedia, Savaiʻi](https://en.wikipedia.org/wiki/Savai%CA%BBi).

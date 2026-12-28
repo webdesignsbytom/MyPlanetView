@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/np.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 37 small fixes.
 
-- **The stamp, 'Namaste / Nepal / Swagatam'.** A judgement call, left as it is.
+- **The stamp, 'Namaste / Nepal / Swagatam'.** With a small fix (29 Dec 2026, at the user's word): 'Swagatam' couldn't be backed by two sources, so the stamp now reads 'Namaste / Nepal', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: trekking is the most popular thing visitors do in Nepal, to Everest Base Camp from Lukla and round or into the Annapurnas from Pokhara (Wikivoyage's Trekking in Nepal; Wikipedia's Tourism in Nepal), and the Kathmandu Valley's old royal cities each have a Durbar Square of temples and palaces (Wikipedia's Kathmandu Valley and Kathmandu pages).
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Nepal climbs from the hot, flat Terai on the Indian border to the highest mountains on earth: eight of the world's ten…** Confirmed. Sources: [Wikipedia, Nepal](https://en.wikipedia.org/wiki/Nepal), [Wikipedia, Tourism in Nepal](https://en.wikipedia.org/wiki/Tourism_in_Nepal), [Wikipedia, Mount Everest](https://en.wikipedia.org/wiki/Mount_Everest).

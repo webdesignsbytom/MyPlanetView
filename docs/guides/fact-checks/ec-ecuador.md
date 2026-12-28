@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/ec.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 40 small fixes.
 
-- **The stamp, 'Alli puncha / Ecuador / Bienvenidos'.** A judgement call, left as it is.
+- **The stamp, 'Alli puncha / Ecuador / Bienvenidos'.** With a small fix (29 Dec 2026, at the user's word): 'Alli puncha' couldn't be backed by two sources, so the stamp now reads 'Buenos días / Ecuador / Bienvenidos', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the Galápagos wildlife, Quito's colonial centre, the snow cone of Cotopaxi and the other volcanoes of the Andes, the Amazon, and Ecuador's small size.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **"Ecuador is one of the smallest countries in South America, yet a day's drive takes you from the Pacific over the Andes and down into the Amazon."** With a small fix: Wikipedia's Ecuador page calls it a small country and has the Andes dividing the Pacific and Amazon watersheds, and its climate page has the coast, the Andes and the Amazon in a relatively small area; one of the smallest in South America, and the day's drive, couldn't be backed by two sources. So it now says "Ecuador is a small country, yet it runs from the Pacific over the Andes and down into the Amazon." Sources: [Wikipedia, Ecuador](https://en.wikipedia.org/wiki/Ecuador), [Wikipedia, Climate of Ecuador](https://en.wikipedia.org/wiki/Climate_of_Ecuador).

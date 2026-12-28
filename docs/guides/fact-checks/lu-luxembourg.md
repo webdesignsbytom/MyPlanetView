@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/lu.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 29 small fixes.
 
-- **The stamp, 'Moien / Lëtzebuerg / Wëllkomm'.** A judgement call, left as it is.
+- **The stamp, 'Moien / Lëtzebuerg / Wëllkomm'.** With a small fix (29 Dec 2026, at the user's word): 'Wëllkomm' couldn't be backed by two sources, so the stamp now reads 'Moien / Lëtzebuerg', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Luxembourg City on cliffs above deep river gorges with the remains of its fortress, the castles of the Éislek, Luxembourg's share of the Ardennes, the vineyards along the Moselle, and trains, trams and buses free since 2020.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Luxembourg is a grand duchy between Belgium, France and Germany, about 82 km from north to south, and one of the six…** Confirmed by one source for the length (Wikipedia's Luxembourg page: at most 82 km from north to south); that it is a grand duchy between Belgium, France and Germany and one of the six founders of the European Communities is in that page and Wikivoyage's, with the borders also in Wikipedia's Tourism in Luxembourg page. Left as it is.

@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/ht.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 44 small fixes.
 
-- **The stamp, 'Bonjou / Ayiti / Byenvini'.** A judgement call, left as it is.
+- **The stamp, 'Bonjou / Ayiti / Byenvini'.** With a small fix (29 Dec 2026, at the user's word): 'Byenvini' couldn't be backed by two sources, so the stamp now reads 'Bonjou / Ayiti', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: independence won by a revolution of enslaved people, the Citadelle Laferrière on its peak above Milot, Jacmel's carnival masks and the rara bands.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **"Haiti fills the western third of Hispaniola"** With a small fix: Wikipedia's Haiti and Geography of Haiti pages give the western three-eighths of Hispaniola, west of the Dominican Republic (two articles of one site, each stating it); Wikivoyage, Haiti, calls it the western half and gives the western third as what Spain ceded to France in 1697, so 'third' is changed to Wikipedia's figure. So it now says "Haiti fills the western three-eighths of Hispaniola". Sources: [Wikipedia, Haiti](https://en.wikipedia.org/wiki/Haiti), [Wikipedia, Geography of Haiti](https://en.wikipedia.org/wiki/Geography_of_Haiti).

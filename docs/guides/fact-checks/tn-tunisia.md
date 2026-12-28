@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/tn.json`) checked against at least two sources on 29 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 33 small fixes.
 
-- **The stamp, 'Aslema / Tounes / Marhba'.** A judgement call, left as it is.
+- **The stamp, 'Aslema / Tounes / Marhba'.** With a small fix (29 Dec 2026, at the user's word): 'Marhba' couldn't be backed by two sources, so the stamp now reads 'Aslema / Tounes', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the ruins of Carthage (Wikipedia's and Wikivoyage's Carthage pages), the Roman amphitheatre of El Jem (Wikipedia's Amphitheatre of El Jem page; Wikivoyage) and Douz, the gateway to the Sahara, among its dunes (Wikivoyage's Douz page; Wikivoyage's Tunisia page).
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Tunisia fits a great deal into a small country.** A judgement call, left as it is.

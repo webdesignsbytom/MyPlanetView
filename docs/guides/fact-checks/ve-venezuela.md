@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/ve.json`) checked against at least two sources on 29 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 33 small fixes.
 
-- **The stamp, '¡Epa, chamo! / Venezuela'.** A judgement call, left as it is.
+- **The stamp, '¡Epa, chamo! / Venezuela'.** With a small fix (29 Dec 2026, at the user's word): '¡Epa, chamo!' couldn't be backed by two sources, so the stamp now reads '¡Epa! / Venezuela', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Angel Falls dropping from Auyán-tepui (Wikipedia's Angel Falls and Auyán-tepui pages; Climates to Travel), the coral cays and reefs of Los Roques (Wikipedia's Los Roques Archipelago page; Wikivoyage's Los Roques page) and Mérida in the Andes (Climates to Travel; Wikipedia's Mérida (state) page).
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Venezuela has some of the most striking landscapes in South America.** Confirmed. Sources: [Wikivoyage, Venezuela](https://en.wikivoyage.org/wiki/Venezuela), [Wikipedia, Venezuela](https://en.wikipedia.org/wiki/Venezuela).

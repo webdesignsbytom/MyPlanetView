@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/pk.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 45 small fixes.
 
-- **The stamp, 'Salaam / Pakistan / Khush amdeed'.** A judgement call, left as it is.
+- **The stamp, 'Salaam / Pakistan / Khush amdeed'.** With a small fix (29 Dec 2026, at the user's word): 'Khush amdeed' couldn't be backed by two sources, so the stamp now reads 'Salaam / Pakistan', using only the guide's checked greeting.
 - **The summary.** With a small fix: Lahore's Mughal fort, its Badshahi and Wazir Khan mosques and the Karakoram Highway through Hunza to the Khunjerab Pass are confirmed below, but Lahore has one Mughal fort, the Lahore Fort (Wikipedia and Wikivoyage), so 'forts' is now 'fort'. So it now says "Lahore's Mughal fort and mosques, and the Karakoram Highway to Hunza's peaks."
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Pakistan runs from the Arabian Sea to some of the highest mountains on earth: five of the world's fourteen peaks above…** Confirmed. Sources: [Wikipedia, Pakistan](https://en.wikipedia.org/wiki/Pakistan), [Wikivoyage, Pakistan](https://en.wikivoyage.org/wiki/Pakistan), [Wikivoyage, Gilgit-Baltistan](https://en.wikivoyage.org/wiki/Gilgit-Baltistan).

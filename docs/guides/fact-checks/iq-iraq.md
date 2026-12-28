@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/iq.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 58 small fixes.
 
-- **The stamp, 'Hala wallah / Al Iraq'.** A judgement call, left as it is.
+- **The stamp, 'Hala wallah / Al Iraq'.** With a small fix (29 Dec 2026, at the user's word): 'Hala wallah' couldn't be backed by two sources, so the stamp now reads 'Shaku maku? / Al Iraq', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the ruins of Babylon and the ziggurat of Ur, the reed houses of the marshes, the shrines of Karbala and the mountains of the Kurdistan Region.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Iraq is the land between the Tigris and the Euphrates, ancient Mesopotamia, where some of the first cities and the…** Confirmed. Sources: [Wikipedia, Iraq](https://en.wikipedia.org/wiki/Iraq), [Wikipedia, Mesopotamia](https://en.wikipedia.org/wiki/Mesopotamia), [Wikivoyage, Iraq](https://en.wikivoyage.org/wiki/Iraq).

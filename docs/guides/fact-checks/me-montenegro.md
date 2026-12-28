@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/me.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 45 small fixes.
 
-- **The stamp, 'Dobro došli / Crna Gora'.** A judgement call, left as it is.
+- **The stamp, 'Dobro došli / Crna Gora'.** With a small fix (29 Dec 2026, at the user's word): 'Dobro došli' couldn't be backed by two sources, so the stamp now reads 'Zdravo / Crna Gora', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the Bay of Kotor, which Wikipedia's geography page calls a fjord-like gulf, the walled old towns of Kotor and Budva, and the Tara River canyon, up to 1,300 m deep.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Montenegro packs a great deal into a country smaller than Wales.** Confirmed. Sources: [Wikipedia, Montenegro](https://en.wikipedia.org/wiki/Montenegro), [Wikipedia, Wales](https://en.wikipedia.org/wiki/Wales).

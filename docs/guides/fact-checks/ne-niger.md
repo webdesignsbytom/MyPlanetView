@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/ne.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 35 small fixes.
 
-- **The stamp, 'Sannu / Nijar / Barka da zuwa'.** A judgement call, left as it is.
+- **The stamp, 'Sannu / Nijar / Barka da zuwa'.** With a small fix (29 Dec 2026, at the user's word): 'Barka da zuwa' couldn't be backed by two sources, so the stamp now reads 'Sannu / Nijar', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Agadez's mud-brick minaret, about 27 m tall, the Aïr Mountains and the Ténéré, and the giraffes around Kouré, the last herd in West Africa.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Niger is a landlocked country of the Sahel and the Sahara, with the Niger River crossing only its far south-west, past…** Confirmed. Sources: [Wikipedia, Geography of Niger](https://en.wikipedia.org/wiki/Geography_of_Niger), [Wikivoyage, Niger](https://en.wikivoyage.org/wiki/Niger), [Wikipedia, Niger](https://en.wikipedia.org/wiki/Niger), [Climates to Travel, Niger](https://www.climatestotravel.com/climate/niger).

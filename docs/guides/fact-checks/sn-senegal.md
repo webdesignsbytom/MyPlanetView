@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/sn.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 37 small fixes.
 
-- **The stamp, 'Dalal ak jàmm / Senegaal / Teranga'.** A judgement call, left as it is.
+- **The stamp, 'Dalal ak jàmm / Senegaal / Teranga'.** With a small fix (29 Dec 2026, at the user's word): 'Dalal ak jàmm' couldn't be backed by two sources, so the stamp now reads 'Salaam aleekum / Senegaal / Teranga', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Dakar's live music and mbalax and its markets (Sandaga and HLM), the car-free island of Gorée with the House of Slaves, Saint-Louis, the old colonial capital on its island in the mouth of the Senegal River, and the mangroves of the Sine-Saloum delta.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **"Senegal is the westernmost country of mainland Africa, and one of the easiest in West Africa to travel in."** With a small fix: Wikipedia's Senegal and Dakar pages have the country, and Dakar's peninsula, the westernmost of mainland Africa; 'one of the easiest in West Africa to travel in' couldn't be backed by two sources (Wikipedia calls it one of the continent's most stable countries, which is another claim), so it is cut. So it now says "Senegal is the westernmost country of mainland Africa." Sources: [Wikipedia, Senegal](https://en.wikipedia.org/wiki/Senegal), [Wikipedia, Dakar](https://en.wikipedia.org/wiki/Dakar).

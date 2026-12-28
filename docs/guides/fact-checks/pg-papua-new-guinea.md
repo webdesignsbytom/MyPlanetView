@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/pg.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 37 small fixes.
 
-- **The stamp, 'Apinun / Papua Niugini / Welkam'.** A judgement call, left as it is.
+- **The stamp, 'Apinun / Papua Niugini / Welkam'.** With a small fix (29 Dec 2026, at the user's word): 'Welkam' couldn't be backed by two sources, so the stamp now reads 'Apinun / Papua Niugini', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the Highland shows with their sing-sing dancers (Wikipedia's culture and tourism pages; Wikivoyage), the Sepik's haus tambaran (Wikipedia's Haus Tambaran page; Wikivoyage), the Kokoda Track (Wikipedia and Wikivoyage) and more than 800 languages (Wikipedia has 840; Wikivoyage over 800).
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Papua New Guinea covers the eastern half of the island of New Guinea and some 600 smaller islands, with a population…** Confirmed. Sources: [Wikipedia, Geography of Papua New Guinea](https://en.wikipedia.org/wiki/Geography_of_Papua_New_Guinea), [Wikipedia, Papua New Guinea](https://en.wikipedia.org/wiki/Papua_New_Guinea), [Wikipedia, Demographics of Papua New Guinea](https://en.wikipedia.org/wiki/Demographics_of_Papua_New_Guinea), [Wikivoyage, Papua New Guinea](https://en.wikivoyage.org/wiki/Papua_New_Guinea).

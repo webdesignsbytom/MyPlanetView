@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/my.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 38 small fixes.
 
-- **The stamp, 'Selamat datang / Malaysia'.** A judgement call, left as it is.
+- **The stamp, 'Selamat datang / Malaysia'.** With a small fix (29 Dec 2026, at the user's word): 'Selamat datang' couldn't be backed by two sources, so the stamp now reads 'Selamat pagi / Malaysia', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the Petronas Twin Towers in Kuala Lumpur, Penang's famous hawker food, the cool Cameron Highlands with their tea estates, the orangutans at Sepilok in Sabah, and the diving at Sipadan off Sabah.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Malaysia comes in two parts: the peninsula, which runs south from Thailand to Singapore, and the states of Sabah and…** Confirmed. Sources: [Wikipedia, Malaysia](https://en.wikipedia.org/wiki/Malaysia), [Wikipedia, Malaysian cuisine](https://en.wikipedia.org/wiki/Malaysian_cuisine).

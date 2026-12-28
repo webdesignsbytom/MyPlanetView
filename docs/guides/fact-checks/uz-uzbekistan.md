@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/uz.json`) checked against at least two sources on 29 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 39 small fixes.
 
-- **The stamp, 'Salom / O'zbekiston / Xush kelibsiz'.** A judgement call, left as it is.
+- **The stamp, 'Salom / O'zbekiston / Xush kelibsiz'.** With a small fix (29 Dec 2026, at the user's word): 'Xush kelibsiz' couldn't be backed by two sources, so the stamp now reads 'Salom / O'zbekiston', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Samarkand's blue tilework (Wikipedia's Samarkand page has its cobalt and turquoise tilework, and its Registan page the three madrasas), Bukhara's trading domes (Wikivoyage's Bukhara page) and Khiva's walled inner town (Wikipedia's Itchan Kala page; Wikivoyage's Khiva page).
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Uzbekistan holds the finest of the Silk Road's old cities.** A judgement call, left as it is: Wikipedia's Tourism in Uzbekistan page has the country's most-visited sites tied to the Silk Road, in Bukhara, Khiva and Samarkand, and Wikivoyage calls the Registan the most famous Silk Road sight of them all and Samarkand the best city in the world for Timurid architecture.

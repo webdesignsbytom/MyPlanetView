@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/ye.json`) checked against at least two sources on 29 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 39 small fixes.
 
-- **The stamp, 'Hayyakum / Al-Yaman'.** A judgement call, left as it is.
+- **The stamp, 'Hayyakum / Al-Yaman'.** With a small fix (29 Dec 2026, at the user's word): 'Hayyakum' couldn't be backed by two sources, so the stamp now reads 'Kayf haalak? / Al-Yaman', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the tower houses of Sana'a's old city, decorated with geometric patterns, friezes and stained-glass windows (Wikipedia's Sanaa page; Wikivoyage's Sana'a page has the tower houses with their qamariya windows), Shibam's mud-brick high-rises, up to 11 storeys (Wikipedia's Shibam page; Wikivoyage's Shibam and Yemen pages), and Socotra's dragon's blood tree, found nowhere else (Wikipedia's and Wikivoyage's Socotra pages).
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Yemen, the mountainous south-western corner of Arabia, was the Romans' "Arabia Felix", rich from frankincense, myrrh…** Confirmed. Sources: [Wikipedia, Arabia Felix](https://en.wikipedia.org/wiki/Arabia_Felix), [Wikipedia, Aden](https://en.wikipedia.org/wiki/Aden), [Wikipedia, Hadhramaut](https://en.wikipedia.org/wiki/Hadhramaut), [Wikipedia, Mokha](https://en.wikipedia.org/wiki/Mokha), [Wikipedia, Yemen](https://en.wikipedia.org/wiki/Yemen).

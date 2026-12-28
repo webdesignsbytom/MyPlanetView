@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/gm.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 44 small fixes.
 
-- **The stamp, 'Kori tanante? / The Gambia'.** A judgement call, left as it is.
+- **The stamp, 'Kori tanante? / The Gambia'.** With a small fix (29 Dec 2026, at the user's word): 'Kori tanante?' couldn't be backed by two sources, so the stamp now reads 'Salaam aleekum / The Gambia', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the winter sun on the Atlantic beaches, the more than 500 bird species, and the boat to see the chimpanzees upriver in the River Gambia National Park; Wikivoyage also gives cruises up the river.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **The Gambia is mainland Africa's smallest country: a ribbon of land on both banks of the Gambia River, nowhere more than…** Confirmed. Sources: [Wikipedia, The Gambia](https://en.wikipedia.org/wiki/The_Gambia), [Wikivoyage, Gambia](https://en.wikivoyage.org/wiki/Gambia).

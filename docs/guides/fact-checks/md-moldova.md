@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/md.json`) checked against at least two sources on 28 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 39 small fixes.
 
-- **The stamp, 'Bine ați venit / Moldova'.** A judgement call, left as it is.
+- **The stamp, 'Bine ați venit / Moldova'.** With a small fix (29 Dec 2026, at the user's word): 'Bine ați venit' couldn't be backed by two sources, so the stamp now reads 'Bună ziua / Moldova', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the cellars of Mileștii Mici and Cricova, with some 200 km and 120 km of tunnels, the cave monastery dug into a limestone cliff at Orheiul Vechi, and the countryside of vineyards and orchards, with villages such as Butuceni and Mileștii Mici.
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Wine is what brings most visitors to Moldova, a landlocked stretch of rolling hills, vineyards and orchards between…** Confirmed. Sources: [Wikivoyage, Moldova](https://en.wikivoyage.org/wiki/Moldova), [Wikipedia, Economy of Moldova](https://en.wikipedia.org/wiki/Economy_of_Moldova), [Wikipedia, Tourism in Moldova](https://en.wikipedia.org/wiki/Tourism_in_Moldova).

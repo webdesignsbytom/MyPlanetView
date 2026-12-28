@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/ug.json`) checked against at least two sources on 29 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 35 small fixes.
 
-- **The stamp, 'Oli otya? / Uganda / Gyebale ko'.** A judgement call, left as it is.
+- **The stamp, 'Oli otya? / Uganda / Gyebale ko'.** With a small fix (29 Dec 2026, at the user's word): 'Gyebale ko' couldn't be backed by two sources, so the stamp now reads 'Oli otya? / Uganda', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: the mountain gorillas of Bwindi Impenetrable National Park, almost half of all those left (Wikipedia's and Wikivoyage's Bwindi pages), the habituated chimpanzees of Kibale (Wikipedia's Kibale National Park page; Wikivoyage's Uganda page), and rafting on the Nile's rapids at Jinja (Wikivoyage's Jinja page; Wikipedia's Tourism in Uganda page).
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Uganda sits on the equator between Lake Victoria and the western arm of the Rift Valley, and fits a great deal into a…** Confirmed. Sources: [Wikipedia, Geography of Uganda](https://en.wikipedia.org/wiki/Geography_of_Uganda), [Wikipedia, Great Rift Valley](https://en.wikipedia.org/wiki/Great_Rift_Valley), [Wikipedia, Lake Victoria](https://en.wikipedia.org/wiki/Lake_Victoria), [Wikivoyage, Uganda](https://en.wikivoyage.org/wiki/Uganda).

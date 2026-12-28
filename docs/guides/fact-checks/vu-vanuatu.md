@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/vu.json`) checked against at least two sources on 29 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 40 small fixes.
 
-- **The stamp, 'Halo / Vanuatu / Welkam'.** A judgement call, left as it is.
+- **The stamp, 'Halo / Vanuatu / Welkam'.** With a small fix (29 Dec 2026, at the user's word): 'Welkam' couldn't be backed by two sources, so the stamp now reads 'Halo / Vanuatu', using only the guide's checked greeting.
 - **The summary.** With a small fix: Mount Yasur on Tanna is an easily accessible active volcano that can usually be approached safely (Wikipedia's Mount Yasur page; Wikivoyage has it the world's most accessible active volcano), but no page we could find has visitors looking into its crater; the land divers of southern Pentecost (Wikipedia's Land diving and Pentecost Island pages; Wikivoyage), kava made from the fresh root and much stronger than the powdered kind on other Pacific islands (Wikivoyage; Wikipedia's Vanuatuan cuisine page has it extremely popular), and about 83 islands (Wikipedia and Wikivoyage) are all backed. So it now says "An active volcano you can get close to, land divers on Pentecost and strong kava, across 83 islands."
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Vanuatu is a Y-shaped chain of 83 islands, about 65 of them lived on, where some 300,000 people speak more than 100…** Confirmed. Sources: [Wikipedia, Vanuatu](https://en.wikipedia.org/wiki/Vanuatu), [Wikivoyage, Vanuatu](https://en.wikivoyage.org/wiki/Vanuatu).

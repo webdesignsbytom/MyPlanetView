@@ -2,7 +2,7 @@
 
 Every line of the guide (`client/src/content/countries/yt.json`) checked against at least two sources on 29 Dec 2026, at the user's word: "yes get all the guides ready to be published". A line two sources couldn't back was given a small fix or taken out. The verdicts are as in [FACT-CHECKS.md](../FACT-CHECKS.md). 38 small fixes.
 
-- **The stamp, 'Jéjé / Maore / Bienvenue'.** A judgement call, left as it is.
+- **The stamp, 'Jéjé / Maore / Bienvenue'.** With a small fix (29 Dec 2026, at the user's word): 'Jéjé' couldn't be backed by two sources, so the stamp now reads 'Bonjour / Maore / Bienvenue', using only the guide's checked greeting.
 - **The summary.** Confirmed against the checked lines below: Mayotte, a French overseas department in the Comoros archipelago (Wikipedia's Mayotte and Comoro Islands pages; Wikivoyage), its barrier reef enclosing one of the largest lagoons in the world (Wikipedia's Mayotte page; Wikivoyage's huge doughnut lagoon), and the green turtles and humpback whales in it (Wikipedia's Mayotte page; Wikivoyage).
 - **The month ratings.** A judgement call, left as they are; the seasons and weather they go with are checked below.
 - **Mayotte is the south-easternmost island of the Comoros archipelago, governed by France as an overseas department since…** Confirmed. Sources: [Wikipedia, Mayotte](https://en.wikipedia.org/wiki/Mayotte), [Wikipedia, Comoro Islands](https://en.wikipedia.org/wiki/Comoro_Islands), [Wikivoyage, Mayotte](https://en.wikivoyage.org/wiki/Mayotte).
