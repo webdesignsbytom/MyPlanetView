@@ -572,6 +572,9 @@ export const HOUSE_FILL_CARDS = Object.freeze(['founding', 'business', 'firstCla
 export const houseCardCanFill = (key) => HOUSE_FILL_CARDS.includes(key);
 
 /** Who's looking: the map's owner, else someone signed in, else someone signed out. */
+// A sentence ended with a full stop, unless it ends in its own (a question: "Can you guess today’s landmark?")
+const sentence = (words) => (/[.?!]$/.test(words) ? words : `${words}.`);
+
 export const houseAudience = ({ isOwner, signedIn }) => (isOwner ? 'owner' : signedIn ? 'member' : 'visitor');
 
 /**
@@ -585,7 +588,7 @@ export function houseCardWords(key, { audience = 'owner', currency = DEFAULT_CUR
   const info = say(card.info);
   const cta = audience === 'visitor' ? (card.visitor?.cta ?? (card.needsAccount ? JOIN_ACTION : card.cta)) : card.cta;
   const points = card.points ?? [];
-  return { stamp: card.stamp, hook, info, points, cta, label: `From My Planet View: ${hook}. ${info} ${points.map((point) => `${point}.`).join(' ')} ${cta}`.replace(/\s+/g, ' ') };
+  return { stamp: card.stamp, hook, info, points, cta, label: `From My Planet View: ${sentence(hook)} ${info} ${points.map(sentence).join(' ')} ${cta}`.replace(/\s+/g, ' ') };
 }
 
 /**

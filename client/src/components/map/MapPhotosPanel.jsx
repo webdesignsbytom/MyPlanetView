@@ -38,8 +38,10 @@ const WORDED_BUTTONS = '(min-width: 1536px) and (min-height: 500px)';
  * empty page fills it (with "Add photos" for an editor), its loading page while the first page
  * comes. `photosVersion` goes up when photos change elsewhere, and the lists are fetched again.
  * The views themselves are PhotoAlbumViews, which the album opened to choose photos shares.
+ * `adverts` (the map's `{ every, slotKey, mapId }`, or null for someone paying): our adverts
+ * among the photos (docs/adverts/PLACEMENTS.md).
  */
-function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, onPlay = null, showMapId = null, canTag = false, trips = NO_TRIPS, onClose }) {
+function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, onPlay = null, showMapId = null, canTag = false, trips = NO_TRIPS, adverts = null, onClose }) {
   const onPhone = useMediaQuery(PHONE_QUERY);
   const roomy = useMediaQuery(ROOMY_HEADER);
   const worded = useMediaQuery(WORDED_BUTTONS);
@@ -77,6 +79,7 @@ function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, on
       // A phone's box is half a row: a shorter word in it
       searchPlaceholder={onPhone ? 'Search…' : 'Search photos…'}
       trips={trips}
+      adverts={adverts}
       editor={Boolean(onAddPhotos)}
       onPlay={onPlay}
       showMapId={canMakeShows ? showMapId : null}

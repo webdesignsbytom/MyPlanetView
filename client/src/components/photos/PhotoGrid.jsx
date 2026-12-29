@@ -6,30 +6,18 @@ import useLoadNearEnd, { canObserve } from '@/hooks/useLoadNearEnd';
 // Components
 import PhotoThumb from './PhotoThumb';
 import PhotoHeadedGrid from './PhotoHeadedGrid';
-import OfferTile from '@/components/offers/OfferTile';
-import NoAdsLink from '@/components/plans/NoAdsLink';
-import HouseSlotCard from '@/components/plans/HouseSlotCard';
+import GallerySlot from './GallerySlot';
 import ListLoading from '@/components/common/ListLoading';
 // Hooks (the box our own advert fills)
 import useHouseSlotBox from '@/hooks/useHouseSlotBox';
 // Utils
 import { photoGridGap } from '@/utils/photos/photoTile';
+import { photosAround } from '@/utils/photos/photosAround';
 
 // The drag-to-rearrange grid (and dnd-kit) download only when an editor rearranges;
 // pointing at or focusing the button starts it early
 const loadSortableGrid = () => import('./SortablePhotoGrid');
 const SortablePhotoGrid = lazy(loadSortableGrid);
-
-// The photos around the slot after photos[index], nearest first: the one before it, the
-// one after, then outwards, up to `reach` each way
-function photosAround(photos, index, reach) {
-  const around = [];
-  for (let step = 0; step < reach; step++) {
-    if (photos[index - step]) around.push(photos[index - step]);
-    if (photos[index + 1 + step]) around.push(photos[index + 1 + step]);
-  }
-  return around;
-}
 
 // A grid of photos with "Show more" paging. `narrow` for narrow places (a map panel);
 // `wide` for the map's wide Photos panel (76% of a large screen; 16 Nov 2026, the user's
@@ -114,36 +102,8 @@ function PhotoGrid({
     if (!every || (index + 1) % every !== 0) return;
     const slot = (index + 1) / every - 1;
     const card = offerSlots.cardAt(slot, photosAround(photos, index, every));
-    if (card?.house && slotKind) {
-      // Our own advert filling its box, once measured (none where the gallery has none)
-      if (slotBox) {
-        tiles.push(
-          <li
-            key={`house-${slot}`}
-            data-offer-slot={slot}
-            data-house-slot={slotKind}
-            className='grid'
-            style={{ gridColumn: `span ${slotBox.span}`, gridRow: slotBox.full || slotBox.rows < 2 ? undefined : `span ${slotBox.rows}`, height: slotBox.height }}
-          >
-            <HouseSlotCard card={card} fill />
-          </li>,
-        );
-      }
-    } else if (card?.house) {
-      tiles.push(
-        // Our own advert: a banner across the row, with room for its words and its button
-        <li key={`house-${slot}`} data-offer-slot={slot} className='col-span-full grid py-1'>
-          <HouseSlotCard card={card} />
-        </li>,
-      );
-    } else if (card) {
-      tiles.push(
-        <li key={`offer-${slot}`} data-offer-slot={slot} className='grid content-start gap-1'>
-          <OfferTile offer={card.offer} href={card.href} placement={card.placement} />
-          <NoAdsLink className='justify-self-center text-center' />
-        </li>,
-      );
-    }
+    // An advert's slot (GallerySlot): our own advert filling its box, or a travel offer's cell
+    tiles.push(<GallerySlot key={`slot-${slot}`} card={card} slot={slot} slotKind={slotKind} box={slotBox} />);
   });
 
   const gap = photoGridGap(plain);

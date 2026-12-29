@@ -1655,6 +1655,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             showMapId={canEdit ? map.id : null}
             // The album's trip folders are named from the map's own trips (15 Dec 2026)
             trips={ownTrips}
+            // Our adverts among its photos, as in the country galleries (docs/adverts/PLACEMENTS.md)
+            adverts={adEvery ? { every: adEvery, slotKey: `map:${map.id}:album`, mapId: map.id } : null}
             onClose={close}
           />
         );

@@ -184,7 +184,7 @@ function AlbumFolderView({ kind, groups, loading = false, error = null, trips = 
           user's report: on a phone they sat a little inside them); where there's a scrollbar,
           more room before it on the right, as the gallery's (22 Dec 2026, the user's wish) */}
       <div className='-mx-1 grid min-h-0 content-start overflow-y-auto overscroll-contain p-1 pb-4 pointer-fine:pr-3' data-album-cards-scroll=''>
-        <AlbumFolderCards label={label} folders={cards} onOpen={open} />
+        <AlbumFolderCards label={label} folders={cards} onOpen={open} adverts={gallery?.adverts} kind={kind} />
       </div>
     </div>
   );

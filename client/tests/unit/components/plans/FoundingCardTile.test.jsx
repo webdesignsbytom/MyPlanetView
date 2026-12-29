@@ -11,27 +11,39 @@ const FOUNDING = { places: 250, left: 112, currency: 'USD', prices: { REGULAR: {
 
 beforeEach(() => vi.clearAllMocks());
 
+const draw = (props = {}) =>
+  render(
+    <MemoryRouter>
+      <FoundingCardTile founding={FOUNDING} {...props} />
+    </MemoryRouter>,
+  );
+
 describe('FoundingCardTile', () => {
   it('is a link to the Pricing page, named as ours, never an ad, in the currency shown', () => {
-    const { container } = render(
-      <MemoryRouter>
-        <FoundingCardTile founding={FOUNDING} />
-      </MemoryRouter>,
-    );
+    const { container } = draw();
     const link = container.querySelector('a[data-house-card="founding"]');
     expect(link.getAttribute('href')).toBe('/pricing');
     expect(link.getAttribute('target')).toBeNull();
     expect(link.getAttribute('rel')).toBeNull();
     // The unit tests pick pounds (setup.js)
     expect(link.getAttribute('aria-label')).toBe(
-      'From My Planet View: the founding members’ price, Business for £4.49 a month, 112 of 250 places left. See the plans',
+      'From My Planet View: Founding members’ price. Business for £4.49 a month, yours for as long as you keep paying. 112 of 250 places left. Upgrade now',
     );
-    expect(link.textContent).toContain('Business £4.49 a month');
+    expect(link.querySelector('[data-house-hook]').textContent).toBe('Founding members’ price');
     expect(link.textContent).toContain('112 of 250 places left');
-    expect(container.querySelector('[data-house-stamp]').textContent).toBe('Founding');
     expect(container.querySelector('[data-ad-stamp]')).toBeNull();
-    expect(container.querySelector('img').dataset.temporaryPicture).toBe('true');
     fireEvent.click(link);
     expect(trackHouseCardChosen).toHaveBeenCalledWith('founding');
+  });
+
+  it('is the navy ticket, the navy banner as its first version, and fills its box when asked', () => {
+    expect(draw().container.querySelector('a').getAttribute('data-house-look')).toBe('navy');
+    expect(draw({ look: 'navy' }).container.querySelector('a [data-house-picture]')).not.toBeNull();
+    const filled = draw({ fill: true }).container.querySelector('a');
+    expect(filled.className).toContain('house-fill');
+  });
+
+  it('asks someone signed out to sign up with Business chosen', () => {
+    expect(draw({ audience: 'visitor' }).container.querySelector('a').getAttribute('href')).toBe('/sign-up?plan=business');
   });
 });

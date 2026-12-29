@@ -408,13 +408,13 @@ describe('PhotoGrid slotKind', () => {
     slotBox.current = undefined;
   });
 
-  it('gives our advert its box: part of the row, rows tall, its height, filled', () => {
+  it('gives our advert its box: from the row’s start, part of the row, rows tall, its height, filled', () => {
     slotBox.current = { span: 3, full: false, rows: 4, height: 681 };
     const { container } = grid({ slotKind: 'trip' });
     const slots = container.querySelectorAll('li[data-house-slot="trip"]');
     expect(slots).toHaveLength(2);
     expect(slots[0].getAttribute('data-offer-slot')).toBe('0');
-    expect(slots[0].style.gridColumn).toBe('span 3');
+    expect(slots[0].style.gridColumn).toBe('1 / span 3');
     expect(slots[0].style.gridRow).toBe('span 4');
     expect(slots[0].style.height).toBe('681px');
     expect(slots[0].querySelector('[data-house-card="gift"]').hasAttribute('data-fill')).toBe(true);
@@ -425,7 +425,7 @@ describe('PhotoGrid slotKind', () => {
     slotBox.current = { span: 3, full: true, rows: 2, height: 440 };
     const { container } = grid({ slotKind: 'country' });
     const slot = container.querySelector('li[data-house-slot="country"]');
-    expect(slot.style.gridColumn).toBe('span 3');
+    expect(slot.style.gridColumn).toBe('1 / span 3');
     expect(slot.style.gridRow).toBe('');
     expect(slot.style.height).toBe('440px');
   });

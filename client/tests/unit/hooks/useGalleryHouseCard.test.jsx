@@ -7,7 +7,7 @@ import { UpgradeMapContext } from '@/hooks/useUpgradeDialog';
 import { AuthContext } from '@/auth/AuthContext';
 import { getOffers, offerClickUrl } from '@/api/offersApi';
 import { getFoundingOffer } from '@/api/plansApi';
-import { forgetFoundingOffer, houseCardDay, houseCardFor, houseCardHref, houseCardsByKind } from '@/utils/plans/houseCards';
+import { HOUSE_FILL_CARDS, forgetFoundingOffer, houseCardDay, houseCardFor, houseCardHref, houseCardsByKind } from '@/utils/plans/houseCards';
 import { TRIED_PARTS_KEY } from '@/utils/plans/triedParts';
 
 vi.mock('@/api/offersApi', () => ({ getOffers: vi.fn(), offerClickUrl: vi.fn() }));
@@ -136,6 +136,28 @@ describe('useGalleryOffers: our own cards', () => {
     await waitFor(() => expect(show.result.current).not.toBeNull());
     expect(show.result.current.cardAt(0)).toMatchObject({ audience: 'owner', placement: 'SLIDESHOW' });
     expect(allOf('owner')).toContain(show.result.current.cardAt(0).house);
+  });
+
+  // 29 Dec 2026: a gallery whose slots are boxes (PhotoGrid's slotKind) shows only the cards drawn to fit any box
+  it('deals only the cards drawn to fit a box when the gallery fills boxes (`fill`)', async () => {
+    const seen = new Set();
+    for (const [wrapper, audience] of [
+      [asOwner, 'owner'],
+      [asMember, 'member'],
+      [undefined, 'visitor'],
+    ]) {
+      const { result, unmount } = renderHook(() => useGalleryOffers({ every: 12, slotKey: 'map:m1:FR', plannedTrip: null, mapId: 'm1', isOwner: audience === 'owner' ? undefined : false, fill: true }), { wrapper });
+      await waitFor(() => expect(result.current).not.toBeNull());
+      for (let slot = 0; slot < 12; slot++) {
+        const card = result.current.cardAt(slot);
+        expect(HOUSE_FILL_CARDS).toContain(card.house);
+        expect(card.audience).toBe(audience);
+        seen.add(card.house);
+      }
+      unmount();
+    }
+    // More than one card in turn, never only one
+    expect(seen.size).toBeGreaterThan(2);
   });
 
   it('shows nothing, and asks for nothing, where there are no slots (someone paying)', async () => {

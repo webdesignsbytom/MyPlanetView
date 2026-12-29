@@ -25,7 +25,7 @@ function shownHeight(list) {
   return bottom - top;
 }
 
-/** The gallery grid `list`'s measures for houseSlotBox: its columns, a row's pitch, its gap. */
+/** The gallery grid `list`'s measures for houseSlotBox: its columns, a row's pitch, its gap; the box, with the columns. */
 function measure(list, kind) {
   const style = getComputedStyle(list);
   const cols = style.gridTemplateColumns.split(' ').filter(Boolean).length;
@@ -33,14 +33,15 @@ function measure(list, kind) {
   const tile = list.querySelector(':scope > li:not([data-offer-slot])');
   const pitch = tile ? tile.getBoundingClientRect().height + gap : 0;
   const viewport = { width: window.innerWidth, height: window.innerHeight };
-  return houseSlotBox({ kind, cols, pitch, gap, listWidth: list.clientWidth, viewport, visibleHeight: shownHeight(list) });
+  const box = houseSlotBox({ kind, cols, pitch, gap, listWidth: list.clientWidth, viewport, visibleHeight: shownHeight(list) });
+  return box && { ...box, cols };
 }
 
-const same = (a, b) => a === b || (a && b && a.span === b.span && a.full === b.full && a.rows === b.rows && a.height === b.height);
+const same = (a, b) => a === b || (a && b && a.span === b.span && a.full === b.full && a.rows === b.rows && a.height === b.height && a.cols === b.cols);
 
 /**
  * The box our own advert takes in the gallery grid `list` (an element; utils/plans/houseSlotBox.js),
- * for a gallery `kind` ('country', 'trip', 'album'): `{ span, full, rows, height }`, null where it shows
+ * for a gallery `kind` ('country', 'trip', 'album'): `{ span, full, rows, height, cols }` (`cols` the grid's), null where it shows
  * none, undefined until measured. Measured again as the grid or the screen changes size, and when
  * its first photo comes (`ready`).
  */

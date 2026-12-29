@@ -8,12 +8,14 @@ import {
   HOUSE_AUDIENCES,
   HOUSE_CARDS,
   HOUSE_CARD_TURNS,
+  HOUSE_FILL_CARDS,
   JOIN_ACTION,
   forgetFoundingOffer,
   foundingCardWords,
   houseAudience,
   houseCardAllowed,
   houseCardDay,
+  houseCardCanFill,
   houseCardFor,
   houseCardHref,
   houseCardWords,
@@ -157,9 +159,30 @@ describe('houseCardsByKind', () => {
     }
   });
 
+  it('cuts each kind to the cards a place can show (`only`), as a box shows only those that fill it', () => {
+    expect(HOUSE_FILL_CARDS).toEqual(['founding', 'business', 'firstClass', 'yearly', 'trial', 'gift']);
+    expect(houseCardCanFill('gift')).toBe(true);
+    expect(houseCardCanFill('shopMug')).toBe(false);
+    expect(houseCardsByKind({ audience: 'owner', founding: FOUNDING, only: houseCardCanFill })).toEqual({ shop: ['gift'], plan: ['founding', 'firstClass'], play: [], try: [] });
+    expect(houseCardsByKind({ audience: 'visitor', founding: null, only: houseCardCanFill })).toEqual({ plan: ['business', 'firstClass'], deal: ['yearly', 'trial', 'gift'], feature: [] });
+  });
+
   it('has a card for each of the shop’s products', () => {
     const products = SHOP.filter((key) => key !== 'gift').map((key) => HOUSE_CARDS[key].to());
     expect(products).toEqual(SHOP_PRODUCTS.map((product) => `/shop/${product.key}`));
+  });
+});
+
+describe('houseCardFor with `only`', () => {
+  it('deals only the cards a box can show, skipping the kinds left with none', () => {
+    for (const audience of HOUSE_AUDIENCES) {
+      for (const cards of galleries(audience, { n: 6, count: 200, only: houseCardCanFill })) {
+        for (const card of cards) expect(HOUSE_FILL_CARDS).toContain(card);
+      }
+    }
+    // An owner's shop kind is the gift alone, their play and try kinds none
+    const owner = galleries('owner', { n: 6, count: 200, only: houseCardCanFill }).flat();
+    expect(new Set(owner)).toEqual(new Set(['gift', 'founding', 'firstClass']));
   });
 });
 
@@ -167,29 +190,46 @@ describe('houseCardWords and houseCardHref', () => {
   it('names each card as ours, from the plans’ own numbers', () => {
     expect(houseCardWords('business')).toEqual({
       stamp: 'Business',
-      title: '200 photos a country',
-      line: 'Not 30, your originals kept, no ads for you',
-      label: 'From My Planet View: 200 photos a country. Not 30, your originals kept, no ads for you. See the plans',
+      hook: 'More room for every trip',
+      info: 'Business keeps up to 200 photos of every country on your map, with your full-size originals.',
+      points: [
+        '200 photos of each country, instead of 30',
+        'Your full-size originals, untouched, for posters and canvases',
+        'No ad cards for you, on any map',
+        'Postcards of landmarks, and of your own photos',
+      ],
+      cta: 'Upgrade now',
+      label:
+        'From My Planet View: More room for every trip. Business keeps up to 200 photos of every country on your map, with your full-size originals. 200 photos of each country, instead of 30. Your full-size originals, untouched, for posters and canvases. No ad cards for you, on any map. Postcards of landmarks, and of your own photos. Upgrade now',
     });
-    expect(houseCardWords('firstClass')).toMatchObject({ stamp: 'First Class', title: 'Videos of your trips too', line: '1,000 photos and 20 videos a country' });
-    expect(houseCardWords('trial')).toMatchObject({ stamp: 'Deal', title: '30 days free', line: 'Try Business or First Class first' });
-    expect(houseCardWords('shopMug').label).toBe('From My Planet View: Your photo on a mug. All the way round, or on each side. See the mug');
+    expect(houseCardWords('firstClass')).toMatchObject({ stamp: 'First Class', hook: 'Add the videos of your trips', info: '1,000 photos and 20 videos a country, and no ads on your maps for anyone.' });
+    expect(houseCardWords('trial')).toMatchObject({ stamp: 'Deal', hook: '30 days free', cta: 'Sign up free' });
+    expect(houseCardWords('shopMug').label).toMatch(/^From My Planet View: Your travels with every cup of tea\. .* Shop mugs$/);
     for (const audience of HOUSE_AUDIENCES) {
       for (const key of Object.keys(HOUSE_CARDS)) expect(houseCardWords(key, { audience }).label).toMatch(/^From My Planet View: /);
     }
   });
 
+  it('ends each sentence of a name once: no full stop after a question', () => {
+    expect(houseCardWords('dailyGame').label).toMatch(/^From My Planet View: Can you guess today’s landmark\? A new landmark every day\./);
+    for (const key of Object.keys(HOUSE_CARDS)) expect(houseCardWords(key).label).not.toMatch(/[?!.]\./);
+  });
+
   it('works out the months free from the prices in the currency shown', () => {
     for (const currency of ['GBP', 'USD', 'EUR', 'CAD', 'AUD']) {
-      expect(houseCardWords('yearly', { currency })).toMatchObject({ stamp: 'Deal', title: 'About four months free', line: 'Paying yearly for Business or First Class' });
+      expect(houseCardWords('yearly', { currency })).toMatchObject({ stamp: 'Deal', hook: 'About four months free' });
     }
+    expect(houseCardWords('yearly', { currency: 'USD' }).info).toBe('Pay yearly and Business is $59.99 a year, not $95.88. First Class saves the same way.');
   });
 
   it('asks someone signed out to make a free map for anything needing an account', () => {
-    expect(houseCardWords('passport', { audience: 'visitor' }).label).toBe(`From My Planet View: Your passport. A stamp for every country. ${JOIN_ACTION}`);
-    expect(houseCardWords('passport', { audience: 'member' }).label).toBe('From My Planet View: Your passport. A stamp for every country. Open your passport');
-    expect(houseCardWords('dailyGame', { audience: 'visitor' }).label).toMatch(/Play the daily landmark$/);
-    expect(houseCardWords('ownMap', { audience: 'visitor' }).label).toBe(`From My Planet View: Your own world map. Your travel photos on the countries you’ve been to. ${JOIN_ACTION}`);
+    const passport = 'From My Planet View: A passport stamp for every country. Your map fills a passport with a stamp for each place you’ve been.';
+    expect(houseCardWords('passport', { audience: 'visitor' }).label).toBe(`${passport} ${JOIN_ACTION}`);
+    expect(houseCardWords('passport', { audience: 'member' }).label).toBe(`${passport} Open your passport`);
+    expect(houseCardWords('dailyGame', { audience: 'visitor' }).label).toMatch(/Play now$/);
+    expect(houseCardWords('ownMap', { audience: 'visitor' }).label).toBe(
+      `From My Planet View: Make a map like this of your own. Mark the countries you’ve been to and keep your travel photos on them. Free, with nothing to install. ${JOIN_ACTION}`,
+    );
   });
 
   it('opens the owner’s map’s own page for a part of it, a member’s own map’s page, or the sign-up page for a visitor', () => {
@@ -218,9 +258,11 @@ describe('houseCardWords and houseCardHref', () => {
     const visitor = (key) => houseCardHref(key, { mapId: 'm1', audience: 'visitor' });
     for (const key of ['ownMap', 'compare', 'challenges', ...TRIED_PARTS]) expect(visitor(key)).toBe('/sign-up');
     expect(visitor('dailyGame')).toBe('/daily-landmark-game');
-    expect(visitor('trial')).toBe('/pricing');
+    expect(visitor('trial')).toBe('/sign-up');
     expect(visitor('gift')).toBe('/gifts');
-    expect(visitor('founding')).toBe('/pricing');
+    // A plan: signing up with it chosen
+    expect(visitor('founding')).toBe('/sign-up?plan=business');
+    expect(visitor('firstClass')).toBe('/sign-up?plan=first-class');
   });
 });
 
@@ -234,13 +276,14 @@ describe('houseCardDay', () => {
 describe('foundingCardWords', () => {
   it('names Business’s founding price in the currency shown, and the places left', () => {
     expect(foundingCardWords(FOUNDING, 'USD')).toEqual({
-      title: 'Founding members’ price',
-      price: 'Business $5.99 a month',
-      left: '112 of 250 places left',
-      label: 'From My Planet View: the founding members’ price, Business for $5.99 a month, 112 of 250 places left. See the plans',
+      stamp: 'Founding',
+      hook: 'Founding members’ price',
+      info: 'Business for $5.99 a month, yours for as long as you keep paying. 112 of 250 places left.',
+      cta: 'Upgrade now',
+      label: 'From My Planet View: Founding members’ price. Business for $5.99 a month, yours for as long as you keep paying. 112 of 250 places left. Upgrade now',
     });
     // Another currency than the offer's: from the price table
-    expect(foundingCardWords(FOUNDING, 'GBP').price).toBe('Business £4.49 a month');
+    expect(foundingCardWords(FOUNDING, 'GBP').info).toMatch(/^Business for £4\.49 a month,/);
   });
 });
 
@@ -256,14 +299,13 @@ describe('loadFoundingOffer', () => {
 });
 
 describe('the cards’ pictures', () => {
-  it('are stand-ins until the site’s own pictures are taken (docs/design/SITE-PICTURES.md)', () => {
-    expect(FOUNDING_CARD_PICTURE.temporary).toBe(true);
-    expect(FOUNDING_CARD_PICTURE.webp).toMatch(/founding-temp-480\.webp/);
-    expect(FOUNDING_CARD_PICTURE.avif).toMatch(/founding-temp-480\.avif/);
+  it('are each card’s own, named after it (docs/design/SITE-PICTURES.md)', () => {
+    expect(FOUNDING_CARD_PICTURE.webp).toMatch(/founding-480.webp/);
+    expect(FOUNDING_CARD_PICTURE.avif).toMatch(/founding-480.avif/);
     for (const [key, card] of Object.entries(HOUSE_CARDS)) {
-      expect(card.picture.temporary).toBe(true);
-      expect(card.picture.webp).toMatch(new RegExp(`${key}-temp-480\\.webp`));
-      expect(card.picture.avif).toMatch(new RegExp(`${key}-temp-480\\.avif`));
+      expect(card.picture.temporary).toBeUndefined();
+      expect(card.picture.webp).toMatch(new RegExp(`/${key}-480\\.webp`));
+      expect(card.picture.avif).toMatch(new RegExp(`/${key}-480\\.avif`));
     }
   });
 });

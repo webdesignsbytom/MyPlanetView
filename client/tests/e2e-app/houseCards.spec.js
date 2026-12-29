@@ -8,12 +8,14 @@ import { test, expect, MOCK_STORE_KEY, HOME_SHARE_CODE, openMap, openTool, mapRe
 // (one after every 12). The fixtures leave no founding places, so the plan card is Business's or
 // First Class's. Which card a slot shows is picked from the gallery's name and the day, so the
 // tests check each card is one of ours for who's looking, not which.
+// Since 29 Dec 2026 a country's and a trip's galleries give our advert a box of whole rows of photos
+// (docs/adverts/PLACEMENTS.md section 3), filled by the cards drawn to fit any box
+// (HOUSE_FILL_CARDS): until the others are redrawn, only those.
 
 const HOUSE_CARD = '[data-house-card]';
-const TRY_CARDS = ['passport', 'bucketList', 'scrapbook', 'trips', 'import'];
-const SHOP_CARDS = ['shopPoster', 'shopFramed', 'shopCanvas', 'shopMug', 'shopPostcard', 'gift'];
-// What someone signed out may be shown (houseCardsByKind's `visitor`)
-const VISITOR_CARDS = ['business', 'firstClass', 'yearly', 'trial', 'gift', 'ownMap', 'dailyGame', 'compare', 'challenges', ...TRY_CARDS];
+// The cards drawn to fit a box an owner gets (no founding places here) and someone signed out gets
+const OWNER_FILL_CARDS = ['gift', 'business', 'firstClass'];
+const VISITOR_FILL_CARDS = ['business', 'firstClass', 'yearly', 'trial', 'gift'];
 
 /** Change the saved demo data, then load the page again so mock mode reads it. */
 async function editStore(page, edit, arg) {
@@ -28,9 +30,13 @@ async function editStore(page, edit, arg) {
   await page.reload();
 }
 
-/** No partner offers, `more` more photos of France, the home map's link on, and the test user on Economy unless `paying`. */
+/**
+ * No partner offers, `more` more photos of France (on the Eiffel Tower's trip), the home map's link on,
+ * and the test user on Economy unless `paying`. Gives the trip's id.
+ */
 async function economyWithNoOffers(page, { paying = false, more = 10 } = {}) {
   await openMap(page);
+  const tripId = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).photos.find((p) => p.id === 'photo-eiffel').tripId, MOCK_STORE_KEY);
   await editStore(
     page,
     (db, { keepPlan, extra }) => {
@@ -45,7 +51,11 @@ async function economyWithNoOffers(page, { paying = false, more = 10 } = {}) {
     { keepPlan: paying, extra: more },
   );
   await mapReady(page);
+  return tripId;
 }
+
+/** A box's size and place on the page. */
+const boxOf = (locator) => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
 
 // A country's ticket heads its photos "Album"
 const photoGallery = (panel) => panel.getByRole('region', { name: 'Album' }).getByRole('list').first();
@@ -71,22 +81,34 @@ async function showAllPhotos(panel) {
 }
 
 test.describe('Our own cards among the photos', () => {
-  test('a free member’s gallery has one of our own cards in every ad slot, marked as ours, opening its page', async ({ page }) => {
+  test('a free member’s country gallery has one of our adverts in every slot, filling its box: the full row, two rows of photos tall', async ({ page }) => {
     // 25 photos: a slot after the 12th and the 24th
     await economyWithNoOffers(page, { more: 22 });
     const panel = await openFrance(page);
     await showAllPhotos(panel);
+    const slots = photoGallery(panel).locator('li[data-house-slot="country"]');
+    await expect(slots).toHaveCount(2);
+    await expect(panel.locator('[data-offer-slot]')).toHaveCount(2);
     const cards = panel.locator(HOUSE_CARD);
     await expect(cards).toHaveCount(2);
-    await expect(panel.locator('[data-offer-slot]')).toHaveCount(2);
-    const keys = await cards.evaluateAll((all) => all.map((card) => card.dataset.houseCard));
-    // Two slots: one of them the shop's (half an owner's turns), the other another kind
-    expect(keys.filter((key) => SHOP_CARDS.includes(key))).toHaveLength(1);
     for (const card of await cards.all()) {
+      expect(OWNER_FILL_CARDS).toContain(await card.getAttribute('data-house-card'));
       await expect(card).toHaveAttribute('aria-label', /^From My Planet View: /);
-      await expect(card.locator('[data-house-stamp]')).not.toHaveText(/^(Ad|Founding)$/);
+      await expect(card).toHaveAttribute('data-fill-layout', /^(column|row|strip)$/);
     }
     await expect(panel.getByRole('link', { name: /^Ad: / })).toHaveCount(0);
+
+    // The box: the gallery's width, two of its photos tall (no gap between them)
+    const slot = slots.first();
+    await slot.scrollIntoViewIfNeeded();
+    const [box, list, photo] = await Promise.all([boxOf(slot), boxOf(photoGallery(panel)), boxOf(photoGallery(panel).locator('li:not([data-offer-slot])').first())]);
+    expect(Math.abs(box.width - list.width)).toBeLessThan(2);
+    expect(Math.abs(box.height - 2 * photo.height)).toBeLessThan(3);
+    // The advert fills it
+    const card = await boxOf(slot.locator(HOUSE_CARD));
+    expect(Math.abs(card.width - box.width)).toBeLessThan(2);
+    expect(Math.abs(card.height - box.height)).toBeLessThan(2);
+
     const first = cards.first();
     const href = await first.getAttribute('href');
     await first.click();
@@ -94,23 +116,34 @@ test.describe('Our own cards among the photos', () => {
     await expect(page.locator('main#main-content h1')).toBeVisible();
   });
 
-  test('once every part of the map has been opened in this browser, no card is one to try', async ({ page }) => {
-    await economyWithNoOffers(page, { more: 22 });
-    for (const path of ['/passport', '/bucket-list', '/scrapbook', '/trips', '/import']) {
-      await page.goto(path);
-      await expect(page.locator('main#main-content')).toBeVisible();
+  test('a free member’s trip page gives our advert half the row, four rows tall, photos beside it; on a phone the full row @phone', async ({ page }) => {
+    const tripId = await economyWithNoOffers(page, { more: 22 });
+    await page.goto(`/trips/${tripId}`);
+    const gallery = page.getByRole('region', { name: /^(Album|Photos)$/ }).getByRole('list').first();
+    const slot = gallery.locator('li[data-house-slot="trip"]').first();
+    await expect(slot.locator(HOUSE_CARD)).toHaveAttribute('data-fill-layout', /^(column|row|strip)$/, { timeout: 15_000 });
+    expect(OWNER_FILL_CARDS).toContain(await slot.locator(HOUSE_CARD).getAttribute('data-house-card'));
+    await slot.scrollIntoViewIfNeeded();
+    const [box, list] = await Promise.all([boxOf(slot), boxOf(gallery)]);
+    const photos = gallery.locator('li:not([data-offer-slot])');
+    const photo = await boxOf(photos.first());
+    if (page.viewportSize().width < 768) {
+      // A phone: the full row
+      expect(Math.abs(box.width - list.width)).toBeLessThan(2);
+      return;
     }
-    const tried = await page.evaluate(() => JSON.parse(localStorage.getItem('mpv:triedParts')));
-    expect(new Set(tried)).toEqual(new Set(TRY_CARDS));
-    await openMap(page);
-    const panel = await openFrance(page);
-    await showAllPhotos(panel);
-    const cards = panel.locator(HOUSE_CARD);
-    await expect(cards).toHaveCount(2);
-    for (const key of await cards.evaluateAll((all) => all.map((card) => card.dataset.houseCard))) expect(TRY_CARDS).not.toContain(key);
+    // Half the row (three of six photos), four photos tall
+    expect(box.width / list.width).toBeGreaterThan(0.45);
+    expect(box.width / list.width).toBeLessThan(0.55);
+    expect(box.height / photo.height).toBeGreaterThan(3.9);
+    expect(box.height / photo.height).toBeLessThan(4.2);
+    // The photo after it sits beside it, in its first row
+    const beside = await boxOf(slot.locator('xpath=following-sibling::li[1]'));
+    expect(Math.abs(beside.top - box.top)).toBeLessThan(2);
+    expect(beside.left).toBeGreaterThanOrEqual(box.right - 1);
   });
 
-  test('someone signed out on a free map’s share link gets the plans, deals and features, to sign up', async ({ page }) => {
+  test('someone signed out on a free map’s share link gets the plans and deals, to sign up', async ({ page }) => {
     await economyWithNoOffers(page);
     await signOut(page);
     await goInApp(page, `/shared/${HOME_SHARE_CODE}`);
@@ -119,15 +152,12 @@ test.describe('Our own cards among the photos', () => {
     const card = panel.locator(HOUSE_CARD);
     await expect(card).toHaveCount(1);
     const key = await card.getAttribute('data-house-card');
-    expect(VISITOR_CARDS).toContain(key);
+    expect(VISITOR_FILL_CARDS).toContain(key);
     await expect(card).toHaveAttribute('aria-label', /^From My Planet View: /);
-    // Never the owner's shop prints
-    expect(SHOP_CARDS.filter((k) => k !== 'gift')).not.toContain(key);
-    // Anything needing an account opens the sign-up page
-    if (['ownMap', 'compare', 'challenges', ...TRY_CARDS].includes(key)) {
-      await expect(card).toHaveAttribute('href', '/sign-up');
-      await expect(card).toHaveAttribute('aria-label', /Make your free map$/);
-    }
+    // A plan opens the sign-up page with it chosen, the free trial the sign-up page
+    if (key === 'business') await expect(card).toHaveAttribute('href', '/sign-up?plan=business');
+    if (key === 'firstClass') await expect(card).toHaveAttribute('href', '/sign-up?plan=first-class');
+    if (key === 'trial') await expect(card).toHaveAttribute('href', '/sign-up');
   });
 
   test('a paying member sees none of our cards', async ({ page }) => {

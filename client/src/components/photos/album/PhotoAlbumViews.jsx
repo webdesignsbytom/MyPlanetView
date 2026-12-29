@@ -30,7 +30,9 @@ const addedHeadings = (sort, now) => (sort === 'addedOldest' ? addedMonthHeading
  * chosen view (Newest added's AlbumGallery, AlbumDateView, AlbumFolderView with `trips`, or
  * AlbumTagView). Every gallery plays chosen photos (`onPlay`), makes a slideshow of them
  * (`showMapId`) or tags them (`canTag`), where given; `editor` (an editor of the map) words the
- * folders' empty pages for one. `photosVersion` going up fetches the lists again.
+ * folders' empty pages for one. `photosVersion` going up fetches the lists again. `adverts`
+ * (`{ every, slotKey, mapId }`, the map's): our adverts among every gallery's photos; none in the
+ * album opened to choose photos.
  */
 function PhotoAlbumViews({
   photoSource,
@@ -43,6 +45,7 @@ function PhotoAlbumViews({
   onPlay = null,
   showMapId = null,
   canTag = false,
+  adverts = null,
   children,
 }) {
   const [view, setView] = useState(keptAlbumView);
@@ -82,6 +85,7 @@ function PhotoAlbumViews({
     canTag,
     tags: tags ?? [],
     onTagged: tagsChanged,
+    adverts,
   };
 
   const viewPicker = <AlbumViewSelect value={view} onChange={chooseView} />;
