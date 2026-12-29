@@ -9,8 +9,12 @@ import { loadCountryIndex, loadCountryPage } from '@/utils/countries/countryPage
 import { guideQuestions } from '@/utils/countries/countriesIndexWords';
 import { headings, onlyMain, renderPage } from '../renderPage';
 
-// The guides' partner cards and Travel Desk ask for the offers: none here
-vi.mock('@/hooks/useOffers', () => ({ default: () => ({ offers: [], loading: false, error: null }) }));
+// The guides' partner cards and Travel Desk ask for the offers: one general offer for the desk
+// here, so the banner shows (it's hidden while there are none) with no cards
+vi.mock('@/hooks/useOffers', () => {
+  const offers = [{ id: 'desk', partner: 'Partner', kind: 'INSURANCE', title: 'Cover', blurb: '', countryCode: null, placements: ['TRAVEL_DESK'], imageKey: null, weight: 1 }];
+  return { default: () => ({ offers, loading: false, error: null }) };
+});
 
 // The real content, as the build loads it with the page (drafts too, as on the dev server)
 describe('CountriesIndexPage', { timeout: 20000 }, () => {

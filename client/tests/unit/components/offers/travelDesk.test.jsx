@@ -2,6 +2,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import TravelDesk from '@/components/offers/TravelDesk';
 import TravelDeskDialog from '@/components/offers/TravelDeskDialog';
 import TravelDeskShelf from '@/components/offers/TravelDeskShelf';
 import TravelDeskWhenToGo from '@/components/offers/TravelDeskWhenToGo';
@@ -175,5 +176,20 @@ describe('TravelDesk', () => {
     // Portalled to the page, outside the button's own tree
     expect(container.querySelector('[role="dialog"]')).toBeNull();
     expect(document.querySelectorAll('a[data-offer-id]').length).toBe(3);
+  });
+});
+
+describe('TravelDesk (the button)', () => {
+  const desk = () => render(<MemoryRouter><TravelDesk countryCodes={['FR']} /></MemoryRouter>);
+
+  // 29 Dec 2026, the user's wish: hidden until there are real partners to fill it
+  it('draws nothing while the desk would be empty, and its button once there’s an offer for the place', () => {
+    useOffers.mockReturnValue({ offers: [], loading: false, error: null });
+    expect(desk().container.innerHTML).toBe('');
+    // Another country's offer and a gallery card don't count
+    useOffers.mockReturnValue({ offers: [OFFERS[3], OFFERS[4]], loading: false, error: null });
+    expect(desk().container.innerHTML).toBe('');
+    useOffers.mockReturnValue({ offers: [OFFERS[0]], loading: false, error: null });
+    expect(desk().getByText('Travel Desk').closest('button')).toBeTruthy();
   });
 });

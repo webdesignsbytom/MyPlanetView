@@ -65,7 +65,8 @@ const STATUS_ICONS = { PLANNED: FiClock, ACTIVE: FiNavigation, COMPLETED: FiChec
 // Dec 2026, the user's wish: "a new page for all trips. That we go to if we click the button on the
 // individual trip page").
 // `locked`: an editor whose email address isn't verified yet; the note says why the buttons are missing.
-// `travelDesk`: the Travel Desk's button, for everyone (share-link visitors too).
+// `travelDesk`: the Travel Desk's button, for everyone (share-link visitors too); it draws nothing
+// while there are no partner offers for the trip, and the row goes with it when there's no Share.
 // `picture`: one of the trip's photos (hooks/useTripHeroPhoto.js), on a print beside the title from
 // lg, under it before (21 Dec 2026, the user's wish: "a image on the right in the hero taken from the
 // trips photo list, a random one each time"); none while it's editing or there's none.
@@ -209,7 +210,7 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
             {trip.description && !editing ? <p className='max-w-prose whitespace-pre-line'>{trip.description}</p> : null}
           </div>
           {shared ? (
-            <div className='grid grid-flow-col justify-start gap-2' data-trip-actions=''>
+            <div className='grid grid-flow-col justify-start gap-2 empty:hidden' data-trip-actions=''>
               {travelDesk}
               {onShare ? (
                 <Button quiet onClick={onShare}>

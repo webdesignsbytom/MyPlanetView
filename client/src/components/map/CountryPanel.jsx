@@ -704,8 +704,9 @@ function CountryPanel({
           buttons, 15px (19 Dec 2026, the user's wish): each is a button in a span, the dialogs
           they open beside it, so the rule reaches the buttons alone (data-ticket-more-buttons).
           Their two-line labels a little closer, 18px lines (25 Dec 2026, the user's wish), a
-          pixel more room above and below so a one-line button keeps its height. */}
-      <div className='grid gap-2 lg:auto-cols-fr lg:grid-flow-col [&>span>button]:[--btn-size:0.9375rem] [&>span>button]:[--btn-leading:1.125rem] [&>span>button]:[--btn-pad-y:0.4375rem]' data-ticket-more-buttons=''>
+          pixel more room above and below so a one-line button keeps its height. Gone when none of
+          them is there (a viewer, with no partner offers for the place). */}
+      <div className='grid gap-2 empty:hidden lg:auto-cols-fr lg:grid-flow-col [&>span>button]:[--btn-size:0.9375rem] [&>span>button]:[--btn-leading:1.125rem] [&>span>button]:[--btn-pad-y:0.4375rem]' data-ticket-more-buttons=''>
         {!parent && (canEdit || locked) && photoSource?.mapId && photos.photos.length ? (
           <PrintDownload inMapPanel fill scope={{ mapId: photoSource.mapId, country: code }} title={country.name} />
         ) : null}

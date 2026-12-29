@@ -5,9 +5,11 @@ import { MemoryRouter } from 'react-router-dom';
 import TripCountdownTag from '@/components/trips/TripCountdownTag';
 import usePlannedTripPlace from '@/hooks/usePlannedTripPlace';
 import useCountryGuides from '@/hooks/useCountryGuides';
+import useTravelDeskShown from '@/hooks/useTravelDeskShown';
 
 vi.mock('@/hooks/usePlannedTripPlace', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/useCountryGuides', () => ({ default: vi.fn() }));
+vi.mock('@/hooks/useTravelDeskShown', () => ({ default: vi.fn() }));
 vi.mock('@/components/offers/TravelDesk', () => ({
   default: ({ countryCodes, trip }) => <span data-travel-desk={countryCodes.join(',')} data-trip={trip?.tripId} />,
 }));
@@ -26,6 +28,7 @@ describe('TripCountdownTag', () => {
     vi.setSystemTime(new Date(2027, 2, 1, 12));
     usePlannedTripPlace.mockReturnValue(JAPAN);
     useCountryGuides.mockReturnValue([GUIDE]);
+    useTravelDeskShown.mockReturnValue(true);
   });
   afterEach(() => {
     vi.useRealTimers();
@@ -100,6 +103,20 @@ describe('TripCountdownTag', () => {
     useCountryGuides.mockReturnValue([]);
     const { container } = show([trip({ canOpen: false })]);
     expect(container.querySelector('[data-trip-countdown-actions]')).toBeNull();
+  });
+
+  // 29 Dec 2026, the user's wish: no partner desk until there are real partners
+  it('has no desk while it has no offers for the trip, and asks only while the tag shows', () => {
+    useTravelDeskShown.mockReturnValue(false);
+    const { container } = show([trip()]);
+    expect(container.querySelector('[data-travel-desk]')).toBeNull();
+    expect(container.querySelector('[data-trip-countdown-actions]')).not.toBeNull();
+    expect(useTravelDeskShown).toHaveBeenCalledWith(['JP'], { enabled: true });
+    useTravelDeskShown.mockClear();
+    show([trip({ canOpen: false })]);
+    expect(document.querySelectorAll('[data-trip-countdown-actions]')).toHaveLength(1);
+    show([trip({ startDate: '2029-03-13' })]);
+    expect(useTravelDeskShown).toHaveBeenLastCalledWith(['JP'], { enabled: false });
   });
 
   it('has no desk or month line while the place is unknown', () => {

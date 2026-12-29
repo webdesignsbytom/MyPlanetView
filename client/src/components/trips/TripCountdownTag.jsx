@@ -8,6 +8,7 @@ import TravelDesk from '@/components/offers/TravelDesk';
 import usePlannedTripPlace from '@/hooks/usePlannedTripPlace';
 import useCountryGuides from '@/hooks/useCountryGuides';
 import useNoteClose from '@/hooks/useNoteClose';
+import useTravelDeskShown from '@/hooks/useTravelDeskShown';
 // Constants
 import { tripPath } from '@/utils/constants/routes';
 // Utils
@@ -48,6 +49,8 @@ function TripCountdownTag({ trips }) {
   const place = usePlannedTripPlace(trip, { enabled: shown });
   const countries = useMemo(() => placeCountries(place), [place]);
   const [guide] = useCountryGuides(countries, { enabled: shown && countries.length > 0 });
+  // The desk only when it has offers for the trip (none until real partners join, 29 Dec 2026)
+  const deskShown = useTravelDeskShown(countries, { enabled: shown && countries.length > 0 });
 
   const close = () => {
     if (!shown) return;
@@ -65,7 +68,7 @@ function TripCountdownTag({ trips }) {
   if (!shown) return null;
   const when = whenWords(guide, trip.startDate);
   const canOpen = trip.canOpen !== false;
-  const hasDesk = countries.length > 0;
+  const hasDesk = countries.length > 0 && deskShown;
   // On a phone it's small (19 Dec 2026, the user's report: "really badly designed for phones"):
   // narrower, closer lettering and less room round it, and the Travel Desk a small button on one
   // line, its size set here over the map button's own (`PHONE_DESK`)
