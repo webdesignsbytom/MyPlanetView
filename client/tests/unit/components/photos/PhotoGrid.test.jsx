@@ -421,6 +421,17 @@ describe('PhotoGrid slotKind', () => {
     expect(slots[0].className).not.toContain('col-span-full');
   });
 
+  // 29 Dec 2026, the user: adverts never one under another
+  it('counts the next slot from after the photos beside our advert', () => {
+    slotBox.current = { span: 3, full: false, rows: 4, height: 681, cols: 6 };
+    const { container } = grid({ slotKind: 'trip', photos: photosOf(40), offerSlots: { every: 12, cardAt: house } });
+    const slots = [...container.querySelectorAll('li[data-house-slot="trip"]')];
+    // After the 12th photo, then twelve beside it and twelve more: after the 36th
+    const items = [...container.querySelectorAll('ul > li')];
+    expect(items.indexOf(slots[0])).toBe(12);
+    expect(items.indexOf(slots[1])).toBe(37);
+  });
+
   it('takes the whole row without spanning rows where the box is the full row', () => {
     slotBox.current = { span: 3, full: true, rows: 2, height: 440 };
     const { container } = grid({ slotKind: 'country' });

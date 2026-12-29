@@ -343,7 +343,8 @@ export function keptHistoryPhotos(planned, keepPicture) {
  * One Shots without `who` have them all. `pictureDirs` is where the pictures are (`people` for
  * the showcase's photos of people, `places` for its own pictures of landmarks). `keepPicture`,
  * when given, keeps only the photos whose picture it says yes to (keptHistoryPhotos). `seeds`
- * keep every run the same. `label` names the history in the messages. -> counts of what was
+ * keep every run the same. `label` names the history in the messages. `bestCopy` is the photos' best
+ * copy: ORIGINAL, or PRINT on an Economy map (which keeps no original). -> counts of what was
  * made (`photos: 0` when the photos were skipped), and `made`: the photos, each with its `id`,
  * in the order taken, and `gameLandmarks`: the guess game's rounds, those of its landmarks with a photo.
  */
@@ -357,6 +358,7 @@ export async function seedTravelHistory({
   keepPicture = null,
   seeds = { photos: 1988, positions: 312 },
   label = 'the history',
+  bestCopy = 'ORIGINAL',
 }) {
   const random = seededRandom(seeds.positions);
   const everyone = Object.values(travellerIds);
@@ -503,7 +505,7 @@ export async function seedTravelHistory({
   // The photos
   let made = [];
   if (process.env.STORAGE_PRIVATE_BUCKET) {
-    made = await seedPhotos({ mapId, userId, photos, landmarks, tripIds, pictureDirs, random, splitUk, photoTags: history.photoTags, label });
+    made = await seedPhotos({ mapId, userId, photos, landmarks, tripIds, pictureDirs, random, splitUk, photoTags: history.photoTags, label, bestCopy });
   } else {
     console.log(`⏭️  ${label}: the photos skipped, as STORAGE_PRIVATE_BUCKET isn’t set, so there is nowhere to put them`);
   }
@@ -686,7 +688,7 @@ export async function seedTravelHistory({
 }
 
 // The photos' files and rows. -> the photos made, each with its `id`, in the order taken
-async function seedPhotos({ mapId, userId, photos, landmarks, tripIds, pictureDirs, random, splitUk, photoTags, label }) {
+async function seedPhotos({ mapId, userId, photos, landmarks, tripIds, pictureDirs, random, splitUk, photoTags, label, bestCopy = 'ORIGINAL' }) {
   const pictures = await picturesFinder(pictureDirs);
   const candidates = [...landmarks.values()];
   const now = Date.now();
@@ -707,7 +709,7 @@ async function seedPhotos({ mapId, userId, photos, landmarks, tripIds, pictureDi
   const variants = [];
   await inBatches(made, UPLOAD_AT_ONCE, async (photo) => {
     const { thumb, display } = await pictures(photo.slug);
-    const files = { THUMB: thumb, DISPLAY: display, ORIGINAL: display };
+    const files = { THUMB: thumb, DISPLAY: display, [bestCopy]: display };
     for (const [size, file] of Object.entries(files)) {
       const key = buildPhotoKey({ mapId, photoId: photo.id, size, contentType: CONTENT_TYPE });
       await putPrivateObject({ key, body: file.body, contentType: CONTENT_TYPE });
@@ -761,6 +763,6 @@ async function seedPhotos({ mapId, userId, photos, landmarks, tripIds, pictureDi
   });
   await createManyInChunks(prisma.photoLandmark, matches);
 
-  console.log(`✅ ${label}: ${made.length} photos (THUMB, DISPLAY, ORIGINAL; files in the private bucket under ${PHOTO_PREFIX}${mapId}/)`);
+  console.log(`✅ ${label}: ${made.length} photos (THUMB, DISPLAY, ${bestCopy}; files in the private bucket under ${PHOTO_PREFIX}${mapId}/)`);
   return made;
 }

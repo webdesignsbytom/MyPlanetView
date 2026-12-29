@@ -21,6 +21,7 @@ import { seedPlans } from './seed/plans.js';
 import { seedDemoVideos } from './seed/videos.js';
 import { seedHeavyTraveller } from './seed/heavyTraveller.js';
 import { seedDemoChallenge } from './seed/challenges.js';
+import { seedEconomyTraveller } from './seed/economyTraveller.js';
 
 async function seed() {
   assertNotProduction();
@@ -60,6 +61,9 @@ async function seed() {
   // The heavy traveller: a First Class map with dozens of trips and hundreds of photos
   // (traveller@gmail.com; its photos skipped without a private bucket)
   await seedHeavyTraveller();
+  // The Economy traveller: a free map full to the plan's limits, with challenges and a Vs group
+  // shared with the accounts above (economy@gmail.com; its photos skipped without a private bucket)
+  await seedEconomyTraveller();
   await seedContactForms();
   await seedExampleOffers();
   // A demo friends challenge between two seeded accounts

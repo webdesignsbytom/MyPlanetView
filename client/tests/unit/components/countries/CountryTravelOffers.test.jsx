@@ -62,11 +62,12 @@ describe('CountryTravelOffers', () => {
 
   it('says what the offers are and has the Travel Desk once the desk has an offer, with no cards', async () => {
     getOffers.mockResolvedValue(DESK_ONLY);
-    const { container, getByText } = show();
+    const { container, getByText, findByText } = show();
     await waitFor(() => expect(heading(container)).not.toBeNull());
     expect(heading(container).textContent).toBe('Plan your trip');
     expect(container.textContent).toContain('travel insurance for France, from our travel partners');
-    expect(getByText('Travel Desk').closest('button')).toBeTruthy();
+    // The desk's button asks for the offers itself, so it can come a moment after the banner
+    expect((await findByText('Travel Desk')).closest('button')).toBeTruthy();
     expect(getByText(PARTNER_OFFERS_NOTE)).toBeTruthy();
     expect(cards(container)).toEqual([]);
   });

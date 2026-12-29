@@ -13,6 +13,7 @@ import useHouseSlotBox from '@/hooks/useHouseSlotBox';
 // Utils
 import { photoGridGap } from '@/utils/photos/photoTile';
 import { photosAround } from '@/utils/photos/photosAround';
+import { photosBeside, slotsAtRowEnds } from '@/utils/plans/houseSlotBox';
 
 // The drag-to-rearrange grid (and dnd-kit) download only when an editor rearranges;
 // pointing at or focusing the button starts it early
@@ -86,7 +87,13 @@ function PhotoGrid({
     onMove(photoId, afterId).catch((err) => setMoveError(err.friendlyMessage || 'That move could not be saved.'));
   };
 
-  // The plain grid, with its offer cards unless it stands in for the rearranging one
+  // The plain grid, with its offer cards unless it stands in for the rearranging one: a slot after
+  // every `every` photos, at a row's end; where our advert takes part of the row (`slotKind`), the
+  // photos beside it don't count towards the next (the user, 29 Dec 2026)
+  const every = showArranging || heading ? null : offerSlots?.every;
+  const cardFor = (slot, index) => offerSlots.cardAt(slot, photosAround(photos, index, every));
+  const besideOf = (slot, index) => (slotKind && cardFor(slot, index)?.house ? photosBeside(slotBox) : 0);
+  const slotsAfter = slotsAtRowEnds({ sizes: [photos.length], every, cols: slotKind ? slotBox?.cols : 0, besideOf });
   const tiles = [];
   const tilesBeforeArranging = [];
   photos.forEach((photo, index) => {
@@ -98,12 +105,8 @@ function PhotoGrid({
     );
     tiles.push(tile);
     tilesBeforeArranging.push(tile);
-    const every = showArranging || heading ? null : offerSlots?.every;
-    if (!every || (index + 1) % every !== 0) return;
-    const slot = (index + 1) / every - 1;
-    const card = offerSlots.cardAt(slot, photosAround(photos, index, every));
     // An advert's slot (GallerySlot): our own advert filling its box, or a travel offer's cell
-    tiles.push(<GallerySlot key={`slot-${slot}`} card={card} slot={slot} slotKind={slotKind} box={slotBox} />);
+    for (const slot of slotsAfter.get(index) ?? []) tiles.push(<GallerySlot key={`slot-${slot}`} card={cardFor(slot, index)} slot={slot} slotKind={slotKind} box={slotBox} />);
   });
 
   const gap = photoGridGap(plain);

@@ -54,6 +54,13 @@ async function economyWithNoOffers(page, { paying = false, more = 10 } = {}) {
   return tripId;
 }
 
+/** The adverts in `slots` (two at least) are a row of photos apart, at least `rowHeight`, never one under another. */
+async function expectApart(slots, rowHeight) {
+  await expect(slots.nth(1)).toBeAttached();
+  const [first, second] = await Promise.all([slots.nth(0), slots.nth(1)].map((slot) => slot.evaluate((el) => el.getBoundingClientRect().toJSON())));
+  expect(second.top - first.bottom).toBeGreaterThan(rowHeight - 2);
+}
+
 /** A box's size and place on the page. */
 const boxOf = (locator) => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
 
@@ -117,7 +124,7 @@ test.describe('Our own cards among the photos', () => {
   });
 
   test('a free member’s trip page gives our advert half the row, four rows tall, photos beside it; on a phone the full row @phone', async ({ page }) => {
-    const tripId = await economyWithNoOffers(page, { more: 22 });
+    const tripId = await economyWithNoOffers(page, { more: 40 });
     await page.goto(`/trips/${tripId}`);
     const gallery = page.getByRole('region', { name: /^(Album|Photos)$/ }).getByRole('list').first();
     const slot = gallery.locator('li[data-house-slot="trip"]').first();
@@ -141,6 +148,71 @@ test.describe('Our own cards among the photos', () => {
     const beside = await boxOf(slot.locator('xpath=following-sibling::li[1]'));
     expect(Math.abs(beside.top - box.top)).toBeLessThan(2);
     expect(beside.left).toBeGreaterThanOrEqual(box.right - 1);
+    // The next comes twelve photos after the ones beside it, never straight under it (the user, 29 Dec 2026)
+    const more = page.getByRole('button', { name: 'Show more photos' });
+    for (let i = 0; i < 5 && (await more.isVisible()); i++) {
+      const drawn = await gallery.locator('li').count();
+      await more.click();
+      await expect.poll(() => gallery.locator('li').count()).toBeGreaterThan(drawn);
+    }
+    await expectApart(gallery.locator('li[data-house-slot="trip"]'), photo.height);
+  });
+
+  test('a free member’s photo album has our advert starting a row: half of it on a computer, the photos beside it; on a phone the full row @phone', async ({ page }) => {
+    await economyWithNoOffers(page, { more: 60 });
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    const slot = album.locator('li[data-house-slot="album"]').first();
+    await expect(slot.locator(HOUSE_CARD)).toHaveAttribute('data-fill-layout', /^(column|row|strip)$/, { timeout: 15_000 });
+    expect(OWNER_FILL_CARDS).toContain(await slot.locator(HOUSE_CARD).getAttribute('data-house-card'));
+    await slot.scrollIntoViewIfNeeded();
+    const [box, list] = await Promise.all([boxOf(slot), boxOf(slot.locator('xpath=..'))]);
+    // From the row's start
+    expect(Math.abs(box.left - list.left)).toBeLessThan(2);
+    if (page.viewportSize().width < 768) {
+      expect(Math.abs(box.width - list.width)).toBeLessThan(2);
+      return;
+    }
+    // Half its photos across, rounded down (two of five, three of six; the album fits as many as it can)
+    const across = await slot.locator('xpath=..').evaluate((ul) => getComputedStyle(ul).gridTemplateColumns.split(' ').length);
+    const tile = await boxOf(slot.locator('xpath=..').locator('li:not([data-offer-slot])').first());
+    expect(Math.abs(box.width - Math.floor(across / 2) * tile.width)).toBeLessThan(3);
+    const beside = await boxOf(slot.locator('xpath=following-sibling::li[1]'));
+    expect(Math.abs(beside.top - box.top)).toBeLessThan(2);
+    await expectApart(slot.locator('xpath=..').locator('li[data-house-slot="album"]'), tile.height);
+    // While choosing photos, none
+    await album.getByRole('button', { name: 'Choose photos' }).click();
+    await expect(album.locator('li[data-offer-slot]')).toHaveCount(0);
+  });
+
+  test('a free member’s album, by country, has our advert at the end of the second row of cards @phone', async ({ page }) => {
+    await openMap(page);
+    await editStore(page, (db) => {
+      db.offers = [];
+      db.subscriptions = db.subscriptions.filter((s) => s.userId !== 'mock-user');
+      const eiffel = db.photos.find((p) => p.id === 'photo-eiffel');
+      ['ES', 'PT', 'DE', 'NL', 'BE', 'AT', 'CH', 'GR', 'HR', 'CZ', 'PL', 'HU'].forEach((code, i) => db.photos.push({ ...eiffel, id: `photo-card-${i}`, countryCode: code, tripId: null, landmarks: [], countryPosition: 3000 + i }));
+    });
+    await mapReady(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await album.getByRole('combobox', { name: 'Show the photos' }).selectOption({ label: 'By country' });
+    const cards = album.locator('[data-album-cards]');
+    const slot = cards.locator('li[data-house-slot="cards"]').first();
+    await expect(slot.locator(HOUSE_CARD)).toHaveAttribute('data-fill-layout', /^(column|row|strip)$/, { timeout: 15_000 });
+    const across = await cards.evaluate((ul) => getComputedStyle(ul).gridTemplateColumns.split(' ').length);
+    const before = await slot.evaluate((li) => [...li.parentElement.children].indexOf(li));
+    await slot.scrollIntoViewIfNeeded();
+    const [box, card] = await Promise.all([boxOf(slot), boxOf(cards.locator('li:not([data-offer-slot])').first())]);
+    if (page.viewportSize().width < 768) {
+      // One card wide, two tall, after the third card
+      expect(before).toBe(3);
+      expect(Math.abs(box.width - card.width)).toBeLessThan(2);
+      expect(box.height).toBeGreaterThan(2 * card.height);
+      return;
+    }
+    // Two cards wide, one tall, ending the second row
+    expect(before).toBe(2 * across - 2);
+    expect(box.width).toBeGreaterThan(2 * card.width);
+    expect(Math.abs(box.height - card.height)).toBeLessThan(2);
   });
 
   test('someone signed out on a free map’s share link gets the plans and deals, to sign up', async ({ page }) => {

@@ -81,10 +81,14 @@ describe('useGalleryOffers', () => {
     expect(offerClickUrl.mock.calls.at(-1)[1].placement).toBe('SLIDESHOW');
   });
 
-  it('has no card when no offer fits the placement', async () => {
+  // 29 Dec 2026, the user: no empty ad slots, our own card where no partner offer fits
+  it('gives the slot to our own card when no offer fits the placement', async () => {
     getOffers.mockResolvedValue([offer('desk', { placements: ['TRAVEL_DESK'] })]);
     const { result } = renderHook(() => useGalleryOffers({ every: 12, slotKey: 's', plannedTrip: null }));
     await waitFor(() => expect(result.current).not.toBeNull());
-    expect(result.current.cardAt(0)).toBeNull();
+    const card = result.current.cardAt(0);
+    expect(card.house).toEqual(expect.any(String));
+    expect(card.offer).toBeUndefined();
+    expect(card.placement).toBe('GALLERY');
   });
 });

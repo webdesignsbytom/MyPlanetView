@@ -111,7 +111,7 @@ Full rules in `docs/API.md` "Access".
 
 ## Seed
 
-The user runs it (`npx prisma db seed`). It wipes every table and refuses `IS_PRODUCTION_DATABASE=true`. Its accounts use the password `12345678` (`user@gmail.com`, `tom@gmail.com` admin, `dev@gmail.com` developer, `business@gmail.com`, `firstclass@gmail.com`, `traveller@gmail.com` the heavy traveller); see `docs/reference/seed-logins.md`. The special accounts in `prisma/seed/data/specialAccounts.js` are First Class for life on every map unless the user says otherwise. Production never gets the seed: `npm run seed:live`.
+The user runs it (`npx prisma db seed`). It wipes every table and refuses `IS_PRODUCTION_DATABASE=true`. Its accounts use the password `12345678` (`user@gmail.com`, `tom@gmail.com` admin, `dev@gmail.com` developer, `business@gmail.com`, `firstclass@gmail.com`, `traveller@gmail.com` the heavy traveller, `economy@gmail.com` a full Economy map); see `docs/reference/seed-logins.md`. The special accounts in `prisma/seed/data/specialAccounts.js` are First Class for life on every map unless the user says otherwise. Production never gets the seed: `npm run seed:live`.
 
 ## Client
 

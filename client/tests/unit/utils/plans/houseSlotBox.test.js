@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { CARD_ADVERT_EVERY, HOUSE_SLOT_KINDS, cardSlotsAfter, houseSlotBox, slotsAtRowEnds } from '@/utils/plans/houseSlotBox';
+import { describe, expect, it, vi } from 'vitest';
+import { CARD_ADVERT_EVERY, HOUSE_SLOT_KINDS, cardSlotsAfter, houseSlotBox, photosBeside, slotsAtRowEnds } from '@/utils/plans/houseSlotBox';
 
 const DESKTOP = { width: 1440, height: 900 };
 const TABLET = { width: 810, height: 1080 };
@@ -64,8 +64,8 @@ describe('slotsAtRowEnds', () => {
   });
 
   it('moves a slot on to the end of its photo’s row where the rows aren’t a multiple (five across)', () => {
-    // The 12th photo is the 2nd of the third row: the slot after the 15th
-    expect(places(slotsAtRowEnds({ sizes: [30], every: 12, cols: 5 }))).toEqual({ 14: [0], 24: [1] });
+    // The 12th photo is the 2nd of the third row: the slot after the 15th, the next 12 photos on
+    expect(places(slotsAtRowEnds({ sizes: [30], every: 12, cols: 5 }))).toEqual({ 14: [0], 29: [1] });
   });
 
   it('counts along the whole gallery under its headings, a heading’s end ending its last row', () => {
@@ -100,5 +100,34 @@ describe('cardSlotsAfter', () => {
   it('has none where there’s no second row to end, or no box yet', () => {
     expect(cardSlotsAfter({ count: 7, cols: 5, span: 2 }).size).toBe(0);
     expect(cardSlotsAfter({ count: 20, cols: 0, span: 2 }).size).toBe(0);
+  });
+});
+
+// 29 Dec 2026, the user: the photos beside a half-row advert don't count towards the next, so
+// adverts never come one under another
+describe('slotsAtRowEnds with photos beside our advert', () => {
+  const places = (after) => Object.fromEntries(after);
+
+  it('counts the next 12 from after the photos beside it (a trip on a computer: twelve beside)', () => {
+    const besideOf = vi.fn(() => 12);
+    expect(places(slotsAtRowEnds({ sizes: [60], every: 12, cols: 6, besideOf }))).toEqual({ 11: [0], 35: [1], 59: [2] });
+    expect(besideOf).toHaveBeenCalledWith(0, 11);
+  });
+
+  it('stops leaving photos out where a heading starts a list of its own', () => {
+    expect(places(slotsAtRowEnds({ sizes: [14, 20], every: 12, cols: 6, besideOf: () => 12 }))).toEqual({ 11: [0], 25: [1] });
+  });
+
+  it('leaves none out for a travel offer’s cell, or an advert across the whole row', () => {
+    expect(places(slotsAtRowEnds({ sizes: [30], every: 12, cols: 6, besideOf: () => 0 }))).toEqual({ 11: [0], 23: [1] });
+  });
+
+  it('knows how many photos fit beside a box', () => {
+    expect(photosBeside({ span: 3, full: false, rows: 4, cols: 6 })).toBe(12);
+    expect(photosBeside({ span: 3, full: false, rows: 4, cols: 4 })).toBe(4);
+    expect(photosBeside({ span: 2, full: false, rows: 3, cols: 5 })).toBe(9);
+    expect(photosBeside({ span: 3, full: true, rows: 2, cols: 3 })).toBe(0);
+    expect(photosBeside(null)).toBe(0);
+    expect(photosBeside({ span: 3, full: false, rows: 4 })).toBe(0);
   });
 });

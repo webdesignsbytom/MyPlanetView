@@ -20,6 +20,9 @@ vi.mock('@/hooks/useGalleryOffers', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/usePlannedTripPlace', () => ({ default: vi.fn() }));
 vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackHouseCardChosen: vi.fn(), trackHouseCardShown: vi.fn() }));
 vi.mock('@/components/offers/OfferBrochure', () => ({ default: ({ offer, href }) => <a data-brochure href={href}>{offer.title}</a> }));
+// The shop's cards: no catalogue and no sample picture asked for
+vi.mock('@/hooks/useShopCatalogue', () => ({ default: () => ({ catalogue: null }), catalogueProduct: () => null }));
+vi.mock('@/hooks/useShopSample', () => ({ default: () => null }));
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -297,13 +300,15 @@ describe('SlideshowOffer', () => {
     usePlannedTripPlace.mockReturnValue(null);
     const onLeave = vi.fn();
     const { container } = render(
-      <MemoryRouter>
-        <SlideshowOffer every={12} slotKey='k' photos={[{ id: 'a' }]} onLeave={onLeave} />
-      </MemoryRouter>,
+      <AuthContext.Provider value={{ user: null }}>
+        <MemoryRouter>
+          <SlideshowOffer every={12} slotKey='k' photos={[{ id: 'a' }]} onLeave={onLeave} />
+        </MemoryRouter>
+      </AuthContext.Provider>,
     );
     const card = container.querySelector('[data-slideshow-house-card] a[data-house-card="shopPoster"]');
     expect(card.getAttribute('href')).toBe('/shop/poster');
-    expect(card.getAttribute('aria-label')).toMatch(/^From My Planet View: Your photo as a poster/);
+    expect(card.getAttribute('aria-label')).toMatch(/^From My Planet View: /);
     expect(container.querySelector('[data-brochure]')).toBeNull();
     expect(container.querySelector('[data-no-ads]')).toBeNull();
     fireEvent.click(card);

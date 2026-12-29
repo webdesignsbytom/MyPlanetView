@@ -20,7 +20,7 @@ import { useAlbumPick } from './albumPick';
 import { ALBUM_CHOOSE_MAX, keepAlbumLayout, keepAlbumSort, keptAlbumLayout, keptAlbumSort, sortChoices, sortFilters } from '@/utils/photos/albumLayout';
 import { photoCountWords } from '@/utils/photos/photoSearch';
 import { photosAround } from '@/utils/photos/photosAround';
-import { slotsAtRowEnds } from '@/utils/plans/houseSlotBox';
+import { photosBeside, slotsAtRowEnds } from '@/utils/plans/houseSlotBox';
 
 // The dialogs for the photos chosen come when they're first wanted
 const ShowMakerDialog = lazy(() => import('@/components/shows/ShowMakerDialog'));
@@ -162,14 +162,16 @@ function AlbumGallery({
       else sections.push({ title: words, key: `${words}-${sections.length}`, photos: [{ photo, index }] });
     });
   }
-  // The advert slots, each at the end of the row its photo is in, so it starts a row
-  const slotsAfter = slotsAtRowEnds({ sizes: heading ? sections.map((section) => section.photos.length) : [photos.photos.length], every, cols: slotBox?.cols });
+  // The advert slots, each at the end of the row its photo is in, so it starts a row; the photos
+  // beside our advert don't count towards the next (the user, 29 Dec 2026)
+  const cardFor = (slot, index) => offerSlots.cardAt(slot, photosAround(photos.photos, index, every));
+  const besideOf = (slot, index) => (cardFor(slot, index)?.house ? photosBeside(slotBox) : 0);
+  const sizes = heading ? sections.map((section) => section.photos.length) : [photos.photos.length];
+  const slotsAfter = slotsAtRowEnds({ sizes, every, cols: slotBox?.cols, besideOf });
   // A photo's cell, and the advert slots after it (`index`: its place in the whole gallery)
   const cells = (photo, index) => [
     item(photo),
-    ...(slotsAfter.get(index) ?? []).map((slot) => (
-      <GallerySlot key={`slot-${slot}`} card={offerSlots.cardAt(slot, photosAround(photos.photos, index, every))} slot={slot} slotKind='album' box={slotBox} />
-    )),
+    ...(slotsAfter.get(index) ?? []).map((slot) => <GallerySlot key={`slot-${slot}`} card={cardFor(slot, index)} slot={slot} slotKind='album' box={slotBox} />),
   ];
 
   const changeSort = (id) => {

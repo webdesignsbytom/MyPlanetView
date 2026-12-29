@@ -238,6 +238,7 @@ describe('AlbumGallery adverts', () => {
   const many = Array.from({ length: 5 }, (_, i) => ({ id: `a${i + 1}`, kind: 'PHOTO', countryCode: 'FR', thumbUrl: `/a${i + 1}.jpg`, addedAt: i < 3 ? today : '2020-03-01T10:00:00Z', takenAt: null }));
   const ADVERTS = { every: 2, slotKey: 'map:m1:album', mapId: 'm1' };
   const slots = (root = document) => [...root.querySelectorAll('li[data-offer-slot]')];
+  const before = (slot) => slot.previousElementSibling.querySelector('[data-album-photo]').getAttribute('data-album-photo');
 
   beforeEach(() => {
     usePhotoPage.mockReturnValue(page({ photos: many }));
@@ -275,6 +276,16 @@ describe('AlbumGallery adverts', () => {
     // Due after a2 (the 2nd of the first row), so after a3; after a4 (the 1st of the second), so after a5, its last
     const shown = slots();
     expect(shown.map((li) => li.previousElementSibling.querySelector('[data-album-photo]').getAttribute('data-album-photo'))).toEqual(['a3', 'a5']);
+  });
+
+  // 29 Dec 2026, the user: adverts never one under another
+  it('counts the next advert from after the photos beside the last', () => {
+    const twelve = Array.from({ length: 12 }, (_, i) => ({ id: `b${i + 1}`, kind: 'PHOTO', countryCode: 'FR', thumbUrl: `/b${i + 1}.jpg`, addedAt: today, takenAt: null }));
+    usePhotoPage.mockReturnValue(page({ photos: twelve }));
+    // Two across, our advert one of them and two rows tall: two photos beside it
+    slotBox.current = { span: 1, full: false, rows: 2, height: 300, cols: 2 };
+    render(<AlbumGallery filters={filters} adverts={ADVERTS} />);
+    expect(slots().map(before)).toEqual(['b2', 'b6', 'b10']);
   });
 
   it('shows none while choosing photos, none without the map’s adverts, and none where the album has no box', () => {

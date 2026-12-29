@@ -42,6 +42,7 @@
 | Bea Hughes | business@gmail.com | Business, monthly |
 | Fran Okafor | firstclass@gmail.com | First Class, yearly |
 | Maya Lindqvist | traveller@gmail.com | First Class |
+| Ella Brooks | economy@gmail.com | Economy |
 | Tom (you) | xtombrock1989@gmail.com | Developer, First Class for life, all maps |
 | Chloe | chloe@myplanetview.me | First Class for life, all maps |
 | Sam | sam@myplanetview.me | First Class for life, all maps |

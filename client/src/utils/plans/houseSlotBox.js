@@ -34,30 +34,47 @@ export function cardSlotsAfter({ count, cols, span }) {
 }
 
 /**
- * Where a gallery puts its advert slots so each starts a row: one is due after every `every` photos,
- * counted along the whole gallery, and goes at the end of the row that photo is in (`cols` across),
- * or at the end of its part of the gallery (`sizes`: the photos under each heading, in order; a
- * part's end ends its last row). Its row can't end otherwise where the rows aren't a multiple of
- * `every` (the album's, as many columns as fit) or a heading cuts in. A Map from a photo's place
- * along the whole gallery to the slots after it (their numbers); empty without `every`.
+ * Where a gallery puts its advert slots so each starts a row: one is due after every `every` photos
+ * and goes at the end of the row that photo is in (`cols` across), or at the end of its part of the
+ * gallery (`sizes`: the photos under each heading, in order; a part's end ends its last row). Its
+ * row can't end otherwise where the rows aren't a multiple of `every` (the album's, as many columns
+ * as fit) or a heading cuts in. The next is due `every` photos after a slot, not counting the photos
+ * beside it (`besideOf(slot, index)`: how many fit beside the slot placed after photo `index`, where
+ * our advert takes part of the row; the user, 29 Dec 2026, so adverts never come one under another),
+ * nor across a heading, whose photos start a list of their own. A Map from a photo's place along
+ * the whole gallery to the slots after it (their numbers, from 0); empty without `every`.
  */
-export function slotsAtRowEnds({ sizes, every, cols = 0 }) {
+export function slotsAtRowEnds({ sizes, every, cols = 0, besideOf = null }) {
   const after = new Map();
   if (!every) return after;
   let index = 0;
+  let slot = 0;
+  let counted = 0;
   let due = [];
   for (const size of sizes) {
+    let skip = 0;
     for (let at = 0; at < size; at += 1, index += 1) {
-      if ((index + 1) % every === 0) due.push((index + 1) / every - 1);
+      if (skip > 0) skip -= 1;
+      else counted += 1;
+      if (counted === every) {
+        due.push(slot);
+        slot += 1;
+        counted = 0;
+      }
       const rowEnd = !cols || (at + 1) % cols === 0 || at === size - 1;
       if (due.length && rowEnd) {
         after.set(index, due);
+        skip = Math.max(0, (besideOf && besideOf(due[due.length - 1], index)) || 0);
+        counted = 0;
         due = [];
       }
     }
   }
   return after;
 }
+
+/** How many photos fit beside our advert in `box` (houseSlotBox's, with the grid's `cols`): none where it takes the whole row. */
+export const photosBeside = (box) => (box && !box.full && box.cols > box.span ? (box.cols - box.span) * box.rows : 0);
 
 // A trip's box on a computer (four rows of its photos), the album's tallest
 const TRIP_BOX_HEIGHT = 681;

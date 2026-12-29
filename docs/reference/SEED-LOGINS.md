@@ -13,6 +13,7 @@ Every seeded account's password is `12345678`. Local database only (`server/pris
 | `dev@gmail.com` | `12345678` | Priya Nair | Developer | Economy |
 | `business@gmail.com` | `12345678` | Bea Hughes | User | Business, monthly |
 | `firstclass@gmail.com` | `12345678` | Fran Okafor | User | First Class, yearly |
+| `economy@gmail.com` | `12345678` | Ella Brooks | User (a full Economy map: 15 countries of 30 photos each, trips, One Shots, bucket list, challenges) | Economy |
 
 The admin pages are at `/admin`; the developer account also sees `/admin/events`.
 
