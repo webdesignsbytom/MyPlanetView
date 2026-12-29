@@ -1,5 +1,5 @@
 // Counting the travel offer cards people see (docs/API.md, "Travel offers";
-// docs/business/ADS-AND-AFFILIATES.md): a card counts once it has been at least half on
+// docs/adverts/ADS-AND-AFFILIATES.md): a card counts once it has been at least half on
 // screen for a second (hooks/useOfferSeen.js), and once per time it's drawn. The counts
 // wait here and go to the API together: every FLUSH_MS, as soon as FLUSH_AT cards are
 // waiting, and when the page is hidden (another tab, the phone's home screen). A count

@@ -19,7 +19,9 @@ import { PRESS_FLASH } from '@/utils/layout/pressFlash';
 // `flash`: while pressed it turns the site's burgundy at once and fades back when let go, so a
 // press that changes nothing else on screen still shows (the slideshow's controls; 21 Dec 2026,
 // the user's report: "you cant tell if they do anything"); `data-press-flash` marks it.
-function MapRoundButton({ label, onClick, onIntent, pressed, disabled = false, description, shortcut = null, flash = false, children }) {
+// `smallSideways`: 28px on a phone on its side (the slideshow's controls, whose row is half height
+// there: 29 Dec 2026, the user's wish, for more room for the photos).
+function MapRoundButton({ label, onClick, onIntent, pressed, disabled = false, description, shortcut = null, flash = false, smallSideways = false, children }) {
   const descriptionId = useId();
   return (
     <button
@@ -38,7 +40,7 @@ function MapRoundButton({ label, onClick, onIntent, pressed, disabled = false, d
       aria-keyshortcuts={shortcut || undefined}
       title={withShortcut(label, shortcut)}
       data-press-flash={flash ? '' : undefined}
-      className={`grid h-10 w-10 place-items-center rounded-full border-4 border-double text-lg transition hover:brightness-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 disabled:active:scale-100 pointer-fine:h-8.75 pointer-fine:w-8.75 pointer-fine:border-3 pointer-fine:text-base ${
+      className={`grid h-10 w-10 place-items-center rounded-full border-4 border-double text-lg transition hover:brightness-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 disabled:active:scale-100 pointer-fine:h-8.75 pointer-fine:w-8.75 pointer-fine:border-3 pointer-fine:text-base ${smallSideways ? 'sideways:h-7 sideways:w-7 sideways:border-3 sideways:text-sm' : ''} ${
         pressed
           ? 'translate-y-px border-poster-paper bg-poster-red-deep text-poster-paper'
           : '-rotate-6 border-poster-red bg-poster-paper text-poster-red shadow-paper hover:rotate-0'

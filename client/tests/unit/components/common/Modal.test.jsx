@@ -89,8 +89,11 @@ describe('Modal', () => {
     expect(dialog.className).not.toMatch(/max-w-(lg|2xl|4xl|6xl)/);
     expect(dialog.className).toContain('max-w-full');
     expect(dialog.className).toContain('max-h-full');
-    // fill's room round it on a phone
-    expect(backdrop.className).toContain('p-3 nophone:px-4 nophone:py-6');
+    // On a phone the whole screen, square-cornered, nothing round it (29 Dec 2026); room round it beyond
+    const room = backdrop.className.split(' ');
+    expect(room).toEqual(expect.arrayContaining(['nophone:px-4', 'nophone:py-6']));
+    expect(room).not.toContain('p-3');
+    expect(dialog.className.split(' ')).toContain('phone:rounded-none');
     // As much room under the last row as over the first, and at the sides
     const body = dialog.querySelector('[data-modal-body]').className.split(' ');
     for (const name of ['px-4', 'pt-4', 'pb-4', 'sideways:pt-3', 'sideways:pb-3']) expect(body).toContain(name);

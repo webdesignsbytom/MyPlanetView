@@ -1,6 +1,6 @@
 # Ads and affiliates
 
-Written 19 Dec 2026. How the site earns from its ad cards: the affiliate partners (who pay a share of what people book) and ad space sold directly to anyone who'll pay for it. What's built, which partners to apply to and when, and what selling the space would take. The rough sums of what either could earn are in [INCOME.md](INCOME.md) section 2.
+Written 19 Dec 2026. How the site earns from its ad cards: the affiliate partners (who pay a share of what people book) and ad space sold directly to anyone who'll pay for it. What's built, which partners to apply to and when, and what selling the space would take. The rough sums of what either could earn are in [INCOME.md](../business/INCOME.md) section 2.
 
 ## 1. The plan
 
@@ -15,26 +15,13 @@ Your split (19 Dec 2026):
 
 **No empty ad slots** (19 Dec 2026, widened 26 Dec 2026, the user: "showing a variety of things"; every slot since 29 Dec 2026, the user: "we need to have no empty ad slots for going live"): every gallery slot and slideshow end card that no partner offer fills shows one of our own cards, marked as ours, never "Ad". A partner offer comes first in any slot it fits.
 
-| Who's looking | Our cards |
-| --- | --- |
-| The map's owner, on the free plan | The shop's products (poster, framed poster, canvas, mug, postcard) and gifts half the time; then the plans (the founding members' price while places are left, else Business; First Class), the games (the daily landmark, Vs mode, challenges), or a part of their map they haven't opened yet |
-| Someone signed in, on another person's free map (or a Business owner's, not paying) | The plans, deals (paying yearly, a gift) and things to try on their own map, a third each |
-| Someone signed out, on a share link | The plans, deals (paying yearly, the free trial, a gift) and what the site does, a third each; anything needing an account opens the sign-up page |
-| Anyone paying | Nothing: no ad slots, so nobody on Business is shown Business's card (29 Dec 2026, the user's rule) |
-
-The other spots (the country guides' cards, the Travel Desk, "Print or download") stay empty until partners join. How it works: `client/src/utils/plans/houseCards.js`.
+**Where every ad card and advert goes, how often, who sees which, and the size of each place's box:** [PLACEMENTS.md](PLACEMENTS.md). What our own adverts look like: [ADVERT-DESIGNS.md](ADVERT-DESIGNS.md).
 
 ## 2. What's built
 
 Every card, an affiliate's or an advertiser's, is the same thing: an **offer**, with a picture, a title, a line of words, a link, the countries it's for (or none, for everywhere), start and end dates, a weight (how often it's picked against the others) and its **placements** (where it may show).
 
-| Placement | Where it shows | Who sees it |
-| --- | --- | --- |
-| Gallery | After every 12 photos in a country's or a trip's photos | Economy maps, and anyone viewing them. On a Business owner's map, only viewers who don't pay, every 24 photos. Never on First Class maps, and never to anyone who pays |
-| Slideshow | The slideshow's end card | The same as the gallery |
-| Country page | Two cards on each country guide | Everyone |
-| Travel Desk | The trip page, a country's ticket and the guides, when someone opens it | Everyone, every plan |
-| Print | Under "Print or download" and the poster's download | Whoever opens them (a map's editors) |
+Its **placements** (gallery, slideshow, country page, Travel Desk, print), where each shows and who sees it: [PLACEMENTS.md](PLACEMENTS.md).
 
 - **Each card says "Ad"** and is our own card: no partner's script, banner, pixel or cookie.
 - **A click goes through our own address,** which counts it (offer, day and placement, nothing about the person) and sends them on. On a planned trip the link carries the trip's first stop and dates, so the partner's page opens on the right search. (Kept on 26 Dec 2026, the user's choice.)
@@ -73,7 +60,7 @@ Check its terms allow what our cards do:
 
 ### Adding one
 
-1. Write its offers in the offers file (the format is in [docs/API.md](../API.md), "Travel offers": a key, the partner, the kind, the words, the link with its `{destination}`, `{country}`, `{checkin}` and `{checkout}` placeholders, a picture and the placements).
+1. Write its offers in the offers file (the format is in [docs/API.md](../design/API.md), "Travel offers": a key, the partner, the kind, the words, the link with its `{destination}`, `{country}`, `{checkin}` and `{checkout}` placeholders, a picture and the placements).
 2. Import it on `/admin/offers`. Give affiliates the Travel Desk, country page and print placements, and the gallery and slideshow too while no advertiser has booked them (section 1).
 3. On the live site, click one card of each kind: it should land on the partner's page with the place and dates filled in, and the admin page should count the click.
 
@@ -109,7 +96,7 @@ Invoicing needs no building: Stripe's dashboard sends one-off invoices.
 - **Teenagers have accounts** (from 13), so never advertise what the code keeps away from children: gambling, alcohol, foods high in fat, salt or sugar, vapes, and anything for adults only.
 - Ads stay in their slots: never on the map itself, in the passport or in emails.
 - The terms' and FAQ's disclosure is written for affiliates; check it covers ads sold directly too (part of the legal review, [docs/launch/LEGAL-REVIEW.md](../launch/LEGAL-REVIEW.md)).
-- Selling ads to businesses, in the UK and abroad, is a VAT question for the accountant ([VAT.md](VAT.md)).
+- Selling ads to businesses, in the UK and abroad, is a VAT question for the accountant ([VAT.md](../business/VAT.md)).
 
 ## 5. In order
 

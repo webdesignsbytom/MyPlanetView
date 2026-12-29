@@ -1,5 +1,5 @@
 // How often travel offer cards are seen, and what they did (docs/API.md, "Travel offers";
-// docs/business/ADS-AND-AFFILIATES.md): checking the views a browser reports, and the
+// docs/adverts/ADS-AND-AFFILIATES.md): checking the views a browser reports, and the
 // admin's results for a span of days. Pure.
 import { OFFER_PLACEMENTS } from './offers.js';
 import { isUuid } from './travelValidation.js';

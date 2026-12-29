@@ -369,9 +369,15 @@ function Slideshow({
   const empty = !list.loading && !list.error && list.complete && !list.photos.length;
   const counter = slide?.type === 'photo' ? `Photo ${photoNumber}${list.complete ? ` of ${list.photos.length}` : ''}` : '';
 
+  // On a phone, either way up, the show fills the screen and a photo its whole stage, with no
+  // margin or padding round either; on its side the bars above and below are half height
+  // (29 Dec 2026, the user's wishes: "its not filling the screen", "no padding at all around the
+  // images", "make the top and bottom rows wiht the buttons half the height")
+  const bareStage = slide?.type === 'photo';
+
   return (
     <>
-    <div className={`fixed inset-0 z-50 grid bg-scrim ${filled ? '' : 'sm:p-4'}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className={`fixed inset-0 z-50 grid bg-scrim ${filled ? '' : 'nophone:p-4'}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={dialogRef}
         role='dialog'
@@ -387,7 +393,7 @@ function Slideshow({
           filled ? '' : 'sm:mx-auto sm:max-w-6xl'
         }`}
       >
-        <PaperStripHeader titleId={titleId} title={title} onClose={onClose} closeLabel='Close the slideshow' />
+        <PaperStripHeader titleId={titleId} title={title} onClose={onClose} closeLabel='Close the slideshow' slimSideways />
 
         <div
           {...swipeHandlers}
@@ -395,7 +401,8 @@ function Slideshow({
           data-slide-kind={slide?.type ?? ''}
           data-slide-index={index}
           // One fixed cell, so the photo's max-h-full and max-w-full have a size to keep to
-          className='paper-aged relative grid min-h-0 touch-pan-y grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden p-3 text-poster-ink sm:p-6'
+          className={`paper-aged relative grid min-h-0 touch-pan-y grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden p-3 text-poster-ink sm:p-6 ${bareStage ? 'phone:p-0' : ''}`}
+          data-slide-bare={bareStage ? '' : undefined}
         >
           {list.error ? (
             <InlineAlert>{list.error}</InlineAlert>
@@ -452,7 +459,7 @@ function Slideshow({
           )}
         </div>
 
-        <footer className='grid gap-3 border-t-2 border-dashed border-poster-brown px-4 py-3 sm:px-6'>
+        <footer className='grid gap-3 border-t-2 border-dashed border-poster-brown px-4 py-3 sm:px-6 sideways:gap-1 sideways:py-0.5'>
           {/* Only the controls show here (16 Nov 2026, the user's wish: no caption or count
               under the slide). What's on screen is for screen readers, read out when the
               show is moved by hand (not while it plays by itself) */}

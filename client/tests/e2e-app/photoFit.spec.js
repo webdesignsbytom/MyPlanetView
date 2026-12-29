@@ -65,6 +65,22 @@ test.describe('Photos fit, and never change size once they show', () => {
     expect(await underIt(next)).toBe('none');
   });
 
+  // 29 Dec 2026, the user's wish: "full screen size as well so you cant see any of the panels behind them"
+  test('on a phone the photo viewer is the whole screen, held either way', { tag: '@phone' }, async ({ page }) => {
+    // On the computer's run too, in a phone-sized window
+    if (test.info().project.name !== 'phone') await page.setViewportSize({ width: 412, height: 839 });
+    const viewer = await openTripPhoto(page);
+    await expect(viewer.locator('[data-photo-picture]')).toBeVisible();
+    const coversScreen = async () => {
+      const view = page.viewportSize();
+      const box = await viewer.boundingBox();
+      for (const [got, want] of [[box.x, 0], [box.y, 0], [box.width, view.width], [box.height, view.height]]) expect(Math.abs(got - want)).toBeLessThan(1.5);
+    };
+    await coversScreen();
+    await page.setViewportSize({ width: 863, height: 360 });
+    await coversScreen();
+  });
+
   test('full screen: the photo fills the screen from the start, its thumbnail only until it loads', { tag: '@phone' }, async ({ page }) => {
     await squareThumbnails(page);
     const viewer = await openTripPhoto(page);

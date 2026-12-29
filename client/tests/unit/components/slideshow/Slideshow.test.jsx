@@ -242,6 +242,28 @@ describe('Slideshow', () => {
     expect(useSlideshowPhotos.mock.lastCall[0].order).toBe('shuffle');
   });
 
+  // 29 Dec 2026, the user's wishes: on a phone the show fills the screen and a photo its whole
+  // stage, and on its side the bars above and below are half height
+  it('fills a phone’s screen with no padding round a photo, its bars half height on a phone on its side', () => {
+    open();
+    expect(kind()).toBe('photo');
+    const backdrop = document.querySelector('[role="dialog"]').parentElement.className.split(' ');
+    expect(backdrop).toContain('nophone:p-4');
+    expect(backdrop).not.toContain('sm:p-4');
+    expect(stage().hasAttribute('data-slide-bare')).toBe(true);
+    expect(stage().className.split(' ')).toContain('phone:p-0');
+    expect(document.querySelector('[role="dialog"] header').outerHTML).toMatch(/sideways:py-0(?![.\d])/);
+    expect(document.querySelector('[role="dialog"] footer').className.split(' ')).toContain('sideways:py-0.5');
+    expect(screen.getByLabelText('Pause').className.split(' ')).toContain('sideways:h-7');
+    expect(screen.getByLabelText('Close the slideshow').className.split(' ')).toContain('sideways:h-7');
+
+    // A card keeps its padding: only photos fill the stage
+    for (let i = 0; i < 3; i++) fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(kind()).toBe('end');
+    expect(stage().hasAttribute('data-slide-bare')).toBe(false);
+    expect(stage().className.split(' ')).not.toContain('phone:p-0');
+  });
+
   // Job 3 (10 Dec 2026): a shared map's "Make your own map" card comes after a show's end
   it('says each time it reaches the end card', () => {
     const onEnd = vi.fn();

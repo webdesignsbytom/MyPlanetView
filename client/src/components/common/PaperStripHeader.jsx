@@ -22,6 +22,9 @@ import { CAP_CENTRED } from '@/utils/layout/capCentred';
 // "single lines of text in headers get centered vertically").
 // `compact`: on a phone the title a size smaller and the buttons closer, so a row of round
 // buttons fits beside it (the photo album's; 17 Dec 2026).
+// `slimSideways`: on a phone on its side, half the height (less padding, a smaller title and
+// close stamp), for the slideshow (29 Dec 2026, the user's wish: "make the top and bottom rows
+// wiht the buttons half the height so we have more room for the images").
 // `icon` and `subtitle` (a country map's list, 18 Dec 2026, the user's design): a picture
 // before the title, and a line in italics under it (`subtitleId` its id, for the panel's
 // description); in the atlas look the title is then bold cream, as written.
@@ -36,6 +39,7 @@ function PaperStripHeader({
   actionsGrow = false,
   plainTitle = false,
   compact = false,
+  slimSideways = false,
   icon = null,
   subtitle = null,
   subtitleId,
@@ -60,6 +64,7 @@ function PaperStripHeader({
       heading
     );
   const lead = Boolean(icon || subtitle);
+  const close = <CloseStamp label={closeLabel} onClick={onClose} smallSideways={slimSideways} />;
   const centred = subtitle ? '' : CAP_CENTRED;
   const columns = actions ? (actionsGrow ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto_auto]') : 'grid-cols-rev';
   const tools = actions ? (
@@ -73,7 +78,7 @@ function PaperStripHeader({
   if (atlas) {
     return (
       <header className='grid' data-panel-header=''>
-        <div className={`paper-aged grid ${columns} items-center gap-x-3 py-4 pl-5 pr-4 sideways:py-2`} data-panel-header-strip=''>
+        <div className={`paper-aged grid ${columns} items-center gap-x-3 py-4 pl-5 pr-4 ${slimSideways ? 'sideways:py-0' : 'sideways:py-2'}`} data-panel-header-strip=''>
           {withLead(
             <Heading
               id={titleId}
@@ -84,7 +89,7 @@ function PaperStripHeader({
                   ? 'text-2xl font-bold text-atlas-cream sm:text-3xl sideways:text-2xl'
                   : plainTitle
                     ? 'text-2xl text-atlas-cream sm:text-3xl sideways:text-2xl'
-                    : 'text-2xl uppercase tracking-wide text-atlas-title sideways:text-xl'
+                    : `text-2xl uppercase tracking-wide text-atlas-title ${slimSideways ? 'sideways:text-base' : 'sideways:text-xl'}`
               } ${compact ? 'phone:text-xl' : ''} ${centred}`}
               data-plain-title={plainTitle || lead ? '' : undefined}
             >
@@ -92,26 +97,26 @@ function PaperStripHeader({
             </Heading>,
           )}
           {tools}
-          <CloseStamp label={closeLabel} onClick={onClose} />
+          {close}
         </div>
         <span aria-hidden='true' className='atlas-rule mx-5 h-px' />
       </header>
     );
   }
   return (
-    <header className={`paper-aged grid ${columns} items-center gap-3 border-b-2 border-dashed border-poster-brown py-3 pl-5 pr-4 text-poster-ink sideways:py-1.5`}>
+    <header className={`paper-aged grid ${columns} items-center gap-3 border-b-2 border-dashed border-poster-brown py-3 pl-5 pr-4 text-poster-ink ${slimSideways ? 'sideways:py-0' : 'sideways:py-1.5'}`}>
       {withLead(
         <Heading
           id={titleId}
           ref={headingRef}
           tabIndex={headingRef ? -1 : undefined}
-          className={`min-w-0 break-words font-travel text-2xl uppercase leading-tight tracking-wide text-poster-red-deep focus:outline-none sideways:text-xl ${compact ? 'phone:text-xl' : ''} ${centred}`}
+          className={`min-w-0 break-words font-travel text-2xl uppercase leading-tight tracking-wide text-poster-red-deep focus:outline-none ${slimSideways ? 'sideways:text-base' : 'sideways:text-xl'} ${compact ? 'phone:text-xl' : ''} ${centred}`}
         >
           {title}
         </Heading>,
       )}
       {tools}
-      <CloseStamp label={closeLabel} onClick={onClose} />
+      {close}
     </header>
   );
 }

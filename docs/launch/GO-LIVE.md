@@ -73,7 +73,7 @@ In order, one task a line; a task with several steps links to the doc that has t
 35. Make the first 30 videos: see [launch/LAUNCH-VIDEOS.md](LAUNCH-VIDEOS.md).
 36. Submit to BetaList as soon as the words and a screenshot are ready: its free queue takes weeks, so the listing comes after launch.
 37. Contact creator wave 1 in the first week after launch (PROMO-MATERIAL section 8), and link each creator's own account on their code (the admin's promo codes page, "Creator's account").
-38. Once the site is live on its domain, apply to the affiliate partners and import their offers: see [business/ADS-AND-AFFILIATES.md](../business/ADS-AND-AFFILIATES.md). Affiliates fill the gallery's ad space until an advertiser books it (decided 19 Dec 2026). Card views are counted and shown on the admin's Ad Analytics page.
+38. Once the site is live on its domain, apply to the affiliate partners and import their offers: see [adverts/ADS-AND-AFFILIATES.md](../adverts/ADS-AND-AFFILIATES.md). Affiliates fill the gallery's ad space until an advertiser books it (decided 19 Dec 2026). Card views are counted and shown on the admin's Ad Analytics page.
 39. When the beta group's first quotes go into `MEMBER_QUOTES` (`client/src/utils/data/membersSayData.js`), add a line under "What members say" saying they're friends and family who tested the site on free accounts, or a card's "First Class member" reads as someone who pays.
 
 ### Launch week

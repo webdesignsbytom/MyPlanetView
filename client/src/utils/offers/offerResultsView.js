@@ -1,4 +1,4 @@
-// The admin's offer results page (docs/API.md, "Travel offers"; docs/business/ADS-AND-AFFILIATES.md):
+// The admin's offer results page (docs/API.md, "Travel offers"; docs/adverts/ADS-AND-AFFILIATES.md):
 // the spans of days to choose from, the words for views, clicks and the share of views clicked,
 // and the spreadsheet of every offer. Pure, but for the date a span ends on (today, UTC).
 import { csvCell } from '@/utils/admin/creatorPayouts';

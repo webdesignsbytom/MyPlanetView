@@ -47,4 +47,11 @@ describe('CloseStamp', () => {
     const classes = stamp({ smallUntilLg: true }).className.split(' ');
     expect(classes).toEqual(expect.arrayContaining(['h-7', 'w-7', 'lg:h-10', 'lg:w-10']));
   });
+
+  // The slideshow's, whose bars are half height on a phone on its side (29 Dec 2026)
+  it('is the usual size, and small only on a phone on its side, with `smallSideways`', () => {
+    const classes = stamp({ smallSideways: true }).className.split(' ');
+    expect(classes).toEqual(expect.arrayContaining(['h-10', 'w-10', 'sideways:h-7', 'sideways:w-7']));
+    expect(classes).not.toContain('h-7');
+  });
 });

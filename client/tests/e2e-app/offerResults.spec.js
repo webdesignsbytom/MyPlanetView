@@ -1,7 +1,7 @@
 import { test, expect, MOCK_STORE_KEY, openMap, openTool, mapReady } from './fixtures.js';
 
 // Counting the travel offer cards seen, and the admin's results page (docs/API.md, "Travel
-// offers"; docs/business/ADS-AND-AFFILIATES.md) against mock mode. A card counts once it's been
+// offers"; docs/adverts/ADS-AND-AFFILIATES.md) against mock mode. A card counts once it's been
 // half on screen for a second; the counts go to the API every 10 s or when the page is hidden,
 // which the test makes happen. The seed has a fortnight of views for two offers, and seven clicks.
 

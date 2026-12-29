@@ -354,7 +354,7 @@ describe('PhotoViewer', () => {
     open();
     const area = document.querySelector('[data-photo-stage-box]');
     const size = area.className;
-    for (const name of ['bg-photo-stage', 'rounded-lg', 'overflow-hidden', 'h-[calc(100dvh_-_6.75rem_-_2px)]', 'nophone:h-[calc(100dvh_-_8.25rem_-_2px)]', 'w-[min(100rem,calc(100vw_-_3.5rem_-_2px))]'])
+    for (const name of ['bg-photo-stage', 'rounded-lg', 'overflow-hidden', 'h-[calc(100dvh_-_5.25rem_-_2px)]', 'sideways:h-[calc(100dvh_-_4.75rem_-_2px)]', 'nophone:h-[calc(100dvh_-_8.25rem_-_2px)]', 'w-[calc(100vw_-_2rem_-_2px)]', 'nophone:w-[min(100rem,calc(100vw_-_4rem_-_2px))]'])
       expect(size).toContain(name);
     expect(area.getAttribute('style')).toBeNull();
     const picture = document.querySelector('[data-photo-picture]');

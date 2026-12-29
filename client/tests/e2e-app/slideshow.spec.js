@@ -193,6 +193,45 @@ test.describe('Slideshows', () => {
     expect(seen.tall).toBeGreaterThan(0.85);
   });
 
+  // 29 Dec 2026, the user's wishes: on a phone the show fills the screen ("its not filling the
+  // screen"), a photo its whole stage ("no padding at all around the images"), and on its side
+  // the bars above and below are half height, for more room for the photos
+  test('on a phone it fills the screen, a photo its whole stage, and on its side its bars are half height', { tag: '@phone' }, async ({ page }) => {
+    // On the computer's run too, in a phone-sized window (a mouse, not a touch screen)
+    if (test.info().project.name !== 'phone') await page.setViewportSize({ width: 412, height: 839 });
+    await openMap(page);
+    const list = await openTool(page, 'Country list', 'Countries');
+    await list.getByRole('searchbox', { name: 'Search countries' }).fill('france');
+    await list.getByRole('button', { name: 'France', exact: true }).click();
+    await page.getByRole('dialog', { name: 'France' }).getByRole('button', { name: 'Play slideshow' }).click();
+    const show = page.getByRole('dialog', { name: 'Slideshow: France' });
+    await show.getByRole('button', { name: 'Pause', exact: true }).click();
+    const stage = show.locator('[data-slide-id]');
+    const padding = () => stage.evaluate((el) => getComputedStyle(el).paddingTop);
+    const fillsScreen = async () => {
+      const view = page.viewportSize();
+      const box = await show.boundingBox();
+      expect([Math.round(box.x), Math.round(box.y), Math.round(box.width), Math.round(box.height)]).toEqual([0, 0, view.width, view.height]);
+    };
+
+    // Held upright: the engagement's card keeps its padding; the photo after it has none
+    await expect(show.getByRole('article', { name: 'Moment: Got engaged at the Eiffel Tower' })).toBeVisible();
+    await fillsScreen();
+    expect(await padding()).not.toBe('0px');
+    await show.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(show.getByRole('img', { name: 'Evening by the Seine' })).toBeVisible();
+    expect(await padding()).toBe('0px');
+
+    // On its side: still the whole screen, and the bars about half their height upright
+    await page.setViewportSize({ width: 863, height: 360 });
+    await fillsScreen();
+    expect(await padding()).toBe('0px');
+    const header = (await show.locator('header').first().boundingBox()).height;
+    const footer = (await show.locator('footer').boundingBox()).height;
+    expect(header).toBeLessThanOrEqual(32);
+    expect(footer).toBeLessThanOrEqual(36);
+  });
+
   test('a share link’s map plays for someone signed out', async ({ page }) => {
     await signOut(page);
     await goInApp(page, `/shared/${SAM_SHARE_CODE}`);

@@ -34,7 +34,8 @@ import { useAtlasLook } from '@/components/site/siteLook';
 // `fit` (the photo viewer, with `bare`; 17 Dec 2026, the user's wishes: "we need to stop having all
 // this empty space", "i dont like containers changing size once open"): no width of its own, so it's
 // exactly as big as what's in it (the photo viewer's photo area, a fixed size from the screen's),
-// with fill's room round it on phones and 1rem inside it all round (0.75rem over and under on a
+// on a phone the whole screen, square-cornered, with no room round it (29 Dec 2026, the user's wish:
+// "full screen size as well so you cant see any of the panels behind them"), and 1rem inside it all round (0.75rem over and under on a
 // phone held sideways), so the row of buttons under the photo has as much room under it as over it
 // ("the buttons are not evenly aligned vertically"); its close stamp sits inside the photo area's
 // top right corner, 0.5rem in from it.
@@ -77,7 +78,7 @@ function Modal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 grid grid-rows-[minmax(0,1fr)] place-items-center bg-scrim ${fill || fit ? 'p-3 nophone:px-4 nophone:py-6' : 'px-4 py-6'}`}
+      className={`fixed inset-0 z-50 grid grid-rows-[minmax(0,1fr)] place-items-center bg-scrim ${fit ? 'nophone:px-4 nophone:py-6' : fill ? 'p-3 nophone:px-4 nophone:py-6' : 'px-4 py-6'}`}
       onMouseDown={(e) => {
         if (closeOutside && e.target === e.currentTarget) onClose();
       }}
@@ -90,7 +91,7 @@ function Modal({
         data-atlas-card={atlas ? '' : undefined}
         className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge rounded-lg bg-paper-cream'} relative grid max-h-full ${bare || hero ? 'grid-rows-[minmax(0,1fr)]' : 'grid-rows-[auto_minmax(0,1fr)]'} overflow-hidden text-colour4 ${
           fit ? 'max-w-full' : `w-full ${WIDTHS[widest ? 'widest' : wide ? 'wide' : roomy ? 'roomy' : planner ? 'planner' : narrow ? 'narrow' : 'usual']}`
-        } ${fill ? 'phone:h-full' : ''} ${planner ? 'h-[min(100%,52rem)]' : ''}`}
+        } ${fill ? 'phone:h-full' : ''} ${fit ? 'phone:rounded-none' : ''} ${planner ? 'h-[min(100%,52rem)]' : ''}`}
       >
         {hero ? (
           // On the dialog, not in the body, so it stays in its corner while the body scrolls

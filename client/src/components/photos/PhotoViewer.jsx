@@ -65,12 +65,13 @@ import { photoCaption } from '@/utils/photos/photoCaption';
 // pages loaded so far. From lg its caption shows in that row too, between the two (19 Dec 2026, the
 // user's wish: "on large screens where we have space add the caption if there is one").
 //
-// The photo area's size: the screen less the dialog's room round it (Modal `fit`: 0.75rem on a
-// phone, 1rem and 1.5rem beyond), its edge (1px each side), its body's padding (1rem; 0.75rem over
+// The photo area's size: the screen less the dialog's room round it (Modal `fit`: none on a
+// phone, where it's the whole screen: 29 Dec 2026, the user's wish, "full screen size as well so
+// you cant see any of the panels behind them"; 1rem and 1.5rem beyond), its edge (1px each side), its body's padding (1rem; 0.75rem over
 // and under on a phone held sideways) and the row of buttons under the photo (2.25rem, and its 1rem
 // gap); never wider than 100rem, the screen-sized copies being 1600 pixels at most
 const AREA_CLASS =
-  'h-[calc(100dvh_-_6.75rem_-_2px)] w-[min(100rem,calc(100vw_-_3.5rem_-_2px))] sideways:h-[calc(100dvh_-_6.25rem_-_2px)] nophone:h-[calc(100dvh_-_8.25rem_-_2px)] nophone:w-[min(100rem,calc(100vw_-_4rem_-_2px))]';
+  'h-[calc(100dvh_-_5.25rem_-_2px)] w-[calc(100vw_-_2rem_-_2px)] sideways:h-[calc(100dvh_-_4.75rem_-_2px)] nophone:h-[calc(100dvh_-_8.25rem_-_2px)] nophone:w-[min(100rem,calc(100vw_-_4rem_-_2px))]';
 const VIDEO_CHECK_EVERY_MS = 6000;
 const NO_PHOTOS = [];
 const SWIPE_PX = 50;
