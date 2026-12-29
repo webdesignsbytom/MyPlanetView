@@ -86,6 +86,7 @@ function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, on
         <MapPanel
           wide
           tall
+          phoneFull
           fill={filled}
           scroll={filled}
           actions={

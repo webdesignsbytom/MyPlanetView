@@ -234,7 +234,7 @@ describe('CelebrationDialog', () => {
       expect(factsOf(dialog)).toEqual([
         ['when', 'Seen', '14 Feb 2023'],
         ['where', 'Where', 'Norway'],
-        ['list', 'Nature’s wonders', '1 of 32 wonders ticked'],
+        ['list', 'Nature’s wonders', '1 of 50 wonders ticked'],
       ]);
       expect(dialog.querySelector('[data-celebration-progress]').getAttribute('data-celebration-progress')).toBe('1');
       // Nothing of the passport's
@@ -260,7 +260,7 @@ describe('CelebrationDialog', () => {
       expect(tally.className).toContain('border-dashed');
       const bar = tally.querySelector('[data-celebration-bar]');
       expect(bar.getAttribute('aria-hidden')).toBe('true');
-      expect(bar.firstElementChild.style.width).toBe('3%');
+      expect(bar.firstElementChild.style.width).toBe('2%');
     });
 
     it('prints no date or place it wasn’t given, and a journey’s stamp says “Done it”', () => {

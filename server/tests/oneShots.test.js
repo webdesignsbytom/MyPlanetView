@@ -19,11 +19,11 @@ const T1 = '11111111-1111-4111-8111-111111111111';
 const T2 = '22222222-2222-4222-8222-222222222222';
 
 describe('the catalogue', () => {
-  it('holds about 105 animals, 30 wonders and 40 journeys, each key once', () => {
+  it('holds about 130 animals, 50 wonders and 60 journeys, each key once', () => {
     const count = (list) => ONE_SHOTS.filter((shot) => shot.list === list).length;
-    expect(count('WILDLIFE')).toBe(105);
-    expect(count('WONDERS')).toBe(32);
-    expect(count('JOURNEYS')).toBe(43);
+    expect(count('WILDLIFE')).toBe(129);
+    expect(count('WONDERS')).toBe(50);
+    expect(count('JOURNEYS')).toBe(58);
     expect(new Set(ONE_SHOTS.map((shot) => shot.key)).size).toBe(ONE_SHOTS.length);
     expect(ONE_SHOT_LISTS).toEqual(['WILDLIFE', 'WONDERS', 'JOURNEYS']);
   });

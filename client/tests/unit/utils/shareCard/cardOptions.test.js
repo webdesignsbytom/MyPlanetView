@@ -195,7 +195,7 @@ describe('oneShotCardOptions', () => {
       highlight: ['US'],
       stats: [
         { value: 1, label: 'journey done' },
-        { value: 43, label: 'on the list' },
+        { value: 58, label: 'on the list' },
       ],
       splitUk: true,
       colours: null,
@@ -203,7 +203,7 @@ describe('oneShotCardOptions', () => {
       photo: COMMONS.webp,
       photoCredit: 'Photo: Dietmar Rabich, CC BY-SA 4.0',
       fileName: 'my-planet-view-one-shot-route-66.png',
-      shareText: 'Done it: Route 66, in United States! 1 of 43 journeys and feats on my Life’s One Shots.',
+      shareText: 'Done it: Route 66, in United States! 1 of 58 journeys and feats on my Life’s One Shots.',
       dialogTitle: 'Share your One Shot',
       dialogIntro: 'Share it on Instagram, WhatsApp or anywhere.',
     });
@@ -223,9 +223,9 @@ describe('oneShotCardOptions', () => {
     expect(card.photoCredit).toBe('');
     expect(card.stats).toEqual([
       { value: 2, label: 'animals seen' },
-      { value: 105, label: 'on the list' },
+      { value: 129, label: 'on the list' },
     ]);
-    expect(card.shareText).toBe('Seen it: Lion, in Kenya! 2 of 105 animals on my Life’s One Shots.');
+    expect(card.shareText).toBe('Seen it: Lion, in Kenya! 2 of 129 animals on my Life’s One Shots.');
   });
 
   it('with neither, is the place close up', () => {

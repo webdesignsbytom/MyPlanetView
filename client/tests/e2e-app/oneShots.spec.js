@@ -95,7 +95,7 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   }
 
   // Nature's wonders: a volcano erupting, in Italy
-  await expect(listChoice(panel, 'WONDERS')).toHaveText('Nature’s wonders 0/32');
+  await expect(listChoice(panel, 'WONDERS')).toHaveText('Nature’s wonders 0/50');
   await chooseList(panel, 'WONDERS');
   await openChapter(panel, 'Volcanoes');
   await card(panel, 'erupting-volcano').getByRole('button').click();
@@ -179,7 +179,7 @@ test('an item is ticked with when, where and who, and shows on its country’s t
   await dialog.getByRole('button', { name: 'Tick it' }).click();
   await expect(dialog).toBeHidden();
   await expect(card(panel, 'erupting-volcano').locator('[data-one-shot-seen]')).toHaveText('Italy');
-  await expect(listChoice(panel, 'WONDERS')).toHaveText('Nature’s wonders 1/32');
+  await expect(listChoice(panel, 'WONDERS')).toHaveText('Nature’s wonders 1/50');
   await panel.getByRole('button', { name: /^Close/ }).first().click();
 
   // Italy's ticket says so, and opens it in the panel
@@ -250,8 +250,8 @@ test('a list’s chapters: beside the chapter on a wide screen, in its place on 
   // behind a dashed perforation punched at both ends, how many of it are ticked on its right (the
   // seed's lion, elephant, giraffe and rhino)
   const safari = rows.first();
-  await expect(safari.locator('[data-one-shot-chapter-count]')).toContainText('4/18');
-  await expect(safari).toHaveAccessibleDescription('4 of 18 ticked');
+  await expect(safari.locator('[data-one-shot-chapter-count]')).toContainText('4/20');
+  await expect(safari).toHaveAccessibleDescription('4 of 20 ticked');
   const punch = await safari.evaluate((button) => {
     const ticket = button.closest('li');
     const stub = button.querySelector('[data-one-shot-stub]').getBoundingClientRect();
@@ -337,7 +337,7 @@ test('its lists: a button each where they fit, else the site’s dropdown, each 
   const panel = await oneShots(page);
   const header = panel.locator('header');
   await expect(header.getByRole('button', { name: /Share/ })).toHaveCount(0);
-  const lists = ['Wildlife 5/105', 'Nature’s wonders 0/32', 'Journeys and feats 0/43'];
+  const lists = ['Wildlife 5/129', 'Nature’s wonders 0/50', 'Journeys and feats 0/58'];
   const theDropdown = async () => {
     const picker = listPicker(panel);
     await expect(picker).toHaveCSS('background-color', 'rgb(12, 55, 98)'); // --atlas-field
@@ -625,7 +625,7 @@ test('a tick shares a picture of itself from its dialog', { tag: '@phone' }, asy
   const share = page.getByRole('dialog', { name: 'Share your One Shot' });
   await expect(share).toBeVisible();
   await expect(share.locator('[data-share-frame] img')).toBeVisible({ timeout: 20_000 });
-  await expect(share.getByRole('textbox')).toHaveValue('Seen it: Atlantic puffin, in Ireland! 5 of 105 animals on my Life’s One Shots.');
+  await expect(share.getByRole('textbox')).toHaveValue('Seen it: Atlantic puffin, in Ireland! 5 of 129 animals on my Life’s One Shots.');
   // Closing it goes back to the One Shot
   await share.getByRole('button', { name: /^Close/ }).click();
   await expect(share).toBeHidden();
@@ -710,7 +710,7 @@ test('a tick is changed, and taken off', async ({ page }) => {
   await expect(card(panel, 'puffin').locator('[data-one-shot-seen]')).toHaveCount(0);
   await expect(card(panel, 'puffin').locator('[data-one-shot-seal]')).toHaveCount(0);
   // The safari's four are still ticked
-  await expect(listChoice(panel, 'WILDLIFE')).toHaveText('Wildlife 4/105');
+  await expect(listChoice(panel, 'WILDLIFE')).toHaveText('Wildlife 4/129');
 });
 
 test('a flight across the equator offers to tick it, with the flight’s day', async ({ page }) => {
@@ -768,7 +768,7 @@ test.describe('with the celebration on', () => {
     if (page.viewportSize().width < 1024 && page.viewportSize().height >= 500) expect(printBox.y + printBox.height).toBeLessThanOrEqual(ticket.y + 1);
     else expect(printBox.x + printBox.width <= ticket.x + 1 || printBox.y + printBox.height <= ticket.y + 1).toBe(true);
     await expect(party).toHaveAccessibleDescription('Ticked in Life’s One Shots.');
-    await expect(party.locator('[data-celebration-progress]')).toHaveText('6 of 105 animals ticked');
+    await expect(party.locator('[data-celebration-progress]')).toHaveText('6 of 129 animals ticked');
     // Nothing of the passport's (24 Nov 2026, the user: not yet)
     await expect(party.getByRole('link', { name: 'Open passport' })).toHaveCount(0);
     await party.getByRole('button', { name: 'Carry on' }).click();

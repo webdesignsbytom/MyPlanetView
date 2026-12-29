@@ -81,6 +81,18 @@ describe('Modal', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  // The year in travel (29 Dec 2026, the user's wish): the whole screen on a phone; other fill dialogs keep their room
+  it('phoneFull: on a phone the whole screen, square-cornered, with room round it beyond', () => {
+    const full = open({ phoneFull: true, fill: true });
+    expect(full.backdrop.className.split(' ')).toEqual(expect.arrayContaining(['nophone:px-4', 'nophone:py-6']));
+    expect(full.backdrop.className.split(' ')).not.toContain('p-3');
+    expect(full.dialog.className.split(' ')).toEqual(expect.arrayContaining(['phone:rounded-none', 'phone:h-full']));
+    full.unmount();
+    const usual = open({ fill: true });
+    expect(usual.backdrop.className.split(' ')).toContain('p-3');
+    expect(usual.dialog.className).not.toContain('rounded-none');
+  });
+
   // The photo viewer (17 Dec 2026, the user's wishes: "we need to stop having all this empty space",
   // "the buttons are not evenly aligned vertically")
   it('fit: no width of its own, as big as what is in it, 1rem inside all round, its close stamp in the photo area’s corner', () => {

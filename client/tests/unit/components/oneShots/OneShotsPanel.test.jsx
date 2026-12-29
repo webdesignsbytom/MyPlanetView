@@ -166,7 +166,7 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     // The site's own dropdown (the same day, the user's wish: a burgundy pill "looks terrible")
     expect(picker.className.trim()).toBe('app-select');
     expect(picker.value).toBe('WILDLIFE');
-    expect([...picker.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['Wildlife 1/105', 'Nature’s wonders 0/32', 'Journeys and feats 0/43']);
+    expect([...picker.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['Wildlife 1/129', 'Nature’s wonders 0/50', 'Journeys and feats 0/58']);
   });
 
   // 17 Dec 2026, the user's wish: the gap between the rows of cards 80% less
@@ -198,7 +198,7 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     const birds = rows[7];
     expect(birds.querySelector('[data-one-shot-chapter-count] [aria-hidden="true"]').textContent).toMatch(/^1\/\d+$/);
     expect(document.getElementById(birds.getAttribute('aria-describedby')).textContent).toMatch(/^1 of \d+ ticked$/);
-    expect(rows[0].querySelector('[data-one-shot-chapter-count] [aria-hidden="true"]').textContent).toMatch(/^0\/18$/);
+    expect(rows[0].querySelector('[data-one-shot-chapter-count] [aria-hidden="true"]').textContent).toMatch(/^0\/20$/);
     // The user's own icons, as masks in the look's gold
     expect(rows.every((b) => b.querySelector('[data-group-icon="picture"]'))).toBe(true);
     expect(rows[6].querySelector('[data-group-icon]').style.maskImage).toContain('wildlife-nudibranchs.webp');
@@ -357,7 +357,7 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
       const actions = container.querySelector('[data-panel-actions]');
       expect(actions.contains(group)).toBe(true);
       const buttons = within(group).getAllByRole('button');
-      expect(buttons.map((b) => b.textContent)).toEqual(['Wildlife 1/105', 'Nature’s wonders 0/32', 'Journeys and feats 0/43']);
+      expect(buttons.map((b) => b.textContent)).toEqual(['Wildlife 1/129', 'Nature’s wonders 0/50', 'Journeys and feats 0/58']);
       expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
       expect(buttons[0].className).toMatch(/\bbtn-poster\b/);
       expect(buttons[0].className).not.toMatch(/\bbtn-paper\b/);
@@ -369,7 +369,7 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     it('turns to another list on its first chapter, its button now the burgundy one', () => {
       open();
       chapter('Birds');
-      fireEvent.click(screen.getByRole('button', { name: 'Journeys and feats 0/43' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Journeys and feats 0/58' }));
       const buttons = within(screen.getByRole('group', { name: 'Which list' })).getAllByRole('button');
       expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true']);
       expect(buttons[2].className).toMatch(/\bbtn-poster\b/);

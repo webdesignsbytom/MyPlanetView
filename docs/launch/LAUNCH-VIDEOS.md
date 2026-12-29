@@ -28,7 +28,7 @@ The first list (19 Dec) was written before Hannah's map existed. Six videos chan
 
 - **1 and 23:** her travels start in 2009, so "17 years", not 12.
 - **7:** her strings are already tied by hand so they never cross. "Add strings automatically" would add more on top, so the video shows hers being switched on.
-- **18:** Life's One Shots now has 180 things (105 animals, 32 wonders, 43 journeys and feats), not 155.
+- **18:** Life's One Shots now has 237 things (129 animals, 50 wonders, 58 journeys and feats), not 155.
 - **21:** she has already been to the Colosseum (it's stamped). The Trevi Fountain, from the same Rome trip, is ticked instead.
 - **30:** her next trip is "Seoul and Tokyo" on 2 April 2027, so the number of days is whatever the map shows on the day you record.
 
@@ -383,7 +383,7 @@ The demo pass is made up, with no airline's name or logo, and says "not valid fo
 | Time | On screen | Words |
 | --- | --- | --- |
 | 0–2 s | The map | 180 things to see once in your life |
-| 2–5 s | Toolbar → Life's One Shots: its chapters | 105 animals · 32 wonders · 43 journeys |
+| 2–5 s | Toolbar → Life's One Shots: its chapters | 129 animals · 50 wonders · 58 journeys |
 | 5–9 s | Wildlife → "Sea turtle" | – |
 | 9–13 s | Tick it seen: 30 October 2022, Egypt, a photo from the Red Sea dive on her Egypt trip | – |
 | 13–19 s | The celebration: the photo, the gold stamp, how far along the list is | – (let it play) |

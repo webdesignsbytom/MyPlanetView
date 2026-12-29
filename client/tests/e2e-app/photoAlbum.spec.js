@@ -88,6 +88,24 @@ test.describe('The photo album', () => {
     await expect(album.locator('[data-album-more-loading]')).toHaveCount(0);
   });
 
+  // 29 Dec 2026, the user's wish: "make these 2 container fill the screen to give it that little more space"
+  test('on a phone it fills the screen, held either way', { tag: '@phone' }, async ({ page }) => {
+    // On the computer's run too, in a phone-sized window
+    if (test.info().project.name !== 'phone') await page.setViewportSize({ width: 412, height: 839 });
+    await openMap(page);
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    const coversScreen = () =>
+      expect(async () => {
+        const view = page.viewportSize();
+        const box = await album.boundingBox();
+        for (const [got, want] of [[box.x, 0], [box.y, 0], [box.width, view.width], [box.height, view.height]]) expect(Math.abs(got - want)).toBeLessThan(1.5);
+      }).toPass();
+    await coversScreen();
+    expect(await album.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('0px');
+    await page.setViewportSize({ width: 863, height: 360 });
+    await coversScreen();
+  });
+
   test('has its name, the views, the search and its buttons on one row, and no heading saying the view', async ({ page }) => {
     await openMap(page);
     const viewport = page.viewportSize();

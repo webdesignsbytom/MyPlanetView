@@ -48,6 +48,12 @@ From the talks on what else could compete (21 and 22 Nov 2026), a look at the co
 - A legacy contact, and memorial maps.
 - A calendar feed of planned trips.
 - Life's One Shots: a photo per traveller on a family's map, and the lists' share picture using your own photos.
+- More Life's One Shots (29 Dec 2026, Claude's suggestions; the user picked 57 of them, added that day, and these are the rest):
+  - Lines on the globe: across the Tropic of Cancer and the Tropic of Capricorn, which the flight log could find on its own like the Equator (two more `auto` lines), and a border tripoint, three countries at one spot (Vaals, the Golden Triangle).
+  - A new group in Journeys, "The ends of the earth": North Cape (NO), Cape Agulhas (ZA), Ushuaia (AR), Cape Reinga (NZ), Cabo da Roca (PT), Land's End to John o' Groats (GB).
+  - Wildlife: the howler monkey. Nature's wonders: rainbow mountains, a desert in bloom, giant sequoias, baobabs.
+  - Journeys: the Bernina Express, the Jacobite steam train, the Indian Pacific, the Canadian, the Shanghai maglev; thrills: white-water rafting, paragliding, a rainforest zip line, the Devil's Pool, a glacier hike, sandboarding, a first scuba dive, a night in an overwater villa.
+  - Bigger: a fourth list, festivals seen once (Holi, Rio's Carnival, the Day of the Dead, Songkran, Yi Peng's lanterns, Up Helly Aa, Hogmanay in Edinburgh).
 - The passport's travellers page: countries per traveller, and a photo uploaded just for it.
 
 

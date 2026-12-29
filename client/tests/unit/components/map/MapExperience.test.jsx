@@ -861,6 +861,17 @@ describe('MapExperience', () => {
       expect(q('nav').getAttribute('data-open-panel')).toBe('share');
     });
 
+    // 29 Dec 2026, the user's wish: the album fills a phone's screen, as a country's panel does
+    it('opens the photo album edge to edge on phones, the other panels with room round them', () => {
+      const { click, q } = open();
+      click('tool photos');
+      expect(q('[data-map-panels]').getAttribute('class').split(' ')).toContain('inset-0');
+      click('tool settings');
+      const classes = q('[data-map-panels]').getAttribute('class').split(' ');
+      expect(classes).toContain('inset-3');
+      expect(classes).not.toContain('inset-0');
+    });
+
     // 24 Nov 2026, the user's wish: "Play my world" is in the photo album, not a stamp of its own
     it('plays the whole map’s slideshow from the photo album, over it', () => {
       const { panel, click } = open();

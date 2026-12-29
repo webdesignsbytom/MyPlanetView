@@ -51,6 +51,25 @@ const OVERRIDES = {
   'antarctic-circle': 'Antarctic Circle Icberg.JPG',
   // The article's photo is 320 px across and no search found another (25 Dec 2026)
   'sea-bunny': 'Jorunna parva 1.jpg',
+  // The items added on 29 Dec 2026 whose first pick was a map, a satellite view, a museum
+  // specimen or missed the point (a bridge for a whirlpool), or that found none: picked from the
+  // photos in their articles and Commons categories, by eye
+  'green-flash': 'Big green flash.JPG',
+  whirlpool: 'Naruto Whirlpools taken 4-21-2008.jpg',
+  'monarch-butterflies': 'Mariposa Monarca, El Rosario, Michoacán.jpg',
+  'synchronous-fireflies': 'Photinus carolinus Great Smoky Mountains.jpg',
+  'highest-tides': 'NB Hopewell4 tango7174.jpg',
+  'poison-dart-frog': 'Ranitomeya amazonica.jpg',
+  'kumano-kodo': 'Daimonzaka28-640.jpg',
+  'tongariro-crossing': 'Tongariro Alpine Crossing from Central Crater in Summer.JPG',
+  laugavegur: 'Islanda- Landmannalaugar.jpg',
+  transfagarasan: 'RO B Transfagarasan view towards the north from Balea Lake 2.jpg',
+  'pamir-highway': 'From Khargush to Murghab, Tajikistan (43546170954).jpg',
+  'atlantic-ocean-road': 'Storseisundet bridge.jpg',
+  'north-coast-500': 'Bealach na Ba Pano.jpg',
+  'okavango-mokoro': 'Travesía del delta del Okavango en makoro, Botsuana, 2018-08-01, DD 22.jpg',
+  'suez-canal': 'Column of ships along the Suez Canal - 3 Dec. 2011.jpg',
+  'northwest-passage': 'Cowper fortross 2004.jpg',
 };
 
 // Files never to pick (found wrong on the contact sheet, 24 Nov 2026): maps, a painting, a

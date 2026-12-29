@@ -13,6 +13,26 @@ const slideAt = (recap) => recap.locator('[aria-roledescription="slide"]');
 const yearTickets = (recap) => recap.getByRole('group', { name: 'Year' });
 const pickYear = (recap, year) => yearTickets(recap).getByRole('button', { name: String(year), exact: true }).click();
 
+// 29 Dec 2026, the user's wish: "these two need to be made full screen on phones like we did with the others"
+test('on a phone it fills the screen, held either way', { tag: '@phone' }, async ({ page }) => {
+  // On the computer's run too, in a phone-sized window
+  if (test.info().project.name !== 'phone') await page.setViewportSize({ width: 412, height: 839 });
+  await openMap(page);
+  const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
+  await stats.getByRole('button', { name: 'Year of Travel' }).click();
+  const recap = dialog(page);
+  const coversScreen = () =>
+    expect(async () => {
+      const view = page.viewportSize();
+      const box = await recap.boundingBox();
+      for (const [got, want] of [[box.x, 0], [box.y, 0], [box.width, view.width], [box.height, view.height]]) expect(Math.abs(got - want)).toBeLessThan(1.5);
+    }).toPass();
+  await coversScreen();
+  expect(await recap.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('0px');
+  await page.setViewportSize({ width: 863, height: 360 });
+  await coversScreen();
+});
+
 test('the statistics open any year’s recap, slide by slide, to its share card', async ({ page }) => {
   await openMap(page);
   const stats = await openTool(page, 'Travel statistics', 'Travel statistics');

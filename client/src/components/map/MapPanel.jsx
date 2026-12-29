@@ -45,6 +45,7 @@ function MapPanel({
   broad = false,
   fixedHeight = false,
   fit = false,
+  phoneFull = false,
   plainTitle = false,
   scroll = true,
   icon = null,
@@ -94,6 +95,10 @@ function MapPanel({
   // the screen, where every other panel fills it (the map switcher, "Your maps", and Feedback: 19
   // Dec 2026, the user's wishes: "can just be the height it needs to be and centered").
   const fitted = fit ? ' phone:h-auto phone:max-h-full phone:self-center' : '';
+  // `phoneFull`: on a phone the whole screen, square-cornered, the map page giving it no room round
+  // it (the photo album: 29 Dec 2026, the user's wish, "make these 2 container fill the screen to
+  // give it that little more space")
+  const corners = phoneFull ? ' phone:rounded-none' : '';
   const height = (tall ? 'nophone:h-full' : fixedHeight ? 'nophone:h-[39rem] nophone:max-h-full' : 'nophone:h-auto nophone:max-h-full') + fitted;
   const width = wide
     ? 'nophone:w-full lg:w-[76vw] lg:max-w-full'
@@ -135,7 +140,7 @@ function MapPanel({
       {...panelProps}
       aria-describedby={subtitle ? subtitleId : undefined}
       data-atlas-card={atlas ? '' : undefined}
-      className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge bg-paper-cream'} pointer-events-auto grid h-full w-full overflow-hidden text-colour4 ${aside ? ASIDE_GRID : 'grid-rows-a1a'} ${height} ${width}`}
+      className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge bg-paper-cream'} pointer-events-auto grid h-full w-full overflow-hidden text-colour4 ${aside ? ASIDE_GRID : 'grid-rows-a1a'} ${height} ${width}${corners}`}
     >
       {aside ? (
         <>

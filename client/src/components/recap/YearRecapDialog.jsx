@@ -123,7 +123,7 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
 
   return createPortal(
     <>
-      <Modal title='Your year in travel' onClose={onClose} wide fill stretchBody>
+      <Modal title='Your year in travel' onClose={onClose} wide fill stretchBody phoneFull>
         {/* One column no wider than the dialog: the years' row scrolls inside it, never the dialog.
             On a phone (the dialog the screen's height) the stage takes the room a short slide
             leaves, so Back and Next stay at the bottom (22 Dec 2026, the user's wish) */}

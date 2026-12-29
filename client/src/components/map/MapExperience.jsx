@@ -2127,13 +2127,14 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         ) : null}
         {/* One column as wide as the room between the screen's sides (beside the toolbar), so a
             panel asking for more (Settings' 68rem on a smaller screen) is held to it rather than
-            running off the screen: 19 Dec 2026 */}
+            running off the screen: 19 Dec 2026. On a phone the country's panel and the photo album
+            fill the screen (the album: 29 Dec 2026, the user's wish), the rest have room round them */}
         {panel ? (
           <SlideAway
             measure='[data-map-panel]'
             data-map-panels=''
             className={`pointer-events-none absolute z-30 grid grid-rows-[minmax(0,1fr)] nophone:inset-x-24 nophone:z-10 nophone:grid-cols-[minmax(0,1fr)] nophone:place-items-center ${
-              ui.panel === 'country' ? 'inset-0' : 'inset-3'
+              ui.panel === 'country' || ui.panel === 'photos' ? 'inset-0' : 'inset-3'
             } ${ROOMY_PANELS.has(ui.panel) ? 'nophone:inset-y-9' : 'nophone:inset-y-18'}`}
           >
             {/* A panel whose code failed to arrive says so; the next panel tries afresh */}

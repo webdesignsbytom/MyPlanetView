@@ -67,6 +67,10 @@ function Modal({
   // 2026, the user's wish). A 1fr row, never minmax(100%, auto): that one stayed the body's height
   // and a taller slide ran past it, its bottom padding left behind ("i cant scroll down all the way")
   stretchBody = false,
+  // `phoneFull` (the year in travel; 29 Dec 2026, the user's wish: "these two need to be made full
+  // screen on phones like we did with the others"): on a phone the whole screen, square-cornered,
+  // with no room round it, as `fit` is; with `fill`, the screen's height too
+  phoneFull = false,
   fit = false,
   closeOutside = true,
   bare = false,
@@ -78,7 +82,7 @@ function Modal({
 
   return (
     <div
-      className={`fixed inset-0 z-50 grid grid-rows-[minmax(0,1fr)] place-items-center bg-scrim ${fit ? 'nophone:px-4 nophone:py-6' : fill ? 'p-3 nophone:px-4 nophone:py-6' : 'px-4 py-6'}`}
+      className={`fixed inset-0 z-50 grid grid-rows-[minmax(0,1fr)] place-items-center bg-scrim ${fit || phoneFull ? 'nophone:px-4 nophone:py-6' : fill ? 'p-3 nophone:px-4 nophone:py-6' : 'px-4 py-6'}`}
       onMouseDown={(e) => {
         if (closeOutside && e.target === e.currentTarget) onClose();
       }}
@@ -91,7 +95,7 @@ function Modal({
         data-atlas-card={atlas ? '' : undefined}
         className={`${atlas ? 'atlas-card atlas-fields' : 'ticket-edge rounded-lg bg-paper-cream'} relative grid max-h-full ${bare || hero ? 'grid-rows-[minmax(0,1fr)]' : 'grid-rows-[auto_minmax(0,1fr)]'} overflow-hidden text-colour4 ${
           fit ? 'max-w-full' : `w-full ${WIDTHS[widest ? 'widest' : wide ? 'wide' : roomy ? 'roomy' : planner ? 'planner' : narrow ? 'narrow' : 'usual']}`
-        } ${fill ? 'phone:h-full' : ''} ${fit ? 'phone:rounded-none' : ''} ${planner ? 'h-[min(100%,52rem)]' : ''}`}
+        } ${fill ? 'phone:h-full' : ''} ${fit || phoneFull ? 'phone:rounded-none' : ''} ${planner ? 'h-[min(100%,52rem)]' : ''}`}
       >
         {hero ? (
           // On the dialog, not in the body, so it stays in its corner while the body scrolls

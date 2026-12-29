@@ -37,10 +37,10 @@ describe('the lists and groups', () => {
 describe('progress', () => {
   it('counts each list from the ticks, in words', () => {
     const progress = oneShotProgress([{ itemKey: 'lion' }, { itemKey: 'northern-lights' }, { itemKey: 'lion' }]);
-    expect(progress.WILDLIFE).toEqual({ have: 1, total: 105 });
-    expect(progress.JOURNEYS).toEqual({ have: 0, total: 43 });
-    expect(progressWords('WILDLIFE', progress.WILDLIFE)).toBe('1 of 105 animals');
-    expect(progressWords('JOURNEYS', progress.JOURNEYS)).toBe('0 of 43 journeys and feats');
+    expect(progress.WILDLIFE).toEqual({ have: 1, total: 129 });
+    expect(progress.JOURNEYS).toEqual({ have: 0, total: 58 });
+    expect(progressWords('WILDLIFE', progress.WILDLIFE)).toBe('1 of 129 animals');
+    expect(progressWords('JOURNEYS', progress.JOURNEYS)).toBe('0 of 58 journeys and feats');
   });
 });
 
@@ -48,8 +48,8 @@ describe('listChoiceWords', () => {
   // The list picker's choices (17 Dec 2026, the user's redesign: "Wildlife 28/80")
   it('names a list and how many of it are ticked', () => {
     expect(listChoiceWords('WILDLIFE', { have: 28, total: 80 })).toBe('Wildlife 28/80');
-    expect(listChoiceWords('WONDERS', { have: 0, total: 32 })).toBe('Nature’s wonders 0/32');
-    expect(listChoiceWords('JOURNEYS', { have: 17, total: 43 })).toBe('Journeys and feats 17/43');
+    expect(listChoiceWords('WONDERS', { have: 0, total: 50 })).toBe('Nature’s wonders 0/50');
+    expect(listChoiceWords('JOURNEYS', { have: 17, total: 58 })).toBe('Journeys and feats 17/58');
   });
 });
 

@@ -395,6 +395,18 @@ describe('YearRecapDialog', () => {
   const stage = () => document.querySelector('[aria-roledescription="slide"]');
   const yearTicket = (y) => document.querySelector(`[data-recap-year="${y}"] button`);
 
+  // 29 Dec 2026, the user's wish: "these two need to be made full screen on phones like we did with the others"
+  it('fills a phone’s screen, square-cornered, with nothing round it', async () => {
+    loadYearRecap.mockResolvedValue(recap());
+    open();
+    const dialog = screen.getByRole('dialog', { name: 'Your year in travel' });
+    expect(dialog.className.split(' ')).toEqual(expect.arrayContaining(['phone:rounded-none', 'phone:h-full']));
+    const room = dialog.parentElement.className.split(' ');
+    expect(room).toEqual(expect.arrayContaining(['nophone:px-4', 'nophone:py-6']));
+    expect(room).not.toContain('p-3');
+    await waitFor(() => expect(stage()).toBeTruthy());
+  });
+
   it('gathers the year, then shows its slides one at a time, with Back and Next', async () => {
     loadYearRecap.mockResolvedValue(recap());
     open();

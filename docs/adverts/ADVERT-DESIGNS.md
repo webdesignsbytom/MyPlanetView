@@ -9,8 +9,8 @@ A draft for your OK (29 Dec 2026). No more adverts get built until it's agreed; 
 Then, in every box:
 - The words and the button are the easiest things to see.
 - Each advert has a hook, real information and a button.
-- The words are the same on every screen. The one exception to fitting the box: in the galleries on a phone on its side an advert keeps its upright design and every word, comes out taller than the screen, and people scroll past it.
-- An advert never scrolls inside its box. The viewer and the slideshow on a phone on its side get very small adverts of their own.
+- The words are the same on every screen, except on a phone on its side, where every box takes a very small advert of its own (the Strip) that fits on the screen.
+- An advert never scrolls inside its box and is never taller than the screen.
 
 ## 2. The looks
 
@@ -71,8 +71,8 @@ Each feature advert is drawn the way the feature looks on its own page. I look a
 - **A trip's gallery on a computer:** the advert takes half the row and is four rows tall (511 × 680), with photos beside it ("yes thats a good size. the advert doesnt fill the view"). If too few photos follow it to fill the space beside it, the space is left empty.
 - **On a tablet held upright** a country's gallery is three rows tall (336 × 336), and a trip's advert takes three of the row's four photos, four rows tall (510 × 680, the computer's box: "make it 4 rows").
 - **On a phone the viewer and the slideshow fill the screen,** with nothing behind them showing; a slideshow photo has no padding round it, and on a phone on its side the slideshow's bars are half height.
-- **In the galleries on a phone on its side an advert gets no layout of its own:** it keeps every word and people scroll the page past it.
-- **No advert scrolls inside its box** ("adverts should not scroll"): the viewer and the slideshow on a phone on its side get very small adverts of their own (829 × 282, 859 × 293).
+- **No advert scrolls inside its box** ("adverts should not scroll"), **and on a phone on its side every box takes a very small advert of its own that fits on the screen:** the galleries (717 × 281, 733 × 344: "these 2 need to be the edge cases"), the viewer (829 × 282) and the slideshow (859 × 293).
+- **The photo album gets adverts like the other galleries; the scrapbook gets none** ("i dont think we need to do the scrap book"). On a phone the album fills the screen; on a phone on its side its gallery has no advert, as its photos get only 821 × 147 ("no advert on sideways phone gallery if it really wont fit").
 - **Who sees adverts** stays as the rules say ([PLACEMENTS.md](PLACEMENTS.md) section 2): anyone who pays sees none, so no Business member is ever shown an upgrade.
 
 ## 6. Questions for you
