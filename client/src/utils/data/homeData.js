@@ -11,9 +11,9 @@ import { CompanyName, CompanyTagLine } from '../constants/constants.js';
 export const HOME_NUMBERS = Object.freeze({
   landmarks: 1366,
   heritageSites: 1273,
-  wildlife: 105,
-  wonders: 32,
-  journeys: 43,
+  wildlife: 129,
+  wonders: 50,
+  journeys: 58,
   familyMax: 20,
   freeMaps: 3,
   posterMaxCm: 150,

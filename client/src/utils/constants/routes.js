@@ -358,7 +358,7 @@ export const ANALYTICS_REDACTED_ROUTES = [
 // the SEO review, from each page's history). The guides' index takes the later of its own date
 // and its newest guide's check (scripts/lib/sitemapEntries.mjs).
 export const ROUTE_SITEMAP_META = {
-  [HOME_PAGE_URL]: { lastmod: '2026-12-26' },
+  [HOME_PAGE_URL]: { lastmod: '2026-12-30' },
   [ABOUT_PAGE_URL]: { lastmod: '2026-12-29' },
   [FAQ_PAGE_URL]: { lastmod: '2026-12-26' },
   [PRICING_PAGE_URL]: { lastmod: '2026-12-28' },

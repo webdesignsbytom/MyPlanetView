@@ -24,6 +24,18 @@
 .house-fill .fill-pad {
   padding: calc(var(--fill-s) * 1.25rem) calc(var(--fill-s) * 1.75rem);
 }
+/* It's measured as it's laid out, so nothing in it may move a frame late. With motion reduced, the
+   site gives everything a 0.01ms transition (index.css), and a part reused from the first layout kept
+   its old width for that frame: the words looked too long and parts were left out for good (30 Dec
+   2026: the computer's viewer dropped First Class's numbers and words). Its hover is instant there anyway */
+@media (prefers-reduced-motion: reduce) {
+  .house-fill,
+  .house-fill *,
+  .house-fill *::before,
+  .house-fill *::after {
+    transition-property: none !important;
+  }
+}
 .house-fill [data-fill-hook] {
   font-size: max(1.125rem, calc(var(--fill-s) * 2.25rem));
   line-height: 1.15;

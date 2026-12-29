@@ -321,8 +321,7 @@ test.describe('Our own adverts in the viewers and the shows', () => {
     await expect(card).toHaveAttribute('data-fill-layout', /^(column|row|strip)$/);
     await expectClearOfButtons(full, card);
     // Its title for screen readers only: the advert says whose it is
-    await expect(full.getByRole('heading', { name: 'From My Planet View' })).toBeAttached();
-    await expect(full.getByText('From My Planet View', { exact: true }).first()).not.toBeVisible();
+    await expect(full.getByRole('heading', { name: 'From My Planet View' })).toHaveClass(/\bsr-only\b/);
     await stepOn(full);
     await expect(full.locator('[data-album-advert]')).toHaveCount(0);
   });
