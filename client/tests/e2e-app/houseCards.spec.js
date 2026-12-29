@@ -104,6 +104,19 @@ async function stepOn(scope) {
     .not.toBe(before);
 }
 
+/** Our advert in full screen: the screen's width, clear of the close stamp over its top and Back and Next over its foot. */
+async function expectClearOfButtons(full, card) {
+  const [box, screen, close, back] = await Promise.all([
+    boxOf(card),
+    boxOf(full),
+    boxOf(full.getByRole('button', { name: 'Close the photo' })),
+    boxOf(full.getByRole('button', { name: 'Previous photo' })),
+  ]);
+  expect(box.width).toBeGreaterThan(screen.width - 30);
+  expect(box.top).toBeGreaterThanOrEqual(close.bottom);
+  expect(box.bottom).toBeLessThanOrEqual(back.top);
+}
+
 /** `inner` fills `outer`, to a pixel or two. */
 async function expectFills(inner, outer) {
   const [a, b] = await Promise.all([boxOf(inner), boxOf(outer)]);
@@ -283,6 +296,8 @@ test.describe('Our own adverts in the viewers and the shows', () => {
     expect(OWNER_FILL_CARDS).toContain(await card.getAttribute('data-house-card'));
     await expect(page.getByRole('dialog', { name: 'From My Planet View' })).toBeVisible();
     await expectFills(card, viewer.locator('[data-photo-stage-box]'));
+    // A computer's big box has room for all of it: nothing left out (its turned stamp once pushed the points out)
+    if (page.viewportSize().width >= 1024) await expect(card).toHaveAttribute('data-fill-level', '0');
     // Its words and button inside the box
     const [words, box] = await Promise.all([boxOf(card.locator('[data-fill-cta]').first()), boxOf(card)]);
     expect(words.bottom).toBeLessThanOrEqual(box.bottom + 1);
@@ -304,8 +319,10 @@ test.describe('Our own adverts in the viewers and the shows', () => {
     for (let i = 0; i < 12; i++) await stepOn(full);
     const card = full.locator('[data-album-advert] ' + HOUSE_CARD);
     await expect(card).toHaveAttribute('data-fill-layout', /^(column|row|strip)$/);
-    await expectFills(card, full);
+    await expectClearOfButtons(full, card);
+    // Its title for screen readers only: the advert says whose it is
     await expect(full.getByRole('heading', { name: 'From My Planet View' })).toBeAttached();
+    await expect(full.getByText('From My Planet View', { exact: true }).first()).not.toBeVisible();
     await stepOn(full);
     await expect(full.locator('[data-album-advert]')).toHaveCount(0);
   });
@@ -319,7 +336,7 @@ test.describe('Our own adverts in the viewers and the shows', () => {
     for (let i = 0; i < 12; i++) await stepOn(full);
     const card = full.locator('[data-album-advert] ' + HOUSE_CARD);
     await expect(card).toHaveAttribute('data-fill-layout', /^(column|row|strip)$/);
-    await expectFills(card, full);
+    await expectClearOfButtons(full, card);
   });
 
   test('the slideshow has two advert slides, filling the slide: halfway, and just before the end card, never on it @phone', async ({ page }) => {

@@ -73,6 +73,22 @@ describe('HouseCardTicket fill (HouseTicketFill)', () => {
     expect([...link.querySelectorAll('[data-fill-figure]')].map((el) => el.textContent)).toEqual(['12', '£47.99', '£63.99']);
     expect(link.querySelector('[data-house-stats]').hasAttribute('data-fill-stack')).toBe(false);
   });
+  // 29 Dec 2026: in a computer's photo viewer the turned postmark poked past the face and its height
+  // came from its width, so the points were left out though there was room for them
+  it('gives a row’s picture only the height left, its turned stamp clipped to its box', async () => {
+    measure({ width: 1374, height: 766 });
+    const { container } = show();
+    await waitFor(() => expect(ad(container).getAttribute('data-fill-layout')).toBe('row'));
+    const link = ad(container);
+    expect(link.querySelector('[data-fill-row]').className).toContain('grid-rows-[minmax(0,1fr)]');
+    const picture = link.querySelector('[data-fill-picture]');
+    expect(picture.className).toContain('grid-rows-[minmax(0,1fr)]');
+    expect(picture.className).toContain('grid-cols-[minmax(0,1fr)]');
+    const postmark = picture.querySelector('[data-house-art="postmark"]');
+    expect(postmark.getAttribute('class')).toContain('-rotate-6');
+    expect(postmark.parentElement.className).toContain('overflow-hidden');
+    expect(link.getAttribute('data-fill-level')).toBe('0');
+  });
 
   it('fills a phone on its side as a strip: picture, words, and a stub with the prices stacked and the button', async () => {
     measure({ width: 821, height: 231 });

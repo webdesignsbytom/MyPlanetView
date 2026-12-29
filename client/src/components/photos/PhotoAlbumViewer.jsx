@@ -126,7 +126,8 @@ function PhotoAlbumViewer({ photos, index, onIndex, adverts = null, hasMore = fa
         }}
       >
         {advert ? (
-          <div className='grid size-full' data-album-advert=''>
+          // Clear of the close stamp over the top and Back and Next over the foot, so nothing covers its words
+          <div className='grid size-full px-3 pt-16 pb-16' data-album-advert=''>
             <HouseSlotCard card={advert} fill />
           </div>
         ) : isVideo && photo.videoUrl ? (
@@ -155,7 +156,8 @@ function PhotoAlbumViewer({ photos, index, onIndex, adverts = null, hasMore = fa
         className='pointer-events-none absolute inset-x-0 top-0 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 bg-linear-to-b from-photo-stage/70 to-transparent px-4 pt-3 pb-8'
         data-photo-stage-top=''
       >
-        <h2 id={titleId} className='truncate font-travel text-lg uppercase leading-tight tracking-wide sm:text-2xl'>
+        {/* Our advert says whose it is itself: its title for screen readers only */}
+        <h2 id={titleId} className={advert ? 'sr-only' : 'truncate font-travel text-lg uppercase leading-tight tracking-wide sm:text-2xl'}>
           {title}
         </h2>
         <div className='pointer-events-auto'>

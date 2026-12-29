@@ -156,7 +156,12 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
               is the stamp loader filling it, a calendar on the stamp, as the Year of Travel button */}
           <div
             ref={stageRef}
-            className={`grid md:min-h-[max(30rem,var(--stage-tallest,0px))] ${answer ? 'content-start md:content-stretch' : 'min-h-[max(18rem,var(--stage-last,0px))]'}`}
+            // Our advert takes the stage's room, no more: on a phone what's left between the years and Back
+            // and Next; on its side at least a strip's height, the years scrolled past (docs/adverts/
+            // PLACEMENTS.md section 3: 821 × 231)
+            className={`grid md:min-h-[max(30rem,var(--stage-tallest,0px))] ${
+              slides[at] === 'advert' && answer ? 'min-h-0 content-stretch phone:min-h-[14.5rem]!' : answer ? 'content-start md:content-stretch' : 'min-h-[max(18rem,var(--stage-last,0px))]'
+            }`}
             data-recap-stage=''
           >
           {!answer ? (
@@ -182,14 +187,15 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
               aria-label={`${at + 1} of ${slides.length}`}
               className={
                 slides[at] === 'advert'
-                  ? 'grid grid-rows-[minmax(0,1fr)] md:min-h-72'
+                  ? 'grid min-h-0 grid-rows-[minmax(0,1fr)]'
                   : `grid md:min-h-72 lg:paper-aged lg:rounded-2xl lg:border-2 lg:border-poster-brown lg:p-6 ${slides[at] === 'share' ? 'grid-rows-[minmax(0,1fr)]' : 'content-start'}`
               }
               data-recap-slide-kind={slides[at]}
             >
               {slides[at] === 'advert' ? (
-                // Our advert filling the stage; it takes the focus a slide's heading would
-                <div ref={headingRef} tabIndex={-1} className='grid min-h-0 outline-none' data-recap-advert=''>
+                // Our advert filling the stage; it takes the focus a slide's heading would. Its size the
+                // stage's, never its content's (contain: size), so it never pushes Back and Next away
+                <div ref={headingRef} tabIndex={-1} className='grid min-h-0 outline-none [contain:size]' data-recap-advert=''>
                   <SlideshowOffer card={adverts?.cardAt(0, []) ?? null} onLeave={onClose} />
                 </div>
               ) : (

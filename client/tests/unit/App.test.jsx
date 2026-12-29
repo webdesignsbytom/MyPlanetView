@@ -59,6 +59,7 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
     'HeroLabPage',
     'CelebrationLabPage',
     'MapErrorDraftPage',
+    'HouseCardLabPage',
     'MapPage',
     'TripPage',
     'MapTripsPage',

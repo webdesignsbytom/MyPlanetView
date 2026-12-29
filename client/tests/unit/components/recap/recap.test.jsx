@@ -422,8 +422,12 @@ describe('YearRecapDialog', () => {
     expect(stage().getAttribute('data-recap-slide-kind')).toBe('advert');
     expect(stage().getAttribute('aria-label')).toBe('7 of 8');
     expect(stage().querySelector('[data-recap-advert] [data-recap-offer]').getAttribute('data-recap-offer')).toBe('gift');
-    // No paper box round it: it fills the stage
+    // No paper box round it: it fills the stage, whose room it takes (never its content's: on a phone
+    // Back and Next stay in sight), at least a strip's height on a phone on its side
     expect(stage().className).not.toContain('paper-aged');
+    const room = document.querySelector('[data-recap-stage]').className.split(' ');
+    expect(room).toEqual(expect.arrayContaining(['min-h-0', 'content-stretch', 'phone:min-h-[14.5rem]!']));
+    expect(stage().querySelector('[data-recap-advert]').className).toContain('[contain:size]');
     expect(stage().className).toContain('grid-rows-[minmax(0,1fr)]');
     // It takes the focus a slide's heading would
     expect(document.activeElement).toBe(stage().querySelector('[data-recap-advert]'));

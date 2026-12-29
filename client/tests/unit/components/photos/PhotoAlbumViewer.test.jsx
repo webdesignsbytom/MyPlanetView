@@ -244,6 +244,10 @@ describe('PhotoAlbumViewer adverts', () => {
     const advert = document.querySelector('[data-album-advert] [data-house-card="gift"]');
     expect(advert.hasAttribute('data-fill')).toBe(true);
     expect(document.querySelector('[role="dialog"] h2').textContent).toBe('From My Planet View');
+    // Shown by the advert itself, so the title is for screen readers only
+    expect(document.querySelector('[role="dialog"] h2').className).toBe('sr-only');
+    // Clear of the close stamp over the top and Back and Next over the foot
+    expect(document.querySelector('[data-album-advert]').className).toEqual(expect.stringContaining('pt-16 pb-16'));
     expect(document.querySelector('[role="status"]').textContent).toBe('From My Planet View');
     expect(screen.queryByRole('img')).toBeNull();
     next();

@@ -37,7 +37,12 @@ function useBoxSize(node) {
   return size;
 }
 
-/** The picture filling its part of the ticket, kept whole (each SVG fits its box). */
+/**
+ * The picture filling its part of the ticket, kept whole (each SVG fits its box). A turned one
+ * (a postmark, the passport office's stamp) is clipped to its box: its corners, empty round the
+ * circle, poked past the face when turned and counted as words not fitting (29 Dec 2026: the
+ * computer's viewer left its points out)
+ */
 function FillArt({ art, look }) {
   const id = useId();
   if (art.stamps)
@@ -51,19 +56,23 @@ function FillArt({ art, look }) {
   if (art.photos) return <HousePhotos photos={art.photos} className='grid-cols-4 gap-3 self-center' />;
   if (art.postmark)
     return (
-      <Postmark
-        id={`fill-postmark${id}`}
-        worn={false}
-        top={art.postmark.top}
-        bottom={art.postmark.bottom}
-        middle={art.postmark.middle}
-        data-house-art='postmark'
-        className={`block size-full -rotate-6 ${look.ink}`}
-      />
+      <span className='grid size-full min-h-0 overflow-hidden'>
+        <Postmark
+          id={`fill-postmark${id}`}
+          worn={false}
+          top={art.postmark.top}
+          bottom={art.postmark.bottom}
+          middle={art.postmark.middle}
+          data-house-art='postmark'
+          className={`block size-full -rotate-6 ${look.ink}`}
+        />
+      </span>
     );
   return (
-    <span className='grid size-full -rotate-6 place-items-center [&>svg]:size-full' data-house-art='office'>
-      <PassportOfficeStamp ink={look.ink} />
+    <span className='grid size-full min-h-0 overflow-hidden'>
+      <span className='grid size-full -rotate-6 place-items-center [&>svg]:size-full' data-house-art='office'>
+        <PassportOfficeStamp ink={look.ink} />
+      </span>
     </span>
   );
 }
@@ -274,7 +283,7 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
     face = (
       <span ref={faceRef} className='fill-pad grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-[calc(var(--fill-s)*0.75rem)] overflow-hidden'>
         {cornerRow ?? <span />}
-        <span className={`grid min-h-0 gap-[calc(var(--fill-s)*1.5rem)] ${withArt ? 'grid-cols-[minmax(0,1fr)_minmax(0,0.62fr)]' : ''}`}>
+        <span className={`grid min-h-0 grid-rows-[minmax(0,1fr)] gap-[calc(var(--fill-s)*1.5rem)] ${withArt ? 'grid-cols-[minmax(0,1fr)_minmax(0,0.62fr)]' : ''}`} data-fill-row=''>
           <span className={`grid min-h-0 content-center gap-[calc(var(--fill-s)*1rem)] ${align}`}>
             {heading}
             {infoLine}
@@ -282,7 +291,8 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
             {button}
           </span>
           {withArt ? (
-            <span ref={pictureRef} data-fill-picture='' className='grid min-h-0 place-items-center' style={{ maxHeight: pictureCap * 1.2 }}>
+            // Its one cell the room left, never its own width tall (a big box's postmark pushed the words out)
+            <span ref={pictureRef} data-fill-picture='' className='grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center' style={{ maxHeight: pictureCap * 1.2 }}>
               <FillArt art={art} look={look} />
             </span>
           ) : null}
