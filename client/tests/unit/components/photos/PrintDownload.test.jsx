@@ -15,6 +15,9 @@ vi.mock('@/utils/photos/photoDownload', async (importOriginal) => ({ ...(await i
 vi.mock('@/utils/photos/zipDownload', () => ({ canStreamToDisk: vi.fn(), pickZipFile: vi.fn(), saveZip: vi.fn() }));
 vi.mock('@/hooks/useOffers', () => ({ default: vi.fn() }));
 vi.mock('@/api/offersApi', () => ({ offerClickUrl: (offer, { placement }) => `/go/${offer.id}?p=${placement}` }));
+vi.mock('@/components/plans/HouseSlotCard', () => ({
+  default: ({ card, fill }) => <a data-house-card={card.house} data-audience={card.audience} data-fill={fill ? '' : undefined} href={card.href} />,
+}));
 vi.mock('@/components/offers/OfferBrochure', () => ({
   default: ({ offer, href }) => (
     <a data-brochure={offer.id} href={href}>
@@ -154,6 +157,32 @@ describe('PrintPartnerOffers', () => {
     const brochures = [...document.querySelectorAll('[data-brochure]')];
     expect(brochures.map((b) => b.textContent)).toEqual(['Heavy', 'Middle']);
     expect(brochures[0].getAttribute('href')).toBe('/go/b?p=PRINT');
+  });
+
+  it('puts our own advert in a printer’s place with no printer yet (ours), filled, to the gifts', () => {
+    useOffers.mockReturnValue({ offers: [], loading: false });
+    render(<PrintPartnerOffers ours />);
+    const card = document.querySelector('[data-print-house-card] [data-house-card]');
+    expect(card.getAttribute('data-house-card')).toBe('gift');
+    expect(card.getAttribute('data-audience')).toBe('member');
+    expect(card.hasAttribute('data-fill')).toBe(true);
+    expect(card.getAttribute('href')).toBe('/gifts');
+    // The words saying any printer takes the files stay over it
+    expect(screen.getByText(/Every photo printer’s website takes these files/)).toBeTruthy();
+  });
+
+  it('has none of ours where printers are, while the offers load, or where it isn’t asked for (the poster)', () => {
+    useOffers.mockReturnValue({ offers: [{ id: 'a', title: 'Printer', placements: ['PRINT'] }], loading: false });
+    const { unmount } = render(<PrintPartnerOffers ours />);
+    expect(document.querySelector('[data-house-card]')).toBeNull();
+    unmount();
+    useOffers.mockReturnValue({ offers: [], loading: true });
+    const second = render(<PrintPartnerOffers ours />);
+    expect(document.querySelector('[data-house-card]')).toBeNull();
+    second.unmount();
+    useOffers.mockReturnValue({ offers: [], loading: false });
+    render(<PrintPartnerOffers />);
+    expect(document.querySelector('[data-house-card]')).toBeNull();
   });
 });
 

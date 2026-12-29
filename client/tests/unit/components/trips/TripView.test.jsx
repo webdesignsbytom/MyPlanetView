@@ -272,7 +272,7 @@ describe('TripPhotosSection', () => {
     fireEvent.click(screen.getByLabelText('Open Nice'));
     const viewer = document.querySelector('[data-photo-viewer="p2"]');
     expect(viewer.getAttribute('data-can-edit')).toBe('true');
-    expect(viewer.getAttribute('data-list')).toBe('{"filters":{"tripId":"t1","display":true}}');
+    expect(viewer.getAttribute('data-list')).toBe('{"filters":{"tripId":"t1","display":true},"adverts":null}');
   });
 
   // 20 Dec 2026, the user's wish: "none of the images on this page should have this yellow border

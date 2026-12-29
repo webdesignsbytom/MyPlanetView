@@ -5,6 +5,9 @@ import PhotoAlbumViewer from '@/components/photos/PhotoAlbumViewer';
 import VideoPlayer from '@/components/photos/VideoPlayer';
 import useVideoSource from '@/hooks/useVideoSource';
 
+vi.mock('@/components/plans/HouseSlotCard', () => ({
+  default: ({ card, fill }) => <a data-house-card={card.house} data-fill={fill ? '' : undefined} href='/gifts' />,
+}));
 vi.mock('@/hooks/useVideoSource', () => ({
   default: vi.fn(),
   isHlsUrl: (url) => /\.m3u8(?:[?#]|$)/i.test(String(url || '')),
@@ -219,5 +222,55 @@ describe('VideoPlayer', () => {
     act(() => fail());
     expect(screen.getByText('Try it in another browser, or on another device.')).toBeTruthy();
     expect(screen.queryByText('Download to watch')).toBeNull();
+  });
+});
+
+// docs/adverts/PLACEMENTS.md (29 Dec 2026): our advert filling the screen between the album's photos
+describe('PhotoAlbumViewer adverts', () => {
+  beforeEach(() => vi.stubGlobal('PointerEvent', FakePointerEvent));
+
+  function Album({ adverts }) {
+    const [index, setIndex] = React.useState(0);
+    return <PhotoAlbumViewer photos={album} index={index} onIndex={setIndex} adverts={adverts} onClose={() => {}} />;
+  }
+  const next = () => fireEvent.click(screen.getByLabelText('Next photo'));
+  const previous = () => fireEvent.click(screen.getByLabelText('Previous photo'));
+
+  it('fills the screen with our advert after every `every` photos, titled as ours, the steps still there', () => {
+    render(<Album adverts={{ every: 2, cardAt: () => ({ house: 'gift' }) }} />);
+    next();
+    expect(screen.getByAltText('France')).toBeTruthy();
+    next();
+    const advert = document.querySelector('[data-album-advert] [data-house-card="gift"]');
+    expect(advert.hasAttribute('data-fill')).toBe(true);
+    expect(document.querySelector('[role="dialog"] h2').textContent).toBe('From My Planet View');
+    expect(document.querySelector('[role="status"]').textContent).toBe('From My Planet View');
+    expect(screen.queryByRole('img')).toBeNull();
+    next();
+    expect(document.querySelector('[data-album-advert]')).toBeNull();
+    expect(document.querySelector('[role="dialog"] h2').textContent).toBe('Photo');
+    previous();
+    expect(document.querySelector('[data-album-advert]')).not.toBeNull();
+    previous();
+    expect(document.querySelector('[role="dialog"] h2').textContent).toBe('France');
+  });
+
+  it('steps past it with the arrow keys and a swipe too', () => {
+    render(<Album adverts={{ every: 1, cardAt: () => ({ house: 'gift' }) }} />);
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(document.querySelector('[data-album-advert]')).not.toBeNull();
+    const stage = document.querySelector('[data-album-advert]').parentElement;
+    fireEvent(stage, new FakePointerEvent('pointerdown', { bubbles: true, clientX: 300, clientY: 100, pointerType: 'touch' }));
+    fireEvent(stage, new FakePointerEvent('pointerup', { bubbles: true, clientX: 100, clientY: 100, pointerType: 'touch' }));
+    expect(document.querySelector('[data-album-advert]')).toBeNull();
+    expect(document.querySelector('[role="dialog"] h2').textContent).toBe('France');
+  });
+
+  it('has none without the gallery’s adverts', () => {
+    render(<Album adverts={null} />);
+    next();
+    next();
+    expect(document.querySelector('[data-album-advert]')).toBeNull();
+    expect(document.querySelector('[role="dialog"] h2').textContent).toBe('Photo');
   });
 });

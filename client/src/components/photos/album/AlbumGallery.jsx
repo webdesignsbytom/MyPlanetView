@@ -275,6 +275,7 @@ function AlbumGallery({
           photos={photos.photos}
           index={viewing}
           onIndex={(i) => setViewingId(photos.photos[i].id)}
+          adverts={offerSlots}
           hasMore={Boolean(photos.nextCursor)}
           total={photos.total}
           onLoadMore={photos.loadMore}

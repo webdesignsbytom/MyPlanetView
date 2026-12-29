@@ -5,12 +5,15 @@ import Slideshow from '@/components/slideshow/Slideshow';
 import useSlideshowPhotos from '@/hooks/useSlideshowPhotos';
 import useSlideshowMoments from '@/hooks/useSlideshowMoments';
 import useWakeLock from '@/hooks/useWakeLock';
+import useGalleryOffers from '@/hooks/useGalleryOffers';
 
 vi.mock('@/hooks/useSlideshowPhotos', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/useSlideshowMoments', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/useWakeLock', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/usePrefersReducedMotion', () => ({ default: () => true }));
-vi.mock('@/components/slideshow/SlideshowOffer', () => ({ default: ({ every }) => <div data-slideshow-offer={every} /> }));
+vi.mock('@/components/slideshow/SlideshowOffer', () => ({ default: ({ card }) => <div data-slideshow-offer={card?.house ?? ''} /> }));
+vi.mock('@/hooks/useGalleryOffers', () => ({ default: vi.fn(() => null) }));
+vi.mock('@/hooks/usePlannedTripPlace', () => ({ default: vi.fn(() => null) }));
 // The end card's Share opens one of these (lazy): stand-ins saying what they were given
 vi.mock('@/components/shareCard/ShareCardDialog', () => ({
   default: ({ link, title, onClose }) => (
@@ -61,6 +64,7 @@ beforeEach(() => {
   vi.stubGlobal('PointerEvent', FakePointerEvent);
   useSlideshowPhotos.mockReturnValue(listOf(PHOTOS));
   useSlideshowMoments.mockReturnValue({ ready: true, moments: [] });
+  useGalleryOffers.mockReturnValue(null);
 });
 afterEach(() => vi.useRealTimers());
 
@@ -375,11 +379,78 @@ describe('Slideshow', () => {
     }
   });
 
-  it('shows one offer on the end card only where the galleries show cards', () => {
-    open({ adEvery: 12 });
-    expect(document.querySelector('[data-slideshow-offer]')).toBeNull();
-    for (let i = 0; i < 3; i++) fireEvent.keyDown(document, { key: 'ArrowRight' });
-    expect(document.querySelector('[data-slideshow-offer]').getAttribute('data-slideshow-offer')).toBe('12');
+  // docs/adverts/PLACEMENTS.md (29 Dec 2026, the user: "one at the halfway point at normal time, and
+  // one at the end at twice the time"; "the end card and the advert shouldnt be the same thing")
+  describe('adverts', () => {
+    const EIGHT = Array.from({ length: 8 }, (_, i) => ({ id: `q${i + 1}`, countryCode: 'FR', takenAt: `2024-05-0${i + 1}T10:00:00Z`, displayUrl: `/q${i + 1}.jpg` }));
+    const steps = (count) => {
+      const seen = [slideId()];
+      for (let i = 0; i < count; i++) {
+        fireEvent.keyDown(document, { key: 'ArrowRight' });
+        seen.push(slideId());
+      }
+      return seen;
+    };
+
+    it('puts two advert slides in where the galleries show cards: after the middle photo, and just before the end card', () => {
+      const cardAt = vi.fn((slot) => ({ house: slot ? 'gift' : 'business' }));
+      useGalleryOffers.mockReturnValue({ every: 12, cardAt });
+      useSlideshowPhotos.mockReturnValue(listOf(EIGHT, { total: 8 }));
+      open({ adEvery: 12, mapKey: 'map:m1', country: 'FR' });
+      expect(steps(10)).toEqual(['q1', 'q2', 'q3', 'q4', 'advert-middle', 'q5', 'q6', 'q7', 'q8', 'advert-end', 'end']);
+      // The show's own slots, from the gallery's offers: SLIDESHOW, the show's key, filled
+      expect(useGalleryOffers.mock.lastCall[0]).toMatchObject({ every: 12, slotKey: 'map:m1:show:FR', placement: 'SLIDESHOW', country: 'FR', mapId: 'm1', fill: true });
+      // Each its slot's card, given the photos before it (newest first, as a gallery's)
+      expect(cardAt).toHaveBeenCalledWith(0, [EIGHT[3], EIGHT[2], EIGHT[1], EIGHT[0]]);
+      expect(cardAt.mock.lastCall[0]).toBe(1);
+      expect(cardAt.mock.lastCall[1].map((p) => p.id)).toEqual(['q8', 'q7', 'q6', 'q5', 'q4', 'q3', 'q2', 'q1']);
+      // The end card has none of its own
+      expect(kind()).toBe('end');
+      expect(document.querySelector('[data-slideshow-offer]')).toBeNull();
+    });
+
+    it('fills the stage edge to edge on a phone, as a photo does, and says whose it is', () => {
+      useGalleryOffers.mockReturnValue({ every: 12, cardAt: () => ({ house: 'gift' }) });
+      useSlideshowPhotos.mockReturnValue(listOf(EIGHT, { total: 8 }));
+      open({ adEvery: 12 });
+      steps(4);
+      expect(kind()).toBe('advert');
+      expect(document.querySelector('[data-slideshow-offer]').getAttribute('data-slideshow-offer')).toBe('gift');
+      expect(stage().hasAttribute('data-slide-bare')).toBe(true);
+    });
+
+    it('has the middle one only once the show’s size is known, and only in a show of 6 photos or more', () => {
+      useGalleryOffers.mockReturnValue({ every: 12, cardAt: () => ({ house: 'gift' }) });
+      // Three photos: the end's only
+      open({ adEvery: 12 });
+      expect(steps(4)).toEqual(['p1', 'p2', 'p3', 'advert-end', 'end']);
+    });
+
+    it('has none where the galleries show no cards (someone paying)', () => {
+      useSlideshowPhotos.mockReturnValue(listOf(EIGHT, { total: 8 }));
+      open();
+      expect(steps(8)).toEqual(['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'end']);
+      expect(document.querySelector('[data-slideshow-offer]')).toBeNull();
+    });
+
+    it('keeps the middle one up for a photo’s time and the end one for twice that', () => {
+      vi.useFakeTimers();
+      useGalleryOffers.mockReturnValue({ every: 12, cardAt: () => ({ house: 'gift' }) });
+      useSlideshowPhotos.mockReturnValue(listOf(EIGHT, { total: 8 }));
+      open({ adEvery: 12 });
+      steps(4);
+      expect(slideId()).toBe('advert-middle');
+      act(() => vi.advanceTimersByTime(4900));
+      expect(slideId()).toBe('advert-middle');
+      act(() => vi.advanceTimersByTime(200));
+      expect(slideId()).toBe('q5');
+      steps(4);
+      expect(slideId()).toBe('advert-end');
+      act(() => vi.advanceTimersByTime(9900));
+      expect(slideId()).toBe('advert-end');
+      act(() => vi.advanceTimersByTime(200));
+      expect(slideId()).toBe('end');
+    });
   });
 
   it('says when there are no photos, and shows a failure', () => {

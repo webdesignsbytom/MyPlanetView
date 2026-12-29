@@ -1,14 +1,16 @@
-import React, { useCallback, useEffect, useId, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 // Icons
 import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 // Hooks
 import useModalA11y from '@/hooks/useModalA11y';
+import useViewerAdverts from '@/hooks/useViewerAdverts';
 // Components
 import CloseStamp from '@/components/common/CloseStamp';
 import MapRoundButton from '@/components/map/MapRoundButton';
 import FittedPhoto from './FittedPhoto';
 import VideoPlayer from './VideoPlayer';
+import HouseSlotCard from '@/components/plans/HouseSlotCard';
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { photoCaption } from '@/utils/photos/photoCaption';
@@ -34,28 +36,30 @@ const albumTitle = (photo) => photoCaption(photo) || (photo?.countryCode ? count
  * the close stamp shuts it, focus back on the photo it opened from.
  * `photos` are the album's list items (with `displayUrl`: MAP_PHOTOS asks for it).
  */
-// `total`: the whole list's count when known (usePhotoPage's; 17 Dec 2026), said in place of "or more"
-function PhotoAlbumViewer({ photos, index, onIndex, hasMore = false, total = null, onLoadMore, onClose }) {
+// `total`: the whole list's count when known (usePhotoPage's; 17 Dec 2026), said in place of "or more".
+// `adverts` (its gallery's useGalleryOffers; 29 Dec 2026, docs/adverts/PLACEMENTS.md): our advert
+// filling the screen in a photo's place where the gallery has one (useViewerAdverts)
+function PhotoAlbumViewer({ photos, index, onIndex, adverts = null, hasMore = false, total = null, onLoadMore, onClose }) {
   const dialogRef = useModalA11y(onClose);
   const titleId = useId();
   const swipeRef = useRef(null);
+  const swipedRef = useRef(false);
   const count = photos.length;
   const photo = photos[index];
+  const { advert, step: advertStep } = useViewerAdverts({ adverts, photos, index, onIndex });
 
-  const go = useCallback(
-    (step) => {
-      const next = index + step;
-      if (next >= 0 && next < count) onIndex(next);
-    },
-    [index, count, onIndex],
-  );
+  // Back and forward, past our advert where there's one, never past either end
+  const go = (step) => {
+    const next = index + step;
+    if (advert || (next >= 0 && next < count)) advertStep(step);
+  };
 
   // The arrow keys step through the album wherever focus is (a mouse click on a stamp lets
   // go of it), but not inside a video's own controls
   const goRef = useRef(go);
   useEffect(() => {
     goRef.current = go;
-  }, [go]);
+  });
   useEffect(() => {
     const onKeyDown = (e) => {
       const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -79,7 +83,7 @@ function PhotoAlbumViewer({ photos, index, onIndex, hasMore = false, total = nul
   }, [photos, index]);
 
   if (!photo) return null;
-  const title = albumTitle(photo);
+  const title = advert ? 'From My Planet View' : albumTitle(photo);
   const isVideo = photo.kind === 'VIDEO';
 
   return createPortal(
@@ -105,13 +109,27 @@ function PhotoAlbumViewer({ photos, index, onIndex, hasMore = false, total = nul
           swipeRef.current = null;
           if (!start) return;
           const dx = e.clientX - start.x;
-          if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(e.clientY - start.y) * 1.5) go(dx < 0 ? 1 : -1);
+          if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(e.clientY - start.y) * 1.5) {
+            swipedRef.current = true;
+            go(dx < 0 ? 1 : -1);
+          }
         }}
         onPointerCancel={() => {
           swipeRef.current = null;
         }}
+        // A swipe across our advert steps on, never opens it
+        onClickCapture={(e) => {
+          if (!swipedRef.current) return;
+          swipedRef.current = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }}
       >
-        {isVideo && photo.videoUrl ? (
+        {advert ? (
+          <div className='grid size-full' data-album-advert=''>
+            <HouseSlotCard card={advert} fill />
+          </div>
+        ) : isVideo && photo.videoUrl ? (
           <div className='grid w-full max-w-5xl'>
             <VideoPlayer key={photo.id} photo={photo} />
           </div>
@@ -148,17 +166,17 @@ function PhotoAlbumViewer({ photos, index, onIndex, hasMore = false, total = nul
       {/* Back and forward over the photo's bottom corners, taking no row of their own; at
           either end of the album the button stays, switched off, so nothing moves */}
       <div className='absolute bottom-3 left-3 [&_svg]:text-atlas-gold' data-photo-step='back'>
-        <MapRoundButton label='Previous photo' onClick={() => go(-1)} disabled={index === 0}>
+        <MapRoundButton label='Previous photo' onClick={() => go(-1)} disabled={index === 0 && !advert}>
           <IoChevronBack aria-hidden='true' />
         </MapRoundButton>
       </div>
       <div className='absolute right-3 bottom-3 [&_svg]:text-atlas-gold' data-photo-step='forward'>
-        <MapRoundButton label='Next photo' onClick={() => go(1)} disabled={index >= count - 1}>
+        <MapRoundButton label='Next photo' onClick={() => go(1)} disabled={index >= count - 1 && !advert}>
           <IoChevronForward aria-hidden='true' />
         </MapRoundButton>
       </div>
       {/* Where it is in the album, for screen readers only: the screen shows just the photo */}
-      <p role='status' className='sr-only'>{`Photo ${index + 1} of ${Number.isInteger(total) && total >= count ? total : `${count}${hasMore ? ' or more' : ''}`}: ${title}`}</p>
+      <p role='status' className='sr-only'>{advert ? 'From My Planet View' : `Photo ${index + 1} of ${Number.isInteger(total) && total >= count ? total : `${count}${hasMore ? ' or more' : ''}`}: ${title}`}</p>
     </div>,
     document.body,
   );

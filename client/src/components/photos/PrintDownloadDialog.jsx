@@ -150,7 +150,7 @@ function PrintDownloadDialog({ scope, title, byCountry = false, onClose }) {
         </div>
       ) : null}
 
-      {list.status === 'ready' ? <PrintPartnerOffers /> : null}
+      {list.status === 'ready' ? <PrintPartnerOffers ours /> : null}
     </Modal>
   );
 }

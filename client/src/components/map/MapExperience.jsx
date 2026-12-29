@@ -167,7 +167,7 @@ const warmCountryPanel = () => CountryPanel.preload().catch(() => {});
 // 2026, the user's wish: "Play my world" played over the open photo album). A country's
 // slideshow plays over its ticket, leaving it there for when it closes.
 // `photo` is the open photo as its list had it (shown at once, before its own reply) and
-// `photoList` the list it came from ({ filters } or { photos }), for stepping through it.
+// `photoList` the list it came from ({ filters } or { photos }, with its gallery's `adverts`), for stepping through it.
 // countryMap: a country opened on its own (its code), in the world map's place; pin: the pin
 // panel's pin there ({ id }, or { draft } for a new one)
 const initialUi = {
@@ -2270,6 +2270,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               map={map}
               design={design}
               year={recapYear}
+              adEvery={adEvery}
               // "Share my map's link": the year closed, the map's own sharing dialog open
               onShareLink={
                 canShare
@@ -2291,6 +2292,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               map={map}
               design={design}
               lookBack={lookBackOpen}
+              adEvery={adEvery}
               onShareLink={
                 canShare
                   ? () => {

@@ -686,7 +686,8 @@ function CountryPanel({
           error={photos.error}
           hasMore={Boolean(photos.nextCursor)}
           onLoadMore={photos.loadMore}
-          onOpen={(photo) => onOpenPhoto(photo, { filters: photoFilters })}
+          // The gallery's advert slots go with it: our advert between its photos in the viewer
+          onOpen={(photo) => onOpenPhoto(photo, { filters: photoFilters, adverts: offerSlots })}
           onMove={canEdit ? (photoId, afterId) => photos.movePhoto(photoId, afterId, 'country') : undefined}
           offerSlots={offerSlots}
           slotKind='country'

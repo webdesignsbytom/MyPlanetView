@@ -191,24 +191,37 @@ test.describe('Travel offers', () => {
     await expect(page.locator('#country-offers-heading')).toHaveCount(0);
   });
 
-  test('a slideshow ends with one card where the galleries show them, never mid-show', async ({ page }) => {
+  // docs/adverts/PLACEMENTS.md (29 Dec 2026, the user: "one at the halfway point at normal time, and
+  // one at the end at twice the time"; "the end card and the advert shouldnt be the same thing")
+  test('a slideshow has its cards on two slides of their own where the galleries show them, halfway and before the end card, none on it', async ({ page }) => {
     await morePhotosOfFrance(page, 0, { economy: true });
     const show = await playMyWorld(page);
     const stage = show.locator('[data-slide-id]');
     await expect(stage).not.toHaveAttribute('data-slide-id', '');
-    // Step through to the end: no card on the way (the demo couple's photos, moments and title cards)
+    await show.getByRole('button', { name: 'Pause' }).click();
+    const adverts = [];
     for (let step = 0; step < 150 && (await stage.getAttribute('data-slide-kind')) !== 'end'; step++) {
-      await expect(adLinks(show)).toHaveCount(0);
       const id = await stage.getAttribute('data-slide-id');
+      if (id.startsWith('advert-')) {
+        // A travel offer, or our own where none fits
+        await expect(show.locator('[data-slideshow-offer], [data-slideshow-house-card]')).toHaveCount(1);
+        adverts.push({ id, href: (await adLinks(show).count()) ? await adLinks(show).getAttribute('href') : null });
+      } else {
+        await expect(adLinks(show)).toHaveCount(0);
+      }
       await page.keyboard.press('ArrowRight');
       await expect(stage).not.toHaveAttribute('data-slide-id', id);
     }
+    expect(adverts.map((a) => a.id)).toEqual(['advert-middle', 'advert-end']);
+    // The cards chosen as a gallery's are: the soonest planned trip's destination first
+    for (const { href } of adverts.filter((a) => a.href)) expect(href).toMatch(/\?p=SLIDESHOW&/);
+    expect(adverts.some((a) => a.href && new RegExp(`\\?p=SLIDESHOW&dest=Japan&country=JP&${TRIP_DATES}$`).test(a.href))).toBe(true);
     await expect(stage).toHaveAttribute('data-slide-kind', 'end');
-    const card = adLinks(show);
-    await expect(card).toHaveCount(1);
-    await expect(card).toHaveAttribute('href', new RegExp(`\\?p=SLIDESHOW&dest=Japan&country=JP&${TRIP_DATES}$`));
+    await expect(adLinks(show)).toHaveCount(0);
 
-    // "No ads with Business" under it closes the show, then opens the upgrade dialog
+    // "No ads with Business" under an offer closes the show, then opens the upgrade dialog
+    const withOffer = adverts.find((a) => a.href);
+    for (let i = 0; i < 150 && (await stage.getAttribute('data-slide-id')) !== withOffer.id; i++) await page.keyboard.press('ArrowLeft');
     await show.getByRole('button', { name: 'No ads with Business' }).click();
     await expect(show).toBeHidden();
     await expect(page.getByRole('dialog', { name: 'No ads with Business or First Class' })).toBeVisible();

@@ -9,6 +9,9 @@ import PanelEmptyState from '@/components/map/PanelEmptyState';
 import { FaCalendarAlt } from 'react-icons/fa';
 import { Slideshow } from '@/components/map/lazyMapPanels';
 import RecapSlide from './RecapSlide';
+import SlideshowOffer from '@/components/slideshow/SlideshowOffer';
+// Hooks
+import useGalleryOffers from '@/hooks/useGalleryOffers';
 // Utils
 import { loadRangeRecap, loadYearRecap, recapCardOptions, recapSlides } from '@/utils/recap/recap';
 import { cardMapView } from '@/utils/shareCard/cardMapView';
@@ -32,7 +35,9 @@ const WIDE_STAGE = '(min-width: 48rem)';
 // with their moments and a poster at each new country), back to the slides when it closes.
 // `onShareLink` (null for those who can't open the map's sharing): the share slide's "Share my
 // map's link", which the map page answers by closing this and opening "Share this map".
-function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null, onShareLink = null, onClose }) {
+// `adEvery` (the map's `ads.every`; null for someone paying): our advert, a slide of its own just before
+// the share card (docs/adverts/PLACEMENTS.md; 29 Dec 2026), filling the stage
+function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null, adEvery = null, onShareLink = null, onClose }) {
   const birthday = lookBack?.kind === 'birthday' ? lookBack : null;
   const [year, setYear] = useState(firstYear ?? lookBack?.year ?? null);
   const key = birthday ? BIRTHDAY_KEY : year;
@@ -61,7 +66,8 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
   const recap = answer?.recap ?? null;
   // The year at an age: the one before the birthday's
   const age = birthday ? birthday.age - 1 : null;
-  const slides = useMemo(() => recapSlides(recap), [recap]);
+  const slides = useMemo(() => recapSlides(recap, { advert: Boolean(adEvery) }), [recap, adEvery]);
+  const adverts = useGalleryOffers({ every: adEvery, slotKey: `map:${map.id}:year`, placement: 'SLIDESHOW', plannedTrip: null, mapId: map.id, fill: true });
   const card = useMemo(() => (recap ? recapCardOptions(recap, map, design, { closeUp, age }) : null), [recap, map, design, closeUp, age]);
   // A close-up only when it shows something the whole world doesn't (places near each other)
   const canCloseUp = useMemo(() => Boolean(recap) && cardMapView(recap.places).kind !== 'world', [recap]);
@@ -174,9 +180,19 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
             <section
               aria-roledescription='slide'
               aria-label={`${at + 1} of ${slides.length}`}
-              className={`grid md:min-h-72 lg:paper-aged lg:rounded-2xl lg:border-2 lg:border-poster-brown lg:p-6 ${slides[at] === 'share' ? 'grid-rows-[minmax(0,1fr)]' : 'content-start'}`}
+              className={
+                slides[at] === 'advert'
+                  ? 'grid grid-rows-[minmax(0,1fr)] md:min-h-72'
+                  : `grid md:min-h-72 lg:paper-aged lg:rounded-2xl lg:border-2 lg:border-poster-brown lg:p-6 ${slides[at] === 'share' ? 'grid-rows-[minmax(0,1fr)]' : 'content-start'}`
+              }
               data-recap-slide-kind={slides[at]}
             >
+              {slides[at] === 'advert' ? (
+                // Our advert filling the stage; it takes the focus a slide's heading would
+                <div ref={headingRef} tabIndex={-1} className='grid min-h-0 outline-none' data-recap-advert=''>
+                  <SlideshowOffer card={adverts?.cardAt(0, []) ?? null} onLeave={onClose} />
+                </div>
+              ) : (
               <RecapSlide
                 key={`${key}-${slides[at]}`}
                 kind={slides[at]}
@@ -196,6 +212,7 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
                 onShareLink={onShareLink}
                 headingRef={headingRef}
               />
+              )}
             </section>
           )}
           </div>

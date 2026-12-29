@@ -6,6 +6,7 @@ import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 import { deletePhoto, getPhoto } from '@/api/travelApi';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
+import useViewerAdverts from '@/hooks/useViewerAdverts';
 // Components
 import Modal from '@/components/common/Modal';
 import ConfirmModal from '@/components/modals/ConfirmModal';
@@ -14,6 +15,7 @@ import InlineAlert from '@/components/common/InlineAlert';
 import PanelEmptyState from '@/components/map/PanelEmptyState';
 import FittedPhoto from './FittedPhoto';
 import PhotoAlbumViewer from './PhotoAlbumViewer';
+import HouseSlotCard from '@/components/plans/HouseSlotCard';
 import PhotoDetailsDialog from './PhotoDetailsDialog';
 import VideoPlayer from './VideoPlayer';
 // Utils
@@ -179,7 +181,10 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
     },
     [items],
   );
-  const step = useCallback((by) => showAt(index + by), [showAt, index]);
+  // Previous and Next, our advert in the photo's place where its gallery has one (`list.adverts`,
+  // the gallery's useGalleryOffers; 29 Dec 2026, docs/adverts/PLACEMENTS.md)
+  const adverts = list?.adverts ?? null;
+  const { advert, step } = useViewerAdverts({ adverts, photos: items, index, onIndex: showAt });
 
   // Near the end of what's loaded: the gallery's next page
   const { loadMore } = paged;
@@ -234,7 +239,7 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
   const noun = isVideo ? 'Video' : 'Photo';
   // Its caption with a capital first letter, however it was typed (photoCaption)
   const caption = photoCaption(photo);
-  const title = caption || (photo?.takenAt ? `${noun} from ${formatDay(photo.takenAt)}` : noun);
+  const title = advert ? 'From My Planet View' : caption || (photo?.takenAt ? `${noun} from ${formatDay(photo.takenAt)}` : noun);
   const thing = isVideo ? 'video' : 'photo';
   // The whole gallery's count once its first page has said (a fixed list's own length), else what's
   // loaded, with a "+" while more is to come
@@ -273,7 +278,35 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
           {/* The photo area: one size, on black, the photo as big as it fits in it; the close
               stamp sits in its corner, a failure over its foot */}
           <div className={`relative grid place-items-center overflow-hidden rounded-lg bg-photo-stage ${AREA_CLASS}`} data-photo-stage-box=''>
-            {isVideo ? (
+            {advert ? (
+              // Our advert in the photo's place, filling it; a swipe across it steps on, not a press
+              <div
+                className='grid size-full min-h-0 touch-pan-y'
+                data-photo-advert=''
+                onPointerDown={(e) => {
+                  swipedRef.current = false;
+                  if (e.pointerType !== 'mouse') swipeRef.current = { x: e.clientX, y: e.clientY };
+                }}
+                onPointerUp={(e) => {
+                  const start = swipeRef.current;
+                  swipeRef.current = null;
+                  if (!start) return;
+                  const dx = e.clientX - start.x;
+                  if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(e.clientY - start.y) * 1.5) {
+                    swipedRef.current = true;
+                    step(dx < 0 ? 1 : -1);
+                  }
+                }}
+                onClickCapture={(e) => {
+                  if (!swipedRef.current) return;
+                  swipedRef.current = false;
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+              >
+                <HouseSlotCard card={advert} fill />
+              </div>
+            ) : isVideo ? (
               <VideoPlayer key={photo.id} photo={photo} checking={checking} onRefresh={checkVideo} fill />
             ) : (
               <button
@@ -348,7 +381,7 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
                 one line, cut short with … (the whole of it its tooltip). Screen readers have it as
                 the dialog's name already. Below lg it's unseen but still the middle cell (never
                 display: none, which moved the buttons out of their column) */}
-            {caption ? (
+            {caption && !advert ? (
               <p className='invisible truncate text-center text-sm lg:visible' title={caption} aria-hidden='true' data-photo-row-caption=''>
                 {caption}
               </p>
@@ -356,7 +389,7 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
               <span />
             )}
             <div className='grid grid-flow-col items-center gap-2' data-photo-actions=''>
-              {canChange ? (
+              {advert ? null : canChange ? (
                 <MapIconButton quiet label={`Edit this ${thing}`} onClick={() => setDetailsOpen(true)} data-photo-edit=''>
                   <FaPen aria-hidden='true' />
                 </MapIconButton>
@@ -365,7 +398,7 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
                   <FaInfo aria-hidden='true' />
                 </MapIconButton>
               )}
-              {canEdit && !isVideo ? (
+              {canEdit && !isVideo && !advert ? (
                 photo.originalUrl ? (
                   <MapIconButton quiet href={photo.originalUrl} download='' label={downloadLabel} data-photo-download=''>
                     <FaDownload aria-hidden='true' />
@@ -376,7 +409,7 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
                   </MapIconButton>
                 )
               ) : null}
-              {canChange ? (
+              {canChange && !advert ? (
                 <MapIconButton danger busy={deleting} label={`Delete this ${thing}`} onClick={() => setConfirmingDelete(true)} data-photo-delete=''>
                   <FaTrashAlt aria-hidden='true' />
                 </MapIconButton>
@@ -421,6 +454,7 @@ function PhotoViewer({ photoId, photo: openedWith = null, list = null, shareCode
           photos={index >= 0 ? items.map((p) => (p.id === currentId ? photo : p)) : [photo]}
           index={Math.max(index, 0)}
           onIndex={showAt}
+          adverts={adverts}
           hasMore={hasMore}
           total={total}
           onLoadMore={loadMore}

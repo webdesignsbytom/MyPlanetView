@@ -1,4 +1,4 @@
-import { test, expect, MOCK_STORE_KEY, HOME_SHARE_CODE, openMap, openTool, mapReady, sharedMapReady, signOut, goInApp } from './fixtures.js';
+import { test, expect, MOCK_STORE_KEY, HOME_SHARE_CODE, openMap, openTool, mapReady, sharedMapReady, signOut, goInApp, playMyWorld } from './fixtures.js';
 
 // Our own cards in the ad slots wherever no partner offer fills one (utils/plans/houseCards.js;
 // 19 Dec 2026 the founding members' price, a variety since 26 Dec 2026, every slot and the people a
@@ -85,6 +85,29 @@ async function showAllPhotos(panel) {
     await expect.poll(() => photoGallery(panel).locator('li').count()).toBeGreaterThan(drawn);
   }
   await expect(more).toHaveCount(0);
+}
+
+/** The country gallery's first photo, opened in the viewer. */
+async function openFirstPhoto(page, panel) {
+  await photoGallery(panel).getByRole('button', { name: /^Open / }).first().click();
+  const viewer = page.getByRole('dialog').filter({ has: page.locator('[data-photo-viewer]') });
+  await expect(viewer.locator('[data-photo-picture]')).toBeVisible();
+  return viewer;
+}
+
+/** Next, waiting for what's on show to change (a photo's id, or our advert). */
+async function stepOn(scope) {
+  const before = await scope.locator('[data-photo-advert], [data-album-advert], [data-photo-picture], [data-album-picture]').first().evaluate((el) => el.outerHTML.slice(0, 300));
+  await scope.getByRole('button', { name: 'Next photo' }).last().click();
+  await expect
+    .poll(() => scope.locator('[data-photo-advert], [data-album-advert], [data-photo-picture], [data-album-picture]').first().evaluate((el) => el.outerHTML.slice(0, 300)))
+    .not.toBe(before);
+}
+
+/** `inner` fills `outer`, to a pixel or two. */
+async function expectFills(inner, outer) {
+  const [a, b] = await Promise.all([boxOf(inner), boxOf(outer)]);
+  for (const side of ['left', 'top', 'width', 'height']) expect(Math.abs(a[side] - b[side])).toBeLessThan(2.5);
 }
 
 test.describe('Our own cards among the photos', () => {
@@ -232,11 +255,133 @@ test.describe('Our own cards among the photos', () => {
     if (key === 'trial') await expect(card).toHaveAttribute('href', '/sign-up');
   });
 
-  test('a paying member sees none of our cards', async ({ page }) => {
+  test('a paying member sees none of our cards, in the gallery or its viewer', async ({ page }) => {
     await economyWithNoOffers(page, { paying: true });
     const panel = await openFrance(page);
     // Enough photos drawn for a free member's slot (after the 12th)
     await expect(photoGallery(panel).locator('li').nth(11)).toBeVisible();
     await expect(panel.locator(HOUSE_CARD)).toHaveCount(0);
+    const viewer = await openFirstPhoto(page, panel);
+    for (let i = 0; i < 12; i++) await stepOn(viewer);
+    await expect(viewer.locator('[data-photo-advert]')).toHaveCount(0);
+    await expect(viewer.locator('[data-photo-picture]')).toBeVisible();
   });
+});
+
+// docs/adverts/PLACEMENTS.md (29 Dec 2026): the same advert in the photo viewer, full screen, the
+// slideshow, the year in travel and "Print or download"
+test.describe('Our own adverts in the viewers and the shows', () => {
+  test('the photo viewer shows our advert filling the photo area after the 12th photo, Next going on to the 13th @phone', async ({ page }) => {
+    await economyWithNoOffers(page, { more: 22 });
+    const panel = await openFrance(page);
+    const viewer = await openFirstPhoto(page, panel);
+    for (let i = 0; i < 11; i++) await stepOn(viewer);
+    await expect(viewer.locator('[data-photo-advert]')).toHaveCount(0);
+    await stepOn(viewer);
+    const card = viewer.locator('[data-photo-advert] ' + HOUSE_CARD);
+    await expect(card).toHaveAttribute('data-fill-layout', /^(column|row|strip)$/);
+    expect(OWNER_FILL_CARDS).toContain(await card.getAttribute('data-house-card'));
+    await expect(page.getByRole('dialog', { name: 'From My Planet View' })).toBeVisible();
+    await expectFills(card, viewer.locator('[data-photo-stage-box]'));
+    // Its words and button inside the box
+    const [words, box] = await Promise.all([boxOf(card.locator('[data-fill-cta]').first()), boxOf(card)]);
+    expect(words.bottom).toBeLessThanOrEqual(box.bottom + 1);
+    // Previous comes back to the 12th, Next goes on to the 13th
+    await stepOn(viewer);
+    await expect(viewer.locator('[data-photo-advert]')).toHaveCount(0);
+    await expect(viewer.locator('[data-photo-picture]')).toBeVisible();
+    await viewer.getByRole('button', { name: 'Previous photo' }).click();
+    await expect(viewer.locator('[data-photo-advert]')).toHaveCount(1);
+  });
+
+  test('full screen shows it filling the screen at the same spot @phone', async ({ page }) => {
+    await economyWithNoOffers(page, { more: 22 });
+    const panel = await openFrance(page);
+    const viewer = await openFirstPhoto(page, panel);
+    await viewer.locator('[data-photo-picture]').click();
+    const full = page.locator('[data-photo-stage]');
+    await expect(full.locator('[data-album-picture]')).toBeVisible();
+    for (let i = 0; i < 12; i++) await stepOn(full);
+    const card = full.locator('[data-album-advert] ' + HOUSE_CARD);
+    await expect(card).toHaveAttribute('data-fill-layout', /^(column|row|strip)$/);
+    await expectFills(card, full);
+    await expect(full.getByRole('heading', { name: 'From My Planet View' })).toBeAttached();
+    await stepOn(full);
+    await expect(full.locator('[data-album-advert]')).toHaveCount(0);
+  });
+
+  test('the photo album’s full screen has it too, after every 12 photos @phone', async ({ page }) => {
+    await economyWithNoOffers(page, { more: 22 });
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await album.getByRole('button', { name: /^Open / }).first().click();
+    const full = page.locator('[data-photo-stage]');
+    await expect(full.locator('[data-album-picture]')).toBeVisible();
+    for (let i = 0; i < 12; i++) await stepOn(full);
+    const card = full.locator('[data-album-advert] ' + HOUSE_CARD);
+    await expect(card).toHaveAttribute('data-fill-layout', /^(column|row|strip)$/);
+    await expectFills(card, full);
+  });
+
+  test('the slideshow has two advert slides, filling the slide: halfway, and just before the end card, never on it @phone', async ({ page }) => {
+    await economyWithNoOffers(page, { more: 10 });
+    const show = await playMyWorld(page);
+    const stage = show.locator('[data-slide-id]');
+    await expect(stage).not.toHaveAttribute('data-slide-id', '');
+    await show.getByRole('button', { name: 'Pause' }).click();
+    const seen = [];
+    for (let step = 0; step < 200 && (await stage.getAttribute('data-slide-kind')) !== 'end'; step++) {
+      const id = await stage.getAttribute('data-slide-id');
+      seen.push(id);
+      if (id.startsWith('advert-')) {
+        const card = stage.locator(HOUSE_CARD);
+        await expect(card).toHaveAttribute('data-fill-layout', /^(column|row|strip)$/);
+        const [a, b] = await Promise.all([boxOf(card), boxOf(stage)]);
+        // The slide's whole area, less its padding on a computer
+        expect(a.width).toBeGreaterThan(b.width - 50);
+        expect(a.height).toBeGreaterThan(b.height - 50);
+      }
+      await page.keyboard.press('ArrowRight');
+      await expect(stage).not.toHaveAttribute('data-slide-id', id);
+    }
+    expect(seen.filter((id) => id.startsWith('advert-'))).toEqual(['advert-middle', 'advert-end']);
+    expect(seen.at(-1)).toBe('advert-end');
+    // The middle one after half the photos
+    const photosBefore = seen.slice(0, seen.indexOf('advert-middle')).filter((id) => !/^(advert-|card-|moment-|intro)/.test(id)).length;
+    const photos = seen.filter((id) => !/^(advert-|card-|moment-|intro)/.test(id)).length;
+    expect(photosBefore).toBe(Math.floor(photos / 2));
+    // The end card has none
+    await expect(stage).toHaveAttribute('data-slide-kind', 'end');
+    await expect(show.locator(HOUSE_CARD)).toHaveCount(0);
+  });
+
+  test('the year in travel has it as a slide of its own just before the share card @phone', async ({ page }) => {
+    await economyWithNoOffers(page);
+    const stats = await openTool(page, 'Travel statistics', 'Travel statistics');
+    await stats.getByRole('button', { name: 'Year of Travel' }).click();
+    const recap = page.getByRole('dialog', { name: 'Your year in travel' });
+    const slide = recap.locator('[aria-roledescription="slide"]');
+    await expect(slide).toBeVisible();
+    for (let i = 0; i < 12 && (await slide.getAttribute('data-recap-slide-kind')) !== 'advert'; i++) await recap.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(slide).toHaveAttribute('data-recap-slide-kind', 'advert');
+    const card = slide.locator(HOUSE_CARD);
+    await expect(card).toHaveAttribute('data-fill-layout', /^(column|row|strip)$/);
+    await expectFills(card, slide);
+    await recap.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(slide).toHaveAttribute('data-recap-slide-kind', 'share');
+    await expect(recap.getByRole('button', { name: 'Done' })).toBeVisible();
+  });
+
+  for (const paying of [false, true]) {
+    test(`"Print or download" has our gift advert in a printer’s place for ${paying ? 'a paying member too' : 'a free member'}`, async ({ page }) => {
+      await economyWithNoOffers(page, { paying });
+      const panel = await openFrance(page);
+      await panel.getByRole('button', { name: 'Print or download' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Print or download: France' });
+      const card = dialog.locator('[data-print-house-card] ' + HOUSE_CARD);
+      await expect(card).toHaveAttribute('data-house-card', 'gift');
+      await expect(card).toHaveAttribute('href', '/gifts');
+      await expect(card).toHaveAttribute('data-fill-layout', /^(column|row|strip)$/);
+      await expect(dialog.getByText(/Every photo printer’s website takes these files/)).toBeVisible();
+    });
+  }
 });

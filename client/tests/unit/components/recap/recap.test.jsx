@@ -9,9 +9,12 @@ import { drawTicketCard } from '@/utils/shareCard/ticketCards';
 import { drawShareCard } from '@/utils/shareCard/drawShareCard';
 import { drawRecapStories } from '@/utils/recap/recapStories';
 import { DistanceUnitProvider } from '@/hooks/useDistanceUnit';
+import useGalleryOffers from '@/hooks/useGalleryOffers';
 
 vi.mock('@/utils/recap/recap', async (importOriginal) => ({ ...(await importOriginal()), loadYearRecap: vi.fn(), loadRangeRecap: vi.fn() }));
 vi.mock('@/utils/shareCard/drawShareCard', () => ({ drawShareCard: vi.fn() }));
+vi.mock('@/hooks/useGalleryOffers', () => ({ default: vi.fn(() => null) }));
+vi.mock('@/components/slideshow/SlideshowOffer', () => ({ default: ({ card }) => <div data-recap-offer={card?.house ?? ''} /> }));
 vi.mock('@/utils/shareCard/ticketCards', async (importOriginal) => ({ ...(await importOriginal()), drawTicketCard: vi.fn() }));
 vi.mock('@/utils/recap/recapStories', () => ({ drawRecapStories: vi.fn() }));
 // The slideshow stands in as what it was given: its days, its title and a way out
@@ -76,6 +79,17 @@ describe('RecapSlide', () => {
       expect(container.querySelector('[data-recap-cover-photo]').getAttribute('src')).toBe('https://img.example/p1.webp');
       expect(container.querySelector('h3').textContent).toBe('2025');
       expect(container.textContent).toContain('Here’s 2025 on Charlie & Alex’s travels, in six slides.');
+    });
+
+    // Our advert (docs/adverts/PLACEMENTS.md, 29 Dec 2026) isn't one of the year's slides to list
+    it('leaves our advert out of the slides it lists, going to the share card by its own place', () => {
+      const onGo = vi.fn();
+      const { container } = cover({ slides: ['cover', 'places', 'photos', 'stamps', 'trips', 'stats', 'advert', 'share'], onGo });
+      const rows = [...container.querySelectorAll('[data-recap-go]')];
+      expect(rows.map((row) => row.dataset.recapGo)).toEqual(['places', 'photos', 'stamps', 'trips', 'stats', 'share']);
+      expect(container.textContent).toContain('in six slides.');
+      fireEvent.click(rows.at(-1).querySelector('button') || rows.at(-1));
+      expect(onGo).toHaveBeenCalledWith(7);
     });
 
     it('lists the slides to come with their words, a picture each, and goes to the one pressed', () => {
@@ -394,6 +408,37 @@ describe('YearRecapDialog', () => {
   const open = (props = {}) => render(<YearRecapDialog map={MAP} year={2025} onClose={vi.fn()} {...props} />);
   const stage = () => document.querySelector('[aria-roledescription="slide"]');
   const yearTicket = (y) => document.querySelector(`[data-recap-year="${y}"] button`);
+
+  // docs/adverts/PLACEMENTS.md (29 Dec 2026, the user: "i agree with 3")
+  it('has our advert as a slide of its own just before the share card where the map shows them, filling the stage', async () => {
+    const cardAt = vi.fn(() => ({ house: 'gift' }));
+    useGalleryOffers.mockReturnValue({ every: 12, cardAt });
+    loadYearRecap.mockResolvedValue(recap());
+    open({ adEvery: 12 });
+    await waitFor(() => expect(stage()).toBeTruthy());
+    expect(useGalleryOffers.mock.lastCall[0]).toMatchObject({ every: 12, slotKey: 'map:map-1:year', placement: 'SLIDESHOW', mapId: 'map-1', fill: true });
+    expect(stage().getAttribute('aria-label')).toBe('1 of 8');
+    for (let i = 0; i < 6; i++) fireEvent.click(screen.getByText('Next'));
+    expect(stage().getAttribute('data-recap-slide-kind')).toBe('advert');
+    expect(stage().getAttribute('aria-label')).toBe('7 of 8');
+    expect(stage().querySelector('[data-recap-advert] [data-recap-offer]').getAttribute('data-recap-offer')).toBe('gift');
+    // No paper box round it: it fills the stage
+    expect(stage().className).not.toContain('paper-aged');
+    expect(stage().className).toContain('grid-rows-[minmax(0,1fr)]');
+    // It takes the focus a slide's heading would
+    expect(document.activeElement).toBe(stage().querySelector('[data-recap-advert]'));
+    fireEvent.click(screen.getByText('Next'));
+    expect(stage().getAttribute('data-recap-slide-kind')).toBe('share');
+    useGalleryOffers.mockReturnValue(null);
+  });
+
+  it('has no advert slide where the map shows none (someone paying)', async () => {
+    loadYearRecap.mockResolvedValue(recap());
+    open();
+    await waitFor(() => expect(stage()).toBeTruthy());
+    expect(stage().getAttribute('aria-label')).toBe('1 of 7');
+    expect(useGalleryOffers.mock.lastCall[0].every).toBe(null);
+  });
 
   // 29 Dec 2026, the user's wish: "these two need to be made full screen on phones like we did with the others"
   it('fills a phone’s screen, square-cornered, with nothing round it', async () => {

@@ -133,7 +133,8 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
         <PhotoViewer
           photoId={openId}
           photo={photos.photos.find((p) => p.id === openId) || null}
-          list={{ filters: source }}
+          // The gallery's advert slots go with it: our advert between its photos, at the same spots
+          list={{ filters: source, adverts: offerSlots }}
           shareCode={shareCode}
           canEdit={(canEdit || locked) && !shareCode}
           locked={locked}

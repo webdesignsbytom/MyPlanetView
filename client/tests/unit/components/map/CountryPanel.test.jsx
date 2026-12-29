@@ -366,7 +366,8 @@ describe('CountryPanel', () => {
     expect(ticket.querySelector('[data-photo-grid]').getAttribute('data-empty')).toBe('No photos from France yet.');
     expect(ticket.querySelector('[data-photo-grid]').getAttribute('data-movable')).toBe('false');
     fireEvent.click(screen.getByText('photo p1'));
-    expect(onOpenPhoto).toHaveBeenCalledWith({ id: 'p1' }, { filters: expect.objectContaining({ country: 'FR' }) });
+    // The gallery's advert slots go with it (none here)
+    expect(onOpenPhoto).toHaveBeenCalledWith({ id: 'p1' }, { filters: expect.objectContaining({ country: 'FR' }), adverts: null });
   });
 
   // 16 Dec 2026, the user's wish: only the landmarks are prints in a white frame

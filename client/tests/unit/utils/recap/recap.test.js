@@ -76,6 +76,13 @@ describe('recapHasAnything and recapSlides', () => {
     expect(recap.recapSlides({ ...empty(), videos: 2 })).toEqual(['cover', 'photos', 'share']);
     expect(recap.recapSlides({ ...empty(), moments: 1, stamps: undefined })).toEqual(['cover', 'trips', 'share']);
   });
+
+  // docs/adverts/PLACEMENTS.md (29 Dec 2026, the user: "i agree with 3")
+  it('puts our advert just before the share card where the map shows them', () => {
+    expect(recap.recapSlides(year(), { advert: true })).toEqual(['cover', 'places', 'photos', 'stamps', 'trips', 'stats', 'advert', 'share']);
+    expect(recap.recapSlides({ ...empty(), videos: 2 }, { advert: true })).toEqual(['cover', 'photos', 'advert', 'share']);
+    expect(recap.recapSlides(empty(), { advert: true })).toEqual([]);
+  });
 });
 
 describe('recapCardOptions', () => {
