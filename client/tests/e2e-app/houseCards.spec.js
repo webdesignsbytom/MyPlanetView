@@ -88,7 +88,9 @@ async function showAllPhotos(panel) {
 }
 
 /** The country gallery's first photo, opened in the viewer. */
-async function openFirstPhoto(page, panel) {
+async function openFirstPhoto(page, panel, { advert = false } = {}) {
+  // With adverts: the gallery's cards dealt first (none while its offers load), so the viewer has its advert too
+  if (advert) await expect(photoGallery(panel).locator(HOUSE_CARD).first()).toBeAttached();
   await photoGallery(panel).getByRole('button', { name: /^Open / }).first().click();
   const viewer = page.getByRole('dialog').filter({ has: page.locator('[data-photo-viewer]') });
   await expect(viewer.locator('[data-photo-picture]')).toBeVisible();
@@ -287,7 +289,7 @@ test.describe('Our own adverts in the viewers and the shows', () => {
   test('the photo viewer shows our advert filling the photo area after the 12th photo, Next going on to the 13th @phone', async ({ page }) => {
     await economyWithNoOffers(page, { more: 22 });
     const panel = await openFrance(page);
-    const viewer = await openFirstPhoto(page, panel);
+    const viewer = await openFirstPhoto(page, panel, { advert: true });
     for (let i = 0; i < 11; i++) await stepOn(viewer);
     await expect(viewer.locator('[data-photo-advert]')).toHaveCount(0);
     await stepOn(viewer);
@@ -312,7 +314,7 @@ test.describe('Our own adverts in the viewers and the shows', () => {
   test('full screen shows it filling the screen at the same spot @phone', async ({ page }) => {
     await economyWithNoOffers(page, { more: 22 });
     const panel = await openFrance(page);
-    const viewer = await openFirstPhoto(page, panel);
+    const viewer = await openFirstPhoto(page, panel, { advert: true });
     await viewer.locator('[data-photo-picture]').click();
     const full = page.locator('[data-photo-stage]');
     await expect(full.locator('[data-album-picture]')).toBeVisible();
