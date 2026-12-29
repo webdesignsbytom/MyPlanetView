@@ -563,6 +563,14 @@ const SHOP_CARDS = Object.freeze(['shopPoster', 'shopFramed', 'shopCanvas', 'sho
 const PLAY_CARDS = Object.freeze(['dailyGame', 'compare', 'challenges']);
 const TRY_CARDS = Object.freeze(['passport', 'bucketList', 'scrapbook', 'trips', 'import']);
 
+/**
+ * The cards drawn to fill any box (HouseTicketFill; docs/adverts/PLACEMENTS.md): the plans and
+ * deals, as share cards' tickets (29 Dec 2026, the user's OK: "those all look great"). The places
+ * sized to the boxes show only these until the others are redrawn to fit as they do.
+ */
+export const HOUSE_FILL_CARDS = Object.freeze(['founding', 'business', 'firstClass', 'yearly', 'trial', 'gift']);
+export const houseCardCanFill = (key) => HOUSE_FILL_CARDS.includes(key);
+
 /** Who's looking: the map's owner, else someone signed in, else someone signed out. */
 export const houseAudience = ({ isOwner, signedIn }) => (isOwner ? 'owner' : signedIn ? 'member' : 'visitor');
 
@@ -586,12 +594,18 @@ export function houseCardWords(key, { audience = 'owner', currency = DEFAULT_CUR
  * `try` card goes once its part is in `tried` (utils/plans/triedParts.js), but never for someone
  * signed out, who has no map to have opened it on.
  */
-export function houseCardsByKind({ audience = 'owner', founding = null, tried = new Set() }) {
+export function houseCardsByKind({ audience = 'owner', founding = null, tried = new Set(), only = null }) {
   const plan = [foundingOffered(founding) ? 'founding' : 'business', 'firstClass'];
   const untried = TRY_CARDS.filter((key) => !tried.has(key));
-  if (audience === 'owner') return { shop: [...SHOP_CARDS], plan, play: [...PLAY_CARDS], try: untried };
-  if (audience === 'member') return { plan, deal: ['yearly', 'gift'], feature: [...PLAY_CARDS, ...untried] };
-  return { plan, deal: ['yearly', 'trial', 'gift'], feature: ['ownMap', ...PLAY_CARDS, ...TRY_CARDS] };
+  const byKind =
+    audience === 'owner'
+      ? { shop: [...SHOP_CARDS], plan, play: [...PLAY_CARDS], try: untried }
+      : audience === 'member'
+        ? { plan, deal: ['yearly', 'gift'], feature: [...PLAY_CARDS, ...untried] }
+        : { plan, deal: ['yearly', 'trial', 'gift'], feature: ['ownMap', ...PLAY_CARDS, ...TRY_CARDS] };
+  if (!only) return byKind;
+  // `only`: the cards a place can show (houseCardCanFill for a box), each kind's list cut to them
+  return Object.fromEntries(Object.entries(byKind).map(([kind, keys]) => [kind, keys.filter(only)]));
 }
 
 // GET /billing/founding's offer, asked once a visit (the count it says moves slowly)
@@ -623,9 +637,10 @@ export const houseCardAllowed = ({ every, placement }) => Boolean(every) && HOUS
  * 'founding' or one of HOUSE_CARDS). The slots take the audience's kinds in turn from a turn picked
  * by `seed` (the gallery's name and the day), and each kind's cards in an order shuffled by it, so
  * the same gallery shows the same cards all day and no card comes twice before the rest of its kind.
+ * `only`: the cards the place can show (houseCardCanFill for a box); the kinds with none are skipped.
  */
-export function houseCardFor({ audience = 'owner', founding = null, tried, seed = '', slot = 0 }) {
-  const byKind = houseCardsByKind({ audience, founding, tried });
+export function houseCardFor({ audience = 'owner', founding = null, tried, seed = '', slot = 0, only = null }) {
+  const byKind = houseCardsByKind({ audience, founding, tried, only });
   const turns = HOUSE_CARD_TURNS[audience].filter((kind) => byKind[kind].length);
   const first = slotHash(`${seed}#turn`) % turns.length;
   const kind = turns[(first + slot) % turns.length];

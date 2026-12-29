@@ -15,12 +15,13 @@ import { FOUNDING_CARD_PICTURE, foundingCardWords, foundingTicket, houseCardHref
  * left); `audience`: who's looking; `onOpen`, HouseCardFrame's. Drawn as a share card's ticket
  * (HouseCardTicket, foundingTicket; 29 Dec 2026, the user's wish), unless `look` is 'navy'.
  */
-function FoundingCardTile({ founding, audience = 'owner', look = 'ticket', onOpen = null }) {
+function FoundingCardTile({ founding, audience = 'owner', look = 'ticket', fill = false, onOpen = null }) {
   const currency = useShownCurrency();
   const words = foundingCardWords(founding, currency, audience);
-  if (look !== 'navy') {
+  if (fill || look !== 'navy') {
     return (
       <HouseCardTicket
+        fill={fill}
         cardKey='founding'
         to={houseCardHref('founding', { audience })}
         label={words.label}

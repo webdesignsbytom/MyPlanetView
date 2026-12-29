@@ -19,7 +19,7 @@ Each set has its own look, so no two sets look the same. All are built from the 
 | Set | Adverts | Look | State |
 | --- | --- | --- | --- |
 | **Shop** | Poster, framed poster, canvas, mug, postcard | The navy banner ticket with the product's own art | Approved; to be fitted to the shapes |
-| **Plans and deals** | Business, First Class, founding members' price, pay yearly, free trial, gift | The share cards (`/dev/share-cards`): tickets in turn cream, navy and "Admit one" burgundy | Approved; to be fitted to the shapes |
+| **Plans and deals** | Business, First Class, founding members' price, pay yearly, free trial, gift | The share cards (`/dev/share-cards`): tickets in turn cream, navy and "Admit one" burgundy | Approved. Fitted to every box (`HouseTicketFill`), and the gift's pictures in every box approved (the user, 29 Dec 2026: "those all look great"; `Advert Images/gift-advert/`). Not yet shown in the places themselves |
 | **Features** | Passport | A page of the passport book | Drawn; to be fitted |
 | | Scrapbook | A scrapbook page (the kraft page already drawn) | Drawn as a test; to be fitted |
 | | Daily landmark game | The daily game's own look | To draw |
@@ -56,8 +56,8 @@ Each feature advert is drawn the way the feature looks on its own page. I look a
 - **Automatic tests:** for every advert in every box, nothing spills out, and the words and button sit inside the box.
 
 **The order of work:**
-1. We settle the size of every box together, and you agree this plan (the user, 29 Dec 2026: "we are going to figure out all the sizes i like for adverts like we are doing now, then redo adverts we made to fit the sections we have").
-2. I build the shared frame that takes the shapes, plus the advert in the photo viewer, full screen and the slideshow (halfway and at the end), all with one advert: the passport page. You get pictures of it in every box.
+1. We settle the size of every box together, and you agree this plan (the user, 29 Dec 2026: "we are going to figure out all the sizes i like for adverts like we are doing now, then redo adverts we made to fit the sections we have"). **Done** (29 Dec 2026): every place, box and shape is in [PLACEMENTS.md](PLACEMENTS.md), the last ideas answered ("no at all 3").
+2. I build the shared frame that takes the shapes, plus the advert in the photo viewer, full screen and the slideshow (halfway and at the end), all with one advert: the passport page. You get pictures of it in every box. **Done for the ticket adverts** (29 Dec 2026, with the gift advert in place of the passport page, at the user's wish; approved): the frame fills any box, shown on the real pages in every box. Showing it in the places themselves is still to build.
 3. I fit the approved shop, plans and deals adverts to the frame, and show them.
 4. I draw the other eight feature adverts one at a time, showing each before the next, then the very small Strip adverts for a phone on its side.
 5. Then the tests, the docs (`docs/API.md`, ADS-AND-AFFILIATES, CODEBASE-NOTES) and the credits for the 12 small travel photos the Business and First Class adverts use.

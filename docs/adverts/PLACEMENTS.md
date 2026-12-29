@@ -18,9 +18,9 @@ The code: `client/src/hooks/useGalleryOffers.js` (which slot gets which card) an
 | **Full screen** | A tap on the photo in the viewer, or on a photo in the album: the photo on black, filling the screen (decided 29 Dec 2026) | As the viewer | No |
 | **The slideshow** | Full screen | Two in each show (the user, 29 Dec 2026: "simplify"): one halfway, up for a photo's time, and one at the end, its own slide just before the end card, up for twice a photo's time. The end card itself has no advert: "the end card and the advert shouldnt be the same thing" | Only one, on the end card (to go) |
 | **The year in travel** | Its slides, with Back and Next: an advert slide of its own just before the last, the share card (the user, 29 Dec 2026, agreeing idea 3 of section 5) | Once in each | No |
-| **The Travel Desk** | Its brochure rack, partners' offers for a place. Until partners join, our own: a feature to try for that place, such as planning a trip there on your map (the user, 29 Dec 2026, agreeing idea 1 of section 5: "a advert to plan a trip to france isnt real an advert its more of a feature") | A brochure's place | No |
-| **"Print or download"** | "Print them" under the download, the printers' offers. Until partners join, our shop: the map or the country as a framed poster or canvas, the printed postcard (the user, 29 Dec 2026, the same) | A brochure's place | No |
-| **The country guides' cards** | Partners' places only | — | Empty until partners join (ours there not decided) |
+| **The Travel Desk** | Its brochure rack, partners' offers for a place. Until partners join, our own: a feature to try for that place, such as planning a trip there on your map (the user, 29 Dec 2026, agreeing idea 1 of section 5: "a advert to plan a trip to france isnt real an advert its more of a feature"). **But the desk is hidden until partners join**: its button shows only when there are partners' offers for the place (the user, 29 Dec 2026: "alot of that stuff needs to be hidden until we actually have real advertisers to use the space"), so ours there wait for the partners too | A brochure's place | No |
+| **"Print or download"** | "Print them" under the download, the printers' offers. Until partners join, our shop: the map or the country as a framed poster or canvas, the printed postcard (the user, 29 Dec 2026, the same). Its dialog keeps room round it on a phone (the user, 29 Dec 2026: no to filling the screen) | A brochure's place | No |
+| **The country guides' cards** | Partners' places only | — | Never ours (the user, 29 Dec 2026: "no"). Until partners join the whole "Plan your trip" banner is hidden, its Travel Desk with it (the same day) |
 
 The scrapbook has none (the user, 29 Dec 2026: "i dont think we need to do the scrap book"); its photos open in the full screen view, which has them.
 
@@ -68,7 +68,7 @@ How each is worked out:
 | **The photo album** | Half the row on a computer or a tablet on its side (three of six photos, two of four), as many rows as fit in the part of the album you can see, at most the trip page's height. On a tablet held upright, where the album is three photos across, the full row, about square (four rows). Its photos are 4:3, so its rows are shorter than the other galleries' | The album fills the screen (the user, 29 Dec 2026). The full row, the rows nearest half the screen (three on a Pixel 7). On its side none: its title, search and buttons leave the photos only 821 × 147, too short for any advert (the user, 29 Dec 2026: "no advert on sideways phone gallery if it really wont fit") |
 | **The album's cards** | Two cards wide, one tall, at the end of the second row (the user, 29 Dec 2026: "lets have it 2 wide"; one card, 206 × 257, was too small for an advert). On a tablet held upright, one column of cards, so two cards tall, as on a phone | One card wide, two cards tall (the user's pick, 29 Dec 2026: "i like 2 rows"; one card, 180 × 135, is too small). On its side none: two cards tall is 406 × 618, and the album shows only 821 × 147 |
 | **The Travel Desk** | One brochure on a shelf | The same |
-| **"Print or download"** | One brochure under "Print them" | The same. On its side the dialog has room round it, so the brochure runs past the screen's foot |
+| **"Print or download"** | One brochure under "Print them" | The same. On its side the dialog has room round it, so the brochure runs past the screen's foot (kept: the user said no to filling the screen) |
 | **The photo viewer** | The screen's width less 66 (at most 1,600) by its height less 134 | The viewer is the whole screen, nothing behind it showing (the user, 29 Dec 2026): width less 34 by height less 86; on its side, height less 78 |
 | **Full screen** | The whole screen. The photo's title and close button sit over its top, back and forward over its bottom corners | The same |
 | **The slideshow** | The slide's area inside the player, at most 1,100 wide | The player is the whole screen and a photo fills its slide with no padding round it; on its side the bars above and below are half height (the user, 29 Dec 2026) |
@@ -95,7 +95,7 @@ Every box above is one of five shapes, so every advert has five layouts:
 | **Strip** | Everything on a phone on its side: the galleries (717 × 281, 733 × 344), the viewer (829 × 282), the slideshow (859 × 293), full screen (863 × 360) and the year in travel (821 × 231) | A very small advert of its own that fits on the screen, made just for these boxes (the user, 29 Dec 2026): still to be designed |
 | **Card** | The album's country and trip cards on a phone or a tablet held upright, two cards tall (180 × 280, 236 × 602), and a brochure in the Travel Desk or "Print or download" (227 × 331 to 387 × 289) | Words at the top, the button at the bottom, the picture between them if there's room |
 
-How a box is filled:
+How a box is filled (built for the ticket adverts, 29 Dec 2026: `HouseTicketFill`, `utils/plans/houseFit.js`; the box's shape picks a column, row or strip layout, which match Square, Upright and Card, Wide, and Strip):
 - **The place tells the advert which shape it's in,** so no advert sets its own height.
 - **The words and the button keep their set size.** The picture grows or shrinks to fill the room that's left, always whole and never cropped, so there are no gaps.
 - **If the picture would come out smaller than a stamp,** it's left out rather than drawn tiny.
@@ -104,12 +104,12 @@ How a box is filled:
 
 ## 5. More places: ideas, not agreed yet (29 Dec 2026)
 
-Claude's ideas when the user asked "any other advert placements we can think of?". None is agreed; each would get its boxes measured and pictured as above.
+Claude's ideas when the user asked "any other advert placements we can think of?". Each is marked with the user's answer; an agreed one gets its boxes measured and pictured as above. All answered: the plan is complete (29 Dec 2026).
 
-1. **Agreed for the Travel Desk and "Print or download"** (the user, 29 Dec 2026; now in section 1); the guides' cards not decided. **The partners' places, filled with our own adverts until partners join:** the country guides' cards, the Travel Desk and "Print or download", empty today. Each has an advert that fits it: a guide the shop's poster of its country, "Print or download" the framed poster or canvas of the map.
+1. **Agreed for the Travel Desk and "Print or download"** (the user, 29 Dec 2026; now in section 1); **no** for the guides' cards. The same day the user had the Travel Desk and the guides' banner hidden until partners join, so only "Print or download" can show ours before then. **The partners' places, filled with our own adverts until partners join:** the country guides' cards, the Travel Desk and "Print or download", empty today. Each has an advert that fits it: a guide the shop's poster of its country, "Print or download" the framed poster or canvas of the map.
 2. **The passport book:** an advert page when turning its pages, every so many pages, as the slideshow has. **No** (the user, 29 Dec 2026: "no adverts in the passport book").
 3. **The year in travel** ("Your 2026 in travel is ready"): an advert at its end, as the slideshow's end advert, such as the year printed as a poster. **Agreed** (the user, 29 Dec 2026: "i agree with 3"): now in sections 1 and 3 (`ad-year-in-travel-<device>-slide.png`).
 4. **The album's folders view:** an advert card among the folder cards, as in the album's photos. **Agreed** (the user, 29 Dec 2026, picking two rows on a phone): now in sections 1 and 3 (`ad-photo-album-<device>-country-cards.png`).
-5. **The map's notices** (the cards at the top left, "1 of 2"): one of ours among them on a free map. Always on screen over the map, so the pushiest of these.
-6. **The emails** ("On this day" and the rest) to someone on the free plan: one of ours at the foot.
-7. **Straight after something's done:** after a postcard is sent online, the printed one; after photos of a country are added, its poster. A one-off card, but it interrupts.
+5. **The map's notices** (the cards at the top left, "1 of 2"): one of ours among them on a free map. Always on screen over the map, so the pushiest of these. **No** (the user, 29 Dec 2026: "no at all 3", for 5, 6 and 7).
+6. **The emails** ("On this day" and the rest) to someone on the free plan: one of ours at the foot. **No** (the same).
+7. **Straight after something's done:** after a postcard is sent online, the printed one; after photos of a country are added, its poster. A one-off card, but it interrupts. **No** (the same).

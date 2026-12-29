@@ -68,7 +68,7 @@ A private travel map of the world. People mark the countries they've been to, ad
 | `npm run dev` | API with restart on change |
 | `npm start` | API without watching |
 | `npm test` | Vitest unit tests (no database) |
-| `npm run test:integration` | The API end to end against a real Postgres. Needs `DATABASE_URL` pointing at a migrated database whose name ends in `_test` (e.g. `DATABASE_URL=postgresql://…/projectworld_test npm run test:integration`); it refuses any other. Creates its own users and deletes only them. S3 and email are mocked. |
+| `npm run test:integration` | The API end to end against a real Postgres. Needs `DATABASE_URL` pointing at a migrated database whose name ends in `_test` (e.g. `DATABASE_URL=postgresql://…/myplanetview_test npm run test:integration`); it refuses any other. Creates its own users and deletes only them. S3 and email are mocked. |
 | `npm run env:check` | Compares `.env` against `.env.example`, by key name only |
 | `npm run media:cleanup` | Deletes uploads nothing uses |
 | `npm run db:reference` | Creates or updates the countries and landmarks without deleting anything (the way to load them on production) |

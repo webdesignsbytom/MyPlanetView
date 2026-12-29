@@ -1,0 +1,145 @@
+import React from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import HouseCardTicket from '@/components/plans/HouseCardTicket';
+import { houseTicket } from '@/utils/plans/houseCards';
+
+const GIFT = {
+  cardKey: 'gift',
+  to: '/gifts',
+  label: 'From My Planet View: Give a year of travel memories.',
+  hook: 'Give a year of travel memories',
+  info: 'Business or First Class as a gift, for the traveller in your family.',
+  cta: 'Buy a gift',
+  ...houseTicket('gift', 'GBP'),
+};
+
+const BUSINESS = {
+  cardKey: 'business',
+  to: '/pricing',
+  label: 'From My Planet View: More room for every trip.',
+  hook: 'More room for every trip',
+  info: 'Business keeps up to 200 photos of every country on your map, with your full-size originals.',
+  cta: 'Upgrade now',
+  ...houseTicket('business', 'GBP'),
+};
+
+// jsdom lays nothing out: each box is given its size, and what overflows is said by the test
+// (a number 40 wide, its name 60; `sizeOf` gives a part another size; `columns` the stub's columns' width side by side, 300 stacked;
+// jsdom leaves both at 0)
+function measure({ width, height, picture = null, overflowing = () => false, sizeOf = () => null, columns = 0 }) {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function rect() {
+    const part = this.hasAttribute('data-fill-label') ? { width: 60, height: 12 } : this.hasAttribute('data-fill-figure') ? { width: 40, height: 24 } : null;
+    const size = sizeOf(this) ?? part ?? (this.hasAttribute('data-fill-picture') && picture ? picture : { width, height });
+    return { ...size, top: 0, left: 0, right: size.width, bottom: size.height, x: 0, y: 0 };
+  });
+  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function scrollHeight() {
+    return overflowing(this) ? 999 : 0;
+  });
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function clientWidth() {
+    const stats = this.parentElement;
+    if (!stats?.hasAttribute('data-house-stats')) return 0;
+    return stats.hasAttribute('data-fill-stack') ? 300 : columns;
+  });
+}
+
+const show = (card = GIFT) =>
+  render(
+    <MemoryRouter>
+      <HouseCardTicket fill {...card} />
+    </MemoryRouter>,
+  );
+const ad = (container, key = 'gift') => container.querySelector(`a[data-house-card="${key}"]`);
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+// 29 Dec 2026, the user's wish: the gift advert "remade to fit every container size"
+describe('HouseCardTicket fill (HouseTicketFill)', () => {
+  it('fills a wide box as a row: everything, the picture beside the words, the prices along the foot', async () => {
+    measure({ width: 659, height: 439 });
+    const { container } = show();
+    await waitFor(() => expect(ad(container).getAttribute('data-fill-layout')).toBe('row'));
+    const link = ad(container);
+    expect(link.className).toContain('size-full');
+    expect(link.getAttribute('href')).toBe('/gifts');
+    expect(link.style.getPropertyValue('--fill-s')).toBe('0.67');
+    expect(link.querySelector('[data-fill-hook]').textContent).toBe('Give a year of travel memories');
+    expect(link.querySelector('[data-fill-cta]').textContent).toBe('Buy a gift');
+    expect(link.querySelectorAll('[data-fill-points] > span')).toHaveLength(4);
+    expect(link.querySelector('[data-fill-picture] [data-house-art="postmark"]')).not.toBeNull();
+    expect([...link.querySelectorAll('[data-fill-figure]')].map((el) => el.textContent)).toEqual(['12', '£47.99', '£63.99']);
+    expect(link.querySelector('[data-house-stats]').hasAttribute('data-fill-stack')).toBe(false);
+  });
+
+  it('fills a phone on its side as a strip: picture, words, and a stub with the prices stacked and the button', async () => {
+    measure({ width: 821, height: 231 });
+    const { container } = show();
+    await waitFor(() => expect(ad(container).getAttribute('data-fill-layout')).toBe('strip'));
+    const stub = ad(container).querySelector('[data-fill-stub]');
+    expect(stub.querySelector('[data-house-stats]').hasAttribute('data-fill-stack')).toBe(true);
+    expect(stub.querySelector('[data-fill-cta]')).not.toBeNull();
+    expect(ad(container).querySelector('[data-fill-points]')).toBeNull();
+  });
+
+  it('puts a strip\'s price under its button, so the stub stays narrow and the words keep their room', async () => {
+    measure({ width: 733, height: 344 });
+    const { container } = show(BUSINESS);
+    await waitFor(() => expect(ad(container, 'business').getAttribute('data-fill-layout')).toBe('strip'));
+    const price = ad(container, 'business').querySelector('[data-fill-stub] [data-house-price]');
+    expect(price.textContent).toContain('£');
+    expect(price.className).toContain('text-center');
+    expect(price.parentElement.className).toContain('justify-items-center');
+    expect(price.parentElement.className).not.toContain('grid-flow-col');
+  });
+
+  it('keeps the price beside the button in a row', async () => {
+    measure({ width: 659, height: 439 });
+    const { container } = show(BUSINESS);
+    await waitFor(() => expect(ad(container, 'business').getAttribute('data-fill-layout')).toBe('row'));
+    const price = ad(container, 'business').querySelector('[data-house-price]');
+    expect(price.className).toContain('text-left');
+    expect(price.parentElement.className).toContain('grid-flow-col');
+  });
+
+  it('stacks the numbers when one of their names is wider than its own column, though the stub itself fits', async () => {
+    measure({ width: 330, height: 440, columns: 96, sizeOf: (el) => (el.hasAttribute('data-fill-label') ? { width: 120, height: 12 } : null) });
+    const { container } = show(BUSINESS);
+    await waitFor(() => expect(ad(container, 'business').querySelector('[data-house-stats]')?.hasAttribute('data-fill-stack')).toBe(true));
+  });
+
+  it('keeps the numbers side by side when each name fits its column', async () => {
+    measure({ width: 330, height: 440, columns: 96, sizeOf: (el) => (el.hasAttribute('data-fill-label') ? { width: 80, height: 12 } : null) });
+    const { container } = show(BUSINESS);
+    await waitFor(() => expect(ad(container, 'business').getAttribute('data-fill-layout')).toBe('column'));
+    expect(ad(container, 'business').querySelector('[data-house-stats]').hasAttribute('data-fill-stack')).toBe(false);
+  });
+
+  it('leaves parts out, least needed first, while the words overflow, keeping the hook and the button', async () => {
+    measure({ width: 236, height: 602, overflowing: (el) => el.classList.contains('fill-pad') });
+    const { container } = show();
+    await waitFor(() => expect(ad(container).getAttribute('data-fill-level')).toBe('5'));
+    const link = ad(container);
+    expect(link.getAttribute('data-fill-layout')).toBe('column');
+    for (const part of ['[data-fill-points]', '[data-fill-kicker]', '[data-fill-corner-row]', '[data-fill-info]', '[data-house-stats]']) expect(link.querySelector(part)).toBeNull();
+    expect(link.querySelector('[data-fill-hook]')).not.toBeNull();
+    expect(link.querySelector('[data-fill-cta]')).not.toBeNull();
+  });
+
+  it('drops the picture when it would be smaller than a stamp', async () => {
+    measure({ width: 370, height: 370, picture: { width: 40, height: 40 } });
+    const { container } = show();
+    await waitFor(() => expect(ad(container).getAttribute('data-fill-layout')).toBe('column'));
+    await waitFor(() => expect(ad(container).querySelector('[data-fill-picture]')).toBeNull());
+    expect(ad(container).querySelector('[data-fill-hook]')).not.toBeNull();
+  });
+
+  it('is hidden until its box is measured', () => {
+    measure({ width: 0, height: 0 });
+    const { container } = show();
+    expect(ad(container).className).toContain('invisible');
+    expect(ad(container).hasAttribute('data-fill-layout')).toBe(false);
+  });
+});

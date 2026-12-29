@@ -44,9 +44,10 @@ describe('CountryTravelOffers', () => {
   it('shows nothing before the offers arrive, nor when there are none', async () => {
     getOffers.mockReturnValue(new Promise(() => {}));
     expect(show().container.innerHTML).toBe('');
+    getOffers.mockReset();
     getOffers.mockResolvedValue([]);
     const { container } = show();
-    await waitFor(() => expect(getOffers).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(getOffers).toHaveBeenCalled());
     await Promise.resolve();
     expect(container.innerHTML).toBe('');
   });

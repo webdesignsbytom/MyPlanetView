@@ -10,7 +10,7 @@ import { offerClickUrl } from '@/api/offersApi';
 // Utils
 import { chooseOffer, mostCommonCountry } from '@/utils/offers/chooseOffer';
 import { choiceContext, linkForChoice } from '@/utils/offers/offerContext';
-import { houseAudience, houseCardAllowed, houseCardDay, houseCardFor, houseCardHref } from '@/utils/plans/houseCards';
+import { houseAudience, houseCardAllowed, houseCardCanFill, houseCardDay, houseCardFor, houseCardHref } from '@/utils/plans/houseCards';
 import { readTriedParts } from '@/utils/plans/triedParts';
 
 /**
@@ -30,9 +30,11 @@ import { readTriedParts } from '@/utils/plans/triedParts';
  *   SLIDESHOW; `country`: the country being viewed; `plannedTrip`: usePlannedTripPlace's
  *   (undefined while it's fetched: no offers until it's here; so it has no default, which
  *   would turn that undefined into null).
+ * - `fill`: the slots are boxes our card fills (docs/adverts/PLACEMENTS.md), so only the cards
+ *   drawn to fill one (houseCardCanFill: the plans and deals, until the rest are redrawn).
  * It waits for the offers and the founding offer's answer, so a card never swaps once drawn.
  */
-export default function useGalleryOffers({ every, slotKey, placement = 'GALLERY', country = null, plannedTrip, isOwner: ownerGiven, mapId = null }) {
+export default function useGalleryOffers({ every, slotKey, placement = 'GALLERY', country = null, plannedTrip, isOwner: ownerGiven, mapId = null, fill = false }) {
   const { offers, loading } = useOffers({ enabled: Boolean(every) });
   const ownerAround = useContext(UpgradeMapContext)?.isOwner;
   const signedIn = Boolean(useContext(AuthContext)?.isAuthenticated);
@@ -46,7 +48,7 @@ export default function useGalleryOffers({ every, slotKey, placement = 'GALLERY'
     if (!every || loading || !settled) return null;
     const seed = `${slotKey}@${day}`;
     const ours = (slot) => {
-      const house = houseCardFor({ audience, founding, tried, seed, slot });
+      const house = houseCardFor({ audience, founding, tried, seed, slot, only: fill ? houseCardCanFill : null });
       return { house, founding, audience, href: houseCardHref(house, { mapId, audience }), placement };
     };
     if (!offers.length) return { every, cardAt: (slot) => ours(slot) };
@@ -61,5 +63,5 @@ export default function useGalleryOffers({ every, slotKey, placement = 'GALLERY'
         return { offer: choice.offer, placement, href: offerClickUrl(choice.offer, { placement, ...linkForChoice(choice, context) }) };
       },
     };
-  }, [every, offers, loading, audience, founding, settled, tried, day, slotKey, placement, country, plannedTrip, mapId]);
+  }, [every, offers, loading, audience, founding, settled, tried, day, slotKey, placement, country, plannedTrip, mapId, fill]);
 }

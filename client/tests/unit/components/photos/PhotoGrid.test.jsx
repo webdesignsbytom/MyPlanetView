@@ -21,12 +21,16 @@ vi.mock('@/components/plans/FoundingCardTile', () => ({
   default: ({ founding }) => <a data-house-card='founding' href='/pricing'>{`${founding.left} left`}</a>,
 }));
 vi.mock('@/components/plans/HouseCardTile', () => ({
-  default: ({ cardKey, href }) => (
-    <a data-house-card={cardKey} href={href}>
+  default: ({ cardKey, href, fill }) => (
+    <a data-house-card={cardKey} href={href} data-fill={fill ? '' : undefined}>
       {cardKey}
     </a>
   ),
 }));
+
+// The box useHouseSlotBox measured for a gallery (none until a test gives one)
+const slotBox = vi.hoisted(() => ({ current: undefined }));
+vi.mock('@/hooks/useHouseSlotBox', () => ({ default: (list, kind) => (kind ? slotBox.current : undefined) }));
 
 const photosOf = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, caption: `Photo ${i + 1}`, thumbUrl: `/t/${i + 1}.jpg` }));
 
@@ -384,5 +388,72 @@ describe('PhotoGrid: under headings (the album by date taken)', () => {
     expect(sections.map((s) => s.querySelectorAll('li').length)).toEqual([2, 1, 1]);
     expect(screen.queryByText('Rearrange photos')).toBeNull();
     expect(container.querySelector('[data-offer-tile]')).toBeNull();
+  });
+});
+
+// 29 Dec 2026, the user's sizes (docs/adverts/PLACEMENTS.md section 3): our advert fills a box of
+// whole rows of photos in the country's, trip's and album's galleries
+describe('PhotoGrid slotKind', () => {
+  const house = (slot) => ({ house: 'gift', founding: null, href: '/gifts', audience: 'owner', placement: 'GALLERY', slot });
+  const grid = (props) =>
+    render(
+      <AuthContext.Provider value={{ user: { id: 'u1' } }}>
+        <UpgradeDialogContext.Provider value={vi.fn()}>
+          <PhotoGrid photos={photosOf(12)} offerSlots={{ every: 6, cardAt: house }} {...props} />
+        </UpgradeDialogContext.Provider>
+      </AuthContext.Provider>,
+    );
+
+  afterEach(() => {
+    slotBox.current = undefined;
+  });
+
+  it('gives our advert its box: part of the row, rows tall, its height, filled', () => {
+    slotBox.current = { span: 3, full: false, rows: 4, height: 681 };
+    const { container } = grid({ slotKind: 'trip' });
+    const slots = container.querySelectorAll('li[data-house-slot="trip"]');
+    expect(slots).toHaveLength(2);
+    expect(slots[0].getAttribute('data-offer-slot')).toBe('0');
+    expect(slots[0].style.gridColumn).toBe('span 3');
+    expect(slots[0].style.gridRow).toBe('span 4');
+    expect(slots[0].style.height).toBe('681px');
+    expect(slots[0].querySelector('[data-house-card="gift"]').hasAttribute('data-fill')).toBe(true);
+    expect(slots[0].className).not.toContain('col-span-full');
+  });
+
+  it('takes the whole row without spanning rows where the box is the full row', () => {
+    slotBox.current = { span: 3, full: true, rows: 2, height: 440 };
+    const { container } = grid({ slotKind: 'country' });
+    const slot = container.querySelector('li[data-house-slot="country"]');
+    expect(slot.style.gridColumn).toBe('span 3');
+    expect(slot.style.gridRow).toBe('');
+    expect(slot.style.height).toBe('440px');
+  });
+
+  it('shows none where the gallery has none (the album on a phone on its side), and none before it’s measured', () => {
+    slotBox.current = null;
+    const { container, unmount } = grid({ slotKind: 'album' });
+    expect(container.querySelector('[data-offer-slot]')).toBeNull();
+    expect(container.querySelectorAll('li')).toHaveLength(12);
+    unmount();
+    slotBox.current = undefined;
+    const again = grid({ slotKind: 'album' });
+    expect(again.container.querySelector('[data-offer-slot]')).toBeNull();
+  });
+
+  it('keeps a travel offer one cell like a photo', () => {
+    slotBox.current = { span: 3, full: false, rows: 4, height: 681 };
+    const { container } = grid({ slotKind: 'trip', offerSlots: { every: 6, cardAt: (slot) => ({ offer: { title: `Offer ${slot}` }, href: '/go' }) } });
+    expect(container.querySelector('[data-house-slot]')).toBeNull();
+    expect(container.querySelectorAll('[data-offer-tile]')).toHaveLength(2);
+  });
+
+  it('keeps our advert a banner across the row in a gallery with no box', () => {
+    slotBox.current = { span: 3, full: false, rows: 4, height: 681 };
+    const { container } = grid({});
+    const slot = container.querySelector('li[data-offer-slot="0"]');
+    expect(slot.className).toContain('col-span-full');
+    expect(slot.hasAttribute('data-house-slot')).toBe(false);
+    expect(slot.querySelector('[data-house-card="gift"]').hasAttribute('data-fill')).toBe(false);
   });
 });

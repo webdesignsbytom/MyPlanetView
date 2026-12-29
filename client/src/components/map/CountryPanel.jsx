@@ -189,7 +189,8 @@ function CountryPanel({
   const countryCount = groups.groups?.countries.find((folder) => folder.countryCode === code)?.count ?? null;
   const cardsDue = Boolean(adEvery) && photos.photos.length >= adEvery;
   const plannedTrip = usePlannedTripPlace(nextTrip, { enabled: cardsDue || deskOpened, canFetch: canFetchTrips });
-  const offerSlots = useGalleryOffers({ every: adEvery, slotKey: `${mapKey}:${code}`, country: code, plannedTrip, mapId });
+  // Our own cards fill the gallery's box (docs/adverts/PLACEMENTS.md; 29 Dec 2026)
+  const offerSlots = useGalleryOffers({ every: adEvery, slotKey: `${mapKey}:${code}`, country: code, plannedTrip, mapId, fill: true });
   const deskCountries = useMemo(() => [parent ?? code], [parent, code]);
   // Its landmarks, for the round button that goes down to them (the list's own, kept for the visit)
   const hasLandmarks = useLandmarks(code).landmarks.length > 0;
@@ -688,6 +689,7 @@ function CountryPanel({
           onOpen={(photo) => onOpenPhoto(photo, { filters: photoFilters })}
           onMove={canEdit ? (photoId, afterId) => photos.movePhoto(photoId, afterId, 'country') : undefined}
           offerSlots={offerSlots}
+          slotKind='country'
           emptyText={`No photos from ${country.name} yet.`}
           plain
         />

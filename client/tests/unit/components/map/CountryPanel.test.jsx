@@ -470,6 +470,8 @@ describe('CountryPanel', () => {
     for (const part of ['[data-print-download]', '[data-share-show]', '[data-send-postcard]', '[data-travel-desk]']) {
       expect(row.contains(ticket.querySelector(part))).toBe(true);
     }
+    // Gone when none is there (a viewer, and no partner offers for the place: 29 Dec 2026)
+    expect(row.className.split(' ')).toContain('empty:hidden');
   });
 
   // 27 Nov 2026, the user's wish: a place not been to loaded its photos behind a spinner, for nothing

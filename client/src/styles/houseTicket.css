@@ -17,3 +17,55 @@
     mask-size: 150% auto;
   }
 }
+
+/* Our advert filling its box (components/plans/HouseTicketFill.jsx; utils/plans/houseFit.js): its
+   lettering, room and button scale with the box (--fill-s, set from the box's size), never below
+   what reads; the world drawn bigger on a column, as on a phone */
+.house-fill .fill-pad {
+  padding: calc(var(--fill-s) * 1.25rem) calc(var(--fill-s) * 1.75rem);
+}
+.house-fill [data-fill-hook] {
+  font-size: max(1.125rem, calc(var(--fill-s) * 2.25rem));
+  line-height: 1.15;
+}
+.house-fill [data-fill-info] {
+  font-size: max(0.8125rem, calc(var(--fill-s) * 1.0625rem));
+  line-height: 1.5;
+}
+.house-fill [data-fill-points] {
+  font-size: max(0.75rem, calc(var(--fill-s) * 0.9375rem));
+}
+.house-fill [data-fill-kicker] {
+  font-size: max(0.625rem, calc(var(--fill-s) * 0.8125rem));
+}
+.house-fill [data-fill-corner] {
+  font-size: max(0.6875rem, calc(var(--fill-s) * 0.9375rem));
+}
+.house-fill [data-fill-figure] {
+  font-size: max(1.25rem, calc(var(--fill-s) * 2.75rem));
+}
+.house-fill .fill-prices [data-fill-figure] {
+  font-size: max(1.125rem, calc(var(--fill-s) * 2.25rem));
+}
+.house-fill [data-fill-label] {
+  font-size: max(0.625rem, calc(var(--fill-s) * 0.8125rem));
+}
+.house-fill .fill-stub {
+  padding: calc(var(--fill-s) * 1.1rem) calc(var(--fill-s) * 1.5rem) calc(var(--fill-s) * 1.4rem);
+}
+.house-fill [data-fill-cta] {
+  --btn-size: max(0.875rem, calc(var(--fill-s) * 1.0625rem));
+  --btn-leading: max(1.25rem, calc(var(--fill-s) * 1.4rem));
+  --btn-pad-x: max(1rem, calc(var(--fill-s) * 1.75rem));
+  --btn-pad-y: max(0.4rem, calc(var(--fill-s) * 0.55rem));
+}
+.house-fill .house-world {
+  mask-size: 200% auto;
+}
+.house-fill:is([data-fill-layout='row'], [data-fill-layout='strip']) .house-world {
+  mask-size: 110% auto;
+}
+/* Stacked numbers (a narrow box, a strip's stub): each name beside its number, smaller */
+.house-fill [data-fill-stack] [data-fill-figure] {
+  font-size: max(1rem, calc(var(--fill-s) * 1.5rem));
+}

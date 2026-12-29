@@ -81,6 +81,15 @@ describe('TripHeader', () => {
     expect([...actions.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Travel Desk', 'Share']);
   });
 
+  // 29 Dec 2026, the user's wish: no partner desk until there are real partners
+  it('hides the row beside the title when the desk draws nothing and there is no Share', () => {
+    const NoDesk = () => null;
+    const { container } = show({ canEdit: false, onShare: null, onDelete: null, travelDesk: <NoDesk /> });
+    const actions = container.querySelector('[data-trip-actions]');
+    expect(actions.childElementCount).toBe(0);
+    expect(actions.className.split(' ')).toContain('empty:hidden');
+  });
+
   // 19 Dec 2026, the user's wish: "The header needs restyling as well to match the theme. Check out
   // the other pages"
   it('draws its top as the other pages’ tops, on the page’s paper: the status between gold lines, the h1, the swash', () => {

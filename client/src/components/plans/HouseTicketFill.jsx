@@ -1,0 +1,346 @@
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+// Icons: Feather's, as the shop's
+import { FiCheck } from 'react-icons/fi';
+// Hooks
+import useSeenOnce from '@/hooks/useSeenOnce';
+// Components
+import PlaneArrow from '@/components/common/PlaneArrow';
+import CountryStamp from '@/components/common/CountryStamp';
+import Postmark from '@/components/common/Postmark';
+import PassportOfficeStamp from '@/components/passport/PassportOfficeStamp';
+import HousePhotos from './HousePhotos';
+import { NOTCH, TICKET_THEMES } from './houseTicketLooks';
+// Utils
+import { trackHouseCardChosen, trackHouseCardShown } from '@/utils/analytics/siteActions';
+import { FILL_DROPS, fillFrame, fillPictureMin, fillShows } from '@/utils/plans/houseFit';
+// Styles
+import '@/styles/stubTicket.css';
+import '@/styles/houseTicket.css';
+
+/** The box's size, measured as it's laid out and whenever it changes. */
+function useBoxSize(node) {
+  const [size, setSize] = useState(null);
+  useLayoutEffect(() => {
+    if (!node) return undefined;
+    const read = () => {
+      const rect = node.getBoundingClientRect();
+      const next = { width: Math.round(rect.width), height: Math.round(rect.height) };
+      setSize((prev) => (prev && prev.width === next.width && prev.height === next.height ? prev : next));
+    };
+    read();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(read);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [node]);
+  return size;
+}
+
+/** The picture filling its part of the ticket, kept whole (each SVG fits its box). */
+function FillArt({ art, look }) {
+  const id = useId();
+  if (art.stamps)
+    return (
+      <span className='grid size-full grid-cols-3 items-center gap-[calc(var(--fill-s)*1.5rem)]' data-house-art='stamps'>
+        {art.stamps.map((stamp) => (
+          <CountryStamp key={stamp.code} id={`fill-stamp-${stamp.code}${id}`} code={stamp.code} ink={stamp.ink} rotate={stamp.rotate} className='block max-h-full w-full' />
+        ))}
+      </span>
+    );
+  if (art.photos) return <HousePhotos photos={art.photos} className='grid-cols-4 gap-3 self-center' />;
+  if (art.postmark)
+    return (
+      <Postmark
+        id={`fill-postmark${id}`}
+        worn={false}
+        top={art.postmark.top}
+        bottom={art.postmark.bottom}
+        middle={art.postmark.middle}
+        data-house-art='postmark'
+        className={`block size-full -rotate-6 ${look.ink}`}
+      />
+    );
+  return (
+    <span className='grid size-full -rotate-6 place-items-center [&>svg]:size-full' data-house-art='office'>
+      <PassportOfficeStamp ink={look.ink} />
+    </span>
+  );
+}
+
+/** The stub's numbers (`{ value, label }`), gold rules between; `stack`ed, one under another, each name beside its number. */
+function Stub({ stats, look, refFn, stack = false, className = '' }) {
+  return (
+    <span ref={refFn} data-house-stats='' data-fill-stack={stack ? '' : undefined} className={`relative grid overflow-hidden border-t border-dashed ${stack ? 'justify-center gap-[calc(var(--fill-s)*0.45rem)]' : 'grid-cols-3'} ${look.line} ${className}`}>
+      {stats.map((stat, at) => (
+        <span
+          key={stat.label}
+          className={
+            stack
+              ? 'grid grid-cols-[auto_auto] items-baseline justify-start gap-2'
+              : `grid content-start justify-items-center gap-[calc(var(--fill-s)*0.4rem)] px-1 ${at ? 'border-l border-atlas-gold-muted' : ''}`
+          }
+        >
+          <span data-fill-figure='' className={`whitespace-nowrap font-bold leading-none ${look.figure}`}>
+            {stat.value}
+          </span>
+          <span data-fill-label='' className={`whitespace-nowrap font-bold uppercase tracking-wide ${look.label}`}>
+            {stat.label}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Whether the stub's numbers don't fit: wider than the stub, or a number or its name wider than its
+ * own column (a middle one would run into its neighbours without the stub itself overflowing)
+ */
+function cramped(numbers) {
+  if (numbers.scrollWidth > numbers.clientWidth + 1) return true;
+  return [...numbers.children].some((cell) => {
+    if (!cell.clientWidth) return false;
+    const style = getComputedStyle(cell);
+    const room = cell.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+    return [...cell.children].some((part) => part.getBoundingClientRect().width > room + 1);
+  });
+}
+
+/**
+ * Our own advert drawn as a share card's ticket (HouseCardTicket's words and looks), filling its box
+ * exactly, whatever its size (docs/adverts/PLACEMENTS.md sections 3 and 4; 29 Dec 2026, the user's
+ * wish: every advert fits "every container size"). The box decides the layout (utils/plans/houseFit.js
+ * `fillFrame`): a column (the words, the picture taking the room left, the button, the stub's
+ * numbers), a row (the words and button left, the picture right, the numbers along the foot) or a
+ * strip (picture, words and a stub with the button, for a phone on its side); its lettering scales
+ * with the box (--fill-s). Measured as it's laid out: while the words don't fit, it leaves parts out,
+ * least needed first (FILL_DROPS), and the picture goes when it would be smaller than a stamp. Nothing
+ * scrolls, nothing spills. One link, as the ticket's, telling analytics only which card.
+ */
+function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, info, art = null, points = [], cta, amount = null, note = '', stats = [], onOpen = null }) {
+  const seen = useCallback(() => trackHouseCardShown(cardKey), [cardKey]);
+  const seenRef = useSeenOnce(seen);
+  const [node, setNode] = useState(null);
+  const ref = useCallback(
+    (el) => {
+      seenRef(el);
+      setNode(el);
+    },
+    [seenRef],
+  );
+  const size = useBoxSize(node);
+  const frame = size ? fillFrame(size.width, size.height) : null;
+  const look = TICKET_THEMES[theme] ?? TICKET_THEMES.cream;
+  const layout = frame?.layout ?? 'column';
+
+  // What's left out so far for this size: `level` parts (FILL_DROPS), and the picture
+  // Fitted again once the fonts are in (the fallback's words are a different length)
+  const [fonts, setFonts] = useState(0);
+  useEffect(() => {
+    let live = true;
+    document.fonts?.ready.then(() => live && setFonts(1));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const sizeKey = size ? `${size.width}x${size.height}:${fonts}` : '';
+  const fresh = { key: sizeKey, level: 0, picture: true, stack: false, noStats: false };
+  const [fit, setFit] = useState(fresh);
+  const current = fit.key === sizeKey ? fit : fresh;
+  const shows = (part) => fillShows(layout, current.level, part);
+  const faceRef = useRef(null);
+  const statsRef = useRef(null);
+  const pictureRef = useRef(null);
+
+  // After each layout: leave a part out while the words don't fit, then the picture if it's smaller than a stamp
+  const { level, picture: pictureOn, stack, noStats } = current;
+  const scale = frame?.scale ?? 0;
+  useLayoutEffect(() => {
+    if (!scale) return;
+    const now = { key: sizeKey, level, picture: pictureOn, stack, noStats };
+    // The numbers too wide side by side: one under another, then none
+    const numbers = statsRef.current;
+    if (numbers && cramped(numbers)) {
+      setFit(stack ? { ...now, noStats: true } : { ...now, stack: true });
+      return;
+    }
+    const face = faceRef.current;
+    if (face && (face.scrollHeight > face.clientHeight + 1 || face.scrollWidth > face.clientWidth + 1) && level < FILL_DROPS[layout].length) {
+      setFit({ ...now, level: level + 1 });
+      return;
+    }
+    const picture = pictureRef.current?.getBoundingClientRect();
+    if (pictureOn && picture && Math.min(picture.width, picture.height) < fillPictureMin(scale)) setFit({ ...now, picture: false });
+  }, [sizeKey, level, pictureOn, stack, noStats, layout, scale]);
+
+  const withArt = Boolean(art) && current.picture;
+  const withStats = stats.length > 0 && shows('stats') && !noStats;
+  const wideStats = stats.some((stat) => stat.value.length > 4);
+  const twoColumnPoints = size && (layout === 'row' ? size.width >= 820 : size.width >= 560);
+  const align = layout === 'column' ? 'text-center justify-items-center' : 'text-left justify-items-start';
+
+  const cornerRow = shows('corner') ? (
+    <span className='grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-4' data-fill-corner-row=''>
+      <span data-barcode='' className={`atlas-barcode h-[calc(var(--fill-s)*2rem)] w-[calc(var(--fill-s)*8rem)] ${look.barcode}`} />
+      <span data-fill-corner='' className={`justify-self-end font-bold uppercase tracking-wide ${look.corner}`}>
+        {corner}
+      </span>
+    </span>
+  ) : null;
+  const heading = (
+    <span className={`grid gap-[calc(var(--fill-s)*0.5rem)] ${align}`}>
+      {look.admit && shows('kicker') ? (
+        <span data-house-admit='' data-fill-kicker='' className='font-bold uppercase tracking-xl text-atlas-gold'>
+          Admit one
+        </span>
+      ) : null}
+      {shows('kicker') ? (
+        <span data-house-kicker='' data-fill-kicker='' className={`font-bold uppercase tracking-xl ${look.kicker}`}>
+          From My Planet View
+        </span>
+      ) : null}
+      <span data-house-hook='' data-fill-hook='' className={`text-balance font-bold ${look.title}`}>
+        {hook}
+      </span>
+    </span>
+  );
+  const infoLine = shows('info') ? (
+    <span data-house-info='' data-fill-info='' className={`max-w-prose text-pretty ${layout === 'column' ? 'justify-self-center' : ''}`}>
+      {info}
+    </span>
+  ) : null;
+  const pointList =
+    points.length && shows('points') ? (
+      <span data-house-points='' data-fill-points='' className={`grid gap-x-6 gap-y-[calc(var(--fill-s)*0.4rem)] text-left leading-snug ${twoColumnPoints ? 'grid-cols-2' : ''} ${layout === 'column' ? 'justify-self-center' : ''}`}>
+        {points.map((point) => (
+          <span key={point} className='grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2'>
+            <FiCheck className={`translate-y-[0.2em] ${look.tick}`} />
+            <span>{point}</span>
+          </span>
+        ))}
+      </span>
+    ) : null;
+  // The price beside the button, or under it in a strip's narrow stub (beside, it would squeeze the words)
+  const button = (
+    <span className={`grid items-center ${layout === 'strip' ? 'justify-items-center gap-[calc(var(--fill-s)*0.6rem)]' : `grid-flow-col gap-5 ${layout === 'column' ? 'justify-center' : 'justify-start'}`}`}>
+      <span data-house-cta='' data-fill-cta='' className='btn-atlas grid-flow-col gap-2 whitespace-nowrap'>
+        <span>{cta}</span>
+        <PlaneArrow />
+      </span>
+      {amount ? (
+        <span className={`grid ${layout === 'strip' ? 'text-center' : 'text-left'}`} data-house-price=''>
+          <span className={`text-2xs font-bold uppercase tracking-xl ${look.from}`}>From</span>
+          <span className={`text-xl font-bold leading-tight ${look.price}`}>{amount}</span>
+          <span className={`text-xs ${look.note}`}>{note}</span>
+        </span>
+      ) : null}
+    </span>
+  );
+  // A strip's picture as wide as the ticket is tall (the ground's padding off both edges), at most
+  // over a quarter of its width
+  const stripPicture = size && frame ? Math.round(Math.min(size.height - 2 * 12 * frame.scale, size.width * 0.28)) : 0;
+  // The picture's part: never bigger than this, the room past it shared out between the parts
+  const pictureCap = frame ? Math.round(340 * frame.scale) : 0;
+  const notches = (
+    <>
+      <span className={`${NOTCH} -left-2.5 ${look.notch}`} />
+      <span className={`${NOTCH} -right-2.5 ${look.notch}`} />
+    </>
+  );
+
+  let face;
+  if (layout === 'strip') {
+    face = (
+      <span className='grid min-h-0 grid-cols-[auto_minmax(0,1fr)_auto] items-stretch'>
+        {withArt ? (
+          <span ref={pictureRef} data-fill-picture='' className='grid place-items-center p-[calc(var(--fill-s)*1.1rem)]' style={{ width: stripPicture }}>
+            <FillArt art={art} look={look} />
+          </span>
+        ) : null}
+        <span ref={faceRef} className={`fill-pad grid min-h-0 content-center gap-[calc(var(--fill-s)*0.6rem)] overflow-hidden ${align}`}>
+          {heading}
+          {infoLine}
+        </span>
+        <span className={`relative grid content-center justify-items-center gap-[calc(var(--fill-s)*0.8rem)] border-l border-dashed fill-pad ${look.line}`} data-fill-stub=''>
+          <span className={`${NOTCH} -left-2.5 -top-2.5 ${look.notch}`} />
+          <span className={`${NOTCH} -bottom-2.5 -left-2.5 top-auto ${look.notch}`} />
+          {withStats ? <Stub stats={stats} look={look} refFn={statsRef} stack className='border-t-0' /> : null}
+          {button}
+        </span>
+      </span>
+    );
+  } else if (layout === 'row') {
+    face = (
+      <span ref={faceRef} className='fill-pad grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-[calc(var(--fill-s)*0.75rem)] overflow-hidden'>
+        {cornerRow ?? <span />}
+        <span className={`grid min-h-0 gap-[calc(var(--fill-s)*1.5rem)] ${withArt ? 'grid-cols-[minmax(0,1fr)_minmax(0,0.62fr)]' : ''}`}>
+          <span className={`grid min-h-0 content-center gap-[calc(var(--fill-s)*1rem)] ${align}`}>
+            {heading}
+            {infoLine}
+            {pointList}
+            {button}
+          </span>
+          {withArt ? (
+            <span ref={pictureRef} data-fill-picture='' className='grid min-h-0 place-items-center' style={{ maxHeight: pictureCap * 1.2 }}>
+              <FillArt art={art} look={look} />
+            </span>
+          ) : null}
+        </span>
+      </span>
+    );
+  } else {
+    const rows = ['auto', 'auto', infoLine ? 'auto' : null, withArt ? `minmax(0,${pictureCap}px)` : null, pointList ? 'auto' : null, 'auto'].filter(Boolean);
+    face = (
+      <span
+        ref={faceRef}
+        className={`fill-pad grid min-h-0 content-evenly gap-[calc(var(--fill-s)*0.9rem)] overflow-hidden ${align}`}
+        style={{ gridTemplateRows: rows.join(' ') }}
+      >
+        {cornerRow ?? <span />}
+        {heading}
+        {infoLine}
+        {withArt ? (
+          <span ref={pictureRef} data-fill-picture='' className='grid size-full min-h-0 place-items-center'>
+            <FillArt art={art} look={look} />
+          </span>
+        ) : null}
+        {pointList}
+        {button}
+      </span>
+    );
+  }
+
+  return (
+    <Link
+      ref={ref}
+      to={to}
+      onClick={() => {
+        trackHouseCardChosen(cardKey);
+        onOpen?.();
+      }}
+      aria-label={label}
+      data-house-card={cardKey}
+      data-house-look={theme}
+      data-fill-layout={frame ? layout : undefined}
+      data-fill-level={current.level}
+      className={`house-fill relative isolate grid size-full overflow-hidden p-[calc(var(--fill-s)*0.75rem)] ${look.ground} ${frame ? '' : 'invisible'}`}
+      style={{ '--fill-s': frame?.scale ?? 1 }}
+    >
+      <span aria-hidden='true' className={`house-world inset-0 -z-[1] ${look.groundWorld}`} />
+      <span aria-hidden='true' className={`${look.ticket} relative isolate grid min-h-0 overflow-hidden ${withStats && layout !== 'strip' ? 'grid-rows-[minmax(0,1fr)_auto]' : ''}`}>
+        <span className={`house-world -inset-3 -z-[1] ${look.faceWorld}`} />
+        {face}
+        {withStats && layout !== 'strip' ? (
+          <span className='relative grid'>
+            {notches}
+            <Stub stats={stats} look={look} refFn={statsRef} stack={stack} className={`fill-stub ${wideStats ? 'fill-prices' : ''}`} />
+          </span>
+        ) : null}
+        <span data-ticket-line='' className='stub-ticket-line' />
+      </span>
+    </Link>
+  );
+}
+
+export default HouseTicketFill;

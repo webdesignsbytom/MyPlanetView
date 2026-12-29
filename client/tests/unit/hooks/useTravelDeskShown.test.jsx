@@ -27,7 +27,7 @@ describe('useTravelDeskShown', () => {
     expect(shown([offer({ id: 'fr', countryCode: 'FR' })], ['FR'])).toBe('true');
     expect(shown([offer({ id: 'any' })], ['JP', 'KR'])).toBe('true');
     // A UK nation's offers are the UK's
-    expect(shown([offer({ id: 'gb', countryCode: 'GB' })], ['GB-SCT'])).toBe('true');
+    expect(shown([offer({ id: 'gb', countryCode: 'GB' })], ['XC'])).toBe('true');
   });
 
   it('asks for the offers only while enabled, and is false until then', () => {

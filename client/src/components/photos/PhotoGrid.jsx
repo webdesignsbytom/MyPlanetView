@@ -10,6 +10,8 @@ import OfferTile from '@/components/offers/OfferTile';
 import NoAdsLink from '@/components/plans/NoAdsLink';
 import HouseSlotCard from '@/components/plans/HouseSlotCard';
 import ListLoading from '@/components/common/ListLoading';
+// Hooks (the box our own advert fills)
+import useHouseSlotBox from '@/hooks/useHouseSlotBox';
 // Utils
 import { photoGridGap } from '@/utils/photos/photoTile';
 
@@ -40,6 +42,10 @@ function photosAround(photos, index, reach) {
 // with Business" under it for someone signed in (NoAdsLink; 9 Dec 2026). Never while
 // rearranging, and the `photos` themselves never include them. A slot no offer fits is our own card
 // instead (`card.house`: HouseSlotCard, utils/plans/houseCards.js), so no slot is empty.
+// `slotKind` ('country', 'trip', 'album'; 29 Dec 2026, the user's sizes, docs/adverts/PLACEMENTS.md):
+// our card fills a box of whole rows of photos measured for the gallery and the screen
+// (useHouseSlotBox), photos beside it where it takes part of the row; none where the gallery has
+// none (the album on a phone on its side). Without it, our card is a banner across the row.
 // `caption(photo)`: a line of text under each photo (the map's Photos panel: its country).
 // `heading(photo)`: the photos split under headings where it changes (the album by date taken:
 // "March 2015"; 15 Dec 2026), each its own list; no offer cards or rearranging then.
@@ -62,6 +68,7 @@ function PhotoGrid({
   onOpen,
   onMove,
   offerSlots = null,
+  slotKind = null,
   emptyText = 'No photos yet.',
   narrow = false,
   wide = false,
@@ -74,6 +81,8 @@ function PhotoGrid({
 }) {
   const [arranging, setArranging] = useState(false);
   const [moveError, setMoveError] = useState(null);
+  const [list, setList] = useState(null);
+  const slotBox = useHouseSlotBox(list, slotKind, photos.length > 0);
   const autoMore = loadOnScroll && canObserve();
   const nearEndRef = useLoadNearEnd({ enabled: autoMore && hasMore && !loading && !error, onLoad: onLoadMore });
   const columnsClass = wide
@@ -105,7 +114,22 @@ function PhotoGrid({
     if (!every || (index + 1) % every !== 0) return;
     const slot = (index + 1) / every - 1;
     const card = offerSlots.cardAt(slot, photosAround(photos, index, every));
-    if (card?.house) {
+    if (card?.house && slotKind) {
+      // Our own advert filling its box, once measured (none where the gallery has none)
+      if (slotBox) {
+        tiles.push(
+          <li
+            key={`house-${slot}`}
+            data-offer-slot={slot}
+            data-house-slot={slotKind}
+            className='grid'
+            style={{ gridColumn: `span ${slotBox.span}`, gridRow: slotBox.full || slotBox.rows < 2 ? undefined : `span ${slotBox.rows}`, height: slotBox.height }}
+          >
+            <HouseSlotCard card={card} fill />
+          </li>,
+        );
+      }
+    } else if (card?.house) {
       tiles.push(
         // Our own advert: a banner across the row, with room for its words and its button
         <li key={`house-${slot}`} data-offer-slot={slot} className='col-span-full grid py-1'>
@@ -126,7 +150,9 @@ function PhotoGrid({
   const plainGrid = heading ? (
     <PhotoHeadedGrid photos={photos} tiles={tiles} heading={heading} columnsClass={columnsClass} />
   ) : (
-    <ul className={`grid ${gap} ${columnsClass}`}>{tiles}</ul>
+    <ul ref={setList} className={`grid ${gap} ${columnsClass}`}>
+      {tiles}
+    </ul>
   );
   const arrangingFallback = <ul className={`grid ${gap} ${columnsClass}`}>{tilesBeforeArranging}</ul>;
 

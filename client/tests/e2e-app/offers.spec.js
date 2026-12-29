@@ -166,6 +166,31 @@ test.describe('Travel offers', () => {
     await expect(button).toBeFocused();
   });
 
+  // 29 Dec 2026, the user's wish: "alot of that stuff needs to be hidden until we actually have real
+  // advertisers to use the space": with no partner offers there's no Travel Desk anywhere and no
+  // "Plan your trip" banner on a guide; they come with the offers
+  test('with no partner offers, no Travel Desk anywhere and no partner banner on a guide', async ({ page }) => {
+    await page.goto('/trips/trip-japan');
+    await expect(page.getByRole('button', { name: 'Travel Desk' })).toBeVisible();
+    await editStore(page, (db) => {
+      db.offers = [];
+    });
+    await expect(page.getByRole('heading', { level: 1, name: 'Japan in spring' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Travel Desk' })).toHaveCount(0);
+
+    // A country's panel on the map: its other buttons, but no desk
+    await openMap(page);
+    const panel = await openCountry(page, 'France');
+    await expect(panel.locator('[data-ticket-more-buttons] button').first()).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Travel Desk' })).toHaveCount(0);
+
+    // A guide: its parts without the partners' banner
+    await page.goto('/travel/asia/cambodia');
+    await expect(page.locator('[data-guide-content] > section h2')).toHaveText(['Overview', 'When to go', 'Culture and customs', 'Landmarks in Cambodia', 'Practical facts', 'Add it to your map']);
+    await expect(page.getByRole('button', { name: /Travel Desk/ })).toHaveCount(0);
+    await expect(page.locator('#country-offers-heading')).toHaveCount(0);
+  });
+
   test('a slideshow ends with one card where the galleries show them, never mid-show', async ({ page }) => {
     await morePhotosOfFrance(page, 0, { economy: true });
     const show = await playMyWorld(page);

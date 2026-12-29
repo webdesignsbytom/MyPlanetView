@@ -130,13 +130,19 @@ function PriceTag({ amount, note = null }) {
  * (`passportPage`, HouseCardPassport); a card with a `scrap` as a scrapbook page
  * (HouseCardScrap), else one with a `ticket` as a share card's ticket (HouseCardTicket; 29 Dec 2026,
  * the user's wishes), else as the navy banner ticket. `look` picks one of them where a card has
- * several ('ticket', or 'navy' for the first version; /dev/house-cards shows them).
+ * several ('ticket', or 'navy' for the first version; /dev/house-cards shows them). `fill`: a ticket
+ * fills its box, whatever its size (HouseTicketFill).
  */
-function HouseCardTile({ cardKey, href, audience = 'owner', look = 'auto', onOpen = null }) {
+function HouseCardTile({ cardKey, href, audience = 'owner', look = 'auto', fill = false, onOpen = null }) {
   const currency = useShownCurrency();
   const card = HOUSE_CARDS[cardKey];
   if (!card) return null;
   const words = houseCardWords(cardKey, { audience, currency });
+  // Filling a box: its share card's ticket, the look drawn to fit any box (HouseTicketFill)
+  const filled = fill ? houseTicket(cardKey, currency) : null;
+  if (filled) {
+    return <HouseCardTicket fill cardKey={cardKey} to={href} label={words.label} hook={words.hook} info={words.info} cta={words.cta} onOpen={onOpen} {...filled} />;
+  }
   if (look === 'auto' && card.passportPage) {
     return <HouseCardPassport cardKey={cardKey} to={href} label={words.label} hook={words.hook} info={words.info} cta={words.cta} onOpen={onOpen} {...card.passportPage} />;
   }

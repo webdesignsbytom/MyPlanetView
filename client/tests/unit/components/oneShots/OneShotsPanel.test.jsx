@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import OneShotsPanel, { LIST_BUTTONS_QUERY } from '@/components/oneShots/OneShotsPanel';
 import { withProviders } from '../map/helpers';
 import usePhotoPage from '@/hooks/usePhotoPage';
+import useTravelDeskShown from '@/hooks/useTravelDeskShown';
 
 // The photos' credits are their own chunk: none here, so the items show their binoculars
 // (`creditsLoading` says they're still on their way, as the panel's loading page test needs)
@@ -14,6 +15,8 @@ vi.mock('@/hooks/useOneShotPhotos', () => ({
 }));
 // The map's photos to choose from, and an uploader that saves one photo when pressed
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
+// The Travel Desk shows only with partner offers for the place: here there are some, but where a test says not
+vi.mock('@/hooks/useTravelDeskShown', () => ({ default: vi.fn(() => true) }));
 vi.mock('@/components/photos/PhotoUploader', () => ({
   default: ({ onUploaded, countryCode, dropOnly, photosOnly, maxFiles, previews }) => (
     <button
@@ -460,6 +463,20 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     expect(row.className).toContain('sm:grid-cols-2');
     expect(row.contains(desk)).toBe(true);
     expect(within(dialog).getAllByRole('button', { name: 'Travel Desk' })).toHaveLength(1);
+  });
+
+  // 29 Dec 2026, the user's wish: no partner desk until there are real partners
+  it('has no Travel Desk while there are no partner offers for the place, “Tick it” then alone', () => {
+    useTravelDeskShown.mockReturnValue(false);
+    try {
+      const { container } = open({ canEdit: true, photoSource: { mapId: 'm1' }, uploader: { mapId: 'm1', onUploaded: vi.fn() } });
+      fireEvent.click(within(card(container, 'lion')).getByRole('button'));
+      const dialog = screen.getByRole('dialog', { name: 'Lion' });
+      expect(within(dialog).queryByRole('button', { name: 'Travel Desk' })).toBeNull();
+      expect([...within(dialog).getByRole('button', { name: 'Tick it' }).parentElement.children]).toHaveLength(1);
+    } finally {
+      useTravelDeskShown.mockReturnValue(true);
+    }
   });
 
   it('keeps the Travel Desk under the dialog for a viewer, and none on an item ticked', () => {

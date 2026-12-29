@@ -10,60 +10,13 @@ import CountryStamp from '@/components/common/CountryStamp';
 import Postmark from '@/components/common/Postmark';
 import PassportOfficeStamp from '@/components/passport/PassportOfficeStamp';
 import HousePhotos from './HousePhotos';
+import HouseTicketFill from './HouseTicketFill';
+import { NOTCH, TICKET_THEMES } from './houseTicketLooks';
 // Utils
 import { trackHouseCardChosen, trackHouseCardShown } from '@/utils/analytics/siteActions';
 // Styles
 import '@/styles/stubTicket.css';
 import '@/styles/houseTicket.css';
-
-// The share cards' three looks (utils/shareCard/ticketCards.js, /dev/share-cards), each a ticket on
-// its ground with the world faint across both: the cream ticket on navy, the navy ticket on the
-// cream, and the navy ticket saying "Admit one" on burgundy. Each look's classes: its ground, the
-// world's lines on the ground and on the ticket, the ticket, the punched notches (the ground's
-// colour), and its words' colours.
-const NAVY_WORDS = Object.freeze({
-  ticket: 'stub-ticket',
-  faceWorld: 'bg-atlas-gold opacity-20',
-  barcode: '',
-  corner: 'text-atlas-gold',
-  kicker: 'text-atlas-gold',
-  title: 'text-atlas-cream',
-  tick: 'text-atlas-gold',
-  line: 'border-atlas-gold-muted',
-  figure: 'text-atlas-cream',
-  label: 'text-atlas-muted',
-  from: 'text-atlas-gold',
-  price: 'text-atlas-title',
-  note: 'text-atlas-muted',
-  ink: 'text-atlas-gold',
-});
-const TICKET_THEMES = Object.freeze({
-  cream: Object.freeze({
-    ground: 'bg-atlas-night',
-    groundWorld: 'bg-atlas-gold opacity-25',
-    notch: 'bg-atlas-night',
-    ticket: 'stub-ticket stub-ticket-cream atlas-tokens-cream',
-    faceWorld: 'bg-atlas-deep opacity-15',
-    // The barcode in the navy, as the cream share card's
-    barcode: '[--atlas-gold-muted:var(--atlas-deep)]',
-    corner: 'text-atlas-deep',
-    kicker: 'text-(--cream-gold)',
-    title: 'text-atlas-deep',
-    tick: 'text-(--cream-gold)',
-    line: 'border-(--cream-edge)',
-    figure: 'text-atlas-deep',
-    label: 'text-(--cream-muted)',
-    from: 'text-(--cream-gold)',
-    price: 'text-atlas-deep',
-    note: 'text-(--cream-muted)',
-    ink: 'text-atlas-deep',
-  }),
-  navy: Object.freeze({ ...NAVY_WORDS, ground: 'bg-atlas-paper', groundWorld: 'bg-atlas-deep opacity-15', notch: 'bg-atlas-paper' }),
-  admit: Object.freeze({ ...NAVY_WORDS, ground: 'bg-(--atlas-red-top)', groundWorld: 'bg-atlas-gold opacity-20', notch: 'bg-(--atlas-red-top)', admit: true }),
-});
-
-// A punched notch where the perforation meets the ticket's edge, showing the ground
-const NOTCH = 'absolute -top-2.5 z-[2] size-5 rounded-full border border-atlas-gold-muted';
 
 /**
  * The ticket's picture (`art`): little photos, a row of country stamps (`stamps`, each
@@ -108,7 +61,7 @@ function TicketArt({ art, look }) {
  * as the share card's countries, continents and landmarks. The same words on a phone. One link,
  * as HouseCardFrame's, telling analytics only which card.
  */
-function HouseCardTicket({ cardKey, to, label, theme = 'cream', corner, hook, info, art = null, points = [], cta, amount = null, note = '', stats = [], onOpen = null }) {
+function NaturalTicket({ cardKey, to, label, theme = 'cream', corner, hook, info, art = null, points = [], cta, amount = null, note = '', stats = [], onOpen = null }) {
   const seen = useCallback(() => trackHouseCardShown(cardKey), [cardKey]);
   const seenRef = useSeenOnce(seen);
   const look = TICKET_THEMES[theme] ?? TICKET_THEMES.cream;
@@ -196,6 +149,14 @@ function HouseCardTicket({ cardKey, to, label, theme = 'cream', corner, hook, in
       </span>
     </Link>
   );
+}
+
+/**
+ * `fill`: the advert fills its box, whatever its size (HouseTicketFill; docs/adverts/PLACEMENTS.md,
+ * the boxes); else it's as tall as its words, at its box's width.
+ */
+function HouseCardTicket({ fill = false, ...props }) {
+  return fill ? <HouseTicketFill {...props} /> : <NaturalTicket {...props} />;
 }
 
 export default HouseCardTicket;
