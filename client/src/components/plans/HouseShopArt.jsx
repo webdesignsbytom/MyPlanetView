@@ -4,6 +4,7 @@ import { useAuth } from '@/auth/AuthContext';
 // Hooks
 import useShopCatalogue, { catalogueProduct } from '@/hooks/useShopCatalogue';
 import useShopSample from '@/hooks/useShopSample';
+import useBoxSize from '@/hooks/useBoxSize';
 // Components
 import ShopPreview from '@/components/shop/ShopPreview';
 // Utils
@@ -16,11 +17,15 @@ import sample from '@/assets/shop/map-sample.webp';
 // The posters' smallest size, 30 × 21 cm on its side: the shape the poster's drawn
 const POSTER_SHAPE = 'aspect-[30/21]';
 
-/** The poster: the print itself, as it would come (the user's pick for it, 29 Dec 2026). */
-function PosterPrint() {
+// Each product's shape, as drawn: the poster's, a postcard's, a product photo's
+const SHAPES = Object.freeze({ poster: 30 / 21, postcard: 3 / 2 });
+const PHOTO_SHAPE = 4 / 3;
+
+/** The poster: the print itself, as it would come (the user's pick for it, 29 Dec 2026). `fill`: as big as its room. */
+function PosterPrint({ fill = false }) {
   return (
-    <span className={`block w-56 border-4 shadow-lift sm:w-full ${PHOTO_FRAME}`}>
-      <img src={sample} alt='' loading='lazy' decoding='async' draggable={false} className={`block w-full object-cover ${POSTER_SHAPE}`} />
+    <span className={`block border-4 shadow-lift ${fill ? 'size-full' : 'w-56 sm:w-full'} ${PHOTO_FRAME}`}>
+      <img src={sample} alt='' loading='lazy' decoding='async' draggable={false} className={`block w-full object-cover ${fill ? 'h-full' : POSTER_SHAPE}`} />
     </span>
   );
 }
@@ -35,7 +40,7 @@ const loadPostcardDrawing = () => Promise.all([import('@/utils/postcards/postcar
  * postcards look nothing like our postcards designs"), drawn once it's on the page; until then its
  * space, the card's shape.
  */
-function PostcardFront() {
+function PostcardFront({ fill = false }) {
   const [url, setUrl] = useState(null);
   useEffect(() => {
     let alive = true;
@@ -56,7 +61,7 @@ function PostcardFront() {
     };
   }, []);
   return (
-    <span className='block aspect-[3/2] w-56 shadow-lift sm:w-full' data-house-postcard={url ? 'drawn' : 'drawing'}>
+    <span className={`block shadow-lift ${fill ? 'size-full' : 'aspect-[3/2] w-56 sm:w-full'}`} data-house-postcard={url ? 'drawn' : 'drawing'}>
       {url ? <img src={url} alt='' draggable={false} className='block size-full' /> : null}
     </span>
   );
@@ -68,14 +73,14 @@ function PostcardFront() {
  * multiplied into the frame's, so no band shows where they meet); sideways where it turns, round
  * the mug.
  */
-function ProductPhoto({ product }) {
+function ProductPhoto({ product, fill = false }) {
   const { user } = useAuth();
   const { catalogue } = useShopCatalogue(user?.id);
   const source = useShopSample();
   const variant = product.variants[0];
   const printFile = catalogueProduct(catalogue, product.key)?.variants?.find((v) => v.id === variant.id)?.printFile ?? null;
   return (
-    <span className={`relative block aspect-[4/3] w-56 border-4 shadow-lift sm:w-full ${PHOTO_FRAME}`}>
+    <span className={`relative block border-4 shadow-lift ${fill ? 'size-full' : 'aspect-[4/3] w-56 sm:w-full'} ${PHOTO_FRAME}`}>
       <ShopPreview
         source={source}
         product={product}
@@ -105,6 +110,30 @@ function HouseShopArt({ product: productKey }) {
   return (
     <span className='grid place-items-center p-5' data-house-art={productKey}>
       {productKey === 'poster' ? <PosterPrint /> : productKey === 'postcard' ? <PostcardFront /> : <ProductPhoto product={product} />}
+    </span>
+  );
+}
+
+/**
+ * A shop advert's product (`product`, its key) filling an advert's picture room, whatever its size
+ * (HouseTicketFill; 31 Dec 2026, the user's wish: the shop's adverts fit every box, as the gift's):
+ * drawn as HouseShopArt draws it, at its own shape, as big as fits, in the middle. Measured, so
+ * nothing in it can push the room bigger: until it's measured, nothing.
+ */
+export function HouseShopFill({ product: productKey }) {
+  const product = SHOP_PRODUCTS.find((p) => p.key === productKey);
+  const [room, setRoom] = useState(null);
+  const size = useBoxSize(room);
+  if (!product) return null;
+  const shape = SHAPES[productKey] ?? PHOTO_SHAPE;
+  const fitted = size && size.width > 0 && size.height > 0 ? (size.width / size.height > shape ? { width: Math.floor(size.height * shape), height: size.height } : { width: size.width, height: Math.floor(size.width / shape) }) : null;
+  return (
+    <span ref={setRoom} className='grid size-full min-h-0 min-w-0 place-items-center overflow-hidden' data-house-art={productKey}>
+      {fitted ? (
+        <span className='block' style={fitted} data-house-fitted=''>
+          {productKey === 'poster' ? <PosterPrint fill /> : productKey === 'postcard' ? <PostcardFront fill /> : <ProductPhoto product={product} fill />}
+        </span>
+      ) : null}
     </span>
   );
 }

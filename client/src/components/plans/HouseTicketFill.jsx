@@ -4,12 +4,14 @@ import { Link } from 'react-router-dom';
 import { FiCheck } from 'react-icons/fi';
 // Hooks
 import useSeenOnce from '@/hooks/useSeenOnce';
+import useBoxSize from '@/hooks/useBoxSize';
 // Components
 import PlaneArrow from '@/components/common/PlaneArrow';
 import CountryStamp from '@/components/common/CountryStamp';
 import Postmark from '@/components/common/Postmark';
 import PassportOfficeStamp from '@/components/passport/PassportOfficeStamp';
 import HousePhotos from './HousePhotos';
+import { HouseShopFill } from './HouseShopArt';
 import { NOTCH, TICKET_THEMES } from './houseTicketLooks';
 // Utils
 import { trackHouseCardChosen, trackHouseCardShown } from '@/utils/analytics/siteActions';
@@ -18,33 +20,16 @@ import { FILL_DROPS, fillFrame, fillPictureMin, fillShows } from '@/utils/plans/
 import '@/styles/stubTicket.css';
 import '@/styles/houseTicket.css';
 
-/** The box's size, measured as it's laid out and whenever it changes. */
-function useBoxSize(node) {
-  const [size, setSize] = useState(null);
-  useLayoutEffect(() => {
-    if (!node) return undefined;
-    const read = () => {
-      const rect = node.getBoundingClientRect();
-      const next = { width: Math.round(rect.width), height: Math.round(rect.height) };
-      setSize((prev) => (prev && prev.width === next.width && prev.height === next.height ? prev : next));
-    };
-    read();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(read);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [node]);
-  return size;
-}
-
 /**
  * The picture filling its part of the ticket, kept whole (each SVG fits its box). A turned one
  * (a postmark, the passport office's stamp) is clipped to its box: its corners, empty round the
  * circle, poked past the face when turned and counted as words not fitting (29 Dec 2026: the
- * computer's viewer left its points out). `tight`: in a slim one's stub, the stamps closer and three photos.
+ * computer's viewer left its points out). A shop advert's product (`product`) drawn as the shop
+ * draws it, as big as its room. `tight`: in a slim one's stub, the stamps closer and three photos.
  */
 function FillArt({ art, look, tight = false }) {
   const id = useId();
+  if (art.product) return <HouseShopFill product={art.product} />;
   if (art.stamps)
     return (
       <span className={`grid size-full grid-cols-3 items-center ${tight ? 'gap-1' : 'gap-[calc(var(--fill-s)*1.5rem)]'}`} data-house-art='stamps'>
@@ -144,7 +129,8 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
   const layout = frame?.layout ?? 'column';
 
   // What's left out so far for this size: `level` parts (FILL_DROPS), and the picture
-  // Fitted again once the fonts are in (the fallback's words are a different length)
+  // Fitted again once the fonts are in (the fallback's words are a different length), and once a
+  // price is (a shop advert's comes from the catalogue, its room beside the button the words')
   const [fonts, setFonts] = useState(0);
   useEffect(() => {
     let live = true;
@@ -153,7 +139,7 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
       live = false;
     };
   }, []);
-  const sizeKey = size ? `${size.width}x${size.height}:${fonts}` : '';
+  const sizeKey = size ? `${size.width}x${size.height}:${fonts}:${amount ?? ''}` : '';
   const fresh = { key: sizeKey, level: 0, picture: true, stack: false, noStats: false };
   const [fit, setFit] = useState(fresh);
   const current = fit.key === sizeKey ? fit : fresh;
@@ -249,7 +235,7 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
         <span className={`grid ${layout === 'strip' ? 'text-center' : 'text-left'}`} data-house-price=''>
           <span className={`text-2xs font-bold uppercase tracking-xl ${look.from}`}>From</span>
           <span className={`text-xl font-bold leading-tight ${look.price}`}>{amount}</span>
-          <span className={`text-xs ${look.note}`}>{note}</span>
+          {note ? <span className={`text-xs ${look.note}`}>{note}</span> : null}
         </span>
       ) : null}
     </span>
@@ -257,9 +243,11 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
   // A strip's picture as wide as the ticket is tall (the ground's padding off both edges), at most
   // over a quarter of its width
   const stripPicture = size && frame ? Math.round(Math.min(size.height - 2 * 12 * frame.scale, size.width * 0.28)) : 0;
-  // A slim one's picture as wide as the ticket is tall (its thin edge off both), a row of stamps or photos about twice that
-  // (at most a quarter of its width)
-  const slimPicture = size && frame ? Math.round(Math.min((size.height - 2 * 0.3 * 16 * frame.scale) * (art?.photos || art?.stamps ? 2.2 : 1), size.width / 4)) : 0;
+  // A slim one's picture as wide as the ticket is tall (its thin edge off both), a product half as
+  // wide again (a poster, a postcard on its side), a row of stamps or photos about twice that (at
+  // most a quarter of its width)
+  const slimWidth = art?.photos || art?.stamps ? 2.2 : art?.product ? 1.5 : 1;
+  const slimPicture = size && frame ? Math.round(Math.min((size.height - 2 * 0.3 * 16 * frame.scale) * slimWidth, size.width / 4)) : 0;
   // The picture's part: never bigger than this, the room past it shared out between the parts
   const pictureCap = frame ? Math.round(340 * frame.scale) : 0;
   const notches = (

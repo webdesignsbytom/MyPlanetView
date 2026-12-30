@@ -5,6 +5,7 @@ import { FiCheck } from 'react-icons/fi';
 // Hooks
 import useSeenOnce from '@/hooks/useSeenOnce';
 import useShownCurrency from '@/hooks/useShownCurrency';
+import useHouseShopPrice from '@/hooks/useHouseShopPrice';
 // Components
 import PlaneArrow from '@/components/common/PlaneArrow';
 import HouseShopArt, { HouseShopPrice } from './HouseShopArt';
@@ -124,6 +125,12 @@ function PriceTag({ amount, note = null }) {
   );
 }
 
+/** A shop advert filling its box, its price the catalogue's lowest for `product` ("From" over it) once it's in */
+function ShopTicketFill({ product, ...props }) {
+  const amount = useHouseShopPrice(product);
+  return <HouseCardTicket fill amount={amount} {...props} />;
+}
+
 /**
  * One of HOUSE_CARDS (`cardKey`), going to `href`, in the words for `audience` (useGalleryOffers'
  * card's), its prices in the currency shown. The passport's is drawn as a page of the passport
@@ -131,7 +138,8 @@ function PriceTag({ amount, note = null }) {
  * (HouseCardScrap), else one with a `ticket` as a share card's ticket (HouseCardTicket; 29 Dec 2026,
  * the user's wishes), else as the navy banner ticket. `look` picks one of them where a card has
  * several ('ticket', or 'navy' for the first version; /dev/house-cards shows them). `fill`: a ticket
- * fills its box, whatever its size (HouseTicketFill).
+ * fills its box, whatever its size (HouseTicketFill); a shop card's with its price. Not filling, a
+ * shop card keeps the navy banner, its product drawn as the shop draws it.
  */
 function HouseCardTile({ cardKey, href, audience = 'owner', look = 'auto', fill = false, onOpen = null }) {
   const currency = useShownCurrency();
@@ -141,7 +149,8 @@ function HouseCardTile({ cardKey, href, audience = 'owner', look = 'auto', fill 
   // Filling a box: its share card's ticket, the look drawn to fit any box (HouseTicketFill)
   const filled = fill ? houseTicket(cardKey, currency) : null;
   if (filled) {
-    return <HouseCardTicket fill cardKey={cardKey} to={href} label={words.label} hook={words.hook} info={words.info} cta={words.cta} onOpen={onOpen} {...filled} />;
+    const props = { cardKey, to: href, label: words.label, hook: words.hook, info: words.info, points: words.points, cta: words.cta, onOpen, ...filled };
+    return card.product ? <ShopTicketFill product={card.product} {...props} /> : <HouseCardTicket fill {...props} />;
   }
   if (look === 'auto' && card.passportPage) {
     return <HouseCardPassport cardKey={cardKey} to={href} label={words.label} hook={words.hook} info={words.info} cta={words.cta} onOpen={onOpen} {...card.passportPage} />;
@@ -150,7 +159,7 @@ function HouseCardTile({ cardKey, href, audience = 'owner', look = 'auto', fill 
   if (scrap) {
     return <HouseCardScrap cardKey={cardKey} to={href} label={words.label} hook={words.hook} info={words.info} cta={words.cta} onOpen={onOpen} {...scrap} />;
   }
-  const ticket = look === 'navy' ? null : houseTicket(cardKey, currency);
+  const ticket = look === 'navy' || card.product ? null : houseTicket(cardKey, currency);
   if (ticket) {
     return <HouseCardTicket cardKey={cardKey} to={href} label={words.label} hook={words.hook} info={words.info} cta={words.cta} onOpen={onOpen} {...ticket} />;
   }

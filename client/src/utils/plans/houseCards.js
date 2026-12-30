@@ -46,6 +46,7 @@ import { TRIAL_DAYS } from '@/utils/plans/trials';
 import { ABOUT_NUMBERS } from '@/utils/data/aboutData';
 import { signUpPath } from '@/utils/plans/signUpPlan';
 import { slotHash } from '@/utils/offers/chooseOffer';
+import { MUG_LAYOUTS, SHOP_FRAMES, shopProductFor } from '@/utils/shop/shopProducts';
 import foundingWebp from '@/assets/houseCards/founding-480.webp';
 import foundingAvif from '@/assets/houseCards/founding-480.avif';
 import businessWebp from '@/assets/houseCards/business-480.webp';
@@ -199,6 +200,15 @@ const PASSPORT_STAMPS = Object.freeze([
 const monthOfYear = (planId, currency) => perMonthPrice(money(planId, 'YEAR', currency), currency);
 const PAID_YEARLY = 'a month, paid yearly';
 
+// A shop product's facts for its advert's stub (utils/shop/shopProducts.js): how many sizes, its
+// longest side at the biggest (in cm), and its sizes as the shop writes them
+const shopSizes = (key) => [...new Set(shopProductFor(key).variants.map((variant) => variant.size))];
+const longestCm = (key) => Math.max(...shopProductFor(key).variants.map((variant) => Math.max(variant.widthCm, variant.heightCm)));
+
+// A shop advert's ticket: its product drawn as the shop draws it, its price the catalogue's
+// (HouseCardTile hands it over as `amount`); the looks taking turns along the shop's cards (31 Dec 2026)
+const shopTicket = (theme, corner, product, stats) => () => ({ theme, corner, art: { product }, stats });
+
 export const HOUSE_CARDS = Object.freeze({
   business: Object.freeze({
     kind: 'plan',
@@ -349,6 +359,11 @@ export const HOUSE_CARDS = Object.freeze({
     picture: art(shopPosterWebp, shopPosterAvif),
     // Drawn as the shop page shows it (components/plans/HouseShopArt.jsx), not `picture`
     product: 'poster',
+    ticket: shopTicket('cream', 'Posters', 'poster', [
+      { value: String(shopSizes('poster').length), label: 'Sizes' },
+      { value: `${Math.round(longestCm('poster'))} cm`, label: 'Biggest' },
+      { value: 'Matte', label: 'Paper' },
+    ]),
   }),
   shopFramed: Object.freeze({
     kind: 'shop',
@@ -365,6 +380,11 @@ export const HOUSE_CARDS = Object.freeze({
     to: () => shopProductPath('framed-poster'),
     picture: art(shopFramedWebp, shopFramedAvif),
     product: 'framed-poster',
+    ticket: shopTicket('admit', 'Framed prints', 'framed-poster', [
+      { value: String(SHOP_FRAMES.length), label: 'Frames' },
+      { value: String(shopSizes('framed-poster').length), label: 'Sizes' },
+      { value: `${Math.round(longestCm('framed-poster'))} cm`, label: 'Biggest' },
+    ]),
   }),
   shopCanvas: Object.freeze({
     kind: 'shop',
@@ -381,6 +401,11 @@ export const HOUSE_CARDS = Object.freeze({
     to: () => shopProductPath('canvas'),
     picture: art(shopCanvasWebp, shopCanvasAvif),
     product: 'canvas',
+    ticket: shopTicket('navy', 'Canvases', 'canvas', [
+      { value: String(shopSizes('canvas').length), label: 'Sizes' },
+      { value: `${Math.round(longestCm('canvas') / 2.54)} in`, label: 'Biggest' },
+      { value: 'Ready', label: 'To hang' },
+    ]),
   }),
   shopMug: Object.freeze({
     kind: 'shop',
@@ -397,6 +422,11 @@ export const HOUSE_CARDS = Object.freeze({
     to: () => shopProductPath('mug'),
     picture: art(shopMugWebp, shopMugAvif),
     product: 'mug',
+    ticket: shopTicket('cream', 'Mugs', 'mug', [
+      { value: String(shopSizes('mug').length), label: 'Sizes' },
+      { value: shopSizes('mug').at(-1), label: 'Biggest' },
+      { value: String(MUG_LAYOUTS.length), label: 'Layouts' },
+    ]),
   }),
   shopPostcard: Object.freeze({
     kind: 'shop',
@@ -413,6 +443,11 @@ export const HOUSE_CARDS = Object.freeze({
     to: () => shopProductPath('postcard'),
     picture: art(shopPostcardWebp, shopPostcardAvif),
     product: 'postcard',
+    ticket: shopTicket('admit', 'Postcards', 'postcard', [
+      { value: shopSizes('postcard')[0], label: 'Card' },
+      { value: '2', label: 'Sides' },
+      { value: 'Thick', label: 'Card stock' },
+    ]),
   }),
   gift: Object.freeze({
     kind: 'shop',
