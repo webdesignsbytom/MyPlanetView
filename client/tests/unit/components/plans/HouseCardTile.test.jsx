@@ -50,7 +50,8 @@ describe('HouseCardTile', () => {
 
   it('draws each card its own way: the passport as a passport page, the plans and deals as tickets, the rest as the navy banner', () => {
     expect(linkOf('passport').getAttribute('data-house-look')).toBe('passport');
-    expect(linkOf('business').getAttribute('data-house-look')).toBe('cream');
+    // Business and First Class the same "Admit one" ticket (the user, 31 Dec 2026: "unify the styles to be like these")
+    expect(linkOf('business').getAttribute('data-house-look')).toBe('admit');
     expect(linkOf('firstClass').getAttribute('data-house-look')).toBe('admit');
     expect(linkOf('yearly').getAttribute('data-house-look')).toBe('cream');
     expect(linkOf('trial').getAttribute('data-house-look')).toBe('admit');
