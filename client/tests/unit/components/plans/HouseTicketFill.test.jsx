@@ -268,6 +268,11 @@ describe('HouseCardTicket fill (HouseTicketFill)', () => {
     expect(link.querySelector('[data-fill-price="under"] [data-house-price]').textContent).toBe('From£11.99');
   });
 
+  it('gives every shop advert a button short enough for the narrowest box', () => {
+    // A phone's album card, 180 wide: 'Shop postcards' (14) fits it, 'Shop framed prints' (18) ran off it
+    for (const key of ['shopPoster', 'shopFramed', 'shopCanvas', 'shopMug', 'shopPostcard']) expect(HOUSE_CARDS[key].cta.length).toBeLessThanOrEqual(14);
+  });
+
   it('keeps the price beside the button where it fits', async () => {
     measure({ width: 560, height: 760 });
     const { container } = show({ ...POSTER, amount: '£11.99' });

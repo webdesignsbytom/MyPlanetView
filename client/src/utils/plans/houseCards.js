@@ -376,7 +376,8 @@ export const HOUSE_CARDS = Object.freeze({
       'A gift for the family, sent with your own note',
       'Posted anywhere in the world, with tracking',
     ],
-    cta: 'Shop framed prints',
+    // Short enough for the narrowest box (a phone's album card, 180 wide; 31 Dec 2026): 'Shop framed prints' ran off it
+    cta: 'Frame a photo',
     to: () => shopProductPath('framed-poster'),
     picture: art(shopFramedWebp, shopFramedAvif),
     product: 'framed-poster',
