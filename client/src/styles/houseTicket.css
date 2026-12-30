@@ -79,6 +79,17 @@
 }
 /* A slim one, one list item (about 90 tall; --fill-s 1 at 1000 × 90): its lettering, room and
    button drawn for the row, the heading's lines closed up, its words clear of the ticket's dashed line */
+/* The tight fit: a box too narrow for the button (a phone's album card, 180 wide). Less room round
+   the words, a smaller button, its arrow nearer its words (HouseTicketFill's `tight`). */
+.house-fill[data-fill-tight] .fill-pad {
+  padding-inline: max(0.5rem, calc(var(--fill-s) * 0.75rem));
+}
+.house-fill[data-fill-tight] [data-fill-cta] {
+  --btn-size: 0.8125rem;
+  --btn-pad-x: 0.625rem;
+  gap: 0.25rem;
+}
+
 .house-fill[data-fill-layout='slim'] .fill-pad {
   padding: max(0.625rem, calc(var(--fill-s) * 0.625rem)) calc(var(--fill-s) * 1.25rem);
 }

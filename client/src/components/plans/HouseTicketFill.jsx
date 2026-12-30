@@ -41,7 +41,7 @@ function FillArt({ art, look, tight = false }) {
   if (art.photos) return tight ? <HousePhotos photos={art.photos.slice(0, 3)} className='grid-cols-3 gap-1.5 self-center' /> : <HousePhotos photos={art.photos} className='grid-cols-4 gap-3 self-center' />;
   if (art.postmark)
     return (
-      <span className='grid size-full min-h-0 overflow-hidden'>
+      <span className='grid size-full min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden'>
         <Postmark
           id={`fill-postmark${id}`}
           worn={false}
@@ -54,8 +54,9 @@ function FillArt({ art, look, tight = false }) {
       </span>
     );
   return (
-    <span className='grid size-full min-h-0 overflow-hidden'>
-      <span className='grid size-full -rotate-6 place-items-center [&>svg]:size-full' data-house-art='office'>
+    <span className='grid size-full min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden'>
+      {/* The stamp sizes itself to its width (h-auto): made to fit its box both ways, or a short one cut off its top and foot */}
+      <span className='grid size-full -rotate-6 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center [&>svg]:size-full!' data-house-art='office'>
         <PassportOfficeStamp ink={look.ink} />
       </span>
     </span>
@@ -140,7 +141,7 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
     };
   }, []);
   const sizeKey = size ? `${size.width}x${size.height}:${fonts}:${amount ?? ''}` : '';
-  const fresh = { key: sizeKey, level: 0, picture: true, stack: false, noStats: false, priceUnder: false };
+  const fresh = { key: sizeKey, level: 0, picture: true, stack: false, noStats: false, priceUnder: false, tight: false };
   const [fit, setFit] = useState(fresh);
   const current = fit.key === sizeKey ? fit : fresh;
   const shows = (part) => fillShows(layout, current.level, part);
@@ -149,11 +150,11 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
   const pictureRef = useRef(null);
 
   // After each layout: the price under the button if beside it's too wide, then leave a part out while the words don't fit, then the picture if it's smaller than a stamp
-  const { level, picture: pictureOn, stack, noStats, priceUnder } = current;
+  const { level, picture: pictureOn, stack, noStats, priceUnder, tight } = current;
   const scale = frame?.scale ?? 0;
   useLayoutEffect(() => {
     if (!scale) return;
-    const now = { key: sizeKey, level, picture: pictureOn, stack, noStats, priceUnder };
+    const now = { key: sizeKey, level, picture: pictureOn, stack, noStats, priceUnder, tight };
     // The numbers too wide side by side: one under another, then none
     const numbers = statsRef.current;
     if (numbers && cramped(numbers)) {
@@ -165,6 +166,17 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
     if (face && face.scrollWidth > face.clientWidth + 1 && face.querySelector('[data-fill-price="beside"]')) {
       setFit({ ...now, priceUnder: true });
       return;
+    }
+    // The button wider than the words' room (a narrow box, 180 wide: squeezed, it lost its arrow):
+    // the tight fit, less room round the words and a smaller button
+    const button = face?.querySelector('[data-fill-cta]');
+    if (button && !tight) {
+      const pad = getComputedStyle(face);
+      const room = face.clientWidth - (parseFloat(pad.paddingLeft) || 0) - (parseFloat(pad.paddingRight) || 0);
+      if (button.getBoundingClientRect().width > room + 1) {
+        setFit({ ...now, tight: true });
+        return;
+      }
     }
     const overflowing = face && (face.scrollHeight > face.clientHeight + 1 || face.scrollWidth > face.clientWidth + 1);
     if (overflowing && level < FILL_DROPS[layout].length) {
@@ -178,7 +190,7 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
     }
     const picture = pictureRef.current?.getBoundingClientRect();
     if (pictureOn && picture && Math.min(picture.width, picture.height) < fillPictureMin(scale, layout)) setFit({ ...now, picture: false });
-  }, [sizeKey, level, pictureOn, stack, noStats, priceUnder, layout, scale]);
+  }, [sizeKey, level, pictureOn, stack, noStats, priceUnder, tight, layout, scale]);
 
   const withArt = Boolean(art) && current.picture;
   const withStats = stats.length > 0 && shows('stats') && !noStats;
@@ -237,7 +249,7 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
       data-fill-price={amount ? (under ? 'under' : 'beside') : undefined}
       className={`grid items-center ${under ? `gap-[calc(var(--fill-s)*0.6rem)] ${layout === 'column' || layout === 'strip' ? 'justify-items-center' : 'justify-items-start'}` : `grid-flow-col gap-5 ${layout === 'column' ? 'justify-center' : 'justify-start'}`}`}
     >
-      <span data-house-cta='' data-fill-cta='' className='btn-atlas grid-flow-col gap-2 whitespace-nowrap'>
+      <span data-house-cta='' data-fill-cta='' className='btn-atlas w-max grid-flow-col gap-2 whitespace-nowrap'>
         <span>{cta}</span>
         <PlaneArrow />
       </span>
@@ -352,7 +364,8 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
         {heading}
         {infoLine}
         {withArt ? (
-          <span ref={pictureRef} data-fill-picture='' className='grid size-full min-h-0 place-items-center'>
+          // Its one cell its row, so the picture scales into it (as tall as it's wide, a stamp ran past its row, under the button)
+          <span ref={pictureRef} data-fill-picture='' className='grid size-full min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden'>
             <FillArt art={art} look={look} />
           </span>
         ) : null}
@@ -375,6 +388,7 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
       data-house-look={theme}
       data-fill-layout={frame ? layout : undefined}
       data-fill-level={current.level}
+      data-fill-tight={tight ? '' : undefined}
       className={`house-fill relative isolate grid size-full overflow-hidden ${layout === 'slim' ? 'p-[calc(var(--fill-s)*0.3rem)]' : 'p-[calc(var(--fill-s)*0.75rem)]'} ${look.ground} ${frame ? '' : 'invisible'}`}
       style={{ '--fill-s': frame?.scale ?? 1 }}
     >
