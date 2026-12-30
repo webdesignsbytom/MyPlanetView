@@ -14,9 +14,14 @@ vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
 vi.mock('@/hooks/useGalleryOffers', () => ({
   default: vi.fn(({ every }) => (every ? { every, cardAt: (slot) => ({ house: 'gift', founding: null, href: '/gifts', audience: 'owner', placement: 'GALLERY', slot }) } : null)),
 }));
-// The box it fills (useHouseSlotBox's, measured from the grid; none until a test gives one)
-const slotBox = vi.hoisted(() => ({ current: undefined }));
-vi.mock('@/hooks/useHouseSlotBox', () => ({ default: () => slotBox.current }));
+// The box it fills (useHouseSlotBox's, measured from the grid; none until a test gives one), and the kind of box last asked for
+const slotBox = vi.hoisted(() => ({ current: undefined, kind: null }));
+vi.mock('@/hooks/useHouseSlotBox', () => ({
+  default: (list, kind) => {
+    slotBox.kind = kind;
+    return slotBox.current;
+  },
+}));
 vi.mock('@/components/plans/HouseSlotCard', () => ({
   default: ({ card, fill }) => <a data-house-card={card.house} data-fill={fill ? '' : undefined} href={card.href} />,
 }));
@@ -301,5 +306,21 @@ describe('AlbumGallery adverts', () => {
     render(<AlbumGallery filters={filters} adverts={ADVERTS} />);
     expect(slots()).toHaveLength(0);
     expect(document.querySelectorAll('[data-album-photo]')).toHaveLength(5);
+  });
+
+  // 30 Dec 2026, the user's wish: as a list, "one as wide and tall as a list item"
+  it('as a list, asks for a list item\'s box and fills it, the full width and one row tall', () => {
+    render(<AlbumGallery filters={filters} adverts={ADVERTS} />);
+    expect(slotBox.kind).toBe('album');
+    slotBox.current = { span: 1, full: true, rows: 1, height: 90, cols: 1 };
+    fireEvent.click(screen.getByRole('button', { name: 'A list' }));
+    expect(slotBox.kind).toBe('list');
+    const shown = slots();
+    expect(shown.map(before)).toEqual(['a2', 'a4']);
+    expect(shown[0].getAttribute('data-house-slot')).toBe('list');
+    expect(shown[0].style.gridColumn).toBe('1 / span 1');
+    expect(shown[0].style.gridRow).toBe('');
+    expect(shown[0].style.height).toBe('90px');
+    expect(shown[0].querySelector('[data-house-card="gift"]').hasAttribute('data-fill')).toBe(true);
   });
 });

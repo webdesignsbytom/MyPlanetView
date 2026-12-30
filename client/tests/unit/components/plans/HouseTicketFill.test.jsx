@@ -142,6 +142,57 @@ describe('HouseCardTicket fill (HouseTicketFill)', () => {
     for (const part of ['[data-fill-points]', '[data-fill-kicker]', '[data-fill-corner-row]', '[data-fill-info]', '[data-house-stats]']) expect(link.querySelector(part)).toBeNull();
     expect(link.querySelector('[data-fill-hook]')).not.toBeNull();
     expect(link.querySelector('[data-fill-cta]')).not.toBeNull();
+    // Every part it can spare gone and the words still too long: the picture's room goes to them
+    await waitFor(() => expect(link.querySelector('[data-fill-picture]')).toBeNull());
+  });
+
+  // 30 Dec 2026, the user's wish: the album as a list has one "as wide and tall as a list item"
+  it('fills one list item as a slim one, drawn like the list\'s rows', async () => {
+    measure({ width: 1198, height: 90 });
+    const { container } = show();
+    await waitFor(() => expect(ad(container).getAttribute('data-fill-layout')).toBe('slim'));
+    const link = ad(container);
+    expect(link.style.getPropertyValue('--fill-s')).toBe('1');
+    // A thin edge of its colour round the list's slim ticket
+    expect(link.className).toContain('p-[calc(var(--fill-s)*0.3rem)]');
+    expect(link.querySelector('.stub-ticket').className).toContain('stub-ticket-slim');
+    const slim = link.querySelector('[data-fill-slim]');
+    // The picture in a stub as wide as the ticket is tall, behind a dashed line, as a list photo's
+    const picture = slim.querySelector(':scope > [data-fill-picture]');
+    expect(picture.style.width).toBe('80px');
+    expect(picture.className).toContain('border-dashed');
+    expect(picture.querySelector('[data-house-art="postmark"]')).not.toBeNull();
+    // The words centred, too long ones run off the foot, where they're measured
+    expect(slim.querySelector('[data-fill-hook]').closest('.fill-pad').className).toContain('content-center-safe');
+    expect(slim.querySelector('[data-fill-kicker]')).not.toBeNull();
+    expect(slim.querySelector('[data-fill-info]')).not.toBeNull();
+    // The numbers side by side in the row, the button in its own stub; no points, no corner
+    expect(slim.querySelector(':scope > [data-house-stats]').hasAttribute('data-fill-stack')).toBe(false);
+    expect(slim.querySelector('[data-fill-stub] [data-fill-cta]').textContent).toBe('Buy a gift');
+    expect(link.querySelector('[data-fill-points]')).toBeNull();
+    expect(link.querySelector('[data-fill-corner-row]')).toBeNull();
+    expect(link.getAttribute('data-fill-level')).toBe('0');
+  });
+
+  it('gives a slim one three of its photos, about twice as wide as it is tall', async () => {
+    measure({ width: 1198, height: 90 });
+    const { container } = show(BUSINESS);
+    await waitFor(() => expect(ad(container, 'business').getAttribute('data-fill-layout')).toBe('slim'));
+    const picture = ad(container, 'business').querySelector('[data-fill-picture]');
+    expect(picture.querySelectorAll('[data-house-art="photos"] picture')).toHaveLength(3);
+    expect(picture.style.width).toBe('177px');
+  });
+
+  it('leaves a slim one\'s parts out as a strip\'s, then its picture, keeping the hook and the button', async () => {
+    measure({ width: 576, height: 122, overflowing: (el) => el.classList.contains('fill-pad') });
+    const { container } = show();
+    await waitFor(() => expect(ad(container).getAttribute('data-fill-level')).toBe('3'));
+    const link = ad(container);
+    expect(link.getAttribute('data-fill-layout')).toBe('slim');
+    await waitFor(() => expect(link.querySelector('[data-fill-picture]')).toBeNull());
+    for (const part of ['[data-fill-kicker]', '[data-house-stats]', '[data-fill-info]']) expect(link.querySelector(part)).toBeNull();
+    expect(link.querySelector('[data-fill-hook]')).not.toBeNull();
+    expect(link.querySelector('[data-fill-cta]')).not.toBeNull();
   });
 
   it('drops the picture when it would be smaller than a stamp', async () => {

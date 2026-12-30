@@ -56,7 +56,8 @@ const ROW_COLUMNS_FROM = 760;
  * `adverts` (the map's `{ every, slotKey, mapId }`; 29 Dec 2026, the user's wish: the album "like the
  * other galleries", docs/adverts/PLACEMENTS.md): an advert after every `every` photos, counted
  * along the whole gallery, under its headings too, our own filling the album's box
- * (useHouseSlotBox 'album': none on a phone on its side); never while choosing photos.
+ * (useHouseSlotBox 'album': none on a phone on its side; as a list, 'list': one list item, a slim
+ * advert); never while choosing photos.
  */
 function AlbumGallery({
   filters,
@@ -129,7 +130,8 @@ function AlbumGallery({
   // Our adverts among the photos: the box our own fills is measured from the first list of photos
   const offerSlots = useGalleryOffers({ every: adverts?.every ?? null, slotKey: adverts?.slotKey ?? 'album', plannedTrip: null, mapId: adverts?.mapId ?? null, fill: true });
   const [list, setList] = useState(null);
-  const slotBox = useHouseSlotBox(list, 'album', photos.photos.length > 0);
+  const slotKind = layout === 'list' ? 'list' : 'album';
+  const slotBox = useHouseSlotBox(list, slotKind, photos.photos.length > 0);
   const every = choosing ? null : offerSlots?.every;
   const isChosen = (photo) => (pick ? pick.isChosen(photo.id) : chosen.has(photo.id));
 
@@ -171,7 +173,7 @@ function AlbumGallery({
   // A photo's cell, and the advert slots after it (`index`: its place in the whole gallery)
   const cells = (photo, index) => [
     item(photo),
-    ...(slotsAfter.get(index) ?? []).map((slot) => <GallerySlot key={`slot-${slot}`} card={cardFor(slot, index)} slot={slot} slotKind='album' box={slotBox} />),
+    ...(slotsAfter.get(index) ?? []).map((slot) => <GallerySlot key={`slot-${slot}`} card={cardFor(slot, index)} slot={slot} slotKind={slotKind} box={slotBox} />),
   ];
 
   const changeSort = (id) => {

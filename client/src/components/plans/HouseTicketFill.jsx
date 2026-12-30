@@ -41,19 +41,19 @@ function useBoxSize(node) {
  * The picture filling its part of the ticket, kept whole (each SVG fits its box). A turned one
  * (a postmark, the passport office's stamp) is clipped to its box: its corners, empty round the
  * circle, poked past the face when turned and counted as words not fitting (29 Dec 2026: the
- * computer's viewer left its points out)
+ * computer's viewer left its points out). `tight`: in a slim one's stub, the stamps closer and three photos.
  */
-function FillArt({ art, look }) {
+function FillArt({ art, look, tight = false }) {
   const id = useId();
   if (art.stamps)
     return (
-      <span className='grid size-full grid-cols-3 items-center gap-[calc(var(--fill-s)*1.5rem)]' data-house-art='stamps'>
+      <span className={`grid size-full grid-cols-3 items-center ${tight ? 'gap-1' : 'gap-[calc(var(--fill-s)*1.5rem)]'}`} data-house-art='stamps'>
         {art.stamps.map((stamp) => (
           <CountryStamp key={stamp.code} id={`fill-stamp-${stamp.code}${id}`} code={stamp.code} ink={stamp.ink} rotate={stamp.rotate} className='block max-h-full w-full' />
         ))}
       </span>
     );
-  if (art.photos) return <HousePhotos photos={art.photos} className='grid-cols-4 gap-3 self-center' />;
+  if (art.photos) return tight ? <HousePhotos photos={art.photos.slice(0, 3)} className='grid-cols-3 gap-1.5 self-center' /> : <HousePhotos photos={art.photos} className='grid-cols-4 gap-3 self-center' />;
   if (art.postmark)
     return (
       <span className='grid size-full min-h-0 overflow-hidden'>
@@ -175,16 +175,24 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
       return;
     }
     const face = faceRef.current;
-    if (face && (face.scrollHeight > face.clientHeight + 1 || face.scrollWidth > face.clientWidth + 1) && level < FILL_DROPS[layout].length) {
+    const overflowing = face && (face.scrollHeight > face.clientHeight + 1 || face.scrollWidth > face.clientWidth + 1);
+    if (overflowing && level < FILL_DROPS[layout].length) {
       setFit({ ...now, level: level + 1 });
       return;
     }
+    // Every part it can spare left out and the words still too long: the picture's room is theirs
+    if (overflowing && pictureOn) {
+      setFit({ ...now, picture: false });
+      return;
+    }
     const picture = pictureRef.current?.getBoundingClientRect();
-    if (pictureOn && picture && Math.min(picture.width, picture.height) < fillPictureMin(scale)) setFit({ ...now, picture: false });
+    if (pictureOn && picture && Math.min(picture.width, picture.height) < fillPictureMin(scale, layout)) setFit({ ...now, picture: false });
   }, [sizeKey, level, pictureOn, stack, noStats, layout, scale]);
 
   const withArt = Boolean(art) && current.picture;
   const withStats = stats.length > 0 && shows('stats') && !noStats;
+  // The stub's numbers along the ticket's foot (a strip's and a slim one's are in its row)
+  const statsBelow = withStats && (layout === 'row' || layout === 'column');
   const wideStats = stats.some((stat) => stat.value.length > 4);
   const twoColumnPoints = size && (layout === 'row' ? size.width >= 820 : size.width >= 560);
   const align = layout === 'column' ? 'text-center justify-items-center' : 'text-left justify-items-start';
@@ -198,7 +206,7 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
     </span>
   ) : null;
   const heading = (
-    <span className={`grid gap-[calc(var(--fill-s)*0.5rem)] ${align}`}>
+    <span className={`grid gap-[calc(var(--fill-s)*0.5rem)] ${align}`} data-fill-heading=''>
       {look.admit && shows('kicker') ? (
         <span data-house-admit='' data-fill-kicker='' className='font-bold uppercase tracking-xl text-atlas-gold'>
           Admit one
@@ -249,6 +257,9 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
   // A strip's picture as wide as the ticket is tall (the ground's padding off both edges), at most
   // over a quarter of its width
   const stripPicture = size && frame ? Math.round(Math.min(size.height - 2 * 12 * frame.scale, size.width * 0.28)) : 0;
+  // A slim one's picture as wide as the ticket is tall (its thin edge off both), a row of stamps or photos about twice that
+  // (at most a quarter of its width)
+  const slimPicture = size && frame ? Math.round(Math.min((size.height - 2 * 0.3 * 16 * frame.scale) * (art?.photos || art?.stamps ? 2.2 : 1), size.width / 4)) : 0;
   // The picture's part: never bigger than this, the room past it shared out between the parts
   const pictureCap = frame ? Math.round(340 * frame.scale) : 0;
   const notches = (
@@ -259,7 +270,39 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
   );
 
   let face;
-  if (layout === 'strip') {
+  if (layout === 'slim') {
+    // One list item, drawn like the list's rows (their slim ticket, its dashed line nearer the edge,
+    // clear of the words): the picture in a stub behind a dashed line, the
+    // words, the numbers, the button in a stub punched top and bottom. Every part's room its own
+    // row's (min-h-0), so words too long for the row are the face's to show (and leave parts out)
+    face = (
+      <span className='grid min-h-0 grid-cols-[auto_minmax(0,1fr)_auto_auto] items-stretch' data-fill-slim=''>
+        {withArt ? (
+          <span
+            ref={pictureRef}
+            data-fill-picture=''
+            className={`grid min-h-0 place-items-center overflow-hidden border-r-2 border-dashed p-[calc(var(--fill-s)*0.4rem)] ${look.line}`}
+            style={{ width: slimPicture }}
+          >
+            <FillArt art={art} look={look} tight />
+          </span>
+        ) : (
+          <span />
+        )}
+        {/* Centred, but words too long run off its foot, where they're measured (centred, half would hide over the top) */}
+        <span ref={faceRef} className={`fill-pad grid min-h-0 content-center-safe gap-[calc(var(--fill-s)*0.2rem)] overflow-hidden ${align}`}>
+          {heading}
+          {infoLine}
+        </span>
+        {withStats ? <Stub stats={stats} look={look} refFn={statsRef} className='min-h-0 content-center self-center border-t-0 px-[calc(var(--fill-s)*0.75rem)]' /> : <span />}
+        <span className={`relative grid min-h-0 content-center border-l border-dashed fill-pad ${look.line}`} data-fill-stub=''>
+          <span className={`${NOTCH} -left-2.5 -top-2.5 ${look.notch}`} />
+          <span className={`${NOTCH} -bottom-2.5 -left-2.5 top-auto ${look.notch}`} />
+          {button}
+        </span>
+      </span>
+    );
+  } else if (layout === 'strip') {
     face = (
       <span className='grid min-h-0 grid-cols-[auto_minmax(0,1fr)_auto] items-stretch'>
         {withArt ? (
@@ -334,14 +377,14 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
       data-house-look={theme}
       data-fill-layout={frame ? layout : undefined}
       data-fill-level={current.level}
-      className={`house-fill relative isolate grid size-full overflow-hidden p-[calc(var(--fill-s)*0.75rem)] ${look.ground} ${frame ? '' : 'invisible'}`}
+      className={`house-fill relative isolate grid size-full overflow-hidden ${layout === 'slim' ? 'p-[calc(var(--fill-s)*0.3rem)]' : 'p-[calc(var(--fill-s)*0.75rem)]'} ${look.ground} ${frame ? '' : 'invisible'}`}
       style={{ '--fill-s': frame?.scale ?? 1 }}
     >
       <span aria-hidden='true' className={`house-world inset-0 -z-[1] ${look.groundWorld}`} />
-      <span aria-hidden='true' className={`${look.ticket} relative isolate grid min-h-0 overflow-hidden ${withStats && layout !== 'strip' ? 'grid-rows-[minmax(0,1fr)_auto]' : ''}`}>
+      <span aria-hidden='true' className={`${look.ticket} ${layout === 'slim' ? 'stub-ticket-slim' : ''} relative isolate grid min-h-0 overflow-hidden ${statsBelow ? 'grid-rows-[minmax(0,1fr)_auto]' : ''}`}>
         <span className={`house-world -inset-3 -z-[1] ${look.faceWorld}`} />
         {face}
-        {withStats && layout !== 'strip' ? (
+        {statsBelow ? (
           <span className='relative grid'>
             {notches}
             <Stub stats={stats} look={look} refFn={statsRef} stack={stack} className={`fill-stub ${wideStats ? 'fill-prices' : ''}`} />

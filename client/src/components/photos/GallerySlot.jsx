@@ -7,7 +7,7 @@ import HouseSlotCard from '@/components/plans/HouseSlotCard';
 /**
  * One advert slot in a photo gallery's grid, after every so many photos (useGalleryOffers' `card`
  * for slot number `slot`; PhotoGrid and the photo album's AlbumGallery):
- * - our own advert (`card.house`) in a gallery with boxes (`slotKind`: 'country', 'trip', 'album',
+ * - our own advert (`card.house`) in a gallery with boxes (`slotKind`: 'country', 'trip', 'album', the album as a list's 'list',
  *   or the album's 'cards', where it ends its row, after the cards before it;
  *   29 Dec 2026, the user's sizes, docs/adverts/PLACEMENTS.md): filling the box useHouseSlotBox
  *   measured (`box`), from the row's start, photos beside it where it takes part of the row (the

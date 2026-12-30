@@ -222,6 +222,30 @@ test.describe('Our own cards among the photos', () => {
     await expect(album.locator('li[data-offer-slot]')).toHaveCount(0);
   });
 
+  // 30 Dec 2026, the user's wish: "one as wide and tall as a list item" (a phone has no list)
+  test('as a list, the album’s advert is one list item after the 12th photo: the full width, a row tall, drawn slim', async ({ page }) => {
+    await economyWithNoOffers(page, { more: 60 });
+    const album = await openTool(page, 'Photo album', 'Photo album');
+    await album.getByRole('button', { name: 'A list', exact: true }).click();
+    const slot = album.locator('li[data-house-slot="list"]').first();
+    await expect(slot.locator(HOUSE_CARD)).toHaveAttribute('data-fill-layout', 'slim', { timeout: 15_000 });
+    expect(OWNER_FILL_CARDS).toContain(await slot.locator(HOUSE_CARD).getAttribute('data-house-card'));
+    await slot.scrollIntoViewIfNeeded();
+    const list = slot.locator('xpath=..');
+    const [box, all, row] = await Promise.all([boxOf(slot), boxOf(list), boxOf(list.locator('li:not([data-offer-slot])').first())]);
+    expect(Math.abs(box.left - all.left)).toBeLessThan(2);
+    expect(Math.abs(box.width - all.width)).toBeLessThan(2);
+    expect(Math.abs(box.height - row.height)).toBeLessThan(2);
+    const photosBefore = await album.evaluate((root) => [...root.querySelectorAll('[data-album-photo], li[data-house-slot]')].findIndex((el) => el.matches('li[data-house-slot]')));
+    expect(photosBefore).toBe(12);
+    // Its hook and button inside the row
+    for (const part of ['[data-fill-hook]', '[data-fill-cta]']) {
+      const inside = await boxOf(slot.locator(part));
+      expect(inside.top).toBeGreaterThanOrEqual(box.top);
+      expect(inside.top + inside.height).toBeLessThanOrEqual(box.top + box.height + 1);
+    }
+  });
+
   test('a free member’s album, by country, has our advert at the end of the second row of cards @phone', async ({ page }) => {
     await openMap(page);
     await editStore(page, (db) => {

@@ -8,8 +8,16 @@ const SIDEWAYS = { width: 863, height: 360 };
 
 // 29 Dec 2026, the user's sizes (docs/adverts/PLACEMENTS.md section 3)
 describe('houseSlotBox', () => {
-  it('knows the three galleries and the album’s cards', () => {
-    expect(HOUSE_SLOT_KINDS).toEqual(['country', 'trip', 'album', 'cards']);
+  it('knows the three galleries, the album as a list and the album’s cards', () => {
+    expect(HOUSE_SLOT_KINDS).toEqual(['country', 'trip', 'album', 'list', 'cards']);
+  });
+
+  // 30 Dec 2026, the user's wish: "one as wide and tall as a list item"
+  it('gives the album as a list one list item, the full width and one row tall, on every screen', () => {
+    expect(houseSlotBox({ kind: 'list', cols: 1, pitch: 100, gap: 10, viewport: DESKTOP })).toEqual({ span: 1, full: true, rows: 1, height: 90 });
+    expect(houseSlotBox({ kind: 'list', cols: 1, pitch: 132, gap: 10, viewport: TABLET })).toEqual({ span: 1, full: true, rows: 1, height: 122 });
+    expect(houseSlotBox({ kind: 'list', cols: 1, pitch: 100, gap: 10, viewport: PHONE }).height).toBe(90);
+    expect(houseSlotBox({ kind: 'list', cols: 1, pitch: 100, gap: 10, viewport: SIDEWAYS }).height).toBe(90);
   });
 
   it('gives the album’s cards two cards wide and one tall, one wide and two tall on a phone or in one column, none on a phone on its side', () => {

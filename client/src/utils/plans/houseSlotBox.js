@@ -7,6 +7,8 @@
 //   four photos on a tablet held upright ("this can be one col wider");
 // - the photo album's (`album`): half the row, as many rows as the album shows, at most a trip's
 //   height; the full row, four rows (about square), where it's three photos across;
+// - the photo album as a list (`list`): one list item, the list's full width and one row tall, on
+//   every screen ("one as wide and tall as a list item", the user, 30 Dec 2026; a slim advert);
 // - on a phone: the full row, the rows nearest half the screen (a trip's one more);
 // - on a phone on its side: the full row as tall as the part of the gallery you can see (a Strip
 //   advert, "big enough to fit on screen"); the album none ("no advert on sideways phone gallery if
@@ -16,7 +18,7 @@
 //   like 2 rows"); none on a phone on its side.
 // A phone is a screen under 768 wide or 500 tall (the CSS's `phone:`), on its side under 500 tall.
 
-export const HOUSE_SLOT_KINDS = Object.freeze(['country', 'trip', 'album', 'cards']);
+export const HOUSE_SLOT_KINDS = Object.freeze(['country', 'trip', 'album', 'list', 'cards']);
 
 // The album's cards: an advert every this many cards after the first (the user, 29 Dec 2026)
 export const CARD_ADVERT_EVERY = 12;
@@ -95,6 +97,7 @@ export function houseSlotBox({ kind, cols, pitch, gap = 0, listWidth = 0, viewpo
   const tall = (rows) => ({ rows, height: Math.round(rows * pitch - gap) });
   const box = (span, size) => ({ span, full: span >= cols, ...size });
 
+  if (kind === 'list') return box(cols, tall(1));
   if (kind === 'cards') {
     if (sideways) return null;
     return phone || cols < 2 ? box(1, tall(2)) : box(2, tall(1));

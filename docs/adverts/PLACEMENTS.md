@@ -14,6 +14,7 @@ The code: `client/src/hooks/useGalleryOffers.js` (which slot gets which card) an
 | **A trip's photos** | The gallery on the trip page, as above | As above | Yes |
 | **The photo album** | The album's photos (the map's Photo album), like the other galleries (the user, 29 Dec 2026) | After every 12 photos, as above; none on a phone on its side | Yes |
 | **The album's country and trip cards** | "By country" or "By trip" in the album: a card for each, and one of ours among them (the user, 29 Dec 2026, choosing idea 4 of section 5: "i like 2 rows") | At the end of the second row of cards, then every 12 cards (the user, 29 Dec 2026) | Yes |
+| **The photo album as a list** | The album's photos as a list ("A list", beside "Tiles"; a phone has no list) (the user, 30 Dec 2026: "one as wide and tall as a list item") | After every 12 photos, as the tiles | Yes, as a Slim advert (section 4; 30 Dec 2026) |
 | **The photo viewer** | The window a photo opens in from a gallery, with Previous and Next under it (decided 29 Dec 2026) | At the same spots as its gallery: flicking past the 12th photo, the 24th… | Yes |
 | **Full screen** | A tap on the photo in the viewer, or on a photo in the album: the photo on black, filling the screen (decided 29 Dec 2026) | As the viewer | Yes |
 | **The slideshow** | Full screen | Two in each show (the user, 29 Dec 2026: "simplify"): one halfway, up for a photo's time, and one at the end, its own slide just before the end card, up for twice a photo's time. The end card itself has no advert: "the end card and the advert shouldnt be the same thing". The middle one only in a show of 6 photos or more | Yes |
@@ -49,6 +50,7 @@ These were measured on 29 Dec 2026 on five screens, in screen pixels. The pictur
 | **A country's photos** | 659 × 439 | 336 × 336 | 606 × 404 | 370 × 370 | 717 × 281 |
 | **A trip's photos** | 511 × 681 | 510 × 680 | 475 × 633 | 330 × 440 | 733 × 344 |
 | **The photo album** | 599 × 599 | 576 × 576 | 423 × 476 | 370 × 416 | None |
+| **The photo album as a list** | 1198 × 90 | 576 × 122 | 846 × 90 | None (no list) | None (no list) |
 | **The album's cards** | 423 × 257 | 236 × 602 | 506 × 309 | 180 × 280 | None |
 | **The Travel Desk** | 274 × 289 | 360 × 289 | 274 × 289 | 338 × 289 | 387 × 289 |
 | **"Print or download"** | 227 × 331 | 227 × 331 | 227 × 331 | 338 × 312 | 227 × 331 |
@@ -66,6 +68,7 @@ How each is worked out:
 | **A country's photos** | The full row, at most two rows of photos tall; three on a tablet held upright, where the panel is narrow (three photos to a row, 336 across) | The full row, as many rows as come nearest half the screen (three on a Pixel 7). On its side, the full row as tall as the part of the panel you can see, so it fits on the screen |
 | **A trip's photos** | Half the row (three of six photos), four rows tall, with photos beside it; on a tablet held upright three of its four photos, also four rows tall | One row more than a country's; on its side, the full row as tall as the screen shows |
 | **The photo album** | Half the row on a computer or a tablet on its side (three of six photos, two of four), as many rows as fit in the part of the album you can see, at most the trip page's height. On a tablet held upright, where the album is three photos across, the full row, about square (four rows). Its photos are 4:3, so its rows are shorter than the other galleries' | The album fills the screen (the user, 29 Dec 2026). The full row, the rows nearest half the screen (three on a Pixel 7). On its side none: its title, search and buttons leave the photos only 821 × 147, too short for any advert (the user, 29 Dec 2026: "no advert on sideways phone gallery if it really wont fit") |
+| **The photo album as a list** | One list item: the list's full width, one row tall (the user, 30 Dec 2026), photos above and below it. Measured 30 Dec 2026 (`ad-photo-album-<device>-list.png`; a tablet held upright stacks each row's words, so its rows are taller) | None: a phone has no list |
 | **The album's cards** | Two cards wide, one tall, at the end of the second row (the user, 29 Dec 2026: "lets have it 2 wide"; one card, 206 × 257, was too small for an advert). On a tablet held upright, one column of cards, so two cards tall, as on a phone | One card wide, two cards tall (the user's pick, 29 Dec 2026: "i like 2 rows"; one card, 180 × 135, is too small). On its side none: two cards tall is 406 × 618, and the album shows only 821 × 147 |
 | **The Travel Desk** | One brochure on a shelf | The same |
 | **"Print or download"** | One brochure under "Print them" | The same. On its side the dialog has room round it, so the brochure runs past the screen's foot (kept: the user said no to filling the screen) |
@@ -85,7 +88,7 @@ What the numbers show:
 
 ## 4. The shapes
 
-Every box above is one of five shapes, so every advert has five layouts:
+Every box above is one of six shapes, so every advert has six layouts:
 
 | Shape | Where | Layout |
 | --- | --- | --- |
@@ -94,6 +97,7 @@ Every box above is one of five shapes, so every advert has five layouts:
 | **Wide** | A country's gallery on a computer or a tablet on its side (659 × 439, 606 × 404), the viewer, full screen and the slideshow on a computer or a tablet on its side, the year in travel on a computer or a tablet (854 × 561, 736 × 509), and the album's cards (423 × 257, 506 × 309) | Words and button on the left, the picture on the right at the box's full height |
 | **Strip** | Everything on a phone on its side: the galleries (717 × 281, 733 × 344), the viewer (829 × 282), the slideshow (859 × 293), full screen (863 × 360) and the year in travel (821 × 231) | A very small advert of its own that fits on the screen, made just for these boxes (the user, 29 Dec 2026): still to be designed |
 | **Card** | The album's country and trip cards on a phone or a tablet held upright, two cards tall (180 × 280, 236 × 602), and a brochure in the Travel Desk or "Print or download" (227 × 331 to 387 × 289) | Words at the top, the button at the bottom, the picture between them if there's room |
+| **Slim** | The album as a list, one list item (1198 × 90, 846 × 90, 576 × 122; added 30 Dec 2026) | Drawn like the list's rows (the user's go-ahead, 30 Dec 2026): their slim ticket, a thin edge of the advert's colour round it; the picture in a stub on the left behind a dashed line (a row of stamps or three photos about twice as wide), whose advert it is, the hook and a line of info, the numbers side by side, the button in a stub punched top and bottom. Where the words don't fit, the same parts go as a Strip's (whose advert it is, the numbers, the line of info), then the picture. On a computer (1198 × 90) the gift advert shows everything; on a tablet held upright (576 × 122) the stamp, hook, info and button (`gift-advert/ad-photo-album-<device>-list.png`) |
 
 How a box is filled (built for the ticket adverts, 29 Dec 2026: `HouseTicketFill`, `utils/plans/houseFit.js`; the box's shape picks a column, row or strip layout, which match Square, Upright and Card, Wide, and Strip):
 - **The place tells the advert which shape it's in,** so no advert sets its own height.
