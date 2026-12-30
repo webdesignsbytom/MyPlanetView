@@ -20,6 +20,7 @@ import {
   houseCardHref,
   houseCardWords,
   houseCardsByKind,
+  houseTicket,
   loadFoundingOffer,
 } from '@/utils/plans/houseCards';
 import { TRIED_PARTS } from '@/utils/plans/triedParts';
@@ -170,6 +171,31 @@ describe('houseCardsByKind', () => {
   it('has a card for each of the shop’s products', () => {
     const products = SHOP.filter((key) => key !== 'gift').map((key) => HOUSE_CARDS[key].to());
     expect(products).toEqual(SHOP_PRODUCTS.map((product) => `/shop/${product.key}`));
+  });
+
+  // 31 Dec 2026, the user's wish: the shop's adverts fit every box, as the gift's
+  it('gives each shop card a ticket: its product, the looks in turn, its facts from the shop\'s own products', () => {
+    const tickets = Object.fromEntries(['shopPoster', 'shopFramed', 'shopCanvas', 'shopMug', 'shopPostcard'].map((key) => [key, houseTicket(key)]));
+    for (const [key, ticket] of Object.entries(tickets)) {
+      expect(ticket.art).toEqual({ product: HOUSE_CARDS[key].product });
+      expect(ticket.stats).toHaveLength(3);
+      // Its points the card's own (HouseCardTile hands them over), its price the catalogue's
+      expect(ticket.points).toBeUndefined();
+      expect(ticket.amount).toBeUndefined();
+    }
+    // Along the shop's cards, the gift last: cream, admit one, navy, and again
+    expect([...Object.values(tickets), houseTicket('gift')].map((ticket) => ticket.theme)).toEqual(['cream', 'admit', 'navy', 'cream', 'admit', 'navy']);
+    expect(Object.values(tickets).map((ticket) => ticket.corner)).toEqual(['Posters', 'Framed prints', 'Canvases', 'Mugs', 'Postcards']);
+    const said = (key) => tickets[key].stats.map((stat) => `${stat.value} ${stat.label}`);
+    expect(said('shopPoster')).toEqual(['6 Sizes', '100 cm Biggest', 'Matte Paper']);
+    expect(said('shopFramed')).toEqual(['3 Frames', '5 Sizes', '84 cm Biggest']);
+    expect(said('shopCanvas')).toEqual(['7 Sizes', '36 in Biggest', 'Ready To hang']);
+    expect(said('shopMug')).toEqual(['2 Sizes', '15 oz Biggest', '2 Layouts']);
+    expect(said('shopPostcard')).toEqual(['4″ × 6″ Card', '2 Sides', 'Thick Card stock']);
+    // As the cards' points say
+    expect(HOUSE_CARDS.shopPoster.points).toContain('Six sizes, from 21 × 30 cm up to 70 × 100 cm');
+    expect(HOUSE_CARDS.shopCanvas.points).toContain('Seven sizes, from 8 × 10 up to 24 × 36 inches');
+    expect(HOUSE_CARDS.shopFramed.points).toContain('Black, white or oak frames, in five sizes');
   });
 });
 

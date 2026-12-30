@@ -140,7 +140,7 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
     };
   }, []);
   const sizeKey = size ? `${size.width}x${size.height}:${fonts}:${amount ?? ''}` : '';
-  const fresh = { key: sizeKey, level: 0, picture: true, stack: false, noStats: false };
+  const fresh = { key: sizeKey, level: 0, picture: true, stack: false, noStats: false, priceUnder: false };
   const [fit, setFit] = useState(fresh);
   const current = fit.key === sizeKey ? fit : fresh;
   const shows = (part) => fillShows(layout, current.level, part);
@@ -148,12 +148,12 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
   const statsRef = useRef(null);
   const pictureRef = useRef(null);
 
-  // After each layout: leave a part out while the words don't fit, then the picture if it's smaller than a stamp
-  const { level, picture: pictureOn, stack, noStats } = current;
+  // After each layout: the price under the button if beside it's too wide, then leave a part out while the words don't fit, then the picture if it's smaller than a stamp
+  const { level, picture: pictureOn, stack, noStats, priceUnder } = current;
   const scale = frame?.scale ?? 0;
   useLayoutEffect(() => {
     if (!scale) return;
-    const now = { key: sizeKey, level, picture: pictureOn, stack, noStats };
+    const now = { key: sizeKey, level, picture: pictureOn, stack, noStats, priceUnder };
     // The numbers too wide side by side: one under another, then none
     const numbers = statsRef.current;
     if (numbers && cramped(numbers)) {
@@ -161,6 +161,11 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
       return;
     }
     const face = faceRef.current;
+    // The button and the price beside it wider than the box (a shop advert in a narrow one): the price under it
+    if (face && face.scrollWidth > face.clientWidth + 1 && face.querySelector('[data-fill-price="beside"]')) {
+      setFit({ ...now, priceUnder: true });
+      return;
+    }
     const overflowing = face && (face.scrollHeight > face.clientHeight + 1 || face.scrollWidth > face.clientWidth + 1);
     if (overflowing && level < FILL_DROPS[layout].length) {
       setFit({ ...now, level: level + 1 });
@@ -173,7 +178,7 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
     }
     const picture = pictureRef.current?.getBoundingClientRect();
     if (pictureOn && picture && Math.min(picture.width, picture.height) < fillPictureMin(scale, layout)) setFit({ ...now, picture: false });
-  }, [sizeKey, level, pictureOn, stack, noStats, layout, scale]);
+  }, [sizeKey, level, pictureOn, stack, noStats, priceUnder, layout, scale]);
 
   const withArt = Boolean(art) && current.picture;
   const withStats = stats.length > 0 && shows('stats') && !noStats;
@@ -224,15 +229,20 @@ function HouseTicketFill({ cardKey, to, label, theme = 'cream', corner, hook, in
         ))}
       </span>
     ) : null;
-  // The price beside the button, or under it in a strip's narrow stub (beside, it would squeeze the words)
+  // The price beside the button, or under it in a strip's narrow stub (beside, it would squeeze the
+  // words) and where beside it they'd be wider than the box
+  const under = layout === 'strip' || priceUnder;
   const button = (
-    <span className={`grid items-center ${layout === 'strip' ? 'justify-items-center gap-[calc(var(--fill-s)*0.6rem)]' : `grid-flow-col gap-5 ${layout === 'column' ? 'justify-center' : 'justify-start'}`}`}>
+    <span
+      data-fill-price={amount ? (under ? 'under' : 'beside') : undefined}
+      className={`grid items-center ${under ? `gap-[calc(var(--fill-s)*0.6rem)] ${layout === 'column' || layout === 'strip' ? 'justify-items-center' : 'justify-items-start'}` : `grid-flow-col gap-5 ${layout === 'column' ? 'justify-center' : 'justify-start'}`}`}
+    >
       <span data-house-cta='' data-fill-cta='' className='btn-atlas grid-flow-col gap-2 whitespace-nowrap'>
         <span>{cta}</span>
         <PlaneArrow />
       </span>
       {amount ? (
-        <span className={`grid ${layout === 'strip' ? 'text-center' : 'text-left'}`} data-house-price=''>
+        <span className={`grid ${under && layout !== 'row' ? 'text-center' : 'text-left'}`} data-house-price=''>
           <span className={`text-2xs font-bold uppercase tracking-xl ${look.from}`}>From</span>
           <span className={`text-xl font-bold leading-tight ${look.price}`}>{amount}</span>
           {note ? <span className={`text-xs ${look.note}`}>{note}</span> : null}

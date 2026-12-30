@@ -1,7 +1,7 @@
 // Our own cards in a gallery's ad slot (26 Dec 2026, the user's wish: "showing a variety of
 // things"; each drawn its own way since 29 Dec 2026): src/components/plans/HouseCardTile.jsx
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import HouseCardTile from '@/components/plans/HouseCardTile';
 import { AuthContext } from '@/auth/AuthContext';
@@ -9,11 +9,18 @@ import { trackHouseCardChosen } from '@/utils/analytics/siteActions';
 import { HOUSE_CARDS, HOUSE_FILL_CARDS } from '@/utils/plans/houseCards';
 
 vi.mock('@/utils/analytics/siteActions', () => ({ trackHouseCardChosen: vi.fn(), trackHouseCardShown: vi.fn() }));
-// The shop's cards: no catalogue and no sample picture asked for
-vi.mock('@/hooks/useShopCatalogue', () => ({ default: () => ({ catalogue: null }), catalogueProduct: () => null }));
+// The shop's cards: no catalogue (unless a test gives one) and no sample picture asked for
+const shop = vi.hoisted(() => ({ catalogue: null }));
+vi.mock('@/hooks/useShopCatalogue', () => ({
+  default: () => ({ catalogue: shop.catalogue }),
+  catalogueProduct: (catalogue, key) => catalogue?.products?.find((product) => product.key === key) ?? null,
+}));
 vi.mock('@/hooks/useShopSample', () => ({ default: () => null }));
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  shop.catalogue = null;
+});
 
 const draw = (cardKey, href, props = {}) =>
   render(
@@ -65,7 +72,34 @@ describe('HouseCardTile', () => {
       expect(link.className).toContain('size-full');
     }
     // A card with no ticket keeps its own look
-    expect(linkOf('shopMug', { fill: true }).className).not.toContain('house-fill');
+    expect(linkOf('dailyGame', { fill: true }).className).not.toContain('house-fill');
+  });
+
+  // 31 Dec 2026, the user's wish: the shop's adverts fit every box, as the gift's
+  it('fills its box with a shop card\'s ticket: its product drawn, its points, its price the catalogue\'s lowest', async () => {
+    shop.catalogue = { currency: 'gbp', products: [{ key: 'poster', variants: [{ pricePence: 1499 }, { pricePence: 1199 }, { pricePence: 999, available: false }] }] };
+    const link = linkOf('shopPoster', { fill: true });
+    expect(link.className).toContain('house-fill');
+    expect(link.getAttribute('data-house-look')).toBe('cream');
+    expect(link.getAttribute('href')).toBe('/x');
+    expect(link.querySelector('[data-house-hook]').textContent).toBe(HOUSE_CARDS.shopPoster.hook);
+    expect(link.querySelector('[data-fill-cta]').textContent).toContain('Shop posters');
+    expect(link.querySelector('[data-fill-points]').textContent).toContain(HOUSE_CARDS.shopPoster.points[0]);
+    await waitFor(() => expect(link.querySelector('[data-house-price]')?.textContent).toBe('From£11.99'));
+  });
+
+  it('shows a shop card\'s ticket with no price until the catalogue is in', () => {
+    const link = linkOf('shopCanvas', { fill: true });
+    expect(link.className).toContain('house-fill');
+    expect(link.querySelector('[data-house-price]')).toBeNull();
+  });
+
+  it('keeps a shop card\'s navy banner where it isn\'t filling a box', () => {
+    for (const key of ['shopPoster', 'shopFramed', 'shopCanvas', 'shopMug', 'shopPostcard']) {
+      const banner = linkOf(key);
+      expect(banner.className).not.toContain('house-fill');
+      expect(banner.hasAttribute('data-house-look')).toBe(false);
+    }
   });
 
   it('asks someone signed out to make a free map, and says a deal in the currency shown', () => {

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import HouseCardTicket from '@/components/plans/HouseCardTicket';
-import { houseTicket } from '@/utils/plans/houseCards';
+import { HOUSE_CARDS, houseTicket } from '@/utils/plans/houseCards';
 
 const GIFT = {
   cardKey: 'gift',
@@ -23,6 +23,18 @@ const BUSINESS = {
   info: 'Business keeps up to 200 photos of every country on your map, with your full-size originals.',
   cta: 'Upgrade now',
   ...houseTicket('business', 'GBP'),
+};
+
+// A shop advert: its price comes from the catalogue, so it's given here (HouseCardTile's)
+const POSTER = {
+  cardKey: 'shopPoster',
+  to: '/shop/poster',
+  label: 'From My Planet View: Turn your memories into memorabilia.',
+  hook: HOUSE_CARDS.shopPoster.hook,
+  info: HOUSE_CARDS.shopPoster.info,
+  points: HOUSE_CARDS.shopPoster.points,
+  cta: HOUSE_CARDS.shopPoster.cta,
+  ...houseTicket('shopPoster', 'GBP'),
 };
 
 // jsdom lays nothing out: each box is given its size, and what overflows is said by the test
@@ -201,6 +213,67 @@ describe('HouseCardTicket fill (HouseTicketFill)', () => {
     await waitFor(() => expect(ad(container).getAttribute('data-fill-layout')).toBe('column'));
     await waitFor(() => expect(ad(container).querySelector('[data-fill-picture]')).toBeNull());
     expect(ad(container).querySelector('[data-fill-hook]')).not.toBeNull();
+  });
+
+  // 31 Dec 2026, the user's wish: the shop's adverts fit every box, as the gift's
+  it('draws a shop advert\'s product as big as its room, at the product\'s own shape', async () => {
+    measure({ width: 560, height: 760, sizeOf: (el) => (el.getAttribute('data-house-art') === 'poster' ? { width: 300, height: 100 } : null) });
+    const { container } = show({ ...POSTER, amount: '£11.99' });
+    const link = ad(container, 'shopPoster');
+    await waitFor(() => expect(link.querySelector('[data-house-fitted]')).not.toBeNull());
+    // A poster on its side (30 × 21) in a room 300 × 100: as tall as the room
+    const fitted = link.querySelector('[data-fill-picture] [data-house-art="poster"] [data-house-fitted]');
+    expect(fitted.style.width).toBe('142px');
+    expect(fitted.style.height).toBe('100px');
+    expect(fitted.querySelector('img')).not.toBeNull();
+    // Its price beside the button, "From" over it, no empty line under it
+    const price = link.querySelector('[data-house-price]');
+    expect(price.textContent).toBe('From£11.99');
+    expect(price.children).toHaveLength(2);
+  });
+
+  it('gives a slim shop advert\'s product half as wide again as the ticket is tall', async () => {
+    measure({ width: 1198, height: 90 });
+    const { container } = show(POSTER);
+    await waitFor(() => expect(ad(container, 'shopPoster').getAttribute('data-fill-layout')).toBe('slim'));
+    expect(ad(container, 'shopPoster').querySelector('[data-fill-picture]').style.width).toBe('121px');
+  });
+
+  it('fits itself again once its price comes in (a shop advert\'s, from the catalogue, takes room from the words)', async () => {
+    let priced = false;
+    measure({ width: 1198, height: 90, overflowing: (el) => priced && el.classList.contains('fill-pad') });
+    const { container, rerender } = show(POSTER);
+    const link = ad(container, 'shopPoster');
+    await waitFor(() => expect(link.getAttribute('data-fill-layout')).toBe('slim'));
+    expect(link.getAttribute('data-fill-level')).toBe('0');
+    priced = true;
+    rerender(
+      <MemoryRouter>
+        <HouseCardTicket fill {...POSTER} amount='£11.99' />
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(link.getAttribute('data-fill-level')).toBe('3'));
+  });
+
+  it('puts the price under the button when beside it the ticket would be wider than its box (a shop card\'s, a narrow box)', async () => {
+    measure({ width: 200, height: 300 });
+    // The words' part wider than its box while the price is beside the button
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function scrollWidth() {
+      return this.classList.contains('fill-pad') && this.querySelector('[data-fill-price="beside"]') ? 999 : 0;
+    });
+    const { container } = show({ ...POSTER, amount: '£11.99' });
+    const link = ad(container, 'shopPoster');
+    await waitFor(() => expect(link.querySelector('[data-fill-price]')?.getAttribute('data-fill-price')).toBe('under'));
+    expect(link.getAttribute('data-fill-level')).toBe('0');
+    expect(link.querySelector('[data-fill-price="under"] [data-house-price]').textContent).toBe('From£11.99');
+  });
+
+  it('keeps the price beside the button where it fits', async () => {
+    measure({ width: 560, height: 760 });
+    const { container } = show({ ...POSTER, amount: '£11.99' });
+    const link = ad(container, 'shopPoster');
+    await waitFor(() => expect(link.getAttribute('data-fill-layout')).toBe('column'));
+    expect(link.querySelector('[data-fill-price]').getAttribute('data-fill-price')).toBe('beside');
   });
 
   it('is hidden until its box is measured', () => {
