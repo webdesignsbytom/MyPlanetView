@@ -269,6 +269,12 @@ test.describe('Our own cards among the photos', () => {
       expect(before).toBe(3);
       expect(Math.abs(box.width - card.width)).toBeLessThan(2);
       expect(box.height).toBeGreaterThan(2 * card.height);
+      // Its button whole inside the card, its plane arrow too (squeezed at this width, it lost it)
+      const cta = slot.locator('[data-fill-cta]');
+      const [button, arrow] = await Promise.all([boxOf(cta), boxOf(cta.locator(':scope > :last-child'))]);
+      expect(button.left).toBeGreaterThanOrEqual(box.left);
+      expect(button.right).toBeLessThanOrEqual(box.right + 1);
+      expect(arrow.width).toBeGreaterThan(6);
       return;
     }
     // Two cards wide, one tall, ending the second row

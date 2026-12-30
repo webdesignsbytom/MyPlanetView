@@ -50,6 +50,7 @@ function measure({ width, height, picture = null, overflowing = () => false, siz
     return overflowing(this) ? 999 : 0;
   });
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function clientWidth() {
+    if (this.classList.contains('fill-pad')) return width;
     const stats = this.parentElement;
     if (!stats?.hasAttribute('data-house-stats')) return 0;
     return stats.hasAttribute('data-fill-stack') ? 300 : columns;
@@ -279,6 +280,30 @@ describe('HouseCardTicket fill (HouseTicketFill)', () => {
     const link = ad(container, 'shopPoster');
     await waitFor(() => expect(link.getAttribute('data-fill-layout')).toBe('column'));
     expect(link.querySelector('[data-fill-price]').getAttribute('data-fill-price')).toBe('beside');
+  });
+
+  // 31 Dec 2026: at 180 wide the button was squeezed and lost its plane arrow
+  it('takes the tight fit when its button is wider than the words\' room, and not where it fits', async () => {
+    measure({ width: 180, height: 280, sizeOf: (el) => (el.hasAttribute('data-fill-cta') ? { width: 200, height: 30 } : null) });
+    const { container } = show(BUSINESS);
+    const link = ad(container, 'business');
+    await waitFor(() => expect(link.hasAttribute('data-fill-tight')).toBe(true));
+    // Its button its own width, never squeezed
+    expect(link.querySelector('[data-fill-cta]').className).toContain('w-max');
+    vi.restoreAllMocks();
+    measure({ width: 180, height: 280, sizeOf: (el) => (el.hasAttribute('data-fill-cta') ? { width: 150, height: 30 } : null) });
+    const fits = show(BUSINESS).container;
+    await waitFor(() => expect(ad(fits, 'business').getAttribute('data-fill-layout')).toBe('column'));
+    expect(ad(fits, 'business').hasAttribute('data-fill-tight')).toBe(false);
+  });
+
+  it('fits the passport office\'s stamp into its row both ways (it sizes itself to its width; a short row cut it)', async () => {
+    measure({ width: 560, height: 760 });
+    const { container } = show({ ...GIFT, art: {} });
+    await waitFor(() => expect(ad(container).querySelector('[data-house-art="office"]')).not.toBeNull());
+    const office = ad(container).querySelector('[data-house-art="office"]');
+    for (const box of [office, office.parentElement, office.closest('[data-fill-picture]')]) expect(box.className).toContain('grid-rows-[minmax(0,1fr)]');
+    expect(office.className).toContain('[&>svg]:size-full!');
   });
 
   it('is hidden until its box is measured', () => {
