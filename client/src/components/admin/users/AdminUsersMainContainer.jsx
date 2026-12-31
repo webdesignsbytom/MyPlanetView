@@ -11,6 +11,7 @@ import {
   ADMIN_DEACTIVATE_USER_API,
   ADMIN_REACTIVATE_USER_API,
   ADMIN_DELETE_USER_API,
+  ADMIN_RESET_TWO_STEP_API,
 } from '@/utils/constants/apiRoutes';
 // Icons
 import { FaUsers } from 'react-icons/fa';
@@ -186,6 +187,24 @@ function AdminUsersMainContainer() {
     });
   };
 
+  // Two-step sign-in taken off an account whose app and backup codes are lost: they're signed out
+  // everywhere and sign in with their password alone, then set it up again (staff must, for the
+  // admin pages)
+  const handleResetTwoStep = (target) => {
+    confirmAction({
+      header: 'Reset Two-Step Sign-In',
+      message: `Reset two-step sign-in for ${target.name || target.email}? Their app and backup codes stop working, they're signed out everywhere, and they sign in with their password alone until they set it up again.`,
+      action: async () => {
+        const res = await runAction(
+          target,
+          () => client.patch(`${ADMIN_RESET_TWO_STEP_API}/${target.id}`, {}, true),
+          `Two-step sign-in is off for ${target.name || target.email}.`,
+        );
+        replaceUser(res?.data?.data?.user);
+      },
+    });
+  };
+
   const handleReactivate = async (target) => {
     const res = await runAction(
       target,
@@ -273,6 +292,7 @@ function AdminUsersMainContainer() {
                     onReactivate={handleReactivate}
                     onDelete={handleDelete}
                     onPlans={setPlanUser}
+                    onResetTwoStep={handleResetTwoStep}
                   />
                 </li>
               ))}

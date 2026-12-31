@@ -18,6 +18,7 @@ import { publishedCountryContent, publishedCountryRoutes } from './country-pages
 import { countryGuideMoves } from '../src/utils/countries/countryRoutes.js';
 import { publishedMonthRoutes } from './month-pages.mjs';
 import { apiFailureProblem, apiProblemsNote, apiStatusProblem } from './lib/prerenderApiProblems.mjs';
+import { appShellSheets } from './lib/siteSheets.mjs';
 // Link previews: the chat apps' bots on a share link get its own title and picture
 import { htaccessPreviewRules, linkPreviewApiOrigin } from '../src/utils/seo/linkPreviewBots.js';
 // Public pages that moved: a permanent redirect from each old address (/daily, 19 Dec 2026; /countries
@@ -129,11 +130,12 @@ async function run() {
     return;
   }
 
-  // App shell for browser-only pages: the built index.html, kept out of search
+  // App shell for browser-only pages: the built index.html, kept out of search, with the full
+  // stylesheet in the public pages' one's place (lib/siteSheets.mjs)
   const shell = await readFile(resolve(dist, 'index.html'), 'utf8');
   await writeFile(
     resolve(dist, APP_SHELL),
-    shell.replace('</head>', '<meta data-rh="" name="robots" content="noindex,nofollow"></head>')
+    appShellSheets(shell).replace('</head>', '<meta data-rh="" name="robots" content="noindex,nofollow"></head>')
   );
 
   // Production API, for pages that fetch data while they are captured

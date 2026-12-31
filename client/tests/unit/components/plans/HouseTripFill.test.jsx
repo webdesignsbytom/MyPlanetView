@@ -240,9 +240,9 @@ describe('HouseCardTile filling a box with the trips card', () => {
       </AuthContext.Provider>,
     );
 
-  it('draws it as a trip (HouseTripFill), with its example trip; not filling, as before', async () => {
+  it('draws its first version as a trip (HouseTripFill), with its example trip; not filling, as before', async () => {
     measure({ width: 560, height: 760 });
-    const filled = draw({ fill: true });
+    const filled = draw({ fill: true, look: 'first' });
     const link = filled.container.querySelector('a[data-house-card="trips"]');
     expect(link.getAttribute('data-house-look')).toBe('trip');
     expect(link.getAttribute('href')).toBe('/maps/demo/trips');
@@ -252,9 +252,12 @@ describe('HouseCardTile filling a box with the trips card', () => {
     expect(banner.container.querySelector('a[data-house-look="trip"]')).toBeNull();
   });
 
-  // 31 Dec 2026, the user: "we only had finished designs for the adverts that were in the main folder"
-  it('isn’t dealt into the boxes until the user says', () => {
-    expect(HOUSE_FILL_CARDS).not.toContain('trips');
+  // 31 Dec 2026, the user, of its photo spread version (HouseSpreadFill): "ok these look great. use these"
+  it('is dealt into the boxes in its photo spread version', () => {
+    measure({ width: 560, height: 760 });
+    expect(HOUSE_FILL_CARDS).toContain('trips');
+    const link = draw({ fill: true }).container.querySelector('a[data-house-card="trips"]');
+    expect(link.getAttribute('data-house-look')).toBe('spread');
   });
 });
 

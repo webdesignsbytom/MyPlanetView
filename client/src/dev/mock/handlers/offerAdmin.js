@@ -5,7 +5,8 @@
 // page with ?mockRole=ADMIN). The rules are the server's (utils/offers/offerRules.js); the
 // public list and the clicks are in handlers/offers.js.
 import { fail, nothingToChange, ok, raw, route } from '../mockAdapter';
-import { getDb, me, newId, session } from '../store';
+import { getDb, newId, session } from '../store';
+import { adminRefusalMessage, isAdminSession } from '../staffAccounts';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { OFFER_IMPORT_DEFAULTS, OFFER_LIMITS, offersIn, parseOfferInput } from '@/utils/offers/offerRules';
 import { buildOfferResults, parseResultsRange } from '@/utils/offers/offerResultRules';
@@ -26,8 +27,8 @@ const RESULT_FIELDS = ['id', 'key', 'partner', 'kind', 'title', 'countryCode', '
 const resultView = (offer) => Object.fromEntries(RESULT_FIELDS.map((field) => [field, offer[field] ?? null]));
 const CLICK_STATS_DAYS = 30;
 
-const isAdmin = () => session.signedIn && ['ADMIN', 'DEVELOPER'].includes(me().role);
-const forbidden = () => (session.signedIn ? fail(403, 'Admins only.') : fail(401, 'No valid session. Please sign in.'));
+const isAdmin = isAdminSession;
+const forbidden = () => (session.signedIn ? fail(403, adminRefusalMessage()) : fail(401, 'No valid session. Please sign in.'));
 // The countries on the map (the server's Country table)
 const isKnownCountry = (code) => Boolean(COUNTRY_BY_CODE[code]);
 

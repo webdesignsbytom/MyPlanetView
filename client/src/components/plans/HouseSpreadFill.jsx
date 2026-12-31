@@ -60,7 +60,9 @@ function SlimTicket({ ticket, tilt }) {
  * list item (slim: the spread small, the hook, the button). Its lettering scales with the box
  * (--fill-s). Measured as it's laid out: while the words don't fit, or the spread would be too small,
  * it leaves parts out, least needed first (SPREAD_DROPS). Nothing scrolls, nothing spills. One link,
- * telling analytics only which card.
+ * telling analytics only which card. In the site's pages' look (atlas-paperwork, the home page's), so
+ * its tickets have their round corners wherever it's shown, as the home page's (31 Dec 2026, the
+ * user: "they are square not rounded").
  */
 function HouseSpreadFill({ cardKey, to, label, hook, info, cta, scene, tickets = [], stops = [], onOpen = null }) {
   const seen = useCallback(() => trackHouseCardShown(cardKey), [cardKey]);
@@ -141,9 +143,10 @@ function HouseSpreadFill({ cardKey, to, label, hook, info, cta, scene, tickets =
       {info}
     </span>
   ) : null;
+  // Inset a little each side, so the tilted tickets' corners stay inside the words
   const ticketList =
     tickets.length && shows('tickets') ? (
-      <span data-house-points='' data-fill-points='' className='grid w-full max-w-[calc(var(--fill-s)*26rem)] gap-[calc(var(--fill-s)*0.6rem)] py-[calc(var(--fill-s)*0.3rem)]'>
+      <span data-house-points='' data-fill-points='' className='grid w-full max-w-[calc(var(--fill-s)*26rem)] gap-[calc(var(--fill-s)*0.6rem)] px-1 py-[calc(var(--fill-s)*0.3rem)]'>
         {tickets.map((ticket, i) => (
           <SlimTicket key={ticket.stub} ticket={ticket} tilt={TICKET_TILTS[i % TICKET_TILTS.length]} />
         ))}
@@ -177,7 +180,7 @@ function HouseSpreadFill({ cardKey, to, label, hook, info, cta, scene, tickets =
   } else if (layout === 'row' || layout === 'strip') {
     // The words and the button on the left, the spread on the right
     face = (
-      <span className={`hs-pad grid min-h-0 grid-rows-[minmax(0,1fr)] gap-[calc(var(--fill-s)*1.5rem)] ${layout === 'row' ? 'grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]' : 'grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'}`}>
+      <span className={`hs-pad grid min-h-0 grid-rows-[minmax(0,1fr)] gap-[calc(var(--fill-s)*1.5rem)] ${layout === 'row' ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'}`}>
         {/* Room at its foot for the button's shadow */}
         <span ref={wordsRef} className={`ground-inset grid min-h-0 content-center-safe justify-items-start overflow-hidden pb-[calc(var(--fill-s)*0.6rem)] ${layout === 'row' ? 'gap-[calc(var(--fill-s)*1.1rem)]' : 'gap-[calc(var(--fill-s)*0.7rem)]'}`}>
           {heading}
@@ -217,7 +220,7 @@ function HouseSpreadFill({ cardKey, to, label, hook, info, cta, scene, tickets =
       data-fill-layout={frame ? layout : undefined}
       data-fill-level={level}
       data-fill-tight={tight ? '' : undefined}
-      className={`house-spread atlas-band relative isolate grid size-full overflow-hidden text-left font-atlas ${frame ? '' : 'invisible'}`}
+      className={`house-spread atlas-paperwork atlas-band relative isolate grid size-full overflow-hidden text-left font-atlas ${frame ? '' : 'invisible'}`}
       style={{ '--fill-s': scale || 1 }}
     >
       <span aria-hidden='true' className='hs-ground hs-ground-land' />

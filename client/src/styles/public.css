@@ -1,0 +1,17 @@
+/* The public pages' stylesheet, in a build only (31 Dec 2026, the audit's SPD-3): main.css made from
+   just the files the public pages can load, which the build adds below as @source lines
+   (scripts/lib/publicPageFiles.mjs). The pre-rendered pages link it; the app's pages load main.css
+   whole after it (scripts/lib/siteSheets.mjs, utils/navigation/fullSheet.js). The dev server uses
+   main.css alone. Keep the imports below the same as main.css's: a test compares them. */
+@import "tailwindcss" source(none);
+
+@import "./index.css";
+@import "./components.css";
+@import "./select.css";
+@import "./animations.css";
+@import "./navbar.css";
+@import "./fonts.css";
+@import "./backgrounds.css";
+
+/* The body's classes */
+@source "../../index.html";

@@ -10,7 +10,7 @@ const ROLE_OPTIONS = [
 const SAM = { id: 'u1', name: 'Sam Carter', email: 'sam@example.com', role: 'user', isActive: true, emailVerified: true, createdAt: '2026-11-01T12:00:00Z' };
 
 const item = (props = {}) => {
-  const handlers = { onSaveRole: vi.fn(), onDeactivate: vi.fn(), onReactivate: vi.fn(), onDelete: vi.fn(), onPlans: vi.fn() };
+  const handlers = { onSaveRole: vi.fn(), onDeactivate: vi.fn(), onReactivate: vi.fn(), onDelete: vi.fn(), onPlans: vi.fn(), onResetTwoStep: vi.fn() };
   const view = render(<UserAdminItem user={SAM} roleOptions={ROLE_OPTIONS} lockedReason={null} busy={false} {...handlers} {...props} />);
   return { ...view, ...handlers, button: (label) => view.container.querySelector(`[aria-label="${label}"]`) };
 };
@@ -133,5 +133,34 @@ describe('UserAdminItem', () => {
     expect(button('Deactivate Sam Carter').disabled).toBe(true);
     expect(button('Delete user Sam Carter').disabled).toBe(true);
     expect(container.querySelector('#user-note-u1')).toBeNull();
+  });
+});
+
+describe('UserAdminItem: two-step sign-in (31 Dec 2026)', () => {
+  const tag = (container) => container.querySelector('[data-user-two-step]');
+
+  it('tags a member with it on, and offers a reset for a lost app', () => {
+    const { container, button, onResetTwoStep } = item({ user: { ...SAM, twoFactorEnabled: true } });
+    expect(tag(container).dataset.userTwoStep).toBe('on');
+    expect(tag(container).textContent).toBe('Two-step on');
+    fireEvent.click(button('Reset two-step sign-in for Sam Carter'));
+    expect(onResetTwoStep).toHaveBeenCalledWith(expect.objectContaining({ id: 'u1' }));
+  });
+
+  it('says nothing of it for a member with it off, and offers no reset', () => {
+    const { container, button } = item();
+    expect(tag(container)).toBeNull();
+    expect(button('Reset two-step sign-in for Sam Carter')).toBeNull();
+  });
+
+  it('warns when a staff account has it off, as the admin pages need it', () => {
+    const { container } = item({ user: { ...SAM, role: 'ADMIN', twoFactorEnabled: false } });
+    expect(tag(container).dataset.userTwoStep).toBe('off');
+    expect(tag(container).textContent).toBe('Two-step off');
+  });
+
+  it('keeps the reset shut on a locked row', () => {
+    const { button } = item({ user: { ...SAM, role: 'ADMIN', twoFactorEnabled: true }, lockedReason: 'Only a developer can manage admin accounts.' });
+    expect(button('Reset two-step sign-in for Sam Carter').disabled).toBe(true);
   });
 });

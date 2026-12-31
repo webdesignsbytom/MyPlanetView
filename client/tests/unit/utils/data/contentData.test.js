@@ -260,7 +260,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.29.0');
+    expect(LEGAL_VERSION.version).toBe('1.30.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -304,6 +304,11 @@ describe('termsData', () => {
     expect(offers).toContain('On your own map on the free plan: the shop’s prints, our plans, gifts, games, or a part of your map you haven’t opened yet');
     expect(offers).toContain('On a map someone has shared with you: our plans, deals such as paying yearly or a free trial, and what the site can do');
     expect(offers).toContain('remembered in your browser only and never sent to us');
+  });
+
+  // 1.30.0 (31 Dec 2026): two-step sign-in's key and backup codes (docs/API.md "Two-step sign-in")
+  it('says what two-step sign-in keeps, and that it is kept encrypted', () => {
+    expect(text('data-we-collect')).toContain('if you turn on two-step sign-in, the key your authenticator app shares with us and your backup codes, both stored encrypted');
   });
 
   // The newer kinds of data (the audit, 26 Nov 2026): flights, the passport's photos and

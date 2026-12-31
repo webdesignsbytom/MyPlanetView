@@ -13,9 +13,11 @@ const KEY_STEP = 0.04;
  * the photo can be moved in its print by dragging it or with the arrow keys (+ and − zoom).
  * Without a photo it shows the blank product. With `fill` it fills the box it's in, whole and
  * centred (the shop page's cards: every product in a box of one shape, 19 Dec 2026, the user's
- * wish: "always matching ... not having stuff at different heights").
+ * wish: "always matching ... not having stuff at different heights"). `cutout`: the address of the
+ * product's photo with nothing round it (utils/shop/shopCutouts.js), drawn on nothing in place of
+ * Printful's on white (the shop adverts, on their navy).
  */
-function ShopPreview({ source, product, variant, printFile, orientation, layout, crop = FULL_CROP, onCropChange, label, fill = false, className = '' }) {
+function ShopPreview({ source, product, variant, printFile, orientation, layout, crop = FULL_CROP, onCropChange, label, fill = false, className = '', cutout = null }) {
   const canvasRef = useRef(null);
   const spanRef = useRef(null);
   const dragRef = useRef(null);
@@ -27,14 +29,14 @@ function ShopPreview({ source, product, variant, printFile, orientation, layout,
     if (!source || !picture || !printFile) return undefined;
     let live = true;
     let frame = 0;
-    productPicture(picture.url)
+    productPicture(cutout ?? picture.url)
       .then((base) => {
         if (!live) return;
         frame = window.requestAnimationFrame(() => {
           const canvas = canvasRef.current;
           if (!canvas) return;
           const seen = seenPrint(source, product, printFile, { orientation, layout, crop, maxEdge: 900 });
-          spanRef.current = drawProductPreview(canvas, base, picture, seen);
+          spanRef.current = drawProductPreview(canvas, base, picture, seen, { clear: Boolean(cutout) });
           setDrawn(true);
         });
       })
@@ -43,11 +45,11 @@ function ShopPreview({ source, product, variant, printFile, orientation, layout,
       live = false;
       window.cancelAnimationFrame(frame);
     };
-  }, [source, picture, product, printFile, orientation, layout, crop]);
+  }, [source, picture, product, printFile, orientation, layout, crop, cutout]);
 
   if (!picture) return null;
   if (!source || !printFile) {
-    return <img src={picture.url} alt={label} width={picture.width} height={picture.height} className={`${size} ${className}`} />;
+    return <img src={cutout ?? picture.url} alt={label} width={picture.width} height={picture.height} className={`${size} ${className}`} />;
   }
 
   // How far a move on the screen moves the photo: the print's span on the canvas against the

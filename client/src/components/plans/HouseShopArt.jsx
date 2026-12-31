@@ -8,7 +8,7 @@ import useBoxSize from '@/hooks/useBoxSize';
 // Components
 import ShopPreview from '@/components/shop/ShopPreview';
 // Utils
-import { PHOTO_FRAME } from '@/utils/photos/photoTile';
+import { SHOP_CUTOUTS } from '@/utils/shop/shopCutouts';
 import { SHOP_PRODUCTS } from '@/utils/shop/shopProducts';
 import { formatPence, fromPrice } from '@/utils/shop/shopRules';
 // The shop's sample picture, which every product on the shop page wears
@@ -21,10 +21,14 @@ const POSTER_SHAPE = 'aspect-[30/21]';
 const SHAPES = Object.freeze({ poster: 30 / 21, postcard: 3 / 2 });
 const PHOTO_SHAPE = 4 / 3;
 
-/** The poster: the print itself, as it would come (the user's pick for it, 29 Dec 2026). `fill`: as big as its room. */
+/**
+ * The poster: the print itself, as it would come (the user's pick for it, 29 Dec 2026), with
+ * nothing round it (31 Dec 2026, the user: "remove all the white backgrounds from the shop
+ * adverts"). `fill`: as big as its room.
+ */
 function PosterPrint({ fill = false }) {
   return (
-    <span className={`block border-4 shadow-lift ${fill ? 'size-full' : 'w-56 sm:w-full'} ${PHOTO_FRAME}`}>
+    <span className={`block shadow-lift ${fill ? 'size-full' : 'w-56 sm:w-full'}`} data-house-poster=''>
       <img src={sample} alt='' loading='lazy' decoding='async' draggable={false} className={`block w-full object-cover ${fill ? 'h-full' : POSTER_SHAPE}`} />
     </span>
   );
@@ -67,11 +71,16 @@ function PostcardFront({ fill = false }) {
   );
 }
 
+// The photo of a product's first choice the shop draws (utils/shop/shopDrawing.js shopPictureFor):
+// the framed print's by its frame
+const pictureName = (product, variant) => (product.picture === 'framed' ? `framed-${variant?.frame ?? 'black'}` : product.picture);
+
 /**
  * Any other product: the shop's own picture of it (pages/shop/ShopPage.jsx), Printful's photo
- * wearing the sample, drawn by ShopPreview, as a photo in the site's white frame (its pure white
- * multiplied into the frame's, so no band shows where they meet); sideways where it turns, round
- * the mug.
+ * wearing the sample, drawn by ShopPreview, standing on the advert's navy with nothing round it
+ * (its photo with the white taken out and its shadow a see-through dark, utils/shop/shopCutouts.js;
+ * 31 Dec 2026, the user: "can you remove the white squares behind the products in the shop
+ * adverts?"); sideways where it turns, round the mug.
  */
 function ProductPhoto({ product, fill = false }) {
   const { user } = useAuth();
@@ -80,7 +89,7 @@ function ProductPhoto({ product, fill = false }) {
   const variant = product.variants[0];
   const printFile = catalogueProduct(catalogue, product.key)?.variants?.find((v) => v.id === variant.id)?.printFile ?? null;
   return (
-    <span className={`relative block border-4 shadow-lift ${fill ? 'size-full' : 'aspect-[4/3] w-56 sm:w-full'} ${PHOTO_FRAME}`}>
+    <span className={`relative block ${fill ? 'size-full' : 'aspect-[4/3] w-56 sm:w-full'}`} data-house-product={product.key}>
       <ShopPreview
         source={source}
         product={product}
@@ -90,7 +99,7 @@ function ProductPhoto({ product, fill = false }) {
         layout={product.layouts ? 'wrap' : null}
         label=''
         fill
-        className='mix-blend-multiply'
+        cutout={SHOP_CUTOUTS[pictureName(product, variant)] ?? null}
       />
     </span>
   );
@@ -99,8 +108,8 @@ function ProductPhoto({ product, fill = false }) {
 /**
  * A shop advert's picture (components/plans/HouseCardTile.jsx; 29 Dec 2026, the user: "we are
  * supposed to use site images"; "why not use a landscape poster ... so the entire map would fit";
- * "the cream background doesnt work"): on the ticket's navy, in the site's white photo frame, with
- * the shop's sample (the map page, the whole world; hooks/useShopSample.js): the poster's print
+ * "the cream background doesnt work"): on the ticket, with nothing round it (31 Dec 2026, the
+ * user: "remove all the white backgrounds from the shop adverts"), with the shop's sample (the map page, the whole world; hooks/useShopSample.js): the poster's print
  * itself, sideways at a poster's shape; the postcard one of the site's own postcards; any other
  * product its own picture. `product`: the shop product's key.
  */

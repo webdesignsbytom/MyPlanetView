@@ -6,12 +6,14 @@ import { ADMIN_ROW, ADMIN_RULE, ADMIN_SMALL, ADMIN_TAG, ADMIN_TAG_TONES, ADMIN_T
 import { formatDay } from '@/utils/functions/dates';
 
 // lockedReason: why this row can't be changed (null = editable). `onPlans` opens their
-// complimentary memberships (UserPlanDialog).
+// complimentary memberships (UserPlanDialog). `onResetTwoStep` takes two-step sign-in off an
+// account whose app and backup codes are lost (31 Dec 2026; the server's PATCH
+// /api/users/admin/reset-two-step/:userId).
 // 17 Dec 2026, the user's report: the card was "ugly and bad design" on a phone (a dashed slip,
 // three stacked buttons, a fancy close stamp for deleting). Now: who they are with their role at
 // the top, where they stand as small tags, the role and its Save on one line, then plain buttons,
 // Delete among them.
-function UserAdminItem({ user, roleOptions, lockedReason, busy, onSaveRole, onDeactivate, onReactivate, onDelete, onPlans }) {
+function UserAdminItem({ user, roleOptions, lockedReason, busy, onSaveRole, onDeactivate, onReactivate, onDelete, onPlans, onResetTwoStep }) {
   const currentRole = String(user.role || '').toUpperCase();
   const [draftRole, setDraftRole] = useState(currentRole);
 
@@ -23,6 +25,8 @@ function UserAdminItem({ user, roleOptions, lockedReason, busy, onSaveRole, onDe
   const noteId = `user-note-${user.id}`;
   const roleId = `user-role-${user.id}`;
   const off = isLocked || busy;
+  const twoStepOn = user.twoFactorEnabled === true;
+  const staff = currentRole === 'ADMIN' || currentRole === 'DEVELOPER';
 
   return (
     <article className={ADMIN_ROW} aria-labelledby={`user-heading-${user.id}`} aria-busy={busy ? 'true' : 'false'} data-admin-user={user.id}>
@@ -44,6 +48,12 @@ function UserAdminItem({ user, roleOptions, lockedReason, busy, onSaveRole, onDe
         <span className={`${ADMIN_TAG} ${ADMIN_TAG_TONES[user.emailVerified ? 'good' : 'warn']}`}>
           {user.emailVerified ? 'Email verified' : 'Email not verified'}
         </span>
+        {/* Two-step sign-in: shown when on, and when off on a staff account, which needs it */}
+        {twoStepOn || staff ? (
+          <span className={`${ADMIN_TAG} ${ADMIN_TAG_TONES[twoStepOn ? 'good' : 'warn']}`} data-user-two-step={twoStepOn ? 'on' : 'off'}>
+            {twoStepOn ? 'Two-step on' : 'Two-step off'}
+          </span>
+        ) : null}
       </p>
 
       {/* What can be done */}
@@ -103,6 +113,19 @@ function UserAdminItem({ user, roleOptions, lockedReason, busy, onSaveRole, onDe
           <button type='button' onClick={() => onDelete(user)} disabled={off} className={`btn-danger ${ADMIN_SMALL}`} aria-label={`Delete user ${name}`}>
             Delete
           </button>
+
+          {/* A row of its own: for someone who lost their app and their backup codes */}
+          {twoStepOn && onResetTwoStep ? (
+            <button
+              type='button'
+              onClick={() => onResetTwoStep(user)}
+              disabled={off}
+              className={`btn-paper col-span-2 sm:col-span-3 ${ADMIN_SMALL}`}
+              aria-label={`Reset two-step sign-in for ${name}`}
+            >
+              Reset two-step
+            </button>
+          ) : null}
         </div>
 
         {isLocked && (

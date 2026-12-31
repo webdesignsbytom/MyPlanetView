@@ -547,3 +547,73 @@ describe('AuthProvider: account actions', () => {
     expect(auth.user).toEqual(sam);
   });
 });
+
+// 31 Dec 2026, the audit's SEC-3 (docs/API.md "Two-step sign-in")
+describe('AuthProvider: two-step sign-in', () => {
+  it('stops at the code when the password opens no session yet, reading nothing and counting no sign-in', async () => {
+    await renderAuth();
+    client.post.mockResolvedValueOnce({ data: { twoFactorRedirect: true, twoFactorMethods: ['totp'] } });
+    expect(await run(() => auth.login('sam@example.com', 'secret12', true))).toEqual({ ok: false, twoStep: true });
+    expect(client.get).not.toHaveBeenCalled();
+    expect(trackLogin).not.toHaveBeenCalled();
+    expect(auth.user).toBeNull();
+    expect(auth.loading).toBe(false);
+  });
+
+  it('signs in with the app’s code or a backup code, then reads the session and counts the sign-in', async () => {
+    await renderAuth();
+    client.post.mockResolvedValueOnce({});
+    client.get.mockResolvedValueOnce(session(sam));
+    expect(await run(() => auth.verifyTwoStep(' 123456 '))).toEqual({ ok: true, user: sam });
+    expect(client.post).toHaveBeenLastCalledWith('/api/auth/two-factor/verify-totp', { code: '123456' }, true);
+    expect(trackLogin).toHaveBeenCalledTimes(1);
+
+    client.post.mockResolvedValueOnce({});
+    client.get.mockResolvedValueOnce(session(sam));
+    await run(() => auth.verifyTwoStep('abcde-fghij', { backup: true }));
+    expect(client.post).toHaveBeenLastCalledWith('/api/auth/two-factor/verify-backup-code', { code: 'abcde-fghij' }, true);
+  });
+
+  it('hands back the server’s words for a wrong code', async () => {
+    await renderAuth();
+    client.post.mockRejectedValueOnce(httpError(401, 'Invalid code'));
+    expect(await run(() => auth.verifyTwoStep('000000'))).toEqual({ ok: false, error: 'Invalid code' });
+    expect(trackLogin).not.toHaveBeenCalled();
+  });
+
+  it('sets it up: the password gives the app’s link and the backup codes; the first code turns it on', async () => {
+    await signedIn();
+    client.post.mockResolvedValueOnce({ data: { totpURI: 'otpauth://totp/x?secret=ABC', backupCodes: ['a-1', 'b-2'] } });
+    expect(await run(() => auth.startTwoStep('secret12'))).toEqual({ ok: true, totpURI: 'otpauth://totp/x?secret=ABC', backupCodes: ['a-1', 'b-2'] });
+    expect(client.post).toHaveBeenLastCalledWith('/api/auth/two-factor/enable', { password: 'secret12' }, true);
+
+    client.post.mockResolvedValueOnce({});
+    client.get.mockResolvedValueOnce(session({ ...sam, twoFactorEnabled: true, twoFactorVerified: true }));
+    expect(await run(() => auth.confirmTwoStep('123456'))).toEqual({ ok: true });
+    expect(client.post).toHaveBeenLastCalledWith('/api/auth/two-factor/verify-totp', { code: '123456' }, true);
+    expect(auth.user.twoFactorEnabled).toBe(true);
+  });
+
+  it('makes new backup codes and turns it off, each by the password', async () => {
+    await signedIn({ ...sam, twoFactorEnabled: true, twoFactorVerified: true });
+    client.post.mockResolvedValueOnce({ data: { status: true, backupCodes: ['c-3'] } });
+    expect(await run(() => auth.renewBackupCodes('secret12'))).toEqual({ ok: true, backupCodes: ['c-3'] });
+    expect(client.post).toHaveBeenLastCalledWith('/api/auth/two-factor/generate-backup-codes', { password: 'secret12' }, true);
+
+    client.post.mockResolvedValueOnce({ data: { status: true } });
+    client.get.mockResolvedValueOnce(session({ ...sam, twoFactorEnabled: false }));
+    expect(await run(() => auth.stopTwoStep('secret12'))).toEqual({ ok: true });
+    expect(client.post).toHaveBeenLastCalledWith('/api/auth/two-factor/disable', { password: 'secret12' }, true);
+    expect(auth.user.twoFactorEnabled).toBe(false);
+  });
+
+  it('hands back the server’s refusal when setting up, renewing or turning off fails', async () => {
+    await signedIn();
+    client.post.mockRejectedValueOnce(httpError(400, 'Invalid password'));
+    expect(await run(() => auth.startTwoStep('wrong'))).toEqual({ ok: false, error: 'Invalid password' });
+    client.post.mockRejectedValueOnce(httpError(403, 'Two-step sign-in stays on for staff accounts.'));
+    expect(await run(() => auth.stopTwoStep('secret12'))).toEqual({ ok: false, error: 'Two-step sign-in stays on for staff accounts.' });
+    client.post.mockRejectedValueOnce(httpError(403, 'This sign-in didn’t use your code.'));
+    expect(await run(() => auth.renewBackupCodes('secret12'))).toEqual({ ok: false, error: 'This sign-in didn’t use your code.' });
+  });
+});

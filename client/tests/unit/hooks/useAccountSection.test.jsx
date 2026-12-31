@@ -48,7 +48,7 @@ describe('useAccountSection', () => {
     expect(frames).toHaveLength(1);
     nextFrame();
     expect(current()).toBe('password');
-    offset = -2500;
+    offset = -2800;
     act(() => window.dispatchEvent(new Event('resize')));
     nextFrame();
     expect(current()).toBe('plan');

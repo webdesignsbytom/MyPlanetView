@@ -144,8 +144,10 @@ function ShopTicketFill({ product, ...props }) {
  * (`passportPage`, HouseCardPassport); a card with a `scrap` as a scrapbook page
  * (HouseCardScrap), else one with a `ticket` as a share card's ticket (HouseCardTicket; 29 Dec 2026,
  * the user's wishes), else as the navy banner ticket. `look` picks one of them where a card has
- * several ('ticket', or 'navy' for the first version; /dev/house-cards shows them). `fill`: a ticket
- * fills its box, whatever its size (HouseTicketFill); a shop card's with its price. Not filling, a
+ * several ('ticket', or 'navy' for the first version; 'first' for the first fill of a card with a
+ * photo spread; /dev/house-cards shows them). `fill`: a ticket fills its box, whatever its size
+ * (HouseTicketFill); a shop card's with its price; the trips and the map of your own as their
+ * photo spreads (HouseSpreadFill). Not filling, a
  * shop card keeps the navy banner, its product drawn as the shop draws it.
  */
 function HouseCardTile({ cardKey, href, audience = 'owner', look = 'auto', fill = false, onOpen = null }) {
@@ -165,9 +167,10 @@ function HouseCardTile({ cardKey, href, audience = 'owner', look = 'auto', fill 
   // the same"): the daily game, a challenge's ticket, the bucket list, a trip on its map, the map itself
   if (fill) {
     const featureProps = { cardKey, to: href, label: words.label, hook: words.hook, info: words.info, cta: words.cta, onOpen };
-    // Its photo spread version, where it has one and it's asked for (`look` 'spread'; 31 Dec 2026, the
-    // user: "try some new versions"): the home page's top (HouseSpreadFill)
-    if (look === 'spread' && card.spread) return <HouseSpreadFill {...featureProps} {...card.spread} />;
+    // Its photo spread version, where it has one: the home page's top (HouseSpreadFill; 31 Dec 2026,
+    // the user: "try some new versions", then of them: "ok these look great. use these"). Its first
+    // version with `look` 'first' (/dev/house-cards)
+    if (card.spread && look !== 'first') return <HouseSpreadFill {...featureProps} {...card.spread} />;
     if (card.game) return <HouseGameFill {...featureProps} {...card.game} />;
     if (card.challenge) return <HouseChallengeFill {...featureProps} {...card.challenge} />;
     if (card.bucket) return <HouseBucketFill {...featureProps} {...card.bucket} />;

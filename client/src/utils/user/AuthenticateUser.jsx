@@ -5,8 +5,10 @@ import { LOGIN_PAGE_URL, HOME_PAGE_URL, MAP_PAGE_URL } from '../constants/routes
 // Auth
 import { useAuth } from '../../auth/AuthContext';
 import { hasRole, ROLES } from './permissions';
+import { twoStepGate } from '../account/twoStep';
 // Components
 import LoadingScreen from '@/components/utils/LoadingScreen';
+import StaffTwoStepNeeded from '@/components/admin/StaffTwoStepNeeded';
 
 // Where sign-in sends you back to: the whole address, its query and hash too (back from
 // Stripe at /account?billing=success, the waiting new map is made only with ?billing=;
@@ -69,6 +71,10 @@ export function AuthenticateAdmin({ children, redirectPath = HOME_PAGE_URL }) {
     return <Navigate to={redirectPath} replace />;
   }
 
+  // ...signed in with two-step sign-in, as the server's admin routes need (31 Dec 2026, SEC-3)
+  const gate = twoStepGate(user);
+  if (gate) return <StaffTwoStepNeeded gate={gate} />;
+
   return <>{children}</>;
 }
 
@@ -86,6 +92,9 @@ export function AuthenticateDeveloper({ children, redirectPath = HOME_PAGE_URL }
   if (!hasRole(user, ROLES.DEVELOPER)) {
     return <Navigate to={redirectPath} replace />;
   }
+
+  const gate = twoStepGate(user);
+  if (gate) return <StaffTwoStepNeeded gate={gate} />;
 
   return <>{children}</>;
 }

@@ -162,18 +162,21 @@ describe('houseCardsByKind', () => {
 
   it('cuts each kind to the cards a place can show (`only`), as a box shows only those that fill it', () => {
     // The plans and deals, and the finished features: the passport, then the challenges and the
-    // bucket list (31 Dec 2026, the user: "just implement these two"); the others' looks aren't
-    // finished designs
-    expect(HOUSE_FILL_CARDS).toEqual(['founding', 'business', 'firstClass', 'yearly', 'trial', 'gift', 'passport', 'challenges', 'bucketList']);
+    // bucket list (31 Dec 2026, the user: "just implement these two"), then the trips and the map
+    // of your own as photo spreads (the same day: "ok these look great. use these"); the daily
+    // game's look isn't a finished design
+    expect(HOUSE_FILL_CARDS).toEqual(['founding', 'business', 'firstClass', 'yearly', 'trial', 'gift', 'passport', 'challenges', 'bucketList', 'trips', 'ownMap']);
     expect(houseCardCanFill('gift')).toBe(true);
     expect(houseCardCanFill('passport')).toBe(true);
     expect(houseCardCanFill('challenges')).toBe(true);
     expect(houseCardCanFill('bucketList')).toBe(true);
-    for (const key of ['trips', 'dailyGame', 'ownMap']) expect(houseCardCanFill(key), key).toBe(false);
+    expect(houseCardCanFill('trips')).toBe(true);
+    expect(houseCardCanFill('ownMap')).toBe(true);
+    expect(houseCardCanFill('dailyGame')).toBe(false);
     expect(houseCardCanFill('shopMug')).toBe(false);
-    expect(houseCardsByKind({ audience: 'owner', founding: FOUNDING, only: houseCardCanFill })).toEqual({ shop: ['gift'], plan: ['founding', 'firstClass'], play: ['challenges'], try: ['passport', 'bucketList'] });
-    expect(houseCardsByKind({ audience: 'member', founding: null, only: houseCardCanFill }).feature).toEqual(['challenges', 'passport', 'bucketList']);
-    expect(houseCardsByKind({ audience: 'visitor', founding: null, only: houseCardCanFill })).toEqual({ plan: ['business', 'firstClass'], deal: ['yearly', 'trial', 'gift'], feature: ['challenges', 'passport', 'bucketList'] });
+    expect(houseCardsByKind({ audience: 'owner', founding: FOUNDING, only: houseCardCanFill })).toEqual({ shop: ['gift'], plan: ['founding', 'firstClass'], play: ['challenges'], try: ['passport', 'bucketList', 'trips'] });
+    expect(houseCardsByKind({ audience: 'member', founding: null, only: houseCardCanFill }).feature).toEqual(['challenges', 'passport', 'bucketList', 'trips']);
+    expect(houseCardsByKind({ audience: 'visitor', founding: null, only: houseCardCanFill })).toEqual({ plan: ['business', 'firstClass'], deal: ['yearly', 'trial', 'gift'], feature: ['ownMap', 'challenges', 'passport', 'bucketList', 'trips'] });
   });
 
   it('has a card for each of the shop’s products', () => {
@@ -215,9 +218,9 @@ describe('houseCardFor with `only`', () => {
       }
     }
     // An owner's shop kind is the gift alone, their play kind the challenges, their try kind the
-    // passport and the bucket list
+    // passport, the bucket list and the trips (the map of your own is for people viewing a shared map)
     const owner = galleries('owner', { n: 6, count: 200, only: houseCardCanFill }).flat();
-    expect(new Set(owner)).toEqual(new Set(['gift', 'founding', 'firstClass', 'passport', 'challenges', 'bucketList']));
+    expect(new Set(owner)).toEqual(new Set(['gift', 'founding', 'firstClass', 'passport', 'challenges', 'bucketList', 'trips']));
   });
 });
 
@@ -341,5 +344,24 @@ describe('the cards’ pictures', () => {
       expect(card.picture.webp).toMatch(new RegExp(`/${key}-480\\.webp`));
       expect(card.picture.avif).toMatch(new RegExp(`/${key}-480\\.avif`));
     }
+  });
+});
+
+describe('the photo spread versions (31 Dec 2026, the user: "try some new versions")', () => {
+  it("gives the map advert the home page's tickets but its free one, and the trip advert its stops", () => {
+    expect(HOUSE_CARDS.ownMap.spread.scene).toBe('ownMap');
+    expect(HOUSE_CARDS.ownMap.spread.tickets.length).toBeGreaterThan(0);
+    for (const ticket of HOUSE_CARDS.ownMap.spread.tickets) {
+      expect(Object.keys(ticket).sort()).toEqual(['line', 'small', 'stub']);
+      expect(ticket.stub).not.toMatch(/free/i);
+    }
+    const { spread, tripPlan } = HOUSE_CARDS.trips;
+    expect(spread.scene).toBe('trip');
+    expect(spread.stops).toBe(tripPlan.stops);
+    expect(spread.tickets).toEqual(tripPlan.stops.map(({ place, days }, i) => ({ stub: String(i + 1), line: place, small: days })));
+    expect(Object.isFrozen(spread)).toBe(true);
+    // Both live (the same day, the user: "ok these look great. use these")
+    expect(HOUSE_FILL_CARDS).toContain('ownMap');
+    expect(HOUSE_FILL_CARDS).toContain('trips');
   });
 });

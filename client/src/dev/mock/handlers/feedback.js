@@ -4,6 +4,7 @@
 // nothing is rate limited.
 import { fail, ok, raw, route } from '../mockAdapter';
 import { getDb, me, newId, session } from '../store';
+import { adminRefusalMessage, isAdminSession } from '../staffAccounts';
 import { mockUpload, presignMockUpload } from '../uploads';
 import {
   FEEDBACK_MESSAGES as M,
@@ -21,8 +22,8 @@ import { clamp } from '../../../utils/functions/numbers.js';
 
 const PAGE_DEFAULT = 30;
 const signedOut = () => fail(401, 'No valid session. Please sign in.');
-const isAdmin = () => session.signedIn && ['ADMIN', 'DEVELOPER'].includes(me().role);
-const notAdmin = () => (session.signedIn ? fail(403, 'Admins only.') : signedOut());
+const isAdmin = isAdminSession;
+const notAdmin = () => (session.signedIn ? fail(403, adminRefusalMessage()) : signedOut());
 const reports = () => (getDb().feedback ||= []);
 const folderOf = (userId) => `myplanetview/feedback/${userId}/shot-`;
 // Newest first, then by id, as the server's list

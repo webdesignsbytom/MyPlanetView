@@ -171,6 +171,23 @@ describe('AdminUsersMainContainer', () => {
     expect(button('Reactivate Sam Carter')).toBeTruthy();
   });
 
+  // 31 Dec 2026, SEC-3: for someone who lost their app and their backup codes
+  it('asks before resetting two-step sign-in, then shows it off', async () => {
+    client.get.mockResolvedValue(answer([{ ...SAM, twoFactorEnabled: true }, ME]));
+    client.patch.mockResolvedValue({ data: { data: { user: { ...SAM, twoFactorEnabled: false } } } });
+    const { button } = page();
+    await screen.findByText('Sam Carter');
+    fireEvent.click(button('Reset two-step sign-in for Sam Carter'));
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog.textContent).toContain('Reset Two-Step Sign-In');
+    expect(dialog.textContent).toContain("Their app and backup codes stop working, they're signed out everywhere");
+    expect(client.patch).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Confirm'));
+    expect(await screen.findByText('Two-step sign-in is off for Sam Carter.')).toBeTruthy();
+    expect(client.patch).toHaveBeenCalledWith('/api/users/admin/reset-two-step/u1', {}, true);
+    expect(button('Reset two-step sign-in for Sam Carter')).toBeNull();
+  });
+
   it('reactivates without asking', async () => {
     client.get.mockResolvedValue(answer([{ ...SAM, isActive: false }]));
     client.patch.mockResolvedValue({ data: { data: { user: SAM } } });

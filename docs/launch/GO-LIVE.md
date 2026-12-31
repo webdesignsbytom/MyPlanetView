@@ -39,7 +39,7 @@ In order, one task a line; a task with several steps links to the doc that has t
 ### Filling production
 16. Update the database, load the countries and landmarks, then add your account and the special accounts (LAUNCH-CHECKLIST section 3).
 17. Upload the posters and photos to the public bucket (`npm run media:upload`; LAUNCH-CHECKLIST section 2). Both buckets' CORS is done (26 Dec 2026).
-18. Check your own admin account is verified and active, so the daily jobs' failure emails reach you.
+18. Check your own admin account is verified and active, so the daily jobs' failure emails reach you. Then set up two-step sign-in on it (the account page, "Two-step sign-in") and keep its backup codes somewhere other than your phone: the admin pages need it (31 Dec 2026). Every other staff account does the same before it opens the admin pages.
 
 ### Build and host
 19. Build the site and upload all of `client/dist/`, `.htaccess` included (LAUNCH-CHECKLIST section 4).

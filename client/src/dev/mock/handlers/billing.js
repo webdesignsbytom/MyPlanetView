@@ -21,7 +21,7 @@ import {
   usableInviteOffer,
 } from '../plans';
 import { transferMapRecord } from './maps';
-import { staffRefusal } from '../staffAccounts';
+import { adminRefusalMessage, isAdminSession, staffRefusal } from '../staffAccounts';
 import { promoTrialFor } from '../promoCodes';
 import { FOR_LIFE_ENDS_AT } from '@/utils/plans/promoCodes';
 import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS, currencyOf, isBillingInterval, isPlanId } from '@/utils/constants/plans';
@@ -74,8 +74,8 @@ const LEAVING_PLAN_TTL_MS = HOUR_MS;
 const signedOut = () => fail(401, 'No valid session. Please sign in.');
 const isQuantity = (value) => Number.isInteger(value) && value >= 0 && value <= MAX_EXTRA_MAPS;
 const periodEnd = (interval) => new Date(Date.now() + (interval === 'YEAR' ? 365 : 30) * DAY_MS).toISOString();
-const isAdmin = () => session.signedIn && ['ADMIN', 'DEVELOPER'].includes(me().role);
-const notAdmin = () => (session.signedIn ? fail(403, 'Admins only.') : signedOut());
+const isAdmin = isAdminSession;
+const notAdmin = () => (session.signedIn ? fail(403, adminRefusalMessage()) : signedOut());
 
 /**
  * A paid Checkout, applied at once: the account's subscription, with its two lines.

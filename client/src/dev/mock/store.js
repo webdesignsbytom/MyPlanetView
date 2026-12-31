@@ -26,10 +26,14 @@ export const ROLES = ['USER', 'ADMIN', 'DEVELOPER'];
 
 let db = null;
 
-// Not saved: the signed-in flag, uploaded blobs, files waiting to be confirmed, and the
-// sign-in tries per address (handlers/account.js, as the server's per-account limit)
+// Not saved: the signed-in flag, uploaded blobs, files waiting to be confirmed, the
+// sign-in tries per address (handlers/account.js, as the server's per-account limit), and
+// two-step sign-in's (twoStep.js): a sign-in waiting for its code, and whether this visit's
+// sign-in used one (the visit's first, already signed in, counts as one)
 export const session = {
   signedIn: true,
+  twoStepPending: false,
+  twoStepVerified: true,
   blobs: new Map(), // storage key -> blob URL
   presigned: new Map(), // photoId -> { mapId, tripId, keys: { THUMB, DISPLAY, ORIGINAL or PRINT } }
   signInTries: new Map(), // tidied address -> { count, resetAt }

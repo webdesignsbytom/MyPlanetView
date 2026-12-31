@@ -628,12 +628,14 @@ const TRY_CARDS = Object.freeze(['passport', 'bucketList', 'trips']);
  * The cards drawn to fill any box (docs/adverts/PLACEMENTS.md): the plans and deals, as share
  * cards' tickets (HouseTicketFill; 29 Dec 2026, the user's OK: "those all look great"), and the
  * finished features: the passport, then the challenges and the bucket list (31 Dec 2026, the user,
- * of their big mock-ups: "just implement these two"). The other features' looks aren't finished
+ * of their big mock-ups: "just implement these two"), then the trips and the map of your own in
+ * their photo spread versions (HouseSpreadFill; the same day, the user: "ok these look great. use
+ * these"). The other features' looks aren't finished
  * designs (the same day: "we only had finished designs for the adverts that were in the main
  * folder"), nor are the shop's own five dealt in: the places sized to the boxes show only these
  * until the user says.
  */
-export const HOUSE_FILL_CARDS = Object.freeze(['founding', 'business', 'firstClass', 'yearly', 'trial', 'gift', 'passport', 'challenges', 'bucketList']);
+export const HOUSE_FILL_CARDS = Object.freeze(['founding', 'business', 'firstClass', 'yearly', 'trial', 'gift', 'passport', 'challenges', 'bucketList', 'trips', 'ownMap']);
 export const houseCardCanFill = (key) => HOUSE_FILL_CARDS.includes(key);
 
 /** Who's looking: the map's owner, else someone signed in, else someone signed out. */

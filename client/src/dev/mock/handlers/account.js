@@ -23,10 +23,25 @@ import { currencyOf } from '@/utils/constants/plans';
 import { LANDMARK_ROWS } from '../views';
 import { DAY_MS } from '@/utils/functions/time';
 import { tidyEmail } from '@/utils/functions/email';
+import { clearTwoStep, finishSignIn, twoStepOf } from '../twoStep';
 
-const publicUser = () => {
+// With two-step sign-in's two (docs/API.md "Two-step sign-in"): whether it's on, and whether
+// this visit's sign-in used a code
+export const publicUser = () => {
   const u = me();
-  return { id: u.id, name: u.name, email: u.email, role: u.role, emailVerified: u.emailVerified, isActive: u.isActive, image: u.image, createdAt: u.createdAt, updatedAt: u.updatedAt };
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    role: u.role,
+    emailVerified: u.emailVerified,
+    isActive: u.isActive,
+    image: u.image,
+    createdAt: u.createdAt,
+    updatedAt: u.updatedAt,
+    twoFactorEnabled: twoStepOf(u).on,
+    twoFactorVerified: session.twoStepVerified === true,
+  };
 };
 const signedOut = () => fail(401, 'No valid session. Please sign in.');
 
@@ -58,7 +73,7 @@ const MAP_SETTING_BOOLEANS = ['showGrid', 'showGridLabels', 'animatedSea', 'show
 
 // The test user's password: the seeded one until changed or reset here. Sign-in isn't
 // held to the rules below (the seeded one doesn't meet them, as on the server).
-const passwordOf = (user) => user.password || MOCK_PASSWORD;
+export const passwordOf = (user) => user.password || MOCK_PASSWORD;
 const MIN_PASSWORD = 8;
 // As the server's utils/passwordRules.js (a better-auth hook): a new password (sign-up,
 // reset, change) follows the client's rules, 8 to 128 characters
@@ -103,8 +118,14 @@ export function registerAccountRoutes() {
       return authError(401, 'INVALID_EMAIL_OR_PASSWORD', 'Invalid email or password');
     }
     if (me().isActive === false) return authError(403, 'FORBIDDEN', 'This account has been deactivated. Please contact support.');
-    session.signedIn = true;
     session.signInTries.delete(tidyEmail(body.email));
+    // Two-step sign-in on: no session yet, the code comes next (handlers/twoStep.js), as the plugin
+    if (twoStepOf(me()).on) {
+      session.signedIn = false;
+      session.twoStepPending = true;
+      return raw({ twoFactorRedirect: true, twoFactorMethods: ['totp'] });
+    }
+    finishSignIn({ byCode: false });
     return raw({ redirect: false, token: 'mock-session', user: publicUser() });
   });
   // Signing up makes you the test user (renamed), with an address still to verify, as a new
@@ -158,11 +179,14 @@ export function registerAccountRoutes() {
       const map = getDb().maps.find((m) => m.id === (invite.mapId || getDb().trips.find((t) => t.id === invite.tripId)?.mapId));
       if (map) recordInviteOffer(me(), mapPlanId(map));
     }
-    session.signedIn = true;
+    // A new account has no two-step sign-in yet
+    clearTwoStep(me());
+    finishSignIn({ byCode: false });
     return raw({ token: 'mock-session', user: publicUser() });
   });
   route('POST', '/api/auth/sign-out', () => {
     session.signedIn = false;
+    session.twoStepPending = false;
     return raw({ success: true });
   });
   // As better-auth: the address must be one (400 otherwise); the reply never says whether it has an account

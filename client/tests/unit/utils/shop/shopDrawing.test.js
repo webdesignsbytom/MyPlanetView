@@ -175,6 +175,15 @@ describe('drawProductPreview', () => {
     expect(contextOf(canvas).calls[0]).toMatchObject({ name: 'fillRect', fillStyle: SHOP_COLOURS.paper });
   });
 
+  // 31 Dec 2026, the user: "can you remove the white squares behind the products in the shop adverts?"
+  it('with `clear`, draws on nothing: no paper under a photo with nothing round the product', () => {
+    const seen = { width: 700, height: 1000 };
+    const canvas = document.createElement('canvas');
+    drawProductPreview(canvas, base, SHOP_PICTURES.poster, seen, { clear: true });
+    expect(contextOf(canvas).calls.some((call) => call.name === 'fillRect')).toBe(false);
+    expect(contextOf(canvas).calls.some((call) => call.name === 'drawImage')).toBe(true);
+  });
+
   it('turns the product’s photo on its side for a landscape print', () => {
     const seen = { width: 1000, height: 700 };
     const canvas = document.createElement('canvas');

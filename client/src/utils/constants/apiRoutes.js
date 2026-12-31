@@ -1,5 +1,13 @@
 // Auth (better-auth)
 export const LOGIN_EMAIL_API = '/api/auth/sign-in/email';
+// Two-step sign-in (better-auth's twoFactor plugin; docs/API.md "Two-step sign-in"): the sign-in's
+// second step, by the app's code or a backup code, and setting the app up, renewing the backup
+// codes and turning it off on the account page
+export const TWO_STEP_CODE_API = '/api/auth/two-factor/verify-totp';
+export const TWO_STEP_BACKUP_CODE_API = '/api/auth/two-factor/verify-backup-code';
+export const TWO_STEP_START_API = '/api/auth/two-factor/enable';
+export const TWO_STEP_NEW_BACKUP_CODES_API = '/api/auth/two-factor/generate-backup-codes';
+export const TWO_STEP_STOP_API = '/api/auth/two-factor/disable';
 export const SIGNOUT_API = '/api/auth/sign-out';
 export const REGISTER_API = '/api/auth/sign-up/email';
 export const RESET_PASSWORD_REQUEST_API = '/api/auth/request-password-reset';
@@ -33,6 +41,7 @@ export const ADMIN_CHANGE_USER_ROLE_API = '/api/users/admin/change-user-role'; /
 export const ADMIN_DEACTIVATE_USER_API = '/api/users/admin/deactivate-user'; // PATCH /:userId
 export const ADMIN_REACTIVATE_USER_API = '/api/users/admin/reactivate-user'; // PATCH /:userId
 export const ADMIN_DELETE_USER_API = '/api/users/admin/delete-user-by-id'; // DELETE /:userId
+export const ADMIN_RESET_TWO_STEP_API = '/api/users/admin/reset-two-step'; // PATCH /:userId
 
 // Audit log (developer only)
 export const GET_PAGINATED_EVENTS_API = '/api/events/get-paginated-events'; // ?page=&pageSize=&level=&domain=&status=&search=

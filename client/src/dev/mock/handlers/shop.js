@@ -7,6 +7,7 @@
 // the seed has one posted, a framed poster for Gran.
 import { fail, ok, route } from '../mockAdapter';
 import { getDb, me, newId, saveStore, session } from '../store';
+import { adminRefusalMessage, isAdminSession } from '../staffAccounts';
 import { mockUpload, presignMockUpload } from '../uploads';
 import { mockCatalogue, mockPrinterCosts, quoteFromCosts, quoteIn, rateOf } from '../shop';
 import { accountCurrency, currencyAsked } from '../plans';
@@ -39,7 +40,7 @@ const M = SHOP_MESSAGES;
 export const CANT_POST = `The printer couldn't take that order: Printful can't ship to this country.`;
 
 const signedOut = () => fail(401, 'No valid session. Please sign in.');
-const isAdmin = () => session.signedIn && ['ADMIN', 'DEVELOPER'].includes(me().role);
+const isAdmin = isAdminSession;
 const folderOf = (userId) => `myplanetview/shop/${userId}/`;
 
 const seedOrder = () => {
@@ -284,7 +285,7 @@ export function registerShopRoutes() {
 
   // The admins'
   route('GET', '/api/users/admin/shop-orders', ({ query }) => {
-    if (!isAdmin()) return fail(403, 'You do not have permission to do that.');
+    if (!isAdmin()) return fail(403, adminRefusalMessage('You do not have permission to do that.'));
     const all = orders();
     const status = query?.status || null;
     const shown = all.filter((o) => (status ? o.status === status : o.status !== 'DRAFT')).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -294,7 +295,7 @@ export function registerShopRoutes() {
   });
 
   route('POST', '/api/users/admin/shop-orders/:orderId/send', ({ params }) => {
-    if (!isAdmin()) return fail(403, 'You do not have permission to do that.');
+    if (!isAdmin()) return fail(403, adminRefusalMessage('You do not have permission to do that.'));
     const order = orders().find((o) => o.id === params.orderId);
     if (!order) return fail(404, M.shopOrderNotFound);
     if (order.status !== 'PAID') return fail(409, order.status === 'DRAFT' ? M.shopOrderNotPaid : M.shopOrderSentAlready);
@@ -303,7 +304,7 @@ export function registerShopRoutes() {
   });
 
   route('POST', '/api/users/admin/shop-orders/:orderId/refund', ({ params }) => {
-    if (!isAdmin()) return fail(403, 'You do not have permission to do that.');
+    if (!isAdmin()) return fail(403, adminRefusalMessage('You do not have permission to do that.'));
     const order = orders().find((o) => o.id === params.orderId);
     if (!order) return fail(404, M.shopOrderNotFound);
     if (order.status === 'DRAFT') return fail(409, M.shopOrderNotPaid);

@@ -3,10 +3,11 @@
 // no payment earns a bounty here (no Stripe), so the store's are the seed's.
 import { fail, ok, route } from '../mockAdapter';
 import { me, session } from '../store';
+import { adminRefusalMessage, isAdminSession } from '../staffAccounts';
 import { BOUNTY_MESSAGES, bountyStatus, creatorPayouts, decideHeldBounty, markBountiesPaid, parseMarkPaid } from '../creatorBounties';
 
-const isAdmin = () => session.signedIn && ['ADMIN', 'DEVELOPER'].includes(me().role);
-const forbidden = () => (session.signedIn ? fail(403, 'Admins only.') : fail(401, 'No valid session. Please sign in.'));
+const isAdmin = isAdminSession;
+const forbidden = () => (session.signedIn ? fail(403, adminRefusalMessage()) : fail(401, 'No valid session. Please sign in.'));
 // The mock's ids aren't all UUIDs: any id of the store's shape
 const isId = (id) => /^[\w-]{1,64}$/.test(id);
 

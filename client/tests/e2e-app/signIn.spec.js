@@ -209,6 +209,11 @@ test.describe('The guards', () => {
     await signedOutAt(page, '/admin/users');
     await expect(page).toHaveURL(/\/login$/);
     await fillSignIn(page, EMAIL, PASSWORD);
+    // Staff have two-step sign-in on (31 Dec 2026): the app's code comes next, always 123456 in
+    // mock mode (dev/mock/twoStep.js)
+    const codeStep = page.locator('[data-two-step-form]');
+    await codeStep.getByLabel('Code from your app', { exact: true }).fill('123456');
+    await codeStep.getByRole('button', { name: 'Verify' }).click();
     await expect(page).toHaveURL(/\/admin\/users$/);
     await expect(page.getByRole('heading', { level: 1, name: 'User Admin' })).toBeVisible();
   });

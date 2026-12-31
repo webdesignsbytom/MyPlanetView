@@ -1491,11 +1491,30 @@ better-auth's own routes (`/api/auth/*`, better-auth 1.7.20) keep its reply shap
 - **Rate limits** on `/api/auth/*` are better-auth's, counted in the database (the `AuthRateLimit` model, `auth_rate_limit` table) per client IP (an IPv6 address by its /64) and path: 100 a minute in general; sign-in, sign-up, change-password and change-email 3 per 10 seconds (better-auth's own rule); `request-password-reset` and `send-verification-email` 5 per 15 minutes. Over the limit → 429 `{ message: 'Too many requests. Please try again later.' }` with `X-Retry-After` (seconds).
 - **Sign-in per account** (31 Dec 2026, the user's yes to the audit's SEC-1): better-auth's limit is per IP, so `POST /sign-in/email` is also counted per address, from any IP, in the `RateLimit` table, keyed by the address's `emailRef`, never the address (`services/system/signInLimit.js`, `SIGN_IN_ACCOUNT_LIMIT`). Every try counts, before the password is checked; one that opens a session clears the count, so only tries since the last good sign-in add up. Past 10 in 15 minutes the address's sign-in is refused until that window ends, right password or not: 429 `{ message: "Too many sign-in tries for this account, so it's paused for up to 15 minutes. Please try again later." }` with `Retry-After` (seconds). Anyone who knows an address can pause its sign-in this way, for 15 minutes at most. Over HTTP only (the seed's sign-ups aren't counted); off under test unless `RATE_LIMITS_IN_TESTS=true`.
 
+### Two-step sign-in
+
+31 Dec 2026, the user's yes to the audit's SEC-3: better-auth's `twoFactor` plugin (`auth.js`; its issuer the site's name, 10 backup codes), by an authenticator app only (TOTP: 6 digits, 30 seconds). Every member may turn it on from the account page; **staff need it** for the admin routes (below). The schema: `User.twoFactorEnabled`; `Session.twoFactorVerified`, whether a code opened that session, stamped as it's made (`utils/twoFactor.js` `markSecondStep`); and the `TwoFactor` model (`two_factor`): the app's secret and the backup codes, both encrypted by the plugin with the auth secret, and its lockout (10 wrong codes, then 15 minutes).
+
+| Route | What it does |
+| --- | --- |
+| `POST /auth/sign-in/email` | With it on, the right password opens no session: `{ twoFactorRedirect: true, twoFactorMethods: ['totp'] }`, with a cookie that waits 10 minutes for the code. |
+| `POST /auth/two-factor/verify-totp` `{ code }` | The sign-in's second step → `{ token, user }`, a session a code opened. From a signed-in session only while it's being set up: the app's first code turns it on, in a new session. |
+| `POST /auth/two-factor/verify-backup-code` `{ code }` | The second step by a backup code, each good once. Never from a signed-in session. |
+| `POST /auth/two-factor/enable` `{ password }` | Starts setting it up → `{ totpURI, backupCodes }`; on only once the app's first code comes. While it's on → 400 `Two-step sign-in is already on. To use another app, turn it off first.` |
+| `POST /auth/two-factor/generate-backup-codes` `{ password }` | New backup codes → `{ status, backupCodes }`; the old ones stop working. Only from a session a code opened (403 otherwise). |
+| `POST /auth/two-factor/disable` `{ password }` | Turns it off → `{ status }`. Staff → 403 `Two-step sign-in stays on for staff accounts. If you've lost your app, a developer can reset it.` |
+
+The server's own refusals come before the plugin (`utils/twoFactor.js` `twoFactorRefusal`, `{ message, code }`): codes by email or text (`send-otp`, `verify-otp`, `method: 'otp'`) → 403; `trustDevice` → 400, as no browser is remembered; a code from a session already signed in → 400, as the plugin counts wrong codes towards its lockout only during a sign-in. Once any code is accepted, the account's sessions no code opened are deleted (`services/system/twoFactor.js` `forgetPasswordOnlySessions`), so other devices sign in again. An email link that signs in (`/verify-email`, with auto sign-in on) ends that session again for an account with it on (`endCodelessEmailSignIn`): the address is confirmed, and they sign in with their code.
+
+**Staff:** `validateAdminRole` and `validateDeveloperRole` (`middleware/auth.js`) answer staff 403 until it's on (`The admin pages need two-step sign-in. Turn it on from your account page, under Two-step sign-in.`), and while their session wasn't opened by a code (`This sign-in didn't use your two-step code. Sign out, then sign in again with your code to open the admin pages.`). Not checked under test unless `STAFF_TWO_STEP_IN_TESTS=true`. A lost app and lost backup codes: `PATCH /users/admin/reset-two-step/:userId` ("Admin", Users); no email is sent.
+
+The client: the sign-in form's code step (`components/forms/TwoStepCodeForm.jsx`), the account page's "Two-step sign-in" card (`components/account/AccountTwoStepSection.jsx`; the QR code drawn as an SVG path by `TwoStepQrCode.jsx`, the `qrcode` library loaded only then), and the admin guards' panel (`components/admin/StaffTwoStepNeeded.jsx`, `utils/account/twoStep.js` `twoStepGate`). Mock mode: `dev/mock/twoStep.js` and `handlers/twoStep.js`; the app's code there is always `123456`, and a staff test user has it set up.
+
 The site's own account routes beside them, signed in (401 otherwise):
 
 | Method and path | Returns |
 | --- | --- |
-| `GET /users/user/get-logged-in-user` | `{ user: { id, name, email, role, emailVerified, isActive, image, createdAt, updatedAt } }`. No log event: it runs on every page load. |
+| `GET /users/user/get-logged-in-user` | `{ user: { id, name, email, role, emailVerified, isActive, image, createdAt, updatedAt, twoFactorEnabled, twoFactorVerified } }`, the last two two-step sign-in's: whether it's on, and whether a code opened this session. No log event: it runs on every page load. |
 | `DELETE /users/user/remove-avatar` | `{ message: 'Avatar removed.' }`. The file is deleted from the bucket after the reply. Setting one: `POST /users/user/upload-or-change-avatar` ("Generic uploads" below). |
 
 ## Generic uploads and the contact form
@@ -1521,7 +1540,7 @@ Avatars and contact-form images go to the **public** bucket through `/api/media-
 
 ## Admin
 
-The admin pages' own reads (the audit, 26 Nov 2026), admins and developers only (`validateAdminRole`; 401 signed out, 403 for anyone else). `controllers/admin.js`, `domain/admin.js`, the views `utils/adminViews.js`, the daily jobs' rules `utils/cronRuns.js`.
+The admin pages' own reads (the audit, 26 Nov 2026), admins and developers only (`validateAdminRole`; 401 signed out, 403 for anyone else, and for staff without two-step sign-in in this session: see "Two-step sign-in"; at most 600 admin requests per 15 minutes each). `controllers/admin.js`, `domain/admin.js`, the views `utils/adminViews.js`, the daily jobs' rules `utils/cronRuns.js`.
 
 | Method and path | Returns |
 | --- | --- |
@@ -1539,10 +1558,11 @@ Admins and developers (`validateAdminRole`; 401 signed out, 403 for anyone else)
 
 | Method and path | Body / returns |
 | --- | --- |
-| `GET /users/admin/get-all-users?page=&pageSize=&search=&role=&status=` | `{ users, total, page, pageSize }`, newest first, 20 a page (at most 100). `search` matches the name or email (any case); `role` is `USER`, `ADMIN` or `DEVELOPER` (any case; anything else → 400); `status` is `active` or `inactive`. Each user: `{ id, name, email, emailVerified, role, isActive, image, createdAt, updatedAt }`, never a password or a session. |
+| `GET /users/admin/get-all-users?page=&pageSize=&search=&role=&status=` | `{ users, total, page, pageSize }`, newest first, 20 a page (at most 100). `search` matches the name or email (any case); `role` is `USER`, `ADMIN` or `DEVELOPER` (any case; anything else → 400); `status` is `active` or `inactive`. Each user: `{ id, name, email, emailVerified, role, isActive, image, createdAt, updatedAt, twoFactorEnabled }`, never a password, a session or two-step sign-in's secret or codes. |
 | `PATCH /users/admin/change-user-role` | `{ userId, newRole }` (either missing, or a role that isn't one → 400) → `{ user }` |
 | `PATCH /users/admin/deactivate-user/:userId` | → `{ user }`. Every session of theirs is deleted with it, so they're signed out everywhere and can't sign in until reactivated. |
 | `PATCH /users/admin/reactivate-user/:userId` | → `{ user }` |
+| `PATCH /users/admin/reset-two-step/:userId` | For a lost app and lost backup codes (31 Dec 2026): two-step sign-in comes off, its secret and backup codes deleted, and every session of theirs, in one transaction (`services/system/twoFactor.js` `resetTwoFactorFor`) → `{ user }`; they sign in with their password, and staff set it up again for the admin pages. Already off → 400 `Two-step sign-in is already off on that account.` Logged as a user event; no email. |
 | `DELETE /users/admin/delete-user-by-id/:userId` | → `{ message, id }`. Their avatar files go first, then the account. |
 
 ### Contact forms
@@ -1587,6 +1607,7 @@ Shared, database-backed counters (`RateLimit` table, from NextDummy), keyed per 
 | Generic uploads (`presign-url` and `confirm-upload` together) | 20 per 15 min |
 | Contact form | 5 per 15 min |
 | Email sign-ins (`POST /api/auth/sign-in/email`) per address, from any IP; a sign-in that opens a session clears it (see "Accounts") | 10 per 15 min |
+| The admin routes (every `validateAdminRole` and `validateDeveloperRole` route), per signed-in user (`ADMIN_RATE_LIMIT`) | 600 per 15 min |
 | Member invites and sent trips (`POST …/members`, `POST /trips/:id/offers`) | 20 per hour |
 | Member invites and sent trips, per signed-in user (maps and trips together) | 25 per 24 hours |
 | New maps (`POST /maps`), per signed-in user | 20 per 24 hours |

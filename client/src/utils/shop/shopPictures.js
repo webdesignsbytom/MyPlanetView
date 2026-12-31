@@ -11,7 +11,7 @@ import postcard from '@/assets/shop/postcard.webp';
 
 export const SHOP_PICTURES = Object.freeze({
   'poster': Object.freeze({ url: poster, width: 700, height: 1000, rect: { x: 196, y: 284, width: 308, height: 434 } }),
-  'framed-black': Object.freeze({ url: framedBlack, width: 700, height: 1000, rect: { x: 205, y: 298, width: 284, height: 411 } }),
+  'framed-black': Object.freeze({ url: framedBlack, width: 700, height: 1000, rect: { x: 203, y: 290, width: 294, height: 422 } }),
   'framed-white': Object.freeze({ url: framedWhite, width: 700, height: 1000, rect: { x: 207, y: 291, width: 290, height: 420 } }),
   'framed-oak': Object.freeze({ url: framedOak, width: 700, height: 1000, rect: { x: 206, y: 299, width: 283, height: 410 } }),
   'canvas': Object.freeze({ url: canvas, width: 700, height: 1000, rect: { x: 130, y: 203, width: 442, height: 590 } }),

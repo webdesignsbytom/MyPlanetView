@@ -69,7 +69,7 @@ function cardsFor(audience) {
  * and the scenes their pictures are photographed from (components/dev/HouseCardScenes.jsx,
  * images/src/tools/house-card-pictures.mjs).
  */
-/** One card filling the whole window (`?frame=<card>`, and `&audience=`, and `&look=spread` for a feature's photo spread version): photographed in each advert box on the site. */
+/** One card filling the whole window (`?frame=<card>`, and `&audience=`, and `&look=first` for the first version of a feature that has a photo spread one): photographed in each advert box on the site. */
 function FramedCard({ house, audience, look = 'ticket' }) {
   const card = { house, founding: FOUNDING, audience, href: house === 'founding' ? houseCardHref('founding', { audience }) : houseCardHref(house, { mapId: 'demo', audience }), placement: 'GALLERY' };
   return (
@@ -83,7 +83,7 @@ function FramedCard({ house, audience, look = 'ticket' }) {
 function HouseCardLabPage() {
   const [params] = useSearchParams();
   const framed = params.get('frame');
-  if (framed && (HOUSE_CARDS[framed] || framed === 'founding')) return <FramedCard house={framed} audience={params.get('audience') || 'owner'} look={params.get('look') === 'spread' ? 'spread' : 'ticket'} />;
+  if (framed && (HOUSE_CARDS[framed] || framed === 'founding')) return <FramedCard house={framed} audience={params.get('audience') || 'owner'} look={params.get('look') === 'first' ? 'first' : 'ticket'} />;
   return <LabPage />;
 }
 

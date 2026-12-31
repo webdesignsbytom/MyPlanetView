@@ -86,27 +86,35 @@ import {
 import { COUNTRY_PAGES, HAS_COUNTRY_PAGES, loadCountryIndex, loadCountryPage } from '../countries/countryPages';
 import { continentsWithPages, guidePathOf } from '../countries/countryRoutes';
 import { HAS_MONTH_PAGES, MONTH_PAGES, loadMonthPage } from '../months/monthPages';
+// Stylesheets
+import { ensureFullSheet } from './fullSheet';
 
 // lazy() that renders straight away once its code is loaded (no loading screen)
-const lazyPage = (load) => {
+const lazyLoaded = (load) => {
   let loaded = null;
   const preload = () => load().then((module) => (loaded = module));
   const Page = lazy(() => (loaded ? { then: (resolve) => resolve(loaded) } : preload()));
   Page.preload = preload;
   return Page;
 };
+// A page of the app: its code and the full stylesheet arrive together (fullSheet.js)
+const lazyPage = (load) => lazyLoaded(() => Promise.all([load(), ensureFullSheet()]).then(([module]) => module));
+// A public page (pre-rendered, or the sign-in pages one step from one): drawn with the public pages'
+// stylesheet, which a build makes from the files these pages load. scripts/lib/publicPageFiles.mjs
+// finds the pages by their publicPage calls, so a page that isn't public never takes one.
+const publicPage = lazyLoaded;
 
 // Public pages
-export const AboutPage = lazyPage(() => import('@/pages/about/AboutPage'));
+export const AboutPage = publicPage(() => import('@/pages/about/AboutPage'));
 // Lazy since audit 2 (22 Dec 2026): in the first download, every page paid for its words. Its
 // FAQPage structured data is written at build time, so search is unaffected.
-export const FaqPage = lazyPage(() => import('@/pages/faq/FaqPage'));
-export const ContactPage = lazyPage(() => import('@/pages/contact/ContactPage'));
-export const PricingPage = lazyPage(() => import('@/pages/pricing/PricingPage'));
-export const DailyLandmarkPage = lazyPage(() => import('@/pages/daily/DailyLandmarkPage'));
-export const TermAndPoliciesPage = lazyPage(() => import('@/pages/policies/TermAndPoliciesPage'));
+export const FaqPage = publicPage(() => import('@/pages/faq/FaqPage'));
+export const ContactPage = publicPage(() => import('@/pages/contact/ContactPage'));
+export const PricingPage = publicPage(() => import('@/pages/pricing/PricingPage'));
+export const DailyLandmarkPage = publicPage(() => import('@/pages/daily/DailyLandmarkPage'));
+export const TermAndPoliciesPage = publicPage(() => import('@/pages/policies/TermAndPoliciesPage'));
 export const MaintenancePage = lazyPage(() => import('@/pages/maintenance/MaintenancePage'));
-export const Error404 = lazyPage(() => import('@/pages/error/Error404'));
+export const Error404 = publicPage(() => import('@/pages/error/Error404'));
 // Admin
 export const AdminDashboardPage = lazyPage(() => import('@/pages/admin/AdminDashboardPage'));
 export const ContactFormAdminPage = lazyPage(() => import('@/pages/contact/admin/ContactFormAdminPage'));
@@ -121,11 +129,11 @@ export const AdminCreatorsPage = lazyPage(() => import('@/pages/admin/AdminCreat
 export const AdminShopPage = lazyPage(() => import('@/pages/admin/AdminShopPage'));
 // Users
 export const AccountPage = lazyPage(() => import('@/pages/account/AccountPage'));
-export const LoginPage = lazyPage(() => import('@/users/login/LoginPage'));
-export const RegisterPage = lazyPage(() => import('@/users/register/RegisterPage'));
-export const VerifyEmailPage = lazyPage(() => import('@/users/verify/VerifyEmailPage'));
-export const ForgettenPasswordPage = lazyPage(() => import('@/users/password/ForgettenPasswordPage'));
-export const ResetLostPasswordPage = lazyPage(() => import('@/users/password/ResetLostPasswordPage'));
+export const LoginPage = publicPage(() => import('@/users/login/LoginPage'));
+export const RegisterPage = publicPage(() => import('@/users/register/RegisterPage'));
+export const VerifyEmailPage = publicPage(() => import('@/users/verify/VerifyEmailPage'));
+export const ForgettenPasswordPage = publicPage(() => import('@/users/password/ForgettenPasswordPage'));
+export const ResetLostPasswordPage = publicPage(() => import('@/users/password/ResetLostPasswordPage'));
 // The travel app (signed in, or a share link)
 export const MapPage = lazyPage(() => import('@/pages/map/MapPage'));
 export const TripPage = lazyPage(() => import('@/pages/trips/TripPage'));
@@ -196,7 +204,7 @@ const withContent = (loadPage, loadContent, prop) => () =>
   }));
 
 export const CountriesIndexPage = HAS_COUNTRY_PAGES
-  ? lazyPage(withContent(() => import('@/pages/countries/CountriesIndexPage'), loadCountryIndex, 'pages'))
+  ? publicPage(withContent(() => import('@/pages/countries/CountriesIndexPage'), loadCountryIndex, 'pages'))
   : null;
 // A page per continent with guides (/travel/europe; 26 Dec 2026, the user's wish), with that
 // continent's rows of the index
@@ -204,7 +212,7 @@ export const CONTINENT_GUIDE_PAGES = HAS_COUNTRY_PAGES
   ? continentsWithPages(COUNTRY_PAGES).map((continent) => ({
       continent,
       path: continentPagePath(continent),
-      Page: lazyPage(
+      Page: publicPage(
         withContent(
           () => import('@/pages/countries/ContinentPage'),
           () => loadCountryIndex().then((rows) => rows.filter((row) => row.continentSlug === continent)),
@@ -217,7 +225,7 @@ export const COUNTRY_GUIDE_PAGES = HAS_COUNTRY_PAGES
   ? COUNTRY_PAGES.map((page) => ({
       slug: page.slug,
       path: guidePathOf(page),
-      Page: lazyPage(withContent(() => import('@/pages/countries/CountryPage'), () => loadCountryPage(page.slug), 'page')),
+      Page: publicPage(withContent(() => import('@/pages/countries/CountryPage'), () => loadCountryPage(page.slug), 'page')),
     }))
   : [];
 
@@ -227,7 +235,7 @@ export const MONTH_GUIDE_PAGES = HAS_MONTH_PAGES
   ? MONTH_PAGES.map(({ slug }) => ({
       slug,
       path: monthPagePath(slug),
-      Page: lazyPage(withContent(() => import('@/pages/months/MonthPage'), () => loadMonthPage(slug), 'page')),
+      Page: publicPage(withContent(() => import('@/pages/months/MonthPage'), () => loadMonthPage(slug), 'page')),
     }))
   : [];
 

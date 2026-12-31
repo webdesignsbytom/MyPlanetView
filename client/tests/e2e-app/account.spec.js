@@ -57,7 +57,7 @@ test.describe('The account page', () => {
     const [button, form] = await Promise.all([password.getByRole('button', { name: 'Change password' }).boundingBox(), password.locator('form').boundingBox()]);
     expect(button.width).toBeLessThan(form.width - 40);
     // Each card has its icon beside its title
-    await expect(page.locator('[data-account-section] [data-section-icon]')).toHaveCount(12);
+    await expect(page.locator('[data-account-section] [data-section-icon]')).toHaveCount(13);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
@@ -118,7 +118,7 @@ test.describe('The account page', () => {
     // The first group's cards say "Your" (21 Dec 2026, the user's wish), the index "You"
     await expect(card(page, 'Profile').locator('[data-account-kicker]')).toHaveText('Your');
     await expect(strip.locator('[data-account-blurb]')).toHaveText('Your travel class, your maps and how you pay.');
-    await expect(page.locator('[data-account-header-strip]')).toHaveCount(12);
+    await expect(page.locator('[data-account-header-strip]')).toHaveCount(13);
     const [stripColour, cardColour] = await Promise.all([
       strip.evaluate((el) => getComputedStyle(el).backgroundColor),
       plan.evaluate((el) => getComputedStyle(el).backgroundColor),

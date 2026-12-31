@@ -78,8 +78,11 @@ describe('HouseCardTile', () => {
 
   // 31 Dec 2026, the user: "i cant have every set the same"
   it('fills its box with each feature\'s own look', () => {
-    const looks = { dailyGame: 'game-fill', challenges: 'challenge-fill', passport: 'passport-fill', bucketList: 'house-bucket', trips: 'trip-fill', ownMap: 'own-map-fill' };
+    const looks = { dailyGame: 'game-fill', challenges: 'challenge-fill', passport: 'passport-fill', bucketList: 'house-bucket', trips: 'house-spread', ownMap: 'house-spread' };
     for (const [key, look] of Object.entries(looks)) expect(linkOf(key, { fill: true }).className).toContain(look);
+    // The trips' and the map's first versions, kept for /dev/house-cards (`look` 'first')
+    expect(linkOf('trips', { fill: true, look: 'first' }).className).toContain('trip-fill');
+    expect(linkOf('ownMap', { fill: true, look: 'first' }).className).toContain('own-map-fill');
     // Not filling a box, each keeps its own look
     expect(linkOf('challenges').className).not.toContain('challenge-fill');
   });
@@ -101,6 +104,17 @@ describe('HouseCardTile', () => {
     const link = linkOf('shopCanvas', { fill: true });
     expect(link.className).toContain('house-fill');
     expect(link.querySelector('[data-house-price]')).toBeNull();
+  });
+
+  // 31 Dec 2026, the user: "can you remove the white squares behind the products in the shop adverts?"
+  it('draws a shop card\'s product with nothing round it: no white frame, its photo with the white taken out', () => {
+    for (const [key, product, cutout] of [['shopFramed', 'framed-poster', 'cutout-framed-black'], ['shopCanvas', 'canvas', 'cutout-canvas'], ['shopMug', 'mug', 'cutout-mug']]) {
+      const photo = linkOf(key).querySelector(`[data-house-product="${product}"]`);
+      expect(photo.className).not.toContain('border');
+      expect(photo.className).not.toContain('shadow-lift');
+      expect(photo.querySelector('img').getAttribute('src')).toContain(cutout);
+      expect(photo.querySelector('img').className).not.toContain('mix-blend-multiply');
+    }
   });
 
   it('keeps a shop card\'s navy banner where it isn\'t filling a box', () => {

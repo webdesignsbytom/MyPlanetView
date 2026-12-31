@@ -220,9 +220,9 @@ describe('HouseCardTile filling a box with making a map of your own', () => {
       </AuthContext.Provider>,
     ).container.querySelector('a[data-house-card="ownMap"]');
 
-  it('draws it as the map itself where it fills a box, and the navy banner where it doesn’t', () => {
+  it('draws it as the map itself where its first version fills a box, and the navy banner where it doesn’t', () => {
     measure({ width: 560, height: 760 });
-    const filled = draw({ fill: true, audience: 'visitor' });
+    const filled = draw({ fill: true, audience: 'visitor', look: 'first' });
     expect(filled.className).toContain('own-map-fill');
     expect(filled.getAttribute('data-house-look')).toBe('map');
     expect(filled.querySelector('[data-fill-cta]').textContent).toBe('Make your free map');
@@ -232,8 +232,10 @@ describe('HouseCardTile filling a box with making a map of your own', () => {
     expect(banner.querySelector('[data-house-picture]')).not.toBeNull();
   });
 
-  // 31 Dec 2026, the user: "we only had finished designs for the adverts that were in the main folder"
-  it('isn’t dealt into the boxes until the user says', () => {
-    expect(HOUSE_FILL_CARDS).not.toContain('ownMap');
+  // 31 Dec 2026, the user, of its photo spread version (HouseSpreadFill): "ok these look great. use these"
+  it('is dealt into the boxes in its photo spread version', () => {
+    measure({ width: 560, height: 760 });
+    expect(HOUSE_FILL_CARDS).toContain('ownMap');
+    expect(draw({ fill: true, audience: 'visitor' }).getAttribute('data-house-look')).toBe('spread');
   });
 });

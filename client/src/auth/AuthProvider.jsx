@@ -19,6 +19,11 @@ import {
   DELETE_ACCOUNT_API,
   CHANGE_OR_ADD_AVATAR_API,
   REMOVE_AVATAR_API,
+  TWO_STEP_BACKUP_CODE_API,
+  TWO_STEP_CODE_API,
+  TWO_STEP_NEW_BACKUP_CODES_API,
+  TWO_STEP_START_API,
+  TWO_STEP_STOP_API,
 } from '@/utils/constants/apiRoutes';
 import { HOME_PAGE_URL } from '@/utils/constants/routes';
 // Utils
@@ -112,10 +117,16 @@ export function AuthProvider({ children }) {
     }
   }
 
-  // rememberMe false = session ends when the browser closes
+  // rememberMe false = session ends when the browser closes. With two-step sign-in on, the
+  // password opens no session yet: `{ ok: false, twoStep: true }`, and the code comes next
+  // (verifyTwoStep)
   async function login(email, password, rememberMe = true) {
     try {
-      await client.post(LOGIN_EMAIL_API, { email, password, rememberMe }, true);
+      const res = await client.post(LOGIN_EMAIL_API, { email, password, rememberMe }, true);
+      if (res?.data?.twoFactorRedirect) {
+        setLoading(false);
+        return { ok: false, twoStep: true };
+      }
       const result = await refresh();
       // Counted after consent only, nothing about who (utils/analytics/siteActions.js)
       if (result?.ok) trackLogin();
@@ -124,6 +135,58 @@ export function AuthProvider({ children }) {
       clearUser();
       setLoading(false);
       return fail(e, 'Unable to sign in.');
+    }
+  }
+
+  // A two-step sign-in's second step: the app's code, or one of the backup codes (each works once)
+  async function verifyTwoStep(code, { backup = false } = {}) {
+    try {
+      await client.post(backup ? TWO_STEP_BACKUP_CODE_API : TWO_STEP_CODE_API, { code: String(code).trim() }, true);
+      const result = await refresh();
+      if (result?.ok) trackLogin();
+      return result;
+    } catch (e) {
+      return fail(e, 'That code didn’t work. Please try again.');
+    }
+  }
+
+  // Two-step sign-in on the account page: setting the app up (the password, then the app's link
+  // and the backup codes to keep), its first code to confirm it, new backup codes, turning it off
+  async function startTwoStep(password) {
+    try {
+      const res = await client.post(TWO_STEP_START_API, { password }, true);
+      return { ok: true, totpURI: res?.data?.totpURI, backupCodes: res?.data?.backupCodes ?? [] };
+    } catch (e) {
+      return fail(e, 'Unable to start setting up two-step sign-in.');
+    }
+  }
+
+  async function confirmTwoStep(code) {
+    try {
+      await client.post(TWO_STEP_CODE_API, { code: String(code).trim() }, true);
+      await refresh({ silent: true });
+      return { ok: true };
+    } catch (e) {
+      return fail(e, 'That code didn’t work. Please try again.');
+    }
+  }
+
+  async function renewBackupCodes(password) {
+    try {
+      const res = await client.post(TWO_STEP_NEW_BACKUP_CODES_API, { password }, true);
+      return { ok: true, backupCodes: res?.data?.backupCodes ?? [] };
+    } catch (e) {
+      return fail(e, 'Unable to make new backup codes.');
+    }
+  }
+
+  async function stopTwoStep(password) {
+    try {
+      await client.post(TWO_STEP_STOP_API, { password }, true);
+      await refresh({ silent: true });
+      return { ok: true };
+    } catch (e) {
+      return fail(e, 'Unable to turn off two-step sign-in.');
     }
   }
 
@@ -325,6 +388,11 @@ export function AuthProvider({ children }) {
       isAuthenticated,
       refresh,
       login,
+      verifyTwoStep,
+      startTwoStep,
+      confirmTwoStep,
+      renewBackupCodes,
+      stopTwoStep,
       register,
       resetPassword,
       verifyEmail,

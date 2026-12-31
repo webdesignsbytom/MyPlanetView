@@ -4,11 +4,12 @@
 // handlers/account.js; the free days are a trial on the first paid Checkout (handlers/billing.js).
 import { fail, nothingToChange, ok, route } from '../mockAdapter';
 import { getDb, me, newId, session } from '../store';
+import { adminRefusalMessage, isAdminSession } from '../staffAccounts';
 import { PROMO_MESSAGES, parsePromoCodeInput, promoCodeView, usablePromoCode } from '../promoCodes';
 import { codeTrialDays } from '@/utils/plans/promoCodes';
 
-const isAdmin = () => session.signedIn && ['ADMIN', 'DEVELOPER'].includes(me().role);
-const forbidden = () => (session.signedIn ? fail(403, 'Admins only.') : fail(401, 'No valid session. Please sign in.'));
+const isAdmin = isAdminSession;
+const forbidden = () => (session.signedIn ? fail(403, adminRefusalMessage()) : fail(401, 'No valid session. Please sign in.'));
 // As the server's withCreator: the creator's address as their account's id
 function withCreator({ creatorEmail, ...data }) {
   if (creatorEmail === undefined) return { data };

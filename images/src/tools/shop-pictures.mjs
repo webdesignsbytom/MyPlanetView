@@ -21,10 +21,12 @@ const outDir = resolve(root, 'client/src/assets/shop');
 const listFile = resolve(root, 'client/src/utils/shop/shopPictures.js');
 const CDN = 'https://files.cdn.printful.com/products';
 
-// name -> Printful's photo, and where the print goes on it (pixels of the 700 × 1000 photo)
+// name -> Printful's photo, and where the print goes on it (pixels of the 700 × 1000 photo). The
+// black frame's, the frame's whole opening, measured again on 31 Dec 2026 (the user, of the shop's
+// advert: "got a white line down the left side": the print stopped 2 pixels short of it)
 const PICTURES = [
   { name: 'poster', url: `${CDN}/268/19516_1714721610.jpg`, rect: { x: 196, y: 284, width: 308, height: 434 } },
-  { name: 'framed-black', url: `${CDN}/304/19643_1714721491.jpg`, rect: { x: 205, y: 298, width: 284, height: 411 } },
+  { name: 'framed-black', url: `${CDN}/304/19643_1714721491.jpg`, rect: { x: 203, y: 290, width: 294, height: 422 } },
   { name: 'framed-white', url: `${CDN}/304/19648_1714721520.jpg`, rect: { x: 207, y: 291, width: 290, height: 420 } },
   { name: 'framed-oak', url: `${CDN}/304/19653_1714721509.jpg`, rect: { x: 206, y: 299, width: 283, height: 410 } },
   { name: 'canvas', url: `${CDN}/3/5_1712914884.jpg`, rect: { x: 130, y: 203, width: 442, height: 590 } },

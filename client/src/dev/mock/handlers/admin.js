@@ -6,7 +6,8 @@ import { CONTACT_IMAGE_MAX_AGE_MS, UPLOAD_IMAGE_EXTENSIONS, mockUpload } from '.
 import { mockGiftView, mockOverview, mockReferralView } from '../adminOverview';
 import { signupFunnelRows, signupSourcesView } from '../signupSources';
 import { mockPriceNumbers } from '../priceNumbers';
-import { STAFF_MESSAGES, staffRefusal } from '../staffAccounts';
+import { clearTwoStep, twoStepOf, TWO_STEP_MESSAGES } from '../twoStep';
+import { STAFF_MESSAGES, adminRefusalMessage, isAdminSession, isDeveloperSession, staffRefusal } from '../staffAccounts';
 import { clamp } from '../../../utils/functions/numbers.js';
 import { tidyEmail } from '../../../utils/functions/email.js';
 
@@ -25,10 +26,15 @@ function usableContactImage(key) {
   return !getDb().contactForms.some((c) => c.imageKey === key);
 }
 
-const isAdmin = () => session.signedIn && ['ADMIN', 'DEVELOPER'].includes(me().role);
-const isDeveloper = () => session.signedIn && me().role === 'DEVELOPER';
-const forbidden = () => (session.signedIn ? fail(403, 'Admins only.') : fail(401, 'No valid session. Please sign in.'));
-const adminUser = ({ id, name, email, emailVerified, role, isActive, image, createdAt, updatedAt }) => ({ id, name, email, emailVerified, role, isActive, image, createdAt, updatedAt });
+const isAdmin = isAdminSession;
+const isDeveloper = isDeveloperSession;
+const forbidden = () => (session.signedIn ? fail(403, adminRefusalMessage()) : fail(401, 'No valid session. Please sign in.'));
+const adminUser = (user) => {
+  const { id, name, email, emailVerified, role, isActive, image, createdAt, updatedAt } = user;
+  return { id, name, email, emailVerified, role, isActive, image, createdAt, updatedAt, twoFactorEnabled: twoStepOf(user).on };
+};
+// The server's EVENT_MESSAGES.cannotActOnSelf
+const CANNOT_ACT_ON_SELF = "You can't change your own role or status, or delete yourself, from the admin panel.";
 const person = (id) => {
   const u = getDb().users.find((x) => x.id === id);
   return u ? { id: u.id, name: u.name, email: u.email } : null;
@@ -92,6 +98,20 @@ export function registerAdminRoutes() {
     if (body.newRole === 'DEVELOPER' && me().role !== 'DEVELOPER') return fail(403, 'Only a developer can grant developer.');
     if (body.newRole === 'ADMIN' && me().role !== 'DEVELOPER') return fail(403, STAFF_MESSAGES.adminRoleRestricted);
     user.role = body.newRole;
+    return ok({ user: adminUser(user) });
+  });
+  // Two-step sign-in taken off an account whose app and backup codes are lost (31 Dec 2026): staff
+  // accounts are a developer's, as every other staff change; they're signed out everywhere
+  // (nothing to do here, as mock mode is one person)
+  route('PATCH', '/api/users/admin/reset-two-step/:userId', ({ params }) => {
+    if (!isAdmin()) return forbidden();
+    const user = getDb().users.find((u) => u.id === params.userId);
+    if (!user) return fail(404, 'User not found.');
+    if (user.id === me().id) return fail(403, CANNOT_ACT_ON_SELF);
+    const refusal = staffRefusal(user, me());
+    if (refusal) return fail(403, refusal);
+    if (!twoStepOf(user).on) return fail(400, TWO_STEP_MESSAGES.twoStepAlreadyOff);
+    clearTwoStep(user);
     return ok({ user: adminUser(user) });
   });
   for (const [path, isActive] of [['deactivate-user', false], ['reactivate-user', true]]) {

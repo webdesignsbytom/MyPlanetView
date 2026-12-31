@@ -54,9 +54,11 @@ const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[co
 // refunded goes back; an invite's free month comes once the friend's 14 days are over (docs/API.md "Refunds")
 // 1.29.0 (29 Dec 2026): our own cards in every card's place no partner offer fills, a slideshow's
 // end too, and on maps shared with you: our plans, deals and what the site can do (utils/plans/houseCards.js)
+// 1.30.0 (31 Dec 2026): two-step sign-in, its authenticator app's key and backup codes kept
+// encrypted (docs/API.md "Two-step sign-in")
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-29',
-  version: '1.29.0',
+  lastUpdated: '2026-12-31',
+  version: '1.30.0',
 };
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
@@ -374,7 +376,7 @@ export const PrivacySectionsArray = [
     title: 'What we store',
     group: 'policies',
     content: [
-      'Your account: your name, email address and a securely hashed password.',
+      'Your account: your name, email address and a securely hashed password, and, if you turn on two-step sign-in, the key your authenticator app shares with us and your backup codes, both stored encrypted.',
       'Your maps: the countries you mark, your trips and their stops, and the travellers on each map (names, and optionally a birth country, home, favourite country and date of birth). A date of birth is seen only by the map’s owner and its editors, never through a share link, and is used only to show how much of that person’s life they have spent travelling.',
       'Your photos: the files you upload, their captions, the date each was taken and, where your phone saved it, the place it was taken.',
       'Flights you log: the two airports, the day, the airline and the flight number. A boarding pass’s barcode is read in your own browser and only those details are sent to us, never the pass itself or the name on it.',

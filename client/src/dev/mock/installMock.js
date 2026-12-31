@@ -13,6 +13,7 @@ import { installOfferClickInterceptor } from './offerClicks';
 import { loadStore, setMockRole } from './store';
 import MockBadge from './MockBadge';
 import { registerAccountRoutes } from './handlers/account';
+import { registerTwoStepRoutes } from './handlers/twoStep';
 import { registerMapRoutes } from './handlers/maps';
 import { registerTripRoutes } from './handlers/trips';
 import { registerPhotoRoutes } from './handlers/photos';
@@ -58,6 +59,7 @@ export function installMock() {
 
   loadStore();
   registerAccountRoutes();
+  registerTwoStepRoutes();
   registerMapRoutes();
   registerCountryMapRoutes();
   registerTripRoutes();

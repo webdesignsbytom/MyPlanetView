@@ -5,6 +5,7 @@ import { vi } from 'vitest';
 import { mockAdapter } from '@/dev/mock/mockAdapter';
 import { getDb, loadStore, resetStore, session } from '@/dev/mock/store';
 import { registerAccountRoutes } from '@/dev/mock/handlers/account';
+import { registerTwoStepRoutes } from '@/dev/mock/handlers/twoStep';
 import { registerMapRoutes } from '@/dev/mock/handlers/maps';
 import { registerTripRoutes } from '@/dev/mock/handlers/trips';
 import { registerPhotoRoutes } from '@/dev/mock/handlers/photos';
@@ -66,6 +67,7 @@ export function registerAllRoutes() {
   if (registered) return;
   registered = true;
   registerAccountRoutes();
+  registerTwoStepRoutes();
   registerMapRoutes();
   registerCountryMapRoutes();
   registerTripRoutes();
@@ -112,6 +114,8 @@ export function freshStore() {
   session.blobs.clear();
   session.presigned.clear();
   session.signInTries.clear();
+  session.twoStepPending = false;
+  session.twoStepVerified = true;
   if (session.blobSizes) session.blobSizes.clear();
   // loadStore alone keeps the store already in memory when nothing is saved (a page loads
   // the module once), so the seed is saved first and loaded back, as a fresh page would

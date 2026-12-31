@@ -27,6 +27,10 @@ import { helmetData } from './src/utils/data/helmetData.js';
 // Country guides: the content files as virtual modules (drafts on the dev server only)
 import { countryPagesPlugin, publishedCountryRoutes } from './scripts/country-pages.mjs';
 import { monthPagesPlugin, publishedMonthRoutes } from './scripts/month-pages.mjs';
+// A build's Tailwind skips the /dev labs and mock mode, which never ship
+import { shippedTailwindSources } from './scripts/lib/shippedTailwindSources.mjs';
+// A build's two stylesheets: the public pages' own and the full one (scripts/lib/siteSheets.mjs)
+import { siteSheets } from './scripts/lib/siteSheets.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -259,6 +263,8 @@ export default defineConfig({
   plugins: [
     react(),
     requireProductionBuild(),
+    shippedTailwindSources(),
+    siteSheets(),
     countryPagesPlugin(),
     // "Where to go in <month>": the checked month files, from the checked guides
     monthPagesPlugin(),

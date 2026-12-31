@@ -149,6 +149,11 @@ The red poster frame (brass corner protectors like an old steamer trunk's, the n
 ## Accounts
 
 - **Sign-in:** better-auth with email and password. Roles are `USER`, `ADMIN` and `DEVELOPER`; admin pages check the role on the server.
+- **Two-step sign-in** (31 Dec 2026, the user's yes to the audit's SEC-3): a code from an authenticator app after the password. Offered to everyone, required for staff, who need it for the admin pages and can't turn it off; lost apps are reset from the admin users page (staff accounts by a developer). Why these choices:
+  - **An app only, never codes by email or text:** an email code is only as safe as the inbox the password reset already goes to, and texts cost money and can be taken over with the phone number.
+  - **No "trust this browser":** every sign-in asks, as staff accounts reach everyone's data.
+  - **Backup codes shown once**, when it's set up or renewed, to save as a file or copy into a password manager; ten, each good once.
+  - **The look:** the sign-in card's second step is the same form (the code field, Verify, "Use a backup code instead", "Start again with your password"); the account page's card follows the page's own parts (the status as a rubber stamp, rows with their button on the right, the set-up as three numbered parts); the QR code is black on the photos' white in both modes, as every app reads that, drawn as an SVG with no image file; staff without it see one card in the 404 page's look in place of the admin page, with the way on.
 - **Age.** Accounts are for people aged 13 and over; 13 to 17 year olds need a parent's or guardian's permission, so teenagers can be editors on a family map. Sign-up's terms box, unticked, also confirms the age (16 Nov 2026). Younger children are travellers without a login. The terms' "Children on a map" section and the privacy policy's "Children" section say so.
 - **Group types.** At sign-up the user picks who the map is for: **solo**, **couple** or **family**. That creates their default map.
 - **Travellers.** The people a map is for are its **travellers**: the solo traveller, both halves of a couple, every member of a family.
