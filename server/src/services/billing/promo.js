@@ -8,6 +8,8 @@
 import { normalisePromoCode, promoCodeUsable, promoTrialDays } from '../../utils/promoCodes.js';
 import { claimPromoCodeInDB, countPromoUses, findProfilePromo, findPromoCodeByCode, giveLifetimePlanInDB } from '../../domain/promoCodes.js';
 import { FOR_LIFE_ENDS_AT } from '../../utils/promoCodes.js';
+import { runAfterResponse } from '../../utils/background.js';
+import { syncExtraMapsPrice } from './extraMapsPrice.js';
 
 /** A code that a new account may sign up with now, or null. */
 export async function usablePromoCode(value, now = new Date()) {
@@ -46,11 +48,14 @@ export async function giveLifetimePlan(userId) {
   const promo = profile?.promoCode;
   if (!promo?.freePlan) return false;
   const reason = `Promo code ${promo.code}, for life`;
-  return giveLifetimePlanInDB({
+  const given = await giveLifetimePlanInDB({
     promoCodeId: promo.id,
     maxUses: promo.maxUses,
     grant: { userId, plan: promo.freePlan, endsAt: FOR_LIFE_ENDS_AT, reason, grantedById: promo.createdById ?? null },
   });
+  // Extra maps they pay for move to the plan's price (docs/API.md "An extra map's price")
+  if (given) runAfterResponse(syncExtraMapsPrice(userId));
+  return given;
 }
 
 /**

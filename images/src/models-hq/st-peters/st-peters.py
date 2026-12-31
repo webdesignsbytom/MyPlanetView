@@ -13,11 +13,13 @@
 # columns deep of Tuscan columns under the entablature and the balustrade of saints, the pavilions at their ends with their
 # pediments, and the straight wings running to the front. The square: the obelisk on its pedestal with its lions and cross,
 # the two fountains, the sampietrini laid with travertine bands raised from the obelisk, the meridian's roundels and the rose
-# of the winds; St Peter and St Paul at the foot of the steps; a crowd. Round it: the Apostolic Palace round its courtyard
-# and the Sistine Chapel on the right, a palazzo of the Borgo beyond the right arm, Via della Conciliazione's obelisk lamps at
-# the front, the Palazzo del Sant'Uffizio and the Teutonic College on the left, the Sacristy with its dome, all palazzi in
-# ochre and cream under tiled roofs, and the Vatican Gardens behind and to the side with umbrella pines and clumps of trees.
-# The statues are the scanned St John of Nepomuk (_sources/nepomuk/, CC0) in travertine.
+# of the winds; St Peter and St Paul at the foot of the steps; a crowd. Round it, Rome and no green: the Apostolic Palace
+# round its courtyard and the Sistine Chapel on the right, the Borgo's palazzi along the front rim, two framing the start of
+# Via della Conciliazione with its obelisk lamps, the Palazzo del Sant'Uffizio and the Teutonic College on the left, the
+# Sacristy with its dome, and blocks of ochre, cream and terracotta palazzi packed round paved courtyards, with shutters,
+# tiled roofs in courses, chimneys and roof terraces, in a grid of narrow streets with two small piazzas and their
+# fountains, parked cars, lamps and people. The statues are the scanned St John of Nepomuk (_sources/nepomuk/, CC0)
+# in travertine.
 # Run: blender -b --factory-startup -P st-peters.py -- st-peters-1024.png 1024 st-peters.blend [samples]
 import itertools, math, os, random, sys, time
 sys.dont_write_bytecode = True
@@ -82,16 +84,18 @@ ROLES = {
     'water': material('spWater', '#5f9db7', 0.12, vary='#6eaac2', vary_scale=1.0 / (2.0 * S), coat=0.5),
     'spray': material('spSpray', '#e8f1f4', 0.35),
     'iron': material('spIron', '#3b3e42', 0.5, metallic=0.4),
-    'hedge': material('spHedge', '#3f6c36', 0.85, vary='#365e2f', vary_scale=1.0 / (2.0 * S), bump=0.4, bump_scale=1.0 / (0.3 * S)),
-    'pine': material('spPine', '#4a7339', 0.85, vary='#3e6430', vary_scale=1.0 / (3.0 * S), bump=0.4, bump_scale=1.0 / (0.4 * S)),
-    'leaf': M['leaf'], 'leafDark': M['leafDark'],
+    'terra': stone('spTerra', '#cc8058', '#ba7049', '#c47852', 6.0, 3.0),
+    'shutter': plain('spShutter', '#5b6a48', '#515f40'),
+    'carWhite': material('spCarWhite', '#e6e7e4', 0.3, coat=0.5),
+    'carSilver': material('spCarSilver', '#a7abb0', 0.3, metallic=0.5),
+    'carBlue': material('spCarBlue', '#34507a', 0.3, coat=0.5),
+    'carBlack': material('spCarBlack', '#2d3034', 0.3, coat=0.5),
     'lampGlass': material('spLampGlass', '#f5e8bb', 0.4),
     'statue': plain('spStatue', '#e3d9c3', '#d5cab2', bump=0.1),
 }
 COBBLE = material('spCobble', '#8e8981', 0.86, vary='#7d7871', vary_scale=1.0 / (0.6 * S), bump=0.35, bump_scale=1.0 / (0.18 * S))
 STREET = stone('spStreet', '#b3aa9b', '#9a9182', '#aaa192', 1.4, 1.0)
 ROAD = material('spRoad', '#6f6c68', 0.85, vary='#666360', vary_scale=1.0 / (2.0 * S), bump=0.15, bump_scale=1.0 / (0.1 * S))
-GRAVEL = material('spGravel', '#d6c9ad', 0.9, vary='#c7b996', vary_scale=1.0 / (1.0 * S), bump=0.3, bump_scale=1.0 / (0.08 * S))
 
 _src = import_model('nepomuk', 'spFigure')
 stand_sourced(_src, cut=0.2, turn=0.0, height=S, z=0.0, mat=ROLES['statue'], report=False)
@@ -1050,21 +1054,10 @@ def wings():
             statue(x, y, 19.6, 4.4, 0.0 if s < 0 else math.pi)
 
 
-STREET_POLY = [(-220.0, -220.0), (220.0, -220.0), (220.0, 50.0), (84.0, 50.0), (80.0, 140.0), (30.0, 194.0),
-               (-30.0, 194.0), (-80.0, 140.0), (-84.0, -4.0), (-98.0, -58.0), (-102.0, -100.0), (-220.0, -100.0)]   # paved; the rest is lawn
-
-
-def inside_lawn(x, y):
-    inside = False
-    for (ax, ay), (bx, by) in zip(STREET_POLY, STREET_POLY[1:] + STREET_POLY[:1]):
-        if (ay > y) != (by > y) and x < ax + (y - ay) * (bx - ax) / (by - ay):
-            inside = not inside
-    return not inside
-
-
 def square():
     # the ground: the city's paving, the square's sampietrini, the road
-    slab('street', STREET, [PL.xy(x, y) for x, y in STREET_POLY], G - 0.003, G + 0.0004, margin=0.006)
+    slab('street', STREET, [PL.xy(x, y) for x, y in ((-220.0, -220.0), (220.0, -220.0), (220.0, 220.0), (-220.0, 220.0))], G - 0.003, G + 0.0004,
+         margin=0.006)                                                          # the whole tile paved: Rome, no lawn
     ov = [ept(ARMS[0][0] + (ARMS[1][1] + 2 * math.pi - ARMS[0][0]) * k / 120)[0] for k in range(121)]
     slab('square', COBBLE, [PL.xy(x, y) for x, y in ov + [wing_lines(1)[1], wing_lines(-1)[1]]], G - 0.003, G + 0.0009, margin=0.006)
     slab('road', ROAD, [PL.xy(x, y) for x, y in ((-22.0, -146.0), (-22.0, -220.0), (22.0, -220.0), (22.0, -146.0))], G - 0.003, G + 0.0007, margin=0.006)
@@ -1141,10 +1134,11 @@ def square():
 
 
 # ------------------------------------------------------------------ Rome round it
-def palazzo(x0, y0, x1, y1, floors, wall, roof='tile', storey=4.4, ground=5.0, rusticated=True, altana=False, a=0.0):
+def palazzo(x0, y0, x1, y1, floors, wall, roof='tile', storey=4.4, ground=5.0, rusticated=True, altana=False, a=0.0, shutters=False,
+            terrace=False):
     """A Roman palazzo: its ground floor banded with arched doors and windows, the piano nobile's windows under pediments, the
-    upper windows in frames, string courses, a cornice on brackets, and a low hipped roof of tiles in courses; turned by a
-    (radians) about its middle."""
+    upper windows in frames, string courses, a cornice on brackets, and a low hipped roof of tiles in courses, or a paved roof
+    terrace behind the parapet; open shutters beside the upper windows if asked; turned by a (radians) about its middle."""
     h = ground + storey * (floors - 1) + 1.2
     mx, my, ca, sa = (x0 + x1) / 2, (y0 + y1) / 2, math.cos(a), math.sin(a)
 
@@ -1169,9 +1163,15 @@ def palazzo(x0, y0, x1, y1, floors, wall, roof='tile', storey=4.4, ground=5.0, r
                 for fl in range(1, floors):
                     z = ground + storey * (fl - 1) + 0.9
                     if fl == 1:
-                        win(f, u, z, 1.6, 2.7, fw=0.32, hd='tri' if i % 2 == 0 else 'seg')
+                        ww, wh, wf = 1.6, 2.7, 0.32
+                        win(f, u, z, ww, wh, fw=wf, hd='tri' if i % 2 == 0 else 'seg')
                     else:
-                        win(f, u, z, 1.5, 2.3 if fl < floors - 1 else 1.9, fw=0.28, sill=True)
+                        ww, wh, wf = 1.5, 2.3 if fl < floors - 1 else 1.9, 0.28
+                        win(f, u, z, ww, wh, fw=wf, sill=True)
+                    if shutters:                                                    # the shutters folded back against the wall
+                        for e in (-1.0, 1.0):
+                            ua, ub = sorted((u + e * (ww / 2 + wf + 0.06), u + e * (ww / 2 + wf + 0.06 + 0.72)))
+                            f.prism('shutter', quad(ua, z, ub, z + wh), 0.03, 0.13)
             if rusticated:                                                                  # the ground floor's bands, broken round its openings
                 for j in (1, 2, 3):
                     zz = ground * j / 4
@@ -1188,24 +1188,29 @@ def palazzo(x0, y0, x1, y1, floors, wall, roof='tile', storey=4.4, ground=5.0, r
     K.band('trim', ring, ground + storey - 0.2, ground + storey + 0.1, 0.18)
     K.band('trim', ring, h - 1.0, h - 0.6, 0.35)
     K.band('trim', ring, h - 0.6, h, 0.8)
-    rise = min(x1 - x0, y1 - y0) * 0.17
-    hip_courses(roof, x0, y0, x1, y1, h - 0.05, rise, over=0.9, courses=6, tf=T)
-
     def sq(cx_, cy_, hw, hd):
         return [T(cx_ + dx, cy_ + dy) for dx, dy in ((-hw, -hd), (hw, -hd), (hw, hd), (-hw, hd))]
 
+    if terrace:                                                                     # a paved terrace behind the parapet
+        rise = 0.0
+        K.solid('roofTer', sq(mx, my, (x1 - x0) / 2 - 0.6, (y1 - y0) / 2 - 0.6), h - 0.9, h - 0.7)
+        altana = True
+    else:
+        rise = min(x1 - x0, y1 - y0) * 0.17
+        hip_courses(roof, x0, y0, x1, y1, h - 0.05, rise, over=0.9, courses=6, tf=T)
+
     for fx, fy in ((0.22, 0.3), (0.78, 0.62), (0.45, 0.8)):                           # chimneys with their caps, out of the slopes
         cx_, cy_ = x0 + (x1 - x0) * fx, y0 + (y1 - y0) * fy
-        K.solid(wall, sq(cx_, cy_, 0.6, 0.6), h, h + rise + 1.2)
+        K.solid(wall, sq(cx_, cy_, 0.6, 0.6), h - 0.75 if terrace else h, h + rise + 1.2)
         K.solid('trim', sq(cx_, cy_, 0.85, 0.85), h + rise + 1.2, h + rise + 1.55)
     if altana:
         ax_, ay_ = x0 + (x1 - x0) * 0.7, y0 + (y1 - y0) * 0.35
-        K.solid(wall, sq(ax_, ay_, 3.0, 2.5), h, h + rise + 3.2)
+        K.solid(wall, sq(ax_, ay_, 3.0, 2.5), h - 0.75 if terrace else h, h + rise + 3.2)
         hip_courses(roof, ax_ - 3.0, ay_ - 2.5, ax_ + 3.0, ay_ + 2.5, h + rise + 3.15, 1.2, over=0.5, courses=3, tf=T)
     return h
 
 
-KEEP = []                                       # the ground the buildings stand on, kept clear of trees
+KEEP = []                                       # the ground the buildings stand on, with a margin, kept clear for the streets
 
 
 def fit(x0, y0, x1, y1, margin=5.0, least=14.0):
@@ -1325,32 +1330,7 @@ def chapel_dome_big(cx, cy, z0, r=7.0):
     K.blob('gilt', cx, cy, top + 3.9, 0.32)
 
 
-# ------------------------------------------------------------------ the gardens
-TREES = []
-
-
-def pine(x, y, h, cr, seed):
-    """An umbrella pine: a tall leaning trunk forking under a broad flat crown of soft clumps."""
-    lr = random.Random(seed)
-    lx, ly = lr.uniform(-1.5, 1.5), lr.uniform(-1.5, 1.5)
-    tube(nm('pineTrunk'), M['trunk'], [PL.p(x, y, -0.2).to_tuple(), PL.p(x + 0.3 * lx, y + 0.3 * ly, 0.5 * h).to_tuple(),
-                                         PL.p(x + lx, y + ly, h - 1.2).to_tuple()], 0.4 * S)
-    CROWNS.append((PL.p(x + lx, y + ly, h + 0.4), cr * 0.34 * S, 0.42))
-    for j in range(10):
-        a, d = 2 * math.pi * j / 10 + lr.uniform(-0.2, 0.2), cr * lr.uniform(0.22, 0.36)
-        CROWNS.append((PL.p(x + lx + d * math.cos(a), y + ly + d * math.sin(a), h + lr.uniform(-0.5, 0.4)), cr * lr.uniform(0.17, 0.22) * S, 0.42))
-    TREES.append((x, y, cr * 0.6))
-
-
-def grove(spots, mat='leaf'):
-    for x, y, h, r in spots:
-        TREES.append((x, y, r))
-        tree(nm('tree'), *PL.xy(x, y), h=h * S, r=r * S, mat=mat)
-
-
-CROWNS = []
-
-
+# ------------------------------------------------------------------ the city round it
 def near_basilica(x, y, r):
     """Inside the basilica's plan, or within r of its walls."""
     poly = BODY + [(-57.5, 26.5), (-57.5, 11.0), (57.5, 11.0), (57.5, 26.5)]
@@ -1365,76 +1345,18 @@ def near_basilica(x, y, r):
     return inside
 
 
-def clear_of(x, y, r):
-    if PL.r(x, y) + r > PL.reach - 3.0:
-        return False
-    if any(x0 - r < x < x1 + r and y0 - r < y < y1 + r for x0, y0, x1, y1 in KEEP):
-        return False
-    return not near_basilica(x, y, r + 5.0)
-
-
-def gardens():
-    rng_ = random.Random(1626)
-    # gravel walks and box hedges through the lawns
-    walks = [[(-86.0, 8.0), (-128.0, 22.0), (-176.0, 34.0)], [(-86.0, 66.0), (-122.0, 76.0), (-150.0, 104.0)], [(-84.0, 150.0), (-108.0, 146.0), (-128.0, 128.0)],
-             [(86.0, 64.0), (128.0, 76.0), (170.0, 68.0)], [(84.0, 112.0), (118.0, 124.0)], [(46.0, 176.0), (72.0, 156.0)], [(-46.0, 176.0), (-72.0, 156.0)]]
-    j = 0
-    for pts in walks:
-        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-            L = math.hypot(bx - ax, by - ay)
-            px, py = -(by - ay) / L * 2.2, (bx - ax) / L * 2.2
-            slab(nm('walk'), GRAVEL, [PL.xy(ax - px, ay - py), PL.xy(bx - px, by - py), PL.xy(bx + px, by + py), PL.xy(ax + px, ay + py)],
-                 G - 0.003, G + 0.00022 + 0.000011 * j, margin=0.02, ground=False)      # each a hair higher than the last: no two tops on one level
-            j += 1
-    for x0, y0, x1, y1 in ((-150.0, 40.0, -104.0, 43.0), (-146.0, 50.0, -112.0, 53.0), (96.0, 90.0, 140.0, 93.0), (100.0, 100.0, 132.0, 103.0)):
-        if all(clear_of(x, y, 0.0) for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1))):
-            K.box('hedge', x0, y0, x1, y1, -0.1, 1.1)
-    # clumps of trees and umbrella pines, set close in groups with lawn and walks between them
-    centres = []
-    for zx0, zy0, zx1, zy1 in ((-180.0, -98.0, -86.0, 175.0), (84.0, 50.0, 180.0, 180.0), (-84.0, 140.0, 84.0, 195.0)):
-        gy = zy0 + 9.0
-        row = 0
-        while gy < zy1:
-            gx = zx0 + (11.0 if row % 2 else 0.0) + 5.0
-            while gx < zx1:
-                centres.append((gx + rng_.uniform(-5.0, 5.0), gy + rng_.uniform(-5.0, 5.0)))
-                gx += 22.0
-            gy += 19.0
-            row += 1
-    for k, (cx, cy) in enumerate(centres):
-        if k % 9 == 4:
-            continue                                            # a lawn left open here and there
-        if k % 3 == 0:
-            for j in range(3):
-                a = 2 * math.pi * j / 3 + rng_.uniform(-0.4, 0.4)
-                x, y, cr = cx + 7.5 * math.cos(a), cy + 7.5 * math.sin(a), rng_.uniform(8.0, 9.5)
-                if clear_of(x, y, cr * 0.6):
-                    pine(x, y, rng_.uniform(15.0, 18.0), cr, 400 + 3 * k + j)
-        else:
-            sp = []
-            for j in range(10):
-                a, d = rng_.uniform(0.0, 2 * math.pi), rng_.uniform(0.0, 10.0)
-                x, y, r = cx + d * math.cos(a), cy + d * math.sin(a), rng_.uniform(3.6, 4.8)
-                if clear_of(x, y, r) and all(math.hypot(x - q[0], y - q[1]) > 4.5 for q in sp):
-                    sp.append((x, y, rng_.uniform(9.5, 13.0), r))
-            grove(sp, 'leafDark' if k % 2 else 'leaf')
-    # trees into the gaps the clumps left, out to the base's edge
-    fill = []
-    for _ in range(4000):
-        zx0, zy0, zx1, zy1 = rng_.choice(((-185.0, -98.0, -86.0, 175.0), (84.0, 50.0, 185.0, 185.0)))
-        x, y, r = rng_.uniform(zx0, zx1), rng_.uniform(zy0, zy1), rng_.uniform(2.6, 4.4)
-        if not inside_lawn(x, y):
-            continue
-        if clear_of(x, y, r) and all(math.hypot(x - tx, y - ty) > 0.9 * (tr + r) for tx, ty, tr in TREES + fill):
-            fill.append((x, y, r))
-        if len(fill) >= 200:
-            break
-    grove([(x, y, rng_.uniform(2.4, 2.9) * r, r) for x, y, r in fill], 'leaf')
-
-
 def off_colonnade(x, y, r):
     """Clear of the colonnade's arms (and of the square between them)."""
     return (x / (A + 19.0 + r)) ** 2 + ((y - YO) / (B + 19.0 + r)) ** 2 > 1.0
+
+
+def in_keep(x, y, r=0.0):
+    return any(x0 - r < x < x1 + r and y0 - r < y < y1 + r for x0, y0, x1, y1 in KEEP)
+
+
+def on_street(x, y, r):
+    """Open paving: inside the base, clear of every building, the basilica and the colonnade."""
+    return PL.r(x, y) + r < PL.reach - 3.0 and not in_keep(x, y, r) and not near_basilica(x, y, r + 1.5) and off_colonnade(x, y, r)
 
 
 def lamp_post(x, y):
@@ -1443,25 +1365,149 @@ def lamp_post(x, y):
     K.blob('lampGlass', x, y, 4.75, 0.36, 1.3)
 
 
+CARS = []
+CAR_ROLES = ('carWhite', 'carSilver', 'carBlue', 'carBlack', 'carWhite', 'carSilver')
+
+
+def car(x, y, a, role):
+    """A parked car: its dark underside and tyres, the painted body, the glasshouse and the roof."""
+    K.turned_box('iron', x, y, 3.6, 1.6, 0.0, 0.45, a)
+    K.turned_box(role, x, y, 4.3, 1.8, 0.3, 1.05, a)
+    cx, cy = x - 0.25 * math.cos(a), y - 0.25 * math.sin(a)
+    K.turned_box('glass', cx, cy, 2.2, 1.62, 1.0, 1.48, a)
+    K.turned_box(role, cx, cy, 1.9, 1.5, 1.47, 1.55, a)
+    CARS.append((x, y))
+
+
+def blocked(x0, y0, x1, y1, gap=6.0):
+    """Too close to a building, the basilica or the colonnade for a street between them."""
+    if any(x0 < kx1 + gap - 2.0 and x1 > kx0 - gap + 2.0 and y0 < ky1 + gap - 2.0 and y1 > ky0 - gap + 2.0 for kx0, ky0, kx1, ky1 in KEEP):
+        return True
+    nx, ny = int((x1 - x0) / 3.0) + 2, int((y1 - y0) / 3.0) + 2
+    return any(near_basilica(x0 + (x1 - x0) * i / (nx - 1), y0 + (y1 - y0) * j / (ny - 1), gap)
+               or not off_colonnade(x0 + (x1 - x0) * i / (nx - 1), y0 + (y1 - y0) * j / (ny - 1), gap - 4.0)
+               for i in range(nx) for j in range(ny))
+
+
+PALETTE = ('ochre', 'cream', 'apricot', 'terra')
+BUILT = []                                      # the city's blocks, for the cars and lamps along them
+
+
+def city_block(x0, y0, x1, y1, rng):
+    """A block of palazzi: four wings round a paved courtyard when it is big enough, else two or three side by side, their
+    heights, colours and building lines each a little different."""
+    BUILT.append((x0, y0, x1, y1))
+    KEEP.append((x0 - 2.0, y0 - 2.0, x1 + 2.0, y1 + 2.0))
+    cols = rng.sample(PALETTE, 4)
+
+    def p(bx0, by0, bx1, by1, k, storey, ground):
+        palazzo(bx0, by0, bx1, by1, rng.choice((4, 5, 5, 6)), cols[k % 4], storey=storey, ground=ground, shutters=True,
+                terrace=rng.random() < 0.3, altana=rng.random() < 0.25)
+
+    w, d = x1 - x0, y1 - y0
+    if w >= 30.0 and d >= 28.0:
+        D = 11.0
+        p(x0, y0, x1, y0 + D, 0, 4.0, 4.8)
+        p(x0, y1 - D, x1, y1, 1, 4.2, 5.1)
+        p(x0 + 0.4, y0 + D - 0.6, x0 + D, y1 - D + 0.6, 2, 4.1, 4.95)
+        p(x1 - D, y0 + D - 0.6, x1 - 0.4, y1 - D + 0.6, 3, 4.3, 5.25)
+    elif w >= d:
+        n = max(1, min(3, round(w / 15.0)))
+        for i in range(n):
+            a, b = x0 + w * i / n - (0.4 if i else 0.0), x0 + w * (i + 1) / n
+            off = 0.35 if i % 2 else 0.0
+            p(a, y0 + off, b, y1 - off, i, 4.0 + 0.15 * i, 4.8 + 0.3 * i)
+    else:
+        n = max(1, min(3, round(d / 15.0)))
+        for i in range(n):
+            a, b = y0 + d * i / n - (0.4 if i else 0.0), y0 + d * (i + 1) / n
+            off = 0.35 if i % 2 else 0.0
+            p(x0 + off, a, x1 - off, b, i, 4.0 + 0.15 * i, 4.8 + 0.3 * i)
+
+
+def fountain(x, y):
+    """A piazza's fountain: a travertine basin, its water, the pier and bowl in the middle."""
+    lathe_bm(K.bm('trav2'), [(3.6, -0.2), (3.6, 0.75), (3.15, 0.75), (3.15, 0.3)], x, y, 32)
+    lathe_bm(K.bm('water'), [(3.2, 0.3), (3.2, 0.55), (0.65, 0.55)], x, y, 32)
+    lathe_bm(sm('trav'), [(0.7, 0.3), (0.7, 1.6), (1.3, 1.85), (1.4, 2.1), (0.35, 2.3), (0.25, 2.9), (0.4, 3.1)], x, y, 24)
+    K.blob('spray', x, y, 3.3, 0.35, 1.4)
+
+
+def city():
+    """Rome packed round the Vatican: blocks of palazzi in a grid of narrow streets, two small piazzas with fountains,
+    parked cars, lamps at the corners."""
+    rng = random.Random(2027)
+    KEEP.extend([(-71.0, -62.0, -40.0, 30.0), (40.0, -62.0, 71.0, 30.0)])      # the colonnade's wings
+    cells = []
+    for xs, ys in (([(-114.0, -80.0), (-156.0, -122.0), (-198.0, -164.0)],
+                    [(-100.0 + 38.0 * k, -70.0 + 38.0 * k) for k in range(8)]),
+                   ([(84.0, 118.0), (126.0, 160.0), (168.0, 202.0)], [(54.0 + 38.0 * k, 84.0 + 38.0 * k) for k in range(4)])):
+        cells += [(xa, ya, xb, yb) for xa, xb in xs for ya, yb in ys]
+    cells += [(56.0, 146.0, 80.0, 180.0), (-80.0, 146.0, -56.0, 180.0)]
+    piazzas = [(-156.0, -24.0, -122.0, 6.0), (126.0, 92.0, 160.0, 122.0)]
+    for c in cells:
+        if c in piazzas:
+            continue
+        b = fit(*c, margin=4.0, least=12.0)
+        if b and not blocked(*b):
+            city_block(*b, rng)
+            continue
+        x0, y0, x1, y1 = c                                                      # too big here: try its quarters
+        xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
+        for q in ((x0, y0, xm - 3.0, ym - 3.0), (xm + 3.0, y0, x1, ym - 3.0), (x0, ym + 3.0, xm - 3.0, y1), (xm + 3.0, ym + 3.0, x1, y1)):
+            b = fit(*q, margin=4.0, least=10.0)
+            if b and not blocked(*b):
+                city_block(*b, rng)
+    for x0, y0, x1, y1 in piazzas:
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        if on_street(cx, cy, 4.0):
+            fountain(cx, cy)
+            for dx, dy in ((-11.0, -9.0), (11.0, -9.0), (-11.0, 9.0), (11.0, 9.0)):
+                if on_street(cx + dx, cy + dy, 0.5):
+                    lamp_post(cx + dx, cy + dy)
+    rim_fill(rng)
+    # cars parked along the blocks, lamps at their corners
+    for x0, y0, x1, y1 in BUILT:
+        for (ax, ay), (bx, by), (nx, ny) in ((((x0, y0), (x1, y0), (0.0, -1.0))), (((x1, y0), (x1, y1), (1.0, 0.0))),
+                                             (((x1, y1), (x0, y1), (0.0, 1.0))), (((x0, y1), (x0, y0), (-1.0, 0.0)))):
+            L = math.hypot(bx - ax, by - ay)
+            a = math.atan2(by - ay, bx - ax)
+            for _ in range(rng.choice((0, 1, 1, 2))):
+                t = rng.uniform(0.15, 0.85)
+                x, y = ax + (bx - ax) * t + 2.1 * nx, ay + (by - ay) * t + 2.1 * ny
+                if on_street(x, y, 0.0) and all(math.hypot(x - cx, y - cy) > 5.0 for cx, cy in CARS):
+                    car(x, y, a + rng.choice((0.0, math.pi)), rng.choice(CAR_ROLES))
+        for x, y in ((x0 - 2.6, y0 - 2.6), (x1 + 2.6, y0 - 2.6), (x1 + 2.6, y1 + 2.6), (x0 - 2.6, y1 + 2.6)):
+            if rng.random() < 0.6 and on_street(x, y, 0.0) and all(math.hypot(x - cx, y - cy) > 3.0 for cx, cy in CARS):
+                lamp_post(x, y)
+
+
+def rim_fill(rng):
+    """Palazzi set along the base's edge wherever the city's grid left a strip of paving there."""
+    b = 0.0
+    while b < 360.0:
+        for w, d in ((22.0, 14.0), (17.0, 11.0), (13.0, 9.0)):
+            th = math.radians(b)
+            rc = math.sqrt((PL.reach - 4.0) ** 2 - (w / 2) ** 2) - d / 2
+            cx, cy = PL.ox + rc * math.cos(th), PL.oy + rc * math.sin(th)
+            tx, ty, nx, ny = -math.sin(th), math.cos(th), math.cos(th), math.sin(th)
+            pts = [(cx + tx * w * i / 10.0 + nx * d * j / 6.0, cy + ty * w * i / 10.0 + ny * d * j / 6.0) for i in range(-5, 6) for j in range(-3, 4)]
+            if all(not in_keep(x, y, 3.5) and not near_basilica(x, y, 6.0) and off_colonnade(x, y, 2.0) and (abs(x) > 30.0 or y > -130.0)
+                   for x, y in pts):
+                rim_block(b, w, d, rng.choice((4, 5, 6)), rng.choice(PALETTE), storey=rng.choice((4.0, 4.2)), ground=rng.choice((4.8, 5.1)),
+                          shutters=True, terrace=rng.random() < 0.3)
+                b += math.degrees((w + 7.0) / rc)
+                break
+        else:
+            b += 1.5
+
+
 def streets():
-    """The pavements along the front rim beyond the arms: plane trees in twos and threes, street lamps."""
-    rng_ = random.Random(77)
-    for b0, b1 in ((226.0, 236.0), (304.0, 314.0)):
-        b = b0
-        while b < b1:
-            sp = []
-            for j in range(3):
-                th = math.radians(b + rng_.uniform(-1.2, 1.2))
-                rr = PL.reach - rng_.uniform(9.0, 15.0)
-                x, y, r = PL.ox + rr * math.cos(th), PL.oy + rr * math.sin(th), rng_.uniform(3.0, 3.7)
-                if clear_of(x, y, r) and off_colonnade(x, y, r) and abs(x) > 26.0 + r and all(math.hypot(x - q[0], y - q[1]) > 4.2 for q in sp):
-                    sp.append((x, y, rng_.uniform(8.5, 10.5), r))
-            grove(sp, 'leaf')
-            b += 4.5
+    """Street lamps along the pavements at the front rim beyond the arms."""
     for b in (220.0, 228.0, 236.0, 243.0, 297.0, 306.0, 312.0):
         th = math.radians(b)
         x, y = PL.ox + (PL.reach - 7.0) * math.cos(th), PL.oy + (PL.reach - 7.0) * math.sin(th)
-        if clear_of(x, y, 0.5) and off_colonnade(x, y, 0.5) and all(math.hypot(x - tx, y - ty) > tr + 0.8 for tx, ty, tr in TREES):
+        if on_street(x, y, 0.5):
             lamp_post(x, y)
 
 
@@ -1479,9 +1525,8 @@ wings()
 square()
 print('SQUARE', round(time.time() - T0, 1))
 surroundings()
-gardens()
+city()
 streets()
-blob_cloud('pineCrowns', ROLES['pine'], CROWNS, subdivisions=2)
 print('SURROUNDINGS', round(time.time() - T0, 1))
 
 
@@ -1497,8 +1542,7 @@ def free(x, y):
     retta = -50.0 < y < -15.0 and abs(x) < 47.0
     via = -205.0 < y < -150.0 and abs(x) < 20.0
     pavement = (y < -90.0 and PL.r(x, y) > PL.reach - 20.0 and off_colonnade(x, y, 0.5) and abs(x) > 24.0
-                and not any(x0 < x < x1 and y0 < y < y1 for x0, y0, x1, y1 in KEEP)
-                and all(math.hypot(x - tx, y - ty) > tr + 0.8 for tx, ty, tr in TREES))
+                and not in_keep(x, y) and all(math.hypot(x - cx, y - cy) > 3.0 for cx, cy in CARS))
     return inside or retta or via or pavement
 
 
@@ -1522,7 +1566,16 @@ for _ in range(30):
     x, y = prng.uniform(-42.0, 42.0), prng.uniform(-13.5, 12.0)
     z = PZ if y > -2.0 else 0.4 * (int((y + 14.0) / 1.6) + 1) - 0.2
     SPOTS.append((x, y, z))
-K.people(SPOTS, PL.people_scale(1.5), seed=33)
+crng = random.Random(1870)
+CITIZENS = []
+for _ in range(6000):                           # Romans in the side streets and the piazzas
+    x, y = crng.uniform(-185.0, 185.0), crng.uniform(-100.0, 190.0)
+    if (abs(x) > 74.0 or y > 140.0) and on_street(x, y, 0.6) and all(math.hypot(x - cx, y - cy) > 3.0 for cx, cy in CARS) \
+            and all(math.hypot(x - p[0], y - p[1]) > 3.2 for p in SPOTS + CITIZENS):
+        CITIZENS.append((x, y))
+    if len(CITIZENS) >= 90:
+        break
+K.people(SPOTS + CITIZENS, PL.people_scale(1.5), seed=33)
 
 K.build(ROLES, name='sp')
 for role, bm in SMOOTH.items():

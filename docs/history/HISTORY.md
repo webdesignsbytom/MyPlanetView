@@ -40,7 +40,7 @@ Economy (free), Business and First Class; `FREE`, `REGULAR` and `PREMIUM` in `se
 
 ### Maps
 
-- Every account owns 3 maps free: the main one on the account's plan, the other two on Economy's limits. Each extra map paid for (£3.99 a month or £39 a year; £5.99 or £59 on First Class) puts one more map on the plan. A map's plan is always its owner's; maps shared with you are free.
+- Every account owns 3 maps free: the main one on the account's plan, the other two on Economy's limits. Each extra map paid for (£2.99 a month or £29 a year; £3.99 or £39 on First Class: the user's prices, 26 Dec 2026) puts one more map on the plan. A map's plan is always its owner's; maps shared with you are free.
 - An unpaid map locks (viewable and shareable, no new photos) and is never deleted. A map handed over gets 60 days' grace.
 - 5 editors a map (co-owners counted apart), 20 people a trip.
 - An owner can hand a map to someone; an admin can when the owner can't (a death, a lost email).

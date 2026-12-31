@@ -122,6 +122,7 @@ const { PASSWORD, anon, cleanUp, data, defaultMapOf, givePlan, prisma, sentEmail
 const { FOR_LIFE_ENDS_AT } = await import('../../src/utils/promoCodes.js');
 const billingQueries = await import('../../src/domain/billing.js');
 const { syncRecentPlanChanges } = await import('../../src/services/billing/extraMapsPrice.js');
+const { giveLifetimePlan } = await import('../../src/services/billing/promo.js');
 
 const RUN = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const eventIds = [];
@@ -591,6 +592,20 @@ describe('changing a subscription', () => {
     // Ended: back to Economy's price
     expect((await admin.agent.patch(`/api/users/admin/end-plan-grant/${grant.id}`)).status).toBe(200);
     await vi.waitFor(() => expect(fake.subscriptions.get(payer.subscriptionId).items.data[0].price.id).toBe('price_it_extra_month'));
+  });
+
+  it('a code’s First Class for life puts the extra maps already paid for at First Class’s price', async () => {
+    const payer = await subscriber('ExtraPriceLifetime', [['price_it_extra_month', 1]], { plan: 'FREE', extraMaps: 1 });
+    const promo = await prisma.promoCode.create({ data: { code: `LIFE${RUN}`.toUpperCase(), label: 'Friends and family', freePlan: 'PREMIUM' } });
+    await prisma.profile.upsert({ where: { userId: payer.user.id }, create: { userId: payer.user.id, promoCodeId: promo.id }, update: { promoCodeId: promo.id } });
+    try {
+      // Given when the account's email is checked (auth.js)
+      expect(await giveLifetimePlan(payer.user.id)).toBe(true);
+      await vi.waitFor(() => expect(fake.subscriptions.get(payer.subscriptionId).items.data[0].price.id).toBe('price_it_premium_extra_month'));
+      expect(callsTo('subscriptions.update').filter((c) => c.args[0] === payer.subscriptionId).at(-1).args[1].proration_behavior).toBe('none');
+    } finally {
+      await prisma.promoCode.delete({ where: { id: promo.id } });
+    }
   });
 
   it('the daily clean-up puts extra maps right when a free plan ends by itself, one failure stopping no other', async () => {
