@@ -233,6 +233,7 @@ export async function showcaseAccounts() {
 
 /** The showcase's accounts (an earlier run's, only those it made), gone as the admin's delete takes an account. -> how many */
 export async function removeShowcase() {
+  await removeLeftovers();
   const users = (await showcaseAccounts()).filter((user) => user.ours);
   if (!users.length) {
     await prisma.subscriptionRun.deleteMany({ where: { stripeSubscriptionId: { startsWith: 'sub_showcase_' } } });
@@ -257,6 +258,15 @@ export async function removeShowcase() {
     await deleteUserById(id);
   }
   return ids.length;
+}
+
+// A challenge or showdown group at one of the showcase's own codes keeps going when its maker's
+// account goes some other way (the admin's delete sets its maker null), and the next run's fixed
+// code is then taken (1 Jan 2027): those with no maker go too
+async function removeLeftovers() {
+  const codes = (specs) => specs.map((spec) => normaliseShareCode(spec.code));
+  await prisma.friendChallenge.deleteMany({ where: { createdById: null, joinCode: { in: codes(SHOWCASE_CHALLENGES) } } });
+  await prisma.vsGroup.deleteMany({ where: { createdById: null, joinCode: { in: codes(SHOWCASE_VS_GROUPS) } } });
 }
 
 // One login, made as the special accounts are, with its emails off

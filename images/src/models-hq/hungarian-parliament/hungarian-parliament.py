@@ -43,10 +43,10 @@ TRIM = cavity(material('hpTrim', '#f6f1e5', 0.62, vary='#ebe4d4', vary_scale=1.0
 GLASS = material('hpGlass', '#34414e', 0.35, vary='#3e4c5a', vary_scale=1.0 / (1.5 * S))
 DARK = material('hpDark', '#45403a', 0.9)
 DOOR = material('hpDoor', '#5b3d26', 0.7, vary='#4b3120', vary_scale=1.0 / (0.3 * S))
-TILE = cavity(ashlar('hpTile', '#8c3a2b', '#5f271d', '#7c3326', 0.8, 0.5, S), 0.02, 0.6)
-TILEB = cavity(ashlar('hpTileB', '#5f5a56', '#423e3b', '#56514d', 0.8, 0.5, S), 0.02, 0.6)
-TILEC = cavity(ashlar('hpTileC', '#a68a5f', '#78633f', '#987d52', 0.8, 0.5, S), 0.02, 0.6)
-DOMET = cavity(ashlar('hpDomeTile', '#97412f', '#662b20', '#873a2a', 0.8, 0.5, S), 0.02, 0.6)
+TILE = cavity(ashlar('hpTile', '#73301f', '#4c1f15', '#682b1d', 0.8, 0.5, S), 0.02, 0.6)
+TILEB = cavity(ashlar('hpTileB', '#55504c', '#3c3835', '#4d4845', 0.8, 0.5, S), 0.02, 0.6)
+TILEC = cavity(ashlar('hpTileC', '#9a7c50', '#6e5836', '#8b7047', 0.8, 0.5, S), 0.02, 0.6)
+DOMET = cavity(ashlar('hpDomeTile', '#7d3424', '#552318', '#70301f', 0.8, 0.5, S), 0.02, 0.6)
 CREST = material('hpCrest', '#4b5056', 0.45, metallic=0.5)
 GILT = material('hpGilt', '#caa24c', 0.35, metallic=0.7)
 QUAY = cavity(ashlar('hpQuay', '#a39c90', '#7b756c', '#968f83', 2.2, 0.9, S), 0.02, 0.5)
@@ -59,7 +59,7 @@ TRAMROOF = material('hpTramRoof', '#c8cacb', 0.5)
 TRAMDARK = material('hpTramDark', '#34373b', 0.6)
 TRAMGLASS = material('hpTramGlass', '#3d4a55', 0.3)
 STATUE = cavity(material('hpStatue', '#d9d0bd', 0.7, vary='#cbc1ad', vary_scale=1.0 / (0.3 * S)), 0.02, 0.5)
-DANUBE = material('hpDanube', '#4b655e', 0.62, vary='#56716a', vary_scale=1.0 / (45.0 * S), bump=0.04, bump_scale=1.0 / (2.5 * S))
+DANUBE = material('hpDanube', '#465950', 0.66, vary='#4f6259', vary_scale=1.0 / (45.0 * S), bump=0.04, bump_scale=1.0 / (2.5 * S))
 FLAGS = ashlar('hpFlags', '#d2cbbc', '#b3aa99', '#c8c0b0', 1.2, 0.9, S)
 PROM = ashlar('hpProm', '#c2b9a8', '#a09786', '#b7ae9d', 1.6, 1.0, S)
 SETTS = ashlar('hpSetts', '#8f8a84', '#6b6762', '#85807a', 0.5, 0.35, S)
@@ -75,8 +75,8 @@ def mirrored(rects):
 
 
 LAWNS = mirrored([(25.5, -8.6, 57.5, -2.6), (100.5, -8.6, 115.0, -2.6),                       # the forecourt's lawns on the river side
-                  (36.0, 114.0, 79.5, 150.0), (84.5, 114.0, 300.0, 150.0), (36.0, 155.0, 79.5, 300.0), (84.5, 155.0, 300.0, 300.0),
-                  (139.0, 2.0, 300.0, 110.0)])                                                   # Kossuth Square's, and beside the ends
+                  (17.5, 106.0, 79.5, 150.0), (84.5, 106.0, 300.0, 150.0), (17.5, 155.0, 79.5, 300.0), (84.5, 155.0, 300.0, 300.0), (5.5, 134.0, 17.5, 300.0),
+                  (139.0, 2.0, 300.0, 102.0)])                                                   # Kossuth Square's, and beside the ends
 
 
 def in_rect(xm, ym, r, m=0.0):
@@ -453,8 +453,8 @@ def facade(W, ua, ub, n, storeys, eave, butt=True, ends=False, pins=True, statue
     z2 = storeys[0][1]
     for k in (range(n + 1) if ends else range(1, n)):
         u = ua + bay * k
-        W.side('wall', u, bw, [(-0.3 - front, -0.5), (1.2, -0.5), (1.2, z2 - 0.1), (0.85, z2 + 0.8), (0.85, eave - 2.4), (0.55, eave - 1.8),
-                               (0.55, eave + 0.4), (-0.3 - front, eave + 0.4)])
+        W.side('wall', u, bw, [(-0.3, -0.5), (front + 1.2, -0.5), (front + 1.2, z2 - 0.1), (front + 0.85, z2 + 0.8), (front + 0.85, eave - 2.4),
+                               (front + 0.55, eave - 1.8), (front + 0.55, eave + 0.4), (-0.3, eave + 0.4)])
         if pins:
             px, py = W.pt(u, front + 0.3)
             pinnacle(px, py, eave + 0.4, 7.6, 0.95)
@@ -483,9 +483,11 @@ def front_dormers(x0, x1, n, y_eave, z0, rise, hy, d_in=2.4, nx=0.0, ny=-1.0, sk
 
 
 WING = [(-0.5, 6.2, 1.9, 3.5, 1.7, 2), (6.2, 14.8, 2.3, 6.3, 7.7, 2), (14.8, 22.0, 2.1, 4.0, 15.9, 2)]
-CHAMBER = [(-0.5, 6.2, 1.9, 3.5, 1.7, 2), (6.2, 18.0, 2.4, 9.2, 7.7, 2), (18.0, 26.0, 2.2, 4.5, 19.3, 2)]
-ENDP = [(-0.5, 6.2, 2.2, 3.5, 1.7, 2), (6.2, 15.8, 2.8, 7.4, 7.6, 3), (15.8, 25.0, 2.6, 5.4, 17.0, 2)]
+CHAMBER = [(-0.5, 6.2, 1.9, 3.5, 1.7, 2), (6.2, 18.0, 2.3, 9.2, 7.7, 2), (18.0, 26.0, 2.1, 4.5, 19.3, 2)]
+ENDP = [(-0.5, 6.2, 2.0, 3.5, 1.7, 2), (6.2, 15.8, 2.2, 7.4, 7.6, 2), (15.8, 25.0, 2.1, 5.4, 17.0, 2)]
+RETURN = [(-0.5, 6.2, 1.2, 3.0, 2.0, 1), (6.2, 15.8, 1.4, 6.0, 8.0, 1), (15.8, 25.0, 1.3, 4.6, 17.4, 1)]
 YARD = [(-0.5, 6.2, 1.7, 3.3, 1.7, 1), (6.2, 14.8, 1.9, 5.6, 7.8, 1), (14.8, 22.0, 1.8, 3.9, 15.9, 1)]
+YARD26 = [(-0.5, 6.2, 1.7, 3.3, 1.7, 1), (6.2, 18.0, 1.9, 8.4, 7.8, 1), (18.0, 26.0, 1.8, 4.2, 19.4, 1)]
 
 
 # ------------------------------------------------------------------ the masses (cores; fronts stand DR out from them)
@@ -503,47 +505,73 @@ for s in (-1.0, 1.0):
             return Wall(xa, ya, xb, yb)
         return Wall(-xb, yb, -xa, ya)
 
-    # the river wings either side of the centre, the chamber halls, the outer wings, the end pavilions
+    def R(W, a, b):
+        """A stretch a..b along a wall given for the right half, mirrored with the wall for the left."""
+        return (a, b) if s > 0 else (W.L - b, W.L - a)
+
+    # the river wings either side of the centre, the chamber halls, the outer wings, the end pavilions, the wings behind
     for (xa, xb), (ya, yb), eave in ((X(23.0, 61.2), (0.0, 16.0), 22.0), (X(61.2, 96.4), (-3.0, 58.0), 26.0), (X(96.4, 118.4), (0.0, 16.0), 22.0),
                                      (X(118.4, 134.4), (-5.0, 28.0), 25.0), (X(23.0, 35.0), (16.0, 86.0), 22.0), (X(61.2, 96.4), (58.0, 70.0), 22.0),
                                      (X(96.4, 108.4), (16.0, 86.0), 22.0), (X(108.4, 118.4), (16.0, 28.0), 22.0), (X(120.4, 134.4), (28.0, 100.0), 22.0),
                                      (X(23.0, 120.4), (86.0, 100.0), 22.0)):
         block(xa, ya, xb, yb, eave)
 
-    # ---------------- the river front
-    facade(W_(23.0, 0.0, 61.2, 0.0), 0.0, 38.2, 9, WING, 22.0, statues=True)
-    facade(W_(61.2, -3.0, 96.4, -3.0), 0.0, 35.2, 8, CHAMBER, 26.0, statues=True)
-    facade(W_(96.4, 0.0, 118.4, 0.0), 0.0, 22.0, 5, WING, 22.0, statues=True)
-    facade(W_(118.4, -5.0, 134.4, -5.0), 0.0, 16.0, 3, ENDP, 25.0, statues=True)
-    facade(W_(118.4, 0.0, 118.4, -5.0), 0.0, 5.0, 1, ENDP, 25.0, butt=False, pins=False)          # the pavilion's return to the wing
+    # ---------------- the river front, bay by bay (plain pieces where the towers and turrets stand)
+    WA = W_(23.0, 0.0, 61.2, 0.0)
+    facade(WA, *R(WA, 0.0, 36.2), 9, WING, 22.0, statues=True, bw=0.95)
+    face(WA, *R(WA, 36.2, 38.2), -0.5, 21.95)
+    WC = W_(61.2, -3.0, 96.4, -3.0)
+    facade(WC, *R(WC, 2.8, 32.4), 7, CHAMBER, 26.0, statues=True)
+    for a, b in ((0.0, 2.8), (32.4, 35.2)):
+        face(WC, *R(WC, a, b), -0.5, 25.95)
+    WB = W_(96.4, 0.0, 118.4, 0.0)
+    facade(WB, *R(WB, 1.6, 22.0), 5, WING, 22.0, statues=True, bw=0.95)
+    face(WB, *R(WB, 0.0, 1.6), -0.5, 21.95)
+    WE = W_(118.4, -5.0, 134.4, -5.0)
+    facade(WE, *R(WE, 1.8, 14.2), 3, ENDP, 25.0, statues=True)
+    for a, b in ((0.0, 1.8), (14.2, 16.0)):
+        face(WE, *R(WE, a, b), -0.5, 24.95)
+    WR = W_(118.4, 0.0, 118.4, -5.0)                                         # the pavilion's return to the wing
+    facade(WR, *R(WR, 0.0, 3.0), 1, RETURN, 25.0, butt=False, pins=False)
+    face(WR, *R(WR, 3.0, 5.0), -0.5, 24.95)
     # the end fronts (the left one faces the camera)
-    facade(W_(134.4, -5.0, 134.4, 28.0), 0.0, 33.0, 6, ENDP, 25.0)
-    facade(W_(134.4, 28.0, 134.4, 100.0), 0.0, 72.0, 16, WING, 22.0)
-    # ---------------- the courtyards' walls, plainer
-    for wall_, n in ((W_(35.0, 86.0, 35.0, 16.0), 15), (W_(61.2, 16.0, 61.2, 70.0), 12), (W_(35.0, 86.0, 96.4, 86.0), 0), (W_(96.4, 70.0, 96.4, 86.0), 3),
-                     (W_(108.4, 86.0, 108.4, 28.0), 13), (W_(120.4, 28.0, 120.4, 86.0), 13), (W_(108.4, 86.0, 120.4, 86.0), 0)):
-        pass
-    for wall_, ua, ub, n in ((W_(61.2, 16.0, 61.2, 70.0), 0.0, 54.0, 12), (W_(96.4, 70.0, 96.4, 86.0), 0.0, 16.0, 3), (W_(35.0, 86.0, 96.4, 86.0), 0.0, 61.4, 14),
-                             (W_(120.4, 28.0, 120.4, 86.0), 0.0, 58.0, 13), (W_(108.4, 86.0, 120.4, 86.0), 0.0, 12.0, 2),
-                             (W_(35.0, 16.0, 35.0, 86.0), 0.0, 70.0, 15), (W_(108.4, 28.0, 108.4, 86.0), 0.0, 58.0, 13)):
-        if wall_.nx * 1.0 + wall_.ny * 1.0 > 0.5 and False:
-            continue
-        facade(wall_, ua, ub, n, YARD, 22.0, butt=False, pins=False, rich=False, parapet=False)
+    WS = W_(134.4, -5.0, 134.4, 28.0)
+    facade(WS, *R(WS, 2.0, 31.0), 6, ENDP, 25.0)
+    for a, b in ((0.0, 2.0), (31.0, 33.0)):
+        face(WS, *R(WS, a, b), -0.5, 24.95)
+    WW = W_(134.4, 28.0, 134.4, 100.0)
+    facade(WW, *R(WW, 2.0, 72.0), 16, WING, 22.0, bw=0.95)
+    face(WW, *R(WW, 0.0, 2.0), -0.5, 21.95)
+    # the centre's side between its tower and the wing
+    WX = W_(23.0, -4.0, 23.0, 0.0)
+    face(WX, 0.0, 4.0, -0.5, 26.95)
+    # ---------------- the courtyards' walls, plainer, each facing into its yard
+    for wall_, n, st, ev in ((W_(35.0, 16.0, 35.0, 86.0), 15, YARD, 22.0), (W_(61.2, 58.0, 61.2, 16.0), 9, YARD26, 26.0),
+                             (W_(61.2, 70.0, 61.2, 58.0), 3, YARD, 22.0), (W_(96.4, 86.0, 96.4, 70.0), 3, YARD, 22.0),
+                             (W_(35.0, 86.0, 96.4, 86.0), 14, YARD, 22.0), (W_(108.4, 28.0, 108.4, 86.0), 13, YARD, 22.0),
+                             (W_(120.4, 86.0, 120.4, 28.0), 13, YARD, 22.0), (W_(108.4, 86.0, 120.4, 86.0), 2, YARD, 22.0)):
+        facade(wall_, 0.0, wall_.L, n, st, ev, butt=False, pins=False, rich=False, parapet=False)
 
-    # ---------------- the roofs
+    # ---------------- the roofs and their dormers
     course_roof(*X(22.5, 61.7), -0.2, 16.0, 21.9, 11.0, 'x')
-    front_dormers(*X(23.0, 61.2), 9, -0.5, 21.9, 11.0, 8.5, skip=(0, 2, 4, 6, 8))
+    front_dormers(*X(23.0, 59.2), 9, -0.5, 21.9, 11.0, 8.4, skip=(0, 2, 4, 6, 8))
     course_roof(*X(61.2, 96.4), -3.0, 58.0, 25.9, 20.0, 'hip')
+    for k in (1, 3, 5):
+        dormer(s * (64.0 + 4.229 * (k + 0.5)), -0.9, 25.9 + 20.0 * 2.4 / 17.84, 0.0, -1.0, w=2.6, h=3.4)
     course_roof(*X(95.9, 118.9), -0.2, 16.0, 21.9, 11.0, 'x')
-    front_dormers(*X(96.4, 118.4), 5, -0.5, 21.9, 11.0, 8.5, skip=(0, 2, 4))
+    front_dormers(*X(98.0, 118.4), 5, -0.5, 21.9, 11.0, 8.4, skip=(0, 2, 4))
     course_roof(*X(118.4, 134.4), -5.0, 28.0, 24.9, 17.0, 'hip')
+    dormer(s * 126.4, -3.3, 24.9 + 17.0 * 2.0 / 8.24, 0.0, -1.0, w=2.6, h=3.4)
     course_roof(*X(23.0, 35.0), 15.5, 86.5, 21.9, 8.5, 'y')
     course_roof(*X(61.0, 96.6), 57.5, 70.0, 21.9, 8.5, 'x')
     course_roof(*X(96.4, 108.4), 15.5, 86.5, 21.9, 8.5, 'y')
     course_roof(*X(108.4, 118.6), 15.5, 28.2, 21.9, 8.5, 'x')
     course_roof(*X(120.4, 134.4), 27.5, 100.0, 21.9, 10.0, 'y')
-    front_dormers(27.5, 100.0, 12, (134.7 if s > 0 else -134.7), 21.9, 10.0, 7.3, nx=s, ny=0.0, skip=(1, 3, 5, 7, 9, 11)) if False else None
     course_roof(*X(22.5, 120.6), 86.0, 100.0, 21.9, 10.0, 'x')
+    if s < 0:                                                                # the end's slopes, turned to the camera
+        for k in range(1, 16, 2):
+            dormer(-132.3, 100.0 - (2.0 + 70.0 / 16 * (k + 0.5)), 21.9 + 10.0 * 2.4 / 7.3, -1.0, 0.0)
+        dormer(-132.7, 11.5, 24.9 + 17.0 * 2.0 / 8.24, -1.0, 0.0, w=2.6, h=3.4)
 
     # ---------------- the chamber halls' corner towers, the end pavilions' turrets
     for tx, ty in ((61.2, -3.0), (96.4, -3.0), (61.2, 58.0), (96.4, 58.0)):
@@ -559,15 +587,13 @@ for s in (-1.0, 1.0):
     # ---------------- the twin towers over the river entrance
     tx0, tx1 = X(17.0, 23.0)
     block(tx0, -10.0, tx1, -4.0, 33.0)
-    tf = W_(17.0, -10.0, 23.0, -10.0)
-    to = W_(23.0, -10.0, 23.0, -4.0)
-    for W, n in ((tf, 1), (to, 1)):
+    K.box('dark', tx0 - 0.03, -10.03, tx1 + 0.03, -3.97, 26.3, 32.6)        # the belfry's dark inside, behind its openings
+    for W in (W_(17.0, -10.0, 23.0, -10.0), W_(23.0, -10.0, 23.0, -4.0)):
         for za, zb, w, h, zs in ((-0.5, 8.4, 1.5, 3.6, 2.6), (8.4, 17.0, 1.7, 5.4, 10.0), (17.0, 26.0, 1.7, 5.6, 18.6), (26.0, 32.9, 2.2, 4.6, 27.2)):
             face(W, 0.0, 6.0, za, zb, [(3.0, zs, w, h, 'pointed')], -0.1, 0.6)
-            window(W, 3.0, zs, w, h, 'pointed', 2 if w > 2.0 else 1, 0.0, 0.6, rich=w > 2.0, glass='glass' if zs < 26 else None)
+            window(W, 3.0, zs, w, h, 'pointed', 2 if w > 2.0 else 1, 0.0, 0.6, rich=w > 2.0, glass='glass' if zs < 26.0 else None)
             W.rel('trim', 0.5, 0.85, quad(0.0, zb - 0.2, 6.0, zb + 0.2))
         W.rel('trim', 0.5, 0.95, quad(0.0, -0.5, 6.0, 1.0))
-    K.box('dark', tx0 + 0.6, -9.6, tx1 - 0.6, -4.4, 26.0, 32.9)
     for cx, cy in ((s * 17.0, -10.0), (s * 23.0, -10.0), (s * 23.0, -4.0)):
         K.box('wall', cx - 0.85, cy - 0.85, cx + 0.85, cy + 0.85, -0.5, 33.2)
         for zz in (8.4, 17.0, 26.0):
@@ -578,10 +604,6 @@ for s in (-1.0, 1.0):
     stage(s * 20.0, -7.0, 2.65, 34.2, 43.0, 8, (35.4, 1.25, 6.0), t=1.0, core='dark', glass=False)
     corner_pinnacles(s * 20.0, -7.0, 2.65, 43.3, 8, 2.6, 0.45)
     spire(s * 20.0, -7.0, 43.3, 2.9, 23.0, n=8, rot=-math.pi / 8, courses=13, lip=0.15, knob=0.45)
-
-    # the centre's sides between the towers and the wings, and its return over the arcade
-    face(W_(23.0, -4.0, 23.0, 0.0), 0.0, 4.0, -0.5, 26.95, (), -0.1, DR)
-    facade(W_(23.0, -4.0, 23.0, 0.0), 0.0, 4.0, 1, WING, 27.0, butt=False, pins=False, parapet=False) if False else None
 
 
 # ------------------------------------------------------------------ the central block: the river entrance, its niches, great windows, gable
@@ -596,11 +618,11 @@ for u in ARCH:
     hs = 7.4 - rise_of(4.2, 'pointed')
     CF.rel('trim', 1.5, 1.85, shift(arch_band(5.0, 4.3, 'pointed', 1.2), u, hs))
     CF.rel('trim', 0.4, 1.1, shift(arch_band(4.3, 3.7, 'pointed', 0.3), u, hs))
-for u in (0.0, 7.1, 13.7, 20.3, 26.9, 34.0):
+for u, hw in ((0.85, 0.85), (7.1, 1.2), (13.7, 1.2), (20.3, 1.2), (26.9, 1.2), (33.15, 0.85)):
     for du in (-0.45, 0.45):
         CF.rel('trim', 1.5, 1.9, quad(u + du - 0.22, 0.9, u + du + 0.22, 4.4))
     CF.rel('trim', 1.5, 2.0, quad(u - 0.8, 4.3, u + 0.8, 4.7))
-CF.rel('trim', 1.5, 2.0, quad(0.0, -0.5, 34.0, 0.9))
+    CF.rel('trim', 1.5, 2.0, quad(u - hw, -0.5, u + hw, 0.9))
 for x in (-6.6, 0.0, 6.6):
     K.portal(x, -2.0, 0.0, 2.6, 5.0, 0.0, -1.0, orders=3, shape='pointed', frame='trim', inner='wall', door='door')
 # the niches over the arcade, a statue in each
@@ -608,7 +630,7 @@ NICHE = [17.0 + 3.0 * k for k in range(-4, 5)]
 face(CF, 0.0, 34.0, 8.4, 12.9, [(u, 8.9, 1.6, 3.6, 'pointed') for u in NICHE], -0.1, DR)
 for u in NICHE:
     CF.rel('trim', DR - 0.1, DR + 0.25, shift(arch_band(2.2, 1.72, 'pointed', 0.9), u, 8.9 + 3.6 - rise_of(1.6, 'pointed')))
-    CF.rel('trim', -0.1, 0.45, quad(u - 0.5, 8.85, u + 0.5, 9.15))
+    CF.rel('trim', -0.1, 0.75, quad(u - 0.5, 8.85, u + 0.5, 9.15))
     px, py = CF.pt(u, 0.45)
     STAT.append((px, py, 9.15, 2.75, -math.pi / 2))
 CF.rel('trim', DR - 0.1, DR + 0.3, quad(0.0, 8.2, 34.0, 8.6))
@@ -619,7 +641,7 @@ face(CF, 0.0, 34.0, 12.9, 26.95, [(u, 13.7, 4.6, 11.6, 'pointed') for u in GREAT
 for u in GREAT:
     window(CF, u, 13.7, 4.6, 11.6, 'pointed', 3, 0.0, DR, transom=19.2)
 for u in (12.0, 22.0):
-    CF.side('wall', u, 1.0, [(-0.4, 12.9), (1.0, 12.9), (1.0, 24.0), (0.6, 25.0), (0.6, 27.4), (-0.4, 27.4)])
+    CF.side('wall', u, 1.0, [(-0.4, 12.9), (DR + 1.0, 12.9), (DR + 1.0, 24.0), (DR + 0.6, 25.0), (DR + 0.6, 27.4), (-0.4, 27.4)])
     px, py = CF.pt(u, DR + 0.25)
     pinnacle(px, py, 27.4, 7.0, 0.9)
 CF.rel('trim', DR - 0.1, DR + 0.62, quad(0.0, 26.45, 34.0, 27.05))
@@ -654,28 +676,23 @@ for i in range(1, 8):
 pinnacle(0.0, -6.0, ZA + 0.2, 7.5, 1.1)
 for xx in (-12.4, 12.4):
     pinnacle(xx, -6.0, ZG - 0.3, 7.0, 1.0)
-course_roof(-12.0, 12.0, -5.6, 8.0, 26.9, 16.6, 'y', over=0.25, crest=False)
-course_roof(-23.0, 23.0, -6.0, 22.0, 26.9, 16.5, 'x')
-for x in (-17.5, 17.5):
-    dormer(x, -6.3 + 3.0, slope_z(-3.3, -6.3, 26.9, 16.5, 14.3), 0.0, -1.0, w=2.6, h=3.4)
+course_roof(-12.0, 12.0, -4.6, 8.0, 26.9, 16.6, 'y', over=0.25, crest=False)
+course_roof(-23.0, 23.0, -6.0, 22.0, 26.9, 16.5, 'hip')
 
 # ------------------------------------------------------------------ behind it: the dome block, the back block, the porch and the grand stair
 block(-23.0, 22.0, 23.0, 66.0, 27.0)
 K.box('trim', -23.4, 21.6, 23.4, 66.4, 26.9, 27.3)
 K.parapet([(-22.9, 22.1), (22.9, 22.1), (22.9, 65.9), (-22.9, 65.9)], 27.25, closed=True, h=1.1, spacing=0.8, role='trim')
 block(-23.0, 66.0, 23.0, 100.0, 27.0)
-course_roof(-23.0, 23.0, 66.5, 100.0, 26.9, 19.0, 'y')
+course_roof(-23.0, 23.0, 66.5, 100.0, 26.9, 19.0, 'hip')
 block(-16.0, 100.0, 16.0, 108.0, 27.0)
 course_roof(-16.0, 16.0, 100.0, 108.0, 26.9, 14.0, 'y')
 for k in range(16):
     z = 6.4 - 0.4 * (k + 1)
-    K.box('trim', -11.0, 108.0 + 0.8 * k, 11.0, 108.8 + 0.8 * k + (0.3 if k == 15 else 0.0), -0.5, z + 0.4)
+    K.box('trim', -11.2, 108.0 + 0.8 * k, 11.2, 108.8 + 0.8 * k + (0.3 if k == 15 else 0.0), -0.5, z + 0.4)
 for xx in (-12.4, 12.4):
-    K.prism_y('wall', 107.9, 121.4, [(xx - 1.4, -0.5), (xx + 1.4, -0.5), (xx + 1.4, 1.2), (xx - 1.4, 1.2)])
-    K.prism_y('wall', 107.9, 109.5, [(xx - 1.4, 1.15), (xx + 1.4, 1.15), (xx + 1.4, 7.6), (xx - 1.4, 7.6)])
-    K.prism_y('wall', 109.4, 121.4, [(xx - 1.4, 1.15), (xx + 1.4, 1.15), (xx + 1.4, 1.9), (xx - 1.4, 7.5)])
+    K.prism_x('wall', xx - 1.4, xx + 1.4, [(107.9, -0.5), (121.4, -0.5), (121.4, 1.2), (109.5, 7.6), (107.9, 7.6)])
     K.box('trim', xx - 1.6, 119.8, xx + 1.6, 121.9, -0.5, 3.0)
-    lamp_post = (xx, 120.85)
 
 # ------------------------------------------------------------------ the dome: its square base, the drum, the ribbed dome, lucarnes, lantern, spire
 DX, DY = 0.0, 41.0
@@ -694,7 +711,7 @@ ROT = -math.pi / 16
 K.solid('wall', ring(DX, DY, (A - T + 0.1) / math.cos(math.pi / 16), 16, ROT), Z0 - 0.3, Z1 - 0.02)
 for W in poly_walls(DX, DY, A, 16, ROT):
     c = W.L / 2
-    face(W, 0.0, W.L, Z0, Z1 - 0.05, [(c, 38.6, 3.0, 15.2, 'pointed')], -T, 0.0)
+    face(W, 0.0, W.L, Z0 + 0.02, Z1 - 0.05, [(c, 38.6, 3.0, 15.2, 'pointed')], -T, 0.0)
     window(W, c, 38.6, 3.0, 15.2, 'pointed', 2, -T + 0.1, 0.0, transom=45.6)
     for k in range(4):
         u = c - 1.95 + 1.3 * k
@@ -741,15 +758,15 @@ for k in range(16):
         rings_.append(pts)
         if 1 <= j <= 22 and j % 2 == 0:
             r = rv + on * 0.75
-            K.blob('trim', DX + r * ca, DY + r * sa, Z1 + 0.1 + z + oz * 0.75 + 0.1, 0.34)
+            K.blob('trim', DX + r * ca, DY + r * sa, Z1 + 0.1 + z + oz * 0.75 + 0.1, 0.27)
     RIB.faces.new(list(reversed(rings_[0])))
     RIB.faces.new(rings_[-1])
     for p, q in zip(rings_, rings_[1:]):
         for m in range(4):
             RIB.faces.new((p[m], p[(m + 1) % 4], q[(m + 1) % 4], q[m]))
 # the lucarnes, two tiers on the dome's faces
-for zl, w, h, bk in ((3.4, 2.4, 3.2, 3.4), (11.6, 1.7, 2.4, 3.0)):
-    for k in range(16):
+for zl, w, h, bk, odd in ((3.4, 2.0, 3.0, 3.4, 0), (11.6, 1.45, 2.2, 3.0, 1)):
+    for k in range(odd, 16, 2):
         a = ROT + math.pi / 16 + 2 * math.pi * k / 16
         ca, sa = math.cos(a), math.sin(a)
         rf = dome_r(zl) + 0.9
@@ -764,9 +781,9 @@ for zl, w, h, bk in ((3.4, 2.4, 3.2, 3.4), (11.6, 1.7, 2.4, 3.0)):
         px, py = W.pt(w / 2, 0.2)
         K.blob('trim', px, py, apex + 0.3, 0.3, 1.6)
         for j in range(3):
-            zz = zb + h - 0.1 + j * 0.42
+            zz = zb + h - 0.1 + j * 0.17 * w
             hw = (w / 2 + 0.25) * (1 - j / 3)
-            W.rel('dome', -bk, 0.15 - 0.05 * j, [(w / 2 - hw, zz), (w / 2 + hw, zz), (w / 2 + hw * 0.62, zz + 0.5), (w / 2 - hw * 0.62, zz + 0.5)])
+            W.rel('dome', -bk, 0.15 - 0.05 * j, [(w / 2 - hw, zz), (w / 2 + hw, zz), (w / 2 + hw * 0.62, zz + 0.21 * w), (w / 2 - hw * 0.62, zz + 0.21 * w)])
 # the lantern, its open arches, its ring of pinnacles; the spire
 ZL = Z1 + 0.1 + DTOP
 stage(DX, DY, 3.7, ZL - 0.2, ZL + 5.2, 16, (ZL + 0.6, 0.8, 3.4), t=1.1, core='dark', glass=False, rot=ROT)
@@ -835,8 +852,6 @@ def tram(x0, y, length=12.6, cars=2):
         K.box('tram', xa, y - 1.2, xb, y + 1.2, 2.44, 2.74)
         K.box('tramRoof', xa + 0.3, y - 1.0, xb - 0.3, y + 1.0, 2.72, 2.98)
         K.box('tramDark', xa + length / 2 - 1.0, y - 0.6, xa + length / 2 + 1.0, y + 0.6, 2.96, 3.2)
-    for t in (0.0, 1.0):
-        x = x0 + length / 2 + t * 0.0001
     K.box('tramDark', x0 + length - 0.05, y - 1.0, x0 + length + 0.75, y + 1.0, 0.5, 2.4)
     mx = x0 + length / 2
     for sgn in (-1.0, 1.0):
@@ -869,7 +884,7 @@ for x in (-137.0, 137.0):
     for y in (12.0, 46.0, 80.0):
         if inside(x, y):
             lamp(x, y)
-for x, y in ((-36.0, 112.0), (36.0, 112.0), (-82.0, 132.0), (82.0, 132.0), (-82.0, 170.0), (82.0, 170.0), (-36.0, 152.0), (36.0, 152.0)):
+for x, y in ((-17.0, 104.0), (17.0, 104.0), (-82.0, 132.0), (82.0, 132.0), (-82.0, 170.0), (82.0, 170.0), (-17.0, 152.0), (17.0, 152.0)):
     if inside(x, y):
         lamp(x, y)
 
@@ -895,6 +910,11 @@ for k in range(-14, 15):
     x = 11.0 * k
     if abs(x) > 12.0 and inside(x, -23.4, 1.405):
         street_tree(x + rng.uniform(-0.6, 0.6), -23.4, rng.uniform(8.4, 9.8), rng.uniform(2.8, 3.3))
+for sx in (-1.0, 1.0):                                      # a row down each end's lawn, following the rim
+    for y in (14.0, 28.0, 42.0, 56.0, 70.0, 84.0):
+        x = sx * max(141.0, math.sqrt(143.8 ** 2 - (y - OY) ** 2))
+        if inside(x, y, 1.41):
+            street_tree(x, y + rng.uniform(-0.8, 0.8), rng.uniform(8.0, 9.4), rng.uniform(2.6, 3.0))
 for n_, blobs in enumerate(BLOBS):
     if blobs:
         blob_cloud(f'hpStreetTrees{n_}', CROWNS[n_], blobs, subdivisions=2)
@@ -905,18 +925,19 @@ def back_clear(x, y, r):
     xm, ym, rm = x / S, y / S + OY, r / S
     if math.hypot(x, y) + r > 1.4:
         return False
-    if ym < 114.0 + rm and abs(xm) < 139.0 + rm:
+    if ym < 106.0 + rm and abs(xm) < 139.0 + rm:
         return False
-    if xm < -136.0 and ym < 114.0 + rm:
+    if xm < -136.0 and ym < 106.0 + rm:
         return False
-    if abs(xm) < 36.0 + rm or 79.5 - rm < abs(xm) < 84.5 + rm or 150.0 - rm < ym < 155.0 + rm:
+    if abs(xm) < 17.5 + rm or 79.5 - rm < abs(xm) < 84.5 + rm or 150.0 - rm < ym < 155.0 + rm:
         return False
     return True
 
 
-for k, (x, y, r, cap) in enumerate(((-108.0, 128.0, 16.0, 9), (-58.0, 168.0, 18.0, 12), (-100.0, 162.0, 12.0, 6), (58.0, 168.0, 18.0, 12),
-                                    (108.0, 128.0, 16.0, 9), (100.0, 162.0, 12.0, 6), (-55.0, 132.0, 12.0, 6), (55.0, 132.0, 12.0, 6))):
-    wood(None, (x * S, (y - OY) * S, r * S), kind='broadleaf', size=0.032, density=1.4, cap=cap, seed=11 + 5 * k, edge=0.15, gaps=0.1,
+for k, (x, y, r, cap) in enumerate(((-112.0, 122.0, 15.0, 9), (-72.0, 126.0, 15.0, 9), (-40.0, 134.0, 13.0, 7), (-62.0, 170.0, 18.0, 12),
+                                    (-28.0, 182.0, 13.0, 7), (-100.0, 158.0, 11.0, 6), (112.0, 122.0, 15.0, 9), (72.0, 126.0, 15.0, 9),
+                                    (40.0, 134.0, 13.0, 7), (62.0, 170.0, 18.0, 12), (28.0, 182.0, 13.0, 7), (100.0, 158.0, 11.0, 6))):
+    wood(None, (x * S, (y - OY) * S, r * S), kind='broadleaf', size=0.036, density=1.4, cap=cap, seed=11 + 5 * k, edge=0.15, gaps=0.1,
          colours=('#4f7a34', '#5d8a3c', '#46702f'), avoid=lambda x, y, r: not back_clear(x, y, r))
 
 K.build(ROLES, 'hp')
@@ -939,7 +960,7 @@ for x, y, z, h, facing in STAT:
 
 SPOTS = [(-95.0, -22.0), (-62.0, -25.6), (-30.0, -21.0), (-8.0, -26.5), (22.0, -23.0), (48.0, -25.5), (80.0, -21.5), (110.0, -24.4), (-120.0, -26.0),
          (-40.0, -10.4), (-5.0, -8.6), (6.0, -9.2), (35.0, -10.6), (70.0, -9.4), (-70.0, -10.0), (-110.0, -9.0), (-137.0, 22.0), (-137.5, 62.0),
-         (-6.0, YQ - 5.4, -3.06), (4.0, YQ - 6.1, -3.06), (-2.0, YQ - 2.2, -1.36), (-50.0, 160.0), (-88.0, 156.0), (60.0, 152.0)]
+         (-6.0, YQ - 5.4, -3.06), (4.0, YQ - 6.1, -3.06), (-2.0, YQ - 2.25, -1.70), (-50.0, 160.0), (-88.0, 156.0), (60.0, 152.0)]
 K2 = Kit(PL)
 K2.people([s_ for s_ in SPOTS if inside(s_[0], s_[1])], PL.people_scale(1.5), seed=1902)
 

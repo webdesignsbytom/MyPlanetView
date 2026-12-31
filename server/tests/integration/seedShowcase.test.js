@@ -363,6 +363,25 @@ describe('the showcase account', () => {
     expect(await removeShowcase()).toBe(1);
     expect(await prisma.user.count({ where: { email: FRIENDS[0].email } })).toBe(0);
   });
+
+  // 1 Jan 2027: a run stopped on a showdown group's code, its maker's account gone some other way
+  it('clears a challenge or showdown group left at one of its codes with no maker, and nothing else', async () => {
+    const [group] = SHOWCASE_VS_GROUPS;
+    const [challenge] = SHOWCASE_CHALLENGES;
+    await prisma.vsGroup.create({ data: { title: group.title, joinCode: normaliseShareCode(group.code) } });
+    await prisma.friendChallenge.create({ data: { title: challenge.title, measure: CHALLENGE_MEASURES[0], joinCode: normaliseShareCode(challenge.code) } });
+    const someone = await signUpAs('not-the-showcase@gmail.com', 'Someone-elses-password-1');
+    const kept = await prisma.vsGroup.create({ data: { title: 'Not the showcase', joinCode: 'ABCDEFGHJKMN', createdById: someone.id } });
+    await prisma.vsGroup.create({ data: { title: 'No maker, not the showcase', joinCode: 'ABCDEFGHJKMP' } });
+
+    expect(await removeShowcase()).toBe(0);
+    expect(await prisma.vsGroup.count({ where: { joinCode: normaliseShareCode(group.code) } })).toBe(0);
+    expect(await prisma.friendChallenge.count({ where: { joinCode: normaliseShareCode(challenge.code) } })).toBe(0);
+    expect(await prisma.vsGroup.count({ where: { joinCode: { in: [kept.joinCode, 'ABCDEFGHJKMP'] } } })).toBe(2);
+
+    await prisma.vsGroup.deleteMany({ where: { joinCode: { in: [kept.joinCode, 'ABCDEFGHJKMP'] } } });
+    await prisma.user.delete({ where: { id: someone.id } });
+  });
 });
 
 // 26 Dec 2026: Hannah's main map is the live site's demo map, made with `-- --live`
