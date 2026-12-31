@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 // A fake Stripe: records each call and keeps subscriptions in memory. Webhook signing
 // and checking stay the real SDK's.
-const fake = vi.hoisted(() => ({ calls: [], subscriptions: new Map(), invoices: new Map(), openSessions: new Map(), next: 1, cancelFails: false }));
+const fake = vi.hoisted(() => ({ calls: [], subscriptions: new Map(), invoices: new Map(), openSessions: new Map(), next: 1, cancelFails: false, retrieveFails: null }));
 
 vi.mock('stripe', async (importOriginal) => {
   const actual = await importOriginal();
@@ -72,7 +72,10 @@ vi.mock('stripe', async (importOriginal) => {
         sessions: { create: record('billingPortal.sessions.create', () => ({ url: 'https://billing.stripe.test/p/session' })) },
       };
       this.subscriptions = {
-        retrieve: record('subscriptions.retrieve', (id) => fake.subscriptions.get(id)),
+        retrieve: record('subscriptions.retrieve', (id) => {
+          if (fake.retrieveFails?.has(id)) throw Object.assign(new Error('An error occurred with our connection to Stripe.'), { type: 'StripeConnectionError' });
+          return fake.subscriptions.get(id);
+        }),
         // A customer's, ended or not (`status: 'all'`), as Checkout asks before starting one
         list: record('subscriptions.list', (params) => ({ data: [...fake.subscriptions.values()].filter((sub) => sub.customer === params.customer) })),
         update: record('subscriptions.update', update),
@@ -90,6 +93,13 @@ vi.mock('stripe', async (importOriginal) => {
   }
   FakeStripe.webhooks = actual.default.webhooks;
   return { default: FakeStripe };
+});
+
+// The billing queries as they are, the account's row read through a spy, so a test can land a
+// write between a read and the write that follows it (two of Stripe's events at once)
+vi.mock('../../src/domain/billing.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, findSubscription: vi.fn(actual.findSubscription) };
 });
 
 const PRICES = {
@@ -110,6 +120,8 @@ const { default: Stripe } = await import('stripe');
 const { default: app } = await import('../../src/server.js');
 const { PASSWORD, anon, cleanUp, data, defaultMapOf, givePlan, prisma, sentEmails, signUp, testEmail, trackUser } = await import('./helpers.js');
 const { FOR_LIFE_ENDS_AT } = await import('../../src/utils/promoCodes.js');
+const billingQueries = await import('../../src/domain/billing.js');
+const { syncRecentPlanChanges } = await import('../../src/services/billing/extraMapsPrice.js');
 
 const RUN = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const eventIds = [];
@@ -458,6 +470,29 @@ describe('changing a subscription', () => {
     });
   });
 
+  // 31 Dec 2026, the bug hunt: the invite offer's coupon halves every bill for its 3 months, so a
+  // move to yearly halved a whole year
+  it('ends the invite offer’s half price on a change it doesn’t cover, and keeps it on one it does', async () => {
+    const s = await subscriber('HalfPrice', [['price_it_premium_month', 1]], { plan: 'PREMIUM' });
+    fake.subscriptions.set(s.subscriptionId, { ...fake.subscriptions.get(s.subscriptionId), metadata: { inviteOffer: 'PREMIUM' } });
+    // Down to Business, still monthly: the offer covers it
+    expect((await s.agent.post('/api/billing/change-plan').send({ plan: 'REGULAR', interval: 'MONTH' })).status).toBe(200);
+    expect(callsTo('subscriptions.update').at(-1).args[1]).not.toHaveProperty('discounts');
+    // To yearly: the half price goes, so the year is paid in full
+    expect((await s.agent.post('/api/billing/change-plan').send({ plan: 'REGULAR', interval: 'YEAR' })).status).toBe(200);
+    expect(callsTo('subscriptions.update').at(-1).args[1]).toEqual({
+      items: [{ id: `si_${s.subscriptionId}_0`, price: 'price_it_regular_year', quantity: 1 }],
+      discounts: '',
+      proration_behavior: 'always_invoice',
+    });
+
+    // A Business offer moving up to First Class loses it too
+    const up = await subscriber('HalfPriceUp', [['price_it_regular_month', 1]], { plan: 'REGULAR' });
+    fake.subscriptions.set(up.subscriptionId, { ...fake.subscriptions.get(up.subscriptionId), metadata: { inviteOffer: 'REGULAR' } });
+    expect((await up.agent.post('/api/billing/change-plan').send({ plan: 'PREMIUM', interval: 'MONTH' })).status).toBe(200);
+    expect(callsTo('subscriptions.update').at(-1).args[1]).toMatchObject({ discounts: '' });
+  });
+
   // 28 Dec 2026, the user's decision: Stripe's billing page offered "Pause plan", which kept the
   // plan with nothing paid
   it('a paused plan isn’t in force, and nothing on it changes until it’s resumed', async () => {
@@ -523,6 +558,68 @@ describe('changing a subscription', () => {
     expect(callsTo('checkout.sessions.create').at(-1).args[0].line_items).toEqual([{ price: 'price_it_extra_year', quantity: 2 }]);
     expect((await newcomer.agent.post('/api/billing/extra-maps').send({ quantity: 0 })).status).toBe(400);
     expect((await newcomer.agent.post('/api/billing/extra-maps').send({ quantity: 'lots' })).status).toBe(400);
+  });
+
+  // 31 Dec 2026, the bug hunt: an extra map costs the price set for the plan the account is on
+  // (26 Dec 2026, the user: "2.99 for economy and business and 3.99 for first class"), a free one
+  // counted; Stripe was told the price of the plan paid through it alone
+  it('prices extra maps at the plan the account is on, a free First Class too, and keeps them in step', async () => {
+    const admin = await signUp('ExtraPriceAdmin');
+    await prisma.user.update({ where: { id: admin.user.id }, data: { role: 'ADMIN' } });
+    const updatesOf = (subscriptionId) => callsTo('subscriptions.update').filter((c) => c.args[0] === subscriptionId);
+
+    // Free First Class, buying an extra map alone: First Class's price
+    const given = await signUp('ExtraPriceGiven');
+    expect((await admin.agent.post(`/api/users/admin/plan-grants/${given.user.id}`).send({ plan: 'PREMIUM', months: 3 })).status).toBe(201);
+    expect((await given.agent.post('/api/billing/extra-maps').send({ quantity: 1 })).status).toBe(200);
+    expect(callsTo('checkout.sessions.create').at(-1).args[0].line_items).toEqual([{ price: 'price_it_premium_extra_month', quantity: 1 }]);
+
+    // Paying for Business with a year of First Class from a gift: extra maps at First Class's price
+    const gifted = await subscriber('ExtraPriceGifted', [['price_it_regular_month', 1]], { plan: 'REGULAR' });
+    await prisma.planGrant.create({ data: { userId: gifted.user.id, plan: 'PREMIUM', endsAt: new Date(Date.now() + 365 * 86400000), reason: 'A gift' } });
+    expect((await gifted.agent.post('/api/billing/extra-maps').send({ quantity: 2 })).status).toBe(200);
+    expect(updatesOf(gifted.subscriptionId).at(-1).args[1].items).toEqual([{ price: 'price_it_premium_extra_month', quantity: 2 }]);
+
+    // Paying for extra maps alone at Economy's price, then given First Class: its price, from the next bill
+    const payer = await subscriber('ExtraPriceLater', [['price_it_extra_month', 2]], { plan: 'FREE', extraMaps: 2 });
+    const grant = data(await admin.agent.post(`/api/users/admin/plan-grants/${payer.user.id}`).send({ plan: 'PREMIUM', months: 1 })).grant;
+    await vi.waitFor(() => expect(updatesOf(payer.subscriptionId)).toHaveLength(1));
+    expect(updatesOf(payer.subscriptionId)[0].args[1]).toEqual({
+      items: [{ id: expect.stringMatching(/^si_/), price: 'price_it_premium_extra_month', quantity: 2 }],
+      proration_behavior: 'none',
+    });
+    // Ended: back to Economy's price
+    expect((await admin.agent.patch(`/api/users/admin/end-plan-grant/${grant.id}`)).status).toBe(200);
+    await vi.waitFor(() => expect(fake.subscriptions.get(payer.subscriptionId).items.data[0].price.id).toBe('price_it_extra_month'));
+  });
+
+  it('the daily clean-up puts extra maps right when a free plan ends by itself, one failure stopping no other', async () => {
+    const extraPrice = (sub) => fake.subscriptions.get(sub.subscriptionId).items.data[0].price.id;
+    // Two months of First Class that ended an hour ago, their extra maps still at First Class's price
+    const unreachable = await subscriber('ExtraPriceUnreachable', [['price_it_premium_extra_month', 1]], { plan: 'FREE', extraMaps: 1 });
+    const payer = await subscriber('ExtraPriceDaily', [['price_it_premium_extra_month', 1]], { plan: 'FREE', extraMaps: 1 });
+    for (const { user } of [unreachable, payer]) {
+      await prisma.planGrant.create({
+        data: { userId: user.id, plan: 'PREMIUM', startsAt: new Date(Date.now() - 31 * 86400000), endsAt: new Date(Date.now() - 3600000), reason: 'A month' },
+      });
+    }
+
+    // Stripe out of reach for the first one. Its own secret, as cleanup.test.js does
+    fake.retrieveFails = new Set([unreachable.subscriptionId]);
+    vi.stubEnv('CRON_SECRET', 'it-cron-secret');
+    const res = await request(app).get('/api/media-services/cron/cleanup-orphans').set('Authorization', 'Bearer it-cron-secret');
+    vi.unstubAllEnvs();
+    fake.retrieveFails = null;
+    expect(res.status).toBe(200);
+    expect(data(res).extraMapsRepriced).toBeGreaterThanOrEqual(1);
+    expect(extraPrice(payer)).toBe('price_it_extra_month');
+    expect(callsTo('subscriptions.update').filter((c) => c.args[0] === payer.subscriptionId).at(-1).args[1].proration_behavior).toBe('none');
+    expect(extraPrice(unreachable)).toBe('price_it_premium_extra_month');
+
+    // The next day's run puts it right, and changes nothing done already
+    expect((await syncRecentPlanChanges()).count).toBeGreaterThanOrEqual(1);
+    expect(extraPrice(unreachable)).toBe('price_it_extra_month');
+    expect(callsTo('subscriptions.update').filter((c) => c.args[0] === payer.subscriptionId)).toHaveLength(1);
   });
 
   it('a new plan ends a free month, and extra maps wait until it has ended', async () => {
@@ -804,6 +901,33 @@ describe('the webhook', () => {
       status: 'active',
     });
     expect(data(await agent.get('/api/billing'))).toMatchObject({ plan: 'PREMIUM', source: 'STRIPE' });
+  });
+
+  // 31 Dec 2026, the bug hunt: the checkout's event read the row, the subscription's own event
+  // recorded it as paid, and the checkout's write then wiped that status (the account on Economy)
+  it('never wipes a subscription its own event recorded while the checkout’s event was running', async () => {
+    const { user } = await signUp('RacedPayer');
+    const customer = `cus_it_race_${RUN}`;
+    const subId = `sub_it_race_${RUN}`;
+    await prisma.subscription.upsert({ where: { userId: user.id }, create: { userId: user.id, stripeCustomerId: customer }, update: { stripeCustomerId: customer } });
+    // The checkout's event reads the row; the subscription's event lands straight after
+    billingQueries.findSubscription.mockImplementationOnce(async (userId) => {
+      const before = await prisma.subscription.findUnique({ where: { userId } });
+      await prisma.subscription.update({ where: { userId }, data: { stripeSubscriptionId: subId, plan: 'REGULAR', status: 'active' } });
+      return before;
+    });
+    const completed = await sendEvent('checkout.session.completed', {
+      id: `cs_it_race_${RUN}`,
+      object: 'checkout.session',
+      mode: 'subscription',
+      client_reference_id: user.id,
+      metadata: { userId: user.id },
+      customer,
+      subscription: subId,
+    });
+    expect(completed.status).toBe(200);
+    expect(await prisma.subscription.findUnique({ where: { userId: user.id }, select: { stripeSubscriptionId: true, plan: true, status: true } }))
+      .toEqual({ stripeSubscriptionId: subId, plan: 'REGULAR', status: 'active' });
   });
 
   it('finds the account by the subscription’s metadata when it comes before the checkout', async () => {

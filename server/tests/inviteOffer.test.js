@@ -1,6 +1,6 @@
 // The invite offer's rules (utils/inviteOffer.js; docs/API.md "The invite offer")
 import { describe, expect, it } from 'vitest';
-import { inviteOfferCoupon, inviteOfferToRecord, usableInviteOffer, yearlyInviteSaving } from '../src/utils/inviteOffer.js';
+import { changeEndsInviteOffer, inviteOfferCoupon, inviteOfferToRecord, usableInviteOffer, yearlyInviteSaving } from '../src/utils/inviteOffer.js';
 
 const NOW = new Date('2026-11-19T12:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
@@ -64,5 +64,27 @@ describe('the coupons', () => {
     });
     // A percentage off works in every currency: one monthly coupon
     expect(inviteOfferCoupon('REGULAR', 'MONTH', 'EUR')).toEqual(inviteOfferCoupon('REGULAR', 'MONTH', 'GBP'));
+  });
+});
+
+// 31 Dec 2026, the bug hunt: the monthly coupon halves every bill for its 3 months, so a move to
+// yearly halved a whole year
+describe('changeEndsInviteOffer', () => {
+  it('ends the half price on a move to yearly, to a plan above the offer, or to extra maps alone', () => {
+    expect(changeEndsInviteOffer({ offerPlan: 'PREMIUM', plan: 'PREMIUM', interval: 'YEAR' })).toBe(true);
+    expect(changeEndsInviteOffer({ offerPlan: 'REGULAR', plan: 'REGULAR', interval: 'YEAR' })).toBe(true);
+    expect(changeEndsInviteOffer({ offerPlan: 'REGULAR', plan: 'PREMIUM', interval: 'MONTH' })).toBe(true);
+    expect(changeEndsInviteOffer({ offerPlan: 'PREMIUM', plan: 'FREE', interval: 'MONTH' })).toBe(true);
+  });
+
+  it("keeps it on a monthly move to the offer's plan or a lower paid one", () => {
+    expect(changeEndsInviteOffer({ offerPlan: 'PREMIUM', plan: 'PREMIUM', interval: 'MONTH' })).toBe(false);
+    expect(changeEndsInviteOffer({ offerPlan: 'PREMIUM', plan: 'REGULAR', interval: 'MONTH' })).toBe(false);
+  });
+
+  it('changes nothing on a subscription that never took the offer', () => {
+    for (const offerPlan of [undefined, null, '', 'FREE', 'GOLD']) {
+      expect(changeEndsInviteOffer({ offerPlan, plan: 'PREMIUM', interval: 'YEAR' })).toBe(false);
+    }
   });
 });

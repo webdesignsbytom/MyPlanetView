@@ -69,7 +69,7 @@ export const findTrialNoticeCandidates = (now = new Date()) =>
         select: {
           email: true,
           name: true,
-          subscription: { select: { plan: true, status: true, interval: true, cancelAtPeriodEnd: true, currentPeriodEnd: true, currency: true } },
+          subscription: { select: { stripeSubscriptionId: true, plan: true, status: true, interval: true, cancelAtPeriodEnd: true, currentPeriodEnd: true, currency: true } },
           // A founding members' place: its reminder names that price
           foundingPlace: { select: { holdUntil: true, paidAt: true, endedAt: true } },
         },

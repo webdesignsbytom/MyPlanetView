@@ -34,6 +34,15 @@ describe('buying a gift', () => {
     expect(gift.code).toMatch(/^[2-9A-Z]{4}-[2-9A-Z]{4}-[2-9A-Z]{4}$/);
   });
 
+  // As the server's (docs/API.md "Late payments", 31 Dec 2026): a bank debit's money on its way
+  it('lists a gift paid by bank debit as on its way, with no code, and its page waits', async () => {
+    const now = new Date().toISOString();
+    db().gifts = [{ id: 'gift-late', code: 'PNDGCDDE7XQ2', plan: 'REGULAR', months: 12, amountPence: 1, buyerId: USER, toName: null, message: null, paidAt: null, paymentPendingAt: now, refundedAt: null, redeemedAt: null, createdAt: now }];
+    const [gift] = (await get('/api/gifts')).data.gifts;
+    expect(gift).toMatchObject({ id: 'gift-late', status: 'PENDING', code: null });
+    expect((await get('/api/gifts/PNDG-CDDE-7XQ2')).status).toBe(404);
+  });
+
   it('refuses a free plan or text that’s too long, and 401 signed out', async () => {
     expect((await buy({ plan: 'FREE' })).status).toBe(400);
     expect((await buy({ plan: 'REGULAR', toName: 'x'.repeat(61) })).status).toBe(400);

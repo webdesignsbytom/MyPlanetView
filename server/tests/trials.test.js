@@ -156,4 +156,20 @@ describe('the reminders before a trial ends', () => {
     expect(trialPriceText('REGULAR', 'YEAR', true)).toBe('£35.99 a year');
     expect(trialPriceText('REGULAR', 'MONTH', false)).toBe('£5.99 a month');
   });
+
+  // 31 Dec 2026, the bug hunt: a trial with a special offer's coupon gave the usual price
+  it("names a special offer's price when the trial took one", () => {
+    const week = trialNoticeWords({ plan: 'PREMIUM', endsAt: new Date('2027-01-06T08:00:00Z'), kind: 'week', percentOff: 25 });
+    expect(week.charge).toBe(
+      'From Wednesday 6 January, First Class is £5.99 a month, 25% off for as long as you keep paying, paid with the card you gave.'
+    );
+    expect(trialPriceText('PREMIUM', 'MONTH', false, 'GBP', 10)).toBe('£7.19 a month');
+    expect(trialPriceText('REGULAR', 'YEAR', false, 'GBP', 25)).toBe('£35.99 a year');
+    // Never with the founding price, which is named instead; no offer, the usual price
+    const founding = trialNoticeWords({ plan: 'PREMIUM', endsAt: NOW, kind: 'day', founding: true, percentOff: 25 }).charge;
+    expect(founding).toContain('your founding member’s price');
+    expect(founding).not.toContain('% off');
+    expect(trialPriceText('PREMIUM', 'MONTH', false, 'GBP', null)).toBe('£7.99 a month');
+    expect(trialPriceText('PREMIUM', 'MONTH', false, 'GBP', 0)).toBe('£7.99 a month');
+  });
 });

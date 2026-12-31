@@ -369,7 +369,7 @@ export function trialsFor(userId, now = new Date()) {
 }
 
 /** A running trial as the replies show it, or null (the server's trialView), in its subscription's currency. */
-export const trialView = (running, founding = false, currency = null) =>
+export const trialView = (running, founding = false, currency = null, percentOff = null) =>
   running && {
     plan: running.plan,
     planName: planOf(running.plan).name,
@@ -378,6 +378,8 @@ export const trialView = (running, founding = false, currency = null) =>
     interval: running.interval,
     cancelling: running.cancelling,
     founding: Boolean(founding),
+    // The special offer its subscription took (31 Dec 2026, as the server's)
+    percentOff: !founding && percentOff > 0 ? percentOff : null,
     currency: currencyOf(currency) ?? 'GBP',
   };
 
@@ -399,7 +401,7 @@ export function billingView(userId, ask = {}) {
     planName: planOf(plan).name,
     source,
     trials: trials.choices,
-    trial: trialView(trials.running, ['MEMBER', 'HELD'].includes(founding.standing), billedCurrency(sub)),
+    trial: trialView(trials.running, ['MEMBER', 'HELD'].includes(founding.standing), billedCurrency(sub), keptDealOf(sub, { live: isLive(sub) })?.percentOff),
     // One free trial per card (the server's services/billing/trialCards.js): `{ at }` for a day after
     // a Checkout's free days were refused
     trialRefused: trialRefusalOf(getDb().users.find((u) => u.id === userId), { hasSubscription: isLive(sub) }),

@@ -14,6 +14,8 @@ import { findMapAccess } from '../domain/maps.js';
 import { ensureDefaultMap, transferMap } from '../services/travel/maps.js';
 import { badRequest, conflict, forbidden, handler, notFound } from './helpers/travel.js';
 import { staffAccountKey } from '../utils/userPermissions.js';
+import { runAfterResponse } from '../utils/background.js';
+import { syncExtraMapsPrice } from '../services/billing/extraMapsPrice.js';
 
 const REASON_MAX = 200;
 
@@ -82,6 +84,8 @@ export const createGrantHandler = handler(DOMAINS.billing, 'Create plan grant', 
   // The reason is free text: it stays out of the event
   const detail = `plan=${plan} ${forLife ? 'forLife' : `months=${months}`} extraMaps=${extraMaps}`;
   logEvent(createBillingEvent({ user: req.user, action: 'Grant Create Success', id: grant.id, targetId: target.id, detail, statusCode: 201 }));
+  // Extra maps they pay for move to the new plan's price (docs/API.md "Extra maps")
+  runAfterResponse(syncExtraMapsPrice(target.id));
   return sendDataResponse(res, 201, { grant: grantView(grant, now) });
 });
 
@@ -94,6 +98,7 @@ export const endGrantHandler = handler(DOMAINS.billing, 'End plan grant', async 
   const ended = await endGrantInDB(grant.id);
   if (!ended) return conflict(req, res, DOMAINS.billing, EVENT_MESSAGES.grantAlreadyEnded);
   logEvent(createBillingEvent({ user: req.user, action: 'Grant End Success', id: grant.id, targetId: grant.userId }));
+  runAfterResponse(syncExtraMapsPrice(grant.userId));
   return sendDataResponse(res, 200, { grant: grantView(ended) });
 });
 

@@ -10,6 +10,7 @@ import { isQuotaError } from '../../utils/onThisDay.js';
 import { placeIsLive } from '../../utils/foundingPlaces.js';
 import { currencyOf, planOf } from '../../utils/constants/plans.js';
 import { sendBillingEmail } from '../email/emailHandler.js';
+import { findTakenDealOffers } from '../../domain/dealOffers.js';
 import { FRONTEND_ORIGINS } from '../../utils/config.js';
 import { BusinessName, BusinessSiteUrl, BusinessUrl, FrontendUrl, LogoUrl } from '../../utils/constants/siteConstants.js';
 
@@ -68,10 +69,11 @@ export async function closeTrialsFromStripe(userId, state, { deleted = false, no
 
 /**
  * The reminder's parts, for the template (`founding`: the trial ends in the founding members'
- * price; `currency`: the one its subscription is billed in).
+ * price; `percentOff`: a special offer's coupon it took; `currency`: the one its subscription is
+ * billed in).
  */
-export function trialNoticeEmail({ plan, endsAt, kind, name, interval = 'MONTH', founding = false, currency = 'GBP' }, now = new Date()) {
-  const words = trialNoticeWords({ plan, endsAt, kind, interval, founding, currency });
+export function trialNoticeEmail({ plan, endsAt, kind, name, interval = 'MONTH', founding = false, currency = 'GBP', percentOff = null }, now = new Date()) {
+  const words = trialNoticeWords({ plan, endsAt, kind, interval, founding, currency, percentOff });
   return {
     subject: words.subject,
     context: {
@@ -102,6 +104,10 @@ export function trialNoticeEmail({ plan, endsAt, kind, name, interval = 'MONTH',
 export async function sendTrialNotices({ now = new Date(), maxEmails = Infinity } = {}) {
   const rows = await findTrialNoticeCandidates(now);
   const totals = { trials: rows.length, sent: 0, skipped: 0, quotaReached: false };
+  // The special offers their subscriptions took (HISTORY.md job 22), read once for them all: each
+  // reminder names the offer's price, as its first payment is charged at it (31 Dec 2026, the bug hunt)
+  const taken = rows.length ? await findTakenDealOffers([...new Set(rows.map((row) => row.userId))]) : [];
+  const offerOf = (userId, subscriptionRef) => taken.find((offer) => offer.userId === userId && offer.subscriptionRef === subscriptionRef)?.percentOff ?? null;
   for (const trial of rows) {
     if (totals.sent >= maxEmails) break;
     const kind = trialNoticeDue(trial, now);
@@ -116,7 +122,16 @@ export async function sendTrialNotices({ now = new Date(), maxEmails = Infinity 
     // members' price"), and its reminder names that price
     const founding = placeIsLive(trial.user?.foundingPlace, now);
     const email = trialNoticeEmail(
-      { plan: trial.plan, endsAt: trial.endsAt, kind, name: trial.user?.name, interval: sub.interval ?? 'MONTH', founding, currency: currencyOf(sub.currency) ?? 'GBP' },
+      {
+        plan: trial.plan,
+        endsAt: trial.endsAt,
+        kind,
+        name: trial.user?.name,
+        interval: sub.interval ?? 'MONTH',
+        founding,
+        currency: currencyOf(sub.currency) ?? 'GBP',
+        percentOff: offerOf(trial.userId, sub.stripeSubscriptionId),
+      },
       now
     );
     const report = {};

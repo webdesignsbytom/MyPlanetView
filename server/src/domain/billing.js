@@ -69,15 +69,35 @@ export const findSubscriptionByCustomer = (stripeCustomerId) =>
 
 /**
  * Link a Stripe customer (and subscription, when known) to a user: from checkout, or
- * the first subscription event. A user has one row; a newer customer replaces the old id.
+ * the first subscription event. A user has one row; a newer customer replaces the old id. (A
+ * new subscription replacing an old one goes through linkNewSubscriptionInDB.)
  */
-export const linkStripeCustomer = ({ userId, stripeCustomerId, stripeSubscriptionId, clearStatus = false }) =>
+export const linkStripeCustomer = ({ userId, stripeCustomerId, stripeSubscriptionId }) =>
   prisma.subscription.upsert({
     where: { userId },
     create: { userId, stripeCustomerId, stripeSubscriptionId: stripeSubscriptionId ?? null },
-    update: { stripeCustomerId, ...(stripeSubscriptionId ? { stripeSubscriptionId } : {}), ...(clearStatus ? { status: null } : {}) },
+    update: { stripeCustomerId, ...(stripeSubscriptionId ? { stripeSubscriptionId } : {}) },
     select: SUBSCRIPTION_SELECT,
   });
+
+/**
+ * Point the account's row at a new subscription (checkout.session.completed), clearing the old
+ * one's status, but only while the row hasn't recorded it yet: the subscription's own event may
+ * have saved it, with its status, a moment after the caller read the row, and that's never undone
+ * (31 Dec 2026, the bug hunt: a new member's plan was wiped as they paid). An account with no row
+ * gets one. -> true when this call changed or made the row
+ */
+export async function linkNewSubscriptionInDB({ userId, stripeCustomerId, stripeSubscriptionId }) {
+  const { count } = await prisma.subscription.updateMany({
+    // A null id never equals anything in SQL, so it's asked for on its own
+    where: { userId, OR: [{ stripeSubscriptionId: null }, { stripeSubscriptionId: { not: stripeSubscriptionId } }] },
+    data: { stripeCustomerId, stripeSubscriptionId, status: null },
+  });
+  if (count) return true;
+  if (await prisma.subscription.findUnique({ where: { userId }, select: { userId: true } })) return false;
+  await prisma.subscription.create({ data: { userId, stripeCustomerId, stripeSubscriptionId } });
+  return true;
+}
 
 /**
  * Give the account this newly made Stripe customer, unless it has one already: two Checkouts
@@ -106,6 +126,23 @@ export const saveSubscriptionState = (userId, state) =>
 /** A user's grants in force at `now` (their plan and their given extra maps). */
 export const findGrantsInForce = (userId, now = new Date()) =>
   prisma.planGrant.findMany({ where: { userId, ...grantsInForce(now) }, select: GRANT_SELECT });
+
+/**
+ * Accounts paying for extra maps whose membership, gift or reward began or ended between `since`
+ * and `now` (services/billing/extraMapsPrice.js: their extra maps' price follows). -> ids
+ */
+export async function findExtraMapPayersWithPlanChangesInDB({ since, now = new Date(), take = 500 }) {
+  const rows = await prisma.planGrant.findMany({
+    where: {
+      OR: [{ startsAt: { gte: since, lte: now } }, { endsAt: { gte: since, lte: now } }],
+      user: { subscription: { is: { extraMaps: { gt: 0 } } } },
+    },
+    select: { userId: true },
+    distinct: ['userId'],
+    take,
+  });
+  return rows.map((row) => row.userId);
+}
 
 export const findGrantsForUser = (userId) =>
   prisma.planGrant.findMany({ where: { userId }, select: GRANT_SELECT, orderBy: { createdAt: 'desc' } });

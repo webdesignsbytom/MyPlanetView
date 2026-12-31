@@ -144,7 +144,15 @@ describe('the rules, as the server’s', () => {
   it('the price the trial’s end charges', () => {
     for (const plan of ['REGULAR', 'PREMIUM', 'FREE']) {
       for (const interval of ['MONTH', 'YEAR', undefined]) {
-        for (const founding of [false, true]) expect(trialPriceText(plan, interval, founding)).toBe(server.trialPriceText(plan, interval, founding));
+        for (const founding of [false, true]) {
+          expect(trialPriceText(plan, interval, founding)).toBe(server.trialPriceText(plan, interval, founding));
+          // A special offer's price (31 Dec 2026, the bug hunt), in any currency
+          for (const percentOff of [null, 0, 25]) {
+            for (const currency of ['GBP', 'EUR']) {
+              expect(trialPriceText(plan, interval, founding, currency, percentOff)).toBe(server.trialPriceText(plan, interval, founding, currency, percentOff));
+            }
+          }
+        }
       }
     }
     expect(trialPriceText('REGULAR')).toBe('£5.99 a month');
@@ -152,6 +160,7 @@ describe('the rules, as the server’s', () => {
     // The founding members' price (docs/API.md "Founding members' price")
     expect(trialPriceText('REGULAR', 'MONTH', true)).toBe('£4.49 a month');
     expect(trialPriceText('PREMIUM', 'YEAR', true)).toBe('£47.99 a year');
+    expect(trialPriceText('PREMIUM', 'MONTH', false, 'GBP', 25)).toBe('£5.99 a month');
   });
 });
 
@@ -172,6 +181,9 @@ describe('the words', () => {
     expect(trialThenText({ ...gbp, plan: 'REGULAR', interval: 'YEAR' })).toBe('Then £47.99 a year from 6 Jan 2027.');
     expect(trialThenText({ ...gbp, plan: 'REGULAR', interval: 'MONTH', cancelling: true })).toBe('It ends on 6 Jan 2027, and nothing will be charged.');
     expect(trialThenText({ ...gbp, plan: 'PREMIUM', interval: 'MONTH', founding: true })).toBe('Then £5.99 a month from 6 Jan 2027, your founding member’s price.');
+    // A special offer its subscription took (31 Dec 2026, the bug hunt: it gave the usual price)
+    expect(trialThenText({ ...gbp, plan: 'PREMIUM', interval: 'MONTH', percentOff: 25 })).toBe('Then £5.99 a month from 6 Jan 2027, your special offer’s price.');
+    expect(trialThenText({ ...gbp, plan: 'PREMIUM', interval: 'MONTH', founding: true, percentOff: 25 })).toBe('Then £5.99 a month from 6 Jan 2027, your founding member’s price.');
     // In the trial’s own currency (docs/API.md "Prices in your currency"), US dollars when it names none
     expect(trialThenText({ endsAt, plan: 'PREMIUM', interval: 'MONTH', currency: 'EUR' })).toBe('Then €8.99 a month from 6 Jan 2027.');
     expect(trialThenText({ endsAt, plan: 'PREMIUM', interval: 'MONTH' })).toBe('Then $9.99 a month from 6 Jan 2027.');

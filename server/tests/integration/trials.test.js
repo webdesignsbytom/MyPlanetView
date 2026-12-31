@@ -379,6 +379,30 @@ describe('the reminders before the first payment', () => {
     expect(trialEmailsTo(user.email).map((e) => e.subject)).toEqual(['Your First Class trial ends in 7 days', 'Your First Class trial ends tomorrow']);
   });
 
+  // 31 Dec 2026, the bug hunt: a trial that took a special offer was told its usual price
+  it('names the special offer’s price when the trial took one, as the account’s trial does', async () => {
+    process.env.CRON_SECRET = CRON;
+    const { agent, user } = await inTrial('Offer trial reminder', 'PREMIUM', 6.9);
+    const { stripeSubscriptionId } = await prisma.subscription.findUnique({ where: { userId: user.id } });
+    await prisma.dealOffer.create({
+      // Sent and taken a day ago, with the trial's Checkout; its week is still running
+      data: {
+        userId: user.id,
+        percentOff: 25,
+        sentAt: new Date(Date.now() - 86400000),
+        endsAt: new Date(Date.now() + 6 * 86400000),
+        takenAt: new Date(Date.now() - 86400000),
+        plan: 'PREMIUM',
+        subscriptionRef: stripeSubscriptionId,
+      },
+    });
+    await runEmails();
+    const [week] = trialEmailsTo(user.email);
+    expect(week.context.charge).toMatch(/^From \w+ \d+ \w+, First Class is £5\.99 a month, 25% off for as long as you keep paying, paid with the card you gave\.$/);
+    expect(data(await agent.get('/api/billing/trial')).trial).toMatchObject({ plan: 'PREMIUM', founding: false, percentOff: 25 });
+    expect(data(await agent.get('/api/billing')).trial).toMatchObject({ plan: 'PREMIUM', percentOff: 25 });
+  });
+
   // 25 Dec 2026: a trial may start straight after sign-up, before the email link is clicked, and
   // whoever gave a card is told before it's charged
   it('reaches an address not yet verified too', async () => {

@@ -26,6 +26,11 @@ describe('the shop’s words', () => {
   it('says where an order has got to', () => {
     expect(statusWords('SHIPPED').label).toBe('Posted');
     expect(statusWords('DRAFT').label).toBe('Waiting for payment');
+    // A bank debit's money on its way (docs/API.md "Late payments", 31 Dec 2026)
+    expect(statusWords('PENDING')).toEqual({
+      label: 'Payment on its way',
+      text: 'Bank payments take a few days to clear. Once yours has, it goes to the printer and we’ll email you.',
+    });
     expect(statusWords('SOMETHING NEW')).toBe(statusWords('PAID'));
     expect(CLAIMS_WORDS).toMatch(/within 60 days/);
   });

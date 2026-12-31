@@ -8,6 +8,7 @@
 import { DEFAULT_CURRENCY, PAID_PLAN_IDS, formatPrice, planOf, planPrice } from '@/utils/constants/plans';
 import { formatDay } from '@/utils/functions/dates';
 import { DAY_MS, HOUR_MS } from '@/utils/functions/time';
+import { dealPricePence } from '@/utils/plans/dealOffers';
 
 export const TRIAL_DAYS = 30;
 export const TRIAL_NOTICE_DAYS = Object.freeze({ week: 7, day: 1 });
@@ -68,10 +69,11 @@ export function trialNoticeDue(trial, now = new Date()) {
 /**
  * A plan's price as the trial's end charges it, in the trial's `currency`: "£7.99 a month",
  * "$79.99 a year"; the founding members' price when `founding` (a trial started while places
- * were left: "£5.99 a month").
+ * were left: "£5.99 a month"), else a special offer's when `percentOff` (the trial's `percentOff`:
+ * its subscription took one; 31 Dec 2026, the bug hunt). The server's, compared by a test.
  */
-export const trialPriceText = (plan, interval = 'MONTH', founding = false, currency = 'GBP') => {
-  const amount = planPrice(plan, interval, currency, { founding });
+export const trialPriceText = (plan, interval = 'MONTH', founding = false, currency = 'GBP', percentOff = null) => {
+  const amount = !founding && percentOff > 0 ? dealPricePence(plan, interval, percentOff, currency) : planPrice(plan, interval, currency, { founding });
   return amount == null ? null : `${formatPrice(amount, currency)} a ${interval === 'YEAR' ? 'year' : 'month'}`;
 };
 
@@ -88,14 +90,14 @@ export const trialNoteText = (trial) => `${planOf(trial.plan).name} trial: ${day
 
 /**
  * What happens when a running trial ends: "Then £7.99 a month from 6 January 2027." (a founding
- * trial adds ", your founding member’s price"), or once cancelled, "It ends on 6 January 2027,
- * and nothing will be charged."
+ * trial adds ", your founding member’s price", one with a special offer ", your special offer’s
+ * price"), or once cancelled, "It ends on 6 January 2027, and nothing will be charged."
  */
 export const trialThenText = (trial) => {
   const day = trial.endsAt ? formatDay(trial.endsAt) : null;
   if (trial.cancelling) return `It ends${day ? ` on ${day}` : ''}, and nothing will be charged.`;
-  const price = trialPriceText(trial.plan, trial.interval || 'MONTH', trial.founding, trial.currency || DEFAULT_CURRENCY);
-  const kept = trial.founding && price ? ', your founding member’s price' : '';
+  const price = trialPriceText(trial.plan, trial.interval || 'MONTH', trial.founding, trial.currency || DEFAULT_CURRENCY, trial.percentOff);
+  const kept = !price ? '' : trial.founding ? ', your founding member’s price' : trial.percentOff > 0 ? ', your special offer’s price' : '';
   return `Then ${price ?? 'its usual price'}${day ? ` from ${day}` : ''}${kept}.`;
 };
 
@@ -107,7 +109,7 @@ export const trialThenText = (trial) => {
 export const trialStartedText = (trial) => {
   const name = planOf(trial.plan).name;
   const until = trial.endsAt ? ` until ${formatDay(trial.endsAt)}` : ` for ${TRIAL_DAYS} days`;
-  const price = trialPriceText(trial.plan, trial.interval || 'MONTH', trial.founding, trial.currency || DEFAULT_CURRENCY);
+  const price = trialPriceText(trial.plan, trial.interval || 'MONTH', trial.founding, trial.currency || DEFAULT_CURRENCY, trial.percentOff);
   return `${name} is yours free${until}. Then ${price ?? 'its usual price'}, unless you change plan or cancel before then.`;
 };
 

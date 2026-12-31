@@ -1,4 +1,4 @@
-import { test, expect, goInApp, signOut } from './fixtures.js';
+import { test, expect, goInApp, signOut, MOCK_STORE_KEY } from './fixtures.js';
 
 // The print shop (HISTORY.md job 20; docs/API.md "The print shop"; 11 Dec 2026, the user's wish:
 // "get the store going on its own pages"): your own photos printed by Printful as posters,
@@ -229,6 +229,35 @@ test.describe('The print shop', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Print shop orders' })).toBeVisible();
     await expect(page.locator('[data-admin-shop-order]')).toHaveCount(2);
     await expect(page.locator('[data-admin-shop-order]').first()).toContainText('Left for us');
+  });
+
+  // A bank debit's money on its way (docs/API.md "Late payments", 31 Dec 2026): mock mode pays at
+  // once, so the order is put in the saved demo data, a copy of the seed's
+  test('an order paid by bank debit says its money is on its way, and stops checking', async ({ page }) => {
+    await page.goto('/shop/orders');
+    await expect(page.getByRole('heading', { level: 1, name: 'Your orders' })).toBeVisible();
+    await expect(page.locator('[data-shop-order-item]').first()).toBeVisible();
+    const id = '0b6f2c1e-7a1d-4c3e-9f00-5e1a7e0d1a7e';
+    await page.evaluate(
+      ({ key, orderId }) => {
+        const db = JSON.parse(localStorage.getItem(key));
+        const [seed] = db.shopOrders;
+        const now = new Date().toISOString();
+        const late = { ...seed, id: orderId, status: 'DRAFT', paymentPendingAt: now, createdAt: now, paidAt: null, sentAt: null, shippedAt: null };
+        db.shopOrders = [...db.shopOrders, { ...late, trackingNumber: null, trackingUrl: null, carrier: null }];
+        localStorage.setItem(key, JSON.stringify(db));
+      },
+      { key: MOCK_STORE_KEY, orderId: id },
+    );
+    await page.goto(`/shop/orders/${id}?paid=1`);
+    await expect(page.locator('[data-shop-thanks]')).toHaveText('Thank you. Bank payments take a few days to clear: we’ll email you once yours has.');
+    const card = page.locator('[data-shop-status="PENDING"]');
+    await expect(card).toContainText('Payment on its way');
+    await expect(card).toContainText('Bank payments take a few days to clear. Once yours has, it goes to the printer and we’ll email you.');
+
+    // In the buyer's list too
+    await page.getByRole('link', { name: 'All your orders' }).click();
+    await expect(page.locator(`[data-shop-order-item="${id}"]`)).toHaveAttribute('data-shop-status', 'PENDING');
   });
 
   test('the printer’s refusal of an address is said in words', async ({ page }) => {

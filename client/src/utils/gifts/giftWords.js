@@ -6,6 +6,8 @@ export const GIFT_MESSAGE_MAX = 300;
 
 /** Where a gift stands, as its buyer reads it. */
 export const GIFT_STATUS_WORDS = Object.freeze({
+  // Paid by a bank debit, its money still on its way (docs/API.md "Late payments", 31 Dec 2026)
+  PENDING: 'Payment on its way: bank payments take a few days to clear, then its code comes by email',
   READY: 'Ready to give',
   REDEEMED: 'Redeemed',
   REFUNDED: 'Refunded',

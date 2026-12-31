@@ -34,6 +34,7 @@ import {
   findShopOrderById,
   findShopOrderWithFile,
   findShopOrdersForAdmin,
+  findShopDraftHoldingFile,
   findShopOrdersOf,
   findShopPrintUpload,
   setShopSessionInDB,
@@ -173,13 +174,37 @@ export const quoteShopOrderHandler = handler(D, 'Quote shop order', async (req, 
   return sendDataResponse(res, 200, { quote: quoteView(made.quote) });
 });
 
+/**
+ * Closes the Checkout of the draft this print file moves from (a Checkout started again takes
+ * the file): its page, open for a day, would take the money for an order with nothing to print
+ * (31 Dec 2026, the bug hunt). -> true when that one was paid already, Stripe's notice not here yet.
+ */
+async function closeOlderCheckout(stripe, printFileId) {
+  const draft = await findShopDraftHoldingFile(printFileId);
+  if (!draft) return false;
+  const status = async () => (await stripe.checkout.sessions.retrieve(draft.stripeSessionId)).status;
+  const before = await status();
+  if (before !== 'open') return before === 'complete';
+  try {
+    await stripe.checkout.sessions.expire(draft.stripeSessionId);
+    return false;
+  } catch (err) {
+    // Paid in the moment between: Stripe closes only an open one
+    if ((await status()) === 'complete') return true;
+    throw err;
+  }
+}
+
 // POST /api/shop/checkout (verified) `{ …the quote's, giftNote? }` -> `{ url, orderId, quote }`:
-// priced again (Printful's price today), the order kept as a draft, then Stripe's Checkout
+// priced again (Printful's price today), an older Checkout for the same picture closed (409 if
+// it's paid already), the order kept as a draft, then Stripe's Checkout
 export const shopCheckoutHandler = handler(D, 'Shop checkout', async (req, res) => {
   const made = await orderFrom(req, res);
   if (made.reply) return made.reply;
   const { order, file, quote } = made;
 
+  const stripe = await stripeClient();
+  if (await closeOlderCheckout(stripe, file.mediaId)) return conflict(req, res, D, EVENT_MESSAGES.shopOrderPaidAlready);
   const draft = await createShopOrderInDB({
     userId: req.user.id,
     file,
@@ -195,7 +220,6 @@ export const shopCheckoutHandler = handler(D, 'Shop checkout', async (req, res) 
   });
   let session;
   try {
-    const stripe = await stripeClient();
     const customer = await ensureStripeCustomer(stripe, req.user, (await findSubscription(req.user.id))?.stripeCustomerId);
     const lineItem = (name, unitAmount, quantity) => ({ quantity, price_data: { currency: quote.currency, unit_amount: unitAmount, product_data: { name } } });
     session = await stripe.checkout.sessions.create({

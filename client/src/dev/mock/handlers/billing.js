@@ -27,7 +27,7 @@ import { FOR_LIFE_ENDS_AT } from '@/utils/plans/promoCodes';
 import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS, currencyOf, isBillingInterval, isPlanId } from '@/utils/constants/plans';
 import { TRIAL_DAYS, trialEndsAt } from '@/utils/plans/trials';
 import { claimPlace, dropPlace, hasPlacePrice, publicFoundingView, syncPlace } from '../foundingPlaces';
-import { dealFor, runningDealOf, takeDeal } from '../dealOffers';
+import { dealFor, keptDealOf, runningDealOf, takeDeal } from '../dealOffers';
 import { cardHadTrial, refuseTrial, trialRefusalOf, trialWentThrough } from '../trialCards';
 import { DAY_MS, HOUR_MS } from '@/utils/functions/time';
 import { tidyEmail } from '@/utils/functions/email';
@@ -274,7 +274,7 @@ export function registerBillingRoutes() {
     const { running } = trialsFor(me().id);
     const sub = subscriptionOf(me().id);
     return ok({
-      trial: trialView(running, running && hasPlacePrice(me().id), billedCurrency(sub)),
+      trial: trialView(running, running && hasPlacePrice(me().id), billedCurrency(sub), keptDealOf(sub, { live: isLive(sub) })?.percentOff),
       trialRefused: trialRefusalOf(me(), { hasSubscription: isLive(sub) }),
     });
   });

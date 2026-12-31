@@ -15,4 +15,8 @@
   stone, St John of Nepomuk on the Lazebnický bridge, the saints on the Cloak Bridge and the castle's
   moat bridge, and round the Marian plague column) and ../../st-gall/ (in stone, the statues on the
   rotunda portal and the east front's niches and gable) and ../../krakow/ (in bronze, Adam Mickiewicz
-  and the four groups round his monument's pedestal). No credit is required; it's kept here all the same.
+  and the four groups round his monument's pedestal) and ../../bath/ (in Bath stone, the statues on the
+  Great Bath's terrace and in the abbey's west-front niches and angel ladders) and ../../bamberg/ (in stone, St John of Nepomuk on the
+  pulpit of the Obere Brücke by the Altes Rathaus) and ../../st-peters/ (in travertine, Christ and the
+  apostles on the basilica's front, the saints on Bernini's colonnade and its wings, and St Peter and
+  St Paul at the foot of the steps). No credit is required; it's kept here all the same.

@@ -26,12 +26,15 @@ const gifts = () => {
   if (!Array.isArray(db.gifts)) db.gifts = [];
   return db.gifts;
 };
-const status = (gift) => (gift.refundedAt ? 'REFUNDED' : gift.redeemedAt ? 'REDEEMED' : gift.paidAt ? 'READY' : 'UNPAID');
+// As the server's utils/gifts.js giftStatus (PENDING: a bank debit's money on its way, docs/API.md "Late payments")
+const status = (gift) =>
+  gift.refundedAt ? 'REFUNDED' : gift.redeemedAt ? 'REDEEMED' : gift.paidAt ? 'READY' : gift.paymentPendingAt ? 'PENDING' : 'UNPAID';
 const clean = (value, max) => (typeof value === 'string' ? value.replace(/<[^>]*>/g, '').trim().slice(0, max) || null : null);
 
 const boughtView = (gift) => ({
   id: gift.id,
-  code: formatShareCode(gift.code),
+  // Only once paid, as the server's
+  code: gift.paidAt ? formatShareCode(gift.code) : null,
   plan: gift.plan,
   planName: planOf(gift.plan).name,
   months: gift.months,
@@ -60,7 +63,9 @@ const offers = (currency) => GIFT_PLANS.map((plan) => ({ plan, name: planOf(plan
 export function registerGiftRoutes() {
   route('GET', '/api/gifts', (req) => {
     if (!session.signedIn) return signedOut();
-    const mine = gifts().filter((g) => g.buyerId === me().id && g.paidAt).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const mine = gifts()
+      .filter((g) => g.buyerId === me().id && (g.paidAt || g.paymentPendingAt))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     return ok({ offers: offers(accountCurrency(me().id, currencyAsked(req)).currency), gifts: mine.map(boughtView), paymentsEnabled: true });
   });
 

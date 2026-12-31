@@ -70,7 +70,9 @@ function ShopOrderPage() {
         <PageTitleCard page='Print shop' title={order ? order.name : 'Your order'} headingId='shop-order-heading' subtitle={order?.reference} />
         {paid ? (
           <p role='status' className='ticket-edge bg-paper-cream px-6 py-4 font-medium' data-shop-thanks=''>
-            Thank you. A receipt is on its way to your email, and we’ll email again when it’s posted.
+            {order?.status === 'PENDING'
+              ? 'Thank you. Bank payments take a few days to clear: we’ll email you once yours has.'
+              : 'Thank you. A receipt is on its way to your email, and we’ll email again when it’s posted.'}
           </p>
         ) : null}
         <InlineAlert>{state.error}</InlineAlert>

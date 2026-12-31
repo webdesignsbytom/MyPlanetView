@@ -57,3 +57,7 @@ export const findKeptDealOffer = (userId, subscriptionRef) =>
   subscriptionRef
     ? prisma.dealOffer.findFirst({ where: { userId, subscriptionRef, takenAt: { not: null } }, select: { percentOff: true, takenAt: true } })
     : null;
+
+/** The offers these accounts' subscriptions took, for the trial reminders: `[{ userId, subscriptionRef, percentOff }]`. */
+export const findTakenDealOffers = (userIds) =>
+  prisma.dealOffer.findMany({ where: { userId: { in: userIds }, takenAt: { not: null } }, select: { userId: true, subscriptionRef: true, percentOff: true } });

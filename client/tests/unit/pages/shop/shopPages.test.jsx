@@ -183,6 +183,22 @@ describe('ShopOrderPage', () => {
     }
   });
 
+  // A bank debit's money on its way (docs/API.md "Late payments", 31 Dec 2026): days, so no checking
+  it('says a bank payment takes a few days, and doesn’t keep checking', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      getMyShopOrder.mockResolvedValue({ order: { ...ORDER, status: 'PENDING', paidAt: null } });
+      renderPage(<ShopOrderPage />, { path: SHOP_ORDER_PAGE_URL, at: '/shop/orders/o1?paid=1', auth: signedIn() });
+      await vi.waitFor(() => expect(document.querySelector('[data-shop-status="PENDING"]')).toBeTruthy());
+      expect(document.querySelector('[data-shop-thanks]').textContent).toBe('Thank you. Bank payments take a few days to clear: we’ll email you once yours has.');
+      expect(document.querySelector('[data-shop-status="PENDING"]').textContent).toContain('Payment on its way');
+      await vi.advanceTimersByTimeAsync(60000);
+      expect(getMyShopOrder).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('says so when the order can’t be found', async () => {
     getMyShopOrder.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'That order couldn\'t be found.' }));
     renderPage(<ShopOrderPage />, { path: SHOP_ORDER_PAGE_URL, at: '/shop/orders/nope', auth: signedIn() });

@@ -64,6 +64,21 @@ test('an offer running shows on the map and the Pricing page, and a Checkout tak
   await expect(dealNote(page)).toHaveCount(0);
 });
 
+// 31 Dec 2026, the bug hunt: a trial that took an offer said the usual price would follow it
+test('a free trial started while it runs ends in the offer’s price, as the trial’s words say', async ({ page }) => {
+  await withOffer(page);
+  await page.goto('/account');
+  const card = planCard(page);
+  await card.getByText('Monthly', { exact: true }).click();
+  await card.getByRole('button', { name: 'Try Business free' }).click();
+  await expect(page).toHaveURL(/\/account\?billing=trial$/);
+  await expect(planCard(page).getByText(/^Free until .+\. Your first payment, £4\.49 a month, is then, unless you cancel before\.$/)).toBeVisible();
+
+  // The map's note of the trial gives the same price
+  await openMap(page);
+  await expect(page.getByRole('region', { name: 'Your free trial' })).toContainText(/Then £4\.49 a month from .+, your special offer’s price\./);
+});
+
 test('closed, the map’s note stays away for the day', async ({ page }) => {
   await withOffer(page);
   await page.reload();

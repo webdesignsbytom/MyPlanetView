@@ -313,11 +313,14 @@ export function orderItemName({ productKey, variantId, layout }) {
   return parts.join(', ');
 }
 
-/** An order as its buyer sees it (never Printful's cost, ids or errors) */
+/**
+ * An order as its buyer sees it (never Printful's cost, ids or errors). A draft paid by a bank
+ * debit, its money still on its way, is PENDING (docs/API.md "Late payments").
+ */
 export const shopOrderView = (row) => ({
   id: row.id,
   reference: shopReference(row.id),
-  status: row.status,
+  status: row.status === 'DRAFT' && row.paymentPendingAt ? 'PENDING' : row.status,
   productKey: row.productKey,
   variantId: row.variantId,
   name: orderItemName(row),

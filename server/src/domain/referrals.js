@@ -95,13 +95,14 @@ export const markReferralRewardAppliedInDB = (id, now = new Date()) =>
 
 /**
  * The daily job's friends (services/billing/referrals.js giveDueReferralRewards): accounts that
- * signed up with a member's code, first paid between `since` and `before` (14 days ago), never
- * refunded with "Cancel and refund", and whose month isn't given yet. -> their ids
+ * signed up with a member's code, first paid for Business or First Class (`paidAt`: extra maps
+ * alone earn nothing, the user's decision, 31 Dec 2026) between `since` and `before` (14 days
+ * ago), never refunded with "Cancel and refund", and whose month isn't given yet. -> their ids
  */
 export async function findFriendsDueRewards({ before, since, take = 200 }) {
   const runs = await prisma.subscriptionRun.findMany({
     where: {
-      chargedAt: { lte: before, gte: since },
+      paidAt: { lte: before, gte: since },
       user: {
         is: {
           referredBy: { is: null },
@@ -111,7 +112,7 @@ export async function findFriendsDueRewards({ before, since, take = 200 }) {
       },
     },
     select: { userId: true },
-    orderBy: { chargedAt: 'asc' },
+    orderBy: { paidAt: 'asc' },
     take,
   });
   return [...new Set(runs.map((run) => run.userId).filter(Boolean))];
@@ -122,7 +123,7 @@ export const findUnappliedCredits = (take = 100) =>
   prisma.referralReward.findMany({ where: { kind: 'CREDIT', appliedAt: null }, select: REWARD_SELECT, orderBy: { createdAt: 'asc' }, take });
 
 /**
- * A member's friends still in their first payment's 14 days (with no month given yet, nor a
+ * A member's friends still in their first plan payment's 14 days (with no month given yet, nor a
  * refund): the months on their way. `since`: the earliest first payment still waiting.
  */
 export const countFriendsWaiting = (promoCodeId, since) =>
@@ -131,6 +132,6 @@ export const countFriendsWaiting = (promoCodeId, since) =>
       profile: { is: { promoCodeId } },
       referredBy: { is: null },
       planRefund: { is: null },
-      subscriptionRuns: { some: { chargedAt: { gt: since } } },
+      subscriptionRuns: { some: { paidAt: { gt: since } } },
     },
   });

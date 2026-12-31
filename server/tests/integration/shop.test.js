@@ -6,7 +6,7 @@
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const fake = vi.hoisted(() => ({ sessions: [], refunds: [], next: 1 }));
+const fake = vi.hoisted(() => ({ sessions: [], refunds: [], next: 1, status: {}, expired: [], paidMeanwhile: null }));
 
 vi.mock('stripe', async (importOriginal) => {
   const actual = await importOriginal();
@@ -19,6 +19,15 @@ vi.mock('stripe', async (importOriginal) => {
             const session = { id: `cs_shop_${fake.next++}`, url: 'https://checkout.stripe.test/c/pay/cs_shop', params };
             fake.sessions.push(session);
             return session;
+          },
+          retrieve: async (id) => ({ id, status: fake.status[id] ?? 'open' }),
+          // Stripe closes only an open one; `paidMeanwhile` is paid just before
+          expire: async (id) => {
+            if (fake.paidMeanwhile === id) fake.status[id] = 'complete';
+            if ((fake.status[id] ?? 'open') !== 'open') throw new Error('Only an open Checkout Session can be expired.');
+            fake.status[id] = 'expired';
+            fake.expired.push(id);
+            return { id, status: 'expired' };
           },
         },
       };
@@ -241,6 +250,38 @@ describe('the print shop', () => {
     expect(data(await buyer.agent.get(`/api/shop/orders/${order.id}`)).order.status).toBe('DRAFT');
   });
 
+  // 31 Dec 2026, the bug hunt: a Checkout started again took the picture from the first one's
+  // draft, whose page stayed open for a day: paid there, the order had nothing to print
+  it('closes the first Checkout when one is started again for the same picture, and refuses once it’s paid', async () => {
+    const { order: first, session: firstSession } = await startCheckout(buyer);
+    const { key } = await prisma.mediaItem.findUnique({ where: { id: first.printFileId } });
+    const again = () => buyer.agent.post('/api/shop/checkout').send(orderBody(key));
+
+    const second = await again();
+    expect(second.status).toBe(200);
+    orderIds.push(data(second).orderId);
+    expect(fake.expired).toContain(firstSession.id);
+    expect(await prisma.shopOrder.findUnique({ where: { id: first.id } })).toMatchObject({ status: 'DRAFT', printFileId: null });
+
+    // Paid on its page before Stripe's notice is here: a third is refused, the paid one keeps the picture
+    fake.status[fake.sessions.at(-1).id] = 'complete';
+    const made = fake.sessions.length;
+    const third = await again();
+    expect(third.status).toBe(409);
+    expect(third.body.message).toBe("This print is paid for already. You'll find it under Your orders.");
+    expect(fake.sessions).toHaveLength(made);
+    expect(await prisma.shopOrder.findUnique({ where: { id: data(second).orderId } })).toMatchObject({ status: 'DRAFT', printFileId: first.printFileId });
+
+    // Paid in the moment between looking and closing: refused too
+    const { order: other, session: otherSession } = await startCheckout(buyer);
+    const { key: otherKey } = await prisma.mediaItem.findUnique({ where: { id: other.printFileId } });
+    fake.paidMeanwhile = otherSession.id;
+    const late = await buyer.agent.post('/api/shop/checkout').send(orderBody(otherKey));
+    fake.paidMeanwhile = null;
+    expect(late.status).toBe(409);
+    expect(await prisma.shopOrder.findUnique({ where: { id: other.id } })).toMatchObject({ printFileId: other.printFileId });
+  });
+
   it('sends a paid order to Printful once, confirmed, and emails the buyer', async () => {
     const { session } = await startCheckout(buyer, { giftNote: 'Love, Sam' });
     sentEmails().length = 0;
@@ -260,6 +301,60 @@ describe('the print shop', () => {
     expect(view).not.toHaveProperty('costPence');
     expect(view).not.toHaveProperty('printfulOrderId');
     expect((await other.agent.get(`/api/shop/orders/${paid.id}`)).status).toBe(404);
+  });
+
+  // 31 Dec 2026, the user's choice (docs/API.md "Late payments"): a bank debit's money clears days later
+  describe('paid by a bank debit', () => {
+    const DAY = 24 * 60 * 60 * 1000;
+    const stripeSays = (buyerOf, session, type, paymentStatus) =>
+      sendStripeEvent(type, {
+        id: session.id,
+        object: 'checkout.session',
+        mode: 'payment',
+        status: 'complete',
+        payment_status: paymentStatus,
+        payment_intent: `pi_shop_${RUN}_${session.params.metadata.shopOrderId}`,
+        client_reference_id: buyerOf.user.id,
+        metadata: session.params.metadata,
+      });
+
+    it('waits for its money: shown as on its way, kept from the clean-up, sent once it clears', async () => {
+      const { order, session } = await startCheckout(buyer);
+      expect((await stripeSays(buyer, session, 'checkout.session.completed', 'unpaid')).status).toBe(200);
+      expect(await prisma.shopOrder.findUnique({ where: { id: order.id } })).toMatchObject({ status: 'DRAFT', printfulOrderId: null });
+      expect(printful().orders.has(order.id)).toBe(false);
+      expect(data(await buyer.agent.get('/api/shop/orders')).orders.find((o) => o.id === order.id)).toMatchObject({ status: 'PENDING' });
+      expect(data(await buyer.agent.get(`/api/shop/orders/${order.id}`)).order.status).toBe('PENDING');
+      // Past the drafts' 2 days, the clean-up keeps it and its picture
+      await prisma.shopOrder.update({ where: { id: order.id }, data: { createdAt: new Date(Date.now() - 5 * DAY) } });
+      await deleteOldShopDraftsInDB({ olderThanDays: 2 });
+      expect(await prisma.shopOrder.findUnique({ where: { id: order.id } })).toMatchObject({ printFileId: order.printFileId });
+
+      // Cleared: paid, sent to Printful, the buyer emailed
+      sentEmails().length = 0;
+      expect((await stripeSays(buyer, session, 'checkout.session.async_payment_succeeded', 'paid')).status).toBe(200);
+      const sent = await prisma.shopOrder.findUnique({ where: { id: order.id } });
+      expect(sent).toMatchObject({ status: 'SENT', paymentPendingAt: null });
+      expect(printful().orders.has(order.id)).toBe(true);
+      await vi.waitFor(() => expect(sentEmails().some((e) => e.template === 'shopOrderEmail' && e.context.heading === 'Thank you for your order')).toBe(true));
+    });
+
+    it('tells the buyer when it fails, and the clean-up then takes the order', async () => {
+      const { order, session } = await startCheckout(buyer);
+      await stripeSays(buyer, session, 'checkout.session.completed', 'unpaid');
+      sentEmails().length = 0;
+      expect((await stripeSays(buyer, session, 'checkout.session.async_payment_failed', 'unpaid')).status).toBe(200);
+      expect(await prisma.shopOrder.findUnique({ where: { id: order.id } })).toMatchObject({ status: 'DRAFT', paymentPendingAt: null });
+      await vi.waitFor(() => expect(sentEmails().some((e) => e.template === 'shopOrderEmail')).toBe(true));
+      const email = sentEmails().find((e) => e.template === 'shopOrderEmail');
+      expect(email).toMatchObject({ to: buyer.email, context: { heading: 'Your payment didn’t go through', orderUrl: null, claimsDays: null, addressLines: [] } });
+      expect(email.context.shopUrl).toMatch(/\/shop$/);
+      expect(data(await buyer.agent.get('/api/shop/orders')).orders.some((o) => o.id === order.id)).toBe(false);
+
+      await prisma.shopOrder.update({ where: { id: order.id }, data: { createdAt: new Date(Date.now() - 5 * DAY) } });
+      await deleteOldShopDraftsInDB({ olderThanDays: 2 });
+      expect(await prisma.shopOrder.count({ where: { id: order.id } })).toBe(0);
+    });
   });
 
   it('sends a test card’s order to Printful as a draft, never printed', async () => {

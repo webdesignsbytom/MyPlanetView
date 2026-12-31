@@ -23,7 +23,7 @@ import {
   planView,
   pricesView,
 } from '../src/utils/constants/plans.js';
-import { addMonths, effectivePlan, extraMapsGiven, extraMapsPaid, grantIsActive, subscriptionCounts } from '../src/utils/plans.js';
+import { addMonths, effectivePlan, extraMapsGiven, extraMapsPaid, extraMapsPlan, grantIsActive, subscriptionCounts } from '../src/utils/plans.js';
 import { inGrace, mapSlots } from '../src/utils/mapSlots.js';
 
 const GB = 1000 ** 3;
@@ -201,6 +201,31 @@ describe('extra maps given with a membership', () => {
     expect(extraMapsGiven([], NOW)).toBe(0);
     expect(extraMapsGiven(null, NOW)).toBe(0);
     expect(extraMapsGiven([grant(-3, '2026-01-01', '9999-12-31')], NOW)).toBe(0);
+  });
+});
+
+// 31 Dec 2026, the bug hunt: an extra map costs the price set for the plan the account is on
+// (26 Dec 2026, the user: "2.99 for economy and business and 3.99 for first class"), however it came
+describe('extraMapsPlan', () => {
+  const grant = (plan, { from = -1, to = 30 } = {}) => ({ plan, startsAt: new Date(NOW.getTime() + from * 86400000), endsAt: new Date(NOW.getTime() + to * 86400000) });
+
+  it('is the subscription’s plan with nothing given', () => {
+    expect(extraMapsPlan('FREE', [], NOW)).toBe('FREE');
+    expect(extraMapsPlan('REGULAR', [], NOW)).toBe('REGULAR');
+    expect(extraMapsPlan('PREMIUM', [], NOW)).toBe('PREMIUM');
+  });
+
+  it('is a free plan running when it’s better: a membership, a gift or a reward', () => {
+    expect(extraMapsPlan('FREE', [grant('PREMIUM')], NOW)).toBe('PREMIUM');
+    expect(extraMapsPlan('REGULAR', [grant('PREMIUM')], NOW)).toBe('PREMIUM');
+    expect(extraMapsPlan('FREE', [grant('REGULAR'), grant('PREMIUM')], NOW)).toBe('PREMIUM');
+    // A worse one changes nothing
+    expect(extraMapsPlan('PREMIUM', [grant('REGULAR')], NOW)).toBe('PREMIUM');
+  });
+
+  it('counts no free plan ended or not started yet', () => {
+    expect(extraMapsPlan('FREE', [grant('PREMIUM', { from: -40, to: -1 })], NOW)).toBe('FREE');
+    expect(extraMapsPlan('REGULAR', [grant('PREMIUM', { from: 2, to: 30 })], NOW)).toBe('REGULAR');
   });
 });
 

@@ -473,6 +473,7 @@ export const EVENT_MESSAGES = {
   shopCurrency: `The shop's prices aren't set up right yet.`,
   shopPrinterRefused: `The printer couldn't take that order. Please check the address.`,
   shopOrderNotFound: `That order couldn't be found.`,
+  shopOrderPaidAlready: `This print is paid for already. You'll find it under Your orders.`,
   shopOrderNotPaid: `That order hasn't been paid for.`,
   shopOrderRefunded: `That order has been refunded already.`,
   shopOrderSentAlready: `The printer has that order already.`,

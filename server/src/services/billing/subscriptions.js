@@ -4,6 +4,7 @@ import { prisma } from '../../prisma.js';
 import {
   findSubscription,
   findSubscriptionByCustomer,
+  linkNewSubscriptionInDB,
   linkStripeCustomer,
   saveSubscriptionState,
 } from '../../domain/billing.js';
@@ -170,9 +171,12 @@ export async function linkCheckoutSession(session) {
   // A new subscription on the row takes it from the old one's status: a "canceled" left
   // there made every event about the new one look like a late one about the old (a returning
   // subscriber paid and stayed on Economy; 19 Nov 2026, the audit)
+  // That clearing is a guarded write: the new subscription's own event may record it between the
+  // read above and now, and its status must stand (31 Dec 2026, the bug hunt)
   const replacing = Boolean(newId) && tracked?.stripeSubscriptionId !== newId;
   try {
-    await linkStripeCustomer({ userId, stripeCustomerId, stripeSubscriptionId: newId, clearStatus: replacing });
+    if (replacing) await linkNewSubscriptionInDB({ userId, stripeCustomerId, stripeSubscriptionId: newId });
+    else await linkStripeCustomer({ userId, stripeCustomerId, stripeSubscriptionId: newId });
   } catch (err) {
     // The customer or subscription is already another account's: nothing to change here
     if (err?.code === 'P2002') return null;

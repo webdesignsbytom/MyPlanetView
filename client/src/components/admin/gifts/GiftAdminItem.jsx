@@ -3,7 +3,7 @@ import React from 'react';
 import { giftStatusWords, giftWords, whenWords } from '@/utils/admin/adminWords';
 import { ADMIN_ROW } from '@/utils/layout/adminStyles';
 
-const STATUS_TONES = { READY: 'tone-info', REDEEMED: 'tone-good', REFUNDED: 'tone-danger', UNPAID: 'tone-muted' };
+const STATUS_TONES = { READY: 'tone-info', REDEEMED: 'tone-good', REFUNDED: 'tone-danger', PENDING: 'tone-muted', UNPAID: 'tone-muted' };
 
 /** Who: their name and address, the address a link to write to them */
 function Person({ who }) {

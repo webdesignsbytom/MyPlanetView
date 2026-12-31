@@ -1,4 +1,4 @@
-import { test, expect, goInApp, signOut } from './fixtures.js';
+import { test, expect, goInApp, signOut, MOCK_STORE_KEY } from './fixtures.js';
 
 // Gifts (docs/API.md "Gifts"; 21 Nov 2026, the user's wish): a year of Business or First
 // Class, bought once (mock mode's Checkout is paid at once), its code listed for the buyer,
@@ -40,6 +40,27 @@ test('a gift is bought, listed with its code, opened and redeemed once', async (
   await expect(page.getByText('This gift has been redeemed.')).toBeVisible();
   await page.goto('/gifts');
   await expect(page.locator(`[data-gift-code="${code}"]`)).toContainText('Redeemed');
+});
+
+// A bank debit's money on its way (docs/API.md "Late payments", 31 Dec 2026): mock mode pays at
+// once, so the gift is put in the saved demo data
+test('a gift paid by bank debit is listed as on its way, with no code until it clears', async ({ page }) => {
+  await page.goto('/gifts');
+  await expect(page.getByRole('heading', { level: 1, name: 'Give a year of travel' })).toBeVisible();
+  await page.evaluate((key) => {
+    const db = JSON.parse(localStorage.getItem(key));
+    const now = new Date().toISOString();
+    const late = { id: 'gift-late', code: 'PNDGCDDE7XQ2', plan: 'REGULAR', months: 12, amountPence: 4799, currency: 'gbp', buyerId: 'mock-user', toName: 'Sam', message: null };
+    db.gifts = [...(db.gifts || []), { ...late, paidAt: null, paymentPendingAt: now, refundedAt: null, redeemedAt: null, createdAt: now }];
+    localStorage.setItem(key, JSON.stringify(db));
+  }, MOCK_STORE_KEY);
+  await page.reload();
+  const row = page.locator('[data-gift-status="PENDING"]');
+  await expect(row).toContainText('A year of Business for Sam');
+  await expect(row).toContainText('Payment on its way: bank payments take a few days to clear, then its code comes by email');
+  expect(await row.getAttribute('data-gift-code')).toBeNull();
+  await expect(row).not.toContainText('PNDG');
+  await expect(row.getByRole('link', { name: 'Open the gift' })).toHaveCount(0);
 });
 
 test('someone signed out is asked to sign in or up to redeem it', async ({ page }) => {

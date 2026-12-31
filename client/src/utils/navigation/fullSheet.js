@@ -22,7 +22,8 @@ function addFullSheet(doc, href) {
   return new Promise((resolve, reject) => {
     const link = doc.createElement('link');
     link.rel = 'stylesheet';
-    link.crossOrigin = '';
+    // As Vite's own links, so the browser can reuse what it has fetched
+    link.setAttribute('crossorigin', '');
     link.href = href;
     link.dataset.siteSheet = 'full';
     link.addEventListener('load', () => resolve());

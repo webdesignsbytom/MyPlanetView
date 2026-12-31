@@ -2295,9 +2295,10 @@ model SubscriptionRun {
 
   // Foreign key: SET NULL when the account is deleted
   @@index([userId])
-  // The admin overview: the members who ever paid
+  // The admin overview: the members who ever paid; the daily job's invite months, due 14 days
+  // after a friend's first payment for a plan (paidAt since 31 Dec 2026)
   @@index([paidAt])
-  // The daily job's invite months, due 14 days after a friend's first payment
+  // The first payments, by day
   @@index([chargedAt])
   @@map("subscription_run")
 }
@@ -2441,6 +2442,9 @@ model GiftCode {
   stripeSessionId       String? @unique
   stripePaymentIntentId String? @unique
   paidAt                DateTime?
+  // A bank debit's (or another slow method's) Checkout completed, its money still on its way:
+  // kept from the clean-up until Stripe says it's paid or failed (31 Dec 2026, the user's choice)
+  paymentPendingAt      DateTime?
   refundedAt            DateTime?
 
   redeemedById String?
@@ -2521,13 +2525,16 @@ model ShopOrder {
   // Held while one request sends it to Printful (the Stripe webhook, the daily retry, an admin)
   sendLockedUntil       DateTime?
 
-  paidAt      DateTime?
-  sentAt      DateTime?
-  shippedAt   DateTime?
-  endedAt     DateTime?
-  refundedAt  DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  paidAt           DateTime?
+  // A bank debit's (or another slow method's) Checkout completed, its money still on its way: a
+  // draft kept, and shown as such, until Stripe says it's paid or failed (31 Dec 2026)
+  paymentPendingAt DateTime?
+  sentAt           DateTime?
+  shippedAt        DateTime?
+  endedAt          DateTime?
+  refundedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   // The buyer's list, newest first (it also serves the buyer's foreign key)
   @@index([userId, createdAt])

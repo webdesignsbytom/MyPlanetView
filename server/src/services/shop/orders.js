@@ -12,12 +12,15 @@ import { BusinessName, BusinessSiteUrl, BusinessUrl, FrontendUrl, LogoUrl } from
 import { SHOP_CLAIMS_DAYS, SHOP_SEND_TRIES, orderItemName, parsePrintfulEvent, printfulOrderBody, shopReference } from '../../utils/shop.js';
 import { SHOP_STATES } from '../../utils/shopAddresses.js';
 import { formatPrice } from '../../utils/constants/plans.js';
+import { checkoutPayment } from '../../utils/checkoutPayments.js';
 import {
   applyPrintfulNewsInDB,
   claimShopOrderSendInDB,
   findShopOrderWithFile,
   findShopOrdersToSend,
   markShopOrderPaidInDB,
+  markShopOrderPaymentFailedInDB,
+  markShopOrderPaymentPendingInDB,
   markShopOrderRefundedInDB,
   markShopOrderSentInDB,
   noteShopSendFailedInDB,
@@ -65,7 +68,14 @@ function emailBuyer(order, kind) {
       heading: 'Your order was refunded',
       intro: `We’ve refunded ${money(order.totalPence, order.currency)} to the card you paid with. It can take a few days to show.`,
     },
+    // A late payment that didn't clear (docs/API.md "Late payments"): the order goes
+    failed: {
+      subject: `Your payment to ${BusinessName} didn’t go through`,
+      heading: 'Your payment didn’t go through',
+      intro: 'Your payment for this order didn’t go through, so it won’t be printed and nothing was taken. You can order it again from the shop.',
+    },
   }[kind];
+  const failed = kind === 'failed';
   runAfterResponse(
     sendUserEmail(to, words.subject, 'shopOrderEmail', {
       title: words.heading,
@@ -77,13 +87,15 @@ function emailBuyer(order, kind) {
       many: order.quantity > 1,
       reference: shopReference(order.id),
       total: kind === 'paid' ? money(order.totalPence, order.currency) : null,
-      addressLines: kind === 'refunded' ? [] : addressLines(order.recipient),
+      addressLines: kind === 'refunded' || failed ? [] : addressLines(order.recipient),
       trackingUrl: kind === 'shipped' ? order.trackingUrl : null,
       trackingNumber: kind === 'shipped' ? order.trackingNumber : null,
       carrier: kind === 'shipped' ? order.carrier : null,
-      orderUrl: shopOrderUrl(order.id),
+      // A failed one's order is gone soon: the shop instead, and nothing to claim
+      orderUrl: failed ? null : shopOrderUrl(order.id),
+      shopUrl: failed ? `${siteOrigin()}/shop` : null,
       contactUrl: `${siteOrigin()}/contact`,
-      claimsDays: SHOP_CLAIMS_DAYS,
+      claimsDays: failed ? null : SHOP_CLAIMS_DAYS,
       businessName: BusinessName,
       businessUrl: BusinessUrl,
       businessSiteUrl: BusinessSiteUrl,
@@ -146,13 +158,29 @@ export async function sendShopOrder(orderId, { by = 'payment' } = {}) {
 }
 
 /**
- * A Checkout session completed (the Stripe webhook). -> false when it isn't a shop order's,
- * else true (paid and sent, or nothing to do).
+ * A Checkout session completed, or its late payment cleared or failed (the Stripe webhook's
+ * `eventType`; docs/API.md "Late payments"). -> false when it isn't a shop order's, else true
+ * (paid and sent, kept for its payment, the buyer told it failed, or nothing to do).
  */
-export async function handleShopCheckout(session) {
+export async function handleShopCheckout(session, eventType = 'checkout.session.completed') {
   const orderId = session?.metadata?.shopOrderId;
   if (session?.mode !== 'payment' || !orderId) return false;
-  if (session.payment_status !== 'paid') return true;
+  const payment = checkoutPayment(session, eventType);
+  if (payment === 'pending') {
+    if (await markShopOrderPaymentPendingInDB({ orderId, stripeSessionId: session.id })) {
+      log('Payment Pending', { id: orderId, userId: session.client_reference_id || null });
+    }
+    return true;
+  }
+  if (payment === 'failed') {
+    const order = await markShopOrderPaymentFailedInDB({ orderId, stripeSessionId: session.id });
+    if (order) {
+      log('Payment Failed', order);
+      emailBuyer(order, 'failed');
+    }
+    return true;
+  }
+  if (payment !== 'paid') return true;
   const intent = typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id;
   const order = await markShopOrderPaidInDB({ orderId, stripeSessionId: session.id, stripePaymentIntentId: intent });
   if (!order) return true;

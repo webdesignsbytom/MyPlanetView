@@ -35,6 +35,7 @@ export const GIFT_STATUS_WORDS = Object.freeze({
   READY: 'Paid, not redeemed yet',
   REDEEMED: 'Redeemed',
   REFUNDED: 'Refunded: it no longer works',
+  PENDING: 'Paid by bank debit, the money not through yet',
   UNPAID: 'Not paid',
 });
 

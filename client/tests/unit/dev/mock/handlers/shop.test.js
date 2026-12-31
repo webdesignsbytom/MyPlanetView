@@ -156,6 +156,18 @@ describe('paying', () => {
     }
   });
 
+  // As the server's (docs/API.md "Late payments", 31 Dec 2026): a bank debit's money on its way
+  it('shows an order paid by bank debit as on its way, in the buyer’s list too', async () => {
+    const res = await post('/api/shop/checkout', await order());
+    const row = db().shopOrders.find((o) => o.id === res.data.orderId);
+    Object.assign(row, { status: 'DRAFT', paymentPendingAt: new Date().toISOString() });
+    expect((await get(`/api/shop/orders/${row.id}`)).data.order.status).toBe('PENDING');
+    expect((await get('/api/shop/orders')).data.orders.find((o) => o.id === row.id)).toMatchObject({ status: 'PENDING' });
+    // A draft whose payment page was never finished isn't listed
+    row.paymentPendingAt = null;
+    expect((await get('/api/shop/orders')).data.orders.some((o) => o.id === row.id)).toBe(false);
+  });
+
   it('lists the buyer’s orders newest first, with the seed’s posted framed poster', async () => {
     const before = (await get('/api/shop/orders')).data.orders;
     expect(before).toHaveLength(1);

@@ -39,8 +39,11 @@ describe('parseGiftOrder', () => {
 });
 
 describe('giftStatus', () => {
-  it('reads unpaid, ready, redeemed and refunded', () => {
+  it('reads unpaid, paid late with the money on its way, ready, redeemed and refunded', () => {
     expect(giftStatus({})).toBe('UNPAID');
+    // A bank debit's (docs/API.md "Late payments", 31 Dec 2026)
+    expect(giftStatus({ paymentPendingAt: NOW })).toBe('PENDING');
+    expect(giftStatus({ paidAt: NOW, paymentPendingAt: null })).toBe('READY');
     expect(giftStatus({ paidAt: NOW })).toBe('READY');
     expect(giftStatus({ paidAt: NOW, redeemedAt: NOW })).toBe('REDEEMED');
     expect(giftStatus({ paidAt: NOW, refundedAt: NOW })).toBe('REFUNDED');

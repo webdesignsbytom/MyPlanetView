@@ -63,6 +63,11 @@ export function itemName({ productKey, variantId, layout }) {
 // Where an order has got to, as its buyer reads it
 const STATUS_WORDS = Object.freeze({
   DRAFT: Object.freeze({ label: 'Waiting for payment', text: 'We haven’t heard from the payment page yet. This page checks again by itself.' }),
+  // Paid by a bank debit, its money still on its way (docs/API.md "Late payments", 31 Dec 2026)
+  PENDING: Object.freeze({
+    label: 'Payment on its way',
+    text: 'Bank payments take a few days to clear. Once yours has, it goes to the printer and we’ll email you.',
+  }),
   PAID: Object.freeze({ label: 'Paid', text: 'Paid, and on its way to the printer.' }),
   SENT: Object.freeze({ label: 'Being printed', text: 'With the printer, who’ll post it as soon as it’s made.' }),
   SHIPPED: Object.freeze({ label: 'Posted', text: 'Printed and posted.' }),

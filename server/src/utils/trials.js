@@ -8,6 +8,7 @@
 // once per account (the `PlanTrial` rows). Pure: callers load the account's plan, its trials
 // and its subscription row. The client keeps a copy (utils/plans/trials.js), compared by a test.
 import { PAID_PLAN_IDS, formatPrice, planOf, planPrice } from './constants/plans.js';
+import { dealPricePence } from './dealOffers.js';
 import { DAY_MS } from './time.js';
 import { formatDay } from './dates.js';
 
@@ -94,10 +95,11 @@ export function trialNoticeDue(trial, now = new Date()) {
 /**
  * A plan's price as the trial's end charges it, in the trial's `currency`: "£7.99 a month",
  * "$79.99 a year"; the founding members' price when `founding` (a trial started while places
- * were left: "£5.99 a month").
+ * were left: "£5.99 a month"), else a special offer's when `percentOff` (a trial started while one
+ * ran, its coupon on the subscription: "£5.99 a month" for 25% off; 31 Dec 2026, the bug hunt).
  */
-export const trialPriceText = (plan, interval = 'MONTH', founding = false, currency = 'GBP') => {
-  const amount = planPrice(plan, interval, currency, { founding });
+export const trialPriceText = (plan, interval = 'MONTH', founding = false, currency = 'GBP', percentOff = null) => {
+  const amount = !founding && percentOff > 0 ? dealPricePence(plan, interval, percentOff, currency) : planPrice(plan, interval, currency, { founding });
   return amount == null ? null : `${formatPrice(amount, currency)} a ${interval === 'YEAR' ? 'year' : 'month'}`;
 };
 
@@ -107,13 +109,16 @@ const dayWords = (date) => formatDay(date, { weekday: 'long', month: 'long', yea
  * The reminder's words: `{ subject, headline, charge, manage }` ("Your First Class trial ends in
  * 7 days", "From Monday 6 January, First Class is £7.99 a month.", "Manage billing"). A trial
  * on the founding members' price (`founding`) says so: "…is £7.99 a month, your founding
- * member's price for as long as you keep paying, paid with the card you gave."
+ * member's price for as long as you keep paying, paid with the card you gave."; one with a special
+ * offer's coupon (`percentOff`) gives that price: "…is £5.99 a month, 25% off for as long as you
+ * keep paying…" (31 Dec 2026, the bug hunt: it gave the usual price).
  */
-export function trialNoticeWords({ plan, endsAt, kind, interval = 'MONTH', founding = false, currency = 'GBP' }) {
+export function trialNoticeWords({ plan, endsAt, kind, interval = 'MONTH', founding = false, currency = 'GBP', percentOff = null }) {
   const name = planOf(plan).name;
   const when = kind === 'day' ? 'tomorrow' : `in ${TRIAL_NOTICE_DAYS.week} days`;
-  const price = trialPriceText(plan, interval, founding, currency);
-  const kept = founding ? ', your founding member’s price for as long as you keep paying' : '';
+  const price = trialPriceText(plan, interval, founding, currency, percentOff);
+  const offer = !founding && percentOff > 0 && price;
+  const kept = founding ? ', your founding member’s price for as long as you keep paying' : offer ? `, ${percentOff}% off for as long as you keep paying` : '';
   return {
     subject: `Your ${name} trial ends ${when}`,
     headline: `Your ${name} trial ends ${when}`,

@@ -12,6 +12,7 @@ import { BusinessName, BusinessSiteUrl, BusinessUrl, FrontendUrl, LogoUrl } from
 import { planOf } from '../utils/constants/plans.js';
 import { formatShareCode, normaliseShareCode } from '../utils/shareCodes.js';
 import { GIFT_MONTHS, giftOffers, giftPricePence, giftStatus, parseGiftOrder } from '../utils/gifts.js';
+import { checkoutPayment } from '../utils/checkoutPayments.js';
 import { accountCurrency, currencyAsked } from '../services/billing/currency.js';
 import {
   createGiftInDB,
@@ -19,6 +20,8 @@ import {
   findGiftByCode,
   findGiftsBoughtBy,
   markGiftPaidInDB,
+  markGiftPaymentFailedInDB,
+  markGiftPaymentPendingInDB,
   markGiftRefundedInDB,
   redeemGiftInDB,
   setGiftSessionInDB,
@@ -27,6 +30,7 @@ import { findSubscription } from '../domain/billing.js';
 import { paymentsEnabled, stripeClient } from '../services/billing/stripe.js';
 import { ensureStripeCustomer } from '../services/billing/customers.js';
 import { sendUserEmail } from '../services/email/emailHandler.js';
+import { syncExtraMapsPrice } from '../services/billing/extraMapsPrice.js';
 import { badRequest, conflict, handler, notFound, reply } from './helpers/travel.js';
 
 const D = DOMAINS.billing;
@@ -38,7 +42,8 @@ const paymentsOff = (req, res) => reply(res, new OtherErrorEvent(req.user, D, 50
 /** A gift as its buyer sees it (their gifts page). */
 const boughtView = (gift) => ({
   id: gift.id,
-  code: formatShareCode(gift.code),
+  // Only once paid: until then it works nowhere (a late payment's: docs/API.md "Late payments")
+  code: gift.paidAt ? formatShareCode(gift.code) : null,
   plan: gift.plan,
   planName: planOf(gift.plan).name,
   months: gift.months,
@@ -141,6 +146,8 @@ export const redeemGiftHandler = handler(D, 'Redeem gift', async (req, res) => {
   const result = await redeemGiftInDB({ code, userId: req.user.id });
   if (result.error) return REDEEM_ERRORS[result.error](req, res);
   logEvent(createBillingEvent({ user: req.user, action: 'Gift Redeemed', detail: `plan=${result.grant.plan} grant=${result.grant.id}` }));
+  // Extra maps they pay for move to the gift's plan's price (one that starts later: the daily job)
+  runAfterResponse(syncExtraMapsPrice(req.user.id));
   const { plan, startsAt, endsAt } = result.grant;
   return sendDataResponse(res, 200, { grant: { plan, planName: planOf(plan).name, startsAt, endsAt } });
 });
@@ -148,10 +155,27 @@ export const redeemGiftHandler = handler(D, 'Redeem gift', async (req, res) => {
 // ── The webhook's part (controllers/billing.js handleStripeEvent) ────────────────────
 
 /** A gift's Checkout finished and paid: make it usable and email the buyer its code. -> true when it was a gift's */
-export async function handleGiftCheckout(session) {
+export async function handleGiftCheckout(session, eventType = 'checkout.session.completed') {
   const giftId = session?.metadata?.giftId;
   if (session?.mode !== 'payment' || !giftId) return false;
-  if (session.payment_status !== 'paid') return true;
+  const payment = checkoutPayment(session, eventType);
+  const by = { id: session.client_reference_id || null };
+  // Paid by a bank debit: kept until its money clears, then made below (docs/API.md "Late payments")
+  if (payment === 'pending') {
+    if (await markGiftPaymentPendingInDB({ giftId, stripeSessionId: session.id })) {
+      logEvent(createBillingEvent({ user: by, action: 'Gift Payment Pending', detail: `gift=${giftId}` }));
+    }
+    return true;
+  }
+  if (payment === 'failed') {
+    const gift = await markGiftPaymentFailedInDB({ giftId, stripeSessionId: session.id });
+    if (gift) {
+      logEvent(createBillingEvent({ user: by, action: 'Gift Payment Failed', detail: `plan=${gift.plan} gift=${gift.id}` }));
+      emailGiftPaymentFailed(gift);
+    }
+    return true;
+  }
+  if (payment !== 'paid') return true;
   const intent = typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id;
   const gift = await markGiftPaidInDB({ giftId, stripeSessionId: session.id, stripePaymentIntentId: intent });
   if (!gift) return true;
@@ -178,6 +202,25 @@ export async function handleGiftCheckout(session) {
     );
   }
   return true;
+}
+
+/** Its buyer told that a late payment didn't go through: no gift, nothing taken. */
+function emailGiftPaymentFailed(gift) {
+  if (!gift.buyer?.email || gift.buyer.isActive === false) return;
+  const planName = planOf(gift.plan).name;
+  runAfterResponse(
+    sendUserEmail(gift.buyer.email, 'Your payment for a gift didn’t go through', 'giftPaymentFailedEmail', {
+      title: 'Your payment didn’t go through',
+      preheader: 'No gift was made, and nothing was taken.',
+      giftName: `A year of ${planName}`,
+      giftsUrl: `${siteOrigin()}/gifts`,
+      businessName: BusinessName,
+      businessUrl: BusinessUrl,
+      businessSiteUrl: BusinessSiteUrl,
+      logoUrl: LogoUrl,
+      year: new Date().getFullYear(),
+    }),
+  );
 }
 
 /** A payment refunded (charge.refunded): a gift not yet redeemed stops working. */

@@ -4,6 +4,7 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma.js';
 import { FINISHED_STATUSES, SHOP_SEND_LOCK_MS } from '../utils/shop.js';
+import { LATE_PAYMENT_DAYS } from '../utils/checkoutPayments.js';
 import { DAY_MS, MINUTE_MS } from '../utils/time.js';
 
 const ORDER_SELECT = {
@@ -33,6 +34,7 @@ const ORDER_SELECT = {
   sendAttempts: true,
   lastError: true,
   paidAt: true,
+  paymentPendingAt: true,
   sentAt: true,
   shippedAt: true,
   endedAt: true,
@@ -83,6 +85,13 @@ export const createShopOrderInDB = ({ userId, order, file }) =>
     });
   });
 
+/**
+ * The draft holding this print file whose Checkout was made (a file is one order's at a time),
+ * so a Checkout started again can close that one's first.
+ */
+export const findShopDraftHoldingFile = (printFileId) =>
+  prisma.shopOrder.findFirst({ where: { printFileId, status: 'DRAFT', stripeSessionId: { not: null } }, select: { id: true, stripeSessionId: true } });
+
 /** The Checkout session that pays for it. */
 export const setShopSessionInDB = (orderId, stripeSessionId) =>
   prisma.shopOrder.update({ where: { id: orderId }, data: { stripeSessionId } });
@@ -97,7 +106,26 @@ export const deleteShopDraftInDB = (orderId) => prisma.shopOrder.deleteMany({ wh
 export async function markShopOrderPaidInDB({ orderId, stripeSessionId, stripePaymentIntentId, now = new Date() }) {
   const { count } = await prisma.shopOrder.updateMany({
     where: { id: orderId, stripeSessionId, status: 'DRAFT' },
-    data: { status: 'PAID', paidAt: now, stripePaymentIntentId: stripePaymentIntentId || null },
+    data: { status: 'PAID', paidAt: now, paymentPendingAt: null, stripePaymentIntentId: stripePaymentIntentId || null },
+  });
+  if (!count) return null;
+  return findShopOrderWithFile(orderId);
+}
+
+/**
+ * Its Checkout completed with the money still on its way (a bank debit; docs/API.md "Late
+ * payments"): the draft kept from the clean-up, and shown as such, until Stripe says. -> whether marked
+ */
+export async function markShopOrderPaymentPendingInDB({ orderId, stripeSessionId, now = new Date() }) {
+  const { count } = await prisma.shopOrder.updateMany({ where: { id: orderId, stripeSessionId, status: 'DRAFT' }, data: { paymentPendingAt: now } });
+  return count > 0;
+}
+
+/** Its late payment failed: the clean-up's again. -> the order (with its buyer), or null */
+export async function markShopOrderPaymentFailedInDB({ orderId, stripeSessionId }) {
+  const { count } = await prisma.shopOrder.updateMany({
+    where: { id: orderId, stripeSessionId, status: 'DRAFT', paymentPendingAt: { not: null } },
+    data: { paymentPendingAt: null },
   });
   if (!count) return null;
   return findShopOrderWithFile(orderId);
@@ -170,7 +198,8 @@ export async function markShopOrderRefundedInDB(stripePaymentIntentId, now = new
 /** The orders someone paid for, newest first (never an unpaid one). */
 export const findShopOrdersOf = (userId) =>
   prisma.shopOrder.findMany({
-    where: { userId, status: { not: 'DRAFT' } },
+    // Paid, or paid late with the money on its way (docs/API.md "Late payments")
+    where: { userId, OR: [{ status: { not: 'DRAFT' } }, { paymentPendingAt: { not: null } }] },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     select: ORDER_SELECT,
   });
@@ -189,10 +218,16 @@ export async function findShopOrdersForAdmin({ status = null, take = 200 } = {})
 
 // ── The daily clean-up ────────────────────────────────────────────────────────
 
-/** Orders never paid, after `days`: gone (their print files become the orphan clean-up's). */
+/**
+ * Orders never paid, after `days`: gone (their print files become the orphan clean-up's). One
+ * whose late payment is on its way waits for it, LATE_PAYMENT_DAYS at most (docs/API.md "Late payments").
+ */
 export async function deleteOldShopDraftsInDB({ olderThanDays, now = new Date() }) {
   const before = new Date(now.getTime() - olderThanDays * DAY_MS);
-  const { count } = await prisma.shopOrder.deleteMany({ where: { status: 'DRAFT', createdAt: { lt: before } } });
+  const pendingBefore = new Date(now.getTime() - LATE_PAYMENT_DAYS * DAY_MS);
+  const { count } = await prisma.shopOrder.deleteMany({
+    where: { status: 'DRAFT', createdAt: { lt: before }, OR: [{ paymentPendingAt: null }, { paymentPendingAt: { lt: pendingBefore } }] },
+  });
   return count;
 }
 

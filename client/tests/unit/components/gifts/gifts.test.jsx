@@ -97,6 +97,17 @@ describe('GiftListCard', () => {
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(`${window.location.origin}/gift/AAAA-BBBB-CCCC`);
   });
 
+  // A bank debit's money on its way (docs/API.md "Late payments", 31 Dec 2026): no code until it clears
+  it('shows a gift paid by bank debit as on its way, with no code or links yet', () => {
+    const pending = { id: 'g3', code: null, status: 'PENDING', planName: PLANS.REGULAR.name, months: 12, toName: 'Sam', paidAt: null };
+    const { container } = inRouter(<GiftListCard gifts={[pending]} />);
+    const item = container.querySelector('[data-gift-status="PENDING"]');
+    expect(item.textContent).toBe(`A year of ${PLANS.REGULAR.name} for SamPayment on its way: bank payments take a few days to clear, then its code comes by email`);
+    expect(item.hasAttribute('data-gift-code')).toBe(false);
+    expect(item.querySelector('.font-mono')).toBeNull();
+    expect(within(item).queryByText('Open the gift')).toBeNull();
+  });
+
   it('says when there are none', () => {
     inRouter(<GiftListCard gifts={[]} />);
     expect(screen.getByText('None yet. Gifts you buy show here, with their codes.')).toBeTruthy();

@@ -71,8 +71,8 @@ async function friendWith(code, label, { verified = true } = {}) {
   return { agent, user };
 }
 
-/** The friend's subscription reaching the webhook with `status`, as Stripe sends it. */
-async function friendSubscription(friend, status) {
+/** The friend's subscription reaching the webhook with `status` (Business, or `price`), as Stripe sends it. */
+async function friendSubscription(friend, status, price = 'price_it_regular_month') {
   const id = `sub_it_ref_${RUN}_${friend.user.id.slice(0, 8)}`;
   const sub = {
     id,
@@ -82,7 +82,7 @@ async function friendSubscription(friend, status) {
     cancel_at_period_end: false,
     cancel_at: null,
     metadata: { userId: friend.user.id },
-    items: { data: [{ id: `si_${id}`, price: { id: 'price_it_regular_month' }, quantity: 1, current_period_end: 1893456000 }] },
+    items: { data: [{ id: `si_${id}`, price: { id: price }, quantity: 1, current_period_end: 1893456000 }] },
   };
   fake.subscriptions.set(id, sub);
   const eventId = `evt_it_ref_${RUN}_${++n}`;
@@ -95,9 +95,11 @@ async function friendSubscription(friend, status) {
 
 const referralOf = async (member) => data(await member.agent.get('/api/users/referral')).referral;
 
-/** The friend's first payment, `days` ago. */
-const paidDaysAgo = (friend, days) =>
-  prisma.subscriptionRun.updateMany({ where: { userId: friend.user.id }, data: { chargedAt: new Date(Date.now() - days * 86400000) } });
+/** The friend's first payment, for a plan, `days` ago (its subscription started then too). */
+const paidDaysAgo = (friend, days) => {
+  const at = new Date(Date.now() - days * 86400000);
+  return prisma.subscriptionRun.updateMany({ where: { userId: friend.user.id }, data: { startedAt: at, chargedAt: at, paidAt: at } });
+};
 
 /** The friend's 14 days over, and the daily job run. */
 async function fourteenDaysOn(friend) {
@@ -204,6 +206,24 @@ describe('give a month, get a month', () => {
     expect(params).toMatchObject({ amount: -799, currency: 'gbp' });
     expect(options.idempotencyKey).toMatch(/^referral-reward-/);
     expect(await prisma.referralReward.findFirst({ where: { referrerId: payer.user.id } })).toMatchObject({ kind: 'CREDIT', amountPence: 799, appliedAt: expect.any(Date) });
+  });
+
+  // 31 Dec 2026, the bug hunt: the user's decision, an extra map alone earns no month
+  it('gives nothing for a friend paying for an extra map alone, until they pay for a plan', async () => {
+    const host = await signUp('Extra Map Inviter');
+    const { code: hostCode } = data(await host.agent.post('/api/users/referral')).referral;
+    const friend = await friendWith(hostCode, 'Extra Map Friend');
+    await friendSubscription(friend, 'active', 'price_it_extra_month');
+    await prisma.subscriptionRun.updateMany({ where: { userId: friend.user.id }, data: { chargedAt: new Date(Date.now() - 15 * 86400000) } });
+    await giveDueReferralRewards();
+    expect(await prisma.referralReward.count({ where: { friendId: friend.user.id } })).toBe(0);
+    expect(await referralOf(host)).toMatchObject({ friendsJoined: 1, friendsPaid: 0, monthsWaiting: 0, monthsEarned: 0 });
+
+    // Business added: the month is on its way, given once that payment's 14 days are over
+    await friendSubscription(friend, 'active');
+    expect(await referralOf(host)).toMatchObject({ friendsPaid: 1, monthsWaiting: 1, monthsEarned: 0 });
+    await fourteenDaysOn(friend);
+    expect(await referralOf(host)).toMatchObject({ friendsPaid: 1, monthsWaiting: 0, monthsEarned: 1 });
   });
 
   it('gives no more than twelve months a year', async () => {

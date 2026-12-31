@@ -104,16 +104,17 @@ function orders() {
   return db.shopOrders;
 }
 
-/** A buyer's orders, paid ones only, newest first (the seed's among them) */
+/** A buyer's orders, paid ones (or paid late, the money on its way) only, newest first (the seed's among them) */
 export const shopOrdersOf = (userId) =>
   orders()
-    .filter((o) => o.userId === userId && o.status !== 'DRAFT')
+    .filter((o) => o.userId === userId && (o.status !== 'DRAFT' || o.paymentPendingAt))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
 const view = (order) => ({
   id: order.id,
   reference: shopReference(order.id),
-  status: order.status,
+  // A bank debit's money on its way (docs/API.md "Late payments"), as the server's shopOrderView
+  status: order.status === 'DRAFT' && order.paymentPendingAt ? 'PENDING' : order.status,
   productKey: order.productKey,
   variantId: order.variantId,
   name: itemName(order),

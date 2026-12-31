@@ -186,3 +186,35 @@ describe('lazyPages', () => {
     expect(MapErrorDraftPage === null).toBe(!import.meta.env.DEV);
   });
 });
+
+// A build's two stylesheets (31 Dec 2026, the audit's SPD-3; utils/navigation/fullSheet.js): an app
+// page's code is ready only once the full one has loaded, while a public page draws with the public
+// pages' one alone
+describe('lazyPages and the stylesheets', () => {
+  it('has an app page wait for the full stylesheet, and never a public page', async () => {
+    const root = document.documentElement;
+    const publicSheet = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/assets/s-public.css' });
+    publicSheet.dataset.siteSheet = 'public';
+    document.head.append(publicSheet);
+    root.dataset.fullSheet = '/assets/s-full.css';
+    const fullSheet = () => document.querySelector('link[data-site-sheet="full"]');
+    try {
+      await preloadPage('/about');
+      await preloadPage(COUNTRY_GUIDE_PAGES[0]?.path ?? '/faq');
+      expect(fullSheet()).toBeNull();
+
+      const mapCode = MapPage.preload();
+      const link = await vi.waitFor(() => {
+        if (!fullSheet()) throw new Error('no full sheet yet');
+        return fullSheet();
+      });
+      expect(link.previousElementSibling).toBe(publicSheet);
+      link.dispatchEvent(new Event('load'));
+      await expect(mapCode).resolves.toBeTruthy();
+    } finally {
+      delete root.dataset.fullSheet;
+      publicSheet.remove();
+      fullSheet()?.remove();
+    }
+  });
+});

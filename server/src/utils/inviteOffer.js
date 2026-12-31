@@ -40,6 +40,16 @@ export function usableInviteOffer(profile, { now = new Date(), plan = null, hasS
 }
 
 /**
+ * Does a change of plan end the half price on a subscription that took the offer (`offerPlan`, the
+ * plan in its metadata; 31 Dec 2026, the bug hunt)? The monthly offer is a coupon that halves every
+ * bill for its 3 months, so a move to yearly would halve a whole year, and a move to a plan above
+ * the offer's, or to extra maps alone, would be halved too: each ends it. A monthly change to the
+ * offer's plan or a lower paid one keeps it. (The yearly offer is a saving on the first bill alone.)
+ */
+export const changeEndsInviteOffer = ({ offerPlan, plan, interval }) =>
+  isPaidPlan(offerPlan) && (interval !== 'MONTH' || !isPaidPlan(plan) || planOf(plan).rank > planOf(offerPlan).rank);
+
+/**
  * A yearly plan's saving, in `currency`'s smallest unit: the same as 3 half-price months of the
  * monthly price (a Stripe coupon "for 3 months" would halve the whole first year, its one bill in
  * that time).

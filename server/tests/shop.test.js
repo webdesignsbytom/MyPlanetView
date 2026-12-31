@@ -319,6 +319,14 @@ describe('an order’s views', () => {
     expect(orderItemName({ productKey: 'mug', variantId: 1320, layout: 'twice' })).toBe('Mug, 11 oz, picture on both sides');
   });
 
+  // A bank debit's, its money still on its way (docs/API.md "Late payments", 31 Dec 2026)
+  it('shows a draft paid late, its money on its way, as PENDING', () => {
+    const now = new Date();
+    expect(shopOrderView({ ...row, status: 'DRAFT', paymentPendingAt: now }).status).toBe('PENDING');
+    expect(shopOrderView({ ...row, status: 'DRAFT', paymentPendingAt: null }).status).toBe('DRAFT');
+    expect(shopOrderView({ ...row, status: 'PAID', paymentPendingAt: null }).status).toBe('PAID');
+  });
+
   it('never shows the buyer Printful’s cost, ids or errors', () => {
     const view = shopOrderView(row);
     for (const field of ['costPence', 'printfulOrderId', 'lastError', 'sendAttempts', 'user', 'printFileId']) expect(view).not.toHaveProperty(field);

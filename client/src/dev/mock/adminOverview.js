@@ -78,7 +78,8 @@ const personOf = (db, id) => {
   return user ? { name: user.name, email: user.email } : null;
 };
 
-const giftStatus = (gift) => (gift.refundedAt ? 'REFUNDED' : gift.redeemedAt ? 'REDEEMED' : gift.paidAt ? 'READY' : 'UNPAID');
+const giftStatus = (gift) =>
+  gift.refundedAt ? 'REFUNDED' : gift.redeemedAt ? 'REDEEMED' : gift.paidAt ? 'READY' : gift.paymentPendingAt ? 'PENDING' : 'UNPAID';
 
 /** A gift as the server's giftAdminView sends it. */
 export const mockGiftView = (db, gift) => {
