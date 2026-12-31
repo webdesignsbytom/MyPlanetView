@@ -7,7 +7,7 @@
 // createdAt, updatedAt }).
 import { deny, fail, ok, route } from '../mockAdapter';
 import { formatShareCode, getDb, me, newId, newShareCode, session } from '../store';
-import { canSeePhoto, displayListItem, mapRole } from '../views';
+import { canSeePhoto, displayListItem, mapLinksOpen, mapRole } from '../views';
 import { pageAfter, parseShuffleSeed, shuffled } from '../shuffle';
 import { mapPlanId } from '../plans';
 import {
@@ -40,7 +40,8 @@ const showView = (show) => ({
   updatedAt: show.updatedAt,
 });
 // A show on a map in the bin finds nothing (as the server's LIVE_MAP filter)
-const showByCode = (code) => getDb().photoShows.find((s) => s.code === normal(code) && getDb().maps.some((m) => m.id === s.mapId)) || null;
+// Not while its map's links are closed (the owner's account deactivated), as the server's
+const showByCode = (code) => getDb().photoShows.find((s) => s.code === normal(code) && mapLinksOpen(getDb().maps.find((m) => m.id === s.mapId))) || null;
 // What it holds when it's made or changed: the map's own photos and videos, none hidden
 const validPhotoIds = (ids, mapId) => {
   const photos = getDb().photos;

@@ -219,6 +219,12 @@ export function transferMapRecord(map, toUserId, { keepOldOwnerAsEditor = false 
     const existing = db.mapMembers.find((m) => m.mapId === map.id && m.userId === fromUserId);
     if (existing) existing.role = role;
     else db.mapMembers.push({ mapId: map.id, userId: fromUserId, role, createdAt: new Date().toISOString() });
+    // Kept on as an editor, their traveller has no login again (as the server, 1 Jan 2027)
+    if (role === 'EDITOR') {
+      db.travellers.forEach((t) => {
+        if (t.mapId === map.id && t.userId === fromUserId) t.userId = null;
+      });
+    }
   } else if (fromUserId !== toUserId) {
     db.travellers.forEach((t) => {
       if (t.mapId === map.id && t.userId === fromUserId) t.userId = null;

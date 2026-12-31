@@ -2,7 +2,7 @@
 // map's share link) and choosing the photo a stamp shows.
 import { deny, fail, ok, route } from '../mockAdapter';
 import { getDb, me, newId, normaliseShareCode, session } from '../store';
-import { higherRole, landmarkById, mapRole } from '../views';
+import { higherRole, landmarkById, linkRole, mapRole } from '../views';
 import { buildPassport, passportTravellerView } from '../passport';
 import { mockUpload, presignMockUpload } from '../uploads';
 import { checkPortraitPicture, parsePortrait, parseSignature } from '@/utils/passport/travellerDetails';
@@ -30,7 +30,7 @@ function sharedMap(code) {
   const normal = normaliseShareCode(code);
   const map = normal ? getDb().maps.find((m) => m.shareCode === normal) : null;
   if (!map) return null;
-  const role = higherRole(mapRole(map), map.linkAccess === 'ANYONE_WITH_LINK' ? 'VIEWER' : null);
+  const role = higherRole(mapRole(map), linkRole(map));
   return role ? { map, role } : null;
 }
 

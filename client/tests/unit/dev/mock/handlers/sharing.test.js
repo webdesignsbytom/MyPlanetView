@@ -92,6 +92,20 @@ describe('changing and removing people', () => {
     expect((await del(`/api/maps/${MORGANS_MAP}/members/${JO}`)).status).toBe(403);
   });
 
+  it('lets go of the traveller of a co-owner made an editor or a viewer, who can be one again (1 Jan 2027)', async () => {
+    expect((await post(`/api/maps/${HOME_MAP}/members`, { email: 'alex@example.test', role: 'CO_OWNER', travellerId: 'trav-alex' })).status).toBe(201);
+    expect((await get(`/api/maps/${HOME_MAP}/sharing`)).data.takenTravellerIds).toEqual(['trav-test', 'trav-alex']);
+    expect((await patch(`/api/maps/${HOME_MAP}/members/${ALEX}`, { role: 'EDITOR' })).data.member).not.toHaveProperty('travellerId');
+    expect((await get(`/api/maps/${HOME_MAP}/sharing`)).data.takenTravellerIds).toEqual(['trav-test']);
+    const back = await patch(`/api/maps/${HOME_MAP}/members/${ALEX}`, { role: 'CO_OWNER', travellerId: 'trav-alex' });
+    expect(back.data.member).toMatchObject({ role: 'CO_OWNER', travellerId: 'trav-alex' });
+    // Made a viewer from the add form, the same
+    expect((await post(`/api/maps/${HOME_MAP}/members`, { email: 'alex@example.test', role: 'VIEWER' })).status).toBe(201);
+    expect(db().travellers.find((t) => t.id === 'trav-alex').userId).toBeNull();
+    // A trip's settings have no travellers
+    expect('takenTravellerIds' in (await get('/api/trips/trip-italy/sharing')).data).toBe(false);
+  });
+
   it('removes a member, letting go of their traveller, and lets anyone leave', async () => {
     member(HOME_MAP, ALEX).role = 'CO_OWNER';
     expect((await del(`/api/maps/${HOME_MAP}/members/${ALEX}`)).status).toBe(200);
@@ -159,6 +173,17 @@ describe('share links', () => {
     expect('supporter' in (await get(`/api/maps/${HOME_MAP}`)).data.map).toBe(false);
     signOut();
     expect('supporter' in (await get('/api/shared/K7QXM2PA9RTW')).data.map).toBe(false);
+  });
+
+  it('closes while the owner’s account is deactivated, the people on the map keeping their own role (1 Jan 2027)', async () => {
+    const sam = db().users.find((u) => u.id === SAM);
+    sam.isActive = false;
+    // The test user is on Sam's map
+    expect((await get('/api/shared/samg-4pye-ar22')).status).toBe(200);
+    signOut();
+    for (const path of ['', '/passport', '/badges']) expect((await get(`/api/shared/samg-4pye-ar22${path}`)).status).toBe(404);
+    sam.isActive = true;
+    expect((await get('/api/shared/samg-4pye-ar22')).data.role).toBe('VIEWER');
   });
 
   it('answers 404 for a restricted link with no role, and anything that isn’t a code', async () => {

@@ -5,7 +5,7 @@
 // email address (mockAdapter.js NEEDS_VERIFIED_EMAIL), checked first.
 import { deny, fail, nothingToChange, ok, route } from '../mockAdapter';
 import { getDb, me, newId, normaliseShareCode, saveStore } from '../store';
-import { atLeast, higherRole, mapRole } from '../views';
+import { atLeast, higherRole, linkRole, mapRole } from '../views';
 import { GOALS_PER_MAP } from '@/utils/achievements/goals';
 import { GOAL_MESSAGES, changesWhatsAsked, mapBadges, mapGoals, oneGoalView, parseGoalInput } from '../achievements';
 import { MOMENT_MESSAGES } from '../moments';
@@ -19,7 +19,7 @@ const findMap = (id) => getDb().maps.find((m) => m.id === id) || null;
 function sharedMap(code) {
   const normal = normaliseShareCode(code);
   const map = normal ? getDb().maps.find((m) => m.shareCode === normal) : null;
-  const role = map ? higherRole(mapRole(map), map.linkAccess === 'ANYONE_WITH_LINK' ? 'VIEWER' : null) : null;
+  const role = map ? higherRole(mapRole(map), linkRole(map)) : null;
   return role ? { map, role } : null;
 }
 

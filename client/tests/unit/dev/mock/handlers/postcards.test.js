@@ -47,6 +47,14 @@ describe('the seeded postcards', () => {
     expect((await get('/api/postcard/nope')).body.message).toBe(M.postcardNotFound);
     expect((await get('/api/postcards')).status).toBe(401);
   });
+
+  it('closes while its sender’s account is deactivated (1 Jan 2027)', async () => {
+    signOut();
+    db().users[0].isActive = false;
+    expect((await get('/api/postcard/pst2crd8frnc')).status).toBe(404);
+    db().users[0].isActive = true;
+    expect((await get('/api/postcard/pst2crd8frnc')).status).toBe(200);
+  });
 });
 
 describe('sending one', () => {

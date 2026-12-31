@@ -78,6 +78,15 @@ export function tripRole(trip) {
   return higherRole(mapRole(map), own || null);
 }
 
+/**
+ * Whether a map's links (share link, embed, slideshows, games) open for anyone: not while its
+ * owner's account is deactivated (as the server's MAP_LINKS_OPEN, 1 Jan 2027).
+ */
+export const mapLinksOpen = (map) => Boolean(map) && getDb().users.find((u) => u.id === map.ownerId)?.isActive !== false;
+
+/** The role a share link gives anyone: VIEWER while it's on and its map's links open (`map`: a trip's map). */
+export const linkRole = (item, map = item) => (item?.linkAccess === 'ANYONE_WITH_LINK' && mapLinksOpen(map) ? 'VIEWER' : null);
+
 export const photoRole = (photo) => {
   const trip = photo.tripId ? getDb().trips.find((t) => t.id === photo.tripId) : null;
   return trip ? tripRole(trip) : mapRole(getDb().maps.find((m) => m.id === photo.mapId));

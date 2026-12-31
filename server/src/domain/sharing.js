@@ -112,6 +112,13 @@ export async function linkTravellerInTx(tx, { mapId, userId, travellerId }) {
   return true;
 }
 
+/**
+ * The ids of a map's travellers someone is (its owner's, its co-owners'): no new co-owner can be
+ * one. The sharing panel's add form offers the rest, fresh after every change (1 Jan 2027).
+ */
+export const findTakenTravellerIds = async (mapId) =>
+  (await prisma.traveller.findMany({ where: { mapId, userId: { not: null } }, select: { id: true }, orderBy: { position: 'asc' } })).map((t) => t.id);
+
 /** Let go of the traveller `userId` is on a map (a co-owner who leaves or is made an editor), in `db`. */
 export const unlinkTravellerInDB = (mapId, userId, db = prisma) =>
   db.traveller.updateMany({ where: { mapId, userId }, data: { userId: null } });

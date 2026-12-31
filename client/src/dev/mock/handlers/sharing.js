@@ -4,7 +4,7 @@ import { MESSAGES as COUNTRY_MAP_MESSAGES, countryMapOf, pinDetail, pinDetails, 
 import { RANK, deny, fail, ok, route } from '../mockAdapter';
 import { formatShareCode, getDb, me, newId, newShareCode, normaliseShareCode, session, shareUrlFor } from '../store';
 import { mapSearchReply, mapTagsReply } from './photoTags';
-import { canSeePhoto, higherRole, mapRole, mapTripsView, mapView, photoDetail, photoPage, tripRole, tripView } from '../views';
+import { canSeePhoto, higherRole, linkRole, mapRole, mapTripsView, mapView, photoDetail, photoPage, tripRole, tripView } from '../views';
 import { EDITORS_PER_MAP, PEOPLE_CAP_MESSAGES, PEOPLE_PER_TRIP, mapPlanId } from '../plans';
 import { planOf } from '@/utils/constants/plans';
 import { momentPage } from '../moments';
@@ -65,6 +65,8 @@ function sharingView(kind, item) {
     shareUrl: shareUrlFor(item.shareCode),
     members,
     invites,
+    // A map's: its travellers someone is (as the server's, 1 Jan 2027)
+    ...(kind === 'maps' ? { takenTravellerIds: db.travellers.filter((t) => t.mapId === item.id && t.userId).sort((a, b) => a.position - b.position).map((t) => t.id) } : {}),
   };
 }
 
@@ -97,6 +99,14 @@ function linkTraveller(mapId, userId, travellerId) {
   });
   traveller.userId = userId;
   return true;
+}
+
+// Let go of the traveller userId is on a map: a co-owner who leaves or is made an editor or
+// a viewer (as the server, 1 Jan 2027), so it can have a co-owner again
+function unlinkTraveller(mapId, userId) {
+  getDb().travellers.forEach((t) => {
+    if (t.mapId === mapId && t.userId === userId) t.userId = null;
+  });
 }
 
 // The caps on people (docs/API.md, "Sharing"): a map's editors (EDITOR members plus
@@ -222,9 +232,11 @@ export function registerSharingRoutes() {
       if (full) return fail(409, full);
       // Added straight away only when verified and active; anyone else gets an invite
       if (user && user.isActive !== false && user.emailVerified === true) {
+        const wasCoOwner = existing?.role === 'CO_OWNER';
         if (existing) existing.role = role;
         else table.push({ [idField(kind)]: item.id, userId: user.id, role, createdAt: new Date().toISOString() });
         if (role === 'CO_OWNER') linkTraveller(item.id, user.id, travellerId);
+        else if (wasCoOwner) unlinkTraveller(item.id, user.id);
         const member = table.find((m) => m[idField(kind)] === item.id && m.userId === user.id);
         return ok({ member: memberView(kind, item, member) }, 201);
       }
@@ -250,8 +262,10 @@ export function registerSharingRoutes() {
         const full = seatProblem(kind, item, { role: parsed.role, userId: member.userId, email: u?.email ?? null, roleChangeOnly: true, travellerId: parsed.travellerId });
         if (full) return fail(409, full);
       }
+      const wasCoOwner = member.role === 'CO_OWNER';
       member.role = parsed.role;
       if (parsed.role === 'CO_OWNER' && !keep) linkTraveller(item.id, member.userId, parsed.travellerId);
+      else if (parsed.role !== 'CO_OWNER' && wasCoOwner) unlinkTraveller(item.id, member.userId);
       return ok({ member: memberView(kind, item, member) });
     });
 
@@ -267,11 +281,7 @@ export function registerSharingRoutes() {
       if (!allowed) return fail(403, 'Only the owner can remove a co-owner.');
       db[table] = db[table].filter((m) => !(m[idField(kind)] === item.id && m.userId === params.userId));
       // A co-owner's traveller stays, with no login
-      if (kind === 'maps') {
-        db.travellers.forEach((t) => {
-          if (t.mapId === item.id && t.userId === params.userId) t.userId = null;
-        });
-      }
+      if (kind === 'maps') unlinkTraveller(item.id, params.userId);
       // Leaving a trip also takes it off the maps that person added it to
       if (kind === 'trips') db.tripMaps = db.tripMaps.filter((l) => !(l.tripId === item.id && l.addedById === params.userId));
       return ok({ message: 'Removed.' });
@@ -325,20 +335,20 @@ export function registerSharingRoutes() {
     });
   });
 
-  // Share links: the caller's own role, else VIEWER when the link is on
+  // Share links: the caller's own role, else VIEWER when the link is on and the owner's account isn't deactivated
   const resolveCode = (code) => {
     const db = getDb();
     const normal = normaliseShareCode(code);
     if (!normal) return null;
     const map = db.maps.find((m) => m.shareCode === normal);
     if (map) {
-      const role = higherRole(mapRole(map), map.linkAccess === 'ANYONE_WITH_LINK' ? 'VIEWER' : null);
+      const role = higherRole(mapRole(map), linkRole(map));
       return role ? { kind: 'map', item: map, role } : null;
     }
     // A trip on a map in the bin (db.binnedMaps) finds nothing, as the server's
     const trip = db.trips.find((t) => t.shareCode === normal && db.maps.some((m) => m.id === t.mapId));
     if (trip) {
-      const role = higherRole(tripRole(trip), trip.linkAccess === 'ANYONE_WITH_LINK' ? 'VIEWER' : null);
+      const role = higherRole(tripRole(trip), linkRole(trip, db.maps.find((m) => m.id === trip.mapId)));
       return role ? { kind: 'trip', item: trip, role } : null;
     }
     return null;

@@ -26,14 +26,18 @@ export const canManageRole = (role) => role === 'OWNER' || role === 'CO_OWNER';
 
 /**
  * The travellers a new co-owner could be: no login yet, and not waiting on a co-owner invite.
- * `room` is how many more co-owners the map takes (one fewer than its travellers, the owner
- * keeping one). -> `{ options: [{ value, label }], room }`
+ * Who has a login comes from the sharing settings once they're in (`takenTravellerIds`), as
+ * they're fetched again after every change while the map's list is as the page loaded it: a
+ * co-owner made an editor, or removed, frees theirs at once (1 Jan 2027). `room` is how many
+ * more co-owners the map takes (one fewer than its travellers, the owner keeping one).
+ * -> `{ options: [{ value, label }], room }`
  */
 export function coOwnerChoices(travellers = [], sharing = null) {
   const invited = new Set((sharing?.invites || []).map((i) => i.travellerId).filter(Boolean));
   const coOwners =
     (sharing?.members || []).filter((m) => m.role === 'CO_OWNER').length +
     (sharing?.invites || []).filter((i) => i.role === 'CO_OWNER').length;
-  const options = travellers.filter((t) => !t.userId && !invited.has(t.id)).map((t) => ({ value: t.id, label: t.name }));
+  const taken = new Set(sharing?.takenTravellerIds ?? travellers.filter((t) => t.userId).map((t) => t.id));
+  const options = travellers.filter((t) => !taken.has(t.id) && !invited.has(t.id)).map((t) => ({ value: t.id, label: t.name }));
   return { options, room: Math.max(0, travellers.length - 1 - coOwners) };
 }

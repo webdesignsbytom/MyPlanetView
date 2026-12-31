@@ -63,10 +63,18 @@ DANUBE = material('hpDanube', '#465950', 0.66, vary='#4f6259', vary_scale=1.0 / 
 FLAGS = ashlar('hpFlags', '#d2cbbc', '#b3aa99', '#c8c0b0', 1.2, 0.9, S)
 PROM = ashlar('hpProm', '#c2b9a8', '#a09786', '#b7ae9d', 1.6, 1.0, S)
 SETTS = ashlar('hpSetts', '#8f8a84', '#6b6762', '#85807a', 0.5, 0.35, S)
+BOATW = cavity(material('hpBoatWhite', '#eeeeea', 0.45), 0.02, 0.4)
+HULLD = material('hpHullDark', '#2f3a44', 0.55)
+BARGE = material('hpBarge', '#3a434b', 0.6)
+HATCH = material('hpHatch', '#5f6e58', 0.6)
+DECK = material('hpDeck', '#8a7a64', 0.75)
+WAKE = material('hpWake', '#58695f', 0.8)
+WAKE2 = material('hpWake2', '#647569', 0.85)
 LAWN = material('hpLawn', '#5e993b', 0.85, vary='#558f37', vary_scale=1.0 / (6.0 * S), bump=0.12, bump_scale=420)
 ROLES = {'wall': WALL, 'trim': TRIM, 'glass': GLASS, 'dark': DARK, 'door': DOOR, 'tile': TILE, 'tileB': TILEB, 'tileC': TILEC, 'dome': DOMET,
          'crest': CREST, 'gilt': GILT, 'quay': QUAY, 'kerb': KERB, 'rail': RAIL, 'iron': IRON, 'lamp': LAMPG, 'tram': TRAM,
-         'tramRoof': TRAMROOF, 'tramDark': TRAMDARK, 'tramGlass': TRAMGLASS}
+         'tramRoof': TRAMROOF, 'tramDark': TRAMDARK, 'tramGlass': TRAMGLASS, 'boatw': BOATW, 'hulld': HULLD, 'barge': BARGE,
+         'hatch': HATCH, 'deck': DECK, 'wake': WAKE, 'wake2': WAKE2}
 
 
 # ------------------------------------------------------------------ the ground: the Danube, the quay, the tram line, lawns and paving
@@ -860,6 +868,145 @@ def tram(x0, y, length=12.6, cars=2):
 
 
 tram(-78.0, -17.4)
+
+# ------------------------------------------------------------------ on the Danube: a sightseeing boat, a barge and a launch, their wakes
+ZW = -LAND                                                  # the water's surface
+
+
+class Boat:
+    """Places parts in a boat's own frame: u forward along its heading, v to port, z above the water."""
+    def __init__(self, x, y, a):
+        self.x, self.y, self.c, self.s = x, y, math.cos(a), math.sin(a)
+
+    def xy(self, u, v):
+        return (self.x + self.c * u - self.s * v, self.y + self.s * u + self.c * v)
+
+    def solid(self, role, pts, z0, z1):
+        K.solid(role, [self.xy(u, v) for u, v in pts], ZW + z0, ZW + z1)
+
+    def box(self, role, u0, u1, v0, v1, z0, z1):
+        self.solid(role, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], z0, z1)
+
+
+def hull_plan(L, W, bow=0.28, n=7):
+    """A hull's plan: a rounded stern, straight sides, a bow drawn in to a point."""
+    r = W * 0.3
+    ub = L / 2 - bow * L
+    pts = [(-L / 2 + r - r * math.cos(math.pi / 2 * k / 4), -W / 2 + r - r * math.sin(math.pi / 2 * k / 4)) for k in range(5)]
+    pts += [(ub + bow * L * k / n, -W / 2 * (1 - (k / n) ** 2.2) ** 0.6) for k in range(n)]
+    pts += [(L / 2, 0.0)]
+    pts += [(ub + bow * L * k / n, W / 2 * (1 - (k / n) ** 2.2) ** 0.6) for k in range(n - 1, -1, -1)]
+    pts += [(-L / 2 + r - r * math.sin(math.pi / 2 * k / 4), W / 2 - r + r * math.cos(math.pi / 2 * k / 4)) for k in range(5)]
+    return pts
+
+
+def scaled(pts, f, g):
+    return [(u * f, v * g) for u, v in pts]
+
+
+def bow_plan(L, W, u_from):
+    """The part of a hull's plan forward of u_from: a raised forecastle."""
+    return [(u_from, -W / 2)] + [(u, v) for u, v in hull_plan(L, W) if u > u_from] + [(u_from, W / 2)]
+
+
+def hull(B, L, W, low, high, upper, lower='hulld'):
+    """The hull in two shells: a narrower dark one through the waterline, the full one above it flaring out to the deck."""
+    plan = hull_plan(L, W)
+    B.solid(lower, scaled(plan, 0.97, 0.9), -0.6, low + 0.05)
+    B.solid(upper, plan, low, high)
+
+
+def glazed_deck(B, u0, u1, hw, z0, z1, role='boatw', pitch=2.4):
+    """A cabin with its window band set back between white posts, a skirt below and an overhanging roof."""
+    B.box('glass', u0 + 0.2, u1 - 0.2, -hw + 0.35, hw - 0.35, z0, z1)
+    B.box(role, u0, u1, -hw, hw, z0, z0 + (z1 - z0) * 0.3)
+    n = max(2, int((u1 - u0) / pitch))
+    for k in range(n + 1):
+        u = u0 + 0.15 + (u1 - u0 - 0.3) * k / n
+        for v in (-hw + 0.2, hw - 0.2):
+            B.box(role, u - 0.17, u + 0.17, v - 0.17, v + 0.17, z0, z1)
+    for u in (u0 + 0.15, u1 - 0.15):
+        for k in range(1, 4):
+            v = -hw + 0.2 + (2 * hw - 0.4) * k / 4
+            B.box(role, u - 0.17, u + 0.17, v - 0.17, v + 0.17, z0, z1)
+    B.box(role, u0 - 0.35, u1 + 0.35, -hw - 0.3, hw + 0.3, z1, z1 + 0.28)
+
+
+def wake(B, L, W, length, spread=0.3):
+    """A faint matte wake: the churned water behind the stern, two arms opening out from it, a few ripples between them."""
+    def half(u):
+        return W * 0.42 + spread * (-L / 2 - u)
+    for k in range(5):
+        u = -L / 2 - 0.6 - k * length * 0.07
+        a, b = length * 0.045, W * (0.3 + 0.05 * k)
+        B.solid('wake2', [(u + a * math.cos(2 * math.pi * j / 12), b * math.sin(2 * math.pi * j / 12)) for j in range(12)], -0.03,
+                0.024 - 0.002 * k)
+    for sgn in (-1.0, 1.0):
+        for k in range(6):
+            ua, ub = -L / 2 - length * k / 6, -L / 2 - length * (k + 0.8) / 6
+            w = 0.5 * (1.0 - 0.1 * k)
+            B.solid('wake', [(ua, sgn * half(ua) - w), (ub, sgn * half(ub) - w), (ub, sgn * half(ub) + w), (ua, sgn * half(ua) + w)],
+                    -0.03, 0.015)
+    for k in range(1, 5):
+        u = -L / 2 - length * k / 5
+        h = half(u)
+        for j in range(3):
+            v = -h * 0.7 + h * 1.4 * (j + 0.5) / 3
+            B.solid('wake', [(u - 0.3, v - h * 0.16), (u + 0.3, v - h * 0.16), (u + 0.3, v + h * 0.16), (u - 0.3, v + h * 0.16)],
+                    -0.03, 0.012)
+
+
+# the white sightseeing boat, two glazed decks and a sun deck, heading downriver
+B = Boat(52.0, -50.0, 0.0)
+hull(B, 40.0, 8.4, 0.5, 1.7, 'boatw')
+B.box('deck', -17.5, 12.0, -3.75, 3.75, 1.65, 1.75)
+B.solid('boatw', scaled(bow_plan(40.0, 8.4, 12.0), 0.99, 0.95), 1.65, 2.3)
+glazed_deck(B, -16.0, 10.0, 3.6, 1.75, 4.0)
+glazed_deck(B, -12.0, 2.0, 3.1, 4.28, 6.2)
+B.box('boatw', 2.0, 5.2, -1.5, 1.5, 4.28, 6.8)
+B.box('glass', 4.9, 5.35, -1.25, 1.25, 5.3, 6.5)
+B.box('boatw', 1.8, 5.5, -1.7, 1.7, 6.8, 7.05)
+K.parapet([B.xy(-16.2, -3.85), B.xy(10.2, -3.85), B.xy(10.2, 3.85), B.xy(-16.2, 3.85)], ZW + 4.28, closed=True, h=0.9, spacing=1.2, role='trim')
+K.parapet([B.xy(10.2, -3.5), B.xy(16.5, -1.6), B.xy(19.0, 0.0), B.xy(16.5, 1.6), B.xy(10.2, 3.5)], ZW + 1.75, h=0.85, spacing=1.0, role='trim')
+for u in (-15.0, -9.0, -3.0):
+    B.box('dark', u - 0.4, u + 0.4, -0.4, 0.4, 6.48, 6.9)
+wake(B, 40.0, 8.4, 40.0)
+
+# the long barge, its hold under hatch covers, the wheelhouse aft, heading up against the stream
+B = Boat(-14.0, -80.0, math.pi)
+hull(B, 74.0, 10.8, 0.6, 2.0, 'barge', lower='hulld')
+B.box('trim', -35.0, 16.0, -5.0, 5.0, 1.95, 2.1)
+B.solid('barge', scaled(bow_plan(74.0, 10.8, 16.0), 0.99, 0.95), 1.95, 3.0)
+B.box('hatch', -22.0, 15.0, -4.35, 4.35, 1.95, 2.85)
+for k in range(6):
+    u0 = -21.4 + k * 6.0 + 0.18
+    B.box('hatch', u0, u0 + 5.64, -4.5, 4.5, 2.84, 3.05)
+    B.box('hatch', u0 + 0.1, u0 + 5.54, -2.7, 2.7, 3.0, 3.22)
+B.box('boatw', -35.0, -25.0, -4.2, 4.2, 1.95, 4.6)
+B.box('glass', -34.2, -24.7, -3.9, 3.9, 3.3, 4.3)
+for u in (-34.6, -32.2, -29.8, -27.4, -25.15):
+    for v in (-4.0, 4.0):
+        B.box('boatw', u - 0.2, u + 0.2, v - 0.25, v + 0.25, 3.3, 4.3)
+B.box('boatw', -35.3, -24.7, -4.5, 4.5, 4.6, 4.85)
+glazed_deck(B, -33.0, -28.0, 2.6, 4.85, 7.1)
+for v in (-1.0, 1.0):
+    B.box('iron', -31.6, -31.3, v - 0.15, v + 0.15, 7.38, 8.8)
+B.box('iron', -31.8, -31.1, -1.6, 1.6, 8.6, 8.8)
+B.box('deck', -24.5, -22.5, -2.2, 2.2, 1.95, 2.2)
+wake(B, 74.0, 10.8, 24.0, spread=0.2)
+
+# a small motor launch, its cabin forward and the windscreen set in, cutting across
+B = Boat(86.0, -62.0, 0.35)
+hull(B, 12.0, 3.6, 0.35, 1.1, 'boatw')
+B.box('deck', -5.2, 3.0, -1.4, 1.4, 1.05, 1.15)
+B.box('boatw', -0.5, 3.0, -1.35, 1.35, 1.1, 2.0)
+B.box('glass', 2.7, 3.2, -1.15, 1.15, 2.0, 2.75)
+B.box('glass', -0.3, 2.8, -1.2, 1.2, 2.0, 2.75)
+for v in (-1.3, 1.3):
+    B.box('boatw', -0.5, 3.1, v - 0.12, v + 0.12, 2.0, 2.75)
+B.box('boatw', -0.7, 3.3, -1.45, 1.45, 2.75, 2.92)
+B.box('hulld', -5.6, -4.8, -1.0, 1.0, 1.1, 1.7)
+wake(B, 12.0, 3.6, 22.0, spread=0.32)
 
 
 # ------------------------------------------------------------------ lamps, trees, statues and people

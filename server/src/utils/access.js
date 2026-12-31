@@ -41,9 +41,12 @@ export function tripRoleFor(mapRole, tripMembership) {
   return higherRole(mapRole, tripMembership?.role ?? null);
 }
 
-/** The role a share code gives anyone holding it. */
-export function linkRoleFor(linkAccess) {
-  return linkAccess === LINK_ACCESS.ANYONE_WITH_LINK ? ROLES.VIEWER : null;
+/**
+ * The role a share code gives anyone holding it: none while the link is off, or while its
+ * links are closed (`linksOpen` false: the owner's account is deactivated, 1 Jan 2027).
+ */
+export function linkRoleFor(linkAccess, linksOpen = true) {
+  return linkAccess === LINK_ACCESS.ANYONE_WITH_LINK && linksOpen !== false ? ROLES.VIEWER : null;
 }
 
 export const canView = (role) => hasAtLeast(role, ROLES.VIEWER);

@@ -47,6 +47,15 @@ describe('playing one by its link', () => {
     expect((await get('/api/guess/ZZZZ-ZZZZ-ZZZZ')).status).toBe(404);
   });
 
+  it('closes while its map’s owner’s account is deactivated (1 Jan 2027)', async () => {
+    signOut();
+    db().users[0].isActive = false;
+    expect((await get(`/api/guess/${CODE}`)).status).toBe(404);
+    expect((await post(`/api/guess/${CODE}/plays`)).status).toBe(404);
+    db().users[0].isActive = true;
+    expect((await get(`/api/guess/${CODE}`)).status).toBe(200);
+  });
+
   it('scores each round once, in order, and puts a finished play on the board', async () => {
     signOut();
     const { data: started } = await post(`/api/guess/${CODE}/plays`);

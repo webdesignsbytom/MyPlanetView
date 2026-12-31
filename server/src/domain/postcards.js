@@ -78,7 +78,8 @@ export const createPostcardInDB = ({ senderId, card, picture = null, cap }) =>
 
 export const findPostcardById = (id) => prisma.postcard.findUnique({ where: { id }, select: POSTCARD_SELECT });
 
-export const findPostcardByCode = (code) => prisma.postcard.findUnique({ where: { code }, select: POSTCARD_SELECT });
+// Its link opens only while its sender's account isn't deactivated (1 Jan 2027)
+export const findPostcardByCode = (code) => prisma.postcard.findUnique({ where: { code, sender: { isActive: true } }, select: POSTCARD_SELECT });
 
 /** The cards a person sent, newest first. */
 export const findPostcardsSentBy = (senderId) =>

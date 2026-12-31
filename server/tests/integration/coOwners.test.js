@@ -195,8 +195,24 @@ describe('a family with two co-owners', () => {
     // Three travellers: no room for a third co-owner
     const extra = await signUp('Extra');
     expect((await add(owner.agent, extra, teenT.id)).status).toBe(409);
-    // The owner can
+    // The owner can, and Teen's traveller is free again (the bug hunt, 1 Jan 2027: it stayed
+    // taken, so Teen could never be a co-owner again)
     expect((await owner.agent.patch(`/api/maps/${map.id}/members/${teen.user.id}`).send({ role: 'EDITOR' })).status).toBe(200);
+    expect((await prisma.traveller.findUnique({ where: { id: teenT.id } })).userId).toBeNull();
+    const sharing = data(await owner.agent.get(`/api/maps/${map.id}/sharing`));
+    expect(sharing.members.find((m) => m.userId === teen.user.id)).not.toHaveProperty('travellerId');
+    // The add form offers the travellers no one is (the owner's and Mum's are taken)
+    expect(sharing.takenTravellerIds).toContain(mumT.id);
+    expect(sharing.takenTravellerIds).not.toContain(teenT.id);
+    expect(sharing.takenTravellerIds).toHaveLength(2);
+    const back = await owner.agent.patch(`/api/maps/${map.id}/members/${teen.user.id}`).send({ role: 'CO_OWNER', travellerId: teenT.id });
+    expect(back.status).toBe(200);
+    expect(data(back).member).toMatchObject({ role: 'CO_OWNER', travellerId: teenT.id });
+    // Made a viewer from the add form, the same
+    expect((await owner.agent.post(`/api/maps/${map.id}/members`).send({ email: teen.email, role: 'VIEWER' })).status).toBe(201);
+    expect((await prisma.traveller.findUnique({ where: { id: teenT.id } })).userId).toBeNull();
+    expect((await add(owner.agent, teen, teenT.id)).status).toBe(201);
+    expect((await prisma.traveller.findUnique({ where: { id: teenT.id } })).userId).toBe(teen.user.id);
   });
 });
 
@@ -210,5 +226,22 @@ describe('handing a map to its co-owner', () => {
     expect(res.status).toBe(200);
     expect(data(res).map.role).toBe('CO_OWNER');
     expect(data(await partner.agent.get(`/api/maps/${map.id}`)).map.role).toBe('OWNER');
+  });
+});
+
+describe('handing a map to an editor, staying on as an editor', () => {
+  it("frees the old owner's traveller, so they can be made a co-owner again", async () => {
+    const owner = await signUp('Was');
+    const editor = await signUp('Now');
+    const { map, own } = await coupleMap(owner);
+    expect((await owner.agent.post(`/api/maps/${map.id}/members`).send({ email: editor.email, role: 'EDITOR' })).status).toBe(201);
+    const res = await owner.agent.post(`/api/maps/${map.id}/transfer`).send({ userId: editor.user.id });
+    expect(res.status).toBe(200);
+    expect(data(res).map.role).toBe('EDITOR');
+    // Only co-owners are travellers (the bug hunt, 1 Jan 2027: the tie stayed, and kept the traveller taken)
+    expect((await prisma.traveller.findUnique({ where: { id: own.id } })).userId).toBeNull();
+    const back = await editor.agent.post(`/api/maps/${map.id}/members`).send({ email: owner.email, role: 'CO_OWNER', travellerId: own.id });
+    expect(back.status).toBe(201);
+    expect(data(back).member).toMatchObject({ role: 'CO_OWNER', travellerId: own.id });
   });
 });

@@ -16,6 +16,14 @@ import { toDateOnly } from '../utils/dates.js';
  */
 export const LIVE_MAP = Object.freeze({ deletedAt: null });
 
+/**
+ * A map whose links open for anyone (its share link, embed, slideshows and games): not in the
+ * bin, and its owner's account not deactivated. Deactivating an account closes its maps'
+ * links until it's reactivated, the people on them keeping their own access (the user's
+ * choice, 1 Jan 2027).
+ */
+export const MAP_LINKS_OPEN = Object.freeze({ ...LIVE_MAP, owner: Object.freeze({ isActive: true }) });
+
 // Enough to decide the caller's role
 const MAP_ACCESS_SELECT = {
   id: true,
@@ -35,18 +43,20 @@ const MAP_ACCESS_SELECT = {
  * `userId: undefined` means no filter, and an anonymous caller would get the first
  * member's role. -> `{ ...map, members: [] | [{ role }] }`, or null
  */
-async function findMapWithMembership(mapWhere, userId) {
+async function findMapWithMembership(mapWhere, userId, { linkCheck = false } = {}) {
   const live = { ...mapWhere, ...LIVE_MAP };
-  const [map, member] = await Promise.all([
+  const [map, member, open] = await Promise.all([
     prisma.travelMap.findUnique({ where: live, select: MAP_ACCESS_SELECT }),
     userId ? prisma.mapMember.findFirst({ where: { userId, map: live }, select: { role: true } }) : null,
+    // By its link: whether that opens for anyone (MAP_LINKS_OPEN) -> `linksOpen`
+    linkCheck ? prisma.travelMap.count({ where: { ...mapWhere, ...MAP_LINKS_OPEN } }) : null,
   ]);
-  return map && { ...map, members: member ? [member] : [] };
+  return map && { ...map, members: member ? [member] : [], ...(linkCheck ? { linksOpen: open > 0 } : {}) };
 }
 
 export const findMapAccess = (mapId, userId) => findMapWithMembership({ id: mapId }, userId);
 
-export const findMapAccessByShareCode = (shareCode, userId) => findMapWithMembership({ shareCode }, userId);
+export const findMapAccessByShareCode = (shareCode, userId) => findMapWithMembership({ shareCode }, userId, { linkCheck: true });
 
 const mapSummarySelect = {
   id: true,
@@ -606,6 +616,9 @@ export const transferMapInDB = ({ mapId, toUserId, keepOldOwnerAsEditor = false,
         create: { mapId, userId: map.ownerId, role },
         update: { role },
       });
+      // Kept on as an editor, their traveller has no login again (only co-owners are travellers),
+      // so it can have a co-owner (the bug hunt, 1 Jan 2027)
+      if (role === 'EDITOR') await tx.traveller.updateMany({ where: { mapId, userId: map.ownerId }, data: { userId: null } });
     } else if (map.ownerId !== toUserId) {
       // Gone from the map: their traveller stays, with no login
       await tx.traveller.updateMany({ where: { mapId, userId: map.ownerId }, data: { userId: null } });

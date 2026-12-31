@@ -38,14 +38,14 @@ async function resolveCode(req) {
 
   const map = await findMapAccessByShareCode(code, userId);
   if (map) {
-    const role = higherRole(mapRoleFor(map, userId, map.members?.[0]), linkRoleFor(map.linkAccess));
+    const role = higherRole(mapRoleFor(map, userId, map.members?.[0]), linkRoleFor(map.linkAccess, map.linksOpen));
     return role ? { kind: 'map', map, role } : null;
   }
 
   const trip = await findTripAccessByShareCode(code, userId);
   if (trip) {
     const memberRole = tripRoleFor(mapRoleFor(trip.map, userId, trip.map.members?.[0]), trip.members?.[0]);
-    const role = higherRole(memberRole, linkRoleFor(trip.linkAccess));
+    const role = higherRole(memberRole, linkRoleFor(trip.linkAccess, trip.linksOpen));
     return role ? { kind: 'trip', trip, role } : null;
   }
   return null;

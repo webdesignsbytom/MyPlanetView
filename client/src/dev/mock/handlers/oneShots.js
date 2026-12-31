@@ -5,7 +5,7 @@
 // email (mockAdapter.js NEEDS_VERIFIED_EMAIL); a country given is marked visited.
 import { deny, fail, ok, route } from '../mockAdapter';
 import { getDb, me, newId, normaliseShareCode } from '../store';
-import { atLeast, countryExists, higherRole, mapRole, markVisited, photoUrls } from '../views';
+import { atLeast, countryExists, higherRole, linkRole, mapRole, markVisited, photoUrls } from '../views';
 import { placeOnMap } from '@/utils/map/ukNations';
 import { isOneShotKey } from '@/utils/oneShots/oneShotItems';
 import { oneShotSuggestions, parseOneShotInput } from '@/utils/oneShots/oneShotRules';
@@ -133,7 +133,7 @@ export function registerOneShotRoutes() {
   route('GET', '/api/shared/:code/one-shots', ({ params }) => {
     const normal = normaliseShareCode(params.code);
     const map = normal ? getDb().maps.find((m) => m.shareCode === normal) : null;
-    const role = map ? higherRole(mapRole(map), map.linkAccess === 'ANYONE_WITH_LINK' ? 'VIEWER' : null) : null;
+    const role = map ? higherRole(mapRole(map), linkRole(map)) : null;
     if (!role) return fail(404, SHARE_NOT_FOUND);
     return ok({ oneShots: listFor(map, false).oneShots, suggestions: [] });
   });

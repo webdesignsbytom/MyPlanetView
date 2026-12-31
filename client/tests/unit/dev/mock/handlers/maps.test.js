@@ -155,6 +155,8 @@ describe('the owner’s own routes', () => {
     expect(done.status).toBe(200);
     expect(done.data.map.role).toBe('EDITOR');
     expect(map(HOME_MAP)).toMatchObject({ ownerId: ALEX, isDefault: false });
+    // Kept on as an editor, the old owner is no longer a traveller: only co-owners are (1 Jan 2027)
+    expect(db().travellers.find((t) => t.id === 'trav-test').userId).toBeNull();
     expect(db().maps.find((m) => m.ownerId === USER && m.isDefault)).toMatchObject({ name: 'My map', groupType: 'SOLO' });
     expect((await post(`/api/maps/${SAM_MAP}/transfer`, { userId: SAM })).status).toBe(403);
   });

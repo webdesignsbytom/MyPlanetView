@@ -5,7 +5,7 @@
 // `db.guessPlays` ({ id, gameId, points, score, name, finishedAt, createdAt }).
 import { deny, fail, ok, route } from '../mockAdapter';
 import { formatShareCode, getDb, me, newId, newShareCode, session } from '../store';
-import { landmarkById, mapRole, photoUrls } from '../views';
+import { landmarkById, mapLinksOpen, mapRole, photoUrls } from '../views';
 import { COUNTRY_BY_CODE, countryName } from '@/utils/map/countries';
 import { positionFromMap } from '@/utils/map/projection';
 import {
@@ -45,7 +45,8 @@ const roundsOf = (game) => {
   return game.photoIds.map((id) => photos.find((p) => p.id === id)).filter((photo) => playable(photo, game.mapId));
 };
 // A game on a map in the bin finds nothing (as the server's LIVE_MAP filter)
-const gameByCode = (code) => getDb().guessGames.find((g) => g.code === normal(code) && getDb().maps.some((m) => m.id === g.mapId)) || null;
+// Not while its map's links are closed (the owner's account deactivated), as the server's
+const gameByCode = (code) => getDb().guessGames.find((g) => g.code === normal(code) && mapLinksOpen(getDb().maps.find((m) => m.id === g.mapId))) || null;
 const positionOf = (code) => {
   const country = COUNTRY_BY_CODE[code];
   return country?.pinX !== undefined && country?.pinY !== undefined ? positionFromMap(country.pinX, country.pinY) : null;

@@ -78,6 +78,15 @@ describe('watching one by its link', () => {
     expect((await get('/api/show/ZZZZ-ZZZZ-ZZZZ')).status).toBe(404);
   });
 
+  it('closes while its map’s owner’s account is deactivated (1 Jan 2027)', async () => {
+    signOut();
+    db().users[0].isActive = false;
+    expect((await get(`/api/show/${CODE}`)).status).toBe(404);
+    expect((await get(`/api/show/${CODE}/photos`)).status).toBe(404);
+    db().users[0].isActive = true;
+    expect((await get(`/api/show/${CODE}`)).status).toBe(200);
+  });
+
   it('plays its photos in its order with their display copies, or shuffled the same way for a seed', async () => {
     signOut();
     const { data } = await get(`/api/show/${CODE}/photos`);

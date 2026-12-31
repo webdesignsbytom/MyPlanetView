@@ -143,7 +143,8 @@ export function registerPostcardRoutes() {
 
   route('GET', '/api/postcard/:code', ({ params }) => {
     const code = normaliseShareCode(params.code);
-    const card = code ? cards().find((c) => c.code === code) : null;
+    // Not while its sender's account is deactivated, as the server's
+    const card = code ? cards().find((c) => c.code === code && getDb().users.find((u) => u.id === c.senderId)?.isActive !== false) : null;
     return card ? ok({ postcard: postcardView(card) }) : fail(404, M.postcardNotFound);
   });
 }
