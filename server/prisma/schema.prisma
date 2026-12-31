@@ -149,6 +149,8 @@ model Session {
 
   @@unique([token])
   @@index([userId])
+  // The daily clean-up's purge of expired sessions (31 Dec 2026, the audit's DB-2)
+  @@index([expiresAt])
   @@map("session")
 }
 
@@ -181,6 +183,8 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@index([identifier])
+  // The daily clean-up's purge of expired links (31 Dec 2026, the audit's DB-2)
+  @@index([expiresAt])
   @@map("verification")
 }
 

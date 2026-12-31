@@ -1,0 +1,105 @@
+/* The daily landmark game's advert filling its box (components/plans/HouseGameFill.jsx; utils/plans/
+   houseFit.js fillFrame): the game's own card (components/daily/DailyLandmark.jsx: the navy card,
+   its lighter title strip over the gold rule, the model, the guesses' rows) on the site's cream
+   ground. Its lettering, room, rows and button scale with the box (--fill-s, set from the box's
+   size), never below what reads. */
+.game-fill .game-pad {
+  padding: calc(var(--fill-s) * 1.25rem) calc(var(--fill-s) * 1.75rem);
+}
+/* It's measured as it's laid out, so nothing in it may move a frame late (as houseTicket.css's
+   .house-fill: with motion reduced, the site's 0.01ms transitions left a part its old width) */
+@media (prefers-reduced-motion: reduce) {
+  .game-fill,
+  .game-fill *,
+  .game-fill *::before,
+  .game-fill *::after {
+    transition-property: none !important;
+  }
+}
+/* The card's title strip, as the game's (DailyGameHeader): more room above than under */
+.game-fill .game-strip {
+  padding: calc(var(--fill-s) * 1.2rem) calc(var(--fill-s) * 1.5rem) calc(var(--fill-s) * 0.75rem);
+}
+.game-fill [data-game-kicker] {
+  font-size: max(0.625rem, calc(var(--fill-s) * 0.875rem));
+}
+.game-fill [data-game-title] {
+  font-size: max(0.875rem, calc(var(--fill-s) * 1.25rem));
+}
+.game-fill .game-strip-line {
+  height: max(0.875rem, calc(var(--fill-s) * 1.25rem));
+}
+.game-fill [data-fill-hook] {
+  font-size: max(1.125rem, calc(var(--fill-s) * 2.25rem));
+  line-height: 1.15;
+}
+.game-fill [data-fill-info] {
+  font-size: max(0.8125rem, calc(var(--fill-s) * 1.0625rem));
+  line-height: 1.5;
+}
+.game-fill [data-game-points] {
+  font-size: max(0.75rem, calc(var(--fill-s) * 0.9375rem));
+}
+.game-fill [data-game-caption] {
+  font-size: max(0.6875rem, calc(var(--fill-s) * 0.875rem));
+  line-height: 1.35;
+}
+/* The guesses' rows (DailyGuessList), their pills, words and arrows scaled with the box */
+.game-fill [data-daily-guess] {
+  padding: max(0.25rem, calc(var(--fill-s) * 0.45rem)) max(0.75rem, calc(var(--fill-s) * 1rem));
+  font-size: max(0.75rem, calc(var(--fill-s) * 1rem));
+  line-height: 1.3;
+}
+.game-fill [data-daily-guess] [data-daily-distance] {
+  font-size: 0.875em;
+}
+.game-fill [data-daily-guess] svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.game-fill [data-fill-cta] {
+  --btn-size: max(0.875rem, calc(var(--fill-s) * 1.0625rem));
+  --btn-leading: max(1.25rem, calc(var(--fill-s) * 1.4rem));
+  --btn-pad-x: max(1rem, calc(var(--fill-s) * 1.75rem));
+  --btn-pad-y: max(0.4rem, calc(var(--fill-s) * 0.55rem));
+}
+/* The tight fit: a box too narrow for the button (a phone's album card, 180 wide): less room round
+   the words, a smaller button, its arrow nearer its words */
+.game-fill[data-fill-tight] .game-pad {
+  padding-inline: max(0.5rem, calc(var(--fill-s) * 0.75rem));
+}
+.game-fill[data-fill-tight] [data-fill-cta] {
+  --btn-size: 0.8125rem;
+  --btn-pad-x: 0.625rem;
+  gap: 0.25rem;
+}
+
+/* A slim one, one list item (about 90 tall; --fill-s 1 at 1000 × 90): the card's corners and inner
+   line as a slim ticket's, its lettering, room and button drawn for the row */
+.game-fill .game-card-slim {
+  border-radius: 12px;
+  outline-offset: -5px;
+}
+.game-fill[data-fill-layout='slim'] .game-pad {
+  padding: max(0.5rem, calc(var(--fill-s) * 0.5rem)) calc(var(--fill-s) * 1.25rem);
+}
+.game-fill[data-fill-layout='slim'] [data-fill-heading] {
+  gap: calc(var(--fill-s) * 0.125rem);
+}
+.game-fill[data-fill-layout='slim'] [data-game-kicker] {
+  font-size: max(0.5625rem, calc(var(--fill-s) * 0.625rem));
+  line-height: 1.2;
+}
+.game-fill[data-fill-layout='slim'] [data-fill-hook] {
+  font-size: max(1rem, calc(var(--fill-s) * 1.25rem));
+}
+.game-fill[data-fill-layout='slim'] [data-fill-info] {
+  font-size: max(0.75rem, calc(var(--fill-s) * 0.8125rem));
+  line-height: 1.3;
+}
+.game-fill[data-fill-layout='slim'] [data-fill-cta] {
+  --btn-size: max(0.8125rem, calc(var(--fill-s) * 0.9375rem));
+  --btn-leading: max(1.125rem, calc(var(--fill-s) * 1.25rem));
+  --btn-pad-x: max(0.875rem, calc(var(--fill-s) * 1.25rem));
+  --btn-pad-y: max(0.375rem, calc(var(--fill-s) * 0.45rem));
+}

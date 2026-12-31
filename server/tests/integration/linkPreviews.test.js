@@ -83,6 +83,9 @@ describe('link previews', () => {
     expect(res.text).toContain('<script type="module" src="/assets/index-x.js"></script>');
     expect(res.text).not.toContain('The site');
     expect(meta(res.text, 'og:title')).toBe(map.name);
+    // The site's page, under the site's own policy: not the API's, which would stop its scripts
+    // (31 Dec 2026, the audit's SEC-6)
+    expect(res.headers['content-security-policy']).toBeUndefined();
   });
 
   it('the picture’s address is signed: a changed one, or a map whose link went off, has none', async () => {

@@ -107,6 +107,38 @@ export const findMomentsPage = ({ mapId, tripId, countryCode, includeHidden, cur
   });
 
 /**
+ * The first `limit + 1` moments of each of `countryCodes` on a map, in findMomentsPage's order
+ * (oldest first, undated last, then id): one numbered query on the `[mapId, countryCode,
+ * happenedOn]` index, then the rows by id. For the map page's country lists
+ * (controllers/countryLists.js), which took a query per country (31 Dec 2026, the audit's
+ * SPD-1). Hidden ones only with `includeHidden`, as findMomentsPage.
+ * -> Map of code -> rows in order (a country with no moments isn't in it)
+ */
+export async function findCountryMomentPages({ mapId, countryCodes, includeHidden, limit }) {
+  if (!countryCodes.length) return new Map();
+  const ranked = await prisma.$queryRaw`
+    SELECT "id", "countryCode" FROM (
+      SELECT "id", "countryCode",
+        ROW_NUMBER() OVER (PARTITION BY "countryCode" ORDER BY "happenedOn" ASC NULLS LAST, "id") AS "rank"
+      FROM "moment"
+      WHERE "mapId" = ${mapId} AND "countryCode" = ANY(${countryCodes}::char(2)[]) AND (${includeHidden} OR NOT "hidden")
+    ) AS "ranked"
+    WHERE "rank" <= ${limit + 1}
+    ORDER BY "countryCode", "rank"`;
+  if (!ranked.length) return new Map();
+  const found = new Map(
+    (await prisma.moment.findMany({ where: { id: { in: ranked.map((r) => r.id) } }, select: MOMENT_SELECT })).map((m) => [m.id, m]),
+  );
+  const pages = new Map();
+  for (const { id, countryCode } of ranked) {
+    if (!pages.has(countryCode)) pages.set(countryCode, []);
+    // Gone since the first query (deleted a moment ago): left out, as a page read later would
+    if (found.has(id)) pages.get(countryCode).push(found.get(id));
+  }
+  return pages;
+}
+
+/**
  * A map's moments whose day comes round on a day (docs/API.md "Moments": anniversaries; 21 Nov
  * 2026): dated to the day (`DAY`), on `month` and one of `days`, before `before` (an earlier
  * year), newest first, at most `limit`; hidden ones only with `includeHidden`. The month and

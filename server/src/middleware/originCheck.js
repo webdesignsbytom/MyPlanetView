@@ -1,7 +1,8 @@
-// CSRF guard for the cookie-authenticated API (audit A1). The session cookie is
-// SameSite=None in production, so a page on any site could otherwise make the
-// browser send a write with the user's cookie. CORS alone doesn't stop that: a
-// refused origin only loses the CORS headers, and the request still runs.
+// CSRF guard for the cookie-authenticated API (audit A1). The session cookie has been
+// SameSite=Lax since 26 Dec 2026 (src/auth.js; it was None before), so another site's page
+// can't send a write with it; this guard is the second lock, kept in case a cookie setting
+// ever changes. CORS alone doesn't stop such a write: a refused origin only loses the CORS
+// headers, and the request still runs.
 //
 // For POST, PUT, PATCH and DELETE:
 // - an Origin header must be one of FRONTEND_ORIGINS;

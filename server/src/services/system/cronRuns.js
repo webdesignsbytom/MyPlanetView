@@ -11,6 +11,7 @@ import { sendAlertEmail } from '../email/emailHandler.js';
 import { FRONTEND_ORIGINS } from '../../utils/config.js';
 import { BusinessName, FrontendUrl, LogoUrl } from '../../utils/constants/siteConstants.js';
 import { formatDayTime } from '../../utils/dates.js';
+import { contactReceiver } from '../../utils/emailAddresses.js';
 
 const siteOrigin = () => FRONTEND_ORIGINS[0] ?? FrontendUrl;
 
@@ -23,8 +24,22 @@ const summaryLines = (summary) =>
     .filter(([, value]) => value !== null && typeof value !== 'object')
     .map(([key, value]) => `${key}: ${value}`);
 
-async function alertAdmins(job, { problems, summary, startedAt }) {
-  const recipients = await findAlertRecipients();
+// The admins, from the database; the site's contact address when the database can't say who
+// they are (when it's down, the very problem being reported; 31 Dec 2026, the audit's LIVE-6)
+const contactAddress = () => [contactReceiver(process.env.CONTACT_ADMIN_RECIEVER_EMAIL)];
+
+async function alertRecipients({ databaseDown }) {
+  if (databaseDown) return contactAddress();
+  try {
+    return await findAlertRecipients();
+  } catch (err) {
+    console.error('[cron] admins not found, so the alert goes to the contact address:', err?.message ?? err);
+    return contactAddress();
+  }
+}
+
+async function alertAdmins(job, { problems, summary, startedAt, databaseDown }) {
+  const recipients = await alertRecipients({ databaseDown });
   const name = CRON_JOBS[job]?.name ?? job;
   const context = {
     title: `${name} had a problem`,
@@ -44,24 +59,30 @@ async function alertAdmins(job, { problems, summary, startedAt }) {
 /**
  * Record a run of `job` ('cleanup' or 'emails'): `problems` and `warnings` in words
  * (utils/cronRuns.js), `summary` its totals (numbers and flags), `startedAt` when it began (ms).
+ * `databaseDown`: the run found the database unreachable, so the run goes to Vercel's log
+ * alone and the alert to the contact address, with no wait on a database that won't answer.
  */
-export async function recordCronRun({ job, startedAt, problems = [], warnings = [], summary = {} }) {
+export async function recordCronRun({ job, startedAt, problems = [], warnings = [], summary = {}, databaseDown = false }) {
   const outcome = { problems, warnings };
-  try {
-    await createAppEvent({
-      level: cronRunLevel(outcome),
-      domain: DOMAINS.cron,
-      action: cronAction(job),
-      message: cronRunMessage(job, outcome),
-      statusCode: problems.length ? 500 : 200,
-      metadata: { job, ms: Date.now() - startedAt, problems, warnings, summary },
-    });
-  } catch (err) {
-    console.error(`[cron:${job}] run not recorded:`, err);
+  if (databaseDown) {
+    console.error(`[cron:${job}] ${cronRunMessage(job, outcome)}: ${problems.join('; ')}`);
+  } else {
+    try {
+      await createAppEvent({
+        level: cronRunLevel(outcome),
+        domain: DOMAINS.cron,
+        action: cronAction(job),
+        message: cronRunMessage(job, outcome),
+        statusCode: problems.length ? 500 : 200,
+        metadata: { job, ms: Date.now() - startedAt, problems, warnings, summary },
+      });
+    } catch (err) {
+      console.error(`[cron:${job}] run not recorded:`, err);
+    }
   }
   if (!problems.length) return;
   try {
-    await alertAdmins(job, { problems, summary, startedAt });
+    await alertAdmins(job, { problems, summary, startedAt, databaseDown });
   } catch (err) {
     console.error(`[cron:${job}] admins not told:`, err);
   }

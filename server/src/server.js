@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import { API_CSP_DIRECTIVES, PAGE_CSP } from './utils/constants/apiCsp.js';
 import { toNodeHandler } from 'better-auth/node';
 import { requestLogger } from './utils/requestLog.js';
 
@@ -70,8 +71,9 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 
 // Global middleware
 
-// Security headers (CSP off: status page uses Google Fonts)
-app.use(helmet({ contentSecurityPolicy: false }));
+// Security headers. The CSP allows nothing on the API's JSON; the status and 404 pages set their
+// own, and the link preview page none (utils/constants/apiCsp.js; 31 Dec 2026, the audit's SEC-6)
+app.use(helmet({ contentSecurityPolicy: { useDefaults: false, directives: API_CSP_DIRECTIVES } }));
 
 // The API (and its status page) never belongs in search results, and no reply is kept by a
 // cache unless its route says so (countries and landmarks, offers set their own), so no cache
@@ -203,6 +205,7 @@ app.use('/api/trip-offers', tripOfferRouter);
 app.use('/api/billing', billingRouter);
 
 app.get('/', (_req, res) => {
+  res.set('Content-Security-Policy', PAGE_CSP);
   res.sendFile('index.html', { root: join(__dirname, 'views') });
 });
 
@@ -245,6 +248,7 @@ app.use((req, res) => {
   if (req.path === '/api' || req.path.startsWith('/api/')) {
     sendMessageResponse(res, 404, '404 Not Found');
   } else if (req.accepts('html')) {
+    res.set('Content-Security-Policy', PAGE_CSP);
     res.sendFile(join(__dirname, 'views', '404.html'));
   } else if (req.accepts('json')) {
     sendMessageResponse(res, 404, '404 Not Found');

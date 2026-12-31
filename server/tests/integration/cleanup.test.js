@@ -226,6 +226,20 @@ describe('the clean-up cron', () => {
     expect(left).not.toContain(expiredLongAgo.id);
     expect(left).toEqual(expect.arrayContaining([expiredRecently.id, pending.id]));
   });
+
+  // 31 Dec 2026, the audit's DB-1: nothing else ever deleted them
+  it('purges better-auth’s sign-in counters a day after their last request', async () => {
+    const key = (name) => `it-${name}-${crypto.randomUUID()}`;
+    const old = await prisma.authRateLimit.create({ data: { key: key('old'), count: 3, lastRequest: BigInt(Date.now() - 2 * 24 * HOUR) } });
+    const recent = await prisma.authRateLimit.create({ data: { key: key('recent'), count: 1, lastRequest: BigInt(Date.now() - HOUR) } });
+
+    const res = await runCron();
+    expect(res.status).toBe(200);
+    expect(data(res).expiredAuthRateLimits).toBeGreaterThanOrEqual(1);
+    expect(await prisma.authRateLimit.findUnique({ where: { id: old.id } })).toBeNull();
+    expect(await prisma.authRateLimit.findUnique({ where: { id: recent.id } })).not.toBeNull();
+    await prisma.authRateLimit.delete({ where: { id: recent.id } });
+  });
 });
 
 describe('unconfirmed uploads', () => {

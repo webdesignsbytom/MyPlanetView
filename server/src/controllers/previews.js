@@ -34,6 +34,9 @@ export const previewPageHandler = handler(D, 'Link preview', async (req, res) =>
   const html = parsed ? await previewPageFor(parsed, req.linkPreview) : null;
   if (!html) return noPreview(res);
   res.set('Cache-Control', PAGE_CACHE);
+  // The site's own app shell, under the site's own policy: not the API's, which allows nothing
+  // (utils/constants/apiCsp.js)
+  res.removeHeader('Content-Security-Policy');
   return res.type('html').send(html);
 });
 

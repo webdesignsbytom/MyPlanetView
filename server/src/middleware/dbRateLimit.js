@@ -6,6 +6,7 @@ import { prisma } from '../prisma.js';
 import { sendMessageResponse } from '../utils/responses/responses.js';
 import { IPV6_SUBNET } from '../utils/constants/rateLimitConstants.js';
 import { rateLimitsOff } from './rateLimit.js';
+import { DAY_MS } from '../utils/time.js';
 
 export const TOO_MANY_REQUESTS_MESSAGE = 'Too many requests — please try again later.';
 
@@ -80,6 +81,15 @@ export const createDbRateLimiter = ({ name, windowMs, max, keyFor = (req) => cli
 /** Remove finished windows (run by the daily clean-up cron). */
 export const deleteExpiredRateLimits = () =>
   prisma.rateLimit.deleteMany({ where: { resetAt: { lt: new Date() } } });
+
+/**
+ * Remove better-auth's own counters (the AuthRateLimit model, src/auth.js) a day after their
+ * last request, by the daily clean-up too: their longest window is 15 minutes, and nothing else
+ * ever deleted them, so the table kept a row per address and auth path for ever (31 Dec 2026,
+ * the audit's DB-1). On the `lastRequest` index, which better-auth writes in milliseconds.
+ */
+export const deleteExpiredAuthRateLimits = (now = Date.now()) =>
+  prisma.authRateLimit.deleteMany({ where: { lastRequest: { lt: BigInt(now - DAY_MS) } } });
 
 /**
  * `keyFor` for a limit per signed-in user rather than per IP (mount it after

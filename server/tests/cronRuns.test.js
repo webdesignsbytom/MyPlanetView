@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CRON_JOB_IDS,
   CRON_STALE_MS,
+  DATABASE_UNREACHABLE,
   cleanupProblems,
   cronAction,
   cronRunLevel,
@@ -29,6 +30,12 @@ describe('the daily jobs', () => {
     ]);
     expect(cleanupProblems({}, { uploadsFailed: true })).toEqual(['Unused uploads: the clean-up failed']);
     expect(cleanupProblems(null)).toEqual([]);
+    // better-auth's counters (31 Dec 2026, the audit's DB-1)
+    expect(cleanupProblems({ expiredAuthRateLimits: null })).toEqual(['Sign-in rate-limit counters over a day old: not cleaned up']);
+  });
+
+  it('says in words when the database couldn’t be reached (31 Dec 2026, the audit’s LIVE-6)', () => {
+    expect(DATABASE_UNREACHABLE).toBe('The database couldn’t be reached, so nothing was cleaned up');
   });
 
   it('the emails’ problems and warnings', () => {

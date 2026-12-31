@@ -16,6 +16,7 @@ import { COUNTRY_ROUTES } from './utils/countries/countryPages.js';
 // Pages
 import { MONTH_GUIDE_PAGES, isMapPagePath, preloadPage } from './utils/navigation/lazyPages.js';
 import { registerServiceWorker } from './utils/pwa/registerServiceWorker.js';
+import { listenForStaleBuild } from './utils/pwa/reloadOnStaleBuild.js';
 import { listenForInstallOffer } from './utils/pwa/installPrompt.js';
 import { installPointerFocusRing } from './utils/layout/pointerFocusRing.js';
 // Styles
@@ -97,6 +98,8 @@ if (window.__PRERENDER__) {
     import('react-dom/server').then(({ renderToString }) => renderToString(app()));
 }
 
+// A tab left open on an older build reloads once when a page's code is gone (a new build is up)
+listenForStaleBuild();
 // The installable app's service worker: production builds on the live site only
 registerServiceWorker();
 // The browser's offer to add it to the home screen, kept for the map's tips

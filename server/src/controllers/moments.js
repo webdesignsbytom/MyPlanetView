@@ -31,6 +31,7 @@ import {
   findMapPhotosByIds,
   findMomentDetail,
   findMomentPhotoRefs,
+  findCountryMomentPages,
   findMomentsPage,
   isTripOnMap,
   updateMomentInDB,
@@ -196,6 +197,32 @@ export async function momentPage({ query, mapId, tripId, role, photoAccess }) {
     moments: await Promise.all(page.filter((m) => canSeeMoment(role, m)).map((m) => momentView(m, { role, photoAccess }))),
     nextCursor: rows.length > limit ? momentCursor(page[page.length - 1]) : null,
   };
+}
+
+/**
+ * Several countries' first pages at once, each as momentPage answers `country=<code>` (no
+ * cursor, `limit` as there): the map page's country lists (controllers/countryLists.js), in two
+ * queries however many countries (findCountryMomentPages).
+ * -> `{ pages: { [code]: { moments, nextCursor } } }` or `{ error }`
+ */
+export async function momentCountryPages({ query, codes, mapId, role, photoAccess }) {
+  if (!codes.length) return { pages: {} };
+  for (const code of codes) {
+    if (!(await isKnownCountry(code))) return { error: EVENT_MESSAGES.countryNotFound };
+  }
+  const limit = clampInt(query.limit, { min: 1, max: MOMENT_PAGE_MAX, fallback: MOMENT_PAGE_DEFAULT });
+  const found = await findCountryMomentPages({ mapId, countryCodes: codes, includeHidden: canEdit(role), limit });
+  const pages = {};
+  for (const code of codes) {
+    const rows = found.get(code) ?? [];
+    const page = rows.slice(0, limit);
+    pages[code] = {
+      // The query already left hidden ones out below editor; this is a second check
+      moments: await Promise.all(page.filter((m) => canSeeMoment(role, m)).map((m) => momentView(m, { role, photoAccess }))),
+      nextCursor: rows.length > limit ? momentCursor(page[page.length - 1]) : null,
+    };
+  }
+  return { pages };
 }
 
 // Lists

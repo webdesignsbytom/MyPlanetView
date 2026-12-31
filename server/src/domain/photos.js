@@ -185,6 +185,40 @@ export const findPhotosByIds = async (ids, { withDisplay = false, withBest = fal
   return ids.map((id) => byId.get(id)).filter(Boolean);
 };
 
+/**
+ * The first `limit + 1` photos of each of `countryCodes` on a map, in a country list's order
+ * (countryPosition, then id: listOrder's), and each country's total: one numbered query on the
+ * `[mapId, countryCode, countryPosition, id]` index, then the rows by id. For the map page's
+ * country lists (controllers/countryLists.js), which took a query or two per country (31 Dec
+ * 2026, the audit's SPD-1). The filter is photoListWhere's for one country's list: below editor
+ * (`includeHidden` false) nothing hidden, and a video only once Mux has converted it. Keep the
+ * two in step: tests/integration/countryLists.test.js checks the pages match each country's own.
+ * -> Map of code -> `{ rows, total }`, rows in order (a country with no photos isn't in it)
+ */
+export async function findCountryPhotoPages({ mapId, countryCodes, includeHidden, limit, withDisplay = false }) {
+  if (!countryCodes.length) return new Map();
+  const ranked = await prisma.$queryRaw`
+    SELECT "id", "countryCode", "total"::int AS "total" FROM (
+      SELECT "id", "countryCode",
+        ROW_NUMBER() OVER (PARTITION BY "countryCode" ORDER BY "countryPosition", "id") AS "rank",
+        COUNT(*) OVER (PARTITION BY "countryCode") AS "total"
+      FROM "photo"
+      WHERE "mapId" = ${mapId} AND "countryCode" = ANY(${countryCodes}::char(2)[])
+        AND (${includeHidden} OR (NOT "hidden" AND ("kind" = 'PHOTO' OR "videoState" = 'READY')))
+    ) AS "ranked"
+    WHERE "rank" <= ${limit + 1}
+    ORDER BY "countryCode", "rank"`;
+  if (!ranked.length) return new Map();
+  const rows = new Map((await findPhotosByIds(ranked.map((r) => r.id), { withDisplay })).map((row) => [row.id, row]));
+  const pages = new Map();
+  for (const { id, countryCode, total } of ranked) {
+    if (!pages.has(countryCode)) pages.set(countryCode, { rows: [], total });
+    // Gone since the first query (deleted a moment ago): left out, as a page read later would
+    if (rows.has(id)) pages.get(countryCode).rows.push(rows.get(id));
+  }
+  return pages;
+}
+
 // Gallery order (utils/photoOrder.js). A photo's galleries: its country's on its map
 // (the unplaced photos, with no country, are one gallery), and its trip's.
 

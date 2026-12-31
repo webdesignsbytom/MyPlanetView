@@ -44,9 +44,11 @@ import { FOUNDING_NAME, foundingOffered, foundingPrice, placesLeftText } from '@
 import { monthsFreeWords, perMonthPrice } from '@/utils/plans/billing';
 import { TRIAL_DAYS } from '@/utils/plans/trials';
 import { ABOUT_NUMBERS } from '@/utils/data/aboutData';
+import { homeHeroTickets } from '@/utils/data/homeData';
 import { signUpPath } from '@/utils/plans/signUpPlan';
 import { slotHash } from '@/utils/offers/chooseOffer';
 import { MUG_LAYOUTS, SHOP_FRAMES, shopProductFor } from '@/utils/shop/shopProducts';
+import { BUCKET_PHOTOS_MAX } from '@/utils/bucketList/bucketRules';
 import foundingWebp from '@/assets/houseCards/founding-480.webp';
 import foundingAvif from '@/assets/houseCards/founding-480.avif';
 import businessWebp from '@/assets/houseCards/business-480.webp';
@@ -109,6 +111,9 @@ import bucketListWebp from '@/assets/houseCards/bucketList-480.webp';
 import bucketListAvif from '@/assets/houseCards/bucketList-480.avif';
 import scrapbookWebp from '@/assets/houseCards/scrapbook-480.webp';
 import scrapbookAvif from '@/assets/houseCards/scrapbook-480.avif';
+import scrapTajMahal from '@/assets/map/landmarkModelsNoShadow/taj-mahal-320.webp';
+import scrapEiffelTower from '@/assets/map/landmarkModelsNoShadow/eiffel-tower-320.webp';
+import scrapStatueOfLiberty from '@/assets/map/landmarkModelsNoShadow/statue-of-liberty-320.webp';
 import tripsWebp from '@/assets/houseCards/trips-480.webp';
 import tripsAvif from '@/assets/houseCards/trips-480.avif';
 import importWebp from '@/assets/houseCards/import-480.webp';
@@ -233,9 +238,10 @@ export const HOUSE_CARDS = Object.freeze({
     // Drawn as a share card's ticket (components/plans/HouseCardTicket.jsx; 29 Dec 2026, the user's
     // wish: "try another version ... in this style", then the set in the three looks in turn): its
     // look, its class in the top corner, its picture, the points the stub's numbers don't give, the
-    // numbers, as the share card's, and its price
+    // numbers, as the share card's, and its price. In First Class's "Admit one" look (the user, 31 Dec
+    // 2026: "unify the styles to be like these")
     ticket: (currency) => ({
-      theme: 'cream',
+      theme: 'admit',
       corner: `${BUSINESS.name} class`,
       art: { photos: BUSINESS_PHOTOS },
       points: [
@@ -342,6 +348,9 @@ export const HOUSE_CARDS = Object.freeze({
     cta: JOIN_ACTION,
     to: () => SIGN_UP_PAGE_URL,
     picture: art(ownMapWebp, ownMapAvif),
+    // Filling a box, drawn as the map itself (components/plans/HouseOwnMapFill.jsx): the home
+    // page's short lines of what the site does (its free one is in the info)
+    ownMapFill: Object.freeze({ points: Object.freeze(homeHeroTickets.filter(({ id }) => id !== 'free').map(({ stub, line }) => Object.freeze({ stub, line }))) }),
   }),
   shopPoster: Object.freeze({
     kind: 'shop',
@@ -484,6 +493,11 @@ export const HOUSE_CARDS = Object.freeze({
     cta: 'Play now',
     to: () => DAILY_LANDMARK_PAGE_URL,
     picture: art(dailyGameWebp, dailyGameAvif),
+    // Filling a box, drawn as the game itself (components/plans/HouseGameFill.jsx): the rules, as
+    // How to play says them (components/daily/DailyHowToPlay.jsx)
+    game: Object.freeze({
+      points: Object.freeze(['Six guesses to find its country', 'After each miss, how far it is and which way to look', 'Free, with nothing to sign up for']),
+    }),
   }),
   compare: Object.freeze({
     kind: 'play',
@@ -494,6 +508,22 @@ export const HOUSE_CARDS = Object.freeze({
     to: () => VS_PAGE_URL,
     needsAccount: true,
     picture: art(compareWebp, compareAvif),
+    // Filling a box, drawn as the travel showdown itself (components/plans/HouseShowdownFill.jsx):
+    // what it is as the showdown's fields (its top's words, utils/vs/vsWords.js), and an example
+    // head to head between you and a friend, the friend ahead on countries
+    showdown: Object.freeze({
+      fields: Object.freeze([
+        Object.freeze({ label: 'Friends', value: 'Up to 7' }),
+        Object.freeze({ label: 'Medals', value: 'Gold, silver, bronze' }),
+        Object.freeze({ label: 'Your map', value: 'Never shown' }),
+      ]),
+      rivals: Object.freeze(['You', 'A friend']),
+      scores: Object.freeze([
+        Object.freeze({ category: 'countries', values: Object.freeze([18, 23]) }),
+        Object.freeze({ category: 'continents', values: Object.freeze([5, 4]) }),
+        Object.freeze({ category: 'landmarks', values: Object.freeze([31, 27]) }),
+      ]),
+    }),
   }),
   challenges: Object.freeze({
     kind: 'play',
@@ -504,6 +534,17 @@ export const HOUSE_CARDS = Object.freeze({
     to: () => CHALLENGES_PAGE_URL,
     needsAccount: true,
     picture: art(challengesWebp, challengesAvif),
+    // Filling a box, drawn as a challenge's own ticket (components/plans/HouseChallengeFill.jsx):
+    // what it counts, when, and a sample race's leaderboard, "You" ahead of two made-up friends
+    challenge: Object.freeze({
+      measure: 'COUNTRIES',
+      when: 'This year',
+      board: Object.freeze([
+        Object.freeze({ name: 'You', count: 14, isYou: true }),
+        Object.freeze({ name: 'Your best friend', count: 12, gain: 2 }),
+        Object.freeze({ name: 'Your sister', count: 9 }),
+      ]),
+    }),
   }),
   passport: Object.freeze({
     kind: 'try',
@@ -562,6 +603,18 @@ export const HOUSE_CARDS = Object.freeze({
     to: (mapId) => (mapId ? mapBucketListPath(mapId) : BUCKET_LIST_PAGE_URL),
     needsAccount: true,
     picture: art(bucketListWebp, bucketListAvif),
+    // Filling a box, drawn in the bucket list page's own look (HouseBucketFill; 31 Dec 2026, the
+    // user: "i cant have every set the same"): a sample of its list, the page's own sample's (the
+    // mock's DEMO_BUCKET_LIST), drawn as its rows, and its points, each after the list's tick
+    bucket: Object.freeze({
+      items: Object.freeze([
+        Object.freeze({ title: 'Ride a gondola in Venice', place: 'Italy', done: true }),
+        Object.freeze({ title: 'See the Northern Lights', place: 'Iceland', done: false }),
+        Object.freeze({ title: 'Climb Kilimanjaro', place: 'Tanzania', done: false }),
+        Object.freeze({ title: 'See the cherry blossom in Kyoto', place: 'Japan', done: false }),
+      ]),
+      points: Object.freeze([`Tick each one off with its story and up to ${BUCKET_PHOTOS_MAX} photos`, 'Pin each one on your map where you did it', 'Free on every plan']),
+    }),
   }),
   scrapbook: Object.freeze({
     kind: 'try',
@@ -572,6 +625,24 @@ export const HOUSE_CARDS = Object.freeze({
     to: (mapId) => (mapId ? mapScrapbookPath(mapId) : SCRAPBOOK_PAGE_URL),
     needsAccount: true,
     picture: art(scrapbookWebp, scrapbookAvif),
+    // Filling a box, drawn as a page of the scrapbook's kraft journal (HouseScrapFill; 31 Dec 2026,
+    // the user: "i cant have every set the same"): three landmarks' models stuck on as the cover's
+    // stickers (the middle one first; each `aspect` its picture's width over its height), its note
+    // card's points and typed facts
+    scrapFill: () => ({
+      doodle: 'plane',
+      models: [
+        { src: scrapTajMahal, aspect: 493 / 320 },
+        { src: scrapEiffelTower, aspect: 284 / 320 },
+        { src: scrapStatueOfLiberty, aspect: 359 / 320 },
+      ],
+      points: ['Each landmark’s model, its story and your photos', 'A page for every country too', 'Any page saved as a picture'],
+      facts: [
+        { label: 'Books', value: 'Four to choose from' },
+        { label: 'Landmarks', value: `${ABOUT_NUMBERS.landmarks.toLocaleString('en-GB')} to see` },
+        { label: 'Price', value: 'Free on every plan' },
+      ],
+    }),
   }),
   trips: Object.freeze({
     kind: 'try',
@@ -582,6 +653,20 @@ export const HOUSE_CARDS = Object.freeze({
     to: (mapId) => (mapId ? mapTripsPath(mapId) : TRIPS_PAGE_URL),
     needsAccount: true,
     picture: art(tripsWebp, tripsAvif),
+    // Filling a box, drawn as a trip itself (components/plans/HouseTripFill.jsx): an example trip,
+    // as the demo map's "Japan in spring", its stops on its map with their days (far enough apart
+    // that their pins never cover each other at an advert's size), and the countdown to it, a fixed
+    // example number (so a page never reads the date)
+    tripPlan: Object.freeze({
+      title: 'Japan in spring',
+      dates: '1–14 Apr',
+      countdown: 12,
+      stops: Object.freeze([
+        Object.freeze({ place: 'Tokyo', days: '1–5 Apr', latitude: 35.68, longitude: 139.69 }),
+        Object.freeze({ place: 'Kyoto', days: '5–10 Apr', latitude: 35.01, longitude: 135.77 }),
+        Object.freeze({ place: 'Hiroshima', days: '10–14 Apr', latitude: 34.39, longitude: 132.46 }),
+      ]),
+    }),
   }),
   import: Object.freeze({
     kind: 'try',
@@ -592,6 +677,16 @@ export const HOUSE_CARDS = Object.freeze({
     to: (mapId) => importPath(mapId),
     needsAccount: true,
     picture: art(importWebp, importAvif),
+    // Filling a box, drawn as the import page itself (components/plans/HouseImportFill.jsx): its
+    // three steps as its cards, what comes over ticked, and what it promises (docs/API.md "Importing from Polarsteps")
+    importSteps: Object.freeze({
+      steps: Object.freeze([
+        Object.freeze({ title: 'Your Polarsteps download', words: 'In Polarsteps, choose “Download my data”: a zip comes by email.' }),
+        Object.freeze({ title: 'What to bring', alone: 'What comes over', ticks: Object.freeze(['Your trips', 'Their photos', 'Each step’s story']) }),
+        Object.freeze({ title: 'On your map', words: 'Each trip with its stops, each story a moment.' }),
+      ]),
+      note: 'It’s read on your device. Polarsteps keeps everything it has.',
+    }),
   }),
 });
 
@@ -600,11 +695,28 @@ const PLAY_CARDS = Object.freeze(['dailyGame', 'compare', 'challenges']);
 const TRY_CARDS = Object.freeze(['passport', 'bucketList', 'scrapbook', 'trips', 'import']);
 
 /**
- * The cards drawn to fill any box (HouseTicketFill; docs/adverts/PLACEMENTS.md): the plans and
- * deals, as share cards' tickets (29 Dec 2026, the user's OK: "those all look great"). The places
- * sized to the boxes show only these until the others are redrawn to fit as they do.
+ * The cards drawn to fill any box (docs/adverts/PLACEMENTS.md): the plans and deals, as share
+ * cards' tickets (HouseTicketFill; 29 Dec 2026, the user's OK: "those all look great"), and the
+ * features, each in its own look (31 Dec 2026, the user: "yes the looks work for me"). The places
+ * sized to the boxes show only these; the shop's own five aren't dealt in yet.
  */
-export const HOUSE_FILL_CARDS = Object.freeze(['founding', 'business', 'firstClass', 'yearly', 'trial', 'gift']);
+export const HOUSE_FILL_CARDS = Object.freeze([
+  'founding',
+  'business',
+  'firstClass',
+  'yearly',
+  'trial',
+  'gift',
+  'dailyGame',
+  'compare',
+  'challenges',
+  'passport',
+  'bucketList',
+  'scrapbook',
+  'trips',
+  'import',
+  'ownMap',
+]);
 export const houseCardCanFill = (key) => HOUSE_FILL_CARDS.includes(key);
 
 /** Who's looking: the map's owner, else someone signed in, else someone signed out. */

@@ -67,13 +67,21 @@ describe('HouseCardTile', () => {
 
   // 29 Dec 2026, the user's wish: every advert fits "every container size"
   it('fills its box with the ticket for each card drawn to fit one', () => {
-    for (const key of HOUSE_FILL_CARDS.filter((card) => card !== 'founding')) {
+    for (const key of HOUSE_FILL_CARDS.filter((card) => card !== 'founding' && HOUSE_CARDS[card].ticket && !HOUSE_CARDS[card].passportPage)) {
       const link = linkOf(key, { fill: true });
       expect(link.className).toContain('house-fill');
       expect(link.className).toContain('size-full');
     }
-    // A card with no ticket keeps its own look
+    // A feature's card is drawn in the feature's own look, not a ticket
     expect(linkOf('dailyGame', { fill: true }).className).not.toContain('house-fill');
+  });
+
+  // 31 Dec 2026, the user: "i cant have every set the same"
+  it('fills its box with each feature\'s own look', () => {
+    const looks = { scrapbook: 'house-scrap', dailyGame: 'game-fill', compare: 'showdown-fill', challenges: 'challenge-fill', passport: 'passport-fill', bucketList: 'house-bucket', trips: 'trip-fill', import: 'import-fill', ownMap: 'own-map-fill' };
+    for (const [key, look] of Object.entries(looks)) expect(linkOf(key, { fill: true }).className).toContain(look);
+    // Not filling a box, each keeps its own look
+    expect(linkOf('compare').className).not.toContain('showdown-fill');
   });
 
   // 31 Dec 2026, the user's wish: the shop's adverts fit every box, as the gift's

@@ -64,4 +64,24 @@ test.describe('The app’s error screen', () => {
     await context.setOffline(false);
     await expect(page.getByRole('heading', { level: 1, name: 'About us' })).toBeVisible();
   });
+
+  // 31 Dec 2026, the audit's OPS-2: a tab left open on an older build reloads once when a page's
+  // code is gone after a new build is uploaded. A built site's Vite says so with
+  // `vite:preloadError`; the dev server never does, so the test sends it.
+  test('a tab on an older build reloads itself once when a page’s code is gone', async ({ page }) => {
+    await openHome(page);
+    await page.evaluate(() => {
+      window.__beforeReload = true;
+    });
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.evaluate(() => {
+        setTimeout(() => window.dispatchEvent(new Event('vite:preloadError')), 0);
+      }),
+    ]);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // A fresh page, and the mark that stops a second reload within a minute (the unit tests check it)
+    expect(await page.evaluate(() => window.__beforeReload)).toBeUndefined();
+    expect(Number(await page.evaluate(() => sessionStorage.getItem('mpv:staleBuildReloadAt')))).toBeGreaterThan(0);
+  });
 });

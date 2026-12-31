@@ -10,6 +10,7 @@ import { normaliseShareCode } from './shareCodes.js';
 import { BusinessName } from './constants/siteConstants.js';
 import { formatDay } from './dates.js';
 import { pluralCount } from './plural.js';
+import { signingSecret } from './signingSecret.js';
 
 // The links with a preview, each its page's address and the kind of thing it opens. Never
 // invites, gifts, unsubscribe or reset links: their tokens stay out of previews.
@@ -221,7 +222,7 @@ export const previewVersion = (facts) =>
 /** The picture's address is signed, so nobody can probe ids or make up pictures with it. */
 export const previewImageToken = ({ kind, id, version }, secret) =>
   crypto
-    .createHmac('sha256', `link-preview:${secret || 'link-preview'}`)
+    .createHmac('sha256', `link-preview:${signingSecret('link-preview', secret)}`)
     .update(`${kind}:${id}:${version}`)
     .digest('base64url')
     .slice(0, 32);

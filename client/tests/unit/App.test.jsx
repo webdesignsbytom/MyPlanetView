@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '@/App';
 import { AuthContext } from '@/auth/AuthContext';
@@ -313,11 +313,18 @@ describe('App: the route table', () => {
     expect(document.querySelector('[role="status"]')).toBeNull();
   });
 
-  it.each(['/map', '/maps/map-1'])('%s shows the map’s own loading screen, not the app’s, while the map page’s code downloads', (at) => {
+  // A page whose code is still downloading suspends, so its render is awaited (React warned of
+  // an act that wasn't; 31 Dec 2026, the audit's TST-4)
+  const visitWhileDownloading = (at, auth) =>
+    act(async () => {
+      visit(at, auth);
+    });
+
+  it.each(['/map', '/maps/map-1'])('%s shows the map’s own loading screen, not the app’s, while the map page’s code downloads', async (at) => {
     downloading.page = 'MapPage';
     downloading.promise = new Promise(() => {});
     try {
-      visit(at, signedIn());
+      await visitWhileDownloading(at, signedIn());
       expect(shown()).toBeNull();
       expect(document.querySelector('[data-map-loading-screen]')).toBeTruthy();
       expect(document.querySelector('[data-loading-screen]')).toBeNull();
@@ -326,11 +333,11 @@ describe('App: the route table', () => {
     }
   });
 
-  it('keeps the app’s loading screen for any other page whose code is downloading', () => {
+  it('keeps the app’s loading screen for any other page whose code is downloading', async () => {
     downloading.page = 'AccountPage';
     downloading.promise = new Promise(() => {});
     try {
-      visit('/account', signedIn());
+      await visitWhileDownloading('/account', signedIn());
       expect(document.querySelector('[data-loading-screen]')).toBeTruthy();
       expect(document.querySelector('[data-map-loading-screen]')).toBeNull();
     } finally {

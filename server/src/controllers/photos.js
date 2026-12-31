@@ -47,6 +47,7 @@ import {
   findPhotoFileKeys,
   findPhotoIdsForList,
   countPhotosForList,
+  findCountryPhotoPages,
   findPhotosByIds,
   findPhotosPage,
   movePhotoInDB,
@@ -462,6 +463,35 @@ export async function photoPage({ query, mapId, tripId, role, allowBest = true }
     nextCursor,
     ...(query.cursor ? {} : { total }),
   };
+}
+
+/**
+ * Several countries' first pages at once, each as photoPage answers `country=<code>` (the
+ * country's order, no cursor, `limit` and `display` as there): the map page's country lists
+ * (controllers/countryLists.js), in two queries however many countries (findCountryPhotoPages).
+ * A share link reads it too, so it never adds a best copy.
+ * -> `{ pages: { [code]: { photos, nextCursor, total } } }` or `{ error }`
+ */
+export async function photoCountryPages({ query, codes, mapId, role }) {
+  if (!codes.length) return { pages: {} };
+  for (const code of codes) {
+    if (!(await isKnownCountry(code))) return { error: EVENT_MESSAGES.countryNotFound };
+  }
+  if (!isFlag(query.display)) return { error: EVENT_MESSAGES.malformedData };
+  const limit = clampInt(query.limit, { min: 1, max: PAGE_MAX, fallback: PAGE_DEFAULT });
+  const withDisplay = isTrue(query.display);
+  const found = await findCountryPhotoPages({ mapId, countryCodes: codes, includeHidden: canEdit(role), limit, withDisplay });
+  const pages = {};
+  for (const code of codes) {
+    const { rows = [], total = 0 } = found.get(code) ?? {};
+    const page = rows.slice(0, limit);
+    pages[code] = {
+      photos: await Promise.all(visiblePhotos(page, role).map((p) => photoListItem(withDisplay ? { ...p, withDisplay: true } : p, role))),
+      nextCursor: rows.length > limit ? page[page.length - 1].id : null,
+      total,
+    };
+  }
+  return { pages };
 }
 
 /** Answer a photoPage result that failed: 403 for `best=1` below editor, else 400. */

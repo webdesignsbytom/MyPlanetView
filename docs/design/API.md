@@ -499,7 +499,7 @@ Every country ticket's first page of photos and of moments in one reply (19 Nov 
 
 | Route | Who | What |
 | --- | --- | --- |
-| `GET /maps/:mapId/country-lists?photos=FR,IT&moments=FR&limit=12&display=1&momentLimit=30` | viewer | `{ photos: { [code]: { photos, nextCursor, total } }, moments: { [code]: { moments, nextCursor } } }`: for each code in `photos`, the first page `GET /maps/:mapId/photos?country=<code>&limit=&display=` would give, and for each in `moments`, the first page of `GET /maps/:mapId/moments?country=<code>&limit=<momentLimit>`, built by the same code, so every rule of theirs holds (hidden ones, videos still converting, never GPS or best copies). Either list may be left out; up to 300 codes each. Not a list of two-letter codes, or an unknown country → 400. |
+| `GET /maps/:mapId/country-lists?photos=FR,IT&moments=FR&limit=12&display=1&momentLimit=30` | viewer | `{ photos: { [code]: { photos, nextCursor, total } }, moments: { [code]: { moments, nextCursor } } }`: for each code in `photos`, the first page `GET /maps/:mapId/photos?country=<code>&limit=&display=` would give, and for each in `moments`, the first page of `GET /maps/:mapId/moments?country=<code>&limit=<momentLimit>`, by the same rules (a test keeps them in step) and in a few queries however many codes, so every rule of theirs holds (hidden ones, videos still converting, never GPS or best copies). Either list may be left out; up to 300 codes each. Not a list of two-letter codes, or an unknown country → 400. |
 | `GET /shared/:code/country-lists` (same query) | anyone with a map's link | The same, as the link's viewer sees them; one request against the link's browse limit. A trip's link → 404 (its page has no country tickets). |
 
 ## Slideshows

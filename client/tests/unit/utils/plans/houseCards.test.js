@@ -32,6 +32,7 @@ vi.mock('@/api/plansApi', () => ({ getFoundingOffer: vi.fn() }));
 const FOUNDING = { places: 250, left: 112, currency: 'USD', prices: { REGULAR: { MONTH: 599, YEAR: 4499 }, PREMIUM: { MONTH: 749, YEAR: 5999 } } };
 const SHOP = ['shopPoster', 'shopFramed', 'shopCanvas', 'shopMug', 'shopPostcard', 'gift'];
 const PLAY = ['dailyGame', 'compare', 'challenges'];
+const TRY = ['passport', 'bucketList', 'scrapbook', 'trips', 'import'];
 
 // The kind each card is dealt under for `audience`
 const kindIn = (audience, key, founding = FOUNDING) =>
@@ -161,11 +162,13 @@ describe('houseCardsByKind', () => {
   });
 
   it('cuts each kind to the cards a place can show (`only`), as a box shows only those that fill it', () => {
-    expect(HOUSE_FILL_CARDS).toEqual(['founding', 'business', 'firstClass', 'yearly', 'trial', 'gift']);
+    // The plans and deals, and since 31 Dec 2026 the features ("yes the looks work for me")
+    expect(HOUSE_FILL_CARDS).toEqual(['founding', 'business', 'firstClass', 'yearly', 'trial', 'gift', ...PLAY, ...TRY, 'ownMap']);
     expect(houseCardCanFill('gift')).toBe(true);
+    expect(houseCardCanFill('passport')).toBe(true);
     expect(houseCardCanFill('shopMug')).toBe(false);
-    expect(houseCardsByKind({ audience: 'owner', founding: FOUNDING, only: houseCardCanFill })).toEqual({ shop: ['gift'], plan: ['founding', 'firstClass'], play: [], try: [] });
-    expect(houseCardsByKind({ audience: 'visitor', founding: null, only: houseCardCanFill })).toEqual({ plan: ['business', 'firstClass'], deal: ['yearly', 'trial', 'gift'], feature: [] });
+    expect(houseCardsByKind({ audience: 'owner', founding: FOUNDING, only: houseCardCanFill })).toEqual({ shop: ['gift'], plan: ['founding', 'firstClass'], play: PLAY, try: TRY });
+    expect(houseCardsByKind({ audience: 'visitor', founding: null, only: houseCardCanFill })).toEqual({ plan: ['business', 'firstClass'], deal: ['yearly', 'trial', 'gift'], feature: ['ownMap', ...PLAY, ...TRY] });
   });
 
   it('has a card for each of the shop’s products', () => {
@@ -206,9 +209,9 @@ describe('houseCardFor with `only`', () => {
         for (const card of cards) expect(HOUSE_FILL_CARDS).toContain(card);
       }
     }
-    // An owner's shop kind is the gift alone, their play and try kinds none
+    // An owner's shop kind is the gift alone, their play and try kinds the features
     const owner = galleries('owner', { n: 6, count: 200, only: houseCardCanFill }).flat();
-    expect(new Set(owner)).toEqual(new Set(['gift', 'founding', 'firstClass']));
+    expect(new Set(owner)).toEqual(new Set(['gift', 'founding', 'firstClass', ...PLAY, ...TRY]));
   });
 });
 

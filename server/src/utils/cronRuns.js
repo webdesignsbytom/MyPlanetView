@@ -21,6 +21,7 @@ export const cronAction = (job) => `cron:${job}`;
 // The clean-up's purges (controllers/mediaGeneric.js), in words
 const PURGE_LABELS = Object.freeze({
   expiredRateLimits: 'Finished rate-limit windows',
+  expiredAuthRateLimits: 'Sign-in rate-limit counters over a day old',
   oldEvents: 'Audit log entries over 90 days old',
   expiredSessions: 'Expired sessions',
   expiredVerifications: 'Expired verification links',
@@ -38,6 +39,10 @@ const PURGE_LABELS = Object.freeze({
   challengesRefreshed: 'Friends challenges’ boards refreshed',
   inviteMonthsGiven: 'Invite months given (a friend’s first payment past its 14 days)',
 });
+
+// A run that found the database unreachable after its tries (services/system/databaseReady.js;
+// 31 Dec 2026, the audit's LIVE-6)
+export const DATABASE_UNREACHABLE = 'The database couldn’t be reached, so nothing was cleaned up';
 
 /** The clean-up's problems: each purge that failed (its count is null), and the unused uploads if they did. */
 export function cleanupProblems(purged, { uploadsFailed = false } = {}) {

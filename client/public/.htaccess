@@ -85,12 +85,12 @@ ErrorDocument 404 /404.html
 # public bucket on media.myplanetview.me (posters, landmark and festival photos, avatars; some
 # read with fetch()); the account's own R2 endpoint, EU, path-style (signed photo links and
 # presigned uploads to either bucket; the same host as the server's STORAGE_ENDPOINT and
-# STORAGE_PRIVATE_ENDPOINT, docs/audits/AUDIT.md D1); Mux (videos: playback from stream.mux.com and its delivery
+# STORAGE_PRIVATE_ENDPOINT); Mux (videos: playback from stream.mux.com and its delivery
 # networks' *.mux.com hosts, thumbnails from image.mux.com, uploads to Google Cloud Storage's
 # storage.googleapis.com, which Mux's upload links point at; the server refuses any other
 # upload host, services/stream/streamApi.js). worker-src allows blob: for hls.js. Google
 # Analytics' hosts are the ones Google's CSP guide lists for GA4, *.analytics.google.com included:
-# GA4 sends some regions' page views there (docs/audits/AUDIT-2026-11-26.md, A8).
+# GA4 sends some regions' page views there (the 26 Nov 2026 audit).
 <IfModule mod_headers.c>
   Header always set Content-Security-Policy "default-src 'self'; \
     script-src 'self' https://www.googletagmanager.com; \

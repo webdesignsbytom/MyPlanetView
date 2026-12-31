@@ -16,7 +16,7 @@ import {
   confirmUpload,
   deleteOrphanUploads,
 } from '../services/s3/mediaService.js';
-import { deleteExpiredRateLimits } from '../middleware/dbRateLimit.js';
+import { deleteExpiredAuthRateLimits, deleteExpiredRateLimits } from '../middleware/dbRateLimit.js';
 import { deleteOldEvents } from '../domain/events.js';
 import { deleteOldInvites } from '../domain/sharing.js';
 import { deleteOldTripOffers } from '../domain/tripOffers.js';
@@ -25,8 +25,9 @@ import { deleteOldStripeEvents } from '../domain/billing.js';
 import { deleteUnnamedGuessPlays } from '../domain/guessGames.js';
 import { UNNAMED_PLAY_DAYS } from '../utils/guessGames.js';
 import { deleteLapsedFoundingHoldsInDB } from '../domain/foundingPlaces.js';
-import { cleanupProblems } from '../utils/cronRuns.js';
+import { DATABASE_UNREACHABLE, cleanupProblems } from '../utils/cronRuns.js';
 import { recordCronRun } from '../services/system/cronRuns.js';
+import { waitForDatabase } from '../services/system/databaseReady.js';
 import { sendDueReminders } from '../services/system/reminders.js';
 import { sanitizeText } from '../utils/sanitize.js';
 import { logEvent } from '../utils/events/logEvent.js';
@@ -79,9 +80,18 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
     return res.status(401).json({ status: 'fail', message: 'Unauthorized' });
   }
 
+  // The database first, with a few tries (services/system/databaseReady.js; 31 Dec 2026, the
+  // audit's LIVE-6). Still unreachable: nothing can run, so the run goes to Vercel's log and the
+  // alert by email to the contact address (the admins' addresses are in the database)
+  if (!(await waitForDatabase())) {
+    await recordCronRun({ job: 'cleanup', startedAt, problems: [DATABASE_UNREACHABLE], databaseDown: true });
+    return res.status(503).json({ status: 'error', message: 'Database unreachable.' });
+  }
+
   // The cheap purges run first, together and each on its own, so a slow orphan
-  // clean-up can't skip them: finished rate-limit windows, events older than 90 days
-  // (docs/audits/AUDIT.md B3), expired sessions and verifications, invites accepted or
+  // clean-up can't skip them: finished rate-limit windows (the site's own and, a day after
+  // their last request, better-auth's sign-in counters), events older than 90 days (the
+  // audit log keeps 90 days), expired sessions and verifications, invites accepted or
   // expired over 30 days ago, Stripe webhook event ids over 90 days old (Stripe
   // retries for 3 days at most), and Mux videos no row points at (an upload
   // never saved, a video deleted with its map or account; services/stream/videos.js). Also
@@ -96,9 +106,10 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
   // and every friends challenge's board worked out again, the finished ones settled (docs/history/HISTORY.md
   // job 23: ranks move even when nobody looks). And the invite months whose friend's first payment is
   // past its 14 days, unrefunded (docs/API.md "Give a month, get a month")
-  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldTripOffers, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent, binnedMapsDeleted, challengesRefreshed, inviteMonthsGiven] =
+  const [expiredRateLimits, expiredAuthRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldTripOffers, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent, binnedMapsDeleted, challengesRefreshed, inviteMonthsGiven] =
     await Promise.all([
       purge('rate-limit', deleteExpiredRateLimits),
+      purge('auth-rate-limit', () => deleteExpiredAuthRateLimits()),
       purge('event', () => deleteOldEvents()),
       purge('session', deleteExpiredSessions),
       purge('verification', deleteExpiredVerifications),
@@ -119,6 +130,7 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
     ]);
   const purged = {
     expiredRateLimits,
+    expiredAuthRateLimits,
     oldEvents,
     expiredSessions,
     expiredVerifications,

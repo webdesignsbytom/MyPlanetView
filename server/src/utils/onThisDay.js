@@ -4,6 +4,7 @@
 import crypto from 'node:crypto';
 import { DAY_MS, HOUR_MS } from './time.js';
 import { isDay } from './dates.js';
+import { signingSecret } from './signingSecret.js';
 
 // At most one a week: a few hours' slack, so a cron that runs a little early still sends
 export const ON_THIS_DAY_GAP_MS = 7 * DAY_MS - 3 * HOUR_MS;
@@ -123,7 +124,8 @@ export function anniversaryWords({ years, title, countryName = null }) {
 }
 
 // Links in the emails, signed so they can't be made up: the photo and the unsubscribe link (no sign-in)
-const sign = (purpose, value, secret) => crypto.createHmac('sha256', secret || 'on-this-day').update(`${purpose}:${value}`).digest('base64url').slice(0, 32);
+const sign = (purpose, value, secret) =>
+  crypto.createHmac('sha256', signingSecret('on-this-day', secret)).update(`${purpose}:${value}`).digest('base64url').slice(0, 32);
 
 // The photo link works for PHOTO_LINK_DAYS after the email is sent (audit 2, 22 Dec 2026, S3):
 // long enough to open the email for weeks, not for as long as the photo exists, as an email can

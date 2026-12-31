@@ -39,6 +39,7 @@ import { placeOnMap } from '../utils/ukNations.js';
 import { badRequest, conflict, denyUnless, forbidden, handler, loadUploadTarget, notFound } from './helpers/travel.js';
 import { photoDetailView } from './helpers/views.js';
 import { HOUR_MS } from '../utils/time.js';
+import { signingSecret } from '../utils/signingSecret.js';
 
 const D = DOMAINS.photos;
 
@@ -49,7 +50,7 @@ export const VIDEO_UPLOAD_MESSAGES = Object.freeze({
   failed: 'That video couldn’t be read. Try another file.',
 });
 
-const ticketSecret = () => process.env.BETTER_AUTH_SECRET || '';
+const ticketSecret = () => signingSecret('');
 const isDuration = (value) => Number.isInteger(value) && value >= 1 && value <= VIDEO_MAX_SECONDS;
 // Mux takes the upload from one origin only: the page's own, when it's one of the site's
 const uploadOrigin = (req) => {

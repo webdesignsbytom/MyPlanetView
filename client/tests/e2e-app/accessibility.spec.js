@@ -32,7 +32,13 @@ const PAGES = [
   ['print shop orders', '/shop/orders', '[data-shop-order-item]'],
   // A product's own page (19 Dec 2026, its redesign: the buying card, sizes and prices, questions)
   ['print shop product', '/shop/framed-poster', '[data-shop-price]'],
+  // Indexed pages not checked before (31 Dec 2026, the audit's TST-3), dark mode below
+  ['contact', '/contact', 'h1'],
+  ['user agreements', '/user-agreements', 'h1'],
+  ['a continent', '/travel/europe', 'h1'],
 ];
+// Those three in dark mode too (cream cards on the navy)
+const DARK_PAGES = PAGES.filter(([name]) => ['contact', 'user agreements', 'a continent'].includes(name));
 
 /** Every WCAG A and AA problem axe finds on the page (or in the element `within` selects), one line each. */
 async function problems(page, within = null) {
@@ -64,6 +70,16 @@ test.describe('Accessibility', () => {
       await page.emulateMedia({ colorScheme });
       await page.goto('/no-such-page-here');
       await expect(page.locator('[data-gate-sign]')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
+    });
+  }
+
+  for (const [name, path, ready] of DARK_PAGES) {
+    test(`the ${name} page in dark mode has no WCAG AA problems`, { tag: '@phone' }, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await page.goto(path);
+      await expect(page.locator(ready).first()).toBeVisible();
       await page.waitForLoadState('networkidle');
       await expect.poll(() => problems(page), { timeout: 15_000 }).toEqual([]);
     });
