@@ -14,11 +14,13 @@ vi.mock('../src/services/email/emailHandler.js', () => ({
 let auth;
 let ctx;
 
+// Loading the whole sign-in set-up (better-auth and its two-step plugin) can take more than the
+// default 10 s while the whole suite runs at once (31 Dec 2026), so this step gets 30
 beforeAll(async () => {
   vi.stubEnv('NODE_ENV', 'production');
   ({ auth } = await import('../src/auth.js'));
   ctx = await auth.$context;
-});
+}, 30_000);
 
 afterAll(() => {
   vi.unstubAllEnvs();
@@ -53,5 +55,15 @@ describe('in production', () => {
       role: { type: 'string', input: false, defaultValue: 'USER' },
       isActive: { type: 'boolean', input: false, defaultValue: true },
     });
+  });
+
+  // 31 Dec 2026, the audit's SEC-3 (utils/twoFactor.js)
+  it('has two-step sign-in by an app under the site’s name, 10 backup codes, and a session stamp nobody can send in', () => {
+    const plugin = auth.options.plugins.find((p) => p.id === 'two-factor');
+    expect(plugin.options).toMatchObject({ issuer: 'My Planet View', backupCodeOptions: { amount: 10 } });
+    // No codes by email or text, and no remembered browsers beyond what the guard refuses
+    expect(plugin.options.otpOptions).toBeUndefined();
+    expect(plugin.options.skipVerificationOnEnable).toBeUndefined();
+    expect(auth.options.session.additionalFields).toMatchObject({ twoFactorVerified: { type: 'boolean', input: false, defaultValue: false } });
   });
 });

@@ -201,6 +201,14 @@ const longestCm = (key) => Math.max(...shopProductFor(key).variants.map((variant
 // (HouseCardTile hands it over as `amount`); the looks taking turns along the shop's cards (31 Dec 2026)
 const shopTicket = (theme, corner, product, stats) => () => ({ theme, corner, art: { product }, stats });
 
+// The trips advert's example trip's stops, as the demo map's "Japan in spring": far enough apart
+// that their pins never cover each other at an advert's size
+const JAPAN_STOPS = Object.freeze([
+  Object.freeze({ place: 'Tokyo', days: '1–5 Apr', latitude: 35.68, longitude: 139.69 }),
+  Object.freeze({ place: 'Kyoto', days: '5–10 Apr', latitude: 35.01, longitude: 135.77 }),
+  Object.freeze({ place: 'Hiroshima', days: '10–14 Apr', latitude: 34.39, longitude: 132.46 }),
+]);
+
 export const HOUSE_CARDS = Object.freeze({
   business: Object.freeze({
     kind: 'plan',
@@ -338,6 +346,11 @@ export const HOUSE_CARDS = Object.freeze({
     // Filling a box, drawn as the map itself (components/plans/HouseOwnMapFill.jsx): the home
     // page's short lines of what the site does (its free one is in the info)
     ownMapFill: Object.freeze({ points: Object.freeze(homeHeroTickets.filter(({ id }) => id !== 'free').map(({ stub, line }) => Object.freeze({ stub, line }))) }),
+    // Its photo spread version (components/plans/HouseSpreadFill.jsx; 31 Dec 2026, the user: "try
+    // some new versions", of the home page's top: "would be a better ad"): your world map on a
+    // print with travel photos and stamps, and the home page's tickets but the free one, which its
+    // info says
+    spread: Object.freeze({ scene: 'ownMap', tickets: Object.freeze(homeHeroTickets.filter(({ id }) => id !== 'free').map(({ stub, line, small }) => Object.freeze({ stub, line, small }))) }),
   }),
   shopPoster: Object.freeze({
     kind: 'shop',
@@ -594,11 +607,15 @@ export const HOUSE_CARDS = Object.freeze({
       title: 'Japan in spring',
       dates: '1–14 Apr',
       countdown: 12,
-      stops: Object.freeze([
-        Object.freeze({ place: 'Tokyo', days: '1–5 Apr', latitude: 35.68, longitude: 139.69 }),
-        Object.freeze({ place: 'Kyoto', days: '5–10 Apr', latitude: 35.01, longitude: 135.77 }),
-        Object.freeze({ place: 'Hiroshima', days: '10–14 Apr', latitude: 34.39, longitude: 132.46 }),
-      ]),
+      stops: JAPAN_STOPS,
+    }),
+    // Its photo spread version (components/plans/HouseSpreadFill.jsx; 31 Dec 2026, the user: "try
+    // some new versions"): the trip on its map on a print, with photos of its stops and its stamps,
+    // and its stops as the home page's tickets, each its number, its place and its days
+    spread: Object.freeze({
+      scene: 'trip',
+      stops: JAPAN_STOPS,
+      tickets: Object.freeze(JAPAN_STOPS.map(({ place, days }, i) => Object.freeze({ stub: String(i + 1), line: place, small: days }))),
     }),
   }),
 });

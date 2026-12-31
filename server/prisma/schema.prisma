@@ -38,6 +38,12 @@ model User {
   // Admin can deactivate (blocks sign-in and sessions)
   isActive Boolean @default(true)
 
+  // Two-step sign-in with an authenticator app (better-auth's twoFactor plugin; 31 Dec 2026, the
+  // audit's SEC-3): on once its first code is confirmed. Staff (admins and developers) need it
+  // for the admin pages; members may turn it on (services/system/twoFactor.js)
+  twoFactorEnabled Boolean     @default(false)
+  twoFactors       TwoFactor[]
+
   // The address Resend last reported as bouncing for good, and when (docs/API.md "Bounces";
   // 26 Dec 2026). It counts only while it's still `email` (utils/emailBounces.js
   // addressBounced): a new address starts clean, so nothing has to clear it.
@@ -146,12 +152,33 @@ model Session {
   userAgent String?
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Whether a two-step code opened this session (or replaced one that was), stamped when it's
+  // made and never changed after (utils/twoFactor.js markSecondStep): what the admin pages check
+  twoFactorVerified Boolean @default(false)
 
   @@unique([token])
   @@index([userId])
   // The daily clean-up's purge of expired sessions (31 Dec 2026, the audit's DB-2)
   @@index([expiresAt])
   @@map("session")
+}
+
+// An account's authenticator app (better-auth's twoFactor plugin): the secret and the backup
+// codes, both encrypted with BETTER_AUTH_SECRET; `verified` once its first code is confirmed;
+// the plugin's own lockout after 10 wrong codes (`failedVerificationCount`, `lockedUntil`)
+model TwoFactor {
+  id                      String    @id @default(uuid())
+  secret                  String
+  backupCodes             String
+  userId                  String
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+
+  @@index([secret])
+  @@index([userId])
+  @@map("two_factor")
 }
 
 model Account {

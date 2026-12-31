@@ -16,7 +16,9 @@ import {
   createAdminDeleteUserSuccessEvent,
   createUserDeactivateSuccessEvent,
   createUserReactivateSuccessEvent,
+  createUserTwoStepResetSuccessEvent,
 } from '../event/userUtils.js';
+import { resetTwoFactorFor } from '../services/system/twoFactor.js';
 // Domain
 import {
   findUserById,
@@ -126,6 +128,10 @@ export const getLoggedInUserHandler = async (req, res) => {
       image: user.image,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
+      // Two-step sign-in (utils/twoFactor.js): whether the account has it on, and whether a code
+      // opened this session, which the admin pages need of staff
+      twoFactorEnabled: user.twoFactorEnabled === true,
+      twoFactorVerified: req.session?.session?.twoFactorVerified === true,
     },
   });
 };
@@ -259,3 +265,25 @@ const setActiveHandler = (isActive) => async (req, res) => {
 
 export const deactivateUserHandler = setActiveHandler(false);
 export const reactivateUserHandler = setActiveHandler(true);
+
+// Two-step sign-in reset, for a lost app and its backup codes (31 Dec 2026, the audit's SEC-3):
+// a member's by an admin, a staff member's by a developer (the admin rules). The app and its
+// codes go and the account is signed out everywhere (services/system/twoFactor.js).
+export const resetTwoStepHandler = async (req, res) => {
+  try {
+    const target = await loadTargetFor(req, res, { userId: req.params.userId, action: ADMIN_ACTIONS.resetTwoStep });
+    if (!target) return;
+    if (target.twoFactorEnabled !== true) {
+      return fail(res, new BadRequestEvent(req.user, DOMAINS.users, EVENT_MESSAGES.twoStepAlreadyOff));
+    }
+
+    await resetTwoFactorFor(target.id);
+    const updatedUser = await findUserById(target.id);
+
+    logEvent(createUserTwoStepResetSuccessEvent({ user: req.user, target: updatedUser }));
+    return sendDataResponse(res, 200, { user: updatedUser });
+  } catch (err) {
+    if (err?.code === 'P2025') return fail(res, notFound(req));
+    return failServer(req, res, `${EVENT_MESSAGES.resetTwoStepError} ${err.message}`);
+  }
+};

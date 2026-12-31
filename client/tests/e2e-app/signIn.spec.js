@@ -70,6 +70,22 @@ test.describe('Signing in', () => {
     await expect(form.getByRole('alert').filter({ hasText: 'Invalid email or password' })).toHaveCount(0);
   });
 
+  // 31 Dec 2026, the user's yes to the audit's SEC-1: past 10 tries for one address in 15 minutes,
+  // from anywhere, its sign-in waits, right password or not, and the page says why
+  test('after 10 wrong passwords the account’s sign-in pauses, even for the right one, and says so', async ({ page }) => {
+    await signedOutAt(page, '/login');
+    const form = page.getByRole('region', { name: 'Login form' });
+    const wrong = form.getByRole('alert').filter({ hasText: 'Invalid email or password' });
+    for (let i = 1; i <= 10; i++) {
+      // Typing clears the last answer, so each check waits for this try's
+      await fillSignIn(page, EMAIL, `not-my-password-${i}`);
+      await expect(wrong).toBeVisible();
+    }
+    await fillSignIn(page, EMAIL, PASSWORD);
+    await expect(form.getByRole('alert')).toHaveText("Too many sign-in tries for this account, so it's paused for up to 15 minutes. Please try again later.");
+    await expect(page).toHaveURL(/\/login$/);
+  });
+
   test('a forgotten password asks for a full address, then says a link is on its way', async ({ page }) => {
     await page.goto('/login');
     await signedOutAt(page, '/forgot-password');

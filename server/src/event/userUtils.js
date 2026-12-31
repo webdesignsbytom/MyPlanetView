@@ -219,6 +219,11 @@ export const createUserReactivateRequestedEvent = async ({ user }) => {
 export const createUserReactivateSuccessEvent = async ({ user, target }) => {
   await mk('Reactivate Success', user, { target }, 200);
 };
+
+// An admin's reset of a lost two-step app (signs the account out everywhere)
+export const createUserTwoStepResetSuccessEvent = async ({ user, target }) => {
+  await mk('Two-Step Reset Success', user, { target, metadata: { sessionsRevoked: true } }, 200);
+};
 export const createUserReactivateFailedEvent = async ({ user, error }) => {
   await mk('Reactivate Failed', user, {}, error?.status || 500, `error=${String(error?.message || error)}`);
 };

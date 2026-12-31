@@ -27,6 +27,34 @@ describe('signing in and out', () => {
     expect((await signIn('test@myplanetview.local', 'wrong')).status).toBe(401);
   });
 
+  // As the server's per-account limit (31 Dec 2026, the audit's SEC-1)
+  it('pauses an address after 10 sign-ins in 15 minutes, right password or not, until the window ends', async () => {
+    vi.useFakeTimers({ now: new Date('2027-01-05T10:00:00Z'), toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    try {
+      signOut();
+      for (let i = 0; i < 10; i++) expect((await signIn('test@myplanetview.local', 'wrong')).status).toBe(401);
+      const paused = await signIn(' TEST@myplanetview.local', '12345678');
+      expect(paused).toMatchObject({ status: 429, body: { message: "Too many sign-in tries for this account, so it's paused for up to 15 minutes. Please try again later." } });
+      expect(session.signedIn).toBe(false);
+      // Another address has its own count
+      expect((await signIn('alex@example.test', '12345678')).status).toBe(401);
+      // Once the window has passed, the right password signs in
+      vi.setSystemTime(new Date('2027-01-05T10:15:01Z'));
+      expect((await signIn('test@myplanetview.local', '12345678')).status).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('forgets an address’s tries once it signs in', async () => {
+    signOut();
+    for (let i = 0; i < 9; i++) await signIn('test@myplanetview.local', 'wrong');
+    expect((await signIn('test@myplanetview.local', '12345678')).status).toBe(200);
+    expect(session.signInTries.has('test@myplanetview.local')).toBe(false);
+    for (let i = 0; i < 10; i++) expect((await signIn('test@myplanetview.local', 'wrong')).status).toBe(401);
+    expect((await signIn('test@myplanetview.local', '12345678')).status).toBe(429);
+  });
+
   it('refuses a missing field, a bad address and a deactivated account', async () => {
     expect((await post('/api/auth/sign-in/email', { password: 'x' })).body.code).toBe('VALIDATION_ERROR');
     expect((await post('/api/auth/sign-in/email', { email: 'x@y.z' })).body.code).toBe('VALIDATION_ERROR');

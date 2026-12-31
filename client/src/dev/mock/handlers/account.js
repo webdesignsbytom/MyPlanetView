@@ -74,10 +74,28 @@ const authError = (status, code, message) => raw({ code, message }, status);
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const notAString = (field) => authError(400, 'VALIDATION_ERROR', `[body.${field}] Invalid input: expected string, received undefined`);
 
+// As the server's per-account sign-in limit (services/system/signInLimit.js, 31 Dec 2026): past
+// 10 sign-ins for one address in 15 minutes it waits for the window to end, right password or
+// not; one that signs in clears the count. Counted for the visit (session.signInTries).
+export const SIGN_IN_ACCOUNT_LIMIT = { windowMs: 15 * 60 * 1000, max: 10 };
+export const SIGN_IN_PAUSED_MESSAGE =
+  "Too many sign-in tries for this account, so it's paused for up to 15 minutes. Please try again later.";
+const countSignIn = (email, now = Date.now()) => {
+  const key = tidyEmail(email);
+  const last = session.signInTries.get(key);
+  const next =
+    !last || last.resetAt <= now ? { count: 1, resetAt: now + SIGN_IN_ACCOUNT_LIMIT.windowMs } : { ...last, count: last.count + 1 };
+  session.signInTries.set(key, next);
+  return next.count <= SIGN_IN_ACCOUNT_LIMIT.max;
+};
+
 export function registerAccountRoutes() {
   // Sign in and out. Mock mode is always the test user, so only that user signs in, with
   // the seeded password (seed.js MOCK_PASSWORD); anything else gets better-auth's 401.
   route('POST', '/api/auth/sign-in/email', ({ body }) => {
+    if (typeof body.email === 'string' && body.email.trim() && !countSignIn(body.email)) {
+      return raw({ message: SIGN_IN_PAUSED_MESSAGE }, 429);
+    }
     if (typeof body.email !== 'string') return notAString('email');
     if (typeof body.password !== 'string') return notAString('password');
     if (!EMAIL_PATTERN.test(body.email)) return authError(400, 'INVALID_EMAIL', 'Invalid email');
@@ -86,6 +104,7 @@ export function registerAccountRoutes() {
     }
     if (me().isActive === false) return authError(403, 'FORBIDDEN', 'This account has been deactivated. Please contact support.');
     session.signedIn = true;
+    session.signInTries.delete(tidyEmail(body.email));
     return raw({ redirect: false, token: 'mock-session', user: publicUser() });
   });
   // Signing up makes you the test user (renamed), with an address still to verify, as a new

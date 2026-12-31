@@ -19,6 +19,9 @@ import {
 } from './utils/constants/rateLimitConstants.js';
 import { rateLimitsOff } from './middleware/rateLimit.js';
 import { clearSignIns, countSignIn } from './services/system/signInLimit.js';
+import { twoFactor } from 'better-auth/plugins';
+import { TWO_FACTOR_BACKUP_CODE_COUNT, TWO_FACTOR_SESSION_FIELDS, markSecondStep } from './utils/twoFactor.js';
+import { endCodelessEmailSignIn, forgetPasswordOnlySessions, guardTwoFactorEndpoint } from './services/system/twoFactor.js';
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -174,6 +177,12 @@ const auditAfterHook = createAuthMiddleware(async (ctx) => {
   if (ctx.path === '/sign-in/email' && ctx.request && ctx.context.newSession) {
     await clearSignIns(ctx.body?.email);
   }
+  // A two-step code accepted: the account's sessions no code opened end; an email link's sign-in
+  // to an account with the app on ends too, so it signs in with its code (services/system/twoFactor.js)
+  if (!(ctx.context.returned instanceof Error)) {
+    await forgetPasswordOnlySessions(ctx);
+    await endCodelessEmailSignIn(ctx);
+  }
   const audit = AUDITED_PATHS[ctx.path];
   if (!audit || ctx.context.returned instanceof Error) return;
   const user = ctx.context.newSession?.user ?? ctx.context.session?.user ?? null;
@@ -229,6 +238,12 @@ const beforeHook = createAuthMiddleware(async (ctx) => {
     if (typeof password !== 'string' || !password) {
       throw new APIError('BAD_REQUEST', { message: EVENT_MESSAGES.passwordRequiredToDelete });
     }
+    return undefined;
+  }
+
+  // Two-step sign-in's rules, before the plugin's own (utils/twoFactor.js twoFactorRefusal)
+  if (ctx.path?.startsWith('/two-factor/')) {
+    await guardTwoFactorEndpoint(ctx);
     return undefined;
   }
 
@@ -298,10 +313,25 @@ export const auth = betterAuth({
   },
 
   // Every request reads the session and its user from the database (no cookie
-  // cache), so a changed role or a deactivation applies at once (middleware/auth.js)
+  // cache), so a changed role or a deactivation applies at once (middleware/auth.js).
+  // Whether a two-step code opened the session is stamped when it's written (markSecondStep,
+  // below): what the admin pages check (utils/twoFactor.js)
   session: {
     cookieCache: { enabled: false },
+    additionalFields: TWO_FACTOR_SESSION_FIELDS,
   },
+
+  // Two-step sign-in with an authenticator app (31 Dec 2026, the audit's SEC-3): staff need it
+  // for the admin pages, members may turn it on (utils/twoFactor.js). Once it's on, a password
+  // sign-in stops at a code (or a one-time backup code) before any session starts; the secret
+  // and the backup codes are stored encrypted with BETTER_AUTH_SECRET. The app lists the account
+  // under the site's name. Every /two-factor/ route passes guardTwoFactorEndpoint first.
+  plugins: [
+    twoFactor({
+      issuer: BusinessName,
+      backupCodeOptions: { amount: TWO_FACTOR_BACKUP_CODE_COUNT },
+    }),
+  ],
 
   // Email/password auth (callbacks only send the emails)
   emailAndPassword: {
@@ -452,14 +482,16 @@ export const auth = betterAuth({
         },
       },
     },
-    // Deactivated users can't sign in (403 + message for the login form)
+    // Deactivated users can't sign in (403 + message for the login form). Every session is
+    // written stamped with whether a two-step code opened it (utils/twoFactor.js markSecondStep)
     session: {
       create: {
-        before: async (session) => {
+        before: async (session, context) => {
           const user = await findUserStatusById(session.userId);
           if (user?.isActive === false) {
             throw new APIError('FORBIDDEN', { message: EVENT_MESSAGES.accountDeactivated });
           }
+          return { data: markSecondStep(session, context) };
         },
       },
     },

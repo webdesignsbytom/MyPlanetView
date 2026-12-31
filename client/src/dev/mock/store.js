@@ -26,11 +26,13 @@ export const ROLES = ['USER', 'ADMIN', 'DEVELOPER'];
 
 let db = null;
 
-// Not saved: the signed-in flag, uploaded blobs, and files waiting to be confirmed
+// Not saved: the signed-in flag, uploaded blobs, files waiting to be confirmed, and the
+// sign-in tries per address (handlers/account.js, as the server's per-account limit)
 export const session = {
   signedIn: true,
   blobs: new Map(), // storage key -> blob URL
   presigned: new Map(), // photoId -> { mapId, tripId, keys: { THUMB, DISPLAY, ORIGINAL or PRINT } }
+  signInTries: new Map(), // tidied address -> { count, resetAt }
 };
 
 export function getMockRole() {

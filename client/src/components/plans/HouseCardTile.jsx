@@ -15,6 +15,7 @@ import HouseCardTicket from './HouseCardTicket';
 import HouseBucketFill from './HouseBucketFill';
 import HouseChallengeFill from './HouseChallengeFill';
 import HouseGameFill from './HouseGameFill';
+import HouseSpreadFill from './HouseSpreadFill';
 import HouseOwnMapFill from './HouseOwnMapFill';
 import HousePassportFill from './HousePassportFill';
 import HouseTripFill from './HouseTripFill';
@@ -164,6 +165,9 @@ function HouseCardTile({ cardKey, href, audience = 'owner', look = 'auto', fill 
   // the same"): the daily game, a challenge's ticket, the bucket list, a trip on its map, the map itself
   if (fill) {
     const featureProps = { cardKey, to: href, label: words.label, hook: words.hook, info: words.info, cta: words.cta, onOpen };
+    // Its photo spread version, where it has one and it's asked for (`look` 'spread'; 31 Dec 2026, the
+    // user: "try some new versions"): the home page's top (HouseSpreadFill)
+    if (look === 'spread' && card.spread) return <HouseSpreadFill {...featureProps} {...card.spread} />;
     if (card.game) return <HouseGameFill {...featureProps} {...card.game} />;
     if (card.challenge) return <HouseChallengeFill {...featureProps} {...card.challenge} />;
     if (card.bucket) return <HouseBucketFill {...featureProps} {...card.bucket} />;

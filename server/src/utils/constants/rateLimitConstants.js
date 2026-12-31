@@ -268,6 +268,15 @@ export const SIGN_IN_ACCOUNT_LIMIT = {
   max: 10,
 };
 
+// The admin and developer routes, per signed-in user, all of them in one count (31 Dec 2026, the
+// audit's SEC-3): far more than a person clicking through the admin pages makes, little for a
+// script working through every account with a stolen one (middleware/auth.js)
+export const ADMIN_RATE_LIMIT = {
+  name: 'admin',
+  windowMs: 15 * MINUTE_MS,
+  max: 600,
+};
+
 // better-auth routes that send email (password reset, verification, sign-up, change-email):
 // 5 per 15 minutes per IP
 export const AUTH_EMAIL_RATE_LIMIT = {

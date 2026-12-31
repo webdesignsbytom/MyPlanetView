@@ -8,6 +8,7 @@ import {
   changeUserRoleHandler,
   deactivateUserHandler,
   reactivateUserHandler,
+  resetTwoStepHandler,
   getLoggedInUserHandler,
   uploadOrChangeAvatarHandler,
   removeAvatarHandler,
@@ -125,6 +126,12 @@ router.patch(
   validateAuthentication,
   validateAdminRole,
   reactivateUserHandler
+);
+router.patch(
+  '/admin/reset-two-step/:userId',
+  validateAuthentication,
+  validateAdminRole,
+  resetTwoStepHandler
 );
 router.delete(
   '/admin/delete-user-by-id/:userId',

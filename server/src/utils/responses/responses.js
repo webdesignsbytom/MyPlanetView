@@ -78,6 +78,10 @@ export const EVENT_MESSAGES = {
   developerRoleRequired: `This action requires a developer role.`,
   accountDeactivated: `This account has been deactivated. Please contact support.`,
   signInPaused: `Too many sign-in tries for this account, so it's paused for up to 15 minutes. Please try again later.`,
+  twoStepAlreadyOff: `Two-step sign-in is already off on that account.`,
+  resetTwoStepError: `Failed to reset two-step sign-in.`,
+  staffTwoStepNeeded: `The admin pages need two-step sign-in. Turn it on from your account page, under Two-step sign-in.`,
+  staffTwoStepThisSignIn: `This sign-in didn't use your two-step code. Sign out, then sign in again with your code to open the admin pages.`,
   passwordRequiredToDelete: `Enter your password to delete your account.`,
   nameRequired: `Enter your name.`,
   // Contacts

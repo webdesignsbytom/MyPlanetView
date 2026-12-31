@@ -1489,6 +1489,7 @@ better-auth's own routes (`/api/auth/*`, better-auth 1.7.20) keep its reply shap
 | `POST /auth/sign-up/email` with a taken address | Still 422 `User already exists. Use another email.` (the user’s decision, 15 Nov 2026: sign-in follows sign-up straight away, so sign-up still says when an address is taken, and adding or changing content needs a verified email instead; see "Access"). |
 
 - **Rate limits** on `/api/auth/*` are better-auth's, counted in the database (the `AuthRateLimit` model, `auth_rate_limit` table) per client IP (an IPv6 address by its /64) and path: 100 a minute in general; sign-in, sign-up, change-password and change-email 3 per 10 seconds (better-auth's own rule); `request-password-reset` and `send-verification-email` 5 per 15 minutes. Over the limit → 429 `{ message: 'Too many requests. Please try again later.' }` with `X-Retry-After` (seconds).
+- **Sign-in per account** (31 Dec 2026, the user's yes to the audit's SEC-1): better-auth's limit is per IP, so `POST /sign-in/email` is also counted per address, from any IP, in the `RateLimit` table, keyed by the address's `emailRef`, never the address (`services/system/signInLimit.js`, `SIGN_IN_ACCOUNT_LIMIT`). Every try counts, before the password is checked; one that opens a session clears the count, so only tries since the last good sign-in add up. Past 10 in 15 minutes the address's sign-in is refused until that window ends, right password or not: 429 `{ message: "Too many sign-in tries for this account, so it's paused for up to 15 minutes. Please try again later." }` with `Retry-After` (seconds). Anyone who knows an address can pause its sign-in this way, for 15 minutes at most. Over HTTP only (the seed's sign-ups aren't counted); off under test unless `RATE_LIMITS_IN_TESTS=true`.
 
 The site's own account routes beside them, signed in (401 otherwise):
 
@@ -1585,6 +1586,7 @@ Shared, database-backed counters (`RateLimit` table, from NextDummy), keyed per 
 | Photo presigns | 120 per 15 min |
 | Generic uploads (`presign-url` and `confirm-upload` together) | 20 per 15 min |
 | Contact form | 5 per 15 min |
+| Email sign-ins (`POST /api/auth/sign-in/email`) per address, from any IP; a sign-in that opens a session clears it (see "Accounts") | 10 per 15 min |
 | Member invites and sent trips (`POST …/members`, `POST /trips/:id/offers`) | 20 per hour |
 | Member invites and sent trips, per signed-in user (maps and trips together) | 25 per 24 hours |
 | New maps (`POST /maps`), per signed-in user | 20 per 24 hours |

@@ -111,6 +111,7 @@ export function freshStore() {
   session.signedIn = true;
   session.blobs.clear();
   session.presigned.clear();
+  session.signInTries.clear();
   if (session.blobSizes) session.blobSizes.clear();
   // loadStore alone keeps the store already in memory when nothing is saved (a page loads
   // the module once), so the seed is saved first and loaded back, as a fresh page would

@@ -110,6 +110,16 @@ describe('checkAdminAction — status and delete', () => {
     }
   });
 
+  // 31 Dec 2026, the audit's SEC-3: a lost two-step app is reset under the same rules
+  it('resets two-step sign-in under the same rules: a member’s by an admin, staff by a developer, never your own', () => {
+    expect(checkAdminAction({ actor: admin, target: user, action: ADMIN_ACTIONS.resetTwoStep })).toBeNull();
+    expect(keyOf({ actor: admin, target: otherAdmin, action: ADMIN_ACTIONS.resetTwoStep })).toBe('cannotActOnAdmin');
+    expect(keyOf({ actor: admin, target: otherDeveloper, action: ADMIN_ACTIONS.resetTwoStep })).toBe('cannotActOnDeveloper');
+    expect(checkAdminAction({ actor: developer, target: otherAdmin, action: ADMIN_ACTIONS.resetTwoStep })).toBeNull();
+    expect(keyOf({ actor: developer, target: developer, action: ADMIN_ACTIONS.resetTwoStep })).toBe('cannotActOnSelf');
+    expect(keyOf({ actor: user, target: otherAdmin, action: ADMIN_ACTIONS.resetTwoStep })).toBe('adminRoleRequired');
+  });
+
   it('lets admins and developers manage users', () => {
     expect(checkAdminAction({ actor: admin, target: user, action: ADMIN_ACTIONS.deactivate })).toBeNull();
     expect(checkAdminAction({ actor: admin, target: user, action: ADMIN_ACTIONS.reactivate })).toBeNull();

@@ -7,6 +7,8 @@ export const ADMIN_ACTIONS = {
   deactivate: 'deactivate',
   reactivate: 'reactivate',
   delete: 'delete',
+  // Turning off a lost two-step app (services/system/twoFactor.js resetTwoFactorFor)
+  resetTwoStep: 'resetTwoStep',
 };
 
 export const normalizeRole = (role) => String(role || '').trim().toUpperCase();

@@ -50,10 +50,12 @@ describe('GET /api/users/user/get-logged-in-user', () => {
     const res = await me.agent.get(ME);
     expect(res.status).toBe(200);
     const { user } = data(res);
+    // Two-step sign-in's two flags (31 Dec 2026): whether it's on, and whether a code opened this
+    // session; never the app's secret or backup codes
     expect(Object.keys(user).sort()).toEqual(
-      ['createdAt', 'email', 'emailVerified', 'id', 'image', 'isActive', 'name', 'role', 'updatedAt'].sort()
+      ['createdAt', 'email', 'emailVerified', 'id', 'image', 'isActive', 'name', 'role', 'twoFactorEnabled', 'twoFactorVerified', 'updatedAt'].sort()
     );
-    expect(user).toMatchObject({ id: me.user.id, email: me.email, name: 'Myself', role: 'USER', emailVerified: true, isActive: true, image: null });
+    expect(user).toMatchObject({ id: me.user.id, email: me.email, name: 'Myself', role: 'USER', emailVerified: true, isActive: true, image: null, twoFactorEnabled: false, twoFactorVerified: false });
   });
 
   it('works for an unverified account too', async () => {

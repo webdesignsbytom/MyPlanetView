@@ -15,10 +15,13 @@ export const ADMIN_USER_SELECT = {
   emailVerified: true,
   role: true,
   isActive: true,
+  // Two-step sign-in on (utils/twoFactor.js): the admin users page offers its reset
+  twoFactorEnabled: true,
   image: true,
   createdAt: true,
   updatedAt: true,
 };
+
 
 const buildUserWhere = ({ search, role, isActive } = {}) => {
   const where = {};
