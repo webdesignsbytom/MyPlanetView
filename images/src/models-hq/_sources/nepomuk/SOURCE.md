@@ -20,4 +20,6 @@
   pulpit of the Obere Brücke by the Altes Rathaus) and ../../st-peters/ (in travertine, Christ and the
   apostles on the basilica's front, the saints on Bernini's colonnade and its wings, and St Peter and
   St Paul at the foot of the steps) and ../../hungarian-parliament/ (in pale limestone, the kings and
-  saints on the river front's buttresses and in the central porch's niches). No credit is required; it's kept here all the same.
+  saints on the river front's buttresses and in the central porch's niches) and ../../versailles/ (in
+  bronze, the figures of the Water Parterre's groups on the basins' rims; in white marble, statues over
+  the garden front's columns, on the Royal Chapel's buttresses and along the garden walks). No credit is required; it's kept here all the same.

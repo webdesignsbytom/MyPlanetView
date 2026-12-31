@@ -6855,9 +6855,9 @@ export const LANDMARK_MODELS = [
     longitude: 19.07067,
     maps: ['HU'],
     landmark: 'Q851122',
-    aspect: 1.9537,
-    size: 0.559,
-    anchor: [0.5, 0.4373],
+    aspect: 1.9269,
+    size: 0.566,
+    anchor: [0.5, 0.4454],
     images: {
       160: new URL('../../assets/map/landmarkModels/hungarian-parliament-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/hungarian-parliament-320.webp', import.meta.url).href,

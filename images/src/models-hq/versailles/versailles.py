@@ -58,13 +58,13 @@ ROLES = {
     'gilt': material('vGilt', '#cba24e', 0.3, vary='#b88f3e', vary_scale=30, metallic=0.95),
     'marble': material('vMarble', '#eeeae2', 0.42, vary='#e3ded3', vary_scale=18, bump=0.04, bump_scale=90),
     'grey': material('vGrey', '#c6c3bc', 0.45, vary='#bab7af', vary_scale=18),
-    'water': material('vWater', '#3b7594', 0.1, vary='#4784a1', vary_scale=6, bump=0.06, bump_scale=120),
+    'water': material('vWater', '#3d5c6f', 0.3, vary='#466678', vary_scale=6, bump=0.06, bump_scale=120),
     'jet': material('vJet', '#f2f7f9', 0.3),
     'lawn': material('vLawn', '#68a947', 0.85, vary='#74b250', vary_scale=30, bump=0.15, bump_scale=300),
     'box': material('vBox', '#2e5a2b', 0.85, vary='#386533', vary_scale=60, bump=0.5, bump_scale=700),
     'yew': material('vYew', '#2a4e2d', 0.85, vary='#345a35', vary_scale=40, bump=0.5, bump_scale=500),
     'hedge': material('vHedge', '#3c6931', 0.88, vary='#467338', vary_scale=40, bump=0.45, bump_scale=600),
-    'gravel': material('vGravel', '#dccfb1', 0.95, vary='#d1c3a3', vary_scale=60, bump=0.2, bump_scale=500),
+    'gravel': material('vGravel', '#d3c39f', 0.95, vary='#c8b794', vary_scale=60, bump=0.2, bump_scale=500),
     'sand': material('vSand', '#d9c59d', 0.95, vary='#cfba90', vary_scale=50, bump=0.2, bump_scale=500),
     'flowerY': material('vFlowerY', '#e8c84c', 0.7),
     'flowerL': material('vFlowerL', '#9d93cc', 0.7),
@@ -75,7 +75,7 @@ ROLES = {
 }
 WHITE = material('vStatue', '#ece7dd', 0.6, vary='#e0dace', vary_scale=20)
 BRONZE = material('vBronze', '#55493a', 0.42, vary='#4d5a4b', vary_scale=24, metallic=0.7)
-CANAL = material('vCanal', '#3a7391', 0.22, vary='#45809d', vary_scale=5, bump=0.05, bump_scale=90)
+CANAL = material('vCanal', '#3b5a6d', 0.3, vary='#446476', vary_scale=5, bump=0.05, bump_scale=90)
 
 
 # ------------------------------------------------------------------ small helpers, in metres
@@ -1030,7 +1030,7 @@ for s in (-1, 1):
 # the trees behind the palace and beyond the wings' ends
 def back_mask(x, y):
     xm, ym = to_m(x, y)
-    return max(ym - 66.0, (abs(xm) - 84.0) if ym > 12.0 else -9.0, (abs(xm) - 71.0) if ym > 44.0 else -9.0) / 12.0
+    return max(min(ym - 66.0, abs(xm) - 42.0), (abs(xm) - 84.0) if ym > 12.0 else -9.0, (abs(xm) - 71.0) if ym > 44.0 else -9.0) / 12.0
 
 
 def keep_off(x, y, r):

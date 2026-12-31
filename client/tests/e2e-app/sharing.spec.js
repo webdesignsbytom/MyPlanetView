@@ -473,6 +473,36 @@ test.describe('Sharing a map', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Link not working' })).toBeVisible();
   });
 
+  // The bug hunt, 1 Jan 2027 (the user's choice): an admin's deactivation closes the account's links
+  test('a deactivated owner’s link opens nothing until the account is back, the people on the map keeping theirs', async ({ page }) => {
+    const samActive = (isActive) =>
+      page.evaluate(
+        ({ key, active }) => {
+          const store = JSON.parse(localStorage.getItem(key));
+          store.users.find((u) => u.id === 'mock-sam').isActive = active;
+          localStorage.setItem(key, JSON.stringify(store));
+        },
+        { key: MOCK_STORE_KEY, active: isActive },
+      );
+    await openMap(page);
+    await samActive(false);
+    await page.reload();
+    // The test user is on Sam's map
+    await goInApp(page, `/shared/${SAM_SHARE_CODE}`);
+    await sharedMapReady(page);
+    await expectMapOpen(page, SAM_MAP);
+
+    await signOut(page);
+    await goInApp(page, `/shared/${SAM_SHARE_CODE}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Link not working' })).toBeVisible();
+
+    await samActive(true);
+    await signOut(page);
+    await goInApp(page, `/shared/${SAM_SHARE_CODE}`);
+    await sharedMapReady(page);
+    await expectMapOpen(page, SAM_MAP);
+  });
+
   test('someone the map is shared with sees their role and can leave it', async ({ page }) => {
     await openMap(page, '/maps/map-sam');
     await pressTool(page, 'Share this map');
@@ -499,6 +529,32 @@ test.describe('Co-owners', () => {
     await expect(dialog.getByText(/every traveller here has one/)).toBeVisible();
     await dialog.getByRole('textbox', { name: 'Email address' }).fill('riley@example.test');
     await expect(dialog.getByRole('button', { name: 'Invite', exact: true })).toBeDisabled();
+  });
+
+  test('a co-owner made an editor lets go of their traveller, offered again at once (1 Jan 2027)', async ({ page }) => {
+    await openMap(page);
+    // Alex a co-owner of the home map, as Alex's traveller
+    await page.evaluate(
+      ({ key, name }) => {
+        const store = JSON.parse(localStorage.getItem(key));
+        const map = store.maps.find((m) => m.name === name);
+        store.mapMembers.find((m) => m.mapId === map.id && m.userId === 'mock-alex').role = 'CO_OWNER';
+        localStorage.setItem(key, JSON.stringify(store));
+      },
+      { key: MOCK_STORE_KEY, name: HOME_MAP },
+    );
+    await page.reload();
+    await mapReady(page);
+    await expectMapOpen(page, HOME_MAP);
+
+    const dialog = await openShareDialog(page);
+    const alex = dialog.getByRole('combobox', { name: 'Role for Alex Morgan' });
+    await expect(alex).toHaveValue('CO_OWNER');
+    await alex.selectOption('Editor');
+    await expect(alex).toHaveValue('EDITOR');
+    await inviteRow(dialog);
+    await dialog.getByRole('combobox', { name: 'Role', exact: true }).selectOption('Co-owner');
+    await expect(dialog.getByRole('combobox', { name: 'Which traveller is this?' })).toHaveValue('trav-alex');
   });
 
   test('invites a traveller as a co-owner, who signs up from the link with the address kept', async ({ page }) => {
