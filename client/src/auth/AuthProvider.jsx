@@ -38,6 +38,7 @@ import { clearPanelCache } from '@/utils/data/panelCache';
 import { trackLogin, trackSignUp } from '@/utils/analytics/siteActions';
 import { rememberedVisitSource } from '@/utils/account/visitSource';
 import { currencyOfCountry, pickCurrency, pickedCurrency, visitorCurrency } from '@/utils/plans/currency';
+import { LEGAL_VERSION } from '@/utils/data/legalVersion';
 
 const fail = (e, fallback) => ({ ok: false, error: e?.friendlyMessage || fallback });
 
@@ -202,6 +203,10 @@ export function AuthProvider({ children }) {
           email: registerFormData.email,
           password: registerFormData.password,
           name: registerFormData.username,
+          // The "I'm 13 or over and agree to the terms" box, and the terms' version this page
+          // showed: the server makes no account without the tick, and keeps both
+          agreedToTerms: registerFormData.agreedToTerms === true,
+          termsVersion: LEGAL_VERSION.version,
           ...(registerFormData.promoCode ? { promoCode: registerFormData.promoCode } : {}),
           // From an invite's link: the server makes the account verified and accepts the invite
           ...(registerFormData.inviteToken ? { inviteToken: registerFormData.inviteToken } : {}),
@@ -245,7 +250,8 @@ export function AuthProvider({ children }) {
       const session = await refresh({ silent: true });
       return { ok: true, signedIn: session.ok };
     } catch (e) {
-      return fail(e, 'Unable to verify email.');
+      // better-auth's code says why (INVALID_USER: another account is signed in here)
+      return { ...fail(e, 'Unable to verify email.'), code: e?.response?.data?.code ?? null };
     }
   }
 
@@ -259,10 +265,12 @@ export function AuthProvider({ children }) {
   }
 
   // A verified account confirms from its current address first; then a link goes to the
-  // new address, and the email changes once it's clicked
+  // new address, and the email changes once it's clicked. An unverified one changes at once
+  // (its link then verifies the new address), so the page shows the address it has now
   async function changeEmail({ newEmail }) {
     try {
       await client.post(CHANGE_EMAIL_API, { newEmail }, true);
+      if (user && user.emailVerified !== true) await refresh({ silent: true });
       return { ok: true };
     } catch (e) {
       return fail(e, 'Unable to change email.');

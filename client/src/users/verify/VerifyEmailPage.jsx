@@ -27,6 +27,8 @@ import PaperCard from '@/components/common/PaperCard';
 import AppLink from '@/components/common/AppLink';
 import IconStamp from '@/components/common/IconStamp';
 
+// better-auth's code for a link opened where another account is signed in
+const SIGNED_IN_AS_SOMEONE_ELSE = 'INVALID_USER';
 
 function VerifyEmailPage() {
   const pageHelmet = helmetData[VERIFY_EMAIL_PAGE_URL];
@@ -44,6 +46,7 @@ function VerifyEmailPage() {
   const [message, setMessage] = useState('');
   const [redirectIn, setRedirectIn] = useState(5);
   const [nextPage, setNextPage] = useState(LOGIN_PAGE_URL);
+  const [signedInElsewhere, setSignedInElsewhere] = useState(false);
 
   const timerRef = useRef(null);
   const mountedRef = useRef(true);
@@ -94,8 +97,13 @@ function VerifyEmailPage() {
       startRedirectCountdown(destination);
     } else {
       setStatus('error');
+      // An email change's link opened where another account is signed in: the link is fine,
+      // so trying again here can't help (better-auth's INVALID_USER)
+      setSignedInElsewhere(result.code === SIGNED_IN_AS_SOMEONE_ELSE);
       setMessage(
-        'There was an issue verifying your email. Your link may be invalid or expired.',
+        result.code === SIGNED_IN_AS_SOMEONE_ELSE
+          ? "You're signed in to another account in this browser. Sign out, then open the link in the email again."
+          : 'There was an issue verifying your email. Your link may be invalid or expired.',
       );
     }
   }, [token, verifyEmail, confirmingChange, startRedirectCountdown]);
@@ -200,7 +208,7 @@ function VerifyEmailPage() {
           </section>
 
           <nav className='grid w-full gap-3 sm:w-max sm:grid-flow-col sm:auto-cols-fr sm:justify-self-center' aria-label='Verification page actions'>
-            {isError && (
+            {isError && !signedInElsewhere && (
               <button type='button' onClick={performVerification} className='btn-poster' aria-label='Retry email verification'>
                 Retry
               </button>
@@ -223,7 +231,7 @@ function VerifyEmailPage() {
             />
           </nav>
 
-          {isError && (
+          {isError && !signedInElsewhere && (
             <aside className='grid text-center' aria-label='Verification help information'>
               <p className='text-sm'>If the issue persists, request a new verification link or contact support.</p>
             </aside>

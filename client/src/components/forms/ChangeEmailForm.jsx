@@ -54,12 +54,13 @@ function ChangeEmailForm() {
     if (result.ok) {
       setNewEmail('');
       // A verified address confirms the change first (the server emails it), then the new
-      // one. When another account already uses the new address, the server answers the
-      // same and sends nothing (so the answer doesn't tell), so this can't promise an email.
+      // one. An unverified one changes at once, and its link verifies the new address (auth.js
+      // changeEmail). When another account already uses the new address, the server answers
+      // the same and changes and sends nothing (so the answer doesn't tell), so this can't promise an email.
       setAlert({
         message: confirmsFromCurrent
           ? `If no other account uses ${email}, we've sent a link to ${user.email} to confirm the change. After that, we'll email a link to ${email}; your email changes once you click it.`
-          : `If no other account uses ${email}, we've sent a link to it. Your email changes once you click it.`,
+          : `If no other account uses ${email}, your email is now ${email} and we've sent a link to it. Click it to verify your address.`,
         variant: 'success',
       });
     } else {

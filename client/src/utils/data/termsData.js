@@ -56,10 +56,8 @@ const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[co
 // end too, and on maps shared with you: our plans, deals and what the site can do (utils/plans/houseCards.js)
 // 1.30.0 (31 Dec 2026): two-step sign-in, its authenticator app's key and backup codes kept
 // encrypted (docs/API.md "Two-step sign-in")
-export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-31',
-  version: '1.30.0',
-};
+// The version and date themselves are in legalVersion.js (the sign-up sends the version)
+export { LEGAL_VERSION } from './legalVersion';
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
 // (utils/analytics/siteActions.js ANALYTICS_EVENTS, compared with this list by a test, so a new

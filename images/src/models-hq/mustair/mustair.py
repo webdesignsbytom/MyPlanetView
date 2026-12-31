@@ -4,7 +4,7 @@
 # at the east, each with lesenes rising into a blind arcade under a moulded eave and small round-headed
 # windows deep in splayed recesses, its tall steep roof in coursed larch shingles, the late Gothic windows
 # of the hall church of 1492 and a round-arched portal in two orders in its south wall; the Romanesque bell
-# tower on the south side in coursed ashlar, its corner lesenes and arched friezes, twin then triple belfry
+# tower on the south side, ashlar below and whitewashed above, its corner lesenes and arched friezes, twin then triple belfry
 # openings on colonnettes and a steep coursed spire; the Planta Tower to the north, the abbess's tower of
 # the 10th century, its small windows deep in thick walls in stone frames and its swallowtail merlons round
 # a low coursed roof; the convent's ranges round the cloister court under coursed tile roofs with their
@@ -502,6 +502,7 @@ TH, TT = 25.0, 1.15
 TCX, TCY = (TX0 + TX1) / 2, (TY0 + TY1) / 2
 tf = faces_of(TOWER)
 B1, B2 = 14.0, 19.6
+TZ = 7.6                                         # the ashlar storeys end under the first frieze
 
 
 def belfry(f, u, z, w, h, n, t, c=0.34):
@@ -534,14 +535,16 @@ for k, f in enumerate(tf):
     holes = [H(mid, B1, 2.7, 3.5, 'round'), H(mid, B2, 3.7, 3.4, 'round')]
     slits = [H(mid, 4.4, 0.32, 1.3, 'round', 0.22, 0.3), H(mid, 9.0, 0.32, 1.3, 'round', 0.22, 0.3)] if k == 0 else (
         [H(mid, 9.0, 0.32, 1.3, 'round', 0.22, 0.3)] if k == 1 else [])
-    piece('stone', f, quad(u0, -0.3, u1, TH), TT, holes + slits)
+    piece('stone', f, quad(u0, -0.3, u1, TZ), TT, [h for h in slits if h[1] < TZ])       # ashlar below, whitewashed above
+    piece('render', f, quad(u0, TZ, u1, TH), TT, holes + [h for h in slits if h[1] > TZ])
     belfry(f, mid, B1, 2.7, 3.5, 2, TT)
     belfry(f, mid, B2, 3.7, 3.4, 3, TT)
     for hole in slits:
         glaze(f, hole, TT, frame='iron', bars=False, sill=None)
     for a, b in ((u0 - 0.22, 0.75), (f.L - 0.75, u1 + 0.22)) if full else ((0.0, 0.75), (f.L - 0.75, f.L)):     # the corner lesenes
         x, y = f.at((a + b) / 2)
-        K.relief('stone', x, y, f.nx, f.ny, -0.1, 0.2, quad(-(b - a) / 2, 0.8, (b - a) / 2, TH - 0.6))
+        K.relief('stone', x, y, f.nx, f.ny, -0.1, 0.2, quad(-(b - a) / 2, 0.8, (b - a) / 2, TZ))
+        K.relief('render', x, y, f.nx, f.ny, -0.1, 0.2, quad(-(b - a) / 2, TZ, (b - a) / 2, TH - 0.6))
     for z in (7.6, 13.1, 19.0, TH - 0.6):
         frieze('trim', f, 0.75, f.L - 0.75, z, max(3, round((f.L - 1.5) / 1.05)))
 TOUT = [(TX0, TY0), (TX1, TY0), (TX1, TY1), (TX0, TY1)]
