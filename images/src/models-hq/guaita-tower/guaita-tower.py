@@ -43,7 +43,8 @@ _cw = (-math.sin(math.radians(32.0)), -math.cos(math.radians(32.0)))   # towards
 CAM = (_cw[0] * math.cos(TURN) + _cw[1] * math.sin(TURN), -_cw[0] * math.sin(TURN) + _cw[1] * math.cos(TURN))
 rng = random.Random(1253)
 _ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-FAST = (int(_ARGS[1]) if len(_ARGS) > 1 else 1024) < 600
+CROP_BOX = _ARGS[4] if len(_ARGS) > 4 else ''              # a part of the picture only, for close checks
+FAST = (int(_ARGS[1]) if len(_ARGS) > 1 else 1024) < 600 or bool(CROP_BOX)
 
 
 def nz(a, b, seed):
@@ -60,7 +61,7 @@ def rockmat(name, c, v):
 
 
 def tiles(name, base, vary):
-    return cavity(material(name, base, 0.72, vary=vary, vary_scale=1.0 / (2.0 * S), bump=0.18, bump_scale=1.0 / (0.12 * S)), 0.006, 0.6)
+    return cavity(material(name, base, 0.84, vary=vary, vary_scale=1.0 / (2.0 * S), bump=0.18, bump_scale=1.0 / (0.12 * S)), 0.006, 0.6)
 
 
 def leaf(name, c, v):
@@ -232,8 +233,8 @@ RIDGE = [(15.0, -9.5), (21.0, -10.5), (25.0, -9.5), (28.5, -6.5), (31.0, -2.0), 
 RIDGE_Z = [ZT, ZT - 0.9, ZT - 2.0, ZT - 3.8, ZT - 6.5, ZT - 11.0]
 C0 = (-2.0, -4.0)                                     # the town's terraces ring round this point on the left
 R0, R1, R2 = 18.0, 24.5, 30.0                         # the terraces' edges
-T1, T2, T3 = 11.6, 7.4, 3.4                           # their levels
-TOWN_A = (118.0, 126.0, 210.0, 218.0)                 # the town's angles: fading in, full, full, fading out
+T1, T2, T3 = 11.6, 7.4, 2.0                           # their levels
+TOWN_A = (118.0, 126.0, 196.0, 206.0)                 # the town's angles: fading in, full, full, fading out
 
 # ------------------------------------------------------------------ the ground on a grid of heights
 GX0, GSTEP = -37.0, 0.35
@@ -296,7 +297,7 @@ QV = QOX * VX + QOY * VY
 RRIM = REACH - 0.8
 TRIM = -QV + np.sqrt(np.maximum(QV * QV - (QOX ** 2 + QOY ** 2 - RRIM ** 2), 0.0))
 ZG = ZT * (1.0 - np.clip(DC / np.maximum(TRIM, 1.0), 0.0, 1.0)) ** 1.35
-ZG = nledges(ZG, 0.7 * nsst(0.5, 3.0, DC))
+ZG = nledges(ZG, 0.9 * nsst(0.5, 3.0, DC), L=1.8)
 SDR, URG, _, _ = line_field(RIDGE)
 _cum = [0.0]
 for (ax, ay), (bx, by) in zip(RIDGE, RIDGE[1:]):
@@ -307,10 +308,13 @@ ZR = nledges(ZR, 0.6 * nsst(2.5, 5.0, DR), seed=2.0)
 RHO = np.hypot(XX - C0[0], YY - C0[1])
 THETA = np.degrees(np.arctan2(YY - C0[1], XX - C0[0])) % 360.0
 WT = nsst(TOWN_A[0], TOWN_A[1], THETA) * (1.0 - nsst(TOWN_A[2], TOWN_A[3], THETA))
-ZTN = np.where(RHO < R0, ZT, np.where(RHO < R1, T1, np.where(RHO < R2, T2, T3)))
+ZTN = np.full(XX.shape, ZT)
+for _R, _hi, _lo, _end in ((R0, ZT, T1, 198.0), (R1, T1, T2, 198.0), (R2, T2, T3, 196.0)):
+    _w = 4.0 * np.maximum(nsst(_end + 0.5, _end + 5.0, THETA), 1.0 - nsst(122.0, 127.5, THETA)) + 0.02   # a sharp step behind its wall, a slope past it
+    ZTN = ZTN - (_hi - _lo) * nsst(_R - _w / 2, _R + _w / 2, RHO)
 TOP = np.maximum(ZG, ZR)
 TOP = TOP + (ZTN - TOP) * WT
-_fg, _ft = 1.0 - nsst(REACH - 6.5, REACH - 0.6, RR), 1.0 - nsst(REACH - 3.2, REACH - 0.6, RR)
+_fg, _ft = 1.0 - nsst(REACH - 6.5, REACH - 0.6, RR), 1.0 - nsst(REACH - 4.5, REACH - 0.6, RR)
 TOP = TOP * (_fg + (_ft - _fg) * WT)
 # the cliff's foot: talus heaped below the face, most below the gullies
 _GU = []
@@ -323,7 +327,7 @@ FL = (1.3 + 1.2 * CONES) * nsst(-8.0, 0.4, SDA) ** 1.6 + 0.45 + 0.3 * npnoise(0.
 FL = FL * (1.0 - nsst(REACH - 5.0, REACH - 0.6, RR))
 HM = np.where(SDA < STEP_IN - 0.45, FL, FL + (np.maximum(TOP, FL) - FL) * nsst(STEP_IN - 0.45, STEP_IN, SDA))
 HM = np.where(RR > REACH - 0.3, 0.0, HM)
-HML, TOPL, FLL, SDAL, WTL, RHOL, DCL, DRL = (a.tolist() for a in (HM, TOP, FL, SDA, WT, RHO, DC, DR))
+HML, TOPL, FLL, SDAL, WTL, RHOL, DCL, DRL, THETAL = (a.tolist() for a in (HM, TOP, FL, SDA, WT, RHO, DC, DR, THETA))
 
 
 def look(Gd, x, y):
@@ -350,17 +354,17 @@ def pick(z, nzl, x, y):
     zm = z / S
     sa = look(SDAL, mx, my)
     if nzl < 0.72:
-        return ROCKD if nz(mx * 0.15, my * 0.15, 1.9) > 0.1 else ROCKG
+        return ROCKD if nz(mx * 0.07, my * 0.07, 1.9) > 0.15 else ROCKG
     if sa < STEP_IN - 0.5:
-        if sa > -7.0 and zm > 0.9:
-            return SCREE if (nzl < 0.93 or nz(mx * 0.25, my * 0.25, 5.2) > -0.1) else SCRUB
+        if sa > -2.2 - 2.4 * (0.5 + 0.5 * nz(mx * 0.06, my * 0.06, 5.2)) and zm > 0.6:
+            return SCREE
     elif look(DCL, mx, my) < 0.4 and zm > ZT - 0.3:
         return GRAVEL
     elif look(WTL, mx, my) > 0.5 and look(RHOL, mx, my) < R2 + 0.3:
         return STREET
     elif look(DRL, mx, my) < 1.9 and zm > ZT - 7.0:
         return GRAVEL
-    n = nz(mx * 0.08, my * 0.08, 8.8) + 0.4 * nz(mx * 0.3, my * 0.3, 3.1)
+    n = nz(mx * 0.06, my * 0.06, 8.8) + 0.25 * nz(mx * 0.13, my * 0.13, 3.1)
     if n > 0.35:
         return DRY
     if n < -0.45:
@@ -828,27 +832,53 @@ def strut(role, a, b, w, h):
     add_prism(bm, [bm.verts.new(A + p) for p in (-sw - sh, sw - sh, sw + sh, -sw + sh)], [bm.verts.new(B + p) for p in (-sw - sh, sw - sh, sw + sh, -sw + sh)])
 
 
-def hip_roof(role, frame, w, d, z, pitch=24.0, ov=0.45, course=0.8, lip=0.09, ridge='ridge', rise=None):
-    """A hipped roof (a pyramid when square) of tiles in courses over a w x d rectangle in a local frame (frame(u, v) gives
-    the plan point), each course's foot standing proud of the one above; ridge tiles up its hips and along its top.
-    Returns its top."""
+def hip_roof(role, frame, w, d, z, pitch=24.0, ov=0.45, course=0.5, lip=0.06, ridge='ridge', rise=None, lam=0.34, amp=0.085):
+    """A hipped roof (a pyramid when square) over a w x d rectangle in a local frame (frame(u, v) gives the plan point), its
+    eave at the walls' line at z: rows of channel tiles running down each slope, in courses, each course's foot standing
+    proud of the one above it with the tiles' rounded ends along it; ridge tiles up its hips and along its top. Returns its top."""
     W, D = w / 2 + ov, d / 2 + ov
     hm = min(W, D)
     tp = math.tan(math.radians(pitch)) if rise is None else rise / hm
     z_e = z - ov * tp
+    step = lam / 7
+    bm = K.bm(role)
 
-    def ring(i, zz):
-        return [(*frame(-W + i, -D + i), zz), (*frame(W - i, -D + i), zz), (*frame(W - i, D - i), zz), (*frame(-W + i, D - i), zz)]
+    def wave(s):
+        return amp * abs(math.sin(math.pi * s / lam)) ** 0.65
+
+    sides = ((W, lambda s, i: (s, -D + i)), (D, lambda s, i: (W - i, s)), (W, lambda s, i: (-s, D - i)), (D, lambda s, i: (-W + i, -s)))
     n = max(2, round(hm / course))
-    for k in range(n):
-        i0, i1 = hm * k / n, min(hm * (k + 1) / n, hm - 0.04)
-        loft(role, [ring(i0, z_e + i0 * tp - 0.05), ring(i0, z_e + i0 * tp + lip), ring(i1, z_e + i1 * tp)])
-    zr = z_e + (hm - 0.04) * tp
+    for half, uv in sides:
+        for k in range(n):
+            i0, i1 = hm * k / n, min(hm * (k + 1) / n, hm - 0.02)
+            h0, h1 = half - i0, max(half - i1, 0.0)
+            if h0 < 0.03:
+                continue
+            ss = [-h0] + [m * step for m in range(math.floor(-h0 / step) + 1, math.ceil(h0 / step))] + [h0]
+            z0, z1 = z_e + i0 * tp, z_e + i1 * tp
+            rows = []
+            for kind in range(3):
+                row = []
+                for s_ in ss:
+                    if kind == 0:
+                        q, zz = (s_, i0), z0 - 0.05
+                    elif kind == 1:
+                        q, zz = (s_, i0), z0 + lip + wave(s_)
+                    else:
+                        sc = min(max(s_, -h1), h1)
+                        q, zz = (sc, i1), z1 + 0.6 * wave(sc)
+                    row.append(bm.verts.new(PL.p(*frame(*uv(*q)), zz)))
+                rows.append(row)
+            for ra, rb in zip(rows, rows[1:]):
+                for j in range(len(ss) - 1):
+                    if rb[j].co != rb[j + 1].co or ra[j].co != ra[j + 1].co:
+                        bm.faces.new((ra[j], ra[j + 1], rb[j + 1], rb[j]))
+    zr = z_e + (hm - 0.02) * tp
     for (eu, ev), (qu, qv) in (((-W, -D), (-W + hm, -D + hm)), ((W, -D), (W - hm, -D + hm)), ((W, D), (W - hm, D - hm)), ((-W, D), (-W + hm, D - hm))):
-        strut(ridge, (*frame(eu, ev), z_e + lip + 0.06), (*frame(qu, qv), zr + 0.08), 0.28, 0.2)
+        strut(ridge, (*frame(eu, ev), z_e + lip + amp + 0.03), (*frame(qu, qv), zr + amp + 0.06), 0.26, 0.2)
     if abs(W - D) > 0.1:
-        strut(ridge, (*frame(-W + hm, -D + hm), zr + 0.08), (*frame(W - hm, D - hm), zr + 0.08), 0.32, 0.22)
-    return zr
+        strut(ridge, (*frame(-W + hm, -D + hm), zr + amp + 0.06), (*frame(W - hm, D - hm), zr + amp + 0.06), 0.3, 0.22)
+    return zr + amp
 
 
 def axis_frame(cx, cy):
@@ -905,7 +935,7 @@ arch_open(GH, GATE, GK, Face(GATE, GK).L / 2, ZT, 2.8, 2.5, 0.6, 'door')
 for k in range(4):
     if k != GK and Face(GATE, k).vis():
         slit(GH, GATE, k, Face(GATE, k).L / 2, 20.0)
-K.band('trim', GATE, ZT - 0.3, ZT + 0.5, 0.25)
+K.band('trim', GATE, ZT - 0.3, ZT + 0.1, 0.2)
 skin(GATE, ZT - 0.6, ZW + 3.0, holes=GH, seed=200)
 core(GATE, ZT - 0.6, ZW + 2.95)
 K.solid('walk', offr(GATE, -0.68), ZW + 2.7, ZW + 3.03)
@@ -984,14 +1014,15 @@ K.solid('walk', offr(KEEP, KOUT - 0.62), ZK1 - 0.32, ZK1 + 0.03)
 parapet(KP, ZK1, ZK1 + 1.0, ZK1 + 2.5, 0.6, seed=410, mw=1.0, cw=0.75)
 # the turret on top, crenellated, carrying the feather
 TUR = square(-1.0, -7.0, 1.8)
+ZTU = ZK1 + 4.0
 TH = {}
 for k in range(4):
     if Face(TUR, k).vis():
-        arch_open(TH, TUR, k, 1.8, ZK1 + 1.0, 0.6, 1.0, 0.3, 'win')
-skin(TUR, ZK1 - 0.3, ZK1 + 3.5, holes=TH, seed=420, depth=0.4)
-core(TUR, ZK1 - 0.3, ZK1 + 3.45, depth=0.4)
-K.solid('walk', offr(TUR, -0.48), ZK1 + 3.2, ZK1 + 3.53)
-parapet(TUR, ZK1 + 3.5, ZK1 + 4.2, ZK1 + 5.2, 0.5, seed=430, mw=0.8, cw=0.6, slits=False)
+        arch_open(TH, TUR, k, 1.8, ZK1 + 1.5, 0.6, 0.75, 0.3, 'win')
+skin(TUR, ZK1 - 0.3, ZTU, holes=TH, seed=420, depth=0.4)
+core(TUR, ZK1 - 0.3, ZTU - 0.05, depth=0.4)
+K.solid('walk', offr(TUR, -0.48), ZTU - 0.3, ZTU + 0.03)
+parapet(TUR, ZTU, ZTU + 0.7, ZTU + 1.7, 0.5, seed=430, mw=0.8, cw=0.6, slits=False)
 # the stone stair up to the prison door, against the keep's side to the town
 _FK = Face(KEEP, edge_facing(KEEP, -1.0, 0.0))
 ZD = snap(ZC + 6.25)
@@ -1023,41 +1054,39 @@ for k in range(4):
     arch_open(BELH, BT, k, 2.3, ZB0 + 0.5, 1.8, 1.5, 0.4, 'open', back=-0.75)
 skin(BT, ZB0, ZB1, holes=BELH, full=0.75, seed=510)
 K.box('wood', 9.55, -8.65, 12.65, -5.55, ZB0 - 0.3, ZB0 + 0.02)
-K.solid('trim', offr(BT, -0.02), ZB1 - 0.02, ZB1 + 0.66)
+K.solid('trim', offr(BT, -0.02), ZB1 - 0.02, ZB1 + 1.12)
 K.cornice('trim', BT, ZB1 + 0.7, out=0.45, h=0.72)
-_ztop = hip_roof('rf2', axis_frame(11.1, -7.1), 4.6, 4.6, ZB1 + 0.66, ov=0.55, course=0.55, rise=3.6)
+_ztop = hip_roof('rf2', axis_frame(11.1, -7.1), 4.6, 4.6, ZB1 + 1.2, ov=0.6, rise=3.0)
 lathe('bellFinial', ROLES['bronze'], [(0.0, 0.0), (0.22 * S, 0.1 * S), (0.24 * S, 0.3 * S), (0.0, 0.5 * S)], PL.p(11.1, -7.1, _ztop + 0.05), segs=12, smooth=True)
 cylinder('bellRod', ROLES['ironD'], 0.05 * S, 1.6 * S, PL.p(11.1, -7.1, _ztop + 0.5), segs=6)
 bar('bellCross', ROLES['ironD'], PL.p(10.8, -7.1, _ztop + 1.7), PL.p(11.4, -7.1, _ztop + 1.7), 0.09 * S)
 # the bell on its beam
-K.box('wood', 9.4, -7.35, 12.8, -6.85, 27.55, 27.9)
+K.box('wood', 10.35, -7.32, 11.85, -6.88, 27.55, 27.85)
+for _x in (10.55, 11.65):
+    K.box('ironD', _x - 0.04, -7.14, _x + 0.04, -7.06, 27.8, ZB1 + 0.02)
 _rb = 0.58
-lathe('bell', ROLES['bronze'], [(p * _rb * S, q * _rb * S) for p, q in ((0.0, 1.9), (0.35, 1.88), (0.55, 1.6), (0.6, 1.0), (0.72, 0.45), (0.98, 0.08),
-                                                                     (0.95, 0.0), (0.0, 0.0))], PL.p(11.1, -7.1, 27.55 - 1.9 * _rb), segs=20, smooth=True)
+lathe('bell', ROLES['bronze'], [(p * _rb * S, q * _rb * S) for p, q in ((0.0, 0.0), (0.95, 0.0), (0.98, 0.08), (0.72, 0.45), (0.6, 1.0), (0.55, 1.6),
+                                                                     (0.35, 1.88), (0.0, 1.9))], PL.p(11.1, -7.1, 27.55 - 1.9 * _rb), segs=20, smooth=True)
 stage('bell tower')
 
 # ------------------------------------------------------------------ the chapel, and the stair up to the wall walk
 CH = square(8.0, -1.3, 3.0, 1.7)
 CHH = {}
 _kc = edge_facing(CH, 0.0, -1.0)
-arch_open(CHH, CH, _kc, 3.0, 15.5, 1.2, 1.6, 0.4, 'door')
+arch_open(CHH, CH, _kc, 3.0, ZC, 1.2, 1.6, 0.4, 'door')
 for _u in (1.2, 4.8):
     arch_open(CHH, CH, _kc, _u, 16.5, 0.7, 1.0, 0.3, 'win')
 _kl = edge_facing(CH, -1.0, 0.0)
 arch_open(CHH, CH, _kl, 1.7, 16.5, 0.7, 1.0, 0.3, 'win')
-K.band('trim', CH, ZC - 0.25, ZC + 0.5, 0.2)
 skin(CH, ZT - 0.5, 20.0, holes=CHH, seed=600)
 core(CH, ZT - 0.5, 19.95)
-K.cornice('trim', CH, 20.0, out=0.35, h=0.45)
+K.cornice('trim', CH, 19.78, out=0.35, h=0.45)
 hip_roof('rf1', axis_frame(8.0, -1.3), 6.0, 3.4, 20.0, pitch=26.0, ov=0.45)
-_cy = offr(OUT, -TW)[3][1]                              # the back wall's inside, at its right end
-_FB = Face(INNER, edge_facing(INNER, 0.0, -1.0))
+_FB = Face(INNER, edge_facing(INNER, 0.0, -1.0))         # the stair up to the wall walk, against the back wall's inside
 NST2 = int(round((ZW - ZC) / 0.3))
 for i in range(NST2):
     zt_ = ZC + (ZW - ZC) * (i + 1) / NST2 + 0.0005 * i
-    x0 = 13.6 - 0.3 * (i + 1)
-    K.box(('sA', 'sB', 'sC')[i % 3], x0, _FB.at(0.0)[1] - 0.05 - 1.3 + (x0 - _FB.at(0.0)[0]) * 0.0345, x0 + 0.3,
-          _FB.at(0.0)[1] - 0.04 + (x0 - _FB.at(0.0)[0]) * 0.0345, ZC - 0.2, zt_)
+    _FB.side(('sA', 'sB', 'sC')[i % 3], _FB.L - 2.55 - 0.3 * i, 0.3, [(-0.05, ZC - 0.2), (1.3, ZC - 0.2), (1.3, zt_), (-0.05, zt_)])
 stage('chapel')
 
 # ------------------------------------------------------------------ the ridge path towards the Cesta, its crenellated parapet
@@ -1133,14 +1162,14 @@ def house(a0, a1, R, depth, t_low, t_up, up_storeys, seed, style):
     ac = math.radians((a0 + a1) / 2)
     ox, oy = math.cos(ac), math.sin(ac)
     tx, ty = -oy, ox
-    rf = R + 0.6
+    rf = R + 0.75
     w = (rf - depth / 2) * math.radians(a1 - a0) * 0.97
     cx, cy = C0[0] + ox * (rf - depth / 2), C0[1] + oy * (rf - depth / 2)
 
     def fr(u, v):
         return (cx + tx * u + ox * v, cy + ty * u + oy * v)
     pts = ccw([fr(-w / 2, -depth / 2), fr(w / 2, -depth / 2), fr(w / 2, depth / 2), fr(-w / 2, depth / 2)])
-    if max(math.hypot(*p) for p in pts) > REACH - 2.2:
+    if max(math.hypot(*p) for p in pts) > REACH - 2.2 or min(look(SDAL, *p) for p in pts) < STEP_IN + 0.8:
         return
     TAKEN.append((cx, cy, max(w, depth) / 2 + 0.5))
     stoneish = style == 'stone'
@@ -1176,8 +1205,8 @@ def house(a0, a1, R, depth, t_low, t_up, up_storeys, seed, style):
         skin(pts, t_low - 0.3, ze, holes=holes, depth=0.35, seed=seed, roles=pal, bl=(3.0, 5.0), c=0.0, pr_max=0.0, plain=pal[0])
         K.band('trim', pts, t_low - 0.3, t_low + 0.5, 0.06)
     core(pts, t_low - 0.3, ze - 0.02, depth=0.35)
-    K.band('trim', pts, ze - 0.32, ze + 0.02, 0.22)
-    top = hip_roof(br.choice(('rf0', 'rf1', 'rf2', 'rf3')), fr, w, depth, ze + 0.0, pitch=br.uniform(21.0, 25.0), ov=0.5)
+    K.band('trim', pts, ze - 0.45, ze - 0.12, 0.22)
+    top = hip_roof(br.choice(('rf0', 'rf1', 'rf2', 'rf3')), fr, w, depth, ze, pitch=br.uniform(21.0, 25.0), ov=0.5)
     if br.random() < 0.75:
         u, v = br.uniform(-w * 0.3, w * 0.3), -depth * 0.15
         x, y = fr(u, v)
@@ -1186,17 +1215,16 @@ def house(a0, a1, R, depth, t_low, t_up, up_storeys, seed, style):
         K.turned_box('rf1', x, y, 0.85, 0.5, top + 1.0, top + 1.25, ac)
 
 
-town_wall(R0, T1, ZT, 128.0, 208.0, gaps=((194.0, 197.5),), seed=800)
-town_wall(R1, T2, T1, 128.0, 208.0, gaps=((162.0, 165.5),), seed=820)
-town_wall(R2, T3, T2, 128.0, 206.0, seed=840)
-town_stair(R0, ZT, T1, 196.0, 209.0, seed=860)
+town_wall(R0, T1, ZT, 128.0, 198.0, gaps=((184.0, 187.5),), seed=800)
+town_wall(R1, T2, T1, 128.0, 198.0, gaps=((162.0, 165.5),), seed=820)
+town_wall(R2, -0.3, T2, 128.0, 196.0, seed=840)
+town_stair(R0, ZT, T1, 186.0, 198.0, seed=860)
 town_stair(R1, T1, T2, 164.0, 177.0, seed=870)
 _hs = 0
-for a0, a1, st in ((128.0, 140.0, 'plaster'), (141.0, 152.0, 'stone'), (153.0, 163.0, 'plaster'), (178.0, 190.0, 'stone'), (191.0, 204.0, 'plaster')):
+for a0, a1, st in ((128.0, 140.0, 'plaster'), (141.0, 152.0, 'stone'), (153.0, 163.0, 'plaster'), (178.0, 187.0, 'stone'), (188.0, 196.0, 'plaster')):
     house(a0, a1, R1, 4.8, T2, T1, 2, 900 + _hs, st)
     _hs += 1
-for a0, a1, st in ((127.0, 137.0, 'stone'), (138.0, 148.0, 'plaster'), (150.0, 160.0, 'stone'), (161.0, 172.0, 'plaster'), (179.0, 189.0, 'plaster'),
-                   (190.0, 200.0, 'stone')):
+for a0, a1, st in ((127.0, 137.0, 'stone'), (138.0, 148.0, 'plaster'), (150.0, 160.0, 'stone'), (161.0, 172.0, 'plaster'), (173.5, 181.0, 'stone'), (182.0, 189.0, 'plaster')):
     house(a0, a1, R2, 3.8, T3, T2, 2, 950 + _hs, st)
     _hs += 1
 stage('town')
@@ -1204,7 +1232,7 @@ run_fills()
 stage('fills')
 
 # ------------------------------------------------------------------ San Marino's iron feather on the keep's turret
-_fx, _fy, _fz = -1.0, -7.0, ZK1 + 3.53
+_fx, _fy, _fz = -1.0, -7.0, ZTU + 0.03
 cylinder('featherRod', ROLES['ironD'], 0.08 * S, 3.4 * S, PL.p(_fx, _fy, _fz), segs=8)
 _edge = [(0.0, 0.0), (-0.22, 0.6), (-0.3, 1.35), (-0.19, 2.1), (0.05, 2.75), (0.4, 3.2), (0.29, 2.55), (0.31, 1.75), (0.22, 0.88), (0.07, 0.0)]
 _bm = bmesh.new()
@@ -1217,108 +1245,125 @@ PLANTED = []
 TRUNKS = []
 
 
-def clear(x, y, r, slope=True):
-    if math.hypot(x, y) + r > REACH - 1.6:
+def clear(x, y, r, slope=2.6, town=False, near=1.2):
+    """Room for a plant of reach r: inside the rim, off the walls, the cliff's face, the ridge path, the houses and the lanes."""
+    if math.hypot(x, y) + r > REACH - 1.4:
         return False
-    if look(DCL, x, y) < 1.5 + r:
+    if look(DCL, x, y) < near + r:
         return False
     sa = look(SDAL, x, y)
-    if -2.0 - 0.5 * r < sa < STEP_IN + 1.0 + r:
+    if -1.2 - 0.6 * r < sa < STEP_IN + 0.6 and look(TOPL, x, y) - look(FLL, x, y) > 1.6:
         return False
-    if look(DRL, x, y) < 2.4 + r and look(SDAL, x, y) > 0:
+    if look(DRL, x, y) < 2.4 + 0.5 * r and sa > 0:
         return False
-    if any(math.hypot(x - a, y - b) < c + r for a, b, c in TAKEN):
+    if any(math.hypot(x - a, y - b) < c + 0.6 * r for a, b, c in TAKEN):
         return False
-    if look(WTL, x, y) > 0.3 and abs(look(RHOL, x, y) - R0) < 1.5 + r:
+    wt, rho = look(WTL, x, y), look(RHOL, x, y)
+    if wt > 0.3 and 126.0 < look(THETAL, x, y) < 199.0 and min(abs(rho - R) for R in (R0, R1, R2)) < 1.0 + 0.5 * r:
         return False
-    if look(WTL, x, y) > 0.3 and abs(look(RHOL, x, y) - R1) < 1.5 + r:
-        return False
-    if look(WTL, x, y) > 0.3 and abs(look(RHOL, x, y) - R2) < 1.5 + r:
+    if not town and wt > 0.5 and rho < R2 + 1.0 and look(THETAL, x, y) < 198.0:
         return False
     if slope:
         g = [ground_m(x + i, y + j) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-        if max(g) - min(g) > 2.6:
+        if max(g) - min(g) > slope:
             return False
-    return all(math.hypot(x - a, y - b) > 0.75 * (r + c) for a, b, c in PLANTED)
+    return all(math.hypot(x - a, y - b) > 0.7 * (r + c) for a, b, c in PLANTED)
 
 
-def oak(x, y, h, r, role):
-    z = min(ground_m(x + i * 0.4 * r, y + j * 0.4 * r) for i, j in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
-    cz = z + h - r * 0.8
-    TRUNKS.append((x, y, z - 0.3, cz - 0.3 * r, 0.14 + 0.05 * r))
+def oak(x, y, r, role):
+    """A holm oak: a dense dome of leaf masses, low over a short trunk."""
     pr = random.Random(int(x * 137 + y * 291) & 0xffff)
-    blob(role, x, y, cz, r, 0.78)
-    for _ in range(pr.randint(3, 5)):
-        a, o = pr.uniform(0, 2 * math.pi), pr.uniform(0.45, 0.7) * r
-        blob(role, x + o * math.cos(a), y + o * math.sin(a), cz - pr.uniform(0.05, 0.35) * r, r * pr.uniform(0.45, 0.68), 0.78)
-    PLANTED.append((x, y, r))
+    z = min(ground_m(x + i * 0.5 * r, y + j * 0.5 * r) for i, j in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
+    zb = z + pr.uniform(1.0, 1.5)                     # the crown's underside
+    cz = zb + 0.62 * r
+    TRUNKS.append((x, y, z - 0.3, cz, 0.12 + 0.05 * r))
+    blob(role, x, y, cz, r * 0.85, 0.78)
+    n = pr.randint(5, 7)
+    for k in range(n):
+        a = 2 * math.pi * (k + pr.uniform(-0.3, 0.3)) / n
+        o = pr.uniform(0.45, 0.7) * r
+        blob(role, x + o * math.cos(a), y + o * math.sin(a), cz + pr.uniform(-0.35, 0.05) * r, r * pr.uniform(0.48, 0.62), 0.8)
+    for _ in range(pr.randint(1, 3)):
+        a, o = pr.uniform(0, 2 * math.pi), pr.uniform(0.0, 0.35) * r
+        blob(role, x + o * math.cos(a), y + o * math.sin(a), cz + 0.4 * r, r * pr.uniform(0.42, 0.55), 0.8)
+    PLANTED.append((x, y, 1.15 * r))
 
 
 def cypress_tree(x, y, h, role):
-    """A cypress: one tall narrow crown of leaf masses swelling out of it, narrowing to its tip."""
+    """A cypress: a tall narrow column of leaf masses round its core, narrowing to its tip."""
     z = ground_m(x, y)
-    r = h * 0.085
-    base, top = z + h * 0.08, z + h
-    TRUNKS.append((x, y, z - 0.3, base + 0.6, 0.15))
+    r = h * 0.09
+    base, top = z + 0.5, z + h
+    TRUNKS.append((x, y, z - 0.3, base + 1.0, 0.14))
     pr = random.Random(int(x * 311 + y * 173) & 0xffff)
     hc = top - base
     zc = base + hc * 0.45
-    rc = r * 0.85
+    rc = r * 0.8
     blob(role, x, y, zc, rc, 0.5 * hc / rc)
-    n = pr.randint(10, 13)
+    n = pr.randint(15, 19)
     for k in range(n):
-        f = (k + pr.uniform(0.2, 0.8)) / n
-        zz = base + hc * (0.06 + 0.86 * f)
+        f = (k + pr.uniform(0.1, 0.9)) / n
+        zz = base + hc * (0.04 + 0.88 * f)
         q = (zz - zc) / (0.5 * hc)
         wc = rc * math.sqrt(max(0.0, 1.0 - q * q))
-        w = r * (0.58 - 0.34 * f)
-        a, o = pr.uniform(0.0, 2 * math.pi), max(0.0, wc - w * 0.5)
-        blob(role, x + o * math.cos(a), y + o * math.sin(a), zz, w, pr.uniform(1.3, 1.7))
+        w = r * (0.62 - 0.36 * f)
+        a, o = pr.uniform(0.0, 2 * math.pi), max(0.0, wc - w * 0.25)
+        blob(role, x + o * math.cos(a), y + o * math.sin(a), zz, w, pr.uniform(1.15, 1.5))
     PLANTED.append((x, y, r * 1.3))
 
 
 def shrub(x, y, r, role):
     z = ground_m(x, y)
     pr = random.Random(int(x * 71 + y * 53) & 0xffff)
-    for _ in range(pr.randint(2, 3)):
-        rr = r * pr.uniform(0.55, 0.85)
-        blob(role, x + pr.uniform(-0.5, 0.5) * r, y + pr.uniform(-0.5, 0.5) * r, z + rr * 0.45, rr, 0.72)
+    for _ in range(pr.randint(2, 4)):
+        rr = r * pr.uniform(0.5, 0.8)
+        blob(role, x + pr.uniform(-0.55, 0.55) * r, y + pr.uniform(-0.55, 0.55) * r, z + rr * 0.4, rr, 0.72)
     PLANTED.append((x, y, r * 0.8))
 
 
 tr = random.Random(2027)
-# holm oaks in groups at the cliff's foot (to the sides, the face kept clear), on the ridge's back, behind the fortress
-for cx, cy, n, sp in ((-17.0, -29.5, 4, 3.5), (17.5, -28.5, 4, 3.5), (25.5, -23.0, 3, 2.5), (-27.0, -24.5, 3, 2.5), (24.0, 4.0, 6, 4.0), (29.0, 8.0, 4, 3.0),
-                      (8.0, 16.0, 6, 5.0), (-4.0, 18.0, 5, 4.0), (16.0, 14.0, 5, 4.0), (-13.0, 23.0, 3, 3.0), (2.0, 27.0, 4, 4.0)):
+
+
+def grove(cx, cy, n, spread, rr=(1.7, 2.4), slope=3.2, tries=500):
+    """Holm oaks in a group, their crowns running together."""
+    placed = 0
+    for _ in range(tries):
+        if placed >= n:
+            break
+        x, y = cx + tr.uniform(-spread, spread), cy + tr.uniform(-spread, spread)
+        r = tr.uniform(*rr)
+        if clear(x, y, 1.15 * r, slope=slope):
+            oak(x, y, r, tr.choice(('oakA', 'oakB', 'oakA', 'oakC')))
+            placed += 1
+
+
+# at the cliff's foot, to either side of its middle
+for cx, cy, n in ((-9.5, -30.0, 2), (9.5, -30.0, 2), (-17.0, -28.5, 3), (17.0, -28.5, 3), (25.0, -23.0, 2), (-25.0, -25.0, 2)):
+    grove(cx, cy, n, 2.5, rr=(1.3, 1.8), slope=None)
+# the wooded slope below the town's end, falling to the cliff
+for cx, cy, n in ((-21.0, -14.5, 3), (-25.0, -16.0, 3), (-22.5, -19.0, 2), (-28.0, -17.5, 3), (-17.5, -20.5, 2), (-24.0, -12.0, 3), (-28.5, -12.5, 2)):
+    grove(cx, cy, n, 2.5, slope=5.0)
+# the slopes behind the fortress and beyond the ridge
+for cx, cy, n in ((24.0, 4.0, 5), (29.0, 9.0, 3), (8.0, 16.0, 5), (-4.0, 18.0, 4), (16.0, 14.0, 4), (-13.0, 22.0, 3), (2.0, 26.0, 3), (-20.0, 20.0, 3)):
+    grove(cx, cy, n, 4.0)
+# cypresses in groups: peeping over the back walls, along the ridge path's far side, among the oaks below the town
+for cx, cy, n, sp in ((-8.0, 11.0, 3, 1.4), (4.0, 10.5, 2, 1.2), (13.5, 9.0, 2, 1.2), (22.0, -5.0, 3, 1.4), (27.5, -1.5, 2, 1.2), (-23.5, -16.0, 2, 1.3),
+                      (-27.0, -14.0, 2, 1.2)):
     placed, tries = 0, 0
     while placed < n and tries < 300:
         tries += 1
         x, y = cx + tr.uniform(-sp, sp), cy + tr.uniform(-sp, sp)
-        r = tr.uniform(1.8, 2.6)
-        if clear(x, y, r):
-            oak(x, y, tr.uniform(5.5, 7.5), r, tr.choice(('oakA', 'oakB', 'oakA', 'oakC')))
-            placed += 1
-# cypresses in groups: by the town's lanes, along the ridge path's back, on the slopes
-for cx, cy, n, sp in ((-21.0, 10.5, 3, 1.6), (-27.5, 5.0, 2, 1.2), (-22.5, -13.0, 3, 1.5), (-31.0, -8.0, 2, 1.2), (22.0, -5.5, 3, 1.4), (27.0, -2.0, 2, 1.2),
-                      (-9.0, 14.0, 3, 1.5), (12.0, 9.5, 2, 1.3)):
-    placed, tries = 0, 0
-    while placed < n and tries < 200:
-        tries += 1
-        x, y = cx + tr.uniform(-sp, sp), cy + tr.uniform(-sp, sp)
-        h = tr.uniform(8.0, 11.0)
-        if clear(x, y, h * 0.09, slope=False):
+        h = tr.uniform(8.5, 11.5)
+        if clear(x, y, h * 0.09, slope=None, near=0.6):
             cypress_tree(x, y, h, tr.choice(('cyA', 'cyB')))
             placed += 1
-# scrub on the talus, the slopes and the ridge
-for k in range(1400):
-    x, y = tr.uniform(-36.0, 36.0), tr.uniform(-36.0, 36.0)
+# scrub on the talus, the slopes and the ridge, thickest on the slope below the town
+for k in range(2000):
+    x, y = (tr.uniform(-36.0, 36.0), tr.uniform(-36.0, 36.0)) if k < 1400 else (tr.uniform(-33.0, -13.0), tr.uniform(-25.0, -7.0))
     r = tr.uniform(0.6, 1.3)
-    if not clear(x, y, r * 0.6, slope=False):
+    if not clear(x, y, r * 0.6, slope=None):
         continue
-    sa = look(SDAL, x, y)
-    if sa < 0 and abs(x) < 9.0 and tr.random() < 0.6:
-        continue
-    if look(WTL, x, y) > 0.5 and look(RHOL, x, y) < R2 + 0.5:
+    if look(SDAL, x, y) < 0 and abs(x) < 9.0 and tr.random() < 0.6:
         continue
     shrub(x, y, r, tr.choice(('shA', 'shB', 'shC', 'shA')))
 for x, y, z0, z1, rr in TRUNKS:
@@ -1327,8 +1372,8 @@ stage('trees')
 
 # ------------------------------------------------------------------ people
 SPOTS = [(6.0, 3.0, ZW + 0.03), (-2.5, 3.3, ZW + 0.03), (15.3, -3.5, ZW + 0.03), (-4.4, -9.6, ZK1 + 0.03), (-17.6, -4.0, ZT), (-18.3, -7.8, ZT),
-         (-17.2, 1.0, ZT), (20.0, -10.3, _lev[3] + 0.08), (24.2, -9.6, _lev[7] + 0.08), (-9.0, -16.5, ZT)]
-for ang, rho, z in ((140.0, 19.6, T1), (172.0, 19.7, T1), (186.0, 19.6, T1), (157.0, 26.0, T2), (175.0, 25.9, T2), (196.0, 26.0, T2), (184.0, 31.0, T3)):
+         (-17.2, 1.0, ZT), (20.0, -10.3, _lev[3] + 0.08), (24.2, -9.6, _lev[7] + 0.08), (-6.0, -17.0, ZW + 0.03), (8.5, -16.6, ZW + 0.03)]
+for ang, rho, z in ((140.0, 19.6, T1), (172.0, 19.7, T1), (186.0, 19.6, T1), (157.0, 26.0, T2), (175.0, 25.9, T2), (196.0, 26.0, T2)):
     SPOTS.append((C0[0] + rho * math.cos(math.radians(ang)), C0[1] + rho * math.sin(math.radians(ang)), z))
 K.people(SPOTS, PL.people_scale(1.5), seed=7071)
 
@@ -1342,4 +1387,9 @@ if TURN:
     for ob in set(bpy.data.objects) - BEFORE:
         if ob.type == 'MESH':
             ob.matrix_world = _R @ ob.matrix_world
+if CROP_BOX:
+    _sc = bpy.context.scene
+    _sc.render.use_border = True
+    _sc.render.use_crop_to_border = True
+    _sc.render.border_min_x, _sc.render.border_min_y, _sc.render.border_max_x, _sc.render.border_max_y = map(float, CROP_BOX.split(','))
 render('guaita-tower')

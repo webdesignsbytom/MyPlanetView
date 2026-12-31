@@ -12,7 +12,7 @@ afterAll(cleanUp);
 async function signUpWith(label, extra) {
   const email = testEmail(label);
   const agent = request.agent(app).set('Origin', ORIGIN);
-  const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label, ...extra });
+  const res = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name: label, ...extra });
   expect(res.status).toBe(200);
   const user = await prisma.user.update({ where: { email }, data: { emailVerified: true } });
   trackUser(user.id);

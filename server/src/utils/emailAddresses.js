@@ -29,6 +29,7 @@ export const TEMPLATE_MAILBOX = {
   userPasswordResetEmail: 'account',
   userChangeEmailConfirmation: 'account',
   mapBinnedEmail: 'account',
+  deactivatedEmail: 'account',
   shareEmail: 'sharing',
   tripOfferEmail: 'sharing',
   travelCopyEmail: 'sharing',

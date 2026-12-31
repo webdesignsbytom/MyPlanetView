@@ -13,6 +13,7 @@ export const FrontendUrl = process.env.NODE_ENV === 'production' ? BusinessSiteU
 
 export const UserEmailVerificationUrl = `${FrontendUrl}/verify-email-address`;
 export const UserResetPasswordUrl = `${FrontendUrl}/reset-password`;
+export const LoginPageUrl = `${FrontendUrl}/login`;
 
 // Travel pages (client routes the API links to; see docs/API.md)
 export const SharedPageUrl = `${FrontendUrl}/shared`; // + /<share code>

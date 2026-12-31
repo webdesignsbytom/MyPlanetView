@@ -71,7 +71,7 @@ const tokenOf = (link) => new URL(link).pathname.split('/').pop();
 async function signUp(label, name = label) {
   const email = newEmail(label);
   const agent = request.agent(app).set('Origin', ORIGIN);
-  const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name });
+  const res = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name });
   return { agent, email, res };
 }
 
@@ -183,7 +183,7 @@ describe('passwords', () => {
       const res = await request(app)
         .post('/api/auth/sign-up/email')
         .set('Origin', ORIGIN)
-        .send({ email, password, name: 'Weak' });
+        .send({ agreedToTerms: true, email, password, name: 'Weak' });
       expect(res.status, password).toBe(400);
       expect(res.body.message).toBe(PASSWORD_RULES_MESSAGE);
       expect(userRow(email)).toBeUndefined();
@@ -195,7 +195,7 @@ describe('passwords', () => {
     const res = await request(app)
       .post('/api/auth/sign-up/email')
       .set('Origin', ORIGIN)
-      .send({ email, password: `Aa1-${'x'.repeat(125)}`, name: 'Long' });
+      .send({ agreedToTerms: true, email, password: `Aa1-${'x'.repeat(125)}`, name: 'Long' });
     expect(res.status).toBe(400);
     expect(userRow(email)).toBeUndefined();
   });
@@ -244,7 +244,7 @@ describe('role and isActive', () => {
     const res = await request(app)
       .post('/api/auth/sign-up/email')
       .set('Origin', ORIGIN)
-      .send({ email, password: PASSWORD, name: 'Climber', role: 'DEVELOPER', isActive: false });
+      .send({ agreedToTerms: true, email, password: PASSWORD, name: 'Climber', role: 'DEVELOPER', isActive: false });
     expect(res.status).toBe(200);
     expect(userRow(email)).toMatchObject({ role: 'USER', isActive: true });
   });

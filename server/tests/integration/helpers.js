@@ -60,7 +60,7 @@ export const data = (res) => res.body?.data;
 export async function signUp(label = 'user', { verified = true, currency = 'GBP' } = {}) {
   const email = testEmail(label);
   const agent = request.agent(server).set('Origin', ORIGIN);
-  const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label, ...(currency ? { currency } : {}) });
+  const res = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name: label, ...(currency ? { currency } : {}) });
   if (res.status !== 200) throw new Error(`Sign-up failed (${res.status}): ${JSON.stringify(res.body)}`);
   let user = await prisma.user.findUniqueOrThrow({ where: { email } });
   createdUserIds.add(user.id);

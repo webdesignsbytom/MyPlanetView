@@ -20,7 +20,7 @@ describe('promo codes', () => {
   const signUpWith = async (label, promoCode) => {
     const email = testEmail(label);
     const agent = anon();
-    const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label, promoCode });
+    const res = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name: label, promoCode });
     const user = await prisma.user.findUnique({ where: { email } });
     if (user) trackUser(user.id);
     return { res, agent, email, user };

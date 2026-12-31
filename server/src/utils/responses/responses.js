@@ -83,6 +83,8 @@ export const EVENT_MESSAGES = {
   staffTwoStepNeeded: `The admin pages need two-step sign-in. Turn it on from your account page, under Two-step sign-in.`,
   staffTwoStepThisSignIn: `This sign-in didn't use your two-step code. Sign out, then sign in again with your code to open the admin pages.`,
   passwordRequiredToDelete: `Enter your password to delete your account.`,
+  // The sign-up form's box (utils/termsAgreement.js): the form's own words
+  termsRequired: `Please confirm you’re 13 or over and agree to the terms and conditions to continue.`,
   nameRequired: `Enter your name.`,
   // Contacts
   contactFormsNotFound: `Failed to find contact form(s).`,

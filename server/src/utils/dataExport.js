@@ -104,6 +104,9 @@ export function exportAccountView({
         // When Resend said their address bounces for good, while it's still theirs (docs/API.md "Bounces")
         addressBouncedAt: addressBounced(user) ? iso(user.bouncedEmailAt) : null,
       },
+      // The sign-up's terms box: when it was ticked, and the terms' version (utils/termsAgreement.js)
+      agreedToTermsAt: iso(profile?.termsAgreedAt),
+      agreedToTermsVersion: profile?.termsVersion ?? null,
       signedUpWithPromoCode: profile?.promoCode?.code ?? null,
       promoFreeMonthUsedAt: iso(profile?.promoTrialUsedAt),
       // Give a month, get a month: their own invite code and each month a friend brought

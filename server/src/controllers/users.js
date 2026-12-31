@@ -19,6 +19,7 @@ import {
   createUserTwoStepResetSuccessEvent,
 } from '../event/userUtils.js';
 import { resetTwoFactorFor } from '../services/system/twoFactor.js';
+import { sendDeactivatedEmail } from '../services/system/deactivatedAccounts.js';
 // Domain
 import {
   findUserById,
@@ -255,6 +256,8 @@ const setActiveHandler = (isActive) => async (req, res) => {
 
     const createEvent = isActive ? createUserReactivateSuccessEvent : createUserDeactivateSuccessEvent;
     logEvent(createEvent({ user: req.user, target: updatedUser }));
+    // Deactivated: they're told how to bring it back before it's deleted (utils/deactivation.js)
+    if (!isActive) runAfterResponse(sendDeactivatedEmail(updatedUser));
 
     return sendDataResponse(res, 200, { user: updatedUser });
   } catch (err) {

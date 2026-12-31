@@ -69,7 +69,7 @@ describe('inviting a co-owner who has no account', () => {
   it('signs up from the link verified, as the co-owner and the traveller, with no second email', async () => {
     const token = tokenOf(emailsTo(email, 'shareEmail')[0]);
     const agent = anon();
-    const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: 'Gigie', inviteToken: token });
+    const res = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name: 'Gigie', inviteToken: token });
     expect(res.status).toBe(200);
     const user = await prisma.user.findUniqueOrThrow({ where: { email } });
     trackUser(user.id);
@@ -99,7 +99,7 @@ describe('signing up with an invite link for another address', () => {
     const token = tokenOf(emailsTo(invited, 'shareEmail')[0]);
 
     const someoneElse = testEmail('forwarded');
-    const res = await anon().post('/api/auth/sign-up/email').send({ email: someoneElse, password: PASSWORD, name: 'Fwd', inviteToken: token });
+    const res = await anon().post('/api/auth/sign-up/email').send({ agreedToTerms: true, email: someoneElse, password: PASSWORD, name: 'Fwd', inviteToken: token });
     expect(res.status).toBe(200);
     const user = await prisma.user.findUniqueOrThrow({ where: { email: someoneElse } });
     trackUser(user.id);

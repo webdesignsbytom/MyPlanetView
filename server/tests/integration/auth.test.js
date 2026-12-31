@@ -13,7 +13,7 @@ afterAll(cleanUp);
 describe('passwords', () => {
   it('are refused at sign-up when they break the rules', async () => {
     const email = testEmail('weak');
-    const res = await anon().post('/api/auth/sign-up/email').send({ email, password: 'aaaaaaaa', name: 'Weak' });
+    const res = await anon().post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: 'aaaaaaaa', name: 'Weak' });
     expect(res.status).toBe(400);
     expect(res.body.message).toBe(PASSWORD_RULES_MESSAGE);
     expect(await prisma.user.findUnique({ where: { email } })).toBeNull();
@@ -56,7 +56,7 @@ describe('the session user', () => {
     const email = testEmail('climber');
     const res = await anon()
       .post('/api/auth/sign-up/email')
-      .send({ email, password: 'Integration-Test-Password-1', name: 'Climber', role: 'DEVELOPER', isActive: false });
+      .send({ agreedToTerms: true, email, password: 'Integration-Test-Password-1', name: 'Climber', role: 'DEVELOPER', isActive: false });
     expect(res.status).toBe(200);
     const user = await prisma.user.findUniqueOrThrow({ where: { email } });
     trackUser(user.id);

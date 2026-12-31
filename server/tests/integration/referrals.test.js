@@ -64,7 +64,7 @@ afterAll(async () => {
 async function friendWith(code, label, { verified = true } = {}) {
   const email = testEmail(label);
   const agent = request.agent(app).set('Origin', ORIGIN);
-  const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label, promoCode: code });
+  const res = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name: label, promoCode: code });
   expect(res.status).toBe(200);
   const user = await prisma.user.update({ where: { email }, data: { emailVerified: verified } });
   trackUser(user.id);

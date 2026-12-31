@@ -37,6 +37,11 @@ model User {
 
   // Admin can deactivate (blocks sign-in and sessions)
   isActive Boolean @default(true)
+  // When it was deactivated, null while active (docs/API.md "Deactivated accounts"): signing in
+  // within DEACTIVATED_DAYS brings it back (utils/deactivation.js), and after that the daily
+  // clean-up deletes it as "Delete my account" does (1 Jan 2027, the user's choice). One
+  // deactivated with no date (before then) can't sign in and is never deleted
+  deactivatedAt DateTime?
 
   // Two-step sign-in with an authenticator app (better-auth's twoFactor plugin; 31 Dec 2026, the
   // audit's SEC-3): on once its first code is confirmed. Staff (admins and developers) need it
@@ -139,6 +144,8 @@ model User {
   shopOrders      ShopOrder[]      @relation("ShopOrders")
 
   @@unique([email])
+  // The daily clean-up's deactivated accounts past their days
+  @@index([deactivatedAt])
   @@map("user")
 }
 
@@ -275,6 +282,13 @@ model Profile {
   // else the link's campaign tag, else the referring site, else "direct". Never a code or an
   // id (utils/signupSources.js). Null for accounts made before it was kept.
   signupSource String? @db.VarChar(40)
+
+  // The sign-up form's "I'm 13 or over and agree to the terms" box (1 Jan 2027, the user's wish;
+  // utils/termsAgreement.js): when it was ticked, and the version of the terms its page showed
+  // ("1.30.0", null if none came). A sign-up without the tick is refused. Null for accounts made
+  // before it was kept, and for the seed's.
+  termsAgreedAt DateTime?
+  termsVersion  String?   @db.VarChar(20)
 
   // The currency this person sees prices in until they're billed in one (docs/API.md "Prices
   // in your currency"; 19 Dec 2026, HISTORY.md job 5): the one their sign-up showed, then any they

@@ -41,7 +41,7 @@ const usedKey = (key) => {
 async function signUpFrom(ip, label) {
   const email = testEmail(label);
   const agent = request.agent(app).set('Origin', ORIGIN).set('X-Forwarded-For', ip);
-  const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label });
+  const res = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name: label });
   if (res.status !== 200) throw new Error(`Sign-up failed (${res.status}): ${JSON.stringify(res.body)}`);
   // Verified, as adding content (new maps) needs it
   const user = await prisma.user.update({ where: { email }, data: { emailVerified: true } });

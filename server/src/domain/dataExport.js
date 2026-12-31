@@ -9,7 +9,7 @@ export async function findAccountForExport(userId) {
     prisma.user.findUnique({ where: { id: userId }, select: { id: true, name: true, email: true, emailVerified: true, createdAt: true, bouncedEmail: true, bouncedEmailAt: true } }),
     prisma.profile.findUnique({
       where: { userId },
-      select: { username: true, homeCountryCode: true, mapSettings: true, onThisDayEmails: true, tripShareEmails: true, offerEmails: true, offerEmailsAt: true, offerEmailsVia: true, promoTrialUsedAt: true, currency: true, promoCode: { select: { code: true } } },
+      select: { username: true, homeCountryCode: true, mapSettings: true, onThisDayEmails: true, tripShareEmails: true, offerEmails: true, offerEmailsAt: true, offerEmailsVia: true, termsAgreedAt: true, termsVersion: true, promoTrialUsedAt: true, currency: true, promoCode: { select: { code: true } } },
     }),
     prisma.subscription.findUnique({
       where: { userId },

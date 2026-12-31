@@ -47,7 +47,7 @@ function fakeWebp(width, height) {
 
 // An account made as anyone makes one, with its own password
 async function signUpAs(email, password) {
-  const res = await request(app).post('/api/auth/sign-up/email').set('Origin', 'http://localhost:5173').send({ email, password, name: 'Someone else' });
+  const res = await request(app).post('/api/auth/sign-up/email').set('Origin', 'http://localhost:5173').send({ agreedToTerms: true, email, password, name: 'Someone else' });
   expect(res.status).toBe(200);
   const user = await prisma.user.findUniqueOrThrow({ where: { email }, select: { id: true } });
   trackUser(user.id);

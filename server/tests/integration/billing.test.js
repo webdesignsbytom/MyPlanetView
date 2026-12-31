@@ -1286,7 +1286,7 @@ describe('the invite offer', () => {
     const token = mail.context.actionUrl.split('/').pop();
     expect(data(await anon().get(`/api/invites/${token}`)).invite.offer).toEqual({ plan: 'PREMIUM', planName: 'First Class' });
     const agent = anon();
-    const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label, inviteToken: token, currency: 'GBP' });
+    const res = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name: label, inviteToken: token, currency: 'GBP' });
     expect(res.status).toBe(200);
     const user = await prisma.user.findUniqueOrThrow({ where: { email } });
     trackUser(user.id);

@@ -20,7 +20,9 @@ import {
 import { rateLimitsOff } from './middleware/rateLimit.js';
 import { clearSignIns, countSignIn } from './services/system/signInLimit.js';
 import { twoFactor } from 'better-auth/plugins';
-import { TWO_FACTOR_BACKUP_CODE_COUNT, TWO_FACTOR_SESSION_FIELDS, markSecondStep } from './utils/twoFactor.js';
+import { TWO_FACTOR_BACKUP_CODE_COUNT, TWO_FACTOR_SESSION_FIELDS, markSecondStep, openedByCode } from './utils/twoFactor.js';
+// A deactivated account signing in within its days comes back (utils/deactivation.js)
+import { signInOutcome } from './utils/deactivation.js';
 import { endCodelessEmailSignIn, forgetPasswordOnlySessions, guardTwoFactorEndpoint } from './services/system/twoFactor.js';
 import {
   PASSWORD_MAX_LENGTH,
@@ -37,7 +39,7 @@ import { runAfterResponse } from './utils/background.js';
 import { cleanDisplayName } from './utils/displayName.js';
 // Account media cleanup
 import { hardDeleteObject } from './services/s3/mediaService.js';
-import { clearUserAvatar, findOwnedAvatarKeys, findUserStatusById } from './domain/users.js';
+import { clearUserAvatar, findOwnedAvatarKeys, findUserStatusById, reactivateUserInDB } from './domain/users.js';
 // Travel data that follows the account
 import { ensureDefaultMap } from './services/travel/maps.js';
 import {
@@ -52,7 +54,8 @@ import { hashInviteToken } from './utils/shareCodes.js';
 // Promo codes: checked before sign-up, recorded after (a code for life gives its membership then)
 import { giveLifetimePlan, recordSignUpPromoCode, usablePromoCode } from './services/billing/promo.js';
 import { cleanSignupSource } from './utils/signupSources.js';
-import { saveOfferEmails, saveProfileCurrency, saveSignupSource } from './domain/profiles.js';
+import { saveOfferEmails, saveProfileCurrency, saveSignupSource, saveTermsAgreement } from './domain/profiles.js';
+import { agreedToTermsIn, termsVersionIn } from './utils/termsAgreement.js';
 import { currencyOf } from './utils/constants/plans.js';
 import { OFFER_EMAILS_VIA, offerEmailsIn } from './utils/offerEmails.js';
 import { endSubscriptionOfDeletedAccount } from './services/billing/subscriptions.js';
@@ -71,6 +74,7 @@ import {
   createUserUpdateRequestedEvent,
   createUserUpdateSuccessEvent,
   createUserDeleteSuccessEvent,
+  createUserReactivateBySignInEvent,
 } from './event/userUtils.js';
 
 const isProd = process.env.NODE_ENV === 'production';
@@ -205,6 +209,13 @@ const auditAfterHook = createAuthMiddleware(async (ctx) => {
   }
   // The sign-up form's "special offers" box, ticked (utils/offerEmails.js): kept with when and
   // where. Unticked leaves the account's default, no
+  // The record of the terms box (beforeHook refused a sign-up without it): when, and the version
+  // of the terms its page showed
+  if (ctx.path === '/sign-up/email' && newUser && agreedToTermsIn(ctx.body)) {
+    await saveTermsAgreement(newUser.id, termsVersionIn(ctx.body)).catch((err) =>
+      console.error('[AUTH] terms agreement not recorded:', err.message)
+    );
+  }
   if (ctx.path === '/sign-up/email' && newUser && offerEmailsIn(ctx.body)) {
     await saveOfferEmails(newUser.id, true, OFFER_EMAILS_VIA.signUp).catch((err) =>
       console.error('[AUTH] special offers answer not recorded:', err.message)
@@ -268,6 +279,13 @@ const beforeHook = createAuthMiddleware(async (ctx) => {
     if (typeof password === 'string' && !isValidPassword(password)) {
       throw new APIError('BAD_REQUEST', { message: PASSWORD_RULES_MESSAGE });
     }
+  }
+
+  // The sign-up form's "I'm 13 or over and agree to the terms" box, ticked (utils/termsAgreement.js;
+  // 1 Jan 2027, the user's wish): no account without it. Over HTTP only, as the password rule:
+  // the seed's sign-ups agree to nothing
+  if (ctx.path === '/sign-up/email' && ctx.request && !agreedToTermsIn(ctx.body)) {
+    throw new APIError('BAD_REQUEST', { message: EVENT_MESSAGES.termsRequired });
   }
 
   // A promo code that can't be used is refused before the account is made, so the
@@ -408,12 +426,16 @@ export const auth = betterAuth({
     },
     // A verified account confirms from its current address first; that link
     // (through /verify-email) then sends the usual verification to the new address,
-    // and the email changes once that one is clicked. An unverified account skips
-    // the first step: the link goes straight to the new address. An address that
-    // already has an account gets the same 200 and no email (better-auth 1.5+), so
-    // the answer doesn't say whether it's taken.
+    // and the email changes once that one is clicked. An unverified account (most often a
+    // mistyped address at sign-up) changes at once, and the new address gets the usual
+    // verification link, so one click verifies it. Without `updateEmailWithoutVerification`,
+    // better-auth sent that account a change link that kept it unverified, while the page
+    // said "verified" (1 Jan 2027, the accounts bug hunt). An address that already has an
+    // account gets the same 200, no change and no email (better-auth 1.5+), so the answer
+    // doesn't say whether it's taken.
     changeEmail: {
       enabled: true,
+      updateEmailWithoutVerification: true,
       sendChangeEmailConfirmation: async ({ user, newEmail, token }) => {
         if (!authEmailsEnabled) return;
         // `?change=confirm` lets the client page say what happens next
@@ -482,14 +504,21 @@ export const auth = betterAuth({
         },
       },
     },
-    // Deactivated users can't sign in (403 + message for the login form). Every session is
-    // written stamped with whether a two-step code opened it (utils/twoFactor.js markSecondStep)
+    // A deactivated account (utils/deactivation.js signInOutcome; 1 Jan 2027, the user's choice):
+    // signing in within its days brings it back, one with two-step sign-in on only with its code;
+    // past its days, or deactivated with no date, it can't (403 + message for the login form).
+    // Every session is written stamped with whether a two-step code opened it (utils/twoFactor.js
+    // markSecondStep)
     session: {
       create: {
         before: async (session, context) => {
           const user = await findUserStatusById(session.userId);
-          if (user?.isActive === false) {
+          const outcome = signInOutcome(user, { openedByCode: openedByCode(session, context) });
+          if (outcome === 'refuse') {
             throw new APIError('FORBIDDEN', { message: EVENT_MESSAGES.accountDeactivated });
+          }
+          if (outcome === 'reactivate' && (await reactivateUserInDB(user.id)).count > 0) {
+            logEvent(createUserReactivateBySignInEvent({ userId: user.id }));
           }
           return { data: markSecondStep(session, context) };
         },

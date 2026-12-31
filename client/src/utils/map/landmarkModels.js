@@ -3178,9 +3178,9 @@ export const LANDMARK_MODELS = [
     maps: ['IT'],
     landmark: 'Q10351991',
     onMap: false,
-    aspect: 1.467,
-    size: 0.744,
-    anchor: [0.5, 0.5773],
+    aspect: 1.6335,
+    size: 0.668,
+    anchor: [0.5, 0.5298],
     images: {
       160: new URL('../../assets/map/landmarkModels/cinque-terre-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/cinque-terre-320.webp', import.meta.url).href,

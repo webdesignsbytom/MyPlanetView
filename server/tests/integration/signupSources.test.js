@@ -15,7 +15,7 @@ const TAG = `it-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 
 async function signUpFrom(label, signupSource, { verified = true } = {}) {
   const email = testEmail(label);
   const agent = request.agent(app).set('Origin', ORIGIN);
-  const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label, signupSource });
+  const res = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name: label, signupSource });
   expect(res.status).toBe(200);
   const user = await prisma.user.update({ where: { email }, data: { emailVerified: verified } });
   trackUser(user.id);
