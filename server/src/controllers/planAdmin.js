@@ -13,14 +13,18 @@ import { findUserById, findUserForTransfer } from '../domain/users.js';
 import { findMapAccess } from '../domain/maps.js';
 import { ensureDefaultMap, transferMap } from '../services/travel/maps.js';
 import { badRequest, conflict, forbidden, handler, notFound } from './helpers/travel.js';
-import { ROLES } from '../utils/constants/userConstants.js';
+import { staffAccountKey } from '../utils/userPermissions.js';
 
 const REASON_MAX = 200;
 
 // The admin rules for accounts (checkAdminAction) hold for memberships too: only a developer
-// gives or ends one on a developer's account (25 Dec 2026, the user's wish: admins they hire
-// can't touch the owner's account)
-const developerOnly = (target, req) => target?.role === ROLES.DEVELOPER && req.user.role !== ROLES.DEVELOPER;
+// gives or ends one on a staff account, a developer's (25 Dec 2026, the user's wish: admins they
+// hire can't touch the owner's account) or an admin's (31 Dec 2026: admins manage members only).
+// The message when the caller may not, else null.
+const staffRefusal = (target, req) => {
+  const key = staffAccountKey({ actor: req.user, target });
+  return key ? EVENT_MESSAGES[key] : null;
+};
 
 const grantView = (grant, now = new Date()) => ({
   id: grant.id,
@@ -57,7 +61,8 @@ export const createGrantHandler = handler(DOMAINS.billing, 'Create plan grant', 
   const target = await findUserById(req.params.userId);
   if (!target) return notFound(req, res, DOMAINS.billing, EVENT_MESSAGES.userNotFound);
   if (target.id === req.user.id) return forbidden(req, res, DOMAINS.billing, EVENT_MESSAGES.cannotGrantSelf);
-  if (developerOnly(target, req)) return forbidden(req, res, DOMAINS.billing, EVENT_MESSAGES.cannotActOnDeveloper);
+  const refusal = staffRefusal(target, req);
+  if (refusal) return forbidden(req, res, DOMAINS.billing, refusal);
 
   const { plan, months, forLife = false, extraMaps = 0, reason } = req.body || {};
   const length = forLife === true ? months === undefined || months === null : forLife === false && isMonths(months);
@@ -84,9 +89,8 @@ export const createGrantHandler = handler(DOMAINS.billing, 'Create plan grant', 
 export const endGrantHandler = handler(DOMAINS.billing, 'End plan grant', async (req, res) => {
   const grant = isUuid(req.params.grantId) ? await findGrant(req.params.grantId) : null;
   if (!grant) return notFound(req, res, DOMAINS.billing, EVENT_MESSAGES.grantNotFound);
-  if (developerOnly(await findUserById(grant.userId), req)) {
-    return forbidden(req, res, DOMAINS.billing, EVENT_MESSAGES.cannotActOnDeveloper);
-  }
+  const refusal = staffRefusal(await findUserById(grant.userId), req);
+  if (refusal) return forbidden(req, res, DOMAINS.billing, refusal);
   const ended = await endGrantInDB(grant.id);
   if (!ended) return conflict(req, res, DOMAINS.billing, EVENT_MESSAGES.grantAlreadyEnded);
   logEvent(createBillingEvent({ user: req.user, action: 'Grant End Success', id: grant.id, targetId: grant.userId }));
@@ -112,13 +116,13 @@ export const adminTransferMapHandler = handler(DOMAINS.maps, 'Admin transfer map
   if (!target || target.isActive === false) return badRequest(req, res, DOMAINS.maps, EVENT_MESSAGES.transferTargetNoAccount);
   if (target.id === map.ownerId) return badRequest(req, res, DOMAINS.maps, EVENT_MESSAGES.transferToSelf);
   // The admin rules for accounts (checkAdminAction) hold here too: never to the admin's own
-  // account, a developer's map only by a developer, and the new owner verified, as the
-  // owner's own transfer needs (19 Nov 2026, the audit)
+  // account, a staff member's map (a developer's or another admin's) only by a developer, and
+  // the new owner verified, as the owner's own transfer needs (19 Nov 2026, the audit; staff
+  // since 31 Dec 2026)
   if (target.id === req.user.id) return forbidden(req, res, DOMAINS.maps, EVENT_MESSAGES.cannotTransferToSelfAdmin);
   const owner = await findUserById(map.ownerId);
-  if (owner?.role === ROLES.DEVELOPER && req.user.role !== ROLES.DEVELOPER) {
-    return forbidden(req, res, DOMAINS.maps, EVENT_MESSAGES.cannotActOnDeveloper);
-  }
+  const refusal = owner?.id === req.user.id ? null : staffRefusal(owner, req);
+  if (refusal) return forbidden(req, res, DOMAINS.maps, refusal);
   if (target.emailVerified !== true) return badRequest(req, res, DOMAINS.maps, EVENT_MESSAGES.transferTargetNotReady);
 
   const result = await transferMap({ mapId: map.id, toUserId: target.id, keepOldOwnerAsEditor });

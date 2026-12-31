@@ -31,8 +31,7 @@ vi.mock('@/api/plansApi', () => ({ getFoundingOffer: vi.fn() }));
 
 const FOUNDING = { places: 250, left: 112, currency: 'USD', prices: { REGULAR: { MONTH: 599, YEAR: 4499 }, PREMIUM: { MONTH: 749, YEAR: 5999 } } };
 const SHOP = ['shopPoster', 'shopFramed', 'shopCanvas', 'shopMug', 'shopPostcard', 'gift'];
-const PLAY = ['dailyGame', 'compare', 'challenges'];
-const TRY = ['passport', 'bucketList', 'scrapbook', 'trips', 'import'];
+const PLAY = ['dailyGame', 'challenges'];
 
 // The kind each card is dealt under for `audience`
 const kindIn = (audience, key, founding = FOUNDING) =>
@@ -120,11 +119,11 @@ describe('houseCardFor', () => {
   });
 
   it('never offers to try a part already opened in this browser, and leaves that kind out once all are', () => {
-    const some = new Set(['passport', 'scrapbook']);
+    const some = new Set(['passport', 'trips']);
     for (const audience of ['owner', 'member']) {
       const seen = new Set(galleries(audience, { n: 6, count: 400, tried: some }).flat());
       expect(seen.has('passport')).toBe(false);
-      expect(seen.has('scrapbook')).toBe(false);
+      expect(seen.has('trips')).toBe(false);
       expect(seen.has('bucketList')).toBe(true);
     }
     const left = galleries('owner', { n: 6, count: 200, tried: new Set(TRIED_PARTS) }).flat();
@@ -141,7 +140,7 @@ describe('houseCardsByKind', () => {
       shop: SHOP,
       plan: ['founding', 'firstClass'],
       play: PLAY,
-      try: ['passport', 'bucketList', 'scrapbook', 'trips', 'import'],
+      try: ['passport', 'bucketList', 'trips'],
     });
     expect(houseCardsByKind({ audience: 'owner', founding: FOUNDING }).try).toEqual([...TRIED_PARTS]);
     expect(houseCardsByKind({ audience: 'member', founding: null })).toEqual({
@@ -162,13 +161,19 @@ describe('houseCardsByKind', () => {
   });
 
   it('cuts each kind to the cards a place can show (`only`), as a box shows only those that fill it', () => {
-    // The plans and deals, and since 31 Dec 2026 the features ("yes the looks work for me")
-    expect(HOUSE_FILL_CARDS).toEqual(['founding', 'business', 'firstClass', 'yearly', 'trial', 'gift', ...PLAY, ...TRY, 'ownMap']);
+    // The plans and deals, and the finished features: the passport, then the challenges and the
+    // bucket list (31 Dec 2026, the user: "just implement these two"); the others' looks aren't
+    // finished designs
+    expect(HOUSE_FILL_CARDS).toEqual(['founding', 'business', 'firstClass', 'yearly', 'trial', 'gift', 'passport', 'challenges', 'bucketList']);
     expect(houseCardCanFill('gift')).toBe(true);
     expect(houseCardCanFill('passport')).toBe(true);
+    expect(houseCardCanFill('challenges')).toBe(true);
+    expect(houseCardCanFill('bucketList')).toBe(true);
+    for (const key of ['trips', 'dailyGame', 'ownMap']) expect(houseCardCanFill(key), key).toBe(false);
     expect(houseCardCanFill('shopMug')).toBe(false);
-    expect(houseCardsByKind({ audience: 'owner', founding: FOUNDING, only: houseCardCanFill })).toEqual({ shop: ['gift'], plan: ['founding', 'firstClass'], play: PLAY, try: TRY });
-    expect(houseCardsByKind({ audience: 'visitor', founding: null, only: houseCardCanFill })).toEqual({ plan: ['business', 'firstClass'], deal: ['yearly', 'trial', 'gift'], feature: ['ownMap', ...PLAY, ...TRY] });
+    expect(houseCardsByKind({ audience: 'owner', founding: FOUNDING, only: houseCardCanFill })).toEqual({ shop: ['gift'], plan: ['founding', 'firstClass'], play: ['challenges'], try: ['passport', 'bucketList'] });
+    expect(houseCardsByKind({ audience: 'member', founding: null, only: houseCardCanFill }).feature).toEqual(['challenges', 'passport', 'bucketList']);
+    expect(houseCardsByKind({ audience: 'visitor', founding: null, only: houseCardCanFill })).toEqual({ plan: ['business', 'firstClass'], deal: ['yearly', 'trial', 'gift'], feature: ['challenges', 'passport', 'bucketList'] });
   });
 
   it('has a card for each of the shop’s products', () => {
@@ -209,9 +214,10 @@ describe('houseCardFor with `only`', () => {
         for (const card of cards) expect(HOUSE_FILL_CARDS).toContain(card);
       }
     }
-    // An owner's shop kind is the gift alone, their play and try kinds the features
+    // An owner's shop kind is the gift alone, their play kind the challenges, their try kind the
+    // passport and the bucket list
     const owner = galleries('owner', { n: 6, count: 200, only: houseCardCanFill }).flat();
-    expect(new Set(owner)).toEqual(new Set(['gift', 'founding', 'firstClass', ...PLAY, ...TRY]));
+    expect(new Set(owner)).toEqual(new Set(['gift', 'founding', 'firstClass', 'passport', 'challenges', 'bucketList']));
   });
 });
 
@@ -272,20 +278,19 @@ describe('houseCardWords and houseCardHref', () => {
     expect(owner('shopPostcard')).toBe('/shop/postcard');
     expect(owner('gift')).toBe('/gifts');
     expect(owner('dailyGame')).toBe('/daily-landmark-game');
-    expect(owner('compare')).toBe('/travel-showdown');
     expect(owner('challenges')).toBe('/challenges');
     expect(owner('passport')).toBe('/maps/m1/passport');
     expect(owner('bucketList')).toBe('/maps/m1/bucket-list');
-    expect(owner('scrapbook')).toBe('/maps/m1/scrapbook');
     expect(owner('trips')).toBe('/maps/m1/trips');
-    expect(owner('import')).toBe('/import?map=m1');
     // Someone else's map: their own pages, never the map they're looking at
     expect(houseCardHref('passport', { mapId: 'm1', audience: 'member' })).toBe('/passport');
-    expect(houseCardHref('import', { mapId: 'm1', audience: 'member' })).toBe('/import');
+    expect(houseCardHref('trips', { mapId: 'm1', audience: 'member' })).toBe('/trips');
     expect(houseCardHref('yearly', { audience: 'member' })).toBe('/pricing');
     // Signed out
     const visitor = (key) => houseCardHref(key, { mapId: 'm1', audience: 'visitor' });
-    for (const key of ['ownMap', 'compare', 'challenges', ...TRIED_PARTS]) expect(visitor(key)).toBe('/sign-up');
+    for (const key of ['ownMap', 'challenges', ...TRIED_PARTS]) expect(visitor(key)).toBe('/sign-up');
+    // No advert for the scrapbook, the Polarsteps import or Vs mode (31 Dec 2026, the user: "dont need a advert for" them)
+    for (const key of ['scrapbook', 'import', 'compare']) expect(HOUSE_CARDS[key]).toBeUndefined();
     expect(visitor('dailyGame')).toBe('/daily-landmark-game');
     expect(visitor('trial')).toBe('/sign-up');
     expect(visitor('gift')).toBe('/gifts');

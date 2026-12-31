@@ -108,18 +108,24 @@ function AdminUsersMainContainer() {
     };
   }, [page, search, roleFilter, statusFilter, reloadKey]);
 
-  // Mirrors the server rules (server still enforces them)
+  // Mirrors the server rules (server still enforces them): staff accounts, an admin's or a
+  // developer's, are a developer's to manage (admins manage members only since 31 Dec 2026)
   const lockedReasonFor = (target) => {
     if (target.id === viewer?.id) return 'This is your account — manage it from your account page.';
-    if (!viewerIsDeveloper && normalizeRole(target.role) === ROLES.DEVELOPER) {
-      return 'Only a developer can manage developer accounts.';
-    }
+    if (viewerIsDeveloper) return null;
+    const targetRole = normalizeRole(target.role);
+    if (targetRole === ROLES.DEVELOPER) return 'Only a developer can manage developer accounts.';
+    if (targetRole === ROLES.ADMIN) return 'Only a developer can manage admin accounts.';
     return null;
   };
 
+  // The roles the select offers: a developer any; an admin only "User" for a member (their
+  // own role shows as it is, in a locked row)
   const roleOptionsFor = (target) => {
-    const roles = [ROLES.USER, ROLES.ADMIN];
-    if (viewerIsDeveloper || normalizeRole(target.role) === ROLES.DEVELOPER) roles.push(ROLES.DEVELOPER);
+    const targetRole = normalizeRole(target.role);
+    const roles = [ROLES.USER];
+    if (viewerIsDeveloper || targetRole === ROLES.ADMIN || targetRole === ROLES.DEVELOPER) roles.push(ROLES.ADMIN);
+    if (viewerIsDeveloper || targetRole === ROLES.DEVELOPER) roles.push(ROLES.DEVELOPER);
     return roles.map((role) => ({ value: role, label: ROLE_LABELS[role] }));
   };
 

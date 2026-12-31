@@ -18,6 +18,7 @@ import {
   IPV6_SUBNET,
 } from './utils/constants/rateLimitConstants.js';
 import { rateLimitsOff } from './middleware/rateLimit.js';
+import { clearSignIns, countSignIn } from './services/system/signInLimit.js';
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -169,6 +170,10 @@ const promoCodeIn = (body) =>
   body && typeof body === 'object' && typeof body.promoCode === 'string' && body.promoCode.trim() ? body.promoCode : null;
 
 const auditAfterHook = createAuthMiddleware(async (ctx) => {
+  // A sign-in that opened a session clears its address's count (services/system/signInLimit.js)
+  if (ctx.path === '/sign-in/email' && ctx.request && ctx.context.newSession) {
+    await clearSignIns(ctx.body?.email);
+  }
   const audit = AUDITED_PATHS[ctx.path];
   if (!audit || ctx.context.returned instanceof Error) return;
   const user = ctx.context.newSession?.user ?? ctx.context.session?.user ?? null;
@@ -223,6 +228,18 @@ const beforeHook = createAuthMiddleware(async (ctx) => {
     const password = ctx.body?.password;
     if (typeof password !== 'string' || !password) {
       throw new APIError('BAD_REQUEST', { message: EVENT_MESSAGES.passwordRequiredToDelete });
+    }
+    return undefined;
+  }
+
+  // Past 10 email sign-ins for one address in 15 minutes, from any IP, that address waits for
+  // the window to end, right password or not (services/system/signInLimit.js; 31 Dec 2026, the
+  // audit's SEC-1). Over HTTP only, as the password rule below.
+  if (ctx.path === '/sign-in/email' && ctx.request) {
+    const { ok, retryAfterMs } = await countSignIn(ctx.body?.email);
+    if (!ok) {
+      const retryAfter = String(Math.max(1, Math.ceil(retryAfterMs / 1000)));
+      throw new APIError('TOO_MANY_REQUESTS', { message: EVENT_MESSAGES.signInPaused }, { 'Retry-After': retryAfter });
     }
     return undefined;
   }

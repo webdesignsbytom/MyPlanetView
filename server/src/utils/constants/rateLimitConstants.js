@@ -258,6 +258,16 @@ export const BETTER_AUTH_RATE_LIMIT = {
   max: 100,
 };
 
+// Email sign-ins per account, from any IP (31 Dec 2026, the user's yes to the audit's SEC-1):
+// better-auth's limit is per IP, so a guesser spread over many addresses could keep trying one
+// account. Past 10 tries for one address in 15 minutes its sign-in waits for the window to end;
+// one that opens a session clears the count (services/system/signInLimit.js)
+export const SIGN_IN_ACCOUNT_LIMIT = {
+  name: 'sign-in-account',
+  windowMs: 15 * MINUTE_MS,
+  max: 10,
+};
+
 // better-auth routes that send email (password reset, verification, sign-up, change-email):
 // 5 per 15 minutes per IP
 export const AUTH_EMAIL_RATE_LIMIT = {

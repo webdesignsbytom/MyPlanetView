@@ -4,6 +4,7 @@ import {
   checkAdminAction,
   isValidRole,
   normalizeRole,
+  staffAccountKey,
 } from '../src/utils/userPermissions.js';
 
 const admin = { id: 'admin-1', role: 'ADMIN' };
@@ -28,9 +29,34 @@ describe('normalizeRole / isValidRole', () => {
   });
 });
 
+// 31 Dec 2026, the user's answer to the audit's SEC-2: admins manage members only
+describe('staffAccountKey', () => {
+  it('keeps every staff account to developers', () => {
+    expect(staffAccountKey({ actor: admin, target: otherAdmin })).toBe('cannotActOnAdmin');
+    expect(staffAccountKey({ actor: admin, target: otherDeveloper })).toBe('cannotActOnDeveloper');
+    expect(staffAccountKey({ actor: { role: 'admin' }, target: { role: ' Admin ' } })).toBe('cannotActOnAdmin');
+  });
+
+  it('lets an admin act on a member, and a developer on anyone', () => {
+    expect(staffAccountKey({ actor: admin, target: user })).toBeNull();
+    expect(staffAccountKey({ actor: developer, target: otherAdmin })).toBeNull();
+    expect(staffAccountKey({ actor: developer, target: otherDeveloper })).toBeNull();
+    expect(staffAccountKey({ actor: developer, target: null })).toBeNull();
+  });
+});
+
 describe('checkAdminAction — role changes', () => {
-  it('lets an admin promote a user to admin (any casing)', () => {
-    expect(checkAdminAction({ actor: admin, target: user, action: ADMIN_ACTIONS.changeRole, newRole: 'admin' })).toBeNull();
+  it('lets a developer make a user an admin (any casing)', () => {
+    expect(checkAdminAction({ actor: developer, target: user, action: ADMIN_ACTIONS.changeRole, newRole: 'admin' })).toBeNull();
+  });
+
+  it('blocks an admin from making anyone an admin', () => {
+    const denied = checkAdminAction({ actor: admin, target: user, action: ADMIN_ACTIONS.changeRole, newRole: 'admin' });
+    expect(denied).toMatchObject({ code: 403, key: 'adminRoleRestricted', message: 'Only a developer can make someone an admin.' });
+  });
+
+  it('lets an admin leave a member a member', () => {
+    expect(checkAdminAction({ actor: admin, target: user, action: ADMIN_ACTIONS.changeRole, newRole: 'USER' })).toBeNull();
   });
 
   it('rejects unknown roles with 400', () => {
@@ -58,8 +84,10 @@ describe('checkAdminAction — role changes', () => {
     expect(checkAdminAction({ actor: developer, target: otherDeveloper, action: ADMIN_ACTIONS.changeRole, newRole: 'USER' })).toBeNull();
   });
 
-  it('lets an admin demote another admin', () => {
-    expect(checkAdminAction({ actor: admin, target: otherAdmin, action: ADMIN_ACTIONS.changeRole, newRole: 'USER' })).toBeNull();
+  it('blocks an admin from demoting another admin, and lets a developer', () => {
+    const denied = checkAdminAction({ actor: admin, target: otherAdmin, action: ADMIN_ACTIONS.changeRole, newRole: 'USER' });
+    expect(denied).toMatchObject({ code: 403, key: 'cannotActOnAdmin', message: 'Only a developer can manage admin accounts.' });
+    expect(checkAdminAction({ actor: developer, target: otherAdmin, action: ADMIN_ACTIONS.changeRole, newRole: 'USER' })).toBeNull();
   });
 });
 
@@ -73,6 +101,13 @@ describe('checkAdminAction — status and delete', () => {
     expect(keyOf({ actor: admin, target: otherDeveloper, action: ADMIN_ACTIONS.deactivate })).toBe('cannotActOnDeveloper');
     expect(keyOf({ actor: admin, target: otherDeveloper, action: ADMIN_ACTIONS.reactivate })).toBe('cannotActOnDeveloper');
     expect(keyOf({ actor: admin, target: otherDeveloper, action: ADMIN_ACTIONS.delete })).toBe('cannotActOnDeveloper');
+  });
+
+  it('blocks an admin from deactivating, reactivating or deleting another admin, and lets a developer', () => {
+    for (const action of [ADMIN_ACTIONS.deactivate, ADMIN_ACTIONS.reactivate, ADMIN_ACTIONS.delete]) {
+      expect(keyOf({ actor: admin, target: otherAdmin, action })).toBe('cannotActOnAdmin');
+      expect(checkAdminAction({ actor: developer, target: otherAdmin, action })).toBeNull();
+    }
   });
 
   it('lets admins and developers manage users', () => {

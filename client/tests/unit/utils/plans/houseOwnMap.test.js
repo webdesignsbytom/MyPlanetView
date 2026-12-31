@@ -12,12 +12,15 @@ import {
   OWN_MAP_DROPS,
   OWN_MAP_GROUPS,
   OWN_MAP_PHOTOS,
+  OWN_MAP_SPAN,
   OWN_MAP_VIEW,
   OWN_MAP_VISITED,
+  ownMapFill,
   ownMapPhotoWidth,
   ownMapPlace,
   ownMapRoomMin,
   ownMapSea,
+  ownMapShade,
   ownMapShows,
   ownMapSpot,
   ownMapStarSize,
@@ -30,7 +33,12 @@ describe('the example map', () => {
     expect(OWN_MAP_VIEW).toEqual({ x: 0, y: 10, width: 2000, height: 840 });
     const homeWorld = fs.readFileSync(path.join(CLIENT, 'src/assets/home/world-land.svg'), 'utf8');
     expect(homeWorld).toContain('viewBox="0 10 2000 840"');
-    for (const group of OWN_MAP_GROUPS) expect(fs.existsSync(path.join(CLIENT, `src/assets/home/world-visit-${group}.svg`)), `world-visit-${group}`).toBe(true);
+    for (const group of OWN_MAP_GROUPS) {
+      const name = group === 6 ? 'own-map-visit-6.svg' : `world-visit-${group}.svg`;
+      expect(fs.existsSync(path.join(CLIENT, `src/assets/home/${name}`)), name).toBe(true);
+    }
+    // The lavender the advert's own (Mexico): the home page has none
+    expect(OWN_MAP_GROUPS).toContain(6);
     expect(fs.existsSync(path.join(CLIENT, 'src/assets/home/world-visit-6.svg'))).toBe(false);
   });
 
@@ -42,7 +50,9 @@ describe('the example map', () => {
     }
   });
 
-  it('keeps each photo beside a country been to, on the map', () => {
+  it('keeps five photos, each beside a country been to, on the map (31 Dec 2026: "have a couple more photos")', () => {
+    expect(OWN_MAP_PHOTOS.map(({ code }) => code)).toEqual(['FR', 'MA', 'EG', 'SR', 'MX']);
+    expect(new Set(OWN_MAP_PHOTOS.map(({ id }) => id)).size).toBe(OWN_MAP_PHOTOS.length);
     const visited = new Set(OWN_MAP_VISITED.map(({ code }) => code));
     for (const photo of OWN_MAP_PHOTOS) {
       expect(visited.has(photo.code), photo.id).toBe(true);
@@ -76,15 +86,69 @@ describe('ownMapPlace', () => {
   });
 });
 
+describe('ownMapFill', () => {
+  // 31 Dec 2026, the user: "have the map fill the container"
+  it('keeps every country coloured in and every photo inside the part that always shows', () => {
+    const left = OWN_MAP_SPAN.x;
+    const right = OWN_MAP_SPAN.x + OWN_MAP_SPAN.width;
+    for (const { code, x } of OWN_MAP_VISITED) {
+      expect(x, code).toBeGreaterThan(left + 20);
+      expect(x, code).toBeLessThan(right - 20);
+    }
+    // Australia whole, to its east coast (about 1,805 across)
+    expect(right).toBeGreaterThan(1850);
+    // A photo at its biggest beside the map (0.075 of its width), half each side of its spot
+    const half = (0.075 * OWN_MAP_VIEW.width) / 2;
+    for (const { id, x } of OWN_MAP_PHOTOS) {
+      expect(x - half, id).toBeGreaterThan(left);
+      expect(x + half, id).toBeLessThan(right);
+    }
+  });
+
+  it('draws the map as big as the part that always shows lets it, from the box’s top, that part centred across', () => {
+    const fill = ownMapFill({ width: 1440, height: 900 });
+    expect(fill.width).toBe(Math.round((1440 * OWN_MAP_VIEW.width) / OWN_MAP_SPAN.width));
+    expect(fill.height).toBe(Math.round(fill.width / OWN_MAP_ASPECT));
+    expect(fill.top).toBe(0);
+    // The span's ends at the box's edges
+    const spanLeft = fill.left + ((OWN_MAP_SPAN.x - OWN_MAP_VIEW.x) / OWN_MAP_VIEW.width) * fill.width;
+    expect(Math.abs(spanLeft)).toBeLessThan(1.5);
+    expect(Math.abs(spanLeft + (OWN_MAP_SPAN.width / OWN_MAP_VIEW.width) * fill.width - 1440)).toBeLessThan(1.5);
+  });
+
+  it('never draws it taller than the box', () => {
+    const fill = ownMapFill({ width: 1200, height: 600 });
+    expect(fill.height).toBe(600);
+    expect(fill.width).toBe(Math.round(600 * OWN_MAP_ASPECT));
+  });
+});
+
+describe('ownMapShade', () => {
+  it('brings the deep blue in over the map just above the words, from the map’s own colours', () => {
+    expect(ownMapShade(600, 900)).toBe('linear-gradient(to bottom, transparent 546px, color-mix(in srgb, var(--map-sea-deep) 85%, transparent) 645px)');
+    expect(ownMapShade(600, 900)).not.toMatch(/#|\brgba?\(|hsl/);
+  });
+});
+
+describe('the land not been to', () => {
+  it('is a dark green, the site’s own, not the map’s cream (31 Dec 2026: "change the countries from white to a darker green")', () => {
+    const css = fs.readFileSync(path.join(CLIENT, 'src/styles/houseOwnMap.css'), 'utf8');
+    const land = css.match(/\.own-map-fill \.own-map-land \{([^}]+)\}/)[1];
+    expect(land).toContain('background-color: var(--poster-green);');
+  });
+});
+
 describe('ownMapSea', () => {
   const place = { left: 0, top: 100, width: 560, height: 235 };
-  it('deepens above and under the map in a column, under it in a row', () => {
-    expect(ownMapSea(place, 'column')).toBe('linear-gradient(to bottom, var(--map-sea-deep), var(--map-sea-mid) 53px, var(--map-sea) 182px, var(--map-sea) 253px, var(--map-sea-mid) 382px, var(--map-sea-deep))');
-    expect(ownMapSea(place, 'row')).toBe('linear-gradient(to bottom, var(--map-sea) 253px, var(--map-sea-mid) 382px, var(--map-sea-deep))');
+  // The map page's mid blue round the map, not its light open sea (31 Dec 2026: "have a darker blue sea")
+  it('deepens above and under the map in a column, under it in a row, from the darker blue', () => {
+    expect(ownMapSea(place, 'column')).toBe('linear-gradient(to bottom, var(--map-sea-deep), var(--map-sea-mid) 124px, var(--map-sea-mid) 253px, var(--map-sea-deep) 429px)');
+    expect(ownMapSea(place, 'row')).toBe('linear-gradient(to bottom, var(--map-sea-mid) 253px, var(--map-sea-deep) 429px)');
+    expect(ownMapSea(place, 'row')).not.toMatch(/var\(--map-sea\)/);
   });
 
   it('deepens beside the map in a strip and a slim one', () => {
-    expect(ownMapSea({ left: 12, top: 30, width: 344, height: 145 }, 'strip')).toBe('linear-gradient(to right, var(--map-sea) 253px, var(--map-sea-mid) 378px, var(--map-sea-deep))');
+    expect(ownMapSea({ left: 12, top: 30, width: 344, height: 145 }, 'strip')).toBe('linear-gradient(to right, var(--map-sea-mid) 253px, var(--map-sea-deep) 443px)');
     expect(ownMapSea({ left: 5, top: 5, width: 190, height: 80 }, 'slim')).toContain('to right');
   });
 

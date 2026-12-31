@@ -6,6 +6,7 @@ import { CONTACT_IMAGE_MAX_AGE_MS, UPLOAD_IMAGE_EXTENSIONS, mockUpload } from '.
 import { mockGiftView, mockOverview, mockReferralView } from '../adminOverview';
 import { signupFunnelRows, signupSourcesView } from '../signupSources';
 import { mockPriceNumbers } from '../priceNumbers';
+import { STAFF_MESSAGES, staffRefusal } from '../staffAccounts';
 import { clamp } from '../../../utils/functions/numbers.js';
 import { tidyEmail } from '../../../utils/functions/email.js';
 
@@ -85,9 +86,11 @@ export function registerAdminRoutes() {
     const user = getDb().users.find((u) => u.id === body.userId);
     if (!user) return fail(404, 'User not found.');
     if (user.id === me().id) return fail(403, 'You cannot change your own role.');
-    if (user.role === 'DEVELOPER' && me().role !== 'DEVELOPER') return fail(403, 'Only a developer can manage developer accounts.');
+    const refusal = staffRefusal(user, me());
+    if (refusal) return fail(403, refusal);
     if (!['USER', 'ADMIN', 'DEVELOPER'].includes(body.newRole)) return fail(400, 'Unknown role.');
     if (body.newRole === 'DEVELOPER' && me().role !== 'DEVELOPER') return fail(403, 'Only a developer can grant developer.');
+    if (body.newRole === 'ADMIN' && me().role !== 'DEVELOPER') return fail(403, STAFF_MESSAGES.adminRoleRestricted);
     user.role = body.newRole;
     return ok({ user: adminUser(user) });
   });
@@ -97,7 +100,8 @@ export function registerAdminRoutes() {
       const user = getDb().users.find((u) => u.id === params.userId);
       if (!user) return fail(404, 'User not found.');
       if (user.id === me().id) return fail(403, 'You cannot change your own status.');
-      if (user.role === 'DEVELOPER' && me().role !== 'DEVELOPER') return fail(403, 'Only a developer can manage developer accounts.');
+      const refusal = staffRefusal(user, me());
+      if (refusal) return fail(403, refusal);
       user.isActive = isActive;
       return ok({ user: adminUser(user) });
     });
@@ -105,9 +109,8 @@ export function registerAdminRoutes() {
   route('DELETE', '/api/users/admin/delete-user-by-id/:userId', ({ params }) => {
     if (!isAdmin()) return forbidden();
     if (params.userId === me().id) return fail(403, 'You cannot delete yourself.');
-    if (getDb().users.find((u) => u.id === params.userId)?.role === 'DEVELOPER' && me().role !== 'DEVELOPER') {
-      return fail(403, 'Only a developer can manage developer accounts.');
-    }
+    const refusal = staffRefusal(getDb().users.find((u) => u.id === params.userId), me());
+    if (refusal) return fail(403, refusal);
     getDb().users = getDb().users.filter((u) => u.id !== params.userId);
     return ok({ message: 'User deleted.' });
   });

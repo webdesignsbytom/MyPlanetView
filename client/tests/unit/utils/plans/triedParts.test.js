@@ -11,18 +11,18 @@ describe('partForPath', () => {
     expect(partForPath('/maps/m1/passport')).toBe('passport');
     expect(partForPath('/bucket-list')).toBe('bucketList');
     expect(partForPath('/maps/m1/bucket-list/')).toBe('bucketList');
-    expect(partForPath('/scrapbook')).toBe('scrapbook');
-    expect(partForPath('/maps/m1/scrapbook')).toBe('scrapbook');
     expect(partForPath('/trips')).toBe('trips');
     expect(partForPath('/maps/m1/trips')).toBe('trips');
     expect(partForPath('/trips/t1')).toBe('trips');
-    expect(partForPath('/import')).toBe('import');
   });
 
   it('counts no other page, and never someone else’s through a share link', () => {
     expect(partForPath('/shared/ABCD-EFGH-JKLM/passport')).toBeNull();
     expect(partForPath('/map')).toBeNull();
     expect(partForPath('/pricing')).toBeNull();
+    // No house card offers the scrapbook or the import (31 Dec 2026)
+    expect(partForPath('/maps/m1/scrapbook')).toBeNull();
+    expect(partForPath('/import')).toBeNull();
     expect(partForPath('/maps/m1')).toBeNull();
     expect(partForPath('')).toBeNull();
     expect(partForPath(undefined)).toBeNull();
@@ -34,24 +34,24 @@ describe('the record in this browser', () => {
     expect(readTriedParts()).toEqual(new Set());
     markTriedPart('passport');
     markTriedPart('passport');
-    markTriedPath('/maps/m1/scrapbook');
+    markTriedPath('/maps/m1/trips');
     markTriedPath('/pricing');
-    expect(readTriedParts()).toEqual(new Set(['passport', 'scrapbook']));
-    expect(JSON.parse(localStorage.getItem(TRIED_PARTS_KEY))).toEqual(['passport', 'scrapbook']);
+    expect(readTriedParts()).toEqual(new Set(['passport', 'trips']));
+    expect(JSON.parse(localStorage.getItem(TRIED_PARTS_KEY))).toEqual(['passport', 'trips']);
   });
 
   it('keeps only the parts it knows, and reads a broken record as empty', () => {
     markTriedPart('shop');
     expect(localStorage.getItem(TRIED_PARTS_KEY)).toBeNull();
-    localStorage.setItem(TRIED_PARTS_KEY, JSON.stringify(['import', 'nonsense']));
-    expect(readTriedParts()).toEqual(new Set(['import']));
+    localStorage.setItem(TRIED_PARTS_KEY, JSON.stringify(['trips', 'import', 'nonsense']));
+    expect(readTriedParts()).toEqual(new Set(['trips']));
     localStorage.setItem(TRIED_PARTS_KEY, '{not json');
     expect(readTriedParts()).toEqual(new Set());
     localStorage.setItem(TRIED_PARTS_KEY, '"passport"');
     expect(readTriedParts()).toEqual(new Set());
   });
 
-  it('lists the five parts the house cards offer to try', () => {
-    expect(TRIED_PARTS).toEqual(['passport', 'bucketList', 'scrapbook', 'trips', 'import']);
+  it('lists the three parts the house cards offer to try', () => {
+    expect(TRIED_PARTS).toEqual(['passport', 'bucketList', 'trips']);
   });
 });

@@ -28,6 +28,10 @@ client/test-results-*
 client/playwright-report
 client/playwright/.cache
 
+# Test coverage reports (npm run test:coverage)
+client/coverage
+server/coverage
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

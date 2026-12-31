@@ -25,7 +25,7 @@ const opened = (page) => page.locator('[data-sight-entry]');
 // The page open, a landmark's or a country's
 const openPage = (page) => page.locator('[data-sight-entry], [data-country-page]');
 const at = (page) => page.locator('[data-scrapbook-at]');
-// The grey sheets in their own folder (houseCards/ has a scrapbook-480 picture, its module asked for wherever the viewer's advert can show)
+// The grey sheets, in their own folder
 const SHEET = /\/scrapbook\/scrapbook-\d+\.(avif|webp)/;
 // The page's first cards drawn: on the dev server its code (the models' list, the world's outlines,
 // the posters') comes as many files, which took 7.6 s alone and past 10 with four tests at once

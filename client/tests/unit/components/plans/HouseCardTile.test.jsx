@@ -56,7 +56,7 @@ describe('HouseCardTile', () => {
     expect(linkOf('yearly').getAttribute('data-house-look')).toBe('cream');
     expect(linkOf('trial').getAttribute('data-house-look')).toBe('admit');
     expect(linkOf('gift').getAttribute('data-house-look')).toBe('navy');
-    for (const key of ['shopMug', 'dailyGame', 'import', 'ownMap']) {
+    for (const key of ['shopMug', 'dailyGame', 'trips', 'ownMap']) {
       const banner = linkOf(key);
       expect(banner.hasAttribute('data-house-look')).toBe(false);
       expect(banner.querySelector('[data-house-picture]')).not.toBeNull();
@@ -78,10 +78,10 @@ describe('HouseCardTile', () => {
 
   // 31 Dec 2026, the user: "i cant have every set the same"
   it('fills its box with each feature\'s own look', () => {
-    const looks = { scrapbook: 'house-scrap', dailyGame: 'game-fill', compare: 'showdown-fill', challenges: 'challenge-fill', passport: 'passport-fill', bucketList: 'house-bucket', trips: 'trip-fill', import: 'import-fill', ownMap: 'own-map-fill' };
+    const looks = { dailyGame: 'game-fill', challenges: 'challenge-fill', passport: 'passport-fill', bucketList: 'house-bucket', trips: 'trip-fill', ownMap: 'own-map-fill' };
     for (const [key, look] of Object.entries(looks)) expect(linkOf(key, { fill: true }).className).toContain(look);
     // Not filling a box, each keeps its own look
-    expect(linkOf('compare').className).not.toContain('showdown-fill');
+    expect(linkOf('challenges').className).not.toContain('challenge-fill');
   });
 
   // 31 Dec 2026, the user's wish: the shop's adverts fit every box, as the gift's

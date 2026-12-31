@@ -78,9 +78,17 @@ jobs:
       # site blank). The build's checks below use the lists this step fetched.
       - name: Ad blockers block none of the site's addresses
         run: node scripts/check-blocker-names.mjs --refresh --require-lists
-      # The client's unit tests (tests/unit: utils, hooks, the API layer, the mock, components)
+      # The client's unit tests (tests/unit: utils, hooks, the API layer, the mock, components),
+      # measuring the lines of src/ they run: the totals are at the end of this step's log, the
+      # report is the client-coverage download
       - name: Unit tests
-        run: npm run test:unit
+        run: npm run test:coverage
+      - name: Keep the coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-coverage
+          path: client/coverage/
+          retention-days: 7
       - name: Install Chromium (for the pre-render)
         # The runner image lists Microsoft's package mirror, which answered 403 on 17 Dec 2026 and
         # failed apt-get update; nothing here needs it, so it goes before the install
@@ -208,7 +216,9 @@ jobs:
       - name: Lint
         run: npm run lint
       # The unit tests with the settings they always had (a placeholder database, NODE_ENV test,
-      # no buckets): the integration tests' storage and direct-database settings taken away
+      # no buckets): the integration tests' storage and direct-database settings taken away. They
+      # measure the lines of src/ they run: totals at the end of the log, the report the
+      # server-coverage download
       - name: Vitest (unit)
         env:
           NODE_ENV: test
@@ -216,7 +226,13 @@ jobs:
         run: >-
           env -u DIRECT_DATABASE_URL -u STORAGE_ENDPOINT -u STORAGE_REGION -u STORAGE_BUCKET
           -u STORAGE_ACCESS_KEY -u STORAGE_SECRET_KEY -u STORAGE_PRIVATE_BUCKET
-          npm test
+          npm run test:coverage
+      - name: Keep the coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-coverage
+          path: server/coverage/
+          retention-days: 7
       - name: Migrate the test database
         run: npx prisma migrate deploy
       # The migrations make exactly the schema: a change to schema.prisma with no migration

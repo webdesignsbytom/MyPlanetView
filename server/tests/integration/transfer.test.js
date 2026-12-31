@@ -116,12 +116,18 @@ describe('an admin transfers a map', () => {
     expect((await move({ mapId: map.id, toEmail: gone.email })).status).toBe(400);
     expect((await move({ mapId: '00000000-0000-4000-8000-000000000000', toEmail: heir.email })).status).toBe(404);
     // The admin rules (19 Nov 2026, the audit): never to an unverified account or the admin's
-    // own, and a developer's map only by a developer
+    // own, and a staff member's map (a developer's, and since 31 Dec 2026 another admin's) only
+    // by a developer
     expect((await move({ mapId: map.id, toEmail: unverified.email })).status).toBe(400);
     expect((await move({ mapId: map.id, toEmail: admin.email })).status).toBe(403);
     await prisma.user.update({ where: { id: gone.user.id }, data: { role: 'DEVELOPER' } });
     expect((await move({ mapId: map.id, toEmail: heir.email })).status).toBe(403);
+    await prisma.user.update({ where: { id: gone.user.id }, data: { role: 'ADMIN' } });
+    const adminsMap = await move({ mapId: map.id, toEmail: heir.email });
+    expect(adminsMap.status).toBe(403);
+    expect(adminsMap.body.message).toBe('Only a developer can manage admin accounts.');
     await prisma.user.update({ where: { id: gone.user.id }, data: { role: 'USER' } });
+    expect((await prisma.travelMap.findUniqueOrThrow({ where: { id: map.id } })).ownerId).toBe(gone.user.id);
 
     const res = await move({ mapId: map.id, toEmail: heir.email.toUpperCase(), keepOldOwnerAsEditor: true });
     expect(res.status).toBe(200);

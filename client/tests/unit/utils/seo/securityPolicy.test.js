@@ -49,4 +49,14 @@ describe('the security policy', () => {
       expect(sources).not.toMatch(/\*\.(eu\.)?r2\.cloudflarestorage\.com/);
     }
   });
+
+  // Row 17 of docs/design/SECURITY-BASELINE.md (31 Dec 2026): no script made from a string (eval, new Function,
+  // WebAssembly from bytes) in the policy, or in any other header the file sets or edits
+  it('lets no script be made from a string: no unsafe-eval anywhere', () => {
+    expect(apachePolicy['script-src']).toBeTruthy();
+    for (const sources of Object.values(apachePolicy)) {
+      expect(sources).not.toMatch(/unsafe-eval/);
+    }
+    expect(HTACCESS).not.toMatch(/unsafe-eval/);
+  });
 });

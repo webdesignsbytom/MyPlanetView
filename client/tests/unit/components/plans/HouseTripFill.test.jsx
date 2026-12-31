@@ -126,6 +126,10 @@ describe('HouseTripFill', () => {
     const link = ad(row.container);
     expect(link.children[1]).toBe(cardOf(row.container));
     expect(link.children[2].hasAttribute('data-fill-picture')).toBe(true);
+    // The card as tall as its words, on the map, never the box's full height; the wider part, for the route
+    expect(cardOf(row.container).className).toContain('self-center');
+    expect(cardOf(row.container).className).toContain('max-h-full');
+    expect(link.style.gridTemplateColumns).toMatch(/^minmax\(0px?, 1\.2fr\) minmax\(\d+px, 0\.8fr\)$/);
     expect(row.container.querySelector('[data-house-trip-route]')).not.toBeNull();
     row.unmount();
 
@@ -248,9 +252,9 @@ describe('HouseCardTile filling a box with the trips card', () => {
     expect(banner.container.querySelector('a[data-house-look="trip"]')).toBeNull();
   });
 
-  // 31 Dec 2026, the user: "yes the looks work for me"
-  it('is dealt into the boxes', () => {
-    expect(HOUSE_FILL_CARDS).toContain('trips');
+  // 31 Dec 2026, the user: "we only had finished designs for the adverts that were in the main folder"
+  it('isn’t dealt into the boxes until the user says', () => {
+    expect(HOUSE_FILL_CARDS).not.toContain('trips');
   });
 });
 

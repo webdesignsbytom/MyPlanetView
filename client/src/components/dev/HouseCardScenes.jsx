@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 // Icons
-import { FaCheck, FaFileArchive, FaGlobeAmericas, FaPlay, FaQuestion, FaStar, FaTrophy } from 'react-icons/fa';
+import { FaCheck, FaGlobeAmericas, FaPlay, FaQuestion, FaStar, FaTrophy } from 'react-icons/fa';
 // Components
 import PlaneArrow from '@/components/common/PlaneArrow';
 import PostageStamp from '@/components/scrapbook/art/PostageStamp';
@@ -32,7 +32,6 @@ import '@/styles/scrapbook.css';
 // number or a word on a stamp.
 
 const NAVY = 'bg-linear-to-br from-atlas-panel to-atlas-deep';
-const PAPER = 'bg-paper-cream';
 
 /** A scene's square, `data-house-scene` its card's key. */
 function Scene({ id, tone = NAVY, children }) {
@@ -146,11 +145,6 @@ function ListLine({ done, children }) {
   );
 }
 
-/** A strip of tape holding a print on the scrapbook scene. */
-function Tape({ className = '' }) {
-  return <span className={`absolute h-7 w-24 bg-photo-white/70 shadow-lift-sm ${className}`} />;
-}
-
 /** Every advert's scene, by its card's key, given the shop's catalogue (for the products' print files). */
 function scenesFor(catalogue) {
   return {
@@ -246,19 +240,6 @@ function scenesFor(catalogue) {
         </span>
       </Scene>
     ),
-    compare: (
-      <Scene id='compare'>
-        <span className='absolute left-6 top-24 grid h-60 w-48 -rotate-6 overflow-hidden rounded-xl border-4 border-photo-white shadow-lift'>
-          <img src={mapSample} alt='' className='h-full w-full object-cover object-left' />
-        </span>
-        <span className='absolute right-6 top-24 grid h-60 w-48 rotate-6 overflow-hidden rounded-xl border-4 border-photo-white shadow-lift'>
-          <img src={mapSample} alt='' className='h-full w-full object-cover object-right' />
-        </span>
-        <span className='absolute left-1/2 top-44 grid size-28 -translate-x-1/2 place-items-center rounded-full border-[6px] border-double border-atlas-gold bg-atlas-deep font-atlas text-5xl font-bold text-atlas-gold shadow-lift'>
-          vs
-        </span>
-      </Scene>
-    ),
     challenges: (
       <Scene id='challenges'>
         <FaTrophy className='absolute left-1/2 top-16 size-60 -translate-x-1/2 text-atlas-gold drop-shadow-xl' />
@@ -300,19 +281,6 @@ function scenesFor(catalogue) {
         <img src={tajMahalModel} alt='' className='absolute right-2 top-4 size-32 object-contain' />
       </Scene>
     ),
-    scrapbook: (
-      <Scene id='scrapbook' tone={PAPER}>
-        <Print src={louvre} tilt='-rotate-6' className='left-8 top-10 h-40 w-52' />
-        <Tape className='left-24 top-6 -rotate-6' />
-        <Print src={santorini} tilt='rotate-6' className='right-8 top-28 h-40 w-52' />
-        <Tape className='right-24 top-24 rotate-12' />
-        <Print src={alhambra} tilt='-rotate-3' className='bottom-8 left-20 h-44 w-36' />
-        <Tape className='bottom-48 left-24 rotate-3' />
-        <span className='absolute bottom-10 right-12 w-28 rotate-6'>
-          <PostageStamp code='ES' loading='eager' />
-        </span>
-      </Scene>
-    ),
     trips: (
       <Scene id='trips'>
         <img src={mapSample} alt='' className='absolute inset-0 h-full w-full scale-150 object-cover opacity-80' />
@@ -322,18 +290,6 @@ function scenesFor(catalogue) {
           <span className='text-sm uppercase tracking-[0.3em]'>days to go</span>
         </span>
         <img src={greatWallModel} alt='' className='absolute right-4 top-6 size-36 object-contain' />
-      </Scene>
-    ),
-    import: (
-      <Scene id='import'>
-        <span className='absolute left-8 top-28 grid size-36 place-items-center rounded-2xl border-2 border-atlas-gold-muted bg-atlas-raised text-7xl text-atlas-cream shadow-lift'>
-          <FaFileArchive />
-        </span>
-        <Print src={santorini} tilt='-rotate-6' className='bottom-12 left-6 h-28 w-36' />
-        <FlightPath className='left-36 top-20 h-28 w-40' />
-        <span className='absolute right-8 top-40 grid h-56 w-52 rotate-3 overflow-hidden rounded-xl border-4 border-photo-white shadow-lift'>
-          <img src={mapSample} alt='' className='h-full w-full object-cover' />
-        </span>
       </Scene>
     ),
   };

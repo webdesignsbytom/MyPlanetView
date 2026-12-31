@@ -5,7 +5,6 @@ import useSeenOnce from '@/hooks/useSeenOnce';
 import useBoxSize from '@/hooks/useBoxSize';
 // Components
 import PlaneArrow from '@/components/common/PlaneArrow';
-import MapGridLines from '@/components/map/MapGridLines';
 import { StarBadgeIcon } from '@/components/map/StarBadge';
 // Utils
 import { trackHouseCardChosen, trackHouseCardShown } from '@/utils/analytics/siteActions';
@@ -15,10 +14,11 @@ import {
   OWN_MAP_DROPS,
   OWN_MAP_GROUPS,
   OWN_MAP_PHOTOS,
-  OWN_MAP_VIEW,
   OWN_MAP_VISITED,
   ownMapPhotoWidth,
+  ownMapFill,
   ownMapPlace,
+  ownMapShade,
   ownMapRoomMin,
   ownMapSea,
   ownMapShows,
@@ -26,11 +26,15 @@ import {
   ownMapStarSize,
 } from '@/utils/plans/houseOwnMap';
 import { PHOTO_FRAME } from '@/utils/photos/photoTile';
-// Pictures: three of the advert photos (credited in utils/home/destinations.js)
+// Pictures: five of the advert photos (credited in utils/home/destinations.js)
 import photo250Webp from '@/assets/houseCards/photos/250-300.webp';
 import photo250Avif from '@/assets/houseCards/photos/250-300.avif';
 import photo504Webp from '@/assets/houseCards/photos/504-300.webp';
 import photo504Avif from '@/assets/houseCards/photos/504-300.avif';
+import photo740Webp from '@/assets/houseCards/photos/740-300.webp';
+import photo740Avif from '@/assets/houseCards/photos/740-300.avif';
+import photo484Webp from '@/assets/houseCards/photos/484-300.webp';
+import photo484Avif from '@/assets/houseCards/photos/484-300.avif';
 import photo818Webp from '@/assets/houseCards/photos/818-300.webp';
 import photo818Avif from '@/assets/houseCards/photos/818-300.avif';
 // Styles
@@ -39,6 +43,8 @@ import '@/styles/houseOwnMap.css';
 const PHOTO_FILES = Object.freeze({
   250: Object.freeze({ webp: photo250Webp, avif: photo250Avif }),
   504: Object.freeze({ webp: photo504Webp, avif: photo504Avif }),
+  740: Object.freeze({ webp: photo740Webp, avif: photo740Avif }),
+  484: Object.freeze({ webp: photo484Webp, avif: photo484Avif }),
   818: Object.freeze({ webp: photo818Webp, avif: photo818Avif }),
 });
 
@@ -48,9 +54,10 @@ const SIDE_LINE =
 
 /**
  * The example map, drawn as the home page draws its world (styles/houseOwnMap.css): the land, the
- * example's countries coloured in, their edges and the map's grid, each been-to country's star (the
- * map's own, StarBadgeIcon) and three travel photos beside their countries, each where it's big
- * enough to see. `place` is its box, in the advert's pixels.
+ * example's countries coloured in, their edges (no grid: 31 Dec 2026, the user: "dont have all the
+ * grid lines in here"), each been-to country's star (the map's own, StarBadgeIcon) and five travel
+ * photos beside their countries, each where it's big enough to see. `place` is its box, in the
+ * advert's pixels.
  */
 function OwnMapDrawing({ place }) {
   const star = ownMapStarSize(place.width);
@@ -64,9 +71,6 @@ function OwnMapDrawing({ place }) {
       <span className='own-map-shelves'>
         <span className='own-map-layer own-map-shelf' />
       </span>
-      <svg viewBox={`${OWN_MAP_VIEW.x} ${OWN_MAP_VIEW.y} ${OWN_MAP_VIEW.width} ${OWN_MAP_VIEW.height}`} preserveAspectRatio='none' overflow='visible' className='absolute inset-0 size-full' data-own-map-grid=''>
-        <MapGridLines showLabels={false} zoom={1} showAntarctica={false} />
-      </svg>
       <span className='own-map-layer own-map-land' />
       {OWN_MAP_GROUPS.map((group) => (
         <span key={group} className={`own-map-layer own-map-visit-${group}`} data-own-map-visited={group} />
@@ -193,7 +197,12 @@ function HouseOwnMapFill({ cardKey, to, label, hook, info, cta, points = [], onO
     const box = node.getBoundingClientRect();
     const at = roomRef.current?.getBoundingClientRect();
     if (!at) return;
-    const next = { left: Math.round(at.left - box.left), top: Math.round(at.top - box.top), width: Math.round(at.width), height: Math.round(at.height) };
+    // A row's map may run from the box's top and edges, over the padding, down to the words: as
+    // wide as it can be (31 Dec 2026, the user: "have the map as wide as possible")
+    const next =
+      layout === 'row'
+        ? { left: 0, top: 0, width: Math.round(box.width), height: Math.round(at.bottom - box.top) }
+        : { left: Math.round(at.left - box.left), top: Math.round(at.top - box.top), width: Math.round(at.width), height: Math.round(at.height) };
     if (level < drops.length && ownMapPlace(next, stacked ? boxWidth : next.width).height < ownMapRoomMin(scale, layout)) {
       setFit({ ...now, level: level + 1 });
       return;
@@ -273,12 +282,14 @@ function HouseOwnMapFill({ cardKey, to, label, hook, info, cta, points = [], onO
     );
   } else if (layout === 'row') {
     // The map across the top, the words under it: the hook and what it is left, the lines of what
-    // the site does and the button right
+    // the site does and the button right. The map's room is all the box over the words, so the
+    // world runs edge to edge as soon as it's tall enough (31 Dec 2026, the user: "have the map as
+    // wide as possible")
     face = (
       <span
         ref={faceRef}
-        className='own-map-pad grid min-h-0 content-evenly gap-[calc(var(--fill-s)*0.9rem)] overflow-hidden'
-        style={{ gridTemplateRows: `minmax(0,${cap}px) auto` }}
+        className='own-map-pad grid min-h-0 gap-[calc(var(--fill-s)*0.9rem)] overflow-hidden'
+        style={{ gridTemplateRows: 'minmax(0,1fr) auto' }}
         data-own-map-face=''
       >
         {roomPart}
@@ -314,7 +325,10 @@ function HouseOwnMapFill({ cardKey, to, label, hook, info, cta, points = [], onO
     );
   }
 
-  const place = room ? ownMapPlace(room, widest(room)) : null;
+  // A row's map fills the box, behind the words, on a shade where they lie on it (31 Dec 2026, the
+  // user: "have the map fill the container")
+  const filled = layout === 'row' && size && room;
+  const place = room ? (filled ? ownMapFill(size) : ownMapPlace(room, widest(room))) : null;
   return (
     <Link
       ref={ref}
@@ -329,11 +343,12 @@ function HouseOwnMapFill({ cardKey, to, label, hook, info, cta, points = [], onO
       data-fill-layout={frame ? layout : undefined}
       data-fill-level={level}
       data-fill-tight={tight ? '' : undefined}
-      className={`own-map-fill relative isolate grid size-full overflow-hidden bg-map-sea font-atlas text-map-sea-ink ${layout === 'slim' ? 'p-[calc(var(--fill-s)*0.3rem)]' : 'p-[calc(var(--fill-s)*0.75rem)]'} ${frame ? '' : 'invisible'}`}
-      style={{ '--fill-s': frame?.scale ?? 1 }}
+      className={`own-map-fill relative isolate grid size-full overflow-hidden font-atlas text-map-sea-ink ${layout === 'slim' ? 'p-[calc(var(--fill-s)*0.3rem)]' : 'p-[calc(var(--fill-s)*0.75rem)]'} ${frame ? '' : 'invisible'}`}
+      style={{ '--fill-s': frame?.scale ?? 1, backgroundColor: 'var(--map-sea-mid)' }}
     >
       <span aria-hidden='true' className='pointer-events-none absolute inset-0 -z-[1] overflow-hidden' style={place ? { backgroundImage: ownMapSea(place, layout) } : undefined} data-own-map-sea=''>
         {place ? <OwnMapDrawing place={place} /> : null}
+        {filled ? <span className='absolute inset-0' style={{ backgroundImage: ownMapShade(room.height, size.height) }} data-own-map-shade='' /> : null}
       </span>
       <span aria-hidden='true' className='grid min-h-0'>
         {face}

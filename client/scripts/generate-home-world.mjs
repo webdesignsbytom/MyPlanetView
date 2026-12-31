@@ -10,7 +10,7 @@
 // a few more the user named, in seven groups, one picture each, which the page fills with the map's
 // visited colours (--map-visit-1 to 7), no two neighbours alike.
 //
-//   node scripts/generate-home-world.mjs          writes src/assets/home/world-land.svg, world-edges.svg and world-visit-1.svg to 7
+//   node scripts/generate-home-world.mjs          writes src/assets/home/world-land.svg, world-edges.svg, world-visit-1.svg to 7 and own-map-visit-6.svg
 //   node scripts/generate-home-world.mjs --check  fails if any is out of date
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -102,6 +102,11 @@ export const HOME_VISITED = [
   [],
   ['AO'],
 ];
+// One more for the "make a map like this of your own" advert alone (components/plans/
+// HouseOwnMapFill.jsx; 31 Dec 2026, the user: "have a couple more photos"): Mexico, beside its
+// Chichén Itzá photo, in the lavender the home page leaves unused (--map-visit-6), as
+// own-map-visit-6.svg; the home page doesn't draw it
+export const OWN_MAP_MORE_VISITED = ['MX'];
 
 function landPath(only = null) {
   const rings = [];
@@ -127,6 +132,7 @@ const files = {
   // The edges a fine line at any size (the page draws it 1.25 pixels wide)
   'world-edges.svg': svg(`<path d="${d}" fill="none" stroke="black" stroke-width="1.25" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`),
   ...Object.fromEntries(HOME_VISITED.flatMap((codes, i) => (codes.length ? [[`world-visit-${i + 1}.svg`, svg(`<path d="${landPath(codes)}"/>`)]] : []))),
+  'own-map-visit-6.svg': svg(`<path d="${landPath(OWN_MAP_MORE_VISITED)}"/>`),
 };
 
 if (process.argv.includes('--check')) {

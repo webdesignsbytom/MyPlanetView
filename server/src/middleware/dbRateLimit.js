@@ -78,6 +78,10 @@ export const createDbRateLimiter = ({ name, windowMs, max, keyFor = (req) => cli
     return sendMessageResponse(res, 429, TOO_MANY_REQUESTS_MESSAGE);
   };
 
+/** Forget one count now (a sign-in that opens a session clears its address's). Fails quietly. */
+export const clearSharedLimit = (key) =>
+  prisma.rateLimit.deleteMany({ where: { key } }).catch(() => undefined);
+
 /** Remove finished windows (run by the daily clean-up cron). */
 export const deleteExpiredRateLimits = () =>
   prisma.rateLimit.deleteMany({ where: { resetAt: { lt: new Date() } } });

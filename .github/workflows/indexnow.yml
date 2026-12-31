@@ -1,4 +1,4 @@
-# IndexNow (the SEO playbook's A2; docs/audits/AUDIT-2026-11-26.md, D1): every Monday the live site's
+# IndexNow (the SEO playbook's A2): every Monday the live site's
 # pages changed in the last 8 days (its sitemap's lastmod) go to Bing and the other IndexNow
 # engines (client/scripts/indexnow.mjs). Until the domain is live it notes that and stops, so it
 # starts working by itself at launch. Run it by hand after a deploy (Actions, "IndexNow", Run

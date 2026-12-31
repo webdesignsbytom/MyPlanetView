@@ -44,10 +44,12 @@ describe('the admin routes', () => {
     }
   });
 
-  it("keep an admin's delete to the admin rules: not yourself, not a developer, not nobody", async () => {
+  it("keep an admin's delete to the admin rules: not yourself, no staff, not nobody", async () => {
     const admin = await signUp('Deleting admin');
+    const otherAdmin = await signUp('Kept admin');
     const developer = await signUp('Kept developer');
     await prisma.user.update({ where: { id: admin.user.id }, data: { role: 'ADMIN' } });
+    await prisma.user.update({ where: { id: otherAdmin.user.id }, data: { role: 'ADMIN' } });
     await prisma.user.update({ where: { id: developer.user.id }, data: { role: 'DEVELOPER' } });
     const remove = (id) => admin.agent.delete(`/api/users/admin/delete-user-by-id/${id}`);
 
@@ -55,8 +57,13 @@ describe('the admin routes', () => {
     const keptDeveloper = await remove(developer.user.id);
     expect(keptDeveloper.status).toBe(403);
     expect(keptDeveloper.body.message).toBe('Only a developer can manage developer accounts.');
+    // Another admin's account is a developer's to delete (31 Dec 2026)
+    const keptAdmin = await remove(otherAdmin.user.id);
+    expect(keptAdmin.status).toBe(403);
+    expect(keptAdmin.body.message).toBe('Only a developer can manage admin accounts.');
     expect((await remove(NEVER_A_UUID)).status).toBe(404);
-    expect(await prisma.user.count({ where: { id: { in: [admin.user.id, developer.user.id] } } })).toBe(2);
+    const kept = [admin.user.id, otherAdmin.user.id, developer.user.id];
+    expect(await prisma.user.count({ where: { id: { in: kept } } })).toBe(3);
   });
 });
 

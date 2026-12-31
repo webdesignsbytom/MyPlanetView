@@ -57,6 +57,18 @@ describe('the home page’s faint world', () => {
     expect(new Set(groups.flat()).size).toBe(groups.flat().length);
   });
 
+  // Mexico for the own-map advert alone (31 Dec 2026, the user: "have a couple more photos"), in the
+  // lavender the home page leaves unused
+  it('has the own-map advert’s one more country, Mexico, a picture of its own', () => {
+    const land = picture('world-land.svg').match(/ d="([^"]+)"/)[1];
+    const svg = picture('own-map-visit-6.svg');
+    expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 10 2000 840"><path d="M/);
+    expect(svg.length).toBeLessThan(4 * 1024);
+    for (const ring of svg.match(/ d="([^"]+)"/)[1].match(/M[^M]+/g)) expect(land.includes(ring)).toBe(true);
+    const script = fs.readFileSync(path.join(CLIENT, 'scripts/generate-home-world.mjs'), 'utf8');
+    expect(script).toContain("export const OWN_MAP_MORE_VISITED = ['MX'];");
+  });
+
   // The shapes are 700 KB; a background needs far less (each about 53 KB, 20 KB sent)
   it('stays small', () => {
     for (const name of ['world-land.svg', 'world-edges.svg']) expect(picture(name).length, name).toBeLessThan(70 * 1024);

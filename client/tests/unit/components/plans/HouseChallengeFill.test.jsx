@@ -247,8 +247,8 @@ describe('HouseCardTile filling a box with the challenges advert', () => {
     expect(banner.querySelector('[data-house-picture]')).not.toBeNull();
   });
 
-  // 31 Dec 2026, the user: "yes the looks work for me"
-  it('is dealt into the boxes', () => {
+  // 31 Dec 2026, the user, of its big mock-up: "just implement these two"
+  it('is dealt into the boxes, a finished design', () => {
     expect(HOUSE_FILL_CARDS).toContain('challenges');
   });
 });

@@ -73,14 +73,25 @@ describe('the admin users page', () => {
     expect((await get('/api/users/admin/get-all-users')).data.users.some((u) => 'password' in u)).toBe(false);
   });
 
-  it('changes another account’s role, never their own, and only a developer makes or manages a developer', async () => {
+  it('changes another account’s role, never their own, and only a developer makes or manages staff', async () => {
     as('ADMIN');
-    expect((await patch('/api/users/admin/change-user-role', { userId: ALEX, newRole: 'ADMIN' })).data.user.role).toBe('ADMIN');
+    // An admin manages members only (31 Dec 2026, as the server)
+    const make = await patch('/api/users/admin/change-user-role', { userId: ALEX, newRole: 'ADMIN' });
+    expect(make.status).toBe(403);
+    expect(make.message).toBe('Only a developer can make someone an admin.');
+    expect(db().users.find((u) => u.id === ALEX).role).toBe('USER');
+    const otherAdmin = await patch('/api/users/admin/change-user-role', { userId: 'mock-admin', newRole: 'USER' });
+    expect(otherAdmin.status).toBe(403);
+    expect(otherAdmin.message).toBe('Only a developer can manage admin accounts.');
+    expect((await patch('/api/users/admin/deactivate-user/mock-admin')).message).toBe('Only a developer can manage admin accounts.');
+    expect((await del('/api/users/admin/delete-user-by-id/mock-admin')).status).toBe(403);
+    expect(db().users.find((u) => u.id === 'mock-admin')).toMatchObject({ role: 'ADMIN', isActive: true });
     expect((await patch('/api/users/admin/change-user-role', { userId: USER, newRole: 'USER' })).status).toBe(403);
     expect((await patch('/api/users/admin/change-user-role', { userId: ALEX, newRole: 'KING' })).status).toBe(400);
     expect((await patch('/api/users/admin/change-user-role', { userId: ALEX, newRole: 'DEVELOPER' })).status).toBe(403);
     expect((await patch('/api/users/admin/change-user-role', { userId: 'nope', newRole: 'USER' })).status).toBe(404);
     as('DEVELOPER');
+    expect((await patch('/api/users/admin/change-user-role', { userId: ALEX, newRole: 'ADMIN' })).data.user.role).toBe('ADMIN');
     expect((await patch('/api/users/admin/change-user-role', { userId: ALEX, newRole: 'DEVELOPER' })).data.user.role).toBe('DEVELOPER');
     as('ADMIN');
     expect((await patch(`/api/users/admin/deactivate-user/${ALEX}`)).message).toBe('Only a developer can manage developer accounts.');

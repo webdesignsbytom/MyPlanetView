@@ -118,7 +118,7 @@ Not taken off yet:
 
 ## 4. Every way a member can pay
 
-Added 28 Dec 2026: what each kind of member pays, from the site's own rules (`server/src/utils/constants/plans.js` and docs/design/API.md). Pounds, before Stripe's fees (section 3). Which offers can be used together is in [PRICES-AND-OFFERS.md](PRICES-AND-OFFERS.md), section 7.
+Added 28 Dec 2026: what each kind of member pays, from the site's own rules (`server/src/utils/constants/plans.js` and docs/API.md). Pounds, before Stripe's fees (section 3). Which offers can be used together is in [PRICES-AND-OFFERS.md](PRICES-AND-OFFERS.md), section 7.
 
 How to read the next two tables:
 

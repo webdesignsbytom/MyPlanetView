@@ -31,7 +31,7 @@ import { readTriedParts } from '@/utils/plans/triedParts';
  *   (undefined while it's fetched: no offers until it's here; so it has no default, which
  *   would turn that undefined into null).
  * - `fill`: the slots are boxes our card fills (docs/adverts/PLACEMENTS.md), so only the cards
- *   drawn to fill one (houseCardCanFill: the plans, the deals and the features).
+ *   drawn to fill one (houseCardCanFill: the plans, the deals and the passport).
  * It waits for the offers and the founding offer's answer, so a card never swaps once drawn.
  */
 export default function useGalleryOffers({ every, slotKey, placement = 'GALLERY', country = null, plannedTrip, isOwner: ownerGiven, mapId = null, fill = false }) {

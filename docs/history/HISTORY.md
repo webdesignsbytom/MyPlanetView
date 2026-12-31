@@ -1,6 +1,6 @@
 # History: what's been built
 
-A short record of what the site has and when it came, so the user and Claude can get the picture cheaply. **Keep it short: a line or two a feature, and today's rules only.** The details go in [API.md](API.md) (how it works), [design/site-design.md](design/site-design.md) (the look and why) and [reference/CODEBASE-NOTES.md](reference/CODEBASE-NOTES.md) (files and tests). What's left is in [todo.md](todo.md) and [FEATURE-PLAN.md](FEATURE-PLAN.md).
+A short record of what the site has and when it came, so the user and Claude can get the picture cheaply. **Keep it short: a line or two a feature, and today's rules only.** The details go in [API.md](../API.md) (how it works), [design/site-design.md](../design/site-design.md) (the look and why) and [reference/CODEBASE-NOTES.md](../reference/CODEBASE-NOTES.md) (files and tests). What's left is in [todo.md](../todo.md) and [FEATURE-PLAN.md](../design/FEATURE-PLAN.md).
 
 Trimmed on 22 Dec 2026 (the user's wish): the first plans from Nov 2026 and the long build notes went, as most had changed since. Git has the old version. Done jobs keep their numbers ("JOBS.md job N").
 

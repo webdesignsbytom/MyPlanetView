@@ -16,8 +16,8 @@
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
 }
-/* The shelves: the land again, blurred, in a lighter sea under it (the map's sea depths, drawn
-   from the same picture as the land so nothing more loads) */
+/* The shelves: the land again, blurred, in the map's open sea under it, lighter than the darker
+   sea round it (the map's sea depths, drawn from the same picture as the land so nothing more loads) */
 .own-map-fill .own-map-shelves {
   position: absolute;
   inset: 0;
@@ -26,11 +26,13 @@
 }
 .own-map-fill .own-map-shelf {
   mask-image: url('../assets/home/world-land.svg');
-  background-color: color-mix(in srgb, var(--map-sea) 55%, var(--map-ice));
+  background-color: var(--map-sea);
 }
+/* The land not been to a dark green, not the map's cream (31 Dec 2026, the user: "change the
+   countries from white to a darker green") */
 .own-map-fill .own-map-land {
   mask-image: url('../assets/home/world-land.svg');
-  background-color: var(--map-land);
+  background-color: var(--poster-green);
 }
 .own-map-fill .own-map-visit-1 {
   mask-image: url('../assets/home/world-visit-1.svg');
@@ -52,6 +54,11 @@
   mask-image: url('../assets/home/world-visit-5.svg');
   background-color: var(--map-visit-5);
 }
+/* Mexico, the advert's own (scripts/generate-home-world.mjs OWN_MAP_MORE_VISITED) */
+.own-map-fill .own-map-visit-6 {
+  mask-image: url('../assets/home/own-map-visit-6.svg');
+  background-color: var(--map-visit-6);
+}
 .own-map-fill .own-map-visit-7 {
   mask-image: url('../assets/home/world-visit-7.svg');
   background-color: var(--map-visit-7);
@@ -59,10 +66,6 @@
 .own-map-fill .own-map-edges {
   mask-image: url('../assets/home/world-edges.svg');
   background-color: var(--map-land-edge);
-}
-/* The map's grid (components/map/MapGridLines.jsx), its lines as fine as the map page's at any size */
-.own-map-fill [data-own-map-grid] polyline {
-  vector-effect: non-scaling-stroke;
 }
 
 /* It's measured as it's laid out, so nothing in it may move a frame late (as houseTicket.css's

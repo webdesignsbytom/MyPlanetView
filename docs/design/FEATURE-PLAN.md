@@ -2,7 +2,7 @@
 
 What's still to build or decide: what's left of features already built, the ideas not built yet, the open decisions and the risks. An idea agreed becomes a job on [todo.md](../todo.md), with its plan there. When something here is built, its entry moves to [HISTORY.md](../history/HISTORY.md).
 
-Everything built is in [HISTORY.md](HISTORY.md): the build log, the plans and decisions the features were built from (the tiers, ads, the passport, moments, sharing links and the rest) and the ideas built. Code and docs that cite this file's old sections ("FEATURE-PLAN.md, "Ads by tier"") find them there under the same headings. How the site works now is [design/site-design.md](design/site-design.md) and [API.md](API.md); what to say about it, [business/SELLING-POINTS.md](business/SELLING-POINTS.md); the launch and the year after it, [launch/GO-LIVE.md](launch/GO-LIVE.md).
+Everything built is in [HISTORY.md](../history/HISTORY.md): the build log, the plans and decisions the features were built from (the tiers, ads, the passport, moments, sharing links and the rest) and the ideas built. Code and docs that cite this file's old sections ("FEATURE-PLAN.md, "Ads by tier"") find them there under the same headings. How the site works now is [design/site-design.md](site-design.md) and [API.md](../API.md); what to say about it, [business/SELLING-POINTS.md](../business/SELLING-POINTS.md); the launch and the year after it, [launch/GO-LIVE.md](../launch/GO-LIVE.md).
 
 ## Ideas not built yet
 

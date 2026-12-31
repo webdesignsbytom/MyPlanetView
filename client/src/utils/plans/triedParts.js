@@ -7,16 +7,14 @@ import { getStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
 export const TRIED_PARTS_KEY = 'mpv:triedParts';
 
 /** The parts a house card may offer to try, each with the pages that count as trying it. */
-export const TRIED_PARTS = Object.freeze(['passport', 'bucketList', 'scrapbook', 'trips', 'import']);
+export const TRIED_PARTS = Object.freeze(['passport', 'bucketList', 'trips']);
 
 // A map's own pages (never a share link's: someone else's passport isn't trying your own)
 const PART_PATHS = [
   ['passport', /^\/(maps\/[^/]+\/)?passport\/?$/],
   ['bucketList', /^\/(maps\/[^/]+\/)?bucket-list\/?$/],
-  ['scrapbook', /^\/(maps\/[^/]+\/)?scrapbook\/?$/],
   // The trips list, or a trip of one's own opened
   ['trips', /^\/((maps\/[^/]+\/)?trips|trips\/[^/]+)\/?$/],
-  ['import', /^\/import\/?$/],
 ];
 
 /** The part a page's address opens, or null. */

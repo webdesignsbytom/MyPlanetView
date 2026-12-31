@@ -10,7 +10,7 @@ import HouseCardTile from '@/components/plans/HouseCardTile';
 import { AuthContext } from '@/auth/AuthContext';
 import { trackHouseCardChosen } from '@/utils/analytics/siteActions';
 import { HOUSE_CARDS, HOUSE_FILL_CARDS, houseCardWords } from '@/utils/plans/houseCards';
-import { OWN_MAP_ASPECT, OWN_MAP_DROPS, OWN_MAP_GROUPS, OWN_MAP_PHOTOS, OWN_MAP_VISITED } from '@/utils/plans/houseOwnMap';
+import { OWN_MAP_ASPECT, OWN_MAP_DROPS, OWN_MAP_GROUPS, OWN_MAP_PHOTOS, OWN_MAP_VISITED, ownMapFill } from '@/utils/plans/houseOwnMap';
 
 vi.mock('@/utils/analytics/siteActions', () => ({ trackHouseCardChosen: vi.fn(), trackHouseCardShown: vi.fn() }));
 
@@ -59,17 +59,18 @@ describe('HouseOwnMapFill', () => {
     expect(link.getAttribute('aria-label')).toBe(words.label);
     expect(link.getAttribute('data-house-look')).toBe('map');
     expect(link.style.getPropertyValue('--fill-s')).toBe('1');
-    // Its own ground to the box's edges, the map page's sea, on light and dark pages alike: no card
+    // Its own ground to the box's edges, the map page's darker blue, on light and dark pages alike: no card
     expect(link.className).toContain('size-full');
-    expect(link.className).toContain('bg-map-sea');
+    expect(link.style.backgroundColor).toBe('var(--map-sea-mid)');
     expect(link.className).toContain('text-map-sea-ink');
     expect(link.querySelector('.atlas-card, .paper-aged, [data-house-stats]')).toBeNull();
-    // The map: the land, the home page's countries coloured in by group, every edge, the map's grid
+    // The map: the land, the home page's countries coloured in by group, every edge, and no grid
+    // (31 Dec 2026, the user: "dont have all the grid lines in here")
     const drawn = map(link);
     expect(drawn.querySelector('.own-map-land')).not.toBeNull();
     expect([...drawn.querySelectorAll('[data-own-map-visited]')].map((group) => Number(group.getAttribute('data-own-map-visited')))).toEqual(OWN_MAP_GROUPS);
     expect(drawn.querySelector('.own-map-edges')).not.toBeNull();
-    expect(drawn.querySelector('[data-own-map-grid] polyline')).not.toBeNull();
+    expect(drawn.querySelector('[data-own-map-grid], svg polyline')).toBeNull();
     // The whole world across the box, its stars on every country been to, the photos beside theirs
     expect(drawn.style.width).toBe('560px');
     expect(drawn.style.height).toBe(`${Math.round(560 / OWN_MAP_ASPECT)}px`);
@@ -110,7 +111,18 @@ describe('HouseOwnMapFill', () => {
     expect(words.querySelector('[data-fill-info]')).not.toBeNull();
     expect(side.querySelector('[data-own-map-points]')).not.toBeNull();
     expect(side.querySelector('[data-fill-cta]')).not.toBeNull();
-    expect(link.querySelector('[data-own-map-sea]').style.backgroundImage).toContain('linear-gradient(to bottom, var(--map-sea)');
+    expect(link.querySelector('[data-own-map-sea]').style.backgroundImage).toContain('linear-gradient(to bottom, var(--map-sea-mid)');
+    // The map's room all the box over the words (31 Dec 2026: "have the map as wide as possible"),
+    // and the map filling the box, behind the words, on a shade (the same day: "have the map fill
+    // the container")
+    expect(link.querySelector('[data-own-map-face]').style.gridTemplateRows).toBe('minmax(0px, 1fr) auto');
+    const drawn = map(link);
+    const fill = ownMapFill({ width: 980, height: 560 });
+    expect(drawn.style.left).toBe(`${fill.left}px`);
+    expect(drawn.style.top).toBe('0px');
+    expect(drawn.style.width).toBe(`${fill.width}px`);
+    expect(fill.width).toBeGreaterThan(980);
+    expect(link.querySelector('[data-own-map-shade]').style.backgroundImage).toContain('var(--map-sea-deep)');
   });
 
   it('fills a phone on its side as a strip: the whole world, then the words and the button on the deeper sea', async () => {
@@ -125,7 +137,7 @@ describe('HouseOwnMapFill', () => {
     expect(link.querySelector('[data-fill-info]')).not.toBeNull();
     expect(link.querySelector('[data-own-map-points]')).toBeNull();
     expect(link.querySelector('[data-own-map-col] [data-fill-cta]').textContent).toBe('Make your free map');
-    expect(link.querySelector('[data-own-map-sea]').style.backgroundImage).toContain('linear-gradient(to right, var(--map-sea)');
+    expect(link.querySelector('[data-own-map-sea]').style.backgroundImage).toContain('linear-gradient(to right, var(--map-sea-mid)');
   });
 
   it('fills one list item as a slim one: the whole world as tall as the row, the words, the button behind a gold line', async () => {
@@ -220,8 +232,8 @@ describe('HouseCardTile filling a box with making a map of your own', () => {
     expect(banner.querySelector('[data-house-picture]')).not.toBeNull();
   });
 
-  // 31 Dec 2026, the user: "yes the looks work for me"
-  it('is dealt into the boxes', () => {
-    expect(HOUSE_FILL_CARDS).toContain('ownMap');
+  // 31 Dec 2026, the user: "we only had finished designs for the adverts that were in the main folder"
+  it('isn’t dealt into the boxes until the user says', () => {
+    expect(HOUSE_FILL_CARDS).not.toContain('ownMap');
   });
 });

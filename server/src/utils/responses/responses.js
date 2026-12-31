@@ -77,6 +77,7 @@ export const EVENT_MESSAGES = {
   developerActionNoSession: `Developer action attempted without a valid session.`,
   developerRoleRequired: `This action requires a developer role.`,
   accountDeactivated: `This account has been deactivated. Please contact support.`,
+  signInPaused: `Too many sign-in tries for this account, so it's paused for up to 15 minutes. Please try again later.`,
   passwordRequiredToDelete: `Enter your password to delete your account.`,
   nameRequired: `Enter your name.`,
   // Contacts
@@ -113,6 +114,8 @@ export const EVENT_MESSAGES = {
   cannotActOnSelf: `You can't change your own role or status, or delete yourself, from the admin panel.`,
   cannotActOnDeveloper: `Only a developer can manage developer accounts.`,
   developerRoleRestricted: `Only a developer can grant or remove the developer role.`,
+  cannotActOnAdmin: `Only a developer can manage admin accounts.`,
+  adminRoleRestricted: `Only a developer can make someone an admin.`,
   avatarInvalid: `Upload an avatar image first, then save it.`,
   // Places
   countryNotFound: `That country isn't on the map.`,

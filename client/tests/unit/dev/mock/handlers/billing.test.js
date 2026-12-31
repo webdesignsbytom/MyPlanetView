@@ -468,6 +468,20 @@ describe('admin memberships', () => {
     testUser().role = 'DEVELOPER';
     expect((await patch(`/api/users/admin/end-plan-grant/${data.grant.id}`)).data.grant.active).toBe(false);
   });
+
+  // 31 Dec 2026: admins manage members only, as the server
+  it('an admin’s memberships only a developer gives or ends, as the server', async () => {
+    testUser().role = 'DEVELOPER';
+    const { data } = await post(`/api/users/admin/plan-grants/${SAM}`, { plan: 'REGULAR', months: 3 });
+    db().users.find((u) => u.id === SAM).role = 'ADMIN';
+    asAdmin();
+    const refused = await post(`/api/users/admin/plan-grants/${SAM}`, { plan: 'PREMIUM', forLife: true });
+    expect(refused).toMatchObject({ status: 403, message: 'Only a developer can manage admin accounts.' });
+    expect((await patch(`/api/users/admin/end-plan-grant/${data.grant.id}`)).message).toBe('Only a developer can manage admin accounts.');
+    expect(effectivePlan(SAM)).toMatchObject({ plan: 'REGULAR', source: 'COMPLIMENTARY' });
+    testUser().role = 'DEVELOPER';
+    expect((await patch(`/api/users/admin/end-plan-grant/${data.grant.id}`)).data.grant.active).toBe(false);
+  });
 });
 
 describe('an admin’s map transfer', () => {
@@ -493,6 +507,10 @@ describe('an admin’s map transfer', () => {
     expect((await transfer({ mapId: SAM_MAP, toEmail: 'jo@example.test' })).status).toBe(400);
     db().users.find((u) => u.id === SAM).role = 'DEVELOPER';
     expect((await transfer({ mapId: SAM_MAP, toEmail: 'tom@example.test' })).status).toBe(403);
+    // Another admin's map too (31 Dec 2026)
+    db().users.find((u) => u.id === SAM).role = 'ADMIN';
+    expect((await transfer({ mapId: SAM_MAP, toEmail: 'tom@example.test' })).message).toBe('Only a developer can manage admin accounts.');
+    expect(db().maps.find((m) => m.id === SAM_MAP).ownerId).toBe(SAM);
     expect(extraMapsPaid(USER)).toBe(1);
   });
 });

@@ -217,8 +217,8 @@ describe('HouseCardTile filling a box with the daily landmark game', () => {
     expect(banner.querySelector('[data-house-picture]')).not.toBeNull();
   });
 
-  // 31 Dec 2026, the user: "yes the looks work for me"
-  it('is dealt into the boxes', () => {
-    expect(HOUSE_FILL_CARDS).toContain('dailyGame');
+  // 31 Dec 2026, the user: "we only had finished designs for the adverts that were in the main folder"
+  it('isn’t dealt into the boxes until the user says', () => {
+    expect(HOUSE_FILL_CARDS).not.toContain('dailyGame');
   });
 });

@@ -31,7 +31,7 @@ The scrapbook has none (the user, 29 Dec 2026: "i dont think we need to do the s
 
 | Who's looking | What they see |
 | --- | --- |
-| **The map's owner, on the free plan (Economy)** | The shop's products (poster, framed poster, canvas, mug, postcard) and gifts half the time. Otherwise the plans (the founding members' price while places are left, else Business; First Class), the games (the daily landmark, Vs mode, challenges), or a part of their map they haven't opened yet |
+| **The map's owner, on the free plan (Economy)** | The shop's products (poster, framed poster, canvas, mug, postcard) and gifts half the time. Otherwise the plans (the founding members' price while places are left, else Business; First Class), the games (the daily landmark, challenges), or a part of their map they haven't opened yet |
 | **Someone signed in, on another person's free map** (or a Business owner's, if they don't pay) | The plans, the deals (paying yearly, a gift) and things to try on their own map, a third each |
 | **Someone signed out, on a share link** | The plans, the deals (paying yearly, the free trial, a gift) and what the site does, a third each. Anything that needs an account opens the sign-up page |
 | **Anyone who pays** (Business or First Class) | Nothing: no advert slots at all. So nobody on Business is ever shown Business's advert (the user's rule, 29 Dec 2026) |

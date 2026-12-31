@@ -180,7 +180,7 @@ test.describe('Admin pages', () => {
     await expect(talk.locator('[data-promo-creator]')).toHaveText('Jo Patel (jo@example.test)');
   });
 
-  test('users: search, filters, a role saved, and an account deactivated and back', async ({ page }) => {
+  test('users: search, filters, staff rows locked for an admin, and an account deactivated and back', async ({ page }) => {
     await openAs(page, '/admin/users', 'ADMIN', 'User Admin');
     const list = page.getByRole('region', { name: 'List of users' });
     await expect(list.getByRole('article')).toHaveCount(8);
@@ -204,14 +204,15 @@ test.describe('Admin pages', () => {
     await filters.getByRole('combobox', { name: 'Status' }).selectOption({ label: 'All statuses' });
     await expect(list.getByRole('article')).toHaveCount(8);
 
-    // A role is saved only once it's changed
+    // Admins manage members only (31 Dec 2026): another admin's row is locked, saying why, and
+    // a member can't be made an admin
+    const ada = userRow(page, 'Ada Lawson');
+    await expect(ada).toContainText('Only a developer can manage admin accounts.');
+    await expect(ada.getByRole('button', { name: 'Deactivate Ada Lawson' })).toBeDisabled();
+    await expect(ada.getByRole('button', { name: 'Delete user Ada Lawson' })).toBeDisabled();
     const sam = userRow(page, 'Sam Rivers');
-    const save = sam.getByRole('button', { name: 'Save role for Sam Rivers' });
-    await expect(save).toBeDisabled();
-    await sam.getByRole('combobox', { name: 'Role' }).selectOption({ label: 'Admin' });
-    await save.click();
-    await expect(page.getByRole('status').filter({ hasText: 'Sam Rivers is now Admin.' })).toBeVisible();
-    await expect(userRow(page, 'Sam Rivers')).toContainText('ADMIN');
+    await expect(sam.getByRole('combobox', { name: 'Role' }).locator('option')).toHaveText(['User']);
+    await expect(sam.getByRole('button', { name: 'Save role for Sam Rivers' })).toBeDisabled();
 
     // Deactivating asks first
     await userRow(page, 'Sam Rivers').getByRole('button', { name: 'Deactivate Sam Rivers' }).click();
@@ -222,6 +223,18 @@ test.describe('Admin pages', () => {
     await userRow(page, 'Sam Rivers').getByRole('button', { name: 'Reactivate Sam Rivers' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Sam Rivers has been reactivated.' })).toBeVisible();
     await expect(userRow(page, 'Sam Rivers').getByRole('button', { name: 'Deactivate Sam Rivers' })).toBeVisible();
+  });
+
+  test('a developer makes a member an admin, saved only once the role has changed', async ({ page }) => {
+    await openAs(page, '/admin/users', 'DEVELOPER', 'User Admin');
+    await expect(userRow(page, 'Ada Lawson')).not.toContainText('Only a developer can manage admin accounts.');
+    const sam = userRow(page, 'Sam Rivers');
+    const save = sam.getByRole('button', { name: 'Save role for Sam Rivers' });
+    await expect(save).toBeDisabled();
+    await sam.getByRole('combobox', { name: 'Role' }).selectOption({ label: 'Admin' });
+    await save.click();
+    await expect(page.getByRole('status').filter({ hasText: 'Sam Rivers is now Admin.' })).toBeVisible();
+    await expect(userRow(page, 'Sam Rivers')).toContainText('ADMIN');
   });
 
   test('a user is deleted after a second press', async ({ page }) => {

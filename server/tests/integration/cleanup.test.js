@@ -1,5 +1,5 @@
-// Deleting files in bulk, the daily clean-up cron, and the cap on unconfirmed uploads
-// (docs/audits/AUDIT.md A9, B8, E). Both buckets are the fake one from setup.js.
+// Deleting files in bulk, the daily clean-up cron, and the cap on unconfirmed uploads.
+// Both buckets are the fake one from setup.js.
 import crypto from 'node:crypto';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { anon, cleanUp, data, deleteMapForGood, defaultMapOf, givePlan, inBucket, prisma, signUp, uploadPhoto } from './helpers.js';

@@ -27,7 +27,7 @@ Everything read or printed stays in the context and is paid for again on every l
 
 **Client** (`client/`; run Vitest and Playwright from `C:\…\client` with a capital C, as the lowercase `c:` the shell starts in breaks both):
 - `npx eslint .`
-- `npm run test:unit` (Vitest, `tests/unit/` mirroring `src/`, `envDir` an empty folder). One area: `npx vitest run tests/unit/<folder>`. Wait for a result with `vi.waitFor`, never a fixed tick. On big trees use `getByLabelText`/`getByText`/`data-*` selectors, never `getByRole` with a name (jsdom is very slow at it).
+- `npm run test:unit` (Vitest, `tests/unit/` mirroring `src/`, `envDir` an empty folder); `npm run test:coverage` is the same measuring coverage (report in `coverage/`, delete it after). One area: `npx vitest run tests/unit/<folder>`. Wait for a result with `vi.waitFor`, never a fixed tick. On big trees use `getByLabelText`/`getByText`/`data-*` selectors, never `getByRole` with a name (jsdom is very slow at it).
 - `node scripts/check-meta.mjs`, `node scripts/check-house-rules.mjs`, `node scripts/check-blocker-names.mjs` (`npm run check:blockers`).
 - `npx vite build --mode verify --outDir <scratch dir> --emptyOutDir`, then delete the output.
 - `npm run dev:mock`: the site with no server. Use a free port, `BROWSER=none npx vite --mode mock --port 5174 --strictPort`, started from `C:/…/client` (capital C, or the `import.meta.glob` imports break), and stop it afterwards. A Playwright `webServer` needs `cwd: 'C:/…/client'`.
@@ -44,7 +44,7 @@ Everything read or printed stays in the context and is paid for again on every l
 ### What only the user runs
 
 - **Client:** `npm run dev`, `npm run build`, `npm run preview`, `npm run test:e2e`, `npm run lighthouse`, `npm run knip`, `npm run indexnow`.
-- **Server:** `npm run dev`, `npm start`, `npm test`, `npm run test:integration`, `npx prisma migrate dev|deploy|reset`, `npx prisma db seed`, `npm run db:reference`, `npm run db:offers`, every `media:*`, `seed:*`, `stripe:*` and `shop:*` script, and every script in `src/services/stream/` and `src/services/s3/` (they print secrets or bucket details). What each does: Grep CODEBASE-NOTES.md for its name.
+- **Server:** `npm run dev`, `npm start`, `npm test`, `npm run test:coverage`, `npm run test:integration`, `npx prisma migrate dev|deploy|reset`, `npx prisma db seed`, `npm run db:reference`, `npm run db:offers`, every `media:*`, `seed:*`, `stripe:*` and `shop:*` script, and every script in `src/services/stream/` and `src/services/s3/` (they print secrets or bucket details). What each does: Grep CODEBASE-NOTES.md for its name.
 
 ## What this is
 
@@ -136,7 +136,8 @@ The user runs it (`npx prisma db seed`). It wipes every table and refuses `IS_PR
 - **Photos:** any frame is white (`PHOTO_FRAME`) or none; a chosen one gets a white ring (`PHOTO_CHOSEN_RING`). Never a gold or yellow border or ring on a photo, chosen or hovered.
 - No focus ring after a click (`utils/layout/pointerFocusRing.js`); no container queries (they hung Chrome); never `grid-row-wrap` for buttons; no scrollbars on the map page on a touch screen.
 - Every page's banner back to the map is `components/common/CallToAction.jsx`.
-- The design lab (`/dev/design-lab`) is the user's testing area: **no tests for it**, ever.
+- The `/dev` labs (the design lab and every other lab page) are the user's testing area: **no tests for them**, ever (all of them since 31 Dec 2026).
+- No big rewrites unasked, such as replacing axios (the user, 31 Dec 2026).
 
 ## Tests
 

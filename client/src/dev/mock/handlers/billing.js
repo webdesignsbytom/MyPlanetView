@@ -21,6 +21,7 @@ import {
   usableInviteOffer,
 } from '../plans';
 import { transferMapRecord } from './maps';
+import { staffRefusal } from '../staffAccounts';
 import { promoTrialFor } from '../promoCodes';
 import { FOR_LIFE_ENDS_AT } from '@/utils/plans/promoCodes';
 import { GRANT_MONTHS, MAX_EXTRA_MAPS, PAID_PLAN_IDS, currencyOf, isBillingInterval, isPlanId } from '@/utils/constants/plans';
@@ -55,7 +56,6 @@ const M = {
   transferToSelf: 'You already own this map.',
   extraMapsAfterFreeMonth: 'Extra maps can be added once your free trial ends.',
   cannotTransferToSelfAdmin: 'You can’t move a map to your own account from the admin panel.',
-  cannotActOnDeveloper: 'Only a developer can manage developer accounts.',
   transferTargetNotReady: 'The new owner needs an active account with a verified email address.',
   invalidTrialPlan: 'A trial is of REGULAR (Business) or PREMIUM (First Class).',
   trialNotAvailable: "You can't try that plan: you have it or a better one already, or you've tried it before.",
@@ -386,8 +386,9 @@ export function registerBillingRoutes() {
     const user = getDb().users.find((u) => u.id === params.userId);
     if (!user) return fail(404, 'Failed to find user(s).');
     if (user.id === me().id) return fail(403, M.cannotGrantSelf);
-    // As the server: only a developer gives one to a developer (25 Dec 2026)
-    if (user.role === 'DEVELOPER' && me().role !== 'DEVELOPER') return fail(403, M.cannotActOnDeveloper);
+    // As the server: only a developer gives one to a developer (25 Dec 2026) or an admin (31 Dec)
+    const refusal = staffRefusal(user, me());
+    if (refusal) return fail(403, refusal);
     // As the server: months or for life, and extra maps on the plan (3 Dec 2026)
     const { plan, months, forLife = false, extraMaps = 0, reason } = body;
     const length = forLife === true ? months === undefined || months === null : forLife === false && isMonths(months);
@@ -414,9 +415,10 @@ export function registerBillingRoutes() {
     if (!isAdmin()) return notAdmin();
     const grant = getDb().planGrants.find((g) => g.id === params.grantId);
     if (!grant) return fail(404, M.grantNotFound);
-    // As the server: only a developer ends one on a developer's account (25 Dec 2026)
-    const holder = getDb().users.find((u) => u.id === grant.userId);
-    if (holder?.role === 'DEVELOPER' && me().role !== 'DEVELOPER') return fail(403, M.cannotActOnDeveloper);
+    // As the server: only a developer ends one on a staff account, a developer's (25 Dec 2026)
+    // or an admin's (31 Dec 2026)
+    const refusal = staffRefusal(getDb().users.find((u) => u.id === grant.userId), me());
+    if (refusal) return fail(403, refusal);
     if (new Date(grant.endsAt).getTime() <= Date.now()) return fail(409, M.grantAlreadyEnded);
     grant.endsAt = new Date().toISOString();
     return ok({ grant: grantView(grant) });
@@ -435,11 +437,12 @@ export function registerBillingRoutes() {
     const target = db.users.find((u) => u.email.toLowerCase() === email);
     if (!target || target.isActive === false) return fail(400, M.transferTargetNoAccount);
     if (target.id === map.ownerId) return fail(400, M.transferToSelf);
-    // The server's admin rules: not to yourself, a developer's map by a developer only, and
-    // a verified new owner
+    // The server's admin rules: not to yourself, a staff member's map (a developer's or another
+    // admin's) by a developer only, and a verified new owner
     if (target.id === me().id) return fail(403, M.cannotTransferToSelfAdmin);
     const owner = db.users.find((u) => u.id === map.ownerId);
-    if (owner?.role === 'DEVELOPER' && me().role !== 'DEVELOPER') return fail(403, M.cannotActOnDeveloper);
+    const refusal = owner?.id === me().id ? null : staffRefusal(owner, me());
+    if (refusal) return fail(403, refusal);
     if (target.emailVerified === false) return fail(400, M.transferTargetNotReady);
     const result = transferMapRecord(map, target.id, { keepOldOwnerAsEditor });
     return ok({ map: { id: map.id, name: map.name, ownerId: target.id, previousOwnerId: result.fromUserId, graceUntil: result.graceUntil } });

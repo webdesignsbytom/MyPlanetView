@@ -15,11 +15,8 @@ import HouseCardTicket from './HouseCardTicket';
 import HouseBucketFill from './HouseBucketFill';
 import HouseChallengeFill from './HouseChallengeFill';
 import HouseGameFill from './HouseGameFill';
-import HouseImportFill from './HouseImportFill';
 import HouseOwnMapFill from './HouseOwnMapFill';
 import HousePassportFill from './HousePassportFill';
-import HouseScrapFill from './HouseScrapFill';
-import HouseShowdownFill from './HouseShowdownFill';
 import HouseTripFill from './HouseTripFill';
 import HousePhotos from './HousePhotos';
 // Utils
@@ -164,17 +161,13 @@ function HouseCardTile({ cardKey, href, audience = 'owner', look = 'auto', fill 
     return card.product ? <ShopTicketFill product={card.product} {...props} /> : <HouseCardTicket fill {...props} />;
   }
   // Or a feature's own look, each drawn to fit any box (31 Dec 2026, the user: "i cant have every set
-  // the same"): a scrapbook page, the daily game, the travel showdown, a challenge's ticket, the bucket list,
-  // a trip on its map, the Polarsteps import's steps, the map itself
+  // the same"): the daily game, a challenge's ticket, the bucket list, a trip on its map, the map itself
   if (fill) {
     const featureProps = { cardKey, to: href, label: words.label, hook: words.hook, info: words.info, cta: words.cta, onOpen };
-    if (card.scrapFill) return <HouseScrapFill {...featureProps} {...card.scrapFill()} />;
     if (card.game) return <HouseGameFill {...featureProps} {...card.game} />;
-    if (card.showdown) return <HouseShowdownFill {...featureProps} {...card.showdown} />;
     if (card.challenge) return <HouseChallengeFill {...featureProps} {...card.challenge} />;
     if (card.bucket) return <HouseBucketFill {...featureProps} {...card.bucket} />;
     if (card.tripPlan) return <HouseTripFill {...featureProps} {...card.tripPlan} />;
-    if (card.importSteps) return <HouseImportFill {...featureProps} {...card.importSteps} />;
     if (card.ownMapFill) return <HouseOwnMapFill {...featureProps} {...card.ownMapFill} />;
   }
   if (look === 'auto' && card.passportPage) {

@@ -1011,6 +1011,31 @@ describe('complimentary memberships', () => {
     expect((await otherDeveloper.agent.patch(`/api/users/admin/end-plan-grant/${grant.id}`)).status).toBe(200);
   });
 
+  // 31 Dec 2026, the user's answer to the audit's SEC-2: admins manage members only
+  it("an admin's memberships only a developer gives or ends", async () => {
+    const admin = await signUp('GrantAdminNotAdmin');
+    const otherAdmin = await signUp('GrantOtherAdmin');
+    await prisma.user.updateMany({ where: { id: { in: [admin.user.id, otherAdmin.user.id] } }, data: { role: 'ADMIN' } });
+    const developer = await signUp('GrantAdminsDeveloper');
+    await prisma.user.update({ where: { id: developer.user.id }, data: { role: 'DEVELOPER' } });
+
+    const url = `/api/users/admin/plan-grants/${otherAdmin.user.id}`;
+    const refused = await admin.agent.post(url).send({ plan: 'PREMIUM', forLife: true });
+    expect(refused.status).toBe(403);
+    expect(refused.body.message).toBe('Only a developer can manage admin accounts.');
+    expect(await prisma.planGrant.count({ where: { userId: otherAdmin.user.id } })).toBe(0);
+
+    const given = await developer.agent.post(url).send({ plan: 'REGULAR', months: 3 });
+    expect(given.status).toBe(201);
+    const grant = data(given).grant;
+    const notEnded = await admin.agent.patch(`/api/users/admin/end-plan-grant/${grant.id}`);
+    expect(notEnded.status).toBe(403);
+    expect(notEnded.body.message).toBe('Only a developer can manage admin accounts.');
+    // Still running
+    expect((await prisma.planGrant.findUniqueOrThrow({ where: { id: grant.id } })).endsAt.getTime()).toBeGreaterThan(Date.now());
+    expect((await developer.agent.patch(`/api/users/admin/end-plan-grant/${grant.id}`)).status).toBe(200);
+  });
+
   // 3 Dec 2026, the user's wish: Business for life on one map for some people, First Class on
   // all three for others, each set on its own
   it('gives a membership for life with extra maps: the 3 free maps and its extra ones on its plan', async () => {

@@ -254,7 +254,7 @@ function HouseTripFill({ cardKey, to, label, hook, info, cta, title, dates, coun
       <span
         ref={cardRef}
         data-house-trip-card=''
-        className={`atlas-card trip-pad grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] content-center-safe gap-[calc(var(--fill-s)*0.85rem)] overflow-hidden ${align}`}
+        className={`atlas-card trip-pad grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] content-center-safe gap-[calc(var(--fill-s)*0.85rem)] overflow-hidden ${align} ${layout === 'row' ? 'max-h-full self-center' : ''}`}
       >
         <span className={`grid gap-[calc(var(--fill-s)*0.4rem)] ${align}`} data-fill-heading=''>
           {kicker}
@@ -269,10 +269,12 @@ function HouseTripFill({ cardKey, to, label, hook, info, cta, title, dates, coun
   }
 
   // The parts' order and room: a column's open part over the card, a row's card left of it, a
-  // strip's and a slim one's open part on the left
+  // strip's and a slim one's open part on the left. A row's card is as tall as its words, on the
+  // map, as a column's is (it once stood the box's full height, empty round its words), and the
+  // wider part, so the route has room for its places
   let grid;
   if (layout === 'column') grid = withArea ? { gridTemplateRows: `minmax(${areaMin}px, 1fr) minmax(0, max-content)` } : { gridTemplateRows: 'minmax(0, 1fr)' };
-  else if (layout === 'row') grid = withArea ? { gridTemplateColumns: `minmax(0, 1fr) minmax(${areaMin}px, 1fr)` } : { gridTemplateColumns: 'minmax(0, 1fr)' };
+  else if (layout === 'row') grid = { gridTemplateRows: 'minmax(0, 1fr)', gridTemplateColumns: withArea ? `minmax(0, 1.2fr) minmax(${areaMin}px, 0.8fr)` : 'minmax(0, 1fr)' };
   else if (layout === 'strip') grid = withArea ? { gridTemplateColumns: `minmax(${areaMin}px, 0.8fr) minmax(0, 1.2fr)` } : { gridTemplateColumns: 'minmax(0, 1fr)' };
   else grid = withArea ? { gridTemplateColumns: `auto minmax(0, 1fr)` } : { gridTemplateColumns: 'minmax(0, 1fr)' };
 

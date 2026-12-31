@@ -227,7 +227,7 @@ describe('HouseBucketFill', () => {
     expect(onOpen).toHaveBeenCalled();
   });
 
-  it('is the bucket list card\'s look filling a box (HouseCardTile), and in the places\' rotation', async () => {
+  it('is the bucket list card\'s look filling a box (HouseCardTile), not yet in the places\' rotation', async () => {
     measure({ width: 560, height: 760 });
     const { container } = render(
       <AuthContext.Provider value={{ user: null }}>
@@ -239,6 +239,7 @@ describe('HouseBucketFill', () => {
     const link = await laidOut(container, 'column');
     expect(link.getAttribute('data-house-look')).toBe('bucket');
     expect(link.getAttribute('href')).toBe('/bucket-list');
+    // Dealt into the boxes, a finished design (31 Dec 2026, the user, of its big mock-up: "just implement these two")
     expect(HOUSE_FILL_CARDS).toContain('bucketList');
     // Not filling, it keeps the navy banner, and its link's name leaves out the advert's points
     const banner = render(

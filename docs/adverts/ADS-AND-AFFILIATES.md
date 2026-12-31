@@ -60,7 +60,7 @@ Check its terms allow what our cards do:
 
 ### Adding one
 
-1. Write its offers in the offers file (the format is in [docs/API.md](../design/API.md), "Travel offers": a key, the partner, the kind, the words, the link with its `{destination}`, `{country}`, `{checkin}` and `{checkout}` placeholders, a picture and the placements).
+1. Write its offers in the offers file (the format is in [docs/API.md](../API.md), "Travel offers": a key, the partner, the kind, the words, the link with its `{destination}`, `{country}`, `{checkin}` and `{checkout}` placeholders, a picture and the placements).
 2. Import it on `/admin/offers`. Give affiliates the Travel Desk, country page and print placements, and the gallery and slideshow too while no advertiser has booked them (section 1).
 3. On the live site, click one card of each kind: it should land on the partner's page with the place and dates filled in, and the admin page should count the click.
 

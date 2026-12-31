@@ -10,12 +10,12 @@ import { test, expect, MOCK_STORE_KEY, HOME_SHARE_CODE, openMap, openTool, mapRe
 // tests check each card is one of ours for who's looking, not which.
 // Since 29 Dec 2026 a country's and a trip's galleries give our advert a box of whole rows of photos
 // (docs/adverts/PLACEMENTS.md section 3), filled by the cards drawn to fit any box
-// (HOUSE_FILL_CARDS): the plans, the deals and, since 31 Dec 2026, the features.
+// (HOUSE_FILL_CARDS): the plans, the deals, the passport, the challenges and the bucket list.
 
 const HOUSE_CARD = '[data-house-card]';
 // The cards drawn to fit a box an owner gets (no founding places here) and someone signed out gets
-const OWNER_FILL_CARDS = ['gift', 'business', 'firstClass', 'dailyGame', 'compare', 'challenges', 'passport', 'bucketList', 'scrapbook', 'trips', 'import'];
-const VISITOR_FILL_CARDS = ['business', 'firstClass', 'yearly', 'trial', 'gift', 'ownMap', 'dailyGame', 'compare', 'challenges', 'passport', 'bucketList', 'scrapbook', 'trips', 'import'];
+const OWNER_FILL_CARDS = ['gift', 'business', 'firstClass', 'passport', 'challenges', 'bucketList'];
+const VISITOR_FILL_CARDS = ['business', 'firstClass', 'yearly', 'trial', 'gift', 'passport', 'challenges', 'bucketList'];
 
 /** Change the saved demo data, then load the page again so mock mode reads it. */
 async function editStore(page, edit, arg) {

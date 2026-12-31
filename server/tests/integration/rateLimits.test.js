@@ -13,6 +13,7 @@ process.env.RATE_LIMITS_IN_TESTS = 'true';
 const { ORIGIN, PASSWORD, cleanUp, data, givePlan, prisma, testEmail, trackUser } = await import('./helpers.js');
 const { default: app } = await import('../../src/server.js');
 const { rateLimitShared } = await import('../../src/middleware/dbRateLimit.js');
+const { signInLimitKey } = await import('../../src/services/system/signInLimit.js');
 const { generateShareCode } = await import('../../src/utils/shareCodes.js');
 
 // Per-run addresses: IPv4 in 10.a.b.0/24, IPv6 in 2001:db8:<a>:<b>::/64 and its neighbour
@@ -91,6 +92,53 @@ describe("better-auth's limiter", () => {
     });
     // The next /64 is someone else
     expect((await attempt(ipv6(1, b + 1))).status).toBe(401);
+  });
+});
+
+// 31 Dec 2026, the user's yes to the audit's SEC-1: better-auth counts per IP, so this counts per
+// account, from any IP (services/system/signInLimit.js)
+describe('the per-account sign-in limit', () => {
+  // Each try from its own address, so better-auth's 3 per 10 s per IP never answers first
+  let host = 100;
+  const signInFrom = (email, password) =>
+    from(ipv4(host++)).post('/api/auth/sign-in/email').send({ email, password });
+
+  it('refuses the 11th sign-in for one address in 15 minutes from any IP, right password or not', async () => {
+    const { email } = await signUpFrom(ipv4(99), 'Guarded');
+    const key = usedKey(signInLimitKey(email));
+
+    for (let i = 0; i < 10; i++) expect((await signInFrom(email, 'Wrong-Password-1')).status).toBe(401);
+    const paused = await signInFrom(email.toUpperCase(), PASSWORD);
+    expect(paused.status).toBe(429);
+    expect(paused.body.message).toBe("Too many sign-in tries for this account, so it's paused for up to 15 minutes. Please try again later.");
+    expect(Number(paused.headers['retry-after'])).toBeGreaterThan(0);
+    expect(Number(paused.headers['retry-after'])).toBeLessThanOrEqual(15 * 60);
+    expect(paused.headers['set-cookie']).toBeUndefined();
+    expect((await signInFrom(email, 'Wrong-Password-1')).status).toBe(429);
+
+    // Counted under the address's reference, never the address
+    const row = await prisma.rateLimit.findUnique({ where: { key } });
+    expect(row.count).toBeGreaterThanOrEqual(11);
+    expect(await prisma.rateLimit.count({ where: { key: { contains: email.split('@')[0] } } })).toBe(0);
+
+    // Another account isn't held up
+    const other = await signUpFrom(ipv4(98), 'Unguarded');
+    usedKey(signInLimitKey(other.email));
+    expect((await signInFrom(other.email, PASSWORD)).status).toBe(200);
+  });
+
+  it('clears the count when a sign-in opens a session, so only tries since then add up', async () => {
+    const { email } = await signUpFrom(ipv4(97), 'Forgetful');
+    const key = usedKey(signInLimitKey(email));
+
+    for (let i = 0; i < 9; i++) expect((await signInFrom(email, 'Wrong-Password-1')).status).toBe(401);
+    expect((await prisma.rateLimit.findUnique({ where: { key } })).count).toBe(9);
+    expect((await signInFrom(email, PASSWORD)).status).toBe(200);
+    expect(await prisma.rateLimit.findUnique({ where: { key } })).toBeNull();
+
+    // Ten more wrong ones before it pauses again
+    for (let i = 0; i < 10; i++) expect((await signInFrom(email, 'Wrong-Password-1')).status).toBe(401);
+    expect((await signInFrom(email, PASSWORD)).status).toBe(429);
   });
 });
 
