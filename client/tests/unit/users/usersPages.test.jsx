@@ -153,6 +153,19 @@ describe('VerifyEmailPage', () => {
     expect(verifyEmail).toHaveBeenCalledTimes(2);
   });
 
+  // An email change's link opened where another account is signed in (better-auth's INVALID_USER):
+  // the link is fine, so it says to sign out, and offers no Retry, which couldn't help
+  it('says to sign out when the link is for another account than the one signed in', async () => {
+    const verifyEmail = vi.fn().mockResolvedValue({ ok: false, error: 'Invalid user', code: 'INVALID_USER' });
+    const { container } = renderPage(<VerifyEmailPage />, { path: PATH, at: linkFor('?change=confirm'), auth: authValue({ verifyEmail }) });
+    await waitFor(() => expect(headings(container)).toEqual(['Email verification failed']));
+    const alert = container.querySelector('[role="alert"]');
+    expect(alert.textContent).toBe("You're signed in to another account in this browser. Sign out, then open the link in the email again.");
+    expect(alert.textContent).not.toMatch(/invalid or expired/);
+    expect(screen.queryByLabelText('Retry email verification')).toBeNull();
+    expect(screen.queryByText(/request a new verification link/)).toBeNull();
+  });
+
   it('puts focus on the heading as the state changes, for screen readers', async () => {
     const verifyEmail = vi.fn().mockResolvedValue({ ok: false });
     renderPage(<VerifyEmailPage />, { path: PATH, at: linkFor(), auth: authValue({ verifyEmail }) });

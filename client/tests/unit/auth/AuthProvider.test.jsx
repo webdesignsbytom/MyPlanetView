@@ -9,6 +9,7 @@ import { startSessionRequest } from '@/auth/bootSession';
 import { presignAndUpload } from '@/utils/media/uploadViaMediaService';
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { trackLogin } from '@/utils/analytics/siteActions';
+import { LEGAL_VERSION } from '@/utils/data/legalVersion';
 
 vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }));
 vi.mock('@/utils/media/uploadViaMediaService', () => ({ presignAndUpload: vi.fn() }));
@@ -19,6 +20,8 @@ const SESSION = '/api/users/user/get-logged-in-user';
 const sam = { id: 'u1', email: 'sam@example.com', name: 'Sam', emailVerified: true };
 const session = (user) => ({ data: { data: { user } } });
 const httpError = (status, friendlyMessage = 'Failed.') => Object.assign(new Error('x'), { friendlyMessage, response: { status } });
+// What a sign-up sends when the form's terms box isn't ticked (the server then refuses it)
+const NO_TICK = { agreedToTerms: false, termsVersion: LEGAL_VERSION.version };
 
 function deferred() {
   let resolve;
@@ -388,9 +391,22 @@ describe('AuthProvider: account actions', () => {
     await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam' }));
     await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam', promoCode: 'SAMTRAVELS', inviteToken: 'tok' }));
     // Every sign-up says the currency this browser shows (docs/API.md "Prices in your currency")
-    expect(client.post.mock.calls[0]).toEqual(['/api/auth/sign-up/email', { email: 'sam@example.com', password: 'secret12', name: 'Sam', currency: 'GBP' }, true]);
-    expect(client.post.mock.calls[1][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', currency: 'GBP', promoCode: 'SAMTRAVELS', inviteToken: 'tok' });
+    expect(client.post.mock.calls[0]).toEqual(['/api/auth/sign-up/email', { email: 'sam@example.com', password: 'secret12', name: 'Sam', ...NO_TICK, currency: 'GBP' }, true]);
+    expect(client.post.mock.calls[1][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', ...NO_TICK, currency: 'GBP', promoCode: 'SAMTRAVELS', inviteToken: 'tok' });
     expect(auth.user).toEqual(sam);
+  });
+
+  // The terms box (server/src/utils/termsAgreement.js): the tick, exactly true, and the version
+  // of the terms this page shows, which the server keeps
+  it('sends the terms box and the terms’ version with every sign-up', async () => {
+    await renderAuth();
+    client.post.mockResolvedValue({});
+    client.get.mockResolvedValue(session(sam));
+    await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam', agreedToTerms: true }));
+    await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam', agreedToTerms: 'yes' }));
+    expect(client.post.mock.calls[0][1]).toMatchObject({ agreedToTerms: true, termsVersion: LEGAL_VERSION.version });
+    expect(client.post.mock.calls[1][1]).toMatchObject({ agreedToTerms: false, termsVersion: LEGAL_VERSION.version });
+    expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
   // 27 Dec 2026, the user: "we selected the sign up country as UK but we still offered them prices
@@ -426,7 +442,7 @@ describe('AuthProvider: account actions', () => {
     } finally {
       sessionStorage.removeItem('mpv:signupSource');
     }
-    expect(client.post.mock.calls[0][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', currency: 'GBP', signupSource: 'shared-map' });
+    expect(client.post.mock.calls[0][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', ...NO_TICK, currency: 'GBP', signupSource: 'shared-map' });
   });
 
   // 17 Dec 2026: the "special offers" box, sent only when ticked
@@ -436,8 +452,8 @@ describe('AuthProvider: account actions', () => {
     client.get.mockResolvedValue(session(sam));
     await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam', offerEmails: true }));
     await run(() => auth.register({ email: 'sam@example.com', password: 'secret12', username: 'Sam', offerEmails: false }));
-    expect(client.post.mock.calls[0][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', currency: 'GBP', offerEmails: true });
-    expect(client.post.mock.calls[1][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', currency: 'GBP' });
+    expect(client.post.mock.calls[0][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', ...NO_TICK, currency: 'GBP', offerEmails: true });
+    expect(client.post.mock.calls[1][1]).toEqual({ email: 'sam@example.com', password: 'secret12', name: 'Sam', ...NO_TICK, currency: 'GBP' });
   });
 
   it('says why signing up failed', async () => {
@@ -464,7 +480,14 @@ describe('AuthProvider: account actions', () => {
   it('says when verifying failed', async () => {
     await renderAuth();
     client.get.mockRejectedValueOnce(httpError(400, 'Invalid token'));
-    expect(await run(() => auth.verifyEmail('bad'))).toEqual({ ok: false, error: 'Invalid token' });
+    expect(await run(() => auth.verifyEmail('bad'))).toEqual({ ok: false, error: 'Invalid token', code: null });
+  });
+
+  it('says better-auth’s reason when a link is for another account than the one signed in', async () => {
+    await renderAuth();
+    const refused = Object.assign(httpError(401, 'Invalid user'), { response: { status: 401, data: { code: 'INVALID_USER' } } });
+    client.get.mockRejectedValueOnce(refused);
+    expect(await run(() => auth.verifyEmail('theirs'))).toEqual({ ok: false, error: 'Invalid user', code: 'INVALID_USER' });
   });
 
   it('sends the verification email to the signed-in address', async () => {
@@ -481,6 +504,27 @@ describe('AuthProvider: account actions', () => {
     await run(() => auth.changePassword({ currentPassword: 'old', newPassword: 'newpass12' }));
     expect(client.post.mock.calls[0]).toEqual(['/api/auth/change-email', { newEmail: 'new@example.com' }, true]);
     expect(client.post.mock.calls[1]).toEqual(['/api/auth/change-password', { currentPassword: 'old', newPassword: 'newpass12', revokeOtherSessions: false }, true]);
+  });
+
+  // An unverified address changes at once on the server, so the page reads the account again;
+  // a verified one changes only once the links are followed, so it doesn't
+  it('reads the account again after an unverified address is changed', async () => {
+    await signedIn({ ...sam, emailVerified: false });
+    client.get.mockClear();
+    client.post.mockResolvedValue({});
+    client.get.mockResolvedValue(session({ ...sam, email: 'new@example.com', emailVerified: false }));
+    expect(await run(() => auth.changeEmail({ newEmail: 'new@example.com' }))).toEqual({ ok: true });
+    expect(client.get).toHaveBeenCalledWith(SESSION, true);
+    expect(auth.user.email).toBe('new@example.com');
+  });
+
+  it('leaves a verified account as it is after asking to change the address', async () => {
+    await signedIn();
+    client.get.mockClear();
+    client.post.mockResolvedValue({});
+    await run(() => auth.changeEmail({ newEmail: 'new@example.com' }));
+    expect(client.get).not.toHaveBeenCalled();
+    expect(auth.user.email).toBe('sam@example.com');
   });
 
   it('says why changing the password failed', async () => {

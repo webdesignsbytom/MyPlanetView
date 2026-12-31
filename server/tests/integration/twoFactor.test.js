@@ -185,6 +185,24 @@ describe('a member’s two-step sign-in', () => {
     expect((await me(elsewhere)).status).toBe(401);
     expect(await prisma.session.count({ where: { userId: member.user.id, twoFactorVerified: false } })).toBe(0);
   });
+
+  // Deactivated (docs/API.md "Deactivated accounts"; 1 Jan 2027): signing in within its 30 days
+  // brings an account back, one with the app on only once its code is in
+  it('brings a deactivated account back only with its code, not the password alone', async () => {
+    const member = await signUp('TwoStepDeactivated');
+    const { totpURI } = await turnOn(member.agent);
+    await prisma.user.update({ where: { id: member.user.id }, data: { isActive: false, deactivatedAt: new Date() } });
+    const status = () => prisma.user.findUniqueOrThrow({ where: { id: member.user.id }, select: { isActive: true, deactivatedAt: true } });
+
+    const { agent, res } = await signIn(member.email);
+    expect(res.body).toMatchObject({ twoFactorRedirect: true });
+    expect((await status()).isActive).toBe(false);
+    expect((await me(agent)).status).toBe(401);
+
+    expect((await agent.post('/api/auth/two-factor/verify-totp').send({ code: await codeFor(totpURI) })).status).toBe(200);
+    expect(await status()).toEqual({ isActive: true, deactivatedAt: null });
+    expect((await me(agent)).status).toBe(200);
+  });
 });
 
 describe('staff and the admin pages', () => {

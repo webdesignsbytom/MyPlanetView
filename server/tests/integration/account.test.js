@@ -219,9 +219,11 @@ describe('changing the email address', () => {
   it('leaves an unverified account as it was when the new address has an account', async () => {
     const taken = await signUp('Taken Address');
     const user = await signUp('Blocked Mover', { verified: false });
+    // Its own sign-up's email, already sent
+    const before = emailsTo(taken.email, 'userVerificationEmail').length;
     expect((await user.agent.post('/api/auth/change-email').send({ newEmail: taken.email })).status).toBe(200);
     expect(await prisma.user.findUniqueOrThrow({ where: { id: user.user.id } })).toMatchObject({ email: user.email, emailVerified: false });
-    expect(emailsTo(taken.email, 'userVerificationEmail')).toEqual([]);
+    expect(emailsTo(taken.email, 'userVerificationEmail')).toHaveLength(before);
   });
 
   // Bug 2's server side: a change link opened while another account is signed in here is

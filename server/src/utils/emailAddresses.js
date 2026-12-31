@@ -38,6 +38,7 @@ export const TEMPLATE_MAILBOX = {
   trialEndingEmail: 'billing',
   trialRefusedEmail: 'billing',
   giftEmail: 'billing',
+  giftPaymentFailedEmail: 'billing',
   dealEmail: 'billing',
   shopOrderEmail: 'orders',
   contactFormNotification: 'support',

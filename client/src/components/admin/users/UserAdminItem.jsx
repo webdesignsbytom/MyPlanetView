@@ -4,6 +4,7 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 // Utils
 import { ADMIN_ROW, ADMIN_RULE, ADMIN_SMALL, ADMIN_TAG, ADMIN_TAG_TONES, ADMIN_TAGS } from '@/utils/layout/adminStyles';
 import { formatDay } from '@/utils/functions/dates';
+import { deletionDueOn } from '@/utils/user/deactivation';
 
 // lockedReason: why this row can't be changed (null = editable). `onPlans` opens their
 // complimentary memberships (UserPlanDialog). `onResetTwoStep` takes two-step sign-in off an
@@ -20,6 +21,9 @@ function UserAdminItem({ user, roleOptions, lockedReason, busy, onSaveRole, onDe
   const name = user.name || user.email;
   const joined = formatDay(user.createdAt) || '—';
   const isActive = user.isActive !== false;
+  // A deactivated account is deleted DEACTIVATED_DAYS after it unless they sign in (1 Jan 2027);
+  // one deactivated before that has no date and is kept until an admin reactivates it
+  const deletedOn = isActive ? '' : formatDay(deletionDueOn(user.deactivatedAt));
   const isLocked = Boolean(lockedReason);
   const roleChanged = draftRole !== currentRole;
   const noteId = `user-note-${user.id}`;
@@ -40,6 +44,11 @@ function UserAdminItem({ user, roleOptions, lockedReason, busy, onSaveRole, onDe
         </span>
         <p className='col-span-2 break-all text-sm'>{user.email}</p>
         <p className='col-span-2 text-xs text-atlas-muted'>Joined: {joined}</p>
+        {deletedOn ? (
+          <p className='col-span-2 text-xs text-atlas-muted' data-user-deleted-on=''>
+            Deleted on {deletedOn} unless they sign in
+          </p>
+        ) : null}
       </header>
 
       {/* Where they stand */}

@@ -5821,9 +5821,9 @@ export const LANDMARK_MODELS = [
     longitude: 12.4496,
     maps: ['SM'],
     landmark: 'Q2711604',
-    aspect: 1.2971,
-    size: 0.841,
-    anchor: [0.5, 0.6267],
+    aspect: 1.4535,
+    size: 0.751,
+    anchor: [0.5, 0.582],
     images: {
       160: new URL('../../assets/map/landmarkModels/guaita-tower-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/guaita-tower-320.webp', import.meta.url).href,

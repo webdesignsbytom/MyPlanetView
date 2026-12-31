@@ -223,7 +223,9 @@ describe('deactivating and reactivating a user', () => {
   const deactivate = (agent, id) => agent.patch(`/api/users/admin/deactivate-user/${id}`);
   const reactivate = (agent, id) => agent.patch(`/api/users/admin/reactivate-user/${id}`);
 
-  it('ends every session of the account, and it can no longer sign in until reactivated', async () => {
+  // Signing in within 30 days brings it back (docs/API.md "Deactivated accounts"; 1 Jan 2027, the
+  // user's choice); after that, or with no day kept, it can't
+  it('ends every session of the account, which comes back by signing in within its 30 days, or by an admin', async () => {
     const admin = await withRole('Status admin', 'ADMIN');
     const target = await withRole('Deactivated');
     // A second session, from another device
@@ -232,19 +234,32 @@ describe('deactivating and reactivating a user', () => {
 
     const res = await deactivate(admin.agent, target.user.id);
     expect(res.status).toBe(200);
-    expect(data(res).user).toMatchObject({ id: target.user.id, isActive: false });
+    expect(data(res).user).toMatchObject({ id: target.user.id, isActive: false, deactivatedAt: expect.any(String) });
     expect(await prisma.session.count({ where: { userId: target.user.id } })).toBe(0);
     // The old cookie leads nowhere
     expect((await target.agent.get('/api/maps')).status).toBe(401);
 
-    const refused = await signIn(target.email);
-    expect(refused.status).toBe(403);
-    expect(refused.body.message).toMatch(/deactivated/i);
+    // Past its days, or deactivated before the days were kept: refused
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    for (const deactivatedAt of [new Date(Date.now() - 31 * DAY_MS), null]) {
+      await prisma.user.update({ where: { id: target.user.id }, data: { deactivatedAt } });
+      const refused = await signIn(target.email);
+      expect(refused.status).toBe(403);
+      expect(refused.body.message).toMatch(/deactivated/i);
+    }
     expect(await prisma.session.count({ where: { userId: target.user.id } })).toBe(0);
 
+    // Within them, signing in brings it back
+    await prisma.user.update({ where: { id: target.user.id }, data: { deactivatedAt: new Date(Date.now() - 29 * DAY_MS) } });
+    expect((await signIn(target.email)).status).toBe(200);
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: target.user.id }, select: { isActive: true, deactivatedAt: true } })).toEqual({ isActive: true, deactivatedAt: null });
+    await vi.waitFor(async () => expect(await prisma.appEvent.count({ where: { action: 'Reactivate By Sign-In Success', actorId: target.user.id } })).toBe(1));
+
+    // And an admin can bring one back
+    expect((await deactivate(admin.agent, target.user.id)).status).toBe(200);
     const back = await reactivate(admin.agent, target.user.id);
     expect(back.status).toBe(200);
-    expect(data(back).user.isActive).toBe(true);
+    expect(data(back).user).toMatchObject({ isActive: true, deactivatedAt: null });
     expect((await signIn(target.email)).status).toBe(200);
     expect(await prisma.session.count({ where: { userId: target.user.id } })).toBe(1);
   });

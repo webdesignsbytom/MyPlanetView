@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import client from '@/api/client';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
+import { DEACTIVATED_DAYS } from '@/utils/user/deactivation';
 import { hasRole, ROLES } from '@/utils/user/permissions';
 // Constants
 import {
@@ -175,7 +176,7 @@ function AdminUsersMainContainer() {
   const handleDeactivate = (target) => {
     confirmAction({
       header: 'Deactivate User',
-      message: `Deactivate ${target.name || target.email}? They will be signed out everywhere and can't sign in until reactivated.`,
+      message: `Deactivate ${target.name || target.email}? They will be signed out everywhere and their share links stop working. Signing in within ${DEACTIVATED_DAYS} days brings the account back; after that it is deleted, as Delete my account does.`,
       action: async () => {
         const res = await runAction(
           target,

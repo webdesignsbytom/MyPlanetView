@@ -32,6 +32,11 @@ vi.mock('../src/services/travel/accounts.js', async (importOriginal) => ({
   acceptInvitesForVerifiedUser: vi.fn(async () => 0),
   releaseTravelDataForDeletedUser: vi.fn(async () => {}),
 }));
+// The terms box's record goes on the Profile (no database here; tests/integration/termsAgreement.test.js)
+vi.mock('../src/domain/profiles.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  saveTermsAgreement: vi.fn(async () => ({})),
+}));
 // No subscription to end (the cancelling itself: tests/integration/billing.test.js)
 vi.mock('../src/services/billing/subscriptions.js', async (importOriginal) => ({
   ...(await importOriginal()),
