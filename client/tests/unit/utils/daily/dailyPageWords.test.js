@@ -4,7 +4,7 @@ import { DAILY_ORDER } from '@/utils/daily/dailyOrder';
 import { answerCodes } from '@/utils/daily/dailyRules';
 import { DAILY_ORDER_YEARS, dailyLandmarksWords } from '@/utils/daily/dailyPageWords';
 import { LANDMARK_MODELS } from '@/utils/map/landmarkModels';
-import { LANDMARKS } from '@/dev/mock/data/landmarks';
+import { LANDMARKS } from '../../seedLandmarks.js';
 
 // The daily landmark page's own words (the SEO review of 26 Dec 2026, section 3): every claim
 // checked against the game's own landmarks, the models in DAILY_ORDER

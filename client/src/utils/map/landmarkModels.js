@@ -10198,9 +10198,9 @@ export const LANDMARK_MODELS = [
     longitude: 10.44778,
     maps: ['CH'],
     landmark: 'Q757067',
-    aspect: 1.2498,
-    size: 0.873,
-    anchor: [0.5, 0.6403],
+    aspect: 1.4704,
+    size: 0.742,
+    anchor: [0.5, 0.5766],
     images: {
       160: new URL('../../assets/map/landmarkModels/mustair-160.webp', import.meta.url).href,
       320: new URL('../../assets/map/landmarkModels/mustair-320.webp', import.meta.url).href,

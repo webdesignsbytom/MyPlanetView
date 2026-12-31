@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { BOOK_EXAMPLES, bookExample } from '@/utils/scrapbook/bookExamples';
 import { SCRAPBOOK_DESIGNS } from '@/utils/scrapbook/scrapbookDesigns';
 import { postersFor } from '@/utils/map/posterData';
-import { LANDMARKS } from '@/dev/mock/data/landmarks';
+import { LANDMARKS } from '../../seedLandmarks.js';
 
 const slugify = (name) =>
   name

@@ -14,7 +14,7 @@ import {
   homePlans,
   homeQuestions,
 } from '@/utils/data/homeData';
-import { LANDMARKS } from '@/dev/mock/data/landmarks';
+import { LANDMARKS } from '../../seedLandmarks.js';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
 import { GROUP_TYPES } from '@/utils/map/saveMapSetup';
 import { CUSTOM_CM_MAX } from '@/utils/poster/posterSizes';

@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { articleUrl, landmarkOfModel, metresWords, modelFactRows, partOfName, whereWords, wikipediaUrlFor } from '@/utils/map/landmarkModelInfo';
 import { LANDMARK_MODELS } from '@/utils/map/landmarkModels';
-import { LANDMARKS } from '@/dev/mock/data/landmarks';
+import { LANDMARKS } from '../../seedLandmarks.js';
 
 const BIG_BEN = LANDMARK_MODELS.find((model) => model.id === 'big-ben');
 const EIFFEL = LANDMARK_MODELS.find((model) => model.id === 'eiffel-tower');

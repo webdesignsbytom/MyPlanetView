@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { SCRAPBOOK_SHEETS, SCRAPBOOK_SPOTS, SCRAPBOOK_TILE } from '@/utils/scrapbook/scrapbookSheets';
 import { LANDMARK_MODELS } from '@/utils/map/landmarkModels';
 import { modelForLandmark } from '@/utils/map/celebrationModels';
-import { LANDMARKS } from '@/dev/mock/data/landmarks';
+import { LANDMARKS } from '../../seedLandmarks.js';
 
 const byName = new Intl.Collator('en', { sensitivity: 'base' });
 const withModel = LANDMARKS.filter((landmark) => modelForLandmark(landmark));

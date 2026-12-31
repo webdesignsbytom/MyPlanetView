@@ -37,6 +37,28 @@ describe('UserAdminItem', () => {
     expect(screen.getByText('Deactivated')).toBeTruthy();
     expect(screen.getByText('Email not verified')).toBeTruthy();
     expect(container.textContent).toContain('Joined: —');
+    // Deactivated before the 30 days began (1 Jan 2027): no date, so it is kept
+    expect(container.querySelector('[data-user-deleted-on]')).toBeNull();
+  });
+
+  it('says when a deactivated account is deleted unless they sign in, and nothing once it is back', () => {
+    const { container, rerender } = item({ user: { ...SAM, isActive: false, deactivatedAt: '2027-01-01T09:30:00Z' } });
+    expect(container.querySelector('[data-user-deleted-on]').textContent).toBe('Deleted on 31 Jan 2027 unless they sign in');
+    rerender(
+      <UserAdminItem
+        user={{ ...SAM, deactivatedAt: null }}
+        roleOptions={ROLE_OPTIONS}
+        lockedReason={null}
+        busy={false}
+        onSaveRole={vi.fn()}
+        onDeactivate={vi.fn()}
+        onReactivate={vi.fn()}
+        onDelete={vi.fn()}
+        onPlans={vi.fn()}
+        onResetTwoStep={vi.fn()}
+      />,
+    );
+    expect(container.querySelector('[data-user-deleted-on]')).toBeNull();
   });
 
   it('saves a role only once it has changed', () => {

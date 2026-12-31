@@ -11,7 +11,7 @@ import useShopPicture from '@/hooks/useShopPicture';
 import { forgetShopCatalogue } from '@/hooks/useShopCatalogue';
 import { makePrintFile } from '@/utils/shop/shopDrawing';
 import { putFile } from '@/utils/photos/putFile';
-import { mockCatalogue } from '@/dev/mock/shop';
+import { shopCatalogue } from '../../shopCatalogue.js';
 import { SHOP_PRODUCT_PAGE_URL } from '@/utils/constants/routes';
 import { authValue, elsewhere, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
@@ -39,7 +39,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(console, 'error').mockImplementation(() => {});
   forgetShopCatalogue();
-  getShopProducts.mockResolvedValue(mockCatalogue());
+  getShopProducts.mockResolvedValue(shopCatalogue());
   useMustVerifyEmail.mockReturnValue(false);
   withPhoto(null);
   makePrintFile.mockResolvedValue({ blob: new Blob(['jpeg']), width: 2480, height: 3543, contentType: 'image/jpeg' });
@@ -98,7 +98,7 @@ describe('ShopProductPage', () => {
   });
 
   it('moves a frame’s change off a size Printful no longer makes, to the nearest it does', async () => {
-    const catalogue = mockCatalogue();
+    const catalogue = shopCatalogue();
     const framed = catalogue.products.find((p) => p.key === 'framed-poster');
     framed.variants = framed.variants.map((v) => (v.id === 19653 ? { ...v, pricePence: null, available: false } : v));
     getShopProducts.mockResolvedValue({ ...catalogue, live: true });
@@ -157,7 +157,7 @@ describe('ShopProductPage', () => {
   });
 
   it('takes no orders while the shop is closed', async () => {
-    getShopProducts.mockResolvedValue({ ...mockCatalogue(), open: false });
+    getShopProducts.mockResolvedValue({ ...shopCatalogue(), open: false });
     withPhoto(photoOf(6000, 9000));
     open();
     await waitFor(() => expect(document.querySelector('[data-shop-closed]')).toBeTruthy());

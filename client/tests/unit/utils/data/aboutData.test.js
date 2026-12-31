@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ABOUT_NUMBERS, aboutCta, aboutFeatures, aboutGroups, aboutHero, aboutPlans, aboutPrivacy, aboutSteps, aboutStory, aboutWhoRuns } from '@/utils/data/aboutData';
 import { PLANS } from '@/utils/constants/plans';
 import { TRIAL_DAYS } from '@/utils/plans/trials';
-import { LANDMARKS } from '@/dev/mock/data/landmarks';
+import { LANDMARKS } from '../../seedLandmarks.js';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
 import { GROUP_TYPES } from '@/utils/map/saveMapSetup';
 import { CUSTOM_CM_MAX, POSTER_SIZES } from '@/utils/poster/posterSizes';

@@ -8,7 +8,7 @@ import ShopOrderPage from '@/pages/shop/ShopOrderPage';
 import { getMyShopOrder, getMyShopOrders, getShopProducts } from '@/api/shopApi';
 import { forgetShopCatalogue } from '@/hooks/useShopCatalogue';
 import { trackCheckoutPaid } from '@/utils/analytics/siteActions';
-import { mockCatalogue } from '@/dev/mock/shop';
+import { shopCatalogue } from '../../shopCatalogue.js';
 import { SHOP_PRODUCT_KEYS } from '@/utils/shop/shopProducts';
 import { SHOP_ORDERS_PAGE_URL, SHOP_ORDER_PAGE_URL, SHOP_PAGE_URL } from '@/utils/constants/routes';
 import { authValue, headings, onlyMain, renderPage, signedIn } from '../renderPage';
@@ -46,7 +46,7 @@ const ORDER = {
 beforeEach(() => {
   vi.clearAllMocks();
   forgetShopCatalogue();
-  getShopProducts.mockResolvedValue(mockCatalogue());
+  getShopProducts.mockResolvedValue(shopCatalogue());
 });
 
 describe('ShopPage', () => {
@@ -112,7 +112,7 @@ describe('ShopPage', () => {
   });
 
   it('links a member to their orders, and says when the shop is closed', async () => {
-    getShopProducts.mockResolvedValue({ ...mockCatalogue(), open: false });
+    getShopProducts.mockResolvedValue({ ...shopCatalogue(), open: false });
     renderPage(<ShopPage />, { path: SHOP_PAGE_URL, auth: signedIn() });
     expect(await screen.findByText(/isn’t taking orders yet/)).toBeTruthy();
     expect(screen.getByText('Your orders').getAttribute('href')).toBe('/shop/orders');
