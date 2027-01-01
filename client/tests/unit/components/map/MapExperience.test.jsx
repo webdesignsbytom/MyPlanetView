@@ -1641,5 +1641,16 @@ describe('MapExperience', () => {
       await withMarks({ role: 'VIEWER' });
       expect(panelProps.StatsPanel.onShowUnplaced).toBeUndefined();
     });
+
+    // 2 Jan 2027, the browser test run's finding 16 (the user: yes): "Unplaced (N)" opens the
+    // album's "Unplaced photos", not the Unplaced photos panel
+    it('opens the album on its Unplaced photos from the statistics’ button', async () => {
+      const view = await withMarks();
+      act(() => panelProps.StatsPanel.onShowUnplaced());
+      expect(view.panel('StatsPanel')).toBeNull();
+      expect(view.panel('UnplacedPhotosPanel')).toBeNull();
+      expect(view.panel('MapPhotosPanel')).not.toBeNull();
+      expect(sessionStorage.getItem(ALBUM_VIEW_KEY)).toBe(UNPLACED_VIEW);
+    });
   });
 });

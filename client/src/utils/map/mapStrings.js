@@ -4,6 +4,7 @@
 import { COUNTRY_BY_CODE, countryName } from './countries';
 import { REFERENCE_PX_PER_UNIT } from './projection';
 import { PARENT_PLACE } from './specialPlaces';
+import { UK, isUkNation } from './ukNations';
 import { countsAsVisited } from './visitStatus';
 import { passportPageOrder } from '@/utils/passport/passportOrder';
 
@@ -115,6 +116,66 @@ export function previousVisitedPlace(visits, code) {
   });
   const index = order.indexOf(code);
   return index > 0 ? order[index - 1] : null;
+}
+
+// A place as a string's end: a UK nation is the UK on a map that doesn't split it (the server's
+// utils/mapStrings.js stringPlace); a region, a pole and the UK itself keep their own pins
+const stringPlaceOf = (code, splitUk) => (!splitUk && isUkNation(code) ? UK : code);
+
+/**
+ * Each place's turn in the order the map's places were reached: the places visited or lived in,
+ * in the passport's order (the first visit, else the day it was marked: previousVisitedPlace's
+ * order), then the places wanted, in the order they were marked. A Map of place → 0, 1, 2…;
+ * a place that isn't on the map has none. (2 Jan 2027, the browser test run's finding 10: the
+ * strings read in code order, "Antarctica to Kosovo" for Antarctica marked after Kosovo.)
+ * @param {{ countryCode, status, firstVisitedOn, markedAt }[]} visits the map's
+ */
+export function travelRanks(visits, { splitUk = false } = {}) {
+  const rows = visits || [];
+  const visited = new Map(rows.filter((v) => countsAsVisited(v.status)).map((v) => [v.countryCode, v]));
+  const order = passportPageOrder(visited.keys(), {
+    enteredOn: (place) => visited.get(place)?.firstVisitedOn ?? null,
+    markedAt: (place) => visited.get(place)?.markedAt ?? null,
+  });
+  // As previousPlannedPlace: one wanted with no time was marked before any that has one
+  const time = (v) => (v.markedAt ? Date.parse(v.markedAt) || 0 : 0);
+  const wanted = rows.filter((v) => v.status === 'WANT_TO_GO').sort((a, b) => time(a) - time(b));
+  const ranks = new Map();
+  for (const code of [...order, ...wanted.map((v) => v.countryCode)]) {
+    const place = stringPlaceOf(code, splitUk);
+    if (!ranks.has(place)) ranks.set(place, ranks.size);
+  }
+  return ranks;
+}
+
+// Earlier first; a place with no turn after every place that has one
+const byTurn = (a, b) => (a === b ? 0 : a < b ? -1 : 1);
+
+/**
+ * A string's ends as travelled, `{ from, to }`: from the place reached first to the one after
+ * (`ranks`, travelRanks), a place the map has after one it hasn't. Two places it hasn't stay
+ * in the server's code order, as nothing says which came first. The map keeps every string in
+ * code order, so this is for reading only: compare and untie with the string itself.
+ */
+export function travelEnds(string, ranks) {
+  const turn = (code) => ranks.get(code) ?? Number.POSITIVE_INFINITY;
+  return byTurn(turn(string.to), turn(string.from)) < 0 ? { from: string.to, to: string.from } : { from: string.from, to: string.to };
+}
+
+/**
+ * The Strings list in travel order (2 Jan 2027, the browser test run's finding 10, the user's
+ * wish: "make strings in travel order"): `[{ string, from, to }]`, the string as the map keeps
+ * it and its ends as travelled (travelEnds), in the order the journey reached them: by the
+ * place each string reaches, then the place it leaves, as a string joins each place to the one
+ * before it; strings to a place the map hasn't last, in the order they were tied (the server's).
+ */
+export function stringsInTravelOrder(strings, visits, { splitUk = false } = {}) {
+  const ranks = travelRanks(visits, { splitUk });
+  const turn = (code) => ranks.get(code) ?? Number.POSITIVE_INFINITY;
+  return (strings || [])
+    .map((string, tied) => ({ string, ...travelEnds(string, ranks), tied }))
+    .sort((a, b) => byTurn(turn(a.to), turn(b.to)) || byTurn(turn(a.from), turn(b.from)) || a.tied - b.tied)
+    .map(({ string, from, to }) => ({ string, from, to }));
 }
 
 /** Whether a string of a kind already joins these two places, whichever way round. */
