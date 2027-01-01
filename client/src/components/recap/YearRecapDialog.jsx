@@ -18,6 +18,10 @@ import { cardMapView } from '@/utils/shareCard/cardMapView';
 import { clamp } from '@/utils/functions/numbers';
 
 const BIRTHDAY_KEY = 'birthday';
+// The box every slide draws in: on a big screen the aged paper with its gold edge. Our advert's
+// slide too (2 Jan 2027, the user's choice after the browser test run's finding 28: "do 2", the
+// travel offer's brochure looked lost on the bare stage)
+const SLIDE_BOX = 'grid md:min-h-72 lg:paper-aged lg:rounded-2xl lg:border-2 lg:border-poster-brown lg:p-6';
 // A wide screen, as Tailwind's md: (the stage keeps still there)
 const WIDE_STAGE = '(min-width: 48rem)';
 
@@ -36,7 +40,8 @@ const WIDE_STAGE = '(min-width: 48rem)';
 // `onShareLink` (null for those who can't open the map's sharing): the share slide's "Share my
 // map's link", which the map page answers by closing this and opening "Share this map".
 // `adEvery` (the map's `ads.every`; null for someone paying): our advert, a slide of its own just before
-// the share card (docs/adverts/PLACEMENTS.md; 29 Dec 2026), filling the stage
+// the share card (docs/adverts/PLACEMENTS.md; 29 Dec 2026), filling the stage in the box every
+// slide draws in (2 Jan 2027)
 function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null, adEvery = null, onShareLink = null, onClose }) {
   const birthday = lookBack?.kind === 'birthday' ? lookBack : null;
   const [year, setYear] = useState(firstYear ?? lookBack?.year ?? null);
@@ -187,16 +192,16 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
               // Read out as "3 of 7": the year's own slides alone, our advert named for what it is and
               // never counted (2 Jan 2027, the browser test run's finding 28)
               aria-label={slides[at] === 'advert' ? 'Advert' : `${recapSlideNumber(slides, at)} of ${recapSlideCount(slides)}`}
-              className={
-                slides[at] === 'advert'
-                  ? 'grid min-h-0 grid-rows-[minmax(0,1fr)]'
-                  : `grid md:min-h-72 lg:paper-aged lg:rounded-2xl lg:border-2 lg:border-poster-brown lg:p-6 ${slides[at] === 'share' ? 'grid-rows-[minmax(0,1fr)]' : 'content-start'}`
-              }
+              // Our advert's slide in the same box, filling the stage as the share slide does, never
+              // taller than it (min-h-0)
+              className={`${SLIDE_BOX} ${
+                slides[at] === 'advert' ? 'min-h-0 grid-rows-[minmax(0,1fr)]' : slides[at] === 'share' ? 'grid-rows-[minmax(0,1fr)]' : 'content-start'
+              }`}
               data-recap-slide-kind={slides[at]}
             >
               {slides[at] === 'advert' ? (
-                // Our advert filling the stage; it takes the focus a slide's heading would. Its size the
-                // stage's, never its content's (contain: size), so it never pushes Back and Next away.
+                // Our advert filling the slide's box; it takes the focus a slide's heading would. Its size
+                // the box's, never its content's (contain: size), so it never pushes Back and Next away.
                 // Our own card fills it; a travel offer's brochure sits in its middle with "No ads with
                 // Business" just under it, as in the slideshow, whose stage centres it (2 Jan 2027, the
                 // browser test run's finding 28: here it sat in the top left, the stretched rows leaving

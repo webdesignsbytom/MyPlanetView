@@ -1,7 +1,7 @@
 // Gifts of a year of a paid plan (docs/API.md "Gifts"; 21 Nov 2026, the user's wish): what can
 // be bought, what a gift's state is, and when a redeemed year runs. Pure, so tested on its
 // own (tests/gifts.test.js).
-import { DEFAULT_CURRENCY, currencyOf, planOf, planPrice } from './constants/plans.js';
+import { DEFAULT_CURRENCY, PAID_PLAN_IDS, currencyOf, planOf, planPrice } from './constants/plans.js';
 import { addMonths, grantIsActive, subscriptionCounts } from './plans.js';
 import { isForLife } from './promoCodes.js';
 import { sanitizeText } from './sanitize.js';
@@ -55,10 +55,23 @@ export const giftStatus = (gift) =>
 /**
  * Whether the account can't use this gift because it already pays for that plan or a better
  * one (the year would run beside it, unused): a subscription that counts, of the same rank
- * or higher. A lower one is fine: the gift's plan wins while it runs.
+ * or higher. A lower one is fine: the gift's plan wins while it runs. A free trial isn't paying
+ * (2 Jan 2027, the browser test run's finding 54; the user: "let them use a gift"): redeeming
+ * ends it instead (giftEndsTrial).
  */
 export const subscriptionCoversGift = (subscription, plan) =>
-  subscriptionCounts(subscription) && planOf(subscription.plan).rank >= planOf(plan).rank;
+  subscriptionCounts(subscription) && subscription.status !== 'trialing' && planOf(subscription.plan).rank >= planOf(plan).rank;
+
+/**
+ * The free trial a gift would end (2 Jan 2027, the browser test run's finding 54): the account's
+ * subscription in Stripe's trial on a paid plan, whatever the gift's plan, as its card would be
+ * charged when the trial ends. Redeeming ends it with Stripe first, once the person has said yes.
+ * -> `{ plan, planName, endsAt }` (`endsAt` when the first payment was due, or null), or null
+ */
+export const giftEndsTrial = (subscription) =>
+  subscription?.status === 'trialing' && PAID_PLAN_IDS.includes(subscription.plan)
+    ? { plan: subscription.plan, planName: planOf(subscription.plan).name, endsAt: subscription.currentPeriodEnd ?? null }
+    : null;
 
 /**
  * Whether a membership for life (a code for life, an admin's) already gives this plan or a

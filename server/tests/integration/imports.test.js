@@ -144,7 +144,7 @@ describe('importing from Polarsteps', () => {
         { countryCode: 'PT', placeName: 'Lisbon', arriveOn: '2024-03-01', ...LISBON },
         { countryCode: 'PT', placeName: 'Sintra', arriveOn: '2024-03-01', ...SINTRA },
         // Half a spot is no spot
-        { countryCode: 'PT', placeName: 'Cascais', arriveOn: '2024-03-01', latitude: 38.6979 },
+        { countryCode: 'PT', placeName: 'Cabo da Roca', arriveOn: '2024-03-01', latitude: 38.7804 },
       ],
     };
     const res = await importTrips(owner, [dayOut]);
@@ -155,10 +155,10 @@ describe('importing from Polarsteps', () => {
     expect(rows).toEqual([
       { placeName: 'Lisbon', ...LISBON },
       { placeName: 'Sintra', ...SINTRA },
-      { placeName: 'Cascais', latitude: null, longitude: null },
+      { placeName: 'Cabo da Roca', latitude: null, longitude: null },
     ]);
 
-    // No home: Lisbon to Sintra, spot to spot (about 23 km); Cascais, with no spot and no town of
+    // No home: Lisbon to Sintra, spot to spot (about 23 km); Cabo da Roca, with no spot and no town of
     // that name, is passed over. The total is rounded, so within a kilometre
     const { distanceKm } = await import('../../src/utils/distance.js');
     const leg = distanceKm(LISBON, SINTRA);
@@ -170,10 +170,10 @@ describe('importing from Polarsteps', () => {
     expect((await stopsFor(owner)).map((s) => [s.placeName, s.latitude, s.longitude])).toEqual([
       ['Lisbon', LISBON.latitude, LISBON.longitude],
       ['Sintra', SINTRA.latitude, SINTRA.longitude],
-      ['Cascais', null, null],
+      ['Cabo da Roca', null, null],
     ]);
     const seen = await stopsFor(viewer);
-    expect(seen.map((s) => s.placeName)).toEqual(['Lisbon', 'Sintra', 'Cascais']);
+    expect(seen.map((s) => s.placeName)).toEqual(['Lisbon', 'Sintra', 'Cabo da Roca']);
     for (const s of seen) {
       expect('latitude' in s).toBe(false);
       expect('longitude' in s).toBe(false);

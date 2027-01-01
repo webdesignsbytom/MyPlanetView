@@ -57,10 +57,14 @@ describe('putFile', () => {
     expect(requests).toHaveLength(0);
   });
 
-  it('says when the bucket refuses it', async () => {
+  // 2 Jan 2027, the browser test run's finding 50: no service's words or status in the upload box
+  it('says plainly when the bucket refuses it, its status in the console alone', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const done = putFile('https://bucket.example/put', blobOf(3), 'image/jpeg');
     requests[0].answer(403);
-    await expect(done).rejects.toThrow('The upload was refused (403).');
+    await expect(done).rejects.toThrow(new Error('The upload was refused. Please try again.'));
+    expect(warn).toHaveBeenCalledWith('[upload]', 'the storage answered 403');
+    warn.mockRestore();
   });
 
   it('says when the connection fails', async () => {

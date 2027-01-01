@@ -8,6 +8,7 @@ import PhotoUploadPreview from './PhotoUploadPreview';
 import UploadTripReview from './UploadTripReview';
 import LockedMapNote from '@/components/plans/LockedMapNote';
 import Button from '@/components/common/Button';
+import InlineAlert from '@/components/common/InlineAlert';
 // Hooks
 import useUpgradeDialog from '@/hooks/useUpgradeDialog';
 // Utils
@@ -23,6 +24,7 @@ import { photoTripChoices } from '@/utils/photos/photoTripChoices';
 import { todayDay } from '@/utils/trips/photoTrips';
 import { trackPhotosUploaded } from '@/utils/analytics/siteActions';
 import { isPending } from '@/utils/photos/uploadStages';
+import { uploadFailureMessage } from '@/utils/photos/uploadFailure';
 import { pluralWord } from '@/utils/functions/plural';
 import { MB } from '@/utils/functions/sizes';
 
@@ -293,7 +295,8 @@ function PhotoUploader({
         onUploaded?.(photo);
       } catch (err) {
         if (err?.planLimit && !limitError) limitError = err;
-        update(item.id, { stage: 'failed', error: err.friendlyMessage || err.message || 'Something went wrong.', file: null });
+        // The server's or the site's own words, never a service's or the browser's (finding 50)
+        update(item.id, { stage: 'failed', error: uploadFailureMessage(err, { video: item.video }), file: null });
       }
     });
     if (saved) {
@@ -487,11 +490,17 @@ function PhotoUploader({
               <PhotoUploadPreview key={item.id} item={item} />
             ))}
           </ul>
-          {items
-            .filter((item) => item.error)
-            .map((item) => (
-              <p key={item.id} className='text-xs text-status-critical'>{`${item.name}: ${item.error}`}</p>
-            ))}
+          {/* Each in the site's error box (2 Jan 2027, the browser test run's finding 50: "a custom
+              error container and message"; a line of red words until then) */}
+          {items.some((item) => item.error) ? (
+            <div className='grid gap-2' data-upload-errors=''>
+              {items
+                .filter((item) => item.error)
+                .map((item) => (
+                  <InlineAlert key={item.id}>{`${item.name}: ${item.error}`}</InlineAlert>
+                ))}
+            </div>
+          ) : null}
         </>
       ) : items.length ? (
         <ul className='grid gap-3' aria-live='polite' aria-busy={busy ? 'true' : 'false'}>

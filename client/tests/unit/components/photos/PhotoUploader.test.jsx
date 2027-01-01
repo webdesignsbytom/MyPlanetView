@@ -136,9 +136,12 @@ describe('PhotoUploader', () => {
   });
 
   it('with no upgrade dialog on the page, a video picked there is listed as not added, saying why', async () => {
+    // As uploadVideo refuses one on a map without videos
+    uploadVideo.mockRejectedValue(new Error('Videos come with First Class.'));
     renderUploader({ defaultCountryCode: 'FR', uploadRules: RULES, photoCounts: { FR: 1 } }, { hosted: false });
     fireEvent.change(fileInput(), { target: { files: [new File(['x'], 'clip.mp4', { type: 'video/mp4' })] } });
     expect(await screen.findByText(/Not added/)).toBeTruthy();
+    expect(screen.getByText('Videos come with First Class.', { selector: '.alert-danger' })).toBeTruthy();
   });
 
   it('a video dropped on a map without videos opens the dialog, and its photos still go', async () => {
@@ -307,6 +310,33 @@ describe('PhotoUploader', () => {
     const tile = screen.getByRole('list', { name: 'Your uploads' }).querySelector('li');
     expect(tile.getAttribute('data-upload-preview')).toBe('failed');
     expect(tile.textContent).toBe('big.jpg: Not added');
+    // In the site's error box (finding 50)
+    expect(screen.getByText('big.jpg: That file is too big.').className).toContain('alert-danger');
+    expect(document.querySelectorAll('[data-upload-errors] .alert-danger')).toHaveLength(1);
+  });
+
+  // 2 Jan 2027, the browser test run's finding 50: a failed video said "Mux POST /video/v1/uploads
+  // failed (400)"
+  it('says the server’s plain words for a video Mux failed, in the site’s error box', async () => {
+    uploadVideo.mockRejectedValue(
+      Object.assign(new Error('Request failed with status code 502'), { friendlyMessage: 'That video couldn’t be uploaded. Please try again later.' }),
+    );
+    renderUploader({ uploadRules: VIDEO_RULES, defaultCountryCode: 'FR' });
+    fireEvent.change(fileInput(), { target: { files: [new File(['x'], 'trip.mp4', { type: 'video/mp4' })] } });
+    const box = await screen.findByText('That video couldn’t be uploaded. Please try again later.');
+    expect(box.className).toContain('alert-danger');
+    expect(screen.getByText('Not added')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Mux|status code/);
+  });
+
+  it('never shows what the browser threw itself, saying plainly that the photo wasn’t uploaded', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    uploadPhoto.mockRejectedValue(new TypeError('Cannot read properties of undefined (reading ‘photoId’)'));
+    renderUploader({ uploadRules: RULES });
+    fireEvent.change(fileInput(), { target: { files: [jpeg()] } });
+    expect((await screen.findByText('That photo couldn’t be uploaded. Please try again later.')).className).toContain('alert-danger');
+    expect(document.body.textContent).not.toMatch(/Cannot read/);
+    warn.mockRestore();
   });
 
   it('takes dropped files too', async () => {
@@ -439,6 +469,18 @@ describe('PhotoUploadItem', () => {
     item({ stage: 'failed', error: 'Nope.' });
     expect(screen.getByText('Not added').className).toContain('text-status-critical');
     expect(screen.getByText('Nope.')).toBeTruthy();
+  });
+
+  // 2 Jan 2027, the browser test run's finding 50: "a custom error container and message"
+  it('puts why it failed in the site’s error box, announced, and no box while it’s fine', () => {
+    const { container, unmount } = item({ stage: 'uploading', progress: 0.1 });
+    expect(container.querySelector('.alert-danger')).toBeNull();
+    unmount();
+    item({ stage: 'failed', video: true, error: 'That video couldn’t be uploaded. Please try again later.' });
+    const box = screen.getByText('That video couldn’t be uploaded. Please try again later.');
+    expect(box.className).toContain('alert-danger');
+    expect(box.className).toContain('rounded-lg');
+    expect(box.getAttribute('role')).toBe('alert');
   });
 });
 

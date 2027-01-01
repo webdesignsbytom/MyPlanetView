@@ -1,4 +1,6 @@
 import React from 'react';
+// Components
+import InlineAlert from '@/components/common/InlineAlert';
 // Utils
 import { STAGE_LABELS, VIDEO_STAGE_LABELS } from '@/utils/photos/uploadStages';
 import { MB } from '@/utils/functions/sizes';
@@ -31,7 +33,9 @@ function PhotoUploadItem({ item }) {
       {item.stage === 'uploading' && item.video ? (
         <p className='text-xs opacity-80'>Keep this page open until it’s added.</p>
       ) : null}
-      {item.error ? <p className='text-xs text-status-critical'>{item.error}</p> : null}
+      {/* Why it wasn't added, in the site's error box (2 Jan 2027, the browser test run's finding
+          50: "a custom error container and message"; a line of red words until then) */}
+      <InlineAlert>{item.error}</InlineAlert>
       {item.stage === 'done' && item.note ? <p className='text-xs opacity-80'>{item.note}</p> : null}
     </li>
   );

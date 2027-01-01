@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CountryListPanel from '@/components/map/CountryListPanel';
 import { SplitUkProvider } from '@/hooks/useSplitUk';
+import useModalA11y from '@/hooks/useModalA11y';
 import { REGION_PLACES, SPECIAL_PLACES, countriesOnMap } from '@/utils/map/countries';
 
 // Every country, special place and region: plain selectors only, and more time than usual
@@ -241,5 +242,79 @@ describe('CountryListPanel', { timeout: 30000 }, () => {
     // Not without it (a share link)
     const viewer = open({ onOpenCapitals: vi.fn(), passportHref: '/shared/ABCD-EFGH-JKMN/passport' });
     expect([...viewer.panel.querySelectorAll('button')].some((b) => b.textContent === 'Flight log')).toBe(false);
+  });
+
+  // 2 Jan 2027, the browser test run's finding 11 (after "Lived there" was chosen for Japan the
+  // list had closed; "Where have you been?" left it open); the user: "fix it"
+  it('stays open round a celebration of a status chosen from a row, focus back on that row’s stamp after "Carry on"', async () => {
+    // The map page's part: the list open in its state, the save, then the celebration over it
+    let saved = null;
+    let celebrate = null;
+    const onCloseList = vi.fn();
+    function Celebration({ onClose }) {
+      const ref = useModalA11y(onClose);
+      return (
+        <div ref={ref} role='dialog' aria-modal='true' data-celebration='country'>
+          <button type='button' aria-label='Close' onClick={onClose} />
+          <button type='button' onClick={onClose}>
+            Carry on
+          </button>
+        </div>
+      );
+    }
+    function MapPage() {
+      const [listOpen, setListOpen] = useState(true);
+      const [visits, setVisits] = useState({});
+      const [celebrating, setCelebrating] = useState(false);
+      celebrate = () => setCelebrating(true);
+      const onChangeStatus = useCallback(async (code, status) => {
+        setVisits((now) => ({ ...now, [code]: status }));
+        await new Promise((resolve) => {
+          saved = resolve;
+        });
+      }, []);
+      return (
+        <>
+          {listOpen ? (
+            <CountryListPanel
+              visitsByCode={visits}
+              canEdit
+              onChangeStatus={onChangeStatus}
+              onShowCountry={() => {}}
+              onClose={() => {
+                onCloseList();
+                setListOpen(false);
+              }}
+            />
+          ) : null}
+          {celebrating ? <Celebration onClose={() => setCelebrating(false)} /> : null}
+        </>
+      );
+    }
+    render(
+      <MemoryRouter>
+        <SplitUkProvider value={false}>
+          <MapPage />
+        </SplitUkProvider>
+      </MemoryRouter>,
+    );
+    const panel = document.querySelector('[data-map-panel]');
+    fireEvent.change(panel.querySelector('#country-search'), { target: { value: 'Japan' } });
+    fireEvent.click(screen.getByLabelText('Status for Japan: Not yet'));
+    fireEvent.change(panel.querySelector('select#status-JP'), { target: { value: 'LIVED' } });
+    // While it saves: the stamp, not a dropdown left to put away
+    expect(panel.querySelector('select#status-JP')).toBeNull();
+    const stamp = screen.getByLabelText('Status for Japan: Lived there');
+    expect(document.activeElement).toBe(stamp);
+    await act(async () => {
+      saved();
+    });
+    act(() => celebrate());
+    expect(panel.contains(document.activeElement)).toBe(false);
+    fireEvent.click(screen.getByText('Carry on'));
+    expect(document.querySelector('[data-celebration]')).toBeNull();
+    expect(onCloseList).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-map-panel]')).toBe(panel);
+    expect(document.activeElement).toBe(screen.getByLabelText('Status for Japan: Lived there'));
   });
 });

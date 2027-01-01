@@ -405,13 +405,45 @@ describe('CountryStatusControl', () => {
       expect(showPicker).toHaveBeenCalled();
       fireEvent.change(select, { target: { value: 'LIVED' } });
       expect(onChange).toHaveBeenCalledWith('FR', 'LIVED');
-      // Once focus leaves it, it's a stamp again
-      fireEvent.blur(select);
+      expect(container.querySelector('select')).toBeNull();
+      // Opened and left without a choice: once focus leaves it, it's a stamp again
+      fireEvent.click(container.querySelector('button'));
+      fireEvent.blur(container.querySelector('select'));
       expect(container.querySelector('select')).toBeNull();
       expect(container.querySelector('button')).not.toBeNull();
+      expect(onChange).toHaveBeenCalledTimes(1);
     } finally {
       delete HTMLSelectElement.prototype.showPicker;
     }
+  });
+
+  // 2 Jan 2027, the browser test run's finding 11: after "Lived there" was chosen for Japan the
+  // country list had closed. The dropdown stayed swapped in, focused, until the celebration took
+  // focus: putting it away (Escape, or a press on the map beside it) shut the list
+  it('turns back into its stamp, focused, as soon as a status is chosen', () => {
+    const onChange = vi.fn();
+    const { container, rerender } = render(<CountryStatusControl code='JP' countryName='Japan' status={null} onChange={onChange} />);
+    fireEvent.click(screen.getByLabelText('Status for Japan: Not yet'));
+    fireEvent.change(container.querySelector('select#status-JP'), { target: { value: 'LIVED' } });
+    expect(onChange).toHaveBeenCalledWith('JP', 'LIVED');
+    expect(container.querySelector('select')).toBeNull();
+    rerender(<CountryStatusControl code='JP' countryName='Japan' status='LIVED' onChange={onChange} />);
+    const stamp = screen.getByLabelText('Status for Japan: Lived there');
+    expect(document.activeElement).toBe(stamp);
+  });
+
+  it('leaves focus where it went when it turns back into a stamp by focus leaving', () => {
+    const { container } = render(
+      <>
+        <CountryStatusControl code='JP' countryName='Japan' status={null} onChange={() => {}} />
+        <button type='button'>Elsewhere</button>
+      </>,
+    );
+    fireEvent.click(screen.getByLabelText('Status for Japan: Not yet'));
+    const elsewhere = screen.getByText('Elsewhere');
+    act(() => elsewhere.focus());
+    expect(container.querySelector('select')).toBeNull();
+    expect(document.activeElement).toBe(elsewhere);
   });
 
   // 17 Dec 2026: the map page fetches a small place's detailed outline then, so its celebration

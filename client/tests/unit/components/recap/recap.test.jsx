@@ -438,13 +438,23 @@ describe('YearRecapDialog', () => {
     // The cover's contents: the year's own six after it, numbered 2 to 7 with no gap
     const numbers = [...stage().querySelectorAll('[data-recap-go]')].map((row) => row.lastElementChild.textContent);
     expect(numbers).toEqual(['2', '3', '4', '5', '6', '7']);
-    for (let i = 0; i < 6; i++) fireEvent.click(screen.getByText('Next'));
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByText('Next'));
+    // The year in numbers' box, to hold the advert's against
+    expect(stage().getAttribute('data-recap-slide-kind')).toBe('stats');
+    const boxOf = (classes) => classes.split(' ').filter((c) => c === 'grid' || /^(md|lg):/.test(c));
+    const statsBox = boxOf(stage().className);
+    fireEvent.click(screen.getByText('Next'));
     expect(stage().getAttribute('data-recap-slide-kind')).toBe('advert');
     expect(stage().getAttribute('aria-label')).toBe('Advert');
     expect(stage().querySelector('[data-recap-advert] [data-recap-offer]').getAttribute('data-recap-offer')).toBe('gift');
-    // No paper box round it: it fills the stage, whose room it takes (never its content's: on a phone
-    // Back and Next stay in sight), at least a strip's height on a phone on its side
-    expect(stage().className).not.toContain('paper-aged');
+    // The very same box as the numbers' slide
+    expect(boxOf(stage().className)).toEqual(statsBox);
+    // In the box every slide draws in, the gold-edged paper on a desktop (2 Jan 2027, the user's
+    // "do 2" after finding 28), as the numbers' slide is; filling the stage, whose room it takes
+    // (never its content's: on a phone Back and Next stay in sight), at least a strip's height on a
+    // phone on its side
+    const advertBox = stage().className.split(' ');
+    expect(advertBox).toEqual(expect.arrayContaining(['grid', 'md:min-h-72', 'lg:paper-aged', 'lg:rounded-2xl', 'lg:border-2', 'lg:border-poster-brown', 'lg:p-6', 'min-h-0']));
     const room = document.querySelector('[data-recap-stage]').className.split(' ');
     expect(room).toEqual(expect.arrayContaining(['min-h-0', 'content-stretch', 'phone:min-h-[14.5rem]!']));
     expect(stage().querySelector('[data-recap-advert]').className).toContain('[contain:size]');

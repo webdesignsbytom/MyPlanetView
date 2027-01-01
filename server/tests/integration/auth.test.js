@@ -3,29 +3,44 @@
 // taken, and the database keeping each user to one default map.
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { PASSWORD, anon, cleanUp, data, defaultMapOf, prisma, sentEmails, signUp, testEmail, trackUser } from './helpers.js';
-import { PASSWORD_RULES_MESSAGE } from '../../src/utils/passwordRules.js';
+import { passwordProblem } from '../../src/utils/passwordRules.js';
 import { ensureDefaultMap } from '../../src/services/travel/maps.js';
 import { createMapInDB } from '../../src/domain/maps.js';
 import { generateShareCode } from '../../src/utils/shareCodes.js';
 
 afterAll(cleanUp);
 
+// The message names the rule each breaks, in the rules' words (2 Jan 2027, the browser test
+// run's finding 2)
 describe('passwords', () => {
-  it('are refused at sign-up when they break the rules', async () => {
+  it('are refused at sign-up when they break the rules, saying which', async () => {
     const email = testEmail('weak');
     const res = await anon().post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: 'aaaaaaaa', name: 'Weak' });
     expect(res.status).toBe(400);
-    expect(res.body.message).toBe(PASSWORD_RULES_MESSAGE);
+    expect(res.body.message).toBe('Your password needs an uppercase letter, a number and a special character.');
+    expect(res.body.message).toBe(passwordProblem('aaaaaaaa'));
     expect(await prisma.user.findUnique({ where: { email } })).toBeNull();
   });
 
-  it('are refused on change-password when they break the rules', async () => {
+  it('are refused on change-password when they break the rules, saying which', async () => {
     const { agent } = await signUp('Changer');
     const res = await agent
       .post('/api/auth/change-password')
       .send({ currentPassword: 'Integration-Test-Password-1', newPassword: 'nouppercase-1' });
     expect(res.status).toBe(400);
-    expect(res.body.message).toBe(PASSWORD_RULES_MESSAGE);
+    expect(res.body.message).toBe('Your password needs an uppercase letter.');
+  });
+
+  it('are refused on reset-password the same way, leaving the link usable', async () => {
+    const { email } = await signUp('Resetter');
+    const resetEmail = () => sentEmails().find((e) => e.kind === 'reset' && e.to === email);
+    expect((await anon().post('/api/auth/request-password-reset').send({ email })).status).toBe(200);
+    await vi.waitFor(() => expect(resetEmail()).toBeTruthy());
+    const token = new URL(resetEmail().context.resetUrl).pathname.split('/').pop();
+    const weak = await anon().post('/api/auth/reset-password').send({ token, newPassword: 'Short-1' });
+    expect(weak.status).toBe(400);
+    expect(weak.body.message).toBe('Your password is too short: use 8 to 128 characters.');
+    expect((await anon().post('/api/auth/reset-password').send({ token, newPassword: 'Another-Password-2' })).status).toBe(200);
   });
 });
 

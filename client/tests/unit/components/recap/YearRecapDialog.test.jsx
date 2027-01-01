@@ -12,7 +12,8 @@ import { UpgradeDialogContext } from '@/hooks/useUpgradeDialog';
 
 // The year in travel's advert slide with the slideshow's own advert in it (SlideshowOffer, not a
 // stand-in), so its layout in the slide is what's checked (2 Jan 2027, the browser test run's
-// finding 28: a travel offer sat in the top left, "No ads with Business" floating far below it)
+// finding 28: a travel offer sat in the top left, "No ads with Business" floating far below it;
+// then the user's "do 2": the advert in the gold-edged box the other slides draw in)
 vi.mock('@/utils/recap/recap', async (importOriginal) => ({ ...(await importOriginal()), loadYearRecap: vi.fn(), loadRangeRecap: vi.fn() }));
 vi.mock('@/utils/shareCard/drawShareCard', () => ({ drawShareCard: vi.fn() }));
 vi.mock('@/utils/shareCard/ticketCards', async (importOriginal) => ({ ...(await importOriginal()), drawTicketCard: vi.fn() }));
@@ -74,9 +75,13 @@ beforeEach(() => {
 describe('YearRecapDialog’s advert slide', () => {
   it('has a travel offer in the middle of the slide, “No ads with Business” just under it, as in the slideshow', async () => {
     await openOnAdvert(OFFER);
-    // The slide takes the stage's room, the advert's box the slide's
-    expect(stage().className.split(' ')).toEqual(expect.arrayContaining(['grid', 'min-h-0', 'grid-rows-[minmax(0,1fr)]']));
+    // The slide takes the stage's room in the box every slide draws in, the gold-edged paper on a
+    // desktop (2 Jan 2027, the user's "do 2"), the advert's own box filling it
+    expect(stage().className.split(' ')).toEqual(
+      expect.arrayContaining(['grid', 'min-h-0', 'grid-rows-[minmax(0,1fr)]', 'lg:paper-aged', 'lg:rounded-2xl', 'lg:border-2', 'lg:border-poster-brown', 'lg:p-6']),
+    );
     const box = stage().querySelector('[data-recap-advert]');
+    expect(box.parentElement).toBe(stage());
     expect(box.className.split(' ')).toEqual(expect.arrayContaining(['grid', 'min-h-0', 'place-items-center-safe', '[contain:size]']));
     // The brochure and its link together in one small grid, the link next, centred under it
     const offer = box.querySelector('[data-slideshow-offer]');
@@ -86,15 +91,19 @@ describe('YearRecapDialog’s advert slide', () => {
     expect(noAds.textContent).toBe('No ads with Business');
     expect(noAds.previousElementSibling).toBe(offer.firstElementChild);
     expect(noAds.className).toContain('justify-self-center');
+    // The link inside the slide's box, with the brochure, never outside it
+    expect(stage().contains(noAds)).toBe(true);
     // Nothing stretches the pair to the slide's height, which left the link floating at its foot
     expect(offer.className).not.toMatch(/\bself-stretch\b|\bh-full\b|\bsize-full\b/);
     // Not counted as one of the year's slides
     expect(stage().getAttribute('aria-label')).toBe('Advert');
   });
 
-  it('has our own card filling the whole slide', async () => {
+  it('has our own card filling the slide’s box', async () => {
     await openOnAdvert(HOUSE);
+    expect(stage().className.split(' ')).toEqual(expect.arrayContaining(['lg:paper-aged', 'lg:border-2', 'lg:border-poster-brown', 'lg:p-6']));
     const box = stage().querySelector('[data-recap-advert]');
+    expect(box.parentElement).toBe(stage());
     const house = box.querySelector('[data-slideshow-house-card]');
     expect(house.parentElement).toBe(box);
     // Filling its box both ways, whatever the box centres

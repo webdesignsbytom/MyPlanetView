@@ -1099,6 +1099,11 @@ model Photo {
   // Brought in from another app (docs/API.md "Importing from Polarsteps"): "polarsteps:…", unique
   // per map, so an import run again adds nothing twice
   importedFrom String?
+  // The SHA-256 of the file as it was chosen (64 lower-case hex), worked out in the browser before
+  // any copy is made, so the same file uploaded again is noticed and the uploader asks first (2 Jan
+  // 2027, the browser test run's finding 33). Not unique: "Add them anyway" keeps a second copy.
+  // Null for photos from before it, videos, and where the browser can't work it out
+  contentHash String? @db.Char(64)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1115,6 +1120,8 @@ model Photo {
   // The worldwide slideshow, in the order the photos were taken
   @@index([mapId, shotAt, id])
   @@index([uploaderId])
+  // The uploaders' check for files already on the map (POST /maps/:mapId/photos/duplicates)
+  @@index([mapId, contentHash])
   @@map("photo")
 }
 

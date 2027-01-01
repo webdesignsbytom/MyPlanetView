@@ -3,6 +3,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, 
 import { FaPlay } from 'react-icons/fa';
 // Hooks
 import useModalA11y from '@/hooks/useModalA11y';
+import useEscapeKeyLock from '@/hooks/useEscapeKeyLock';
 import useWakeLock from '@/hooks/useWakeLock';
 import usePrefersReducedMotion from '@/hooks/usePrefersReducedMotion';
 import useSlideshowPhotos from '@/hooks/useSlideshowPhotos';
@@ -48,6 +49,9 @@ const ShowMakerDialog = lazy(() => import('@/components/shows/ShowMakerDialog'))
 
 const SWIPE_PX = 40;
 const PRELOAD_AHEAD = 2;
+// An Escape this soon after full screen ended was the one that ended it (a browser telling the
+// page of the press after the change), so it doesn't close the show too
+const ESCAPE_AFTER_FULLSCREEN_MS = 500;
 
 // The viewer's own speed, kept from an earlier show; else `fallback` (a shared slideshow's own)
 function storedSpeed(fallback = DEFAULT_SLIDE_SPEED) {
@@ -120,7 +124,6 @@ function Slideshow({
   onClose,
 }) {
   const titleId = useId();
-  const dialogRef = useModalA11y(onClose);
   const playRef = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -135,6 +138,11 @@ function Slideshow({
   // page already full screen (below)
   const [fullscreen, setFullscreen] = useState(false);
   const [filled, setFilled] = useState(false);
+  // The page itself full screen (the phone menu's "Full screen", the F key), not the show's own
+  const [pageFullscreen, setPageFullscreen] = useState(false);
+  // The show's own full screen, as the browser last said, and when full screen last ended
+  const ownFullscreenRef = useRef(false);
+  const leftFullscreenAtRef = useRef(-Infinity);
   const [notice, setNotice] = useState(null);
   // Videos: muted until asked (then for the rest of the show), the one that couldn't play
   // (it shows its poster on the timer), and one that ended before the next page arrived
@@ -143,6 +151,24 @@ function Slideshow({
   const [videoEndedId, setVideoEndedId] = useState(null);
   // The end card's share dialog (or "Make a slideshow") is open
   const [sharing, setSharing] = useState(false);
+
+  // Escape (useModalA11y's; 2 Jan 2027, the browser test run's finding 29: one Escape left full
+  // screen and closed the show too; the user, who first reported it on 19 Dec 2026: "closing the
+  // slideshow full screen should not exit the apps full screen mode"). A press the browser takes to leave full
+  // screen does only that, as no page can stop it, and the show stays. Over a page that's full
+  // screen, the show keeps the key where the browser lets it (useEscapeKeyLock): the page stays
+  // full screen, and the first press stops the show filling the screen, the next closes it. A
+  // press held down (the browser's "hold Esc to leave full screen") closes nothing.
+  const escapeKey = useEscapeKeyLock(pageFullscreen);
+  const escapeShow = () => {
+    if (escapeKey.held()) return;
+    const browserTakesIt = Boolean(document.fullscreenElement) && !escapeKey.kept();
+    if (browserTakesIt || Date.now() - leftFullscreenAtRef.current < ESCAPE_AFTER_FULLSCREEN_MS) return;
+    if (ownFullscreenRef.current && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (filled) setFilled(false);
+    else onClose();
+  };
+  const dialogRef = useModalA11y(escapeShow);
 
   const list = useSlideshowPhotos({
     mapId: source.mapId,
@@ -308,13 +334,22 @@ function Slideshow({
   // page is full screen already (the phone menu's "Full screen", the F key), the show never asks
   // the browser: leaving a show's full screen inside the page's took the page's away too on a
   // phone, its bars coming back (19 Dec 2026, the user's report). There the show just fills the
-  // screen (`filled`), and stops when the page leaves full screen.
+  // screen (`filled`), and stops when the page leaves full screen. Only the show's own full screen
+  // is ever left by the show (closing, sharing): never the page's (2 Jan 2027, finding 29).
   useEffect(() => {
     const dialog = dialogRef.current;
     const onChange = () => {
-      setFullscreen(Boolean(dialog) && document.fullscreenElement === dialog);
-      if (!document.fullscreenElement) setFilled(false);
+      const own = Boolean(dialog) && document.fullscreenElement === dialog;
+      ownFullscreenRef.current = own;
+      setFullscreen(own);
+      setPageFullscreen(Boolean(document.fullscreenElement) && !own);
+      if (!document.fullscreenElement) {
+        setFilled(false);
+        leftFullscreenAtRef.current = Date.now();
+      }
     };
+    // Opened over a page full screen already: its Escape is kept from the start
+    setPageFullscreen(Boolean(document.fullscreenElement) && document.fullscreenElement !== dialog);
     document.addEventListener('fullscreenchange', onChange);
     return () => {
       document.removeEventListener('fullscreenchange', onChange);
@@ -337,7 +372,7 @@ function Slideshow({
   };
 
   // Keys anywhere while it's open: arrows step, Space plays and pauses (a focused button
-  // takes its own Space press). Escape is useModalA11y's (it closes the show). None while the
+  // takes its own Space press). Escape is useModalA11y's (escapeShow, above). None while the
   // share dialog is over it (its own fields and buttons take them).
   useEffect(() => {
     if (sharing) return undefined;

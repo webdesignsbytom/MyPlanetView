@@ -110,6 +110,37 @@ export const findGiftByCode = (code) =>
     select: { ...GIFT_SELECT, buyer: { select: { name: true } } },
   });
 
+const REDEEM_GIFT_SELECT = { id: true, plan: true, months: true, redeemedAt: true, refundedAt: true };
+
+/**
+ * Whether `userId` may redeem `gift` now, read through `db` (the redeem's transaction, or the check
+ * before it). -> `{ grants }` (the account's memberships not yet over, for when the gift runs), or
+ * `{ error }` as redeemGiftInDB's
+ */
+async function redeemCheck(db, gift, userId, now) {
+  if (gift.refundedAt) return { error: 'refunded' };
+  if (gift.redeemedAt) return { error: 'used' };
+  const [subscription, grants] = await Promise.all([
+    db.subscription.findUnique({ where: { userId }, select: { plan: true, status: true } }),
+    db.planGrant.findMany({ where: { userId, endsAt: { gt: now } }, select: { plan: true, startsAt: true, endsAt: true } }),
+  ]);
+  if (subscriptionCoversGift(subscription, gift.plan) || lifetimeCoversGift(grants, gift.plan, now)) return { error: 'covered' };
+  return { grants };
+}
+
+/**
+ * Whether `userId` could redeem the gift now, nothing locked or written: asked before a free trial
+ * is ended for it (2 Jan 2027, the browser test run's finding 54), so a trial is never ended for a
+ * gift that's used, refunded or of no use to the account. -> `{ gift: { id, plan, months } }`, or
+ * `{ error }` as redeemGiftInDB's
+ */
+export async function checkGiftRedeemableInDB({ code, userId, now = new Date() }) {
+  const gift = await prisma.giftCode.findFirst({ where: { code, paidAt: { not: null } }, select: REDEEM_GIFT_SELECT });
+  if (!gift) return { error: 'notFound' };
+  const { error } = await redeemCheck(prisma, gift, userId, now);
+  return error ? { error } : { gift: { id: gift.id, plan: gift.plan, months: gift.months } };
+}
+
 /**
  * Redeem a gift for `userId`, with its row locked so it's redeemed once: a membership of its
  * plan for its months (after any of the same plan the account has running: gifts stack).
@@ -120,15 +151,10 @@ export const redeemGiftInDB = ({ code, userId, now = new Date() }) =>
   prisma.$transaction(async (tx) => {
     const [locked] = await tx.$queryRaw`SELECT "id" FROM "gift_code" WHERE "code" = ${code} AND "paidAt" IS NOT NULL FOR UPDATE`;
     if (!locked) return { error: 'notFound' };
-    const gift = await tx.giftCode.findUnique({ where: { id: locked.id }, select: { id: true, plan: true, months: true, redeemedAt: true, refundedAt: true } });
-    if (gift.refundedAt) return { error: 'refunded' };
-    if (gift.redeemedAt) return { error: 'used' };
-
-    const [subscription, grants] = await Promise.all([
-      tx.subscription.findUnique({ where: { userId }, select: { plan: true, status: true } }),
-      tx.planGrant.findMany({ where: { userId, endsAt: { gt: now } }, select: { plan: true, startsAt: true, endsAt: true } }),
-    ]);
-    if (subscriptionCoversGift(subscription, gift.plan) || lifetimeCoversGift(grants, gift.plan, now)) return { error: 'covered' };
+    const gift = await tx.giftCode.findUnique({ where: { id: locked.id }, select: REDEEM_GIFT_SELECT });
+    const check = await redeemCheck(tx, gift, userId, now);
+    if (check.error) return { error: check.error };
+    const { grants } = check;
 
     const { startsAt, endsAt } = giftWindow({ grants, plan: gift.plan, months: gift.months, now });
     const grant = await tx.planGrant.create({

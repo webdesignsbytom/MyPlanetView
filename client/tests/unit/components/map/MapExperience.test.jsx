@@ -1477,6 +1477,35 @@ describe('MapExperience', () => {
       expect(acts.setVisit).not.toHaveBeenCalled();
     });
 
+    // 2 Jan 2027, the browser test run's finding 11 (after "Lived there" for Japan the list had
+    // closed); the user: "fix it". Closing a celebration ("Carry on") never touches the open panel
+    it('leaves the country list open as each celebration closes, marked from a row or "Where have you been?"', async () => {
+      seenDialogs();
+      const acts = actions();
+      const { panel, click, q } = open({ actions: acts });
+      await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
+      click('tool countries');
+      await waitFor(() => expect(panelProps.CountryListPanel).toBeTruthy());
+      await act(async () => {
+        await panelProps.CountryListPanel.onChangeStatus('JP', 'LIVED');
+      });
+      await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'JP', status: 'LIVED', firstVisitedOn: null }));
+      act(() => panelProps.CelebrationDialog.onClose());
+      expect(panel('CelebrationDialog')).toBeNull();
+      expect(panel('CountryListPanel')).not.toBeNull();
+
+      act(() => panelProps.CountryListPanel.onQuickFill());
+      await waitFor(() => expect(panel('QuickFillDialog')).not.toBeNull());
+      await act(async () => {
+        await panelProps.QuickFillDialog.onSaved(1, [{ code: 'FR', status: 'VISITED' }]);
+      });
+      act(() => panelProps.QuickFillDialog.onClose());
+      expect(celebration()).toMatchObject({ kind: 'country', code: 'FR' });
+      act(() => panelProps.CelebrationDialog.onClose());
+      expect(panel('CelebrationDialog')).toBeNull();
+      expect(panel('CountryListPanel')).not.toBeNull();
+    });
+
     it('celebrates nothing from "Where have you been?" while the viewer has turned it off', async () => {
       seenDialogs();
       const { panel, click, q } = open({ settings: { ...SETTINGS, showCelebrations: false } });

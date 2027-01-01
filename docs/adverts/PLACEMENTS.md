@@ -57,7 +57,7 @@ These were measured on 29 Dec 2026 on five screens, in screen pixels. The pictur
 | **The photo viewer** | 1374 × 766 | 744 × 946 | 1014 × 676 | 378 × 753 | 829 × 282 |
 | **Full screen** | 1440 × 900 | 810 × 1080 | 1080 × 810 | 412 × 839 | 863 × 360 |
 | **The slideshow** | 1100 × 682 | 726 × 857 | 996 × 587 | 408 × 652 | 859 × 293 |
-| **The year in travel** | 854 × 561 | 736 × 509 | 854 × 561 | 370 × 694 | 821 × 231 |
+| **The year in travel** | 802 × 509 (inside the slide's box; the stage 854 × 561) | 736 × 509 | 854 × 561 | 370 × 694 | 821 × 231 |
 
 Tablets use the computer's layout (the site's phone layout is for screens under 768 wide or under 500 tall), so their galleries follow the computer's rules. A phone on its side uses the phone's, but every box on it takes a Strip advert that fits on the screen (section 4).
 
@@ -75,7 +75,7 @@ How each is worked out:
 | **The photo viewer** | The screen's width less 66 (at most 1,600) by its height less 134 | The viewer is the whole screen, nothing behind it showing (the user, 29 Dec 2026): width less 34 by height less 86; on its side, height less 78 |
 | **Full screen** | The whole screen. The photo's title and close button sit over its top, back and forward over its bottom corners | The same |
 | **The slideshow** | The slide's area inside the player, at most 1,100 wide | The player is the whole screen and a photo fills its slide with no padding round it; on its side the bars above and below are half height (the user, 29 Dec 2026) |
-| **The year in travel** | The slides' stage, as big as the share card's | It fills the screen (the user, 29 Dec 2026). As much of the stage as the screen shows under the title, with Back and Done still in sight under it: the stage runs past a phone's screen. A travel offer is drawn as in the slideshow, its brochure in the middle of the box with "No ads with Business" under it; our own cards fill it (2 Jan 2027) |
+| **The year in travel** | The slides' stage, as big as the share card's | It fills the screen (the user, 29 Dec 2026). As much of the stage as the screen shows under the title, with Back and Done still in sight under it: the stage runs past a phone's screen. On a computer the advert draws inside the gold-edged paper box every slide draws in (the user, 2 Jan 2027: "do 2"), about 802 × 509: a travel offer's brochure sits in its middle at the slideshow's size with "No ads with Business" under it, inside the box; our own cards fill it. Phones and tablets have no box, as for the other slides |
 
 **An advert never covers the whole gallery** (the user, 29 Dec 2026: "i dont like the ads blocking out the entire gallery"). Three rows filled a country's panel on a 1440 × 900 screen and a phone's whole screen, so a gallery's advert is at most two rows tall on a computer and about half the screen on a phone, always ending where a row of photos ends.
 
