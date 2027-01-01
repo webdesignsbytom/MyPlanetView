@@ -336,8 +336,31 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
 - **Job 22, fine** ("Portugal by train", link on): its link is `/shared/EDKT-Y6KV-BPDT`. With no cookies the API gives the trip, its 1 photo and 1 moment, no map visits, and 404 for the passport. Signed out, the page shows the trip ("You can view", Travel Desk, its map, photo and slideshow) with no link onto Riley's map.
 - **Job 39, so far:** a real double click on the bucket list's "Add it" (80 ms apart) saves once, as the button is disabled by the second click; only two clicks from a script in the same instant saved twice. The three test items were deleted again, each asking first. Back and Forward through Travel and FAQ work (Back from the bucket list went on to the old Stripe page, as it was in the tab's history). Reloading `/maps/<id>/trips` opens it straight away ("All trips", 4 trips).
 - **Job 40, so far:** the skip link is the first Tab and Enter puts focus on the main box. The bucket list's delete box starts on Cancel, Tab and Shift+Tab stay inside, Escape closes it and focus goes back to its button. A mouse click leaves no ring; Tab shows a solid 3px one. The share box starts on Close and Escape closes it, but Tab leaves it (finding 47).
+- **Job 31's invite link, fine:** opened signed out, `/sign-up?code=…` shows "Join My Planet View" with the code already in "Promo code (optional)" and "Riley invited you: your first month of Business or First Class is free. Choose one on the next page." Not submitted.
 - **Job 41, fine (layout only):** Chrome wouldn't shrink its maximised window, so each page was opened in a 390 by 844 frame on top of the tab (the same phone layout, with no touch). Nothing sticks out past the right edge on the map, its menu and all twelve panels (country list, where next, timeline, badges and goals, bucket list, one shots, album, stats, your maps, share, feedback, settings), the bucket list, passport, scrapbook, trips and trip pages, challenges, account, import, scan, gifts, shop, poster and compare pages. The menu, country list, album, settings and the passport book were looked at too: each fits and reads well.
 - **Test photos** are made by `make-test-photos.mjs` in the session's scratch folder (GPS written into two seed photos).
+
+## Summary (job 46, on Economy; the First Class part is still to come)
+
+**Broken:** 44 (the two-step sign-in QR code is cream on white).
+
+**Wrong:** 4 (a couple's map with one traveller), 7 (Canary Islands outline), 15 (trip title doesn't follow its stops), 24 (map page shifts up 12 px), 27 (Antarctica counted as a country on the poster), 31 (the map doesn't show photos from a scan), 39 ("Remove me from this trip" for a map viewer), 41 (handing the main map over and back), 42 (the "needs paying for" note stays), 47 (Tab leaves the share box).
+
+**Looks off:** 2, 5, 8, 9, 10, 14, 16, 19, 21, 23, 25, 28, 32, 35, 37, 38, 40, 43, 46.
+
+**To check (may be by design):** 3, 11, 12, 13, 17, 18, 20, 22, 26, 29, 33, 36, 45.
+
+**Slow or frozen, probably the computer's load:** 1, 6, 34. Each came while other work had the computer at 70 to 100% CPU, and none came back with it quiet. To retry in a build. 30 was the test tool's click, not the site.
+
+**Not done, and why:**
+- The email links (jobs 3's forgot password, 23, 27, 28's unsubscribe link): left out by you.
+- Paying through Stripe (job 33's trial and extra map, 34's gift, 43's upgrade to First Class, then 44 and 45 on First Class): Stripe's card form is hidden from the browser tool, so Claude can't type even the test card.
+- The demo map (job 36): its code changed with the reseed; needs the one `seed:showcase` printed.
+- The admin pages (job 37): they need two-step sign-in on `tom@gmail.com`.
+- The dark pass (job 42): needs the computer set to dark mode.
+- Deleting the tester (job 38): last, after the First Class jobs.
+
+**Left as it is after the run:** Riley's map is Restricted with the new code `YKR9-CWW4-72M5`; the trip "Portugal by train" still has its link on (`EDKT-Y6KV-BPDT`); Sam (editor) and Ella (viewer) are still on the map; "My map" is in Riley's bin; the test upload `test.png` is in Portugal; the guess game's "Test visitor" is on its board; the contact message and feedback FB-34A04F93 wait for the admin pages.
 
 ## Findings
 
