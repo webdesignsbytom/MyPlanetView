@@ -253,6 +253,34 @@ describe('StringsPanel', () => {
     expect(tab().getByRole('status').closest('section')).not.toBeNull();
   });
 
+  // 2 Jan 2027, the browser test run's finding 10, the user's wish: "make strings in travel order"
+  // (marking Antarctica after Kosovo listed "Antarctica to Kosovo", in code order)
+  it('lists the strings in travel order, each from the place reached first, and unties the string as the map keeps it', async () => {
+    const visits = [
+      { countryCode: 'XK', status: 'VISITED', firstVisitedOn: null, markedAt: '2027-01-02T10:00:00Z' },
+      { countryCode: 'AQ', status: 'VISITED', firstVisitedOn: null, markedAt: '2027-01-02T10:05:00Z' },
+      { countryCode: 'PE', status: 'VISITED', firstVisitedOn: '2018-03-01', markedAt: '2026-12-01T00:00:00Z' },
+      { countryCode: 'BR', status: 'VISITED', firstVisitedOn: '2018-04-01', markedAt: '2026-12-01T00:00:00Z' },
+    ];
+    const tied = { id: 's3', kind: 'VISITED', from: 'AQ', to: 'XK' };
+    const strings = [tied, { id: 's2', kind: 'VISITED', from: 'BR', to: 'PE' }];
+    const { onUntie, onTie } = open({ map: { ...MAP, visits }, strings });
+    const items = () => [...document.querySelectorAll('[data-strings-tab] [data-string-item]')].map((li) => li.textContent.replace(/\s+/g, ' ').trim());
+    // Peru then Brazil in 2018, before Kosovo and Antarctica this week
+    expect(items()).toEqual(['Peru to Brazil', 'Kosovo to Antarctica']);
+    expect(document.querySelector('[data-string-item="XK-AQ"]')).not.toBeNull();
+    fireEvent.click(tab().getByLabelText('Take off the string from Kosovo to Antarctica'));
+    await waitFor(() => expect(status()).toBe('Taken off: Kosovo to Antarctica.'));
+    // The string itself, in code order, so the map's copy still matches it
+    expect(onUntie).toHaveBeenCalledWith(tied);
+    // A string just tied reads the same way
+    onTie.mockResolvedValueOnce({ id: 's9', kind: 'VISITED', from: 'AQ', to: 'PE' });
+    fireEvent.change(tab().getByLabelText('From'), { target: { value: 'AQ' } });
+    fireEvent.change(tab().getByLabelText('To'), { target: { value: 'PE' } });
+    fireEvent.click(button('Tie this string'));
+    await waitFor(() => expect(status()).toBe('Tied: Peru to Antarctica.'));
+  });
+
   it('asks before taking every string of a kind off', async () => {
     const { onUntieAll } = open();
     choose('PLANNED');

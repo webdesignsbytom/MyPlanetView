@@ -27,6 +27,7 @@ const failed = (err, fallback) => err?.friendlyMessage || fallback;
 const PART = 'grid gap-3 border-t border-atlas-gold/25 pt-4';
 // The list's heading: gold capitals, a size smaller than a panel's
 const LIST_HEADING = 'text-base uppercase leading-tight tracking-wide text-atlas-gold';
+const NO_VISITS = Object.freeze([]);
 
 /**
  * One kind of string in the Strings panel (StringsPanel, which picks the kind), laid out as the
@@ -35,12 +36,18 @@ const LIST_HEADING = 'text-base uppercase leading-tight tracking-wide text-atlas
  * design (`colours`: StringColourFields' props and the editor's `status`, for the owner and
  * co-owners; null for anyone else), with a "?" saying whose they are; two places to tie from
  * the keyboard; and the list, a red delete button on each, then "Remove all …". What an action
- * did is said under it. `locked` while the email isn't verified.
+ * did is said under it. `locked` while the email isn't verified. `visits`, the map's, put the
+ * list in travel order (2 Jan 2027, the browser test run's finding 10: it was in code order).
  */
-function StringsTab({ kind, strings, shown, onShow, locked = false, colours = null, onTie, onTieAuto, onUntie, onUntieAll, onStringMode }) {
+function StringsTab({ kind, strings, visits = NO_VISITS, shown, onShow, locked = false, colours = null, onTie, onTieAuto, onUntie, onUntieAll, onStringMode }) {
   const uid = useId();
   const splitUk = useSplitUk();
   const words = STRING_WORDS[kind];
+  // Each string from the place reached first to the one after, in the order travelled; the
+  // string itself (code order, as the map keeps it) is what's untied
+  const ranks = useMemo(() => travelRanks(visits, { splitUk }), [visits, splitUk]);
+  const listed = useMemo(() => stringsInTravelOrder(strings, visits, { splitUk }), [strings, visits, splitUk]);
+  const travelLabel = (string) => stringLabel(travelEnds(string, ranks));
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [busy, setBusy] = useState(false);
@@ -76,7 +83,7 @@ function StringsTab({ kind, strings, shown, onShow, locked = false, colours = nu
     run(
       'form',
       () => onTie(from, to, kind),
-      (string) => `Tied: ${stringLabel(string)}.`,
+      (string) => `Tied: ${travelLabel(string)}.`,
     );
   };
   const tieAuto = () =>
@@ -184,18 +191,18 @@ function StringsTab({ kind, strings, shown, onShow, locked = false, colours = nu
           data-strings-list-section=''
         >
           <ul className='grid divide-y divide-atlas-gold/20' data-strings-list>
-            {strings.map((string) => (
-              <li key={string.id} className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-1.5 text-sm' data-string-item={`${string.from}-${string.to}`}>
+            {listed.map(({ string, ...ends }) => (
+              <li key={string.id} className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-1.5 text-sm' data-string-item={`${ends.from}-${ends.to}`}>
                 <span>
-                  {countryName(string.from)} <PlaneArrow className='inline align-middle' />
-                  <span className='sr-only'>to</span> {countryName(string.to)}
+                  {countryName(ends.from)} <PlaneArrow className='inline align-middle' />
+                  <span className='sr-only'>to</span> {countryName(ends.to)}
                 </span>
                 {/* A small red delete button, as a moment's (15 Dec 2026, the user's wish) */}
                 <MapIconButton
                   danger
                   small
-                  label={`Take off the string from ${stringLabel(string)}`}
-                  onClick={() => run('list', () => onUntie(string), () => `Taken off: ${stringLabel(string)}.`)}
+                  label={`Take off the string from ${stringLabel(ends)}`}
+                  onClick={() => run('list', () => onUntie(string), () => `Taken off: ${stringLabel(ends)}.`)}
                   disabled={locked}
                   data-string-untie=''
                 >
