@@ -73,7 +73,8 @@ describe('a refusal by Mux', () => {
     expect(await reportMuxRefusal('Start video upload', refusal(), new Date())).toEqual({ reported: true, warned: true });
     expect(await reportMuxRefusal('Start video upload', refusal(), new Date())).toEqual({ reported: true, warned: false });
     expect(await reportMuxRefusal('Save video', refusal(500, null), new Date())).toEqual({ reported: true, warned: false });
-    expect(fake.sent.map((email) => email.to)).toEqual(['admin@example.test', 'dev@example.test']);
+    // Both at once (Promise.all), so in whichever order they finish
+    expect(fake.sent.map((email) => email.to).sort()).toEqual(['admin@example.test', 'dev@example.test']);
     expect(rateLimitShared).toHaveBeenCalledWith({ key: MUX_ALERT_KEY, windowMs: MUX_ALERT_WINDOW_MS, max: 1 });
 
     expect(events()).toHaveLength(3);
