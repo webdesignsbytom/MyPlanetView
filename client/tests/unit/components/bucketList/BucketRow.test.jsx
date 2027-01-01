@@ -156,6 +156,20 @@ describe('BucketRow', () => {
     expect(onDelete).toHaveBeenCalled();
   });
 
+  // 2 Jan 2027, the browser test run's finding 18: a focused arrow disabled while its move saved
+  // dropped focus to the top of the page, so while busy the arrows stay enabled and a press is ignored
+  it('keeps its arrows enabled while a move saves, ignoring a press meanwhile', () => {
+    const onMove = vi.fn();
+    const { container } = render(<BucketRow item={DOLPHINS} editable canMove busy onMove={onMove} onEdit={() => {}} onDelete={() => {}} />);
+    const up = container.querySelector('[data-bucket-move="up"]');
+    const down = container.querySelector('[data-bucket-move="down"]');
+    expect(up.disabled).toBe(false);
+    expect(down.disabled).toBe(false);
+    fireEvent.click(up);
+    fireEvent.click(down);
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
   it('leaves out moving while only some things show', () => {
     render(<BucketRow item={DOLPHINS} editable onEdit={() => {}} onDelete={() => {}} />);
     expect(screen.queryByRole('button', { name: /^Move / })).toBeNull();

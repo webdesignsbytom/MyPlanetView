@@ -293,7 +293,9 @@ function PhoneToolMenu({ items, home, extras = [], passport = null }) {
 // `showBucket`: the map's bucket list (10 Dec 2026, the user's wish), on a map, never a share link.
 // `shortcuts`: the map's keyboard shortcuts are on (utils/map/mapShortcuts.js; 13 Dec 2026), so each
 // stamp with one names its key in its tooltip ("Photo album (G)").
-function MapToolbar({ openPanel, onToggle, onIntent, canShare, canSwitch = false, canFeedback = false, stats = null, showHome = true, passportHref = null, showBucket = false, shortcuts = false }) {
+// `showSettings`: false for a visitor (a viewer on someone else's map, or a share link), who has no
+// Settings (2 Jan 2027, the browser test run's finding 40: the owner chose how the map looks).
+function MapToolbar({ openPanel, onToggle, onIntent, canShare, canSwitch = false, canFeedback = false, stats = null, showHome = true, passportHref = null, showBucket = false, shortcuts = false, showSettings = true }) {
   const navigate = useNavigate();
 
   const tools = [
@@ -328,7 +330,7 @@ function MapToolbar({ openPanel, onToggle, onIntent, canShare, canSwitch = false
     ...(canFeedback ? [{ id: 'feedback', label: 'Feedback', icon: <FaCommentDots aria-hidden='true' /> }] : []),
     // Settings, Help, also shows the tips again (their own stamp until 24 Nov 2026, the user's
     // wish: a shorter bar)
-    { id: 'settings', label: 'Map settings', icon: <IoSettings aria-hidden='true' /> },
+    ...(showSettings ? [{ id: 'settings', label: 'Map settings', icon: <IoSettings aria-hidden='true' /> }] : []),
   ];
   const goHome = () => navigate(HOME_PAGE_URL);
   const menuItems = tools.map((tool) => ({

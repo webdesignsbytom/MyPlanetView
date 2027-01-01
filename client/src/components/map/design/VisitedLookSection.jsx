@@ -15,7 +15,8 @@ import { SETTINGS_HEADING, SETTINGS_NOTE, SETTINGS_SUBHEADING } from '@/componen
 const usualVisited = (styleId) => readStyleColours(styleId, ['--map-visited'])['--map-visited'];
 
 /**
- * Settings' "Visited places", for the owner and co-owners: how the map shows the places visited or
+ * Settings' "Visited places", for the map's editors (the owner and co-owners until 2 Jan 2027, the
+ * user's wish: "editors and owners should have pretty much the same powers"): how the map shows the places visited or
  * lived in (docs/API.md "The visited look"; 25 Nov 2026, the user's wish): a badge on each, as
  * always, one colour over each one's own, or both, the colour, or gold, silver or bronze in its
  * place. The map's own, in every map style. Everyone who opens the map sees it, share links too.

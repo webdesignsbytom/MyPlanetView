@@ -41,9 +41,10 @@ const WORDED_BUTTONS = '(min-width: 1536px) and (min-height: 500px)';
  * `adverts` (the map's `{ every, slotKey, mapId }`, or null for someone paying): our adverts
  * among the photos (docs/adverts/PLACEMENTS.md). `onPlacePhoto` (the map's editors': a photo opened
  * in the map's photo viewer) gives the album its "Unplaced photos" section while there are some
- * (PhotoAlbumViews; 2 Jan 2027, the browser test run's finding 16).
+ * (PhotoAlbumViews; 2 Jan 2027, the browser test run's finding 16). `whose` (utils/map/mapOwnerWords.js):
+ * a visitor's "Play Riley’s world" (2 Jan 2027, finding 38); null, the map's own people's "Play my world".
  */
-function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, onPlay = null, showMapId = null, canTag = false, trips = NO_TRIPS, adverts = null, onPlacePhoto = null, onClose }) {
+function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, onPlay = null, showMapId = null, canTag = false, trips = NO_TRIPS, adverts = null, onPlacePhoto = null, whose = null, onClose }) {
   const onPhone = useMediaQuery(PHONE_QUERY);
   const roomy = useMediaQuery(ROOMY_HEADER);
   const worded = useMediaQuery(WORDED_BUTTONS);
@@ -66,6 +67,7 @@ function MapPhotosPanel({ photoSource, photosVersion = 0, onAddPhotos = null, on
         small={onPhone}
         canPlay={canPlay}
         onPlay={onPlay}
+        whose={whose}
         onAddPhotos={onAddPhotos}
         showMapId={canMakeShows ? showMapId : null}
         source={{ ...photoSource, ...MAP_PHOTOS }}

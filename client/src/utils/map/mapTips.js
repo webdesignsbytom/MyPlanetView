@@ -19,10 +19,12 @@ export const TIPS_SHOWN_KEY = 'mpv:mapTipsShown';
  * (Share, Add to Home Screen) or 'menu' (the browser's own menu). `share`: this viewer can
  * share the map (its owner or a co-owner, never through a share link): the last tip says a
  * link needs no app and no account to open (23 Nov 2026, the user's wish). `design`: this viewer
- * can change the map's design (its owner or a co-owner): a tip says the places been to can show
- * as a colour of their choosing, a badge, or both (25 Nov 2026, the user's wish).
+ * can change the map's design (its owner, a co-owner or, since 2 Jan 2027, an editor): a tip says
+ * the places been to can show as a colour of their choosing, a badge, or both (25 Nov 2026, the
+ * user's wish). `settings`: false for a visitor, who has no Settings (2 Jan 2027, the browser test
+ * run's finding 40), so no tip sends them there.
  */
-export function mapTips({ phone, touch, fullscreen, standalone, posters, appName, install = 'menu', share = false, design = false }) {
+export function mapTips({ phone, touch, fullscreen, standalone, posters, appName, install = 'menu', share = false, design = false, settings = true }) {
   const tips = [];
   if (phone && !standalone) {
     const how = {
@@ -70,12 +72,15 @@ export function mapTips({ phone, touch, fullscreen, standalone, posters, appName
     title: 'Moving around',
     text: touch ? 'Drag the map to move it, and pinch or double-tap to zoom in.' : 'Drag the map to move it, and scroll or double-click to zoom in.',
   });
+  // A visitor's: the map's statistics, not "your", and no Settings (2 Jan 2027, findings 38 and 40)
+  const stats = settings ? 'your statistics' : 'the statistics';
+  const more = settings ? (phone ? ' Settings, in there too, brings these tips back any time.' : ' Settings, near the bottom, brings these tips back any time.') : '';
   tips.push({
     id: 'tools',
     title: 'The map’s tools',
     text: phone
-      ? 'Every tool is in the Menu at the top right: your statistics, trips, the photo album and more. Settings, in there too, brings these tips back any time.'
-      : 'The stamps at the top right are the map’s tools: your statistics, trips, the photo album and more. Settings, near the bottom, brings these tips back any time.',
+      ? `Every tool is in the Menu at the top right: ${stats}, trips, the photo album and more.${more}`
+      : `The stamps at the top right are the map’s tools: ${stats}, trips, the photo album and more.${more}`,
   });
   if (share) {
     tips.push({

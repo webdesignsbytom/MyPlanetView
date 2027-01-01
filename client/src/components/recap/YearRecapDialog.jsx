@@ -16,6 +16,7 @@ import useGalleryOffers from '@/hooks/useGalleryOffers';
 import { loadRangeRecap, loadYearRecap, recapCardOptions, recapSlideCount, recapSlideNumber, recapSlides } from '@/utils/recap/recap';
 import { cardMapView } from '@/utils/shareCard/cardMapView';
 import { clamp } from '@/utils/functions/numbers';
+import { yoursOr } from '@/utils/map/mapOwnerWords';
 
 const BIRTHDAY_KEY = 'birthday';
 // The box every slide draws in: on a big screen the aged paper with its gold edge. Our advert's
@@ -42,8 +43,12 @@ const WIDE_STAGE = '(min-width: 48rem)';
 // `adEvery` (the map's `ads.every`; null for someone paying): our advert, a slide of its own just before
 // the share card (docs/adverts/PLACEMENTS.md; 29 Dec 2026), filling the stage in the box every
 // slide draws in (2 Jan 2027)
-function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null, adEvery = null, onShareLink = null, onClose }) {
+// `whose` (utils/map/mapOwnerWords.js): a viewer's year is the owner's, "Riley’s year in travel",
+// on its slides and its share card too (2 Jan 2027, the browser test run's finding 38); null, "Your".
+// A birthday's look back stays the reader's own: it's their own traveller's birthday.
+function YearRecapDialog({ map, design = null, whose = null, year: firstYear, lookBack = null, adEvery = null, onShareLink = null, onClose }) {
   const birthday = lookBack?.kind === 'birthday' ? lookBack : null;
+  const Whose = birthday ? 'Your' : yoursOr(whose);
   const [year, setYear] = useState(firstYear ?? lookBack?.year ?? null);
   const key = birthday ? BIRTHDAY_KEY : year;
   // Each year's answer as it arrives (`{ recap }` or `{ error }`), so a year comes back at once
@@ -61,11 +66,11 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
     const load = from ? loadRangeRecap(map.id, from, to) : loadYearRecap(map.id, year);
     load
       .then((recap) => alive && setLoaded((was) => ({ ...was, [key]: { recap } })))
-      .catch((err) => alive && setLoaded((was) => ({ ...was, [key]: { error: err?.friendlyMessage || 'Your year couldn’t be loaded.' } })));
+      .catch((err) => alive && setLoaded((was) => ({ ...was, [key]: { error: err?.friendlyMessage || `${Whose} year couldn’t be loaded.` } })));
     return () => {
       alive = false;
     };
-  }, [map.id, year, from, to, key]);
+  }, [map.id, year, from, to, key, Whose]);
 
   const answer = loaded[key];
   const recap = answer?.recap ?? null;
@@ -73,7 +78,8 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
   const age = birthday ? birthday.age - 1 : null;
   const slides = useMemo(() => recapSlides(recap, { advert: Boolean(adEvery) }), [recap, adEvery]);
   const adverts = useGalleryOffers({ every: adEvery, slotKey: `map:${map.id}:year`, placement: 'SLIDESHOW', plannedTrip: null, mapId: map.id, fill: true });
-  const card = useMemo(() => (recap ? recapCardOptions(recap, map, design, { closeUp, age }) : null), [recap, map, design, closeUp, age]);
+  const cardWhose = birthday ? null : whose;
+  const card = useMemo(() => (recap ? recapCardOptions(recap, map, design, { closeUp, age, whose: cardWhose }) : null), [recap, map, design, closeUp, age, cardWhose]);
   // A close-up only when it shows something the whole world doesn't (places near each other)
   const canCloseUp = useMemo(() => Boolean(recap) && cardMapView(recap.places).kind !== 'world', [recap]);
   const at = Math.min(index, Math.max(0, slides.length - 1));
@@ -89,7 +95,10 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
     [birthday, lookBack, year],
   );
   // The year as stories, one picture a slide (10 Dec 2026, job 7): what they're drawn from
-  const stories = useMemo(() => (recap ? { recap, map, design, occasion, closeUp: Boolean(canCloseUp && closeUp), age } : null), [recap, map, design, occasion, canCloseUp, closeUp, age]);
+  const stories = useMemo(
+    () => (recap ? { recap, map, design, occasion, closeUp: Boolean(canCloseUp && closeUp), age, whose: cardWhose } : null),
+    [recap, map, design, occasion, canCloseUp, closeUp, age, cardWhose],
+  );
   const showTitle = birthday ? `Your year at ${age}` : `${year} in travel`;
   // The slideshow's days: the recap's own (`to` not included)
   const canPlay = Boolean(recap && (recap.photos || recap.videos));
@@ -134,7 +143,7 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
 
   return createPortal(
     <>
-      <Modal title='Your year in travel' onClose={onClose} wide fill stretchBody phoneFull>
+      <Modal title={`${Whose} year in travel`} onClose={onClose} wide fill stretchBody phoneFull>
         {/* One column no wider than the dialog: the years' row scrolls inside it, never the dialog.
             On a phone (the dialog the screen's height) the stage takes the room a short slide
             leaves, so Back and Next stay at the bottom (22 Dec 2026, the user's wish) */}
@@ -170,7 +179,7 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
             data-recap-stage=''
           >
           {!answer ? (
-            <PanelEmptyState busy shape='fill' icon={<FaCalendarAlt />} title={birthday ? 'Gathering your year…' : `Gathering your ${year}…`} />
+            <PanelEmptyState busy shape='fill' icon={<FaCalendarAlt />} title={birthday ? 'Gathering your year…' : `Gathering ${yoursOr(whose, { lower: true })} ${year}…`} />
           ) : answer.error ? (
             <p role='alert' className='font-medium text-status-critical'>
               {answer.error}
@@ -217,6 +226,7 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
                 map={map}
                 card={card}
                 occasion={occasion}
+                whose={cardWhose}
                 closeUp={canCloseUp ? closeUp : null}
                 onCloseUp={setCloseUp}
                 onPlay={canPlay ? () => setPlaying(true) : null}

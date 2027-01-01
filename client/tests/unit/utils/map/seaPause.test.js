@@ -13,7 +13,12 @@ describe('seaPausedFor', () => {
   });
 
   it('and for the panels opened from inside them', () => {
-    for (const panel of ['unplaced', 'capitals', 'strings', 'trips', 'planTrip', 'upload']) expect(seaPausedFor({ panel })).toBe(true);
+    for (const panel of ['capitals', 'strings', 'trips', 'planTrip', 'upload']) expect(seaPausedFor({ panel })).toBe(true);
+  });
+
+  // The old Unplaced photos panel went on 2 Jan 2027 (the user's wish: nothing opened it)
+  it('has no Unplaced photos panel any more', () => {
+    expect(MENU_BAR_PANELS.has('unplaced')).toBe(false);
   });
 
   it('and for the share dialog, whatever else is open', () => {

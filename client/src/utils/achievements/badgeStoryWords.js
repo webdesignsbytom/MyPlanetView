@@ -9,6 +9,7 @@ import { formatMomentDate } from '@/utils/moments/momentDates';
 import { formatDay } from '@/utils/functions/dates';
 import { COLLECTION_TIER_LABELS } from './collections';
 import { pluralWord } from '@/utils/functions/plural';
+import { yoursOr } from '@/utils/map/mapOwnerWords';
 
 const ORDINAL_WORDS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 
@@ -64,12 +65,14 @@ const ONE_SHOT_UNITS = { oneShotsWildlife: 'animal', oneShotsWonders: 'wonder of
  * What the one that earned it was, as a label over its name: "Your tenth country" (Peru), "Your
  * first passport stamp" (the Eiffel Tower). A label, never a sentence round the name, so a name
  * that wants "the" ("United Kingdom") still reads right. For one traveller (`name`), theirs:
- * "Ann’s tenth country". Null when nothing earned it yet (fewer than it needs: storyShortfall).
+ * "Ann’s tenth country". On a visitor's view (`whose`, utils/map/mapOwnerWords.js mapWhose), the
+ * owner's: "Riley’s tenth country", or "This map’s" with no owner's name (2 Jan 2027, the browser
+ * test run's finding 38). Null when nothing earned it yet (fewer than it needs: storyShortfall).
  */
-export function storyLabel(story, { name = null } = {}) {
+export function storyLabel(story, { name = null, whose = null } = {}) {
   const item = story.earnedWith === null ? null : story.items[story.earnedWith];
   if (!item) return null;
-  const your = name ? `${name}’s` : 'Your';
+  const your = name ? `${name}’s` : yoursOr(whose);
   const nth = ordinal(story.need);
   switch (story.measure) {
     case 'countries':
@@ -81,7 +84,7 @@ export function storyLabel(story, { name = null } = {}) {
     case 'inhabitedContinents':
       return `${your} sixth continent: ${CONTINENT_LABELS[item.continent] || item.continent}`;
     case 'place':
-      return `${name || 'You'} made it to`;
+      return name || whose ? `${name || whose} made it to` : whose === '' ? 'Made it to' : 'You made it to';
     case 'region':
       return `The last of ${regionName(story.region)}`;
     case 'landmarks':
@@ -106,7 +109,7 @@ export function storyLabel(story, { name = null } = {}) {
       return `The first thing ticked off in ${story.year}`;
     // Friends challenges won (docs/history/HISTORY.md job 23)
     case 'challengeWins':
-      return story.need === 1 ? 'Your first challenge won' : `${your} ${nth} challenge won`;
+      return `${your} ${story.need === 1 ? 'first' : nth} challenge won`;
     default:
       return ONE_SHOT_UNITS[story.measure] ? `${your} ${nth} ${ONE_SHOT_UNITS[story.measure]}` : null;
   }
@@ -114,12 +117,13 @@ export function storyLabel(story, { name = null } = {}) {
 
 /**
  * A photo badge's sentence: "Your 100th photo went on the map on 3 Mar 2024." (it counts what's
- * on the map, so the one that reached the number is the 100th put there).
+ * on the map, so the one that reached the number is the 100th put there). A visitor's (`whose`):
+ * "Riley’s 100th photo…" (2 Jan 2027, finding 38).
  */
-export function photoHeadline(story) {
+export function photoHeadline(story, { whose = null } = {}) {
   if (!story.photo) return null;
   const what = story.photo.video ? 'photo or video' : 'photo';
-  return `Your ${ordinal(story.need)} ${what} went on the map on ${formatDay(story.photo.addedOn)}.`;
+  return `${yoursOr(whose)} ${ordinal(story.need)} ${what} went on the map on ${formatDay(story.photo.addedOn)}.`;
 }
 
 /**
@@ -141,10 +145,15 @@ const LIST_HEADINGS = {
   challenges: 'In the order won',
 };
 
-/** The list's heading ("In the order you went"), or null when there's no list to show (one thing). */
-export function storyListHeading(story) {
+/**
+ * The list's heading ("In the order you went"), or null when there's no list to show (one thing).
+ * A visitor's (`whose`): "In the order Riley went", or "In the order first visited" with no
+ * owner's name (2 Jan 2027, finding 38).
+ */
+export function storyListHeading(story, { whose = null } = {}) {
   if (story.items.length < 2) return null;
   if (story.measure === 'oneShotsJourneys') return 'In the order done';
   if (story.measure === 'bucketYear') return `Everything ticked off in ${story.year}`;
+  if (story.kind === 'places' && whose !== null && whose !== undefined) return whose ? `In the order ${whose} went` : 'In the order first visited';
   return LIST_HEADINGS[story.kind] || null;
 }

@@ -4,6 +4,8 @@ import { FaChevronDown, FaEllipsisH, FaFilm, FaFolderOpen, FaPlay, FaPlus } from
 // Components
 import MapIconButton from '@/components/map/MapIconButton';
 import AlbumMenu from './AlbumMenu';
+// Utils
+import { myOr } from '@/utils/map/mapOwnerWords';
 
 // The dialogs come when they're first wanted
 const ShowMakerDialog = lazy(() => import('@/components/shows/ShowMakerDialog'));
@@ -26,9 +28,12 @@ const ROUND_QUIET_SMALL = 'btn-paper grid size-8 place-items-center rounded-full
  * its words, as drawn on a wide screen; else round buttons with icons alone, named for screen
  * readers and in their tooltips, the slideshows behind "…" (a phone, a laptop); `small` on a
  * phone, so they fit beside the album's name.
+ * `whose` (utils/map/mapOwnerWords.js): a visitor plays the owner's world, "Play Riley’s world"
+ * (2 Jan 2027, the browser test run's finding 38); null, the map's own people's "Play my world".
  */
-function AlbumActions({ labelled = false, small = false, canPlay = false, onPlay = null, onAddPhotos = null, showMapId = null, source }) {
+function AlbumActions({ labelled = false, small = false, canPlay = false, onPlay = null, whose = null, onAddPhotos = null, showMapId = null, source }) {
   const [dialog, setDialog] = useState(null);
+  const playLabel = `Play ${myOr(whose)} world`;
   const slideshows = showMapId
     ? [
         { key: 'make', label: 'Make a slideshow', icon: <FaFilm />, onSelect: () => setDialog('make') },
@@ -42,10 +47,11 @@ function AlbumActions({ labelled = false, small = false, canPlay = false, onPlay
         labelled ? (
           <button type='button' onClick={() => onPlay()} className={ALBUM_PILL}>
             <FaPlay aria-hidden='true' className='text-sm' />
-            <span>Play my world</span>
+            {/* An owner's long name is cut short, never pushing the album's name off its row */}
+            <span className='max-w-56 truncate'>{playLabel}</span>
           </button>
         ) : (
-          <MapIconButton label='Play my world' small={small} onClick={() => onPlay()}>
+          <MapIconButton label={playLabel} small={small} onClick={() => onPlay()}>
             <FaPlay aria-hidden='true' className='translate-x-px' />
           </MapIconButton>
         )

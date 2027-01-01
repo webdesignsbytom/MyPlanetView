@@ -759,10 +759,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   }, [dataReady, tipsWanted, quickFillChecked, quickFill, celebration, cookiesAnswered]);
 
   // "Try the Christmas theme" (ChristmasInviteDialog; 3 Dec 2026, the user's wish: a pop-up from
-  // 1 December with a picture of the snowy map): in December, for the owner or a co-owner on a
-  // map not already Christmassy, once a season (the viewer's setting `christmasAsked`, the year,
-  // set as it opens), after the cookie pop-up, "Where have you been?" and the tips
-  const christmasYear = canManage && setSeasonStyle && !christmas ? christmasInviteYear(localDay()) : null;
+  // 1 December with a picture of the snowy map): in December, for the owner, a co-owner or (since
+  // 2 Jan 2027, when its editors could choose the map's style) an editor, on a map not already
+  // Christmassy, once a season (the viewer's setting `christmasAsked`, the year, set as it opens),
+  // after the cookie pop-up, "Where have you been?" and the tips
+  const christmasYear = canEdit && setSeasonStyle && !christmas ? christmasInviteYear(localDay()) : null;
   const askChristmas = christmasYear !== null && settings.christmasAsked !== christmasYear;
   const [christmasInvite, setChristmasInvite] = useState(false);
   useEffect(() => {
@@ -1423,7 +1424,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   const playCountry = useCallback((code) => dispatch({ type: 'play', country: code }), []);
 
   // A panel listing photos is open: the viewer is probably next
-  const listsPhotos = ui.panel === 'country' || ui.panel === 'unplaced' || ui.panel === 'photos';
+  const listsPhotos = ui.panel === 'country' || ui.panel === 'photos';
   useEffect(() => {
     if (listsPhotos) PhotoViewer.preload().catch(() => {});
   }, [listsPhotos]);
@@ -1478,16 +1479,19 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   const panel = (() => {
     switch (ui.panel) {
       case 'settings':
-        return (
+        // Never a visitor's (2 Jan 2027, finding 40). The map's look (its style, the Christmas map
+        // and its swap, the visited look, its design) is its editors' as well as the owner's and
+        // co-owners' (2 Jan 2027, the user: "editors and owners should have pretty much the same powers")
+        return visitor ? null : (
           <SettingsPanel
             settings={settings}
             onChangeSetting={onChangeSetting}
             map={map}
             mapStyle={styleId}
-            onMapStyleChange={canManage && actions?.setMapStyle ? changeMapStyle : null}
+            onMapStyleChange={canEdit && actions?.setMapStyle ? changeMapStyle : null}
             // The Christmas map, offered in December and January (docs/API.md "Seasonal map styles")
-            seasonalStyles={canManage && setSeasonStyle && isChristmasSeason(localDay()) ? SEASON_STYLES : undefined}
-            onChristmasSwap={canManage ? actions?.setChristmasSwapped : null}
+            seasonalStyles={canEdit && setSeasonStyle && isChristmasSeason(localDay()) ? SEASON_STYLES : undefined}
+            onChristmasSwap={canEdit ? actions?.setChristmasSwapped : null}
             canEdit={canEdit}
             isOwner={isOwner}
             canManage={canManage}
@@ -1495,7 +1499,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onMapSaved={actions?.reload}
             onDesignChange={actions?.setDesign}
             designPreview={designPreview}
-            onVisitedLookChange={canManage ? actions?.setVisitedLook : null}
+            onVisitedLookChange={canEdit ? actions?.setVisitedLook : null}
             visitedPreview={visitedPreview}
             // Gone: /map opens your main map, never starting on this one (utils/map/lastMap.js)
             onMapDeleted={() => {
@@ -1536,8 +1540,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             // "Unplaced photos" (2 Jan 2027, the browser test run's finding 16)
             onShowUnplaced={canEdit ? showUnplacedInAlbum : undefined}
             onShowBadges={openBadges}
+            // A viewer's words and card name the owner: "Share a picture of Riley’s map" (finding 38)
+            whose={whose}
             // Not through a share link: the card is the map of someone who's on it
-            onShareCard={shareCode ? undefined : () => setShareCard(mapCardOptions(map, design))}
+            onShareCard={shareCode ? undefined : () => setShareCard(mapCardOptions(map, design, { whose }))}
             onPoster={shareCode ? undefined : () => setPoster(mapPosterOptions(map))}
             // A video of the map, its photos or its passport (job 8): never through a share link
             onMakeVideo={shareCode ? undefined : () => setVideoMakerOpen(true)}
@@ -1584,6 +1590,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             wantToGo={wantToGo}
             mapId={map.id}
             shareCode={shareCode}
+            // A visitor's badges are worded with the owner's name (finding 38)
+            whose={whose}
             // One person's badges only on a family's map: a couple travels together
             perPerson={map.groupType === 'FAMILY'}
             // A country's medal as a picture to post: the map's own people, never a share link
@@ -1662,8 +1670,6 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onClose={close}
           />
         );
-      case 'unplaced':
-        return <UnplacedPhotosPanel photos={unplaced} canEdit={canChange} onOpenPhoto={openUnplacedPhoto} onClose={close} />;
       case 'photos':
         return (
           <MapPhotosPanel
@@ -1674,6 +1680,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             // The whole map's slideshow, over the album (its own stamp until 24 Nov 2026, the user's wish),
             // or the album's search's ("Play these": `{ source, title }`; 15 Dec 2026)
             onPlay={(search) => dispatch({ type: 'play', country: search?.country, search: search || null })}
+            // A visitor's "Play Riley’s world" (finding 38)
+            whose={whose}
             // Its editors tag photos, rename and delete tags (docs/API.md "Photo tags and search")
             canTag={canChange}
             // "Share a slideshow" of photos chosen from the album, with its own link (25 Nov 2026): editors
@@ -1682,8 +1690,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             trips={ownTrips}
             // Our adverts among its photos, as in the country galleries (docs/adverts/PLACEMENTS.md)
             adverts={adEvery ? { every: adEvery, slotKey: `map:${map.id}:album`, mapId: map.id } : null}
-            // Its "Unplaced photos" for the editors, a photo opening where Edit gives it a country,
-            // as the Unplaced photos panel's (2 Jan 2027, the browser test run's finding 16)
+            // Its "Unplaced photos" for the editors, a photo opening where Edit gives it a country
+            // (2 Jan 2027, the browser test run's finding 16; the old Unplaced photos panel went the
+            // same day, the user's wish, as nothing opened it)
             onPlacePhoto={canEdit ? openUnplacedPhoto : null}
             onClose={close}
           />
@@ -1807,7 +1816,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             locked={locked}
             // Their colours are the map design's, for the map's style (as Settings' "Custom design")
             styleId={styleId}
-            onDesignChange={canManage ? actions?.setDesign : null}
+            onDesignChange={canEdit ? actions?.setDesign : null}
             designPreview={designPreview}
             onTie={actions.tieString}
             onTieAuto={actions.tieAutoStrings}
@@ -2034,7 +2043,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               {/* A moment's day come round: "10 years ago today: Our wedding" (21 Nov 2026) */}
               <AnniversaryTag key='anniversary' mapId={map.id} onOpenCountry={selectCountry} />
               {/* In December and January, the year's recap (docs/API.md "Year in travel") */}
-              <RecapTag key='recap' mapId={map.id} onOpen={setRecapYear} />
+              <RecapTag key='recap' mapId={map.id} whose={whose} onOpen={setRecapYear} />
               {/* The countdown to the next planned trip: "12 days until Japan in spring" (22 Nov
                   2026); the viewer can switch it off (`showTripCountdown`, 25 Nov 2026) */}
               {settings.showTripCountdown === false ? null : <TripCountdownTag key='countdown' trips={trips} />}
@@ -2052,6 +2061,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               <GoalTag
                 goals={achievements.goals}
                 badges={achievements.badges}
+                whose={whose}
                 onOpen={() => dispatch({ type: 'toggle', panel: 'badges' })}
                 onIntent={() => preloadTool('badges')}
               />
@@ -2081,6 +2091,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             passportHref={passportHref}
             // The bucket list (10 Dec 2026): on a map, never a share link
             showBucket={!shareCode}
+            // Settings: never a visitor's (2 Jan 2027, the browser test run's finding 40)
+            showSettings={!visitor}
           />
           </div>
         </SlideAway>
@@ -2275,7 +2287,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               onHideTips={(hide) => onChangeSetting('showTips', !hide)}
               posters={settings.hoverPreview}
               share={canShare}
-              design={canManage}
+              // Its editors change the visited look too since 2 Jan 2027; a visitor has no Settings to point to
+              design={canEdit}
+              settings={!visitor}
               onClose={() => setTipsOpen(false)}
             />
           </MapOverlayBoundary>
@@ -2284,7 +2298,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         {/* The keyboard shortcuts' list (? or Settings' Help) and "Go to a country" (/) */}
         {shortcutsOpen ? (
           <MapOverlayBoundary onClose={() => setShortcutsOpen(false)}>
-            <ShortcutsDialog hidden={shortcutsHidden} onClose={() => setShortcutsOpen(false)} />
+            <ShortcutsDialog hidden={shortcutsHidden} settings={!visitor} onClose={() => setShortcutsOpen(false)} />
           </MapOverlayBoundary>
         ) : null}
         {goToOpen ? (
@@ -2304,6 +2318,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             <YearRecapDialog
               map={map}
               design={design}
+              whose={whose}
               year={recapYear}
               adEvery={adEvery}
               // "Share my map's link": the year closed, the map's own sharing dialog open
@@ -2326,6 +2341,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             <YearRecapDialog
               map={map}
               design={design}
+              whose={whose}
               lookBack={lookBackOpen}
               adEvery={adEvery}
               onShareLink={

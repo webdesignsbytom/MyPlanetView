@@ -8,6 +8,7 @@ import CloseStamp from '@/components/common/CloseStamp';
 import GoalProgressBar from './GoalProgressBar';
 // Utils
 import { goalFraction, goalName, goalProgressText, nearestGoal } from '@/utils/achievements/goals';
+import { yoursOr } from '@/utils/map/mapOwnerWords';
 
 // The tag folded behind its stamp for the rest of the visit (sessionStorage)
 export const GOAL_TAG_CLOSED_KEY = 'mpv:goalTagClosed';
@@ -38,14 +39,19 @@ const saveClosed = (closed) => {
  * away in the stats panel). By CSS below md, so the first render is the same on every screen.
  * Its close stamp (22 Dec 2026, the user's wish) folds it behind that stamp on every screen
  * for the rest of the visit (a suitcase when it counts badges); the stamp brings it back.
+ * `whose` (utils/map/mapOwnerWords.js): a visitor's goal is the owner's, "Riley’s next goal" (2 Jan
+ * 2027, the browser test run's finding 38); null on the map's own people's, "Next goal".
  */
-function GoalTag({ goals, badges, onOpen, onIntent }) {
+function GoalTag({ goals, badges, whose = null, onOpen, onIntent }) {
   // null: as the screen has it (phones folded, wider screens shown); true: shown; false: closed
   const [shown, setShown] = useState(() => (readClosed() ? false : null));
   if (!goals || !badges) return null;
   const goal = nearestGoal(goals);
   const earned = badges.filter((b) => b.earnedAt).length;
-  const kicker = goal ? 'Next goal' : 'Badges';
+  const owners = whose !== null && whose !== undefined;
+  const kicker = goal ? (owners ? `${yoursOr(whose)} next goal` : 'Next goal') : 'Badges';
+  // The close stamp's name, in the middle of a sentence: a name keeps its capital
+  const kickerLower = goal ? (owners ? `${yoursOr(whose, { lower: true })} next goal` : 'next goal') : 'badges';
   const title = goal ? goalName(goal) : `${earned} of ${badges.length} earned`;
   const detail = goal ? goalProgressText(goal) : null;
   const fraction = goal ? goalFraction(goal) : badges.length ? earned / badges.length : 0;
@@ -82,7 +88,8 @@ function GoalTag({ goals, badges, onOpen, onIntent }) {
             >
               <span className='grid grid-cols-reg items-center gap-1.5 font-travel text-xs uppercase tracking-wide text-poster-brown'>
                 {goal ? <FaFlagCheckered aria-hidden='true' /> : <FaSuitcase aria-hidden='true' />}
-                <span>{kicker}</span>
+                {/* An owner's long name wraps, never past the tag at 320 px (finding 38) */}
+                <span className='min-w-0 [overflow-wrap:anywhere]'>{kicker}</span>
               </span>
               <span className='truncate font-medium'>{title}</span>
               <span className='grid grid-cols-rev items-center gap-2'>
@@ -90,7 +97,7 @@ function GoalTag({ goals, badges, onOpen, onIntent }) {
                 {detail ? <span className='text-xs'>{detail}</span> : null}
               </span>
             </button>
-            <CloseStamp small onClick={() => show(false)} label={`Close: ${kicker.toLowerCase()}`} />
+            <CloseStamp small onClick={() => show(false)} label={`Close: ${kickerLower}`} />
           </span>
         </LuggageTag>
       )}

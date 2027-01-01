@@ -162,7 +162,7 @@ vi.mock('@/components/map/lazyMapPanels', () => {
   const names = [
     'BadgesGoalsPanel', 'CelebrationDialog', 'OneShotsPanel', 'CountryListPanel', 'CountryMapView', 'CountryPanel', 'ExtraMapDialog', 'ShareCardDialog', 'MapPosterDialog',
     'QuickFillDialog', 'YearRecapDialog', 'MapSwitcher', 'MapTipsDialog', 'PhotoUploadPanel', 'PhotoViewer', 'SettingsPanel',
-    'ShareDialog', 'Slideshow', 'StatsPanel', 'TimelinePanel', 'TripsPanel', 'WhereNextPanel', 'UnplacedPhotosPanel', 'MapPhotosPanel', 'PinPanel', 'StringsPanel',
+    'ShareDialog', 'Slideshow', 'StatsPanel', 'TimelinePanel', 'TripsPanel', 'WhereNextPanel', 'MapPhotosPanel', 'PinPanel', 'StringsPanel',
     'FeedbackPanel', 'ChristmasInviteDialog', 'ShortcutsDialog', 'GoToCountryDialog', 'WelcomeDialog', 'BucketListPanel',
   ];
   return { ...Object.fromEntries(names.map((name) => [name, stub(name)])), preloadTool: vi.fn(), preloadWhenIdle: vi.fn(() => () => {}) };
@@ -1648,7 +1648,6 @@ describe('MapExperience', () => {
       const view = await withMarks();
       act(() => panelProps.StatsPanel.onShowUnplaced());
       expect(view.panel('StatsPanel')).toBeNull();
-      expect(view.panel('UnplacedPhotosPanel')).toBeNull();
       expect(view.panel('MapPhotosPanel')).not.toBeNull();
       expect(sessionStorage.getItem(ALBUM_VIEW_KEY)).toBe(UNPLACED_VIEW);
     });

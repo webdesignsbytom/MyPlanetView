@@ -19,11 +19,11 @@
 
 8. Run `prisma migrate deploy`, load the countries and landmarks, then add your account and the special accounts (`seed:live`).
 9. Upload the posters and photos to the public bucket (`media:upload`).
-10. Check your admin account is verified and active. Turn on two-step sign-in and keep the backup codes off your phone.
 
 ## 3. Build and host
 
-11. Build and upload all of `client/dist/`, `.htaccess` included.
+10. Build and upload all of `client/dist/`, `.htaccess` included.
+11. On the live site, check your admin account is verified and active. Turn on two-step sign-in and keep the backup codes off your phone.
 12. Check every subdomain opens over https.
 13. Run `npm run check:seo -- --live https://myplanetview.me` until it passes.
 14. Turn off the public bucket's `r2.dev` address.
