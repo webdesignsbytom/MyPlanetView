@@ -16,7 +16,6 @@ import {
   capitalsIn,
   capitalsToGo,
 } from '@/utils/map/capitalRules';
-import { capitalSuggestions } from '@/dev/mock/capitals';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 
 const PARIS = 'Q90';
@@ -49,18 +48,6 @@ describe('the client’s copy of the server’s list', () => {
       expect(capitalPlace(capital, true)).toBe(server.capitalPlace(capital, true));
       expect(capitalPlace(capital, false)).toBe(server.capitalPlace(capital, false));
     }
-  });
-
-  it('has the mock suggest what the server would', () => {
-    const squares = [
-      { countryCode: 'IT', lat: 41.9, lng: 12.5, photos: 3 },
-      { countryCode: 'CG', lat: -4.3, lng: 15.3, photos: 1 },
-      { countryCode: null, lat: 48.9, lng: 2.3, photos: 2 },
-      { countryCode: 'XC', lat: 55.9, lng: -3.2, photos: 4 },
-      { countryCode: 'FR', lat: 10, lng: 10, photos: 1 },
-    ];
-    expect(capitalSuggestions(squares, [])).toEqual(server.capitalSuggestions(squares, []));
-    expect(capitalSuggestions(squares, [PARIS])).toEqual(server.capitalSuggestions(squares, [PARIS]));
   });
 });
 

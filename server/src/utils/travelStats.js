@@ -1,8 +1,7 @@
 // The richer travel stats (docs/API.md "Stats"; 21 Nov 2026, the user's wish): how much of
 // the world, the days away (each year's, each place's and the longest trip's too, 23 Nov
 // 2026), the distance travelled and the place furthest from home. Pure,
-// so tested on its own (tests/travelStats.test.js); the mock has a copy
-// (client/src/dev/mock/travelStats.js).
+// so tested on its own (tests/travelStats.test.js).
 //
 // Places are where their pins are (each place's pin turned back into a position:
 // utils/projection.js positionFromMap), and a stop at a landmark is at the landmark, so the

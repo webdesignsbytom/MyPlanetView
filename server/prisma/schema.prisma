@@ -2154,6 +2154,10 @@ model Subscription {
   extraMaps         Int              @default(0)
   currentPeriodEnd  DateTime?
   cancelAtPeriodEnd Boolean          @default(false)
+  // Set while an admin's deactivation has the renewal stopped (services/billing/deactivationRenewal.js;
+  // 1 Jan 2027, the user's choice): the account coming back turns renewal on again. Never set
+  // for a member's own cancel, which stays theirs
+  stoppedByDeactivation Boolean      @default(false)
   // The currency it's billed in, lower case as Stripe writes it (docs/API.md "Prices in your
   // currency"): set from Stripe's subscription by the webhook, kept once it ends, as Stripe
   // fixes a customer's currency. CHECK subscription_currency: one of ours, or null
@@ -2162,6 +2166,7 @@ model Subscription {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([stoppedByDeactivation])
   @@map("subscription")
 }
 
@@ -2566,6 +2571,17 @@ model StripeEvent {
 
   @@index([processedAt])
   @@map("stripe_event")
+}
+
+// Where a daily job working through a long outside list stopped, so its next run carries on
+// from there: the Mux clean-up's place in Mux's list of videos (job `stream-orphans`,
+// services/stream/videos.js; 1 Jan 2027). `cursor` null: from the top.
+model CronCursor {
+  job       String   @id
+  cursor    String?
+  updatedAt DateTime @updatedAt
+
+  @@map("cron_cursor")
 }
 
 // ── Rate limiting (from NextDummy: shared across Vercel instances) ───────────

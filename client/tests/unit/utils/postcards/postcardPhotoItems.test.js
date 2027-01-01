@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { photoItems } from '@/utils/postcards/postcardPhotoItems';
 import { POSTCARD_PHOTOS } from '@/utils/postcards/postcardPhotos';
-import { LANDMARK_ROWS } from '@/dev/mock/views';
+import { slugify } from '../../../../../server/src/utils/slug.js';
+import { LANDMARKS } from '../../seedLandmarks.js';
 import SERVER_PHOTOS from '../../../../../server/src/data/postcardPhotos.json' with { type: 'json' };
 
 const lm = (name, wikidataId, slug, countryCode = 'FR') => ({ id: `lm-${slug}`, name, slug, wikidataId, countryCode });
@@ -45,7 +46,7 @@ describe('photoItems', () => {
 
 describe('the client’s and the server’s lists of postcard photos', () => {
   it('name the same landmarks in the same groups', () => {
-    const byWikidata = new Map(LANDMARK_ROWS.map((row) => [row.wikidataId, row.slug]));
+    const byWikidata = new Map(LANDMARKS.map((row) => [row.wikidataId, slugify(row.name)]));
     const fromServer = Object.fromEntries(Object.entries(SERVER_PHOTOS).map(([wikidataId, group]) => [byWikidata.get(wikidataId), group]));
     expect(Object.keys(fromServer)).not.toContain('undefined');
     expect(fromServer).toEqual({ ...POSTCARD_PHOTOS });

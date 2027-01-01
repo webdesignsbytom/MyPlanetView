@@ -1,5 +1,5 @@
 /* Tailwind makes classes only from what it finds in src/ and index.html, not the tests, scripts or
-   public files, and a production build also leaves out the /dev labs and mock mode, which never ship
+   public files, and a production build also leaves out the /dev labs, which never ship
    (31 Dec 2026, the audit's SPD-3; scripts/lib/shippedTailwindSources.mjs) */
 @import "tailwindcss" source("../");
 

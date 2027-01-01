@@ -112,20 +112,20 @@ describe('missedByWalk', () => {
   // main.jsx -> App.jsx -> a page's part, a dev-only lab and a package; lazyPages.js -> a public page
   // and an app page
   const graph = {
-    [src('main.jsx')]: { importedIds: [src('App.jsx'), '\0vite/preload-helper.js', src('styles/home.css')], dynamicallyImportedIds: [src('dev/mock/installMock.js')] },
+    [src('main.jsx')]: { importedIds: [src('App.jsx'), '\0vite/preload-helper.js', src('styles/home.css')], dynamicallyImportedIds: [src('pages/dev/DesignLabPage.jsx')] },
     [src('App.jsx')]: { importedIds: [src('utils/navigation/lazyPages.js'), src('components/Part.jsx'), `${root}/node_modules/react/index.js`], dynamicallyImportedIds: [] },
     [src('utils/navigation/lazyPages.js')]: { importedIds: [], dynamicallyImportedIds: [src('pages/about/AboutPage.jsx'), src('pages/map/MapPage.jsx')] },
     [src('pages/about/AboutPage.jsx')]: { importedIds: [src('components/AboutPart.jsx')], dynamicallyImportedIds: [] },
     [src('components/AboutPart.jsx')]: { importedIds: [], dynamicallyImportedIds: [] },
     [src('components/Part.jsx')]: { importedIds: [], dynamicallyImportedIds: [] },
     [src('pages/map/MapPage.jsx')]: { importedIds: [src('components/MapPart.jsx')], dynamicallyImportedIds: [] },
-    [src('dev/mock/installMock.js')]: { importedIds: [], dynamicallyImportedIds: [] },
+    [src('pages/dev/DesignLabPage.jsx')]: { importedIds: [], dynamicallyImportedIds: [] },
     [src('styles/home.css')]: { importedIds: [], dynamicallyImportedIds: [] },
   };
   const build = { moduleIds: Object.keys(graph), getModuleInfo: (id) => graph[id] ?? null };
   const walk = (files) => ({ files: files.map(src), publicPages: [src('pages/about/AboutPage.jsx')] });
 
-  it("finds a file a public page can load that the walk missed, but never an app page's, mock mode's or a package's", () => {
+  it("finds a file a public page can load that the walk missed, but never an app page's, a lab's or a package's", () => {
     const all = ['main.jsx', 'App.jsx', 'utils/navigation/lazyPages.js', 'pages/about/AboutPage.jsx', 'components/AboutPart.jsx', 'components/Part.jsx'];
     expect(missedByWalk(build, root, walk(all))).toEqual([]);
     expect(missedByWalk(build, root, walk(all.filter((file) => file !== 'components/AboutPart.jsx')))).toEqual([src('components/AboutPart.jsx')]);

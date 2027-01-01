@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CONTINENT_TOTAL,
-  LAST_DEGREE,
+  MAGNETIC_POLES_YEAR,
   PARENT_PLACE,
   POLE_CODES,
   POLE_LATITUDE,
@@ -18,12 +18,15 @@ import {
   isSpecialPlace,
   polarMapOf,
   poleAt,
-  withParentPlaces,
 } from '@/utils/map/specialPlaces';
 import { SPECIAL_PLACES } from '@/utils/map/countries';
 import * as server from '../../../../../server/src/utils/specialPlaces.js';
 
 describe('special places', () => {
+  it('keeps the magnetic poles’ pins for the server’s year', () => {
+    expect(MAGNETIC_POLES_YEAR).toBe(server.MAGNETIC_POLES_YEAR);
+  });
+
   it('knows Antarctica and the four poles, and which are points', () => {
     expect(['AQ', 'XN', 'QN', 'XS', 'QS'].every(isSpecialPlace)).toBe(true);
     expect(isSpecialPlace('FR')).toBe(false);
@@ -61,23 +64,10 @@ describe('special places', () => {
   });
 });
 
-describe('withParentPlaces', () => {
-  it('adds Antarctica to a South Pole visit, once, and nothing to the others', () => {
-    expect(withParentPlaces(['XS'])).toEqual(['XS', 'AQ']);
-    expect(withParentPlaces(['XS', 'AQ', 'FR'])).toEqual(['XS', 'AQ', 'FR']);
-    expect(withParentPlaces(['QS', 'XN', 'QN'])).toEqual(['QS', 'XN', 'QN']);
-    expect(withParentPlaces([])).toEqual([]);
-  });
-
-  it('adds a region’s country', () => {
+describe('PARENT_PLACE', () => {
+  it('names a region’s country', () => {
     expect(PARENT_PLACE.XT).toBe('AU');
-    expect(withParentPlaces(['XB'])).toEqual(['XB', 'ID']);
-    expect(withParentPlaces(['NC', 'FR'])).toEqual(['NC', 'FR']);
-  });
-
-  it('gives what the server gives', () => {
-    const codes = ['XS', 'XB', 'XH', 'US', 'QS', 'FR', 'XT'];
-    expect(withParentPlaces(codes)).toEqual(server.withParentPlaces(codes));
+    expect(PARENT_PLACE).toEqual(server.PARENT_PLACE);
   });
 });
 
@@ -144,7 +134,5 @@ describe('polarMapOf', () => {
 
   it('answers as the server does, the North Pole’s pins going north of the same line', () => {
     for (const code of ['AQ', 'XS', 'XN', 'QN', 'QS', 'FR']) expect(polarMapOf(code)).toBe(server.polarMapOf(code));
-    expect(LAST_DEGREE).toBe(89);
-    expect(LAST_DEGREE).toBe(server.LAST_DEGREE);
   });
 });

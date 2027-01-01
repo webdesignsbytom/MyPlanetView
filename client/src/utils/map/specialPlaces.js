@@ -41,14 +41,6 @@ export const PARENT_PLACE = Object.freeze({ XS: 'AQ', ...REGION_PARENT });
 const POLAR_MAP_OF = Object.freeze({ AQ: 'AQ', XS: 'AQ', XN: 'XN' });
 /** The map a special place opens ('AQ' or 'XN'), or null. */
 export const polarMapOf = (code) => POLAR_MAP_OF[code] ?? null;
-// A pin, or a moment's spot, at the North Pole goes anywhere north of this: the last degree,
-// where the ski trips to the pole start (22 Dec 2026, the user's decision)
-export const LAST_DEGREE = 89;
-
-/** The codes plus the parents they imply, each once. */
-export const withParentPlaces = (codes) => [
-  ...new Set(codes.flatMap((code) => (PARENT_PLACE[code] ? [code, PARENT_PLACE[code]] : [code]))),
-];
 
 /**
  * The visits a status set by hand brings with it, as the server's `implied`

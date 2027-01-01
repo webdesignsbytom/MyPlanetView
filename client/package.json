@@ -8,7 +8,6 @@
   },
   "scripts": {
     "dev": "vite",
-    "dev:mock": "vite --mode mock",
     "prebuild": "node scripts/check-meta.mjs && node scripts/check-house-rules.mjs && node scripts/generate-mono-tokens.mjs --check && node scripts/generate-sea-steps.mjs --check && node scripts/check-blocker-names.mjs",
     "build": "vite build",
     "lint": "eslint .",
@@ -18,8 +17,6 @@
     "test:unit": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "test:e2e:app": "playwright test --config playwright.app.config.js --project desktop --project phone",
-    "test:e2e:models": "playwright test --config playwright.app.config.js --project models",
     "lighthouse": "node scripts/generate-lighthouse-urls.mjs && lhci autorun",
     "check:meta": "node scripts/check-meta.mjs",
     "check:house-rules": "node scripts/check-house-rules.mjs",

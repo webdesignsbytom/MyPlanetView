@@ -9,8 +9,6 @@ import { MB } from '../functions/sizes.js';
 
 // The server's (src/utils/shop.js)
 export const SHOP_QUANTITY_MAX = 50;
-export const PRINT_FILE_TYPES = Object.freeze(['image/jpeg', 'image/png']);
-export const PRINT_FILE_MAX_BYTES = 60 * MB;
 export const GIFT_NOTE_MAX = SHOP_ADDRESS_LIMITS.giftNote;
 export const SHOP_CLAIMS_DAYS = 60;
 
@@ -180,5 +178,3 @@ export function fromPrice(catalogueProduct) {
   return prices.length ? Math.min(...prices) : null;
 }
 
-/** A buyer's own short name for an order (the server's shopReference) */
-export const shopReference = (id) => `SO-${String(id).replace(/-/g, '').slice(0, 8).toUpperCase()}`;

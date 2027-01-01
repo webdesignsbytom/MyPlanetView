@@ -1,5 +1,5 @@
-// A video's length asked for by the end-to-end tests (job 8: "make a three-second reveal in mock
-// mode"): localStorage `mpv:videoSeconds`, read only in development, so a build never has it.
+// A video's length asked for while testing (job 8: a three-second reveal): localStorage
+// `mpv:videoSeconds`, read only in development, so a build never has it.
 // Every other video takes the length its scenes ask for, 10 to 30 seconds.
 export const VIDEO_SECONDS_KEY = 'mpv:videoSeconds';
 

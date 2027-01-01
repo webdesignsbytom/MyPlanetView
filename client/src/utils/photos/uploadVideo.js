@@ -15,6 +15,26 @@ import { sendToStream } from './streamUpload';
 import { MB } from '@/utils/functions/sizes';
 
 export const VIDEOS_ARE_FIRST_CLASS = 'Videos are part of First Class.';
+
+// Mux makes the video a moment after the file's last piece arrives. The server waits a few
+// seconds, then answers 409 with `waiting`; the browser asks again with the same ticket, for
+// about half a minute, rather than failing a video that's all there (1 Jan 2027)
+export const VIDEO_SAVE_TRIES = 6;
+export const VIDEO_SAVE_PAUSE_MS = 3000;
+const stillWaiting = (err) => err?.response?.status === 409 && err.response.data?.waiting === true;
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** saveVideo, asked again while Mux hasn't taken the file yet (`pauseMs` between tries). */
+export async function saveWhenReady(mapId, body, { tries = VIDEO_SAVE_TRIES, pauseMs = VIDEO_SAVE_PAUSE_MS } = {}) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await saveVideo(mapId, body);
+    } catch (err) {
+      if (!stillWaiting(err) || attempt >= tries) throw err;
+      await pause(pauseMs);
+    }
+  }
+}
 const number = (n) => Number(n).toLocaleString('en-GB');
 
 /** "20 of 20 videos of Italy on this map." (the server's checkVideoCap wording) */
@@ -29,9 +49,10 @@ const tooLong = (maxSeconds) =>
  * onProgress(0..1, { sent, total }) in bytes.
  * `uploadRules` is the map's (`videos` is null below First Class); `videoCount` is the
  * map's videos in `countryCode` now, when known, so a full country is refused at once.
+ * `savePauseMs`: the pause between saves while Mux takes the file (saveWhenReady).
  * Resolves { photo } (usually PROCESSING); rejects with a message people can read.
  */
-export async function uploadVideo({ mapId, tripId, file, countryCode, uploadRules = null, videoCount = null, onStage, onProgress }) {
+export async function uploadVideo({ mapId, tripId, file, countryCode, uploadRules = null, videoCount = null, onStage, onProgress, savePauseMs = VIDEO_SAVE_PAUSE_MS }) {
   if (uploadRules?.locked) throw new Error(LOCKED_MAP);
   const rules = uploadRules?.videos;
   if (!rules) throw new Error(VIDEOS_ARE_FIRST_CLASS);
@@ -72,10 +93,10 @@ export async function uploadVideo({ mapId, tripId, file, countryCode, uploadRule
   await sendToStream(cleaned, uploadUrl, { onProgress });
 
   onStage?.('saving');
-  const { photo, newPlace = null } = await saveVideo(mapId, {
-    ticket,
-    countryCode: countryCode || undefined,
-    takenAt: info.recordedAt || undefined,
-  });
+  const { photo, newPlace = null } = await saveWhenReady(
+    mapId,
+    { ticket, countryCode: countryCode || undefined, takenAt: info.recordedAt || undefined },
+    { pauseMs: savePauseMs },
+  );
   return { photo, newPlace };
 }

@@ -46,7 +46,7 @@ function draw(bitmap, maxEdge) {
 }
 
 // `bitmap` is anything a canvas can draw that has a width and height (an ImageBitmap, or
-// a canvas: the mock's stand-in for a video's Stream thumbnail, dev/mock/videoThumbnail.js)
+// a canvas)
 export async function encode(bitmap, maxEdge, quality) {
   const { canvas, width, height } = draw(bitmap, maxEdge);
   // WebP where the browser can write it; JPEG otherwise (Safari hands back PNG for WebP)

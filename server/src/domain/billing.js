@@ -1,6 +1,7 @@
 import { prisma } from '../prisma.js';
 import { LIVE_MAP } from './maps.js';
 import { DAY_MS } from '../utils/time.js';
+import { ENDED_STATUSES } from '../utils/stripeState.js';
 
 // Plans and payments: the Stripe subscription, complimentary grants, webhook events,
 // and what the plan rules need (utils/plans.js, utils/mapSlots.js).
@@ -16,6 +17,7 @@ const SUBSCRIPTION_SELECT = {
   currentPeriodEnd: true,
   cancelAtPeriodEnd: true,
   currency: true,
+  stoppedByDeactivation: true,
 };
 
 const GRANT_SELECT = { id: true, plan: true, startsAt: true, endsAt: true, extraMaps: true, reason: true, grantedById: true, createdAt: true };
@@ -120,6 +122,40 @@ export async function claimStripeCustomer({ userId, stripeCustomerId }) {
 /** Write what Stripe says a subscription is now (its customer must already be this user's). */
 export const saveSubscriptionState = (userId, state) =>
   prisma.subscription.update({ where: { userId }, data: state, select: SUBSCRIPTION_SELECT });
+
+/** Note (or clear) that a deactivation has this account's renewal stopped (services/billing/deactivationRenewal.js). */
+export const setStoppedByDeactivationInDB = (userId, stopped) =>
+  prisma.subscription.updateMany({ where: { userId }, data: { stoppedByDeactivation: stopped } });
+
+/**
+ * The renewals the daily clean-up settles (services/billing/deactivationRenewal.js): accounts
+ * deactivated after `since` (still in their days) whose plan still renews, found by the user's
+ * `deactivatedAt` index; and accounts active again whose renewal a deactivation stopped, by the
+ * subscription's own index. -> `{ toStop, toResume }`, user ids
+ */
+export async function findRenewalsToSettleInDB({ since, take = 20 }) {
+  const [toStop, toResume] = await Promise.all([
+    prisma.user.findMany({
+      where: {
+        isActive: false,
+        deactivatedAt: { gt: since },
+        subscription: {
+          is: { stoppedByDeactivation: false, cancelAtPeriodEnd: false, stripeSubscriptionId: { not: null }, status: { notIn: [...ENDED_STATUSES] } },
+        },
+      },
+      orderBy: [{ deactivatedAt: 'asc' }, { id: 'asc' }],
+      take,
+      select: { id: true },
+    }),
+    prisma.subscription.findMany({
+      where: { stoppedByDeactivation: true, user: { isActive: true } },
+      orderBy: { userId: 'asc' },
+      take,
+      select: { userId: true },
+    }),
+  ]);
+  return { toStop: toStop.map((user) => user.id), toResume: toResume.map((row) => row.userId) };
+}
 
 // Grants (complimentary memberships)
 

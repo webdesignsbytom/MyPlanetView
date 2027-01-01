@@ -80,9 +80,8 @@
         <p><strong>Name:</strong> {{name}}</p>
         <p><strong>Email:</strong> <a href="mailto:{{email}}">{{email}}</a></p>
         <p><strong>Message:</strong><br />{{message}}</p>
-        {{#if imageUrl}}
-        <p><strong>Attached Image:</strong></p>
-        <p><img src="{{imageUrl}}" alt="Attached image from contact form" style="max-width: 100%; border-radius: 4px;" /></p>
+        {{#if hasImage}}
+        <p><strong>Attached picture:</strong> <a href="{{adminUrl}}">open it on the admin page</a></p>
         {{/if}}
         <p><strong>Submitted:</strong> {{createdAt}}</p>
       </div>

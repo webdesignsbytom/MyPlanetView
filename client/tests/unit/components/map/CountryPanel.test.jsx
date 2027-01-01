@@ -147,7 +147,7 @@ describe('CountryPanel', () => {
   });
 
   // 14 Dec 2026, the user's wish: "Dont auto add date when visted after saying you have been to
-  // a country. Or lived in". Sending none keeps a date the place has (the server's and the mock's PUT)
+  // a country. Or lived in". Sending none keeps a date the place has (the server's PUT)
   it('sends no date with a status: a date the country has stays, and none is added', async () => {
     const dated = open({ canEdit: true, visit: { status: 'WANT_TO_GO', firstVisitedOn: '2010-04-01' } });
     fireEvent.change(dated.stub().querySelector('select'), { target: { value: 'VISITED' } });

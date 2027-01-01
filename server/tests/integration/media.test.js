@@ -53,9 +53,26 @@ describe('generic upload presign', () => {
     const res = await presign(anon(), { resource: 'contact', filename: 'evil.html', ...PNG });
     expect(res.status).toBe(200);
     anonymousKeys.add(res.body.data.key);
-    expect(res.body.data.key).toMatch(/^myplanetview\/contact\/anon\/\d{4}\/\d{2}\/evil_[A-Za-z0-9]+\.png$/);
+    // Named by the date and a word, never by the file's name or the person (1 Jan 2027)
+    expect(res.body.data.key).toMatch(/^myplanetview\/contact\/\d{4}\/\d{2}\/picture-[A-Za-z0-9]{8,}\.png$/);
+    // The private bucket: no public link for it
+    expect(res.body.data).toMatchObject({ visibility: 'private' });
+    expect(res.body.data.publicUrl).toBeUndefined();
     expect(new URL(res.body.data.url).searchParams.get('X-Amz-SignedHeaders')).toBe('content-length;content-type;host');
     expect(res.body.data).toMatchObject({ bytes: 2048, contentType: 'image/png', maxBytes: 5 * MB, headers: { 'Content-Type': 'image/png' } });
+  });
+
+  it('names a public avatar by the date alone: no account id, no file name', async () => {
+    const owner = await signUp('Avatar naming');
+    userIds.add(owner.user.id);
+    const res = await presign(owner.agent, { resource: 'avatar', filename: 'jane-smith-at-home.png', ...PNG });
+    expect(res.status).toBe(200);
+    const { key, publicUrl } = res.body.data;
+    expect(key).toMatch(/^myplanetview\/avatars\/\d{4}\/\d{2}\/avatar-[A-Za-z0-9]{8,}\.png$/);
+    expect(key).not.toContain(owner.user.id);
+    expect(publicUrl).toContain(key);
+    // The name stays on the private row only
+    expect((await prisma.mediaItem.findUnique({ where: { key } })).originalFilename).toBe('jane-smith-at-home.png');
   });
 
   it('refuses other types, a missing size, an oversized file and the wrong resource', async () => {
@@ -107,7 +124,7 @@ describe('confirm-upload', () => {
   });
 
   it('answers an unknown key with 404 and a fixed message', async () => {
-    const res = await confirm(anon(), 'myplanetview/contact/anon/2026/11/unknown_x.png');
+    const res = await confirm(anon(), 'myplanetview/contact/2026/11/picture-unknownx.png');
     expect(res.status).toBe(404);
     expect(res.body.message).toBe('Unknown media key.');
   });

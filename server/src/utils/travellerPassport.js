@@ -119,8 +119,7 @@ export function travellingSince(trips) {
  * first pages and children on as many pages as needed"; one passport per map, everyone in it):
  * the owner and co-owners first (each adult has their own login: `adultUserIds`), as the map
  * lists them; then the rest oldest first by date of birth; then those with none, as the map
- * lists them. `travellers` in the map's order (`[{ userId, birthDate }]`). The client's mock
- * keeps a copy (utils/passport/travellerOrder.js), compared by a test.
+ * lists them. `travellers` in the map's order (`[{ userId, birthDate }]`).
  */
 export function passportTravellerOrder(travellers, adultUserIds = []) {
   const adults = new Set(adultUserIds.filter(Boolean));

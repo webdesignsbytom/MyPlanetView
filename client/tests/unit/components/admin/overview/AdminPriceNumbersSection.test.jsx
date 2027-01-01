@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import AdminPriceNumbersSection from '@/components/admin/overview/AdminPriceNumbersSection';
 import { getAdminPriceNumbers } from '@/api/adminApi';
-import { priceNumbersView } from '@/utils/admin/priceNumberRules';
+import { priceNumbersView } from '../../../../../../server/src/utils/priceNumbers.js';
 
 vi.mock('@/api/adminApi', () => ({ getAdminPriceNumbers: vi.fn() }));
 

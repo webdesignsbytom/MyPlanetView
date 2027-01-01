@@ -1,5 +1,4 @@
 import crypto from 'node:crypto';
-import path from 'node:path';
 import {
   BucketNamespace,
   MAX_UPLOAD_BYTES,
@@ -7,6 +6,7 @@ import {
   ORPHAN_PHOTO_AGE_MINUTES,
   PHOTO_CACHE_CONTROL,
   PHOTO_EXTENSIONS,
+  PHOTO_SAVE_WINDOW_MINUTES,
   PHOTO_UPLOAD_URL_TTL_SECONDS,
   PHOTO_URL_TTL_SECONDS,
   UNCONFIRMED_UPLOAD_LIMIT,
@@ -64,13 +64,16 @@ export const MEDIA_CFG = {
   },
   contact: {
     prefix: `${BucketNamespace}/contact/`,
-    visibility: 'public',
+    // The private bucket (1 Jan 2027, the user's decision): a sent picture is often a
+    // screenshot with personal details, and a public one gave anyone without an account free
+    // hosting on the site's domain. Admins open it through a signed link (GET /get-url).
+    visibility: 'private',
     // The public contact form: visitors upload without an account. Small images only,
     // and a form attaches one only while it's fresh and unused (isUsableContactImage).
     requiresAuth: false,
     allowedTypes: UPLOAD_IMAGE_TYPES,
     maxBytes: MAX_UPLOAD_BYTES.IMAGE,
-    // Admin/dev-only view (app-level; bucket is still public)
+    // Admins and developers only (signDownloadUrl)
     restrictedView: true,
   },
   // Travel photos: private bucket, only through the photo routes (which check
@@ -180,27 +183,24 @@ function randomBase32(n = 16) {
     .replace(/-/g, '');
 }
 
-// The extension comes from the type (uploadRules.js), never from `filename`, which
-// only gives the readable part of the name.
-export function buildObjectKey({ resource, userId, filename, contentType }) {
+// The word each generic upload's file is named by
+const KEY_WORDS = { avatar: 'avatar', contact: 'picture' };
+
+/**
+ * `<prefix><yyyy>/<mm>/<word>-<random>.<ext>`. Nothing of the person's goes in it (1 Jan 2027):
+ * an avatar's address is public, so it names no account and no file (the name stays on the
+ * MediaItem row). The extension comes from the type (uploadRules.js).
+ */
+export function buildObjectKey({ resource, contentType }) {
   const cfg = MEDIA_CFG[resource];
   if (!cfg) throw httpError(400, 'Unknown media resource.');
 
-  const prefix = cfg.prefix;
   const ext = extensionForType(contentType);
   if (!ext) throw httpError(400, 'That file type can’t be uploaded here.');
   const today = new Date();
   const yyyy = today.getUTCFullYear();
   const mm = String(today.getUTCMonth() + 1).padStart(2, '0');
-  const who = userId ? String(userId) : 'anon';
-  const stem = path
-    .basename(filename || 'file', path.extname(filename || 'file'))
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]+/g, '-')
-    .slice(0, 64);
-  const rand = randomBase32(8);
-
-  return `${prefix}${who}/${yyyy}/${mm}/${stem || 'upload'}_${rand}.${ext}`;
+  return `${cfg.prefix}${yyyy}/${mm}/${KEY_WORDS[resource] ?? 'file'}-${randomBase32(12)}.${ext}`;
 }
 
 export function cacheControlFor(contentType, variant = 'immutable') {
@@ -224,11 +224,12 @@ const resourceCfgForKey = (key) =>
 
 /**
  * Refuse (429) a presign that would leave the user with more than `limit` unconfirmed
- * uploads of these resources over the last day. `adding` is how many this presign makes.
+ * uploads of these resources over the last `windowMs` (a day unless given). `adding` is how
+ * many this presign makes.
  */
-export async function assertUnconfirmedUploadsUnder({ userId, resources, limit, adding = 1 }) {
+export async function assertUnconfirmedUploadsUnder({ userId, resources, limit, adding = 1, windowMs = UNCONFIRMED_UPLOAD_WINDOW_HOURS * HOUR_MS }) {
   if (!userId) return;
-  const since = new Date(Date.now() - UNCONFIRMED_UPLOAD_WINDOW_HOURS * HOUR_MS);
+  const since = new Date(Date.now() - windowMs);
   const pending = await countUnconfirmedUploads({ ownerId: userId, resources, since });
   if (pending + adding > limit) throw httpError(429, TOO_MANY_UNCONFIRMED_UPLOADS);
 }
@@ -389,7 +390,7 @@ export async function mintUploadUrl({
   // uploads are rate limited per IP instead)
   await assertUnconfirmedUploadsUnder({ userId, resources: GENERIC_RESOURCES, limit: UNCONFIRMED_UPLOAD_LIMIT.generic });
 
-  const key = buildObjectKey({ resource, userId, filename, contentType });
+  const key = buildObjectKey({ resource, contentType });
   await recordMediaItem({ key, resource, cfg, userId, contentType, filename });
   const { pub, priv } = await storage();
 
@@ -726,9 +727,20 @@ export async function presignShopPrintFile({ key, contentType, bytes, userId, li
 /** The print file's link for Printful: signed now, valid for a week (S3's longest). */
 export const signShopPrintUrl = (key) => signPhotoExportUrl(key, { days: 7 });
 
-/** Refuse (429) a photo presign that would leave the user more than the cap of unconfirmed photo files. */
+/**
+ * Refuse (429) a photo presign that would leave the user more than the cap of unconfirmed photo
+ * files. Only those presigned within PHOTO_SAVE_WINDOW_MINUTES count (1 Jan 2027): an older one
+ * can never be saved, so it only waits for the daily clean-up, and a day of failed sends on bad
+ * Wi-Fi blocked every upload until then.
+ */
 export const assertPhotoUploadsUnderCap = (userId, adding) =>
-  assertUnconfirmedUploadsUnder({ userId, resources: ['photo'], limit: UNCONFIRMED_UPLOAD_LIMIT.photo, adding });
+  assertUnconfirmedUploadsUnder({
+    userId,
+    resources: ['photo'],
+    limit: UNCONFIRMED_UPLOAD_LIMIT.photo,
+    adding,
+    windowMs: PHOTO_SAVE_WINDOW_MINUTES * MINUTE_MS,
+  });
 
 /**
  * Record the file (bytes stay null until confirmed) and presign its upload. The URL

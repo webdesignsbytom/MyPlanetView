@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Free trials (src/utils/plans/trials.js; docs/API.md "Free trials"; 7 Dec 2026, the user's
 // wishes, and a trial takes a card): the rules are the server's (server/src/utils/trials.js),
-// copied for the mock and the pages, so they're compared case by case; then the site's words.
+// copied for the pages, so they're compared case by case; then the site's words.
 import { describe, expect, it } from 'vitest';
 import * as serverCards from '../../../../../server/src/utils/trialCards.js';
 import * as server from '../../../../../server/src/utils/trials.js';
@@ -13,17 +13,13 @@ import {
   TRIAL_REFUSED_TEXT,
   daysLeftWords,
   hasPaidForPlan,
-  runningTrial,
-  trialChoices,
   trialDaysLeft,
-  trialEndsAt,
   trialNoteText,
   trialNoticeDue,
   trialPriceText,
   trialPromise,
   trialDaysFor,
   trialPromiseText,
-  trialRefusalView,
   trialStartedText,
   trialThenText,
   tryLabel,
@@ -35,21 +31,8 @@ const inDays = (days) => new Date(NOW.getTime() + days * DAY);
 
 // One free trial per card (26 Dec 2026): the pages' notice, as the server's utils/trialCards.js
 describe('a refused trial’s notice, as the server’s', () => {
-  it('the same window, and the same answer for each case', () => {
+  it('the same window', () => {
     expect(TRIAL_REFUSAL_SHOWN_HOURS).toBe(serverCards.TRIAL_REFUSAL_SHOWN_HOURS);
-    const now = new Date('2026-12-26T12:00:00Z');
-    const HOUR = 60 * 60 * 1000;
-    const cases = [
-      [{ refusedAt: new Date(now.getTime() - 2 * HOUR) }, {}],
-      [{ refusedAt: new Date(now.getTime() - 24 * HOUR) }, {}],
-      [{ refusedAt: new Date(now.getTime() - 24 * HOUR - 1) }, {}],
-      [{ refusedAt: new Date(now.getTime() - HOUR) }, { hasSubscription: true }],
-      [{ refusedAt: null }, {}],
-      [null, {}],
-      [{ refusedAt: 'not a date' }, {}],
-    ];
-    for (const [latest, options] of cases) expect(trialRefusalView(latest, now, options)).toEqual(serverCards.trialRefusalView(latest, now, options));
-    expect(trialRefusalView(cases[0][0], now)).toEqual({ at: cases[0][0].refusedAt.toISOString() });
   });
 
   it('says nothing was charged and that each card has one free trial', () => {
@@ -62,33 +45,6 @@ describe('the rules, as the server’s', () => {
   it('the same constants', () => {
     expect(TRIAL_DAYS).toBe(server.TRIAL_DAYS);
     expect(TRIAL_NOTICE_DAYS).toEqual(server.TRIAL_NOTICE_DAYS);
-    expect(trialEndsAt(NOW)).toEqual(server.trialEndsAt(NOW));
-  });
-
-  it('trialChoices: Economy two, Business one, First Class none; never one tried, or one paid for', () => {
-    const cases = [
-      {},
-      { plan: 'FREE' },
-      { plan: 'REGULAR' },
-      { plan: 'PREMIUM' },
-      { plan: 'FREE', triedPlans: ['REGULAR'] },
-      { plan: 'FREE', triedPlans: ['REGULAR', 'PREMIUM'] },
-      { plan: 'REGULAR', triedPlans: ['PREMIUM'] },
-      { plan: 'FREE', subscriptionPlan: 'REGULAR' },
-      { plan: 'FREE', subscriptionPlan: 'PREMIUM' },
-      { plan: 'FREE', subscriptionPlan: 'FREE' },
-      { plan: 'REGULAR', subscriptionPlan: 'REGULAR' },
-      { plan: 'REGULAR', subscriptionPlan: 'REGULAR', paidBefore: true },
-      { plan: 'FREE', subscriptionPlan: 'REGULAR', paidBefore: true },
-      { plan: 'FREE', paidBefore: true },
-      { plan: 'FREE', paidBefore: false },
-    ];
-    for (const input of cases) expect(trialChoices(input), JSON.stringify(input)).toEqual(server.trialChoices(input));
-    expect(trialChoices({ plan: 'FREE' })).toEqual(['REGULAR', 'PREMIUM']);
-    expect(trialChoices({ plan: 'REGULAR' })).toEqual(['PREMIUM']);
-    expect(trialChoices({ plan: 'PREMIUM' })).toEqual([]);
-    // Paid for a plan once (28 Dec 2026): no trial, ever
-    expect(trialChoices({ plan: 'REGULAR', paidBefore: true })).toEqual([]);
   });
 
   it('hasPaidForPlan', () => {
@@ -111,27 +67,6 @@ describe('the rules, as the server’s', () => {
     for (const at of [inDays(12), inDays(0.1), inDays(-1), inDays(30), NOW]) {
       expect(trialDaysLeft(at, NOW)).toBe(server.trialDaysLeft(at, NOW));
     }
-  });
-
-  it('the trial running is the subscription in its trial, until the first payment', () => {
-    const sub = (fields) => ({ plan: 'PREMIUM', status: 'trialing', interval: 'MONTH', cancelAtPeriodEnd: false, currentPeriodEnd: inDays(20), ...fields });
-    const cases = [
-      null,
-      sub(),
-      sub({ interval: 'YEAR' }),
-      sub({ cancelAtPeriodEnd: true }),
-      sub({ status: 'active' }),
-      sub({ status: 'past_due' }),
-      sub({ plan: 'FREE' }),
-      sub({ currentPeriodEnd: inDays(-1) }),
-      sub({ currentPeriodEnd: null }),
-      sub({ interval: undefined }),
-      sub({ currentPeriodEnd: inDays(20).toISOString() }),
-    ];
-    for (const input of cases) expect(runningTrial(input, NOW), JSON.stringify(input)).toEqual(server.runningTrial(input, NOW));
-    expect(runningTrial(sub(), NOW)).toEqual({ plan: 'PREMIUM', endsAt: inDays(20), interval: 'MONTH', cancelling: false });
-    expect(runningTrial(sub({ cancelAtPeriodEnd: true }), NOW).cancelling).toBe(true);
-    expect(runningTrial(sub({ status: 'active' }), NOW)).toBeNull();
   });
 
   it('trialNoticeDue', () => {

@@ -34,12 +34,15 @@ import {
 import { sendContactEmail } from '../services/email/emailHandler.js';
 import { runAfterResponse } from '../utils/background.js';
 import { contactReceiver } from '../utils/emailAddresses.js';
-import { BusinessName, BusinessSiteUrl, BusinessUrl } from '../utils/constants/siteConstants.js';
+import { BusinessName, BusinessSiteUrl, BusinessUrl, FrontendUrl } from '../utils/constants/siteConstants.js';
+import { FRONTEND_ORIGINS } from '../utils/config.js';
 // Media
 import { isUsableContactImage, hardDeleteObject } from '../services/s3/mediaService.js';
-import { publicMediaUrlFrom } from '../utils/media/publicMediaUrl.js';
 // Sanitization
 import { sanitizeText, normalizeEmail } from '../utils/sanitize.js';
+
+// The admin page's contact forms (the client's ADMIN_CONTACT_FORM_PAGE_URL), linked from the email
+const ADMIN_CONTACT_FORMS_PATH = '/admin/contact-forms';
 
 export const createNewContactFormHandler = async (req, res) => {
   const { name = '', email = '', message = '', imageKey = '' } = req.body || {};
@@ -121,7 +124,10 @@ export const createNewContactFormHandler = async (req, res) => {
         name: created.name,
         email: created.email,
         message: created.message,
-        imageUrl: created.imageKey ? publicMediaUrlFrom(created.imageKey) : null,
+        // The picture is in the private bucket (1 Jan 2027): the email says one came and links
+        // to the admin page, which opens it through a signed link
+        hasImage: Boolean(created.imageKey),
+        adminUrl: `${FRONTEND_ORIGINS[0] ?? FrontendUrl}${ADMIN_CONTACT_FORMS_PATH}`,
         createdAt: created.createdAt.toLocaleString('en-GB', {
           dateStyle: 'medium',
           timeStyle: 'short',

@@ -2,7 +2,7 @@
 // 10 Dec 2026): eight things in order on the USER's map, two ticked off, each tick a moment of
 // the kind BUCKET_LIST holding its item's title and its photos. After moments.js (and so after
 // photos.js): a tick holds the photos it names (assets/seed-photos/ slugs; none when they were
-// skipped). Mock mode builds the same list from its generated copy.
+// skipped).
 import { prisma } from '../../src/prisma.js';
 import { DEMO_BUCKET_LIST, DEMO_TRIPS } from './data/demoTravels.js';
 import { day, demoLandmarkIds, findDemoMap, named } from './travel.js';

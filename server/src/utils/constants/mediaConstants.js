@@ -67,8 +67,9 @@ export const PHOTO_SAVE_WINDOW_MINUTES = 50;
 export const ORPHAN_PHOTO_AGE_MINUTES = 60;
 export const ORPHAN_AGE_HOURS = 24;
 
-// Uploads a user may have started and not confirmed, counted over the last day: a
-// presign above this answers 429. The uploader sends two photos (six files) at a time.
+// Uploads a user may have started and not confirmed, counted over the last day (photo files:
+// over PHOTO_SAVE_WINDOW_MINUTES, as an older one can't be saved; 1 Jan 2027): a presign above
+// this answers 429. The uploader sends two photos (six files) at a time.
 export const UNCONFIRMED_UPLOAD_WINDOW_HOURS = 24;
 export const UNCONFIRMED_UPLOAD_LIMIT = Object.freeze({
   photo: 60, // files (three per photo at most)

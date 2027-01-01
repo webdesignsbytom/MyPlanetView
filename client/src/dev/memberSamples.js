@@ -3,15 +3,14 @@
 // and home pages can be seen with what members say on them (docs/history/HISTORY.md job 15; docs/API.md
 // "Community counts").
 //
-// Development only (`npm run dev`, `npm run dev:mock`), and only while
+// Development only (`npm run dev`), and only while
 // utils/data/membersSayData.js has nothing in it: utils/members/shownMemberWords.js picks them up
 // behind `import.meta.env.DEV`, which a build compiles to false, so none of this ships (CI looks
 // for MEMBER_SAMPLES_KEY in dist/). Never copy these into the real file: what's there must be
 // real members' own words, with their yes.
 //
 // localStorage['mpv:memberSamples'] = 'off' (then a reload) shows the pages as they are with
-// nothing yet; the e2e tests start with it off (fixtures.js `memberSamples`), and so do the unit
-// tests (tests/unit/setup.js).
+// nothing yet; the unit tests start with it off (tests/unit/setup.js).
 
 export const MEMBER_SAMPLES_KEY = 'mpv:memberSamples';
 

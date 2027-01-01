@@ -610,6 +610,16 @@ export const deletePhotoLandmarkInDB = (photoId, landmarkId) =>
 /** A video's state or length, from a Mux notice (`streamUid` is its Mux id). -> `{ count }` */
 export const updateVideoByStreamUid = (streamUid, data) => prisma.photo.updateMany({ where: { streamUid }, data });
 
+// The Mux ids of some videos, read before their rows go so the videos can be deleted in Mux after
+const streamUidsOf = async (photoWhere) =>
+  (await prisma.photo.findMany({ where: { ...photoWhere, streamUid: { not: null } }, select: { streamUid: true } })).map((p) => p.streamUid);
+
+/** Every video's Mux id on a map, or on several (a map deleted for good, an account's maps). */
+export const findMapStreamUids = (mapIds) => streamUidsOf({ mapId: Array.isArray(mapIds) ? { in: mapIds } : mapIds });
+
+/** Every video's Mux id a user uploaded, on any map (account deletion, their uploads going too). */
+export const findUploadedStreamUids = (userId) => streamUidsOf({ uploaderId: userId });
+
 /** Which of these Mux video ids a row points at (the daily clean-up deletes the rest). */
 export const findStreamUidsIn = async (uids) =>
   new Set(

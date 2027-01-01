@@ -2,7 +2,7 @@
 // passport stamps should be added in order of visiting"; Japan, marked visited today, came before
 // places marked earlier today with no date, and the UK, lived in since 1990, came after places
 // visited in 2019 because its first photo was from then). Pure, so it's unit-tested; the client
-// keeps a copy for the mock (utils/passport/passportOrder.js).
+// keeps a copy (utils/passport/passportOrder.js).
 import { DAY_MS } from './time.js';
 
 const timeOf = (value) => (value ? new Date(value).getTime() : Number.NaN);

@@ -1,8 +1,8 @@
-// What a production build's Tailwind leaves out (31 Dec 2026, the audit's SPD-3). The /dev labs and
-// mock mode never ship (lazyPages.js and main.jsx load them in dev only), but Tailwind made a class
-// for everything it found under src/, so theirs went into the live stylesheet too. A build adds a
-// `@source not` line for each of these folders to src/styles/main.css (vite.config.js); the dev
-// server still reads them, so the labs and mock mode keep every class there.
+// What a production build's Tailwind leaves out (31 Dec 2026, the audit's SPD-3). The /dev labs never
+// ship (lazyPages.js loads them in dev only), but Tailwind made a class for everything it found under
+// src/, so theirs went into the live stylesheet too. A build adds a `@source not` line for each of
+// these folders to src/styles/main.css (vite.config.js); the dev server still reads them, so the labs
+// keep every class there.
 // tests/unit/scripts/shippedTailwindSources.test.js checks that nothing that ships imports them.
 
 /** The dev-only folders, from src/ */
@@ -13,7 +13,6 @@ export const DEV_ONLY_FOLDERS = [
   'components/designLab',
   'components/dev',
   'components/heroLab',
-  'dev/mock',
 ];
 
 const MAIN_STYLESHEET = /\/src\/styles\/main\.css$/;

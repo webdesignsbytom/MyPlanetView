@@ -63,6 +63,8 @@ describe('deactivated accounts', () => {
     vi.unstubAllEnvs();
     expect(res.status).toBe(200);
     expect(data(res).deactivatedAccountsDeleted).toBeGreaterThanOrEqual(1);
+    // Its renewals' pass runs too: with payments off here, nothing to settle (deactivatedRenewal.test.js)
+    expect(data(res)).toHaveProperty('deactivatedRenewalsSettled', 0);
     expect(await prisma.user.findUnique({ where: { id: gone.user.id } })).toBeNull();
 
     // The shared map is the editor's now, with its photo; the other map is gone with its photo's files

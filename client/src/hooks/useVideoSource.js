@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 // else hls.js (its light build, loaded only then) feeds the same <video> through Media Source
 // Extensions, and the browser's own HLS only if hls.js can't run there. As Mux's own player
 // does: Chrome's own HLS refused a Mux video that hls.js plays ("media error 4", 25 Dec 2026,
-// the first real upload). Any other link (a plain MP4: mock mode's files) is played as it is.
+// the first real upload). Any other link (a plain MP4) is played as it is.
 export const isHlsUrl = (url) => /\.m3u8(?:[?#]|$)/i.test(String(url || ''));
 const canPlayHlsNatively = (video) => Boolean(video.canPlayType('application/vnd.apple.mpegurl'));
 // Safari and the browsers on an iPhone or iPad (all WebKit, all "Apple Computer, Inc.")

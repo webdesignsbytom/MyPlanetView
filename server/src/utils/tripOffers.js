@@ -1,5 +1,5 @@
 // Sending a trip to someone who was there (docs/API.md "Sending a trip"): the pure rules. The
-// client copies TRIP_OFFER_STATES and offerState for mock mode (client/src/utils/trips/tripOffers.js).
+// client copies TRIP_OFFER_STATES and offerState (client/src/utils/trips/tripOffers.js).
 import { cleanPersonName } from './moments.js';
 
 // How long an emailed link works

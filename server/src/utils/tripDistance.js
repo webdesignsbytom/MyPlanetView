@@ -8,8 +8,7 @@
 // capitals and airports' cities; else, when nothing else on the trip is placed in its country, the
 // country's main capital (a country alone, no town); else it's passed over.
 //
-// Pure. The client's mock keeps a copy (client/src/dev/mock/tripDistance.js): below the data, the
-// two are the same; change both together.
+// Pure.
 import AIRPORTS from '../data/airports.json' with { type: 'json' };
 import { CAPITALS } from './capitals.js';
 import { toDateOnly } from './dates.js';

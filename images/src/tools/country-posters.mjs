@@ -16,7 +16,7 @@
 // Design Files/MyPlanetView/posters/adventure-posters; the old ones kept before had wrong
 // spellings). Always run it on that folder, and re-run it as more posters arrive. New names, never the old ones: browsers cache posters for a year.
 // Upload the new files with `npm run media:upload` (server/, the user runs it).
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -119,20 +119,14 @@ const next = `${source.slice(0, start)}${head}${body}${source.slice(end)}`;
 if (!dryRun && next !== source) await writeFile(POSTER_DATA, crlf ? next.replace(/\n/g, '\r\n') : next);
 
 // The replaced posters' files go (17 Nov 2026: 114 of them sat unused in assets/media/ and the
-// bucket), unless a poster is still listed or the mock's stand-in photos name it
-// (image: { kind: 'asset', name }); `npm run media:upload -- --prune` then removes them
+// bucket), unless a poster is still listed; `npm run media:upload -- --prune` then removes them
 // from the bucket
-const MOCK_DIR = join(root, 'client/src/dev/mock');
-const mockText = (await readdir(MOCK_DIR, { recursive: true }))
-  .filter((f) => f.endsWith('.js'))
-  .map((f) => readFileSync(join(MOCK_DIR, f), 'utf8'))
-  .join('\n');
 const stillListed = new Set([...body.matchAll(/name: '([^']+)'/g)].map((m) => m[1]));
-const removable = oldNames.filter((name) => !stillListed.has(name) && !mockText.includes(`name: '${name}'`));
+const removable = oldNames.filter((name) => !stillListed.has(name));
 
 // The example travel offers use posters as their pictures (imageKey): one whose poster
 // goes now uses its country's new main poster (17 Nov 2026: eight offers were left
-// pointing at deleted files). Then regenerate the mock's copy and re-import the offers.
+// pointing at deleted files). Then re-import the offers.
 const OFFERS = join(root, 'server/prisma/seed/data/offers.example.json');
 const offersText = await readFile(OFFERS, 'utf8');
 const nextOffers = offersText.replace(/visitCountryPosters\/([a-z0-9-]+)-800\.avif/g, (all, name) => {
@@ -142,7 +136,7 @@ const nextOffers = offersText.replace(/visitCountryPosters\/([a-z0-9-]+)-800\.av
 });
 if (nextOffers !== offersText) {
   if (!dryRun) await writeFile(OFFERS, nextOffers);
-  console.log(`offers.example.json ${dryRun ? 'would use' : 'now uses'} the new posters (then: node scripts/generate-mock-offers.mjs in client/, and npm run db:offers -- prisma/seed/data/offers.example.json)`);
+  console.log(`offers.example.json ${dryRun ? 'would use' : 'now uses'} the new posters (then, in server/: npm run db:offers -- prisma/seed/data/offers.example.json)`);
 }
 let removed = 0;
 for (const name of removable) {

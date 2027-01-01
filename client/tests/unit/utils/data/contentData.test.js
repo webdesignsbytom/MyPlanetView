@@ -260,7 +260,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.30.0');
+    expect(LEGAL_VERSION.version).toBe('1.31.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -304,6 +304,13 @@ describe('termsData', () => {
     expect(offers).toContain('On your own map on the free plan: the shop’s prints, our plans, gifts, games, or a part of your map you haven’t opened yet');
     expect(offers).toContain('On a map someone has shared with you: our plans, deals such as paying yearly or a free trial, and what the site can do');
     expect(offers).toContain('remembered in your browser only and never sent to us');
+  });
+
+  // 1.31.0 (1 Jan 2027): a suspended account's 30 days (docs/API.md "Accounts", deactivated accounts)
+  it('says what happens to a suspended account, and how to bring it back', () => {
+    expect(text('acceptable-use')).toContain(
+      'A suspended account is signed out, its share links stop working and a paid plan on it stops renewing. Signing in within 30 days brings it back, and the plan renews again if its paid time hasn’t run out; otherwise we delete the account after 30 days, as if you had deleted it yourself (see “Closing your account”).',
+    );
   });
 
   // 1.30.0 (31 Dec 2026): two-step sign-in's key and backup codes (docs/API.md "Two-step sign-in")

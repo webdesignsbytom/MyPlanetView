@@ -176,7 +176,7 @@ function AdminUsersMainContainer() {
   const handleDeactivate = (target) => {
     confirmAction({
       header: 'Deactivate User',
-      message: `Deactivate ${target.name || target.email}? They will be signed out everywhere and their share links stop working. Signing in within ${DEACTIVATED_DAYS} days brings the account back; after that it is deleted, as Delete my account does.`,
+      message: `Deactivate ${target.name || target.email}? They will be signed out everywhere, their share links stop working and a paid plan stops renewing. Signing in within ${DEACTIVATED_DAYS} days brings the account back, renewal too; after that it is deleted, as Delete my account does.`,
       action: async () => {
         const res = await runAction(
           target,

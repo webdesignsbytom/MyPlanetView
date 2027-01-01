@@ -1,10 +1,11 @@
 // Map operations shared by the routes and the account hooks in auth.js.
 import { generateShareCode } from '../../utils/shareCodes.js';
 import { createMapInDB, deleteMapInDB, findDefaultMap, isShareCodeTaken, transferMapInDB } from '../../domain/maps.js';
-import { findMapPhotoKeys } from '../../domain/photos.js';
+import { findMapPhotoKeys, findMapStreamUids } from '../../domain/photos.js';
 import { findMapDesignPictureKeys } from '../../domain/mapDesigns.js';
 import { findMapPortraitPictureKeys } from '../../domain/passport.js';
 import { deleteStoredObjects } from '../s3/mediaService.js';
+import { deleteStreamVideosQuietly } from '../stream/videos.js';
 import { graceForNewOwner } from './plans.js';
 
 export const DEFAULT_MAP_NAME = 'My map';
@@ -48,15 +49,18 @@ export async function ensureDefaultMap(user) {
 
 /**
  * Delete a map, then its photos' files (and its design's pictures and its travellers' uploaded
- * passport photos). The rows go first (the map cascades to its
+ * passport photos) and its videos in Mux (1 Jan 2027: they used to wait for the daily clean-up,
+ * which never got far enough). The rows go first (the map cascades to its
  * photos and their PhotoVariants), so nobody is ever shown a photo whose file is gone.
  * The files then go in batches (one DeleteObjects per 1,000), with their MediaItem
- * rows; any that fail stay as unused uploads for the daily clean-up.
+ * rows; any that fail stay as unused uploads, and any video Mux kept, for the daily clean-up.
  */
 export async function deleteMapWithFiles(mapId) {
   const keys = [...(await findMapPhotoKeys(mapId)), ...(await findMapDesignPictureKeys(mapId)), ...(await findMapPortraitPictureKeys(mapId))];
+  const videos = await findMapStreamUids(mapId);
   await deleteMapInDB(mapId);
   await deleteStoredObjects(keys);
+  await deleteStreamVideosQuietly(videos);
 }
 
 /**

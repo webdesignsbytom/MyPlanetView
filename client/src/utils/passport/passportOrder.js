@@ -2,16 +2,13 @@
 // passport stamps should be added in order of visiting"; Japan, marked visited today, came before
 // places marked earlier today with no date, and the UK, lived in since 1990, came after places
 // visited in 2019 because its first photo was from then). A copy of the server's
-// src/utils/passportOrder.js, for the mock (dev/mock/passport.js), compared by a test.
+// src/utils/passportOrder.js, compared by a test.
 import { DAY_MS } from '../functions/time.js';
 
 const timeOf = (value) => (value ? new Date(value).getTime() : Number.NaN);
 const dayOf = (value) => Math.floor(timeOf(value) / DAY_MS);
 // Earlier first; a missing value last
 const compare = (a, b) => (Number.isNaN(a) ? (Number.isNaN(b) ? 0 : 1) : Number.isNaN(b) ? -1 : a - b);
-
-/** The earliest of these dates (a Date or "YYYY-MM-DD…"; nulls skipped), or null. */
-export const earliestOf = (...dates) => dates.filter(Boolean).reduce((best, date) => (!best || timeOf(date) < timeOf(best) ? date : best), null);
 
 /**
  * The page codes in visiting order: by the day of the first visit (`enteredOn(code)`, a date),

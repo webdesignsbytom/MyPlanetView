@@ -59,14 +59,14 @@ function CtaSample({ type }) {
           <DailyCta />
         </div>
       );
-    // A trip on the mock's demo map, as its page draws it
+    // A trip on a demo map, as its page draws it
     case 'trip':
       return (
         <div className={`grid ${COLUMN_WIDTH}`}>
           <TripBackToMap trip={{ title: 'Italian summer', mapId: 'map-home', mapName: 'Charlie & Alex’s travels', canOpenMap: true }} />
         </div>
       );
-    // The mock's demo map's trips page, under its tickets
+    // A demo map's trips page, under its tickets
     case 'trips':
       return (
         <div className={`grid ${UNDER_HERO_WIDTH}`}>

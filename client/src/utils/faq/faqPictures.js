@@ -5,7 +5,7 @@
 // map took a photo of a map, common/CallToAction). Plain
 // files built into the site with the page. The page is eager, so only their addresses are in its
 // code.
-// The site's own pictures: crops of mock mode with the menus put away, 2:1, made by
+// The site's own pictures: crops of the site with the menus put away, 2:1, made by
 // images/src/tools/faq-pictures.mjs (3 Dec 2026)
 import planAvif480 from '@/assets/faq/plan-480.avif';
 import planAvif960 from '@/assets/faq/plan-960.avif';

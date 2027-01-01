@@ -5,8 +5,8 @@
 // it), with its size as people read it and its physical size, upright.
 //
 // `printFile` is the picture Printful prints, in pixels at 300 dpi, upright: used until
-// Printful's own print file sizes have been read (services/shop/catalogue.js, with the token),
-// and by mock mode. `fallbackCostPence` is Printful's US$ price of 11 Dec 2026 × 0.8, shown
+// Printful's own print file sizes have been read (services/shop/catalogue.js, with the token).
+// `fallbackCostPence` is Printful's US$ price of 11 Dec 2026 × 0.8, shown
 // only until its own GBP price has been read; what a buyer pays always comes from Printful's
 // quote for their order (utils/shop.js quoteFromCosts).
 //

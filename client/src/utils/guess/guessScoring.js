@@ -1,12 +1,10 @@
-// "Guess where I was": the server's scoring (server/src/utils/guessGames.js), copied for the mock
-// (dev/mock/handlers/guessGames.js), and its limits for the forms. Change both together. Pure.
+// "Guess where I was": the server's scoring (server/src/utils/guessGames.js), copied, and its
+// limits for the forms. Change both together. Pure.
 import { REGION_PARENT } from '@/utils/map/regionPlaces';
 import { UK, isUkNation } from '@/utils/map/ukNations';
-import { distanceKm } from '@/utils/functions/distance';
 
 export const GUESS_ROUNDS_MIN = 3;
 export const GUESS_ROUNDS_MAX = 10;
-export const GUESS_GAMES_PER_MAP = 50;
 export const GUESS_TITLE_MAX = 80;
 export const GUESS_NAME_MAX = 30;
 export const GUESS_LEADERBOARD_SIZE = 20;
@@ -29,19 +27,3 @@ export function guessMatches(guess, answer) {
   return answer === UK && isUkNation(guess);
 }
 
-/** One round scored; `positions` is code -> { latitude, longitude }. */
-export function scoreGuess({ guess, answer, answerPoint, positions }) {
-  const correct = guessMatches(guess, answer);
-  const from = positions.get(guess) ?? positions.get(parentOf(guess));
-  const km = correct ? 0 : from && answerPoint ? Math.round(distanceKm(from, answerPoint)) : null;
-  return { correct, distanceKm: km, points: roundPoints({ correct, distanceKm: km ?? Number.NaN }) };
-}
-
-/** Named, finished plays, best first (the earlier first on a tie), the best few. */
-export function leaderboardView(plays) {
-  return [...plays]
-    .filter((play) => play.name && play.finishedAt)
-    .sort((a, b) => b.score - a.score || new Date(a.finishedAt) - new Date(b.finishedAt))
-    .slice(0, GUESS_LEADERBOARD_SIZE)
-    .map((play) => ({ name: play.name, score: play.score, at: new Date(play.finishedAt).toISOString() }));
-}

@@ -4,9 +4,8 @@
 // 2026, the user's wish, "3 images ... photos of the website", the three prints in its top; a
 // fourth on 19 Dec 2026, the user's wish: "4 photos with another one taken from the map page of
 // anything for now"): four screenshots, each 2:1, the thing itself, never a page shrunk. Three
-// are of mock mode (`npm run dev:mock`, the demo couple's map), every menu on the map put away
-// with the toolbar's "Hide the menus" tab, and the tab, the "Mock mode" badge
-// and the map's notes are hidden; the pointer rests on the sea, so no country wears the hover
+// are of the demo couple's map, every menu on the map put away with the toolbar's "Hide the
+// menus" tab, and the tab and the map's notes are hidden; the pointer rests on the sea, so no country wears the hover
 // colour. Shot at 1280 × 640, twice the pixels:
 //   plan.png         Settings open at Plan, the First Class stamp and the free month (25 Dec
 //                    2026, the user's choice, in place of Europe on the world map): the showcase

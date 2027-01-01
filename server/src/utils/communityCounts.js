@@ -4,8 +4,7 @@
 // the server, kept an hour (services/community.js).
 //
 // A small number says the site is empty, not that it's lived in, so nothing is shown until the
-// count reaches COMMUNITY_COUNT_MIN. The client shows whatever isn't null; mock mode copies
-// this rule (client/src/dev/mock/community.js), compared by a test.
+// count reaches COMMUNITY_COUNT_MIN. The client shows whatever isn't null.
 
 export const COMMUNITY_COUNT_MIN = 1000;
 

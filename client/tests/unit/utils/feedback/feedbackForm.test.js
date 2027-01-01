@@ -6,7 +6,6 @@ import {
   FEEDBACK_LIMITS,
   FEEDBACK_STATUSES,
   SCREENSHOT_MAX_BYTES,
-  SCREENSHOT_TYPES,
   contextWords,
   emptyFeedbackForm,
   feedbackBody,
@@ -26,7 +25,6 @@ describe('the form’s rules match the server’s', () => {
     expect(FEEDBACK_IMPACTS.map((i) => i.id)).toEqual([...server.FEEDBACK_IMPACTS]);
     expect(FEEDBACK_STATUSES.map((s) => s.id)).toEqual([...server.FEEDBACK_STATUSES]);
     for (const [field, max] of Object.entries(FEEDBACK_LIMITS)) expect(max).toBe(server.FEEDBACK_LIMITS[field]);
-    expect([...SCREENSHOT_TYPES]).toEqual([...server.SCREENSHOT_TYPES]);
     expect(SCREENSHOT_MAX_BYTES).toBe(server.SCREENSHOT_MAX_BYTES);
   });
 });

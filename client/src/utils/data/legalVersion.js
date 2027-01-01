@@ -2,6 +2,6 @@
 // re-exports it and keeps each version's story), so the sign-up can send it (AuthProvider
 // register: the server keeps the version agreed to) without loading every page's words.
 export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-31',
-  version: '1.30.0',
+  lastUpdated: '2027-01-01',
+  version: '1.31.0',
 };

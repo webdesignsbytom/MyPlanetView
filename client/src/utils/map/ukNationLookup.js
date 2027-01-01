@@ -1,4 +1,4 @@
-// Which of the UK's nations a position is in, for the photo scan (utils/scan/) and the mock
+// Which of the UK's nations a position is in, for the photo scan (utils/scan/)
 // (a copy of server/src/utils/ukNations.js ukNationAt, over the same outlines:
 // ukNationOutlines.js, made with server/src/data/ukNations.json by
 // images/src/tools/uk-nations.mjs; about 110 kB, so imported only when needed). For a position

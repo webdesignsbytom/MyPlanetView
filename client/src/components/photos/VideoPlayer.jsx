@@ -53,7 +53,7 @@ function VideoStateCard({ state, checking, onRefresh }) {
  * link (useVideoSource: Apple's own HLS on Safari and iPhones, hls.js elsewhere) over its poster
  * frame, with its own controls always on show under it (VideoControls). One still converting,
  * or that failed, shows a card saying so (`onRefresh` asks
- * again). If this browser can't play it after all, it says so; a plain file (mock mode)
+ * again). If this browser can't play it after all, it says so; a plain file
  * is offered to download instead. `fill`: as big as the box it's in allows (the photo viewer's
  * photo area), on its black, with no frame.
  */

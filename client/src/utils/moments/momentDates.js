@@ -1,8 +1,8 @@
 // A moment's date: a day, a month or only a year, or none (an undated note), as the server
 // keeps it (docs/API.md "Moments"): `happenedOn` is the first day of what's known
 // ('2019-06-01' for June 2019) and `datePrecision` says how much (DAY, MONTH or YEAR).
-// The rules are the server's (server/src/utils/moments.js); mock mode uses them too.
-import { formatDay, isDay } from '@/utils/functions/dates';
+// The rules are the server's (server/src/utils/moments.js).
+import { formatDay } from '@/utils/functions/dates';
 
 export const DATE_PRECISIONS = Object.freeze(['DAY', 'MONTH', 'YEAR']);
 export const MOMENT_YEAR_MIN = 1800;
@@ -122,18 +122,3 @@ export function compareMoments(a, b) {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
-// The server's paging cursor: "<YYYY-MM-DD or undated>_<id>" after the page's last moment
-const UNDATED = 'undated';
-const CURSOR = /^(\d{4}-\d{2}-\d{2}|undated)_(.+)$/;
-
-export const momentCursor = (moment) => `${moment.happenedOn || UNDATED}_${moment.id}`;
-
-/** -> `{ ok: true, value: { happenedOn, id } | undefined }` or `{ ok: false }` */
-export function parseMomentCursor(input) {
-  if (input === undefined || input === '') return { ok: true, value: undefined };
-  const match = typeof input === 'string' ? CURSOR.exec(input) : null;
-  if (!match) return { ok: false };
-  if (match[1] === UNDATED) return { ok: true, value: { happenedOn: null, id: match[2] } };
-  if (!isDay(match[1])) return { ok: false };
-  return { ok: true, value: { happenedOn: match[1], id: match[2] } };
-}

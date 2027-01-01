@@ -77,7 +77,6 @@ Change one email at a time, and look again a month later.
 
 - **Server:** the templates, a list in `EMAIL_LISTS` for each kind, the day someone was last seen, each email's claim (as `claimTrialNoticeInDB`) and its "not sent if" check in the daily run, under its daily limit.
 - **Client:** the switches in "Emails we send", and the leaving page.
-- **Mock mode:** the leaving page's routes.
 - **Tests:** as every job.
 
 **The order:**

@@ -578,8 +578,7 @@ export const HOUSE_CARDS = Object.freeze({
     needsAccount: true,
     picture: art(bucketListWebp, bucketListAvif),
     // Filling a box, drawn in the bucket list page's own look (HouseBucketFill; 31 Dec 2026, the
-    // user: "i cant have every set the same"): a sample of its list, the page's own sample's (the
-    // mock's DEMO_BUCKET_LIST), drawn as its rows, and its points, each after the list's tick
+    // user: "i cant have every set the same"): a sample of its list, drawn as its rows, and its points, each after the list's tick
     bucket: Object.freeze({
       items: Object.freeze([
         Object.freeze({ title: 'Ride a gondola in Venice', place: 'Italy', done: true }),

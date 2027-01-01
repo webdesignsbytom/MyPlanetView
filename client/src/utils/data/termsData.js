@@ -18,6 +18,7 @@ import { CREATOR_TRIAL_DAYS, FRIEND_TRIAL_DAYS } from '../plans/promoCodes.js';
 import { TRIAL_DAYS } from '../plans/trials.js';
 import { SHOP_CLAIMS_DAYS } from '../shop/shopRules.js';
 import { MAP_BIN_DAYS } from '../map/mapBin.js';
+import { DEACTIVATED_DAYS } from '../user/deactivation.js';
 
 const PAID = `${PLANS.REGULAR.name} and ${PLANS.PREMIUM.name}`;
 
@@ -56,6 +57,8 @@ const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[co
 // end too, and on maps shared with you: our plans, deals and what the site can do (utils/plans/houseCards.js)
 // 1.30.0 (31 Dec 2026): two-step sign-in, its authenticator app's key and backup codes kept
 // encrypted (docs/API.md "Two-step sign-in")
+// 1.31.0 (1 Jan 2027): a suspended account's 30 days: signed out, its links closed and its plan not
+// renewing; back by signing in, else deleted as when you delete it (docs/API.md "Accounts")
 // The version and date themselves are in legalVersion.js (the sign-up sends the version)
 export { LEGAL_VERSION } from './legalVersion';
 
@@ -156,6 +159,7 @@ export const TermsSectionsArray = [
       'Do not use the site to store or share anything illegal, abusive, or that infringes someone else’s rights or privacy.',
       'Do not try to access other people’s maps, get round sharing settings or rate limits, or interfere with how the site runs.',
       'We may remove content or suspend an account that breaks these rules.',
+      `A suspended account is signed out, its share links stop working and a paid plan on it stops renewing. Signing in within ${DEACTIVATED_DAYS} days brings it back, and the plan renews again if its paid time hasn’t run out; otherwise we delete the account after ${DEACTIVATED_DAYS} days, as if you had deleted it yourself (see “Closing your account”).`,
     ],
   },
   {

@@ -1,19 +1,16 @@
 // Personal goals (docs/API.md, "Badges and goals"): the server's limits
 // (server/src/utils/goals.js; change both together) and how the client words a goal and
-// its progress. Mock mode's rules (src/dev/mock/achievements.js) use the same limits.
+// its progress.
 import { INHABITED_CONTINENTS, REGIONS, regionCodesOnMap } from '@/utils/constants/regions';
 import { CONTINENT_LABELS, countriesOnMap, countryName } from '@/utils/map/countries';
 import { formatDay } from '@/utils/functions/dates';
 import { plural } from '@/utils/functions/plural';
 
-export const GOAL_KINDS = Object.freeze(['COUNTRY_COUNT', 'COUNTRY_LIST', 'REGION', 'LANDMARK_COUNT']);
 export const GOALS_PER_MAP = 50;
 export const GOAL_TITLE_MAX = 80;
 export const GOAL_LIST_MAX = 100;
 // A target above every country there is (226) or every landmark (1,366) can't be met
 export const GOAL_TARGET_MAX = Object.freeze({ COUNTRY_COUNT: 250, LANDMARK_COUNT: 2000 });
-// A goal's region: a region (utils/constants/regions.js) or an inhabited continent
-export const GOAL_REGIONS = Object.freeze([...Object.keys(REGIONS), ...INHABITED_CONTINENTS]);
 
 // The form's choices, in the order people think of them
 export const GOAL_KIND_OPTIONS = [

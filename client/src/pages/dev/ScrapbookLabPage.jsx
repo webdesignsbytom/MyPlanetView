@@ -61,7 +61,7 @@ function sampleNote(page) {
  * each its cover, one country's page (chosen at the top, with its notes typed there; filled or
  * blank) and a landmark's page from that country, each page in both its arrangements, and the
  * picker the scrapbook shows before a book is chosen. Filled from your own map, as /scrapbook finds
- * it (signed in, or mock mode); signed out or with no map, each book shows the picker's made-up
+ * it (signed in); signed out or with no map, each book shows the picker's made-up
  * page (utils/scrapbook/bookExamples.js; 25 Dec 2026, the user: "labs not wokring", as it stopped
  * at "No valid session found."). No tests, as the design lab (the user's word).
  */
@@ -170,7 +170,7 @@ function ScrapbookLabPage() {
               {examples ? (
                 <PaperCard>
                   <InlineAlert>{shownError}</InlineAlert>
-                  <p>So each book shows its made-up page, as the book picker does. Sign in with a map (or use mock mode) to fill them from yours.</p>
+                  <p>So each book shows its made-up page, as the book picker does. Sign in with a map to fill them from yours.</p>
                   <SwitchInput id={blankId} checked={blank} onChange={(e) => setBlank(e.target.checked)} label='Blank page' />
                 </PaperCard>
               ) : null}

@@ -10,7 +10,7 @@ import { judgeGuess } from '@/utils/daily/dailyRules';
  * misses at it: further, then nearer.
  */
 export const GAME_SAMPLE = Object.freeze({
-  model: Object.freeze({ id: 'hungarian-parliament', latitude: 47.48242, longitude: 19.07067, maps: Object.freeze(['HU']), aspect: 1.9537 }),
+  model: Object.freeze({ id: 'hungarian-parliament', latitude: 47.48242, longitude: 19.07067, maps: Object.freeze(['HU']), aspect: 1.9269 }),
   misses: Object.freeze(['ES', 'DE']),
 });
 

@@ -1,5 +1,5 @@
 // Friends challenges' rules (docs/API.md "Friends challenges"; docs/history/HISTORY.md job 23): the
-// server's utils/challenges.js copied (a test compares them), for the start form and mock mode.
+// server's utils/challenges.js copied (a test compares them), for the start form.
 // Days are "YYYY-MM-DD" strings here (the server's are Dates); UTC, both ends included. Pure.
 import { ONE_SHOT_BY_KEY, ONE_SHOT_LISTS } from '@/utils/oneShots/oneShotItems';
 import { DAY_MS } from '@/utils/functions/time';
@@ -74,22 +74,9 @@ export function challengeStatus(challenge, now = new Date()) {
   return now < finalCountEnds(challenge) ? 'FINAL_COUNT' : 'ENDED';
 }
 
-export const dueToSettle = (challenge, now = new Date()) => !challenge.settledAt && !isAllTime(challenge) && now >= finalCountEnds(challenge);
 export const isOpen = (challenge, now = new Date()) => ['UPCOMING', 'RUNNING'].includes(challengeStatus(challenge, now));
-export const takesProofs = (challenge, now = new Date()) => ['RUNNING', 'FINAL_COUNT'].includes(challengeStatus(challenge, now));
-
-export const effectiveTarget = (challenge, itemCount = 0) =>
-  challenge.target ?? (challenge.measure === 'CHECKLIST' && itemCount > 0 ? itemCount : null);
 
 export const inWindow = (at, window) => !window || (at != null && new Date(at) >= window.from && new Date(at) < window.before);
-
-/** The server's settlesByTarget: all time, a target someone reached, and two people counting. */
-export const settlesByTarget = (challenge, target, rows) =>
-  isAllTime(challenge) && Boolean(target) && rows.filter((row) => row.counting).length >= 2 && rows.some((row) => row.reachedAt);
-
-/** The server's proofPhotoCounts: a photo, shown, on the map that counts, in the dates. */
-export const proofPhotoCounts = (photo, mapId, window = null) =>
-  Boolean(photo) && Boolean(mapId) && photo.mapId === mapId && photo.kind === 'PHOTO' && !photo.hidden && inWindow(photo.shotAt, window);
 
 /**
  * The photo list's dates for a challenge's proof picker (`shotFrom` its first day, `shotTo` the
@@ -123,63 +110,6 @@ export function standing(items, target = null) {
     }
   }
   return { count: Math.round(count), provedCount: Math.round(proved), reached, reachedAt };
-}
-
-/** The server's rankMembers: the first to the target first, then by count; ties share a rank. */
-export function rankMembers(rows) {
-  const placed = [...rows].sort((a, b) => {
-    if (a.reachedAt && b.reachedAt) return a.reachedAt - b.reachedAt || b.count - a.count;
-    if (a.reachedAt || b.reachedAt) return a.reachedAt ? -1 : 1;
-    return b.count - a.count;
-  });
-  const same = (a, b) => (a.reachedAt?.getTime() ?? null) === (b.reachedAt?.getTime() ?? null) && a.count === b.count;
-  let previous = null;
-  return placed.map((row, i) => {
-    const rank = previous && same(row, previous.row) ? previous.rank : i + 1;
-    previous = { row, rank };
-    return { ...row, rank };
-  });
-}
-
-const MEDALS = Object.freeze({ 1: 'GOLD', 2: 'SILVER', 3: 'BRONZE' });
-
-export function withMedals(rows) {
-  const enough = rows.filter((row) => row.counting).length >= 2;
-  return rows.map((row) => ({ ...row, medal: enough && row.count > 0 ? (MEDALS[row.rank] ?? null) : null }));
-}
-
-export const countsByUser = (rows) => Object.fromEntries(rows.map((row) => [row.userId, row.count]));
-
-/** The server's boardNews. */
-export function boardNews(rows, { userId, seenAt, seenRank, seenCounts }, { newProofs = 0 } = {}) {
-  if (!seenAt) return null;
-  const seen = seenCounts && typeof seenCounts === 'object' ? seenCounts : {};
-  const mine = rows.find((row) => row.userId === userId);
-  const gains = [];
-  const joined = [];
-  for (const row of rows) {
-    const before = seen[row.userId];
-    if (before === undefined) {
-      if (row.joinedAt && new Date(row.joinedAt) > new Date(seenAt) && row.userId !== userId) joined.push(row.name);
-      continue;
-    }
-    if (row.count > before) gains.push({ name: row.name, isYou: row.userId === userId, gain: row.count - before });
-  }
-  const rankNow = mine?.rank ?? null;
-  const rankBefore = seenRank ?? null;
-  const changed = (rankBefore !== null && rankNow !== null && rankBefore !== rankNow) || gains.length > 0 || joined.length > 0 || newProofs > 0;
-  return changed ? { since: new Date(seenAt).toISOString(), rankBefore, rankNow, gains, joined, newProofs } : null;
-}
-
-/** The server's listNews. */
-export function listNews(entry, others, newProofs = 0) {
-  if (!entry.seenAt) return null;
-  const seen = entry.seenCounts && typeof entry.seenCounts === 'object' ? entry.seenCounts : {};
-  const counts = others.some((o) => o.userId !== entry.userId && (seen[o.userId] === undefined ? new Date(o.joinedAt) > new Date(entry.seenAt) : o.count !== seen[o.userId]));
-  const mineBefore = seen[entry.userId];
-  const mineMoved = mineBefore !== undefined && entry.count !== mineBefore;
-  const rankMoved = !mineMoved && entry.rank != null && entry.seenRank != null && entry.rank !== entry.seenRank;
-  return counts || rankMoved || newProofs > 0 ? { rankBefore: entry.seenRank ?? null, rankNow: entry.rank ?? null } : null;
 }
 
 // The server's sanitizeText, as far as a form needs: no tags, one line
@@ -294,23 +224,3 @@ export function parseChallengeInput(body, { existing = null, hasProofs = false }
   return items ? { ok: true, data, items } : { ok: true, data };
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const isId = (value) => typeof value === 'string' && (UUID.test(value) || /^[a-z0-9][a-z0-9-]{2,80}$/i.test(value));
-
-/** The server's parseProofInput (mock mode's ids aren't all UUIDs, so any id-like text passes). */
-export function parseProofInput(body, measure) {
-  if (!body || typeof body !== 'object' || Array.isArray(body) || !isId(body.photoId)) return { ok: false, message: 'challengeProofInvalid' };
-  let note = null;
-  if (body.note !== undefined && body.note !== null && body.note !== '') {
-    note = cleanLine(body.note, CHALLENGE_LIMITS.note);
-    if (!note) return { ok: false, message: 'challengeProofInvalid' };
-  }
-  if (measure === 'CHECKLIST') {
-    if (!isId(body.itemId) || (body.amount !== undefined && body.amount !== null)) return { ok: false, message: 'challengeProofInvalid' };
-    return { ok: true, data: { photoId: body.photoId, itemId: body.itemId, amount: null, note } };
-  }
-  if (measure !== 'OWN_RESULTS' || (body.itemId !== undefined && body.itemId !== null)) return { ok: false, message: 'challengeProofInvalid' };
-  const amount = body.amount === undefined || body.amount === null || body.amount === '' ? 1 : body.amount;
-  if (!Number.isInteger(amount) || amount < 1 || amount > CHALLENGE_LIMITS.amount) return { ok: false, message: 'challengeProofInvalid' };
-  return { ok: true, data: { photoId: body.photoId, itemId: null, amount, note } };
-}

@@ -1,7 +1,7 @@
 // The filter lists the common ad and tracker blockers use (uBlock Origin's defaults, Brave's,
 // AdGuard's, the cookie-notice lists), downloaded into node_modules/.cache/blocker-lists and
-// kept for a week, then made into one matcher (lib/blockerRules.mjs). For
-// scripts/check-blocker-names.mjs and tests/e2e-app/adBlockers.spec.js.
+// kept for a week, then made into one matcher (lib/blockerRules.mjs), for
+// scripts/check-blocker-names.mjs.
 import fs from 'node:fs';
 import https from 'node:https';
 import path from 'node:path';

@@ -164,9 +164,9 @@ describe('links', () => {
 });
 
 describe('plans', () => {
-  it('is the same as the server’s copy, export for export', () => {
-    const shared = Object.keys(serverPlans);
-    expect(Object.keys(clientPlans).sort()).toEqual(shared.sort());
+  it('keeps only the server’s exports, each the same', () => {
+    const shared = Object.keys(clientPlans);
+    expect(Object.keys(serverPlans)).toEqual(expect.arrayContaining(shared));
     for (const name of shared) {
       if (typeof serverPlans[name] === 'function') continue;
       expect(clientPlans[name], name).toEqual(serverPlans[name]);
@@ -176,7 +176,6 @@ describe('plans', () => {
   it('answers its helpers as the server does', () => {
     for (const id of ['FREE', 'REGULAR', 'PREMIUM', 'NOPE', undefined]) {
       expect(clientPlans.planOf(id)).toEqual(serverPlans.planOf(id));
-      expect(clientPlans.planView(id)).toEqual(serverPlans.planView(id));
       expect(clientPlans.isTopPlan(id)).toBe(serverPlans.isTopPlan(id));
       expect(clientPlans.isPlanId(id)).toBe(serverPlans.isPlanId(id));
       for (const currency of [...clientPlans.CURRENCIES, 'usd', 'XYZ', undefined]) {
@@ -185,8 +184,6 @@ describe('plans', () => {
     }
     for (const currency of [...clientPlans.CURRENCIES, 'eur', 'XYZ', undefined]) {
       expect(clientPlans.currencyOf(currency)).toBe(serverPlans.currencyOf(currency));
-      expect(clientPlans.pricesView(currency)).toEqual(serverPlans.pricesView(currency));
-      expect(clientPlans.foundingPricesView(currency)).toEqual(serverPlans.foundingPricesView(currency));
       for (const id of ['FREE', 'REGULAR', 'PREMIUM']) {
         for (const interval of ['MONTH', 'YEAR', 'WEEK']) {
           expect(clientPlans.extraMapPrice(id, interval, currency)).toBe(serverPlans.extraMapPrice(id, interval, currency));
@@ -237,7 +234,6 @@ describe('plans', () => {
     expect(clientPlans.isBillingInterval(12)).toBe(false);
     expect(clientPlans.extraMapPriceText('PREMIUM', 'GBP')).toBe('An extra map costs £3.99 a month or £39.00 a year.');
     expect(clientPlans.extraMapPriceText('PREMIUM')).toBe('An extra map costs $4.99 a month or $49.00 a year.');
-    expect(clientPlans.planView('REGULAR')).toMatchObject({ id: 'REGULAR', name: 'Business', photosPerCountry: 200, keepsOriginals: true });
   });
 
   it('puts all three free maps on the account’s plan, none on Economy (25 Dec 2026)', () => {

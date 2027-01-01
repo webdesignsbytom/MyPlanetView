@@ -256,15 +256,17 @@ describe('unconfirmed uploads', () => {
       })),
     });
 
-  it('refuses a photo presign above 60 unfinished files a day (429)', async () => {
+  it('refuses a photo presign above 60 unfinished files within the save window (429)', async () => {
     const user = await signUp('Hoarder');
     const map = await defaultMapOf(user.agent);
     const presign = () =>
       user.agent.post(`/api/maps/${map.id}/photos/presign`).send({
         files: ['THUMB', 'DISPLAY', 'PRINT'].map((size) => ({ size, contentType: 'image/jpeg', bytes: 1000 })),
       });
-    // Older than a day: no longer counted
+    // Presigned over 50 minutes ago, so never to be saved: no longer counted (1 Jan 2027: a day of
+    // failed sends on bad Wi-Fi used to block every upload until the daily clean-up)
     await unconfirmedRows(user.user.id, 'photo', 50, ago(25 * HOUR));
+    await unconfirmedRows(user.user.id, 'photo', 60, ago(51 * 60 * 1000));
     await unconfirmedRows(user.user.id, 'photo', 57);
     expect((await presign()).status).toBe(200); // 57 + 3 = 60
     const refused = await presign();

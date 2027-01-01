@@ -2,6 +2,7 @@
 // user's choice): back by signing in within 30 days, then deleted by the daily clean-up.
 import { describe, expect, it } from 'vitest';
 import { DEACTIVATED_DAYS, deactivatedCutoff, deletionDueAt, signInOutcome } from '../src/utils/deactivation.js';
+import { renewsInStripe } from '../src/utils/stripeState.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const at = new Date('2027-01-01T10:00:00Z');
@@ -33,5 +34,24 @@ describe('deactivated accounts', () => {
     expect(signInOutcome({ ...user, deactivatedAt: null }, { now: at })).toBe('refuse');
     expect(signInOutcome({ isActive: true, deactivatedAt: null }, { now: at })).toBe('open');
     expect(signInOutcome(null)).toBe('open');
+  });
+});
+
+// What a deactivation stops (services/billing/deactivationRenewal.js): only a plan still set to
+// renew, never one the member already set to end
+describe('renewsInStripe', () => {
+  it('is a live subscription with no cancel of any kind', () => {
+    expect(renewsInStripe({ status: 'active', cancel_at_period_end: false, cancel_at: null })).toBe(true);
+    expect(renewsInStripe({ status: 'trialing' })).toBe(true);
+    expect(renewsInStripe({ status: 'past_due', cancel_at_period_end: false })).toBe(true);
+  });
+
+  it('is not one set to end, by either flag, nor one that has ended, nor none', () => {
+    expect(renewsInStripe({ status: 'active', cancel_at_period_end: true })).toBe(false);
+    expect(renewsInStripe({ status: 'active', cancel_at_period_end: false, cancel_at: 1893456000 })).toBe(false);
+    expect(renewsInStripe({ status: 'canceled' })).toBe(false);
+    expect(renewsInStripe({ status: 'incomplete_expired' })).toBe(false);
+    expect(renewsInStripe({ cancel_at_period_end: false })).toBe(false);
+    expect(renewsInStripe(null)).toBe(false);
   });
 });

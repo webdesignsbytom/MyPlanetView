@@ -28,7 +28,7 @@ The plans, extra maps, gifts, offers, emails and the print shop are in five curr
 
 The plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md) (7 Dec 2026, the user: "we need a doc with email plan to get people to stay"): the first fortnight of a new account; the trial's emails; members' monthly note, "your map misses you" and the year's summary before a yearly renewal; leaving: a page offering a pause or yearly before the cancel, one question why, and a "come back" email 30 days after. **Pause instead of cancel is agreed** (the user, 7 Dec 2026). Its "What to build" and order are this job's. Waits on the consent question the "On this day" emails share (the legal review).
 
-**Tests:** client unit for the switches and the leaving page; server unit and integration for each email's "not sent if" rule and its claim, the lists' unsubscribe links, and the pause; end to end, pause instead of cancel in mock mode.
+**Tests:** client unit for the switches and the leaving page; server unit and integration for each email's "not sent if" rule and its claim, the lists' unsubscribe links, and the pause; end to end, pause instead of cancel.
 
 ### 5. Reviews on Trustpilot (job 18)
 
@@ -42,7 +42,7 @@ Decided 9 Dec 2026 (the user): "we need to be set up on trustpilot for reviews".
 - **Answering:** a reply to every review, good or bad, from Trustpilot's dashboard, with its email alerts on.
 - **Analytics:** a click on the review link is counted, nothing else.
 
-**Tests:** client unit for the account page's link, and the Pricing page's and footer's link showing only once it's set; server unit and integration for the review email's rule (once, a month after the first payment, never when switched off or unsubscribed); end to end, the account page's link in mock mode.
+**Tests:** client unit for the account page's link, and the Pricing page's and footer's link showing only once it's set; server unit and integration for the review email's rule (once, a month after the first payment, never when switched off or unsubscribed); end to end, the account page's link.
 
 ### 6. The print shop joined to the map (job 20)
 
@@ -54,4 +54,4 @@ Left, when you say:
 - **A photo on the map ordered from the map:** the photo viewer and a country's "Print or download" opening the shop with that photo (its original on a paid plan).
 - **Jigsaws**, not among the first products; **Printful alone, or Gelato too** (for photo books later).
 
-**Tests:** as the store's: client unit, server unit and integration (the in-memory Printful, a fake Stripe, real webhook signatures), and mock-mode end to end.
+**Tests:** as the store's: client unit, server unit and integration (the in-memory Printful, a fake Stripe, real webhook signatures), and end to end.

@@ -1,9 +1,12 @@
 // Videos in Mux (docs/API.md "Videos"): playback links for a video row, keeping a row's
-// state in step with Mux, deleting, and the daily clean-up of Mux videos no row points at.
+// state in step with Mux, deleting (one, or a map's or an account's), and the daily clean-up of
+// Mux videos no row points at.
 import { streamConfig, streamEnabled } from './streamConfig.js';
 import { deleteAsset, getAsset, listAssets } from './streamApi.js';
 import { signStreamToken, streamUrls, videoStateFrom, videoTooLong } from '../../utils/streamTokens.js';
 import { findStreamUidsIn, updateVideoByStreamUid } from '../../domain/photos.js';
+import { findCronCursor, saveCronCursor } from '../../domain/cronCursors.js';
+import { settleWithLimit } from '../../utils/media/batches.js';
 import { PHOTO_URL_TTL_SECONDS } from '../../utils/constants/mediaConstants.js';
 import { HOUR_MS } from '../../utils/time.js';
 import { clamp } from '../../utils/numbers.js';
@@ -92,11 +95,28 @@ export async function deleteStreamVideoQuietly(assetId) {
 }
 
 /**
- * The daily clean-up: Mux videos older than an upload link's life that no row points at
- * (an upload never saved, or a video whose row was deleted with its map or account) are
- * deleted. Every page, up to 100 at a time, in whatever order Mux lists them (each video's
- * age is checked), within `budgetMs`.
- * -> `{ checked, deleted }`, or null when Mux isn't set up
+ * Delete many videos in Mux once their rows have gone (a map deleted for good, an account, its
+ * uploads), eight at a time. Never throws: a failure is left for the daily clean-up.
+ * -> how many were deleted
+ */
+export async function deleteStreamVideosQuietly(assetIds) {
+  const ids = [...new Set((assetIds || []).filter((id) => typeof id === 'string' && id))];
+  if (!ids.length || !streamEnabled()) return 0;
+  const settled = await settleWithLimit(ids, 8, deleteStreamVideoQuietly);
+  return settled.filter((r) => r.ok && r.value).length;
+}
+
+// The daily clean-up's place in Mux's list (domain/cronCursors.js)
+export const ORPHAN_SCAN_JOB = 'stream-orphans';
+
+/**
+ * The daily clean-up: Mux videos older than an upload link's life that no row points at (an
+ * upload never saved, or a video whose delete failed) are deleted, up to 100 a page, within
+ * `budgetMs`. Each run carries on where the last one stopped (1 Jan 2027: starting from the top
+ * every day, it never reached past the first few thousand videos), and starts again from the top
+ * once it reaches the end of the list; a place Mux no longer takes starts it from the top too.
+ * -> `{ checked, deleted, count, complete }` (`count` the deleted, for the run's summary;
+ * `complete` when it reached the end of the list), or null when Mux isn't set up
  */
 export async function deleteOrphanStreamVideos({ now = new Date(), budgetMs = 20000 } = {}) {
   if (!streamEnabled()) return null;
@@ -104,19 +124,46 @@ export async function deleteOrphanStreamVideos({ now = new Date(), budgetMs = 20
   const outOfTime = () => Date.now() - started >= budgetMs;
   // Mux gives `created_at` in seconds, as a string
   const cutoffS = (now.getTime() - VIDEO_UPLOAD_HOURS * HOUR_MS) / 1000;
-  let cursor = null;
+  const savedPlace = await findCronCursor(ORPHAN_SCAN_JOB);
+  let cursor = savedPlace;
   let checked = 0;
   let deleted = 0;
-  do {
-    const page = await listAssets({ cursor });
-    const old = page.assets.filter((v) => v?.id && Number(v.created_at) < cutoffS);
-    checked += old.length;
-    const known = old.length ? await findStreamUidsIn(old.map((v) => v.id)) : new Set();
-    for (const video of old.filter((v) => !known.has(v.id))) {
-      if (outOfTime()) return { checked, deleted };
-      if (await deleteStreamVideoQuietly(video.id)) deleted += 1;
+  let complete = false;
+  try {
+    while (!outOfTime()) {
+      let page;
+      try {
+        page = await listAssets({ cursor });
+      } catch (err) {
+        // A kept place Mux won't take any more: from the top instead (once)
+        if (cursor === null || cursor !== savedPlace) throw err;
+        cursor = null;
+        continue;
+      }
+      const old = page.assets.filter((v) => v?.id && Number(v.created_at) < cutoffS);
+      const known = old.length ? await findStreamUidsIn(old.map((v) => v.id)) : new Set();
+      let finished = true;
+      for (const video of old.filter((v) => !known.has(v.id))) {
+        // Out of time part-way: this page is read again next time
+        if (outOfTime()) {
+          finished = false;
+          break;
+        }
+        if (await deleteStreamVideoQuietly(video.id)) deleted += 1;
+      }
+      checked += old.length;
+      if (!finished) break;
+      cursor = page.nextCursor;
+      if (!cursor) {
+        complete = true;
+        break;
+      }
     }
-    cursor = page.nextCursor;
-  } while (cursor && !outOfTime());
-  return { checked, deleted };
+  } finally {
+    // Where the next run starts (the top again once the end was reached)
+    await saveCronCursor(ORPHAN_SCAN_JOB, complete ? null : cursor).catch((err) =>
+      console.error('[stream] clean-up place not saved:', err.message)
+    );
+  }
+  return { checked, deleted, count: deleted, complete };
 }

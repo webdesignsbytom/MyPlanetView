@@ -223,6 +223,14 @@ export const createUserReactivateSuccessEvent = async ({ user, target }) => {
 export const createUserReactivateBySignInEvent = async ({ userId }) => {
   await mk('Reactivate By Sign-In Success', { id: userId }, { target: { id: userId } }, 200);
 };
+// A deactivated account's plan set to end with the time paid for, and turned back on when the
+// account came back (services/billing/deactivationRenewal.js; 1 Jan 2027)
+export const createRenewalStoppedByDeactivationEvent = async ({ userId }) => {
+  await mk('Renewal Stopped By Deactivation', null, { target: { id: userId } }, 200);
+};
+export const createRenewalResumedOnReturnEvent = async ({ userId }) => {
+  await mk('Renewal Resumed On Return', null, { target: { id: userId } }, 200);
+};
 // The daily clean-up's deletion of an account deactivated past its days, as "Delete my account"
 // deletes it (services/system/deactivatedAccounts.js)
 export const createDeactivatedAccountDeleteSuccessEvent = async ({ target }) => {

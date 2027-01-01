@@ -2,7 +2,7 @@
 // cool looking container with the badge and what they did to earn it"; docs/API.md "Badges and
 // goals"): the things the badge counts, in the order they happened, up to as many as it needs,
 // and the one that earned it. Pure: the service loads the facts (services/travel/badgeStories.js);
-// the client words it. The mock keeps a copy (client/src/dev/mock/badgeStories.js).
+// the client words it.
 import { BADGES, TRAVELLER_BADGE_GROUPS, badgeNeed, collectionTiers, everyCountryOn, parseBucketYearKey, parseCollectionKey, tripDay, travellerTripsInOrder } from './badges.js';
 import { INHABITED_CONTINENTS, regionCodesOnMap } from './constants/regions.js';
 import { BIG_FIVE, ONE_SHOT_BY_KEY } from './constants/oneShots.js';

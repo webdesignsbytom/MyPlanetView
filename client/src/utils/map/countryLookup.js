@@ -1,5 +1,4 @@
-// The photo scan from a folder (job 17: utils/scan/) and mock mode, in the browser (out of
-// dev/mock since 10 Dec 2026). Which country a GPS position is in, worked out as the server does
+// The photo scan from a folder (job 17: utils/scan/), in the browser. Which country a GPS position is in, worked out as the server does
 // (server/src/utils/countryLookup.js): a geographic pole by latitude alone, then circles
 // for the micro-states and the islands the map doesn't draw, then project onto the map
 // and point-in-polygon against the map's own shapes (Antarctica's too), the smallest
@@ -195,22 +194,6 @@ function countryAtMapPoint(countries, x, y) {
     }
   }
   return nearest?.code ?? null;
-}
-
-/**
- * How far (in map units) a real position is from a country's shapes: 0 inside, null when
- * that country has no shape (as the server's distanceToCountry; a moment's pin leeway).
- */
-export async function distanceToCountry(code, latitude, longitude) {
-  const point = projectToMap(latitude, longitude);
-  const country = (await loadIndex()).find((c) => c.code === code);
-  if (!country || !point) return null;
-  let best = Infinity;
-  for (const polygon of country.polygons) {
-    if (pointInPolygon(polygon.points, point.x, point.y)) return 0;
-    best = Math.min(best, distanceToPolygon(polygon.points, point.x, point.y));
-  }
-  return best;
 }
 
 /** Country (or special place) code for a real position, or null (open sea). */

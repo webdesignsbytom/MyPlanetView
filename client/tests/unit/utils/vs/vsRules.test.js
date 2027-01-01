@@ -1,4 +1,4 @@
-// Vs mode's rules: the client's copy (for the mock) of the server's utils/vs.js
+// Vs mode's rules: the client's copy of the server's utils/vs.js
 import { describe, expect, it } from 'vitest';
 import * as client from '@/utils/vs/vsRules';
 import * as server from '../../../../../server/src/utils/vs.js';
@@ -23,7 +23,6 @@ describe('the server’s rules, copied', () => {
       const people = Array.from({ length: 1 + Math.floor(next() * 8) }, () =>
         next() < 0.15 ? { values: null } : { values: Object.fromEntries(client.VS_CATEGORIES.map((c) => [c, Math.floor(next() * 4)])) },
       );
-      expect(client.compareAll(people)).toEqual(server.compareAll(people));
       const values = people.map((p) => p.values?.countries ?? null);
       expect(client.competitionPlaces(values)).toEqual(server.competitionPlaces(values));
       expect(client.medalsFor(values)).toEqual(server.medalsFor(values));
@@ -37,15 +36,5 @@ describe('the medals', () => {
     expect(client.medalsFor([5, 9, 9, 2])).toEqual(['bronze', 'gold', 'gold', null]);
     expect(client.medalsFor([3, 0])).toEqual(['gold', null]);
     expect(client.medalsFor([3, null])).toEqual([null, null]);
-  });
-
-  it('places the table by golds, then silvers, then bronzes, leaving out anyone with no map', () => {
-    const compared = client.compareAll([{ values: { countries: 3, flights: 1 } }, { values: { countries: 3, flights: 2 } }, { values: null }]);
-    expect(compared.map(({ gold, silver, bronze, place }) => ({ gold, silver, bronze, place }))).toEqual([
-      { gold: 1, silver: 1, bronze: 0, place: 2 },
-      { gold: 2, silver: 0, bronze: 0, place: 1 },
-      { gold: 0, silver: 0, bronze: 0, place: null },
-    ]);
-    expect(compared[2].medals.countries).toBeNull();
   });
 });

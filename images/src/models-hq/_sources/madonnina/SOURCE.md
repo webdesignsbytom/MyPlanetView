@@ -8,7 +8,7 @@
   Milan's own Madonnina, and in white marble on every pinnacle), ../../schonbrunn/ (the statues along
   the Great Parterre and on the Neptune Fountain), ../../versailles/ (in white marble, Latona and her
   children on the Latona Fountain, statues over the garden front's columns, on the Royal Chapel's
-  buttresses and along the garden walks; in bronze, the children in the Water Parterre's groups), ../../peles-castle/ (the statues on the terrace's balustrade),
+  buttresses and along the garden walks; in bronze, the children in the Water Parterre's groups), ../../peles-castle/ (in white marble, statues on the terrace's balustrade, the stair's newels and the fountain's top),
   ../../segovia-aqueduct/ (the Virgin in the niche over the arches), ../../seville-giralda/ (the
   Giraldillo on the top, in bronze), ../../ephesus/ (the four Virtues in the library's niches),
   ../../bellas-artes/ (the group over the great arch, and in bronze the four figures round the eagle

@@ -66,6 +66,20 @@ describe('emailHandler: real templates, faked Resend', () => {
     expect(sent.html).toContain('Test Co');
     // The footer links the site with its scheme (a bare host is a relative link in a mail client)
     expect(sent.html).toContain('href="https://example.test">example.test</a>');
+    expect(sent.html).not.toContain('Attached picture');
+  });
+
+  it('names an attached picture with a link to the admin page, never the picture itself', async () => {
+    await sendContactEmail('admin@example.test', 'x', 'contactFormNotification', {
+      ...CONTACT,
+      hasImage: true,
+      adminUrl: 'https://example.test/admin/contact-forms',
+    });
+    const [sent] = fake.sent;
+    expect(sent.html).toContain('Attached picture');
+    expect(sent.html).toContain('href="https://example.test/admin/contact-forms"');
+    // The picture is in the private bucket: no link to it, and no <img> of it
+    expect(sent.html).not.toMatch(/<img[^>]*contact/i);
   });
 
   it('sets reply-to on a contact notification to the person who sent the form', async () => {

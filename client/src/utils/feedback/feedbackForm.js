@@ -7,7 +7,6 @@ import { formatDayTime } from '../functions/dates.js';
 import { MB } from '../functions/sizes.js';
 
 export const FEEDBACK_LIMITS = Object.freeze({ details: 4000, expected: 2000, why: 2000, adminNotes: 4000 });
-export const SCREENSHOT_TYPES = Object.freeze(['image/jpeg', 'image/png', 'image/webp']);
 export const SCREENSHOT_MAX_BYTES = 8 * MB;
 
 // What it's about, each with its questions: `details` always (required), `expected` and `impact` for

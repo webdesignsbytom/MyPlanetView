@@ -11,7 +11,7 @@
 // its own (an action camera's or a drone's), or one that can't be read well enough to check,
 // is refused, never uploaded.
 //
-// Pure (no DOM): the e2e suite runs it in Node too (tests/e2e-app/videos.spec.js).
+// Pure (no DOM).
 import { DAY_MS } from '../functions/time.js';
 import { MB } from '../functions/sizes.js';
 

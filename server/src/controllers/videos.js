@@ -172,7 +172,10 @@ export const saveVideoHandler = handler(D, 'Save video', async (req, res) => {
   if (!takenAt.ok) return badRequest(req, res, D, EVENT_MESSAGES.invalidDate);
 
   const upload = await finishedUpload(ticket.uploadId);
-  if (!upload || upload.status === 'waiting') return badRequest(req, res, D, VIDEO_UPLOAD_MESSAGES.notArrived);
+  if (!upload) return badRequest(req, res, D, VIDEO_UPLOAD_MESSAGES.notArrived);
+  // Mux hasn't taken the file yet: 409 with `waiting`, so the browser asks again with the same
+  // ticket, not sending the whole video again (1 Jan 2027)
+  if (upload.status === 'waiting') return conflict(req, res, D, VIDEO_UPLOAD_MESSAGES.notArrived, { waiting: true });
   // An upload that failed, was cancelled or timed out has no video
   const video = upload.asset_id ? await getAsset(upload.asset_id) : null;
   if (!video) return badRequest(req, res, D, VIDEO_UPLOAD_MESSAGES.failed);

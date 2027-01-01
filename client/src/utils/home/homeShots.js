@@ -1,6 +1,6 @@
 // The home page's pictures of the site (21 Dec 2026, the user's wish: "lots of images to show off
 // features easily to people"): screenshots, each 3:2, made by images/src/tools/home-pictures.mjs
-// (homeShotFiles.js, generated). Stand-ins for now: mock mode's demo map, until the showcase
+// (homeShotFiles.js, generated). Stand-ins for now: a demo map, until the showcase
 // account's photos (docs/design/SITE-PICTURES.md). The page is eager, so only their addresses
 // are in its code. Pure.
 import { HOME_SHOT_FILES } from './homeShotFiles';

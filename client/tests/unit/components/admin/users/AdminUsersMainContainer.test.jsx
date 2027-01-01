@@ -165,7 +165,7 @@ describe('AdminUsersMainContainer', () => {
     expect(dialog.textContent).toContain('Deactivate User');
     // What it does, in the 30 days the user chose (1 Jan 2027)
     expect(dialog.textContent).toContain(
-      'Deactivate Sam Carter? They will be signed out everywhere and their share links stop working. Signing in within 30 days brings the account back; after that it is deleted, as Delete my account does.',
+      'Deactivate Sam Carter? They will be signed out everywhere, their share links stop working and a paid plan stops renewing. Signing in within 30 days brings the account back, renewal too; after that it is deleted, as Delete my account does.',
     );
     expect(client.patch).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Confirm'));

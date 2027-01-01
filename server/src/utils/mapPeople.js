@@ -5,8 +5,7 @@
  * on a family map those linked to its owner or a co-owner. A moment never says it was "with"
  * them, and its form never offers them, as every moment on the map is theirs already; the
  * people a moment is "with" are the rest (a family's children).
- * The map reply's and a trip's travellers carry it as `ownsMap`. The client's mock copies it
- * (client/src/utils/map/mapPeople.js), compared by a test.
+ * The map reply's and a trip's travellers carry it as `ownsMap`.
  *
  * `travellers`: `[{ id, userId }]`; returns a Set of their ids.
  */

@@ -1,35 +1,13 @@
 // @vitest-environment node
 // The bin for deleted maps (src/utils/map/mapBin.js; 14 Dec 2026, the user's wish: "30 days is
-// fine"): its words, and mock mode's copy of the server's rules (dev/mock/mapBin.js).
+// fine"): its words, and the days the server keeps a map.
 import { describe, expect, it } from 'vitest';
 import * as server from '../../../../../server/src/utils/mapBin.js';
-import * as mock from '@/dev/mock/mapBin';
 import { DELETE_MAP_WORDS, MAP_BIN_DAYS, binDaysWords, coOwnersOf, deleteMapWords, namesWords, typedDeleteWords } from '@/utils/map/mapBin';
 
-const DAY = 24 * 60 * 60 * 1000;
-const NOW = new Date('2026-12-14T12:00:00Z');
-
 describe('the server’s rules', () => {
-  it('keep a map the same 30 days, here and in mock mode', () => {
+  it('keep a map the same 30 days here', () => {
     expect(MAP_BIN_DAYS).toBe(server.MAP_BIN_DAYS);
-    expect(mock.MAP_BIN_DAYS).toBe(server.MAP_BIN_DAYS);
-  });
-
-  it('are mock mode’s too: the days, the cut-off and each person’s view', () => {
-    for (const days of [0, 0.5, 3, 29.9, 30, 45]) {
-      const deletedAt = new Date(NOW.getTime() - days * DAY);
-      expect(mock.binDaysLeft(deletedAt, NOW)).toBe(server.binDaysLeft(deletedAt, NOW));
-      expect(mock.binPurgeAt(deletedAt)).toEqual(server.binPurgeAt(deletedAt));
-    }
-    expect(mock.binCutoff(NOW)).toEqual(server.binCutoff(NOW));
-    const map = { id: 'm', name: 'Ours', groupType: 'COUPLE', ownerId: 'o', deletedAt: NOW, owner: { name: 'Sam' } };
-    for (const [userId, members] of [
-      ['o', []],
-      ['p', [{ role: 'CO_OWNER' }]],
-      ['e', [{ role: 'EDITOR' }]],
-    ]) {
-      expect(mock.binnedMapView({ ...map, members }, userId, NOW)).toEqual(server.binnedMapView({ ...map, members }, userId, NOW));
-    }
   });
 });
 

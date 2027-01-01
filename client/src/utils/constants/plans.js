@@ -149,7 +149,6 @@ export const FREE_ECONOMY_MAPS = FREE_MAPS - INCLUDED_MAPS;
 // 2026, was 10; co-owners are counted apart: utils/planLimits.js checkCoOwnerCap), and
 // people on a trip (members of any role plus pending invites), counted apart
 export const EDITORS_PER_MAP = 5;
-export const PEOPLE_PER_TRIP = 20;
 // A map handed to someone with no free slot stays fully usable this long
 export const TRANSFER_GRACE_DAYS = 60;
 // A stored leaving plan is used only if the account is deleted within this time of saving it
@@ -158,11 +157,6 @@ export const LEAVING_PLAN_TTL_MINUTES = 60;
 export const MAX_EXTRA_MAPS = 1000;
 // Complimentary memberships: whole months
 export const GRANT_MONTHS = Object.freeze({ min: 1, max: 36 });
-
-// Stripe subscription statuses that keep a plan and its extra maps in force. A failed
-// renewal (past_due) keeps them while Stripe retries; unpaid, canceled, incomplete and
-// paused don't.
-export const COUNTING_SUBSCRIPTION_STATUSES = Object.freeze(['active', 'trialing', 'past_due']);
 
 export const isPlanId = (value) => typeof value === 'string' && PLAN_IDS.includes(value);
 export const isBillingInterval = (value) => typeof value === 'string' && BILLING_INTERVALS.includes(value);
@@ -173,33 +167,12 @@ export const planOf = (planId) => PLANS[planId] ?? PLANS.FREE;
 // A video's longest length (FEATURE-PLAN.md, "Videos"): the browser reads it before uploading
 export const VIDEO_MAX_SECONDS = 180;
 
-/** What a map view and GET /billing say about a plan. */
-export const planView = (planId) => {
-  const plan = planOf(planId);
-  return { id: plan.id, name: plan.name, ...plan.limits };
-};
-
 /** The highest plan: nothing to upgrade to. */
 export const isTopPlan = (planId) => planOf(planId).rank === Math.max(...Object.values(PLANS).map((p) => p.rank));
 
 /** "An extra map costs £2.99 a month or £29.00 a year." on this plan, in `currency`. */
 export const extraMapPriceText = (planId, currency) =>
   `An extra map costs ${formatPrice(extraMapPrice(planId, 'MONTH', currency), currency)} a month or ${formatPrice(extraMapPrice(planId, 'YEAR', currency), currency)} a year.`;
-
-const byInterval = (price) => Object.fromEntries(BILLING_INTERVALS.map((interval) => [interval, price(interval)]));
-
-/**
- * Every price in one currency, for GET /billing: `{ currency, plans: { id: { MONTH, YEAR } },
- * extraMap: { id: { MONTH, YEAR } } }`.
- */
-export const pricesView = (currency) => {
-  const code = currencyOf(currency) ?? DEFAULT_CURRENCY;
-  return {
-    currency: code,
-    plans: Object.fromEntries(PLAN_IDS.map((id) => [id, byInterval((interval) => planPrice(id, interval, code))])),
-    extraMap: Object.fromEntries(PLAN_IDS.map((id) => [id, byInterval((interval) => extraMapPrice(id, interval, code))])),
-  };
-};
 
 // The founding members' price (docs/API.md "Founding members' price"; job 14, 7 Dec 2026, the
 // user: "can the system automatically count the first 500 people?"; 15 Dec 2026, the user: "founding
@@ -208,6 +181,3 @@ export const pricesView = (currency) => {
 // Extra maps are always their usual price.
 export const FOUNDING_PLACES = 250;
 
-/** The paid plans' founding prices in `currency`: `{ REGULAR: { MONTH, YEAR }, PREMIUM: { MONTH, YEAR } }`. */
-export const foundingPricesView = (currency) =>
-  Object.fromEntries(PAID_PLAN_IDS.map((id) => [id, byInterval((interval) => planPrice(id, interval, currency, { founding: true }))]));

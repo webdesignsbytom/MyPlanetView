@@ -155,9 +155,9 @@ describe('deleting every contact form', () => {
 
 describe('the notification email', () => {
   // The notification the form sends after the reply (to the admins' inbox)
-  async function notificationFor(message) {
+  async function notificationFor(message, options) {
     const before = sentEmails().length;
-    await sendForm(message);
+    await sendForm(message, options);
     await vi.waitFor(() => expect(sentEmails().slice(before).some((m) => m.kind === 'contact')).toBe(true));
     return sentEmails().slice(before).find((m) => m.kind === 'contact');
   }
@@ -181,6 +181,13 @@ describe('the notification email', () => {
       expect(mail.template).toBe('contactFormNotification');
       expect(mail.context.message).toBe('Where has my map gone?');
     });
+  });
+
+  it('says a picture came with a link to the admin page, never the private picture itself', async () => {
+    const pictured = await notificationFor('Here is the problem', { image: true });
+    expect(pictured.context).toMatchObject({ hasImage: true, adminUrl: expect.stringMatching(/\/admin\/contact-forms$/) });
+    expect(JSON.stringify(pictured.context)).not.toContain('myplanetview/contact/');
+    expect((await notificationFor('No picture')).context.hasImage).toBe(false);
   });
 
   it('goes to CONTACT_ADMIN_RECIEVER_EMAIL when it is set', async () => {

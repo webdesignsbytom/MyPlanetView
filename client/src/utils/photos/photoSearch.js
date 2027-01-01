@@ -2,7 +2,7 @@
 // search by tag button" in the album, and the rest of docs/history/HISTORY.md job 11): what a search finds
 // becomes a filter on the album's list, several at once ("France" and "sunset"), one of each kind.
 // The server's rules are server/src/utils/photoSearch.js; the numbers here are copies of its
-// (compared by a test), and the mock's copy of the rules is dev/mock/photoSearch.js.
+// (compared by a test).
 import { pluralCount } from '../functions/plural.js';
 
 export { PHOTO_TAG_MAX } from './photoTags';

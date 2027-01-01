@@ -251,7 +251,11 @@ describe('deactivating and reactivating a user', () => {
 
     // Within them, signing in brings it back
     await prisma.user.update({ where: { id: target.user.id }, data: { deactivatedAt: new Date(Date.now() - 29 * DAY_MS) } });
-    expect((await signIn(target.email)).status).toBe(200);
+    // The sign-in's own session works at once: the account is active for its first request
+    const returning = anon();
+    expect((await returning.post('/api/auth/sign-in/email').send({ email: target.email, password: PASSWORD })).status).toBe(200);
+    expect(data(await returning.get('/api/users/user/get-logged-in-user')).user).toMatchObject({ id: target.user.id, isActive: true });
+    expect((await returning.get('/api/maps')).status).toBe(200);
     expect(await prisma.user.findUniqueOrThrow({ where: { id: target.user.id }, select: { isActive: true, deactivatedAt: true } })).toEqual({ isActive: true, deactivatedAt: null });
     await vi.waitFor(async () => expect(await prisma.appEvent.count({ where: { action: 'Reactivate By Sign-In Success', actorId: target.user.id } })).toBe(1));
 

@@ -3,7 +3,7 @@
 // one), then played by anyone who can see them from signed links.
 import crypto from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { anon, cleanUp, data, defaultMapOf, givePlan, prisma, signUp, uploadVideo } from './helpers.js';
+import { PASSWORD, anon, cleanUp, data, defaultMapOf, givePlan, prisma, signUp, uploadVideo } from './helpers.js';
 
 afterAll(cleanUp);
 
@@ -105,9 +105,16 @@ describe('videos', () => {
   });
 
   it('check the upload: finished, started here, by this person, not saved twice', async () => {
-    const unfinished = await uploadVideo(owner.agent, map.id, { skipUpload: true });
-    expect(unfinished.status).toBe(400);
-    expect(unfinished.body.message).toMatch(/hasn’t finished/);
+    // Mux hasn't taken the file yet: 409 with `waiting`, and the same ticket saves it once it has
+    // (the browser asks again rather than sending the whole video twice; 1 Jan 2027)
+    const unfinished = await uploadVideo(owner.agent, map.id, { skipUpload: true, countryCode: 'EE' });
+    expect(unfinished.status).toBe(409);
+    expect(unfinished.body).toMatchObject({ waiting: true, message: expect.stringMatching(/hasn’t finished/) });
+    globalThis.__fakeMuxUploaded(unfinished.uploadId);
+    const later = await owner.agent.post(`/api/maps/${map.id}/videos`).send({ ticket: unfinished.ticket, countryCode: 'EE' });
+    expect(later.status).toBe(201);
+    // A cap's 409 never says `waiting`
+    expect((await owner.agent.post(`/api/maps/${map.id}/videos`).send({ ticket: unfinished.ticket })).body.waiting).toBeUndefined();
     const done = await uploadVideo(owner.agent, map.id, { countryCode: 'DK' });
     expect((await owner.agent.post(`/api/maps/${map.id}/videos`).send({ ticket: done.ticket })).status).toBe(409);
     expect((await viewer.agent.post(`/api/maps/${map.id}/videos`).send({ ticket: done.ticket })).status).toBe(400);
@@ -202,5 +209,46 @@ describe('videos', () => {
     await expect(prisma.photo.create({ data: { ...row, kind: 'PHOTO', streamUid: 'x', streamPlaybackId: 'p', videoState: 'READY', videoBytes: 1 } })).rejects.toThrow();
     // A video needs its playback id
     await expect(prisma.photo.create({ data: { ...row, kind: 'VIDEO', durationS: 5, streamUid: 'y', videoState: 'READY', videoBytes: 1 } })).rejects.toThrow();
+  });
+});
+
+// A map or an account deleted for good takes its videos out of Mux at once (1 Jan 2027: they used
+// to wait for the daily clean-up, which never got past the first few thousand videos)
+describe('videos deleted with their map or account', () => {
+  const assetsNow = () => globalThis.__fakeMux.assets;
+
+  it('go from Mux when their map is deleted for good', async () => {
+    const person = await signUp('VideoMapGone');
+    await givePlan(person.user.id, { plan: 'PREMIUM' });
+    const map = await defaultMapOf(person.agent);
+    const video = await uploadVideo(person.agent, map.id, { countryCode: 'NO', ready: true });
+    expect(video.status).toBe(201);
+    expect(assetsNow().has(video.streamUid)).toBe(true);
+    // The bin's purge deletes each expired map with deleteMapWithFiles (mapBin.test.js runs the
+    // purge; a main map never goes in the bin, so this one is deleted by it directly)
+    const { deleteMapWithFiles } = await import('../../src/services/travel/maps.js');
+    await deleteMapWithFiles(map.id);
+    expect(await prisma.travelMap.findUnique({ where: { id: map.id } })).toBeNull();
+    expect(assetsNow().has(video.streamUid)).toBe(false);
+  });
+
+  it('go from Mux with the account, but one left on someone else’s map stays', async () => {
+    const leaver = await signUp('VideoLeaver');
+    const host = await signUp('VideoHost');
+    await givePlan(leaver.user.id, { plan: 'PREMIUM' });
+    await givePlan(host.user.id, { plan: 'PREMIUM' });
+    const own = await defaultMapOf(leaver.agent);
+    const hosted = await defaultMapOf(host.agent);
+    expect((await host.agent.post(`/api/maps/${hosted.id}/members`).send({ email: leaver.email, role: 'EDITOR' })).status).toBeLessThan(300);
+    const mine = await uploadVideo(leaver.agent, own.id, { countryCode: 'SE', ready: true });
+    const leftBehind = await uploadVideo(leaver.agent, hosted.id, { countryCode: 'SE', ready: true });
+    expect([mine.status, leftBehind.status]).toEqual([201, 201]);
+
+    expect((await leaver.agent.post('/api/auth/delete-user').send({ password: PASSWORD })).status).toBe(200);
+    // Their own map had nobody to pass to, so it went, and its video with it
+    expect(assetsNow().has(mine.streamUid)).toBe(false);
+    // The one on the host's map is the host's now (the leaver kept the default: leave photos)
+    expect(assetsNow().has(leftBehind.streamUid)).toBe(true);
+    expect(await prisma.photo.findUnique({ where: { id: data(leftBehind).photo.id }, select: { uploaderId: true } })).toEqual({ uploaderId: host.user.id });
   });
 });

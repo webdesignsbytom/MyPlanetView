@@ -161,7 +161,7 @@ export function planCardLabel({ planId, signedIn, currentPlan = null, planSource
   return planSource === 'COMPLIMENTARY' ? null : `Move to ${plan.name}`;
 }
 
-/** Off to Stripe (Checkout or the portal), or, in mock mode, straight back to the account page. */
+/** Off to Stripe (Checkout or the portal). */
 export function goToUrl(url) {
   window.location.assign(url);
 }

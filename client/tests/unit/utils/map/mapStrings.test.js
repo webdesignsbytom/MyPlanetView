@@ -217,7 +217,7 @@ describe('previousPlannedPlace', () => {
     expect(previousPlannedPlace(visits, 'FR')).toBeNull();
   });
 
-  it('takes a wish with no time (the mock’s seeded ones) as marked before any with one', () => {
+  it('takes a wish with no time as marked before any with one', () => {
     const visits = [wish('IS', undefined), wish('PE', '2026-05-01T00:00:00Z'), wish('JP', undefined)];
     // JP is the new one, with no time yet: the last
     expect(previousPlannedPlace(visits, 'JP')).toBe('PE');

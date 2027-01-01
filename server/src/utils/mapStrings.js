@@ -1,7 +1,6 @@
 // Strings between places (docs/API.md "Strings"; 23 Nov 2026, the user's wish): red thread
 // tied pin to pin, like a map on a corkboard. Tied by hand (two places chosen, in string mode
-// or from the list), or added from the map's own travels. Pure rules; the client draws them,
-// and the mock copies these (client/src/dev/mock/mapStrings.js).
+// or from the list), or added from the map's own travels. Pure rules; the client draws them.
 import { UK, isUkNation } from './ukNations.js';
 
 /** At most this many strings of each kind on a map. */

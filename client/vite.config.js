@@ -27,7 +27,7 @@ import { helmetData } from './src/utils/data/helmetData.js';
 // Country guides: the content files as virtual modules (drafts on the dev server only)
 import { countryPagesPlugin, publishedCountryRoutes } from './scripts/country-pages.mjs';
 import { monthPagesPlugin, publishedMonthRoutes } from './scripts/month-pages.mjs';
-// A build's Tailwind skips the /dev labs and mock mode, which never ship
+// A build's Tailwind skips the /dev labs, which never ship
 import { shippedTailwindSources } from './scripts/lib/shippedTailwindSources.mjs';
 // A build's two stylesheets: the public pages' own and the full one (scripts/lib/siteSheets.mjs)
 import { siteSheets } from './scripts/lib/siteSheets.mjs';
@@ -163,32 +163,16 @@ const hostLikePreview = () => ({
   },
 });
 
-// Development only, three of the repo's folders in assets/ (images only, and videos in
-// assets/seed-videos/; nothing outside them):
+// Development only, two of the repo's folders in assets/ (images only; nothing outside them):
 // - assets/media/ (a copy of the public bucket) at /local-media, used when VITE_MEDIA_CDN
 //   isn't set (src/utils/media/mediaUrl.js);
-// - assets/seed-photos/ (the real test photos) at /seed-photos, for mock mode's demo photos
-//   (src/dev/mock/views.js). The server's seed puts the same photos in the private bucket;
-// - assets/seed-videos/ (NASA's clips, downloaded by hand: assets/seed-videos/README.md) at
-//   /seed-videos, for mock mode's First Class videos (src/dev/mock/seedFirstClass.js), with
-//   range requests so the player can seek, as R2 answers them.
+// - assets/seed-photos/ (the real test photos) at /seed-photos, for the /dev labs' sample photos.
+//   The server's seed puts the same photos in the private bucket.
 const IMAGE_TYPES = { '.avif': 'image/avif', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png' };
-const VIDEO_TYPES = { '.mp4': 'video/mp4', '.mov': 'video/quicktime' };
 const LOCAL_FOLDERS = {
   '/local-media': { dir: path.resolve(__dirname, '../assets/media'), types: IMAGE_TYPES },
   '/seed-photos': { dir: path.resolve(__dirname, '../assets/seed-photos'), types: IMAGE_TYPES },
-  '/seed-videos': { dir: path.resolve(__dirname, '../assets/seed-videos'), types: { ...IMAGE_TYPES, ...VIDEO_TYPES } },
 };
-
-// "bytes=start-end" (either end may be missing) -> { start, end }, or null when it can't be served
-function byteRange(header, size) {
-  const match = /^bytes=(\d*)-(\d*)$/.exec(String(header || '').trim());
-  if (!match || (!match[1] && !match[2])) return null;
-  // "bytes=-500" is the last 500 bytes
-  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
-  const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
-  return start <= end && start < size ? { start, end } : null;
-}
 
 const localMedia = () => ({
   name: 'local-media',
@@ -200,24 +184,7 @@ const localMedia = () => ({
         const type = types[path.extname(file).toLowerCase()];
         if (!type || !file.startsWith(dir + path.sep) || !fs.existsSync(file)) return next();
         res.setHeader('Content-Type', type);
-        if (!VIDEO_TYPES[path.extname(file).toLowerCase()]) return fs.createReadStream(file).pipe(res);
-        // Videos: the whole file, or the part a range asks for
-        const { size } = fs.statSync(file);
-        res.setHeader('Accept-Ranges', 'bytes');
-        if (!req.headers.range) {
-          res.setHeader('Content-Length', size);
-          return fs.createReadStream(file).pipe(res);
-        }
-        const range = byteRange(req.headers.range, size);
-        if (!range) {
-          res.statusCode = 416;
-          res.setHeader('Content-Range', `bytes */${size}`);
-          return res.end();
-        }
-        res.statusCode = 206;
-        res.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${size}`);
-        res.setHeader('Content-Length', range.end - range.start + 1);
-        return fs.createReadStream(file, range).pipe(res);
+        return fs.createReadStream(file).pipe(res);
       });
     }
   },

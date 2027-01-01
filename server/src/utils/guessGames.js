@@ -1,7 +1,7 @@
 // "Guess where I was" (23 Nov 2026, the user's wish: friends get one of your photos and pin where
 // they think it was taken; they share their score, and the link brings new people in;
 // docs/API.md "Guess where I was"). Pure, so tested on its own (tests/guessGames.test.js). The
-// client's copy of the scoring is client/src/utils/guess/guessScoring.js (the mock's).
+// client's copy of the scoring is client/src/utils/guess/guessScoring.js.
 import { regionParent } from './regionPlaces.js';
 import { UK, isUkNation } from './ukNations.js';
 import { distanceKm } from './distance.js';

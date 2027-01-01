@@ -1,10 +1,9 @@
 // Postcards (26 Nov 2026, the user's wish; docs/API.md "Postcards"): the server's rules, copied
-// (server/src/utils/postcards.js; a test compares them), for the maker and mock mode, and what
-// the maker and the page say. A card is its sender's, never a map's: a country's is free on every
+// (server/src/utils/postcards.js; a test compares them), for the maker, and what the maker and
+// the page say. A card is its sender's, never a map's: a country's is free on every
 // plan, a landmark's or one from your own photo on a paid plan.
 import { postcardPath } from '@/utils/constants/routes';
 import { serverText } from '@/utils/regex/regex';
-import { countryOf } from '@/utils/map/ukNations';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { formatDay } from '@/utils/functions/dates';
 import { MB } from '@/utils/functions/sizes';
@@ -26,42 +25,14 @@ export const POSTCARD_MESSAGE_FONTS = Object.freeze(['script', 'pen', 'typed', '
 export const POSTCARD_DEFAULT_MESSAGE_FONT = 'script';
 export const POSTCARD_LIMITS = Object.freeze({ message: 400, toName: 40, fromName: 40, frontLine: 40 });
 export const POSTCARD_FRONT_LINES = 3;
-export const POSTCARDS_PER_PERSON = 1000;
 
 export const POSTCARD_PICTURE_TYPES = Object.freeze(['image/jpeg', 'image/png', 'image/webp']);
 export const POSTCARD_PICTURE_MAX_BYTES = 8 * MB;
-
-// The words the server answers with (its EVENT_MESSAGES), for mock mode
-export const POSTCARD_MESSAGES = Object.freeze({
-  postcardKindInvalid: 'Choose the picture for the front of your postcard.',
-  postcardStyleInvalid: 'Choose one of the postcard styles.',
-  postcardFontInvalid: 'Choose one of the postcard fonts.',
-  postcardFrontTextInvalid: 'The words on the front of a postcard are three lines at most, 40 characters each.',
-  postcardMessageRequired: 'Write a message on the back of your postcard.',
-  postcardMessageTooLong: 'That message is too long for a postcard: 400 characters at most.',
-  postcardNameInvalid: 'Names on a postcard are 40 characters at most.',
-  postcardLandmarkInvalid: 'Choose one of this place’s landmarks.',
-  postcardNeedsPlan: 'Postcards of landmarks and of your own photos come with Business and First Class. A country’s postcard is free.',
-  postcardPictureType: 'The photo must be a JPEG, PNG or WebP picture.',
-  postcardPictureInvalid: 'That photo upload isn’t valid. Please add it again.',
-  postcardPictureTooLarge: 'That photo is too big. Please choose a smaller one.',
-  postcardTooMany: 'You have 1,000 postcards, the most at once. Delete some to send more.',
-  postcardNotFound: 'That postcard isn’t there any more. Ask whoever sent it for a new link.',
-  countryNotFound: 'That country isn’t on the map.',
-});
 
 // The photos on every plan's cards: a city's (c) and the wilderness's (w); a landmark's (l) is a
 // paid plan's (27 Nov 2026, the user's wish)
 export const FREE_PHOTO_GROUPS = Object.freeze(['c', 'w']);
 export const isFreePhotoGroup = (group) => FREE_PHOTO_GROUPS.includes(group);
-
-/** Can someone on `plan` (FREE, REGULAR, PREMIUM) send a card of `kind`? */
-export const canSendPostcardKind = (plan, kind) =>
-  POSTCARD_KINDS.includes(kind) && (!PAID_POSTCARD_KINDS.includes(kind) || (Boolean(plan) && plan !== 'FREE'));
-
-/** Does a landmark in `landmarkCountry` belong on a card from `place` (its country, or a UK nation's or a region's country)? */
-export const landmarkFitsPlace = (landmarkCountry, place) =>
-  Boolean(landmarkCountry && place) && (landmarkCountry === place || countryOf(place) === landmarkCountry);
 
 /** The front's rows as the server keeps them: [] for the place's own words, else three one-line strings; null when not right. */
 export function frontLinesFrom(value) {
@@ -80,64 +51,6 @@ export function messageFrom(value) {
 }
 
 const nameFrom = (value, max) => (typeof value === 'string' ? serverText(value.replace(/\s+/g, ' ')).slice(0, max) || null : null);
-
-/** The server's parsePostcardInput: `{ ok: true, value }`, or `{ ok: false, error }` (a POSTCARD_MESSAGES key). */
-export function parsePostcardInput(body) {
-  const input = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
-  if (!POSTCARD_KINDS.includes(input.kind)) return { ok: false, error: 'postcardKindInvalid' };
-  const { kind } = input;
-  if (typeof input.countryCode !== 'string' || !/^[A-Z]{2}$/.test(input.countryCode)) return { ok: false, error: 'countryNotFound' };
-  const style = input.style ?? POSTCARD_DEFAULT_STYLE;
-  if (!POSTCARD_STYLES.includes(style)) return { ok: false, error: 'postcardStyleInvalid' };
-  const frontFont = input.frontFont ?? POSTCARD_DEFAULT_FRONT_FONT;
-  if (!POSTCARD_FRONT_FONTS.includes(frontFont)) return { ok: false, error: 'postcardFontInvalid' };
-  const messageFont = input.messageFont ?? POSTCARD_DEFAULT_MESSAGE_FONT;
-  if (!POSTCARD_MESSAGE_FONTS.includes(messageFont)) return { ok: false, error: 'postcardFontInvalid' };
-  const frontLines = frontLinesFrom(input.frontLines);
-  if (frontLines === null) return { ok: false, error: 'postcardFrontTextInvalid' };
-  const message = messageFrom(input.message);
-  if (message === null) return { ok: false, error: 'postcardMessageTooLong' };
-  if (!message) return { ok: false, error: 'postcardMessageRequired' };
-  for (const field of ['toName', 'fromName']) {
-    const value = input[field];
-    if (value !== undefined && value !== null && (typeof value !== 'string' || value.length > POSTCARD_LIMITS[field])) {
-      return { ok: false, error: 'postcardNameInvalid' };
-    }
-  }
-  // A landmark's card names its landmark, a country's may (its photo). The server wants a UUID;
-  // the mock's landmarks' ids are `lm-<slug>`, so any id here
-  const named = input.landmarkId !== undefined && input.landmarkId !== null && input.landmarkId !== '';
-  const landmarkId = kind === 'LANDMARK' || (kind === 'COUNTRY' && named) ? input.landmarkId : null;
-  if ((kind === 'LANDMARK' || (kind === 'COUNTRY' && named)) && (typeof landmarkId !== 'string' || !landmarkId)) {
-    return { ok: false, error: 'postcardLandmarkInvalid' };
-  }
-  const pictureKey = kind === 'PHOTO' ? input.pictureKey : null;
-  if (kind === 'PHOTO' && (typeof pictureKey !== 'string' || !pictureKey)) return { ok: false, error: 'postcardPictureInvalid' };
-  return {
-    ok: true,
-    value: {
-      kind,
-      countryCode: input.countryCode,
-      landmarkId,
-      pictureKey,
-      style,
-      frontFont,
-      messageFont,
-      frontLines,
-      message,
-      toName: nameFrom(input.toName, POSTCARD_LIMITS.toName),
-      fromName: nameFrom(input.fromName, POSTCARD_LIMITS.fromName),
-    },
-  };
-}
-
-/** A picture about to be uploaded. -> null when fine, else a POSTCARD_MESSAGES key */
-export function checkPostcardPicture({ contentType, bytes }) {
-  if (!POSTCARD_PICTURE_TYPES.includes(contentType)) return 'postcardPictureType';
-  if (!Number.isSafeInteger(bytes) || bytes <= 0) return 'postcardPictureInvalid';
-  if (bytes > POSTCARD_PICTURE_MAX_BYTES) return 'postcardPictureTooLarge';
-  return null;
-}
 
 /** What a card shows, as it stands: a landmark's whose landmark has gone, or a photo card whose picture has, shows the place's own. */
 export function shownKind({ kind, landmark, hasPicture }) {

@@ -4,7 +4,7 @@
 //   all a production build has (prerender, sitemap);
 // - countryPagesPlugin(): the Vite plugin that serves them to the app as virtual modules.
 //
-// Drafts are viewable on the dev server (npm run dev, dev:mock) and never built: in a
+// Drafts are viewable on the dev server (npm run dev) and never built: in a
 // build, the virtual modules hold only checked pages, so a draft's route, its text and its
 // chunk never reach dist/. With nothing checked, there's no /travel and no country page.
 import fs from 'node:fs';

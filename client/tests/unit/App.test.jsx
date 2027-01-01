@@ -113,7 +113,7 @@ vi.mock('@/hooks/useRememberVisitSource', () => ({ default: () => {} }));
 vi.mock('@/hooks/useSignedInPreloads', () => ({ default: vi.fn() }));
 vi.mock('@/utils/analytics/initGA', () => ({ initGA: vi.fn(), sendPageView: vi.fn(), stopGA: vi.fn(), trackAddress: vi.fn() }));
 // A "no" from an earlier visit: no cookie pop-up is ever opened
-vi.mock('@/utils/analytics/consent', () => ({ readConsent: () => 'denied', onCookieSettings: () => () => {} }));
+vi.mock('@/utils/analytics/consent', () => ({ readConsent: () => 'denied', onCookieSettings: () => () => {}, openCookieSettings: () => {} }));
 
 const visit = (at, auth = authValue()) =>
   render(

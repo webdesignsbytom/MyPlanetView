@@ -1,5 +1,5 @@
 // Vs mode (docs/API.md "Vs mode"; 26 Nov 2026): the server's rules, copied (server/src/utils/vs.js;
-// a test compares them), for the mock.
+// a test compares them).
 export const VS_CATEGORIES = Object.freeze([
   'countries',
   'unCountries',
@@ -42,17 +42,3 @@ export function medalTable(medals) {
   return tallies.map((tally, i) => ({ ...tally, place: places[i] }));
 }
 
-/** Everyone compared (`[{ values | null }]`): medals per category, the tally and place (none without a map). */
-export function compareAll(people) {
-  const medals = people.map(() => ({}));
-  for (const category of VS_CATEGORIES) {
-    const won = medalsFor(people.map((person) => (person.values ? (person.values[category] ?? 0) : null)));
-    won.forEach((medal, i) => {
-      medals[i][category] = medal;
-    });
-  }
-  const counted = people.map((person, i) => (person.values ? i : null)).filter((i) => i !== null);
-  const table = medalTable(counted.map((i) => medals[i]));
-  const placed = new Map(counted.map((i, at) => [i, table[at]]));
-  return people.map((_, i) => ({ medals: medals[i], ...(placed.get(i) ?? { gold: 0, silver: 0, bronze: 0, place: null }) }));
-}

@@ -1,8 +1,5 @@
-// Sending a trip to someone who was there (docs/API.md "Sending a trip"). TRIP_OFFER_STATES,
-// offerState and TRIP_OFFER_DAYS copy the server's utils/tripOffers.js (mock mode uses them).
-
-export const TRIP_OFFER_DAYS = 30;
-export const TRIP_OFFERS_PENDING_MAX = 20;
+// Sending a trip to someone who was there (docs/API.md "Sending a trip"). TRIP_OFFER_STATES
+// and offerState copy the server's utils/tripOffers.js.
 
 export const TRIP_OFFER_STATES = { waiting: 'WAITING', accepted: 'ACCEPTED', notAccepted: 'NOT_ACCEPTED' };
 

@@ -287,4 +287,3 @@ export const ONE_SHOTS = Object.freeze([
 ]);
 
 export const ONE_SHOT_BY_KEY = new Map(ONE_SHOTS.map((shot) => [shot.key, shot]));
-export const isOneShotKey = (key) => typeof key === 'string' && ONE_SHOT_BY_KEY.has(key);

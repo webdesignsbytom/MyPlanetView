@@ -1,8 +1,7 @@
 // The numbers that show whether the prices are right (docs/history/HISTORY.md job 21; 19 Dec 2026, the
 // user's wish: "Price numbers on the admin overview: members by plan, how free trials end, and
 // cancellations by month"; docs/API.md "Admin"). Pure: the queries are domain/admin.js
-// findPriceNumbers, the records services/billing/subscriptionRuns.js and trials.js. The mock's
-// copy is client/src/utils/admin/priceNumberRules.js (compared by a test).
+// findPriceNumbers, the records services/billing/subscriptionRuns.js and trials.js.
 import { PAID_PLAN_IDS } from './constants/plans.js';
 import { DAY_MS } from './time.js';
 

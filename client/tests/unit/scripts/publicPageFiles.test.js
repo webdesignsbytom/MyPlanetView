@@ -113,7 +113,7 @@ describe('publicPageFiles (the real site)', () => {
     for (const page of publicPages) expect(found.has(rel(page)), page).toBe(true);
   });
 
-  it("leaves out the app's pages, the /dev labs and mock mode", () => {
+  it("leaves out the app's pages and the /dev labs", () => {
     for (const page of ['pages/map/MapPage.jsx', 'pages/account/AccountPage.jsx', 'pages/admin/AdminDashboardPage.jsx', 'pages/contact/admin/ContactFormAdminPage.jsx']) {
       expect(found.has(page), page).toBe(false);
     }

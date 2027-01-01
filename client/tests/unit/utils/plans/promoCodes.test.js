@@ -10,7 +10,6 @@ import {
   CREATOR_PLATFORMS,
   CREATOR_TRIAL_DAYS,
   FRIEND_TRIAL_DAYS,
-  codeTrialDays,
   creatorLink,
   creatorLinks,
   firstFreeWords,
@@ -47,14 +46,6 @@ describe('the format', () => {
     for (const value of typed) expect(normalisePromoCode(value)).toBe(server.normalisePromoCode(value));
     expect(normalisePromoCode('sam-travels ')).toBe('SAMTRAVELS');
     expect(normalisePromoCode('AB')).toBeNull();
-  });
-
-  // 9 Dec 2026, the user's decision: a creator's code 60 days, a member's invite code 30
-  it('gives each code its free days as the server does', () => {
-    const codes = [{ code: 'SAMTRAVELS' }, { code: 'SAMTRAVELS', ownerId: null }, { code: 'SAMX7KQ2', ownerId: 'member-1' }, { code: 'MINE', freePlan: 'PREMIUM' }, null];
-    for (const promo of codes) expect(codeTrialDays(promo)).toBe(server.codeTrialDays(promo));
-    expect(codeTrialDays({ code: 'SAMTRAVELS' })).toBe(60);
-    expect(codeTrialDays({ code: 'SAMX7KQ2', ownerId: 'member-1' })).toBe(30);
   });
 
   it('knows a membership for life as the server does', () => {

@@ -21,7 +21,6 @@ import {
   printFileSize,
   prepareCatalogue,
   printTarget,
-  shopReference,
   variantFit,
   withFace,
 } from '@/utils/shop/shopRules';
@@ -216,9 +215,5 @@ describe('money and names', () => {
     expect([isAvailable({ available: false }), isAvailable({ available: true }), isAvailable({}), isAvailable(null)]).toEqual([false, true, true, true]);
     expect(fromPrice({ variants: [] })).toBeNull();
     expect(fromPrice(null)).toBeNull();
-  });
-
-  it('names an order SO and its id’s first eight', () => {
-    expect(shopReference('3f2a9c1b-7d4e-4b8a-9c0d-1e2f3a4b5c6d')).toBe('SO-3F2A9C1B');
   });
 });

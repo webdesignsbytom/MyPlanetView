@@ -4,9 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { DEV_ONLY_FOLDERS, shippedTailwindSources, withShippedSources } from '../../../scripts/lib/shippedTailwindSources.mjs';
-
-// Tailwind reads only src/ and index.html, and a production build also leaves out the /dev labs and
-// mock mode, which never ship (31 Dec 2026, the audit's SPD-3): the live stylesheet is 27 KB smaller
+// Tailwind reads only src/ and index.html, and a production build also leaves out the /dev labs,
+// which never ship (31 Dec 2026, the audit's SPD-3): the live stylesheet is 27 KB smaller
 
 const SRC = fileURLToPath(new URL('../../../src/', import.meta.url));
 const MAIN_CSS = fs.readFileSync(path.join(SRC, 'styles', 'main.css'), 'utf8');

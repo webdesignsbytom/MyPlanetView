@@ -3,7 +3,7 @@
 // Class"; and a trial takes a card). 30 days, once per plan per account: Stripe's Checkout takes
 // the card and charges the plan's price when they end, unless cancelled; a Business member's
 // subscription moves to First Class in a trial of its own. The rules are a copy of the server's
-// (server/src/utils/trials.js; the mock answers with them), compared by a test; the words are
+// (server/src/utils/trials.js), compared by a test; the words are
 // the site's.
 import { DEFAULT_CURRENCY, PAID_PLAN_IDS, formatPrice, planOf, planPrice } from '@/utils/constants/plans';
 import { formatDay } from '@/utils/functions/dates';
@@ -15,21 +15,6 @@ export const TRIAL_NOTICE_DAYS = Object.freeze({ week: 7, day: 1 });
 
 const time = (value) => (value instanceof Date ? value.getTime() : new Date(value).getTime());
 
-/** When a trial started at `now` ends: 30 days on, to the second. */
-export const trialEndsAt = (now = new Date()) => new Date(time(now) + TRIAL_DAYS * DAY_MS);
-
-/**
- * The plans an account may try now, cheapest first: every paid plan above the plan in force,
- * never one it has tried, and never the plan of its subscription row or one below it, whatever
- * the row's status; none once it has paid for a plan (`paidBefore`, hasPaidForPlan: 28 Dec 2026,
- * the user's wish, a paying member is offered the upgrade alone).
- */
-export function trialChoices({ plan = 'FREE', triedPlans = [], subscriptionPlan = null, paidBefore = false } = {}) {
-  if (paidBefore) return [];
-  const floor = Math.max(planOf(plan).rank, subscriptionPlan ? planOf(subscriptionPlan).rank : 0);
-  return PAID_PLAN_IDS.filter((id) => planOf(id).rank > floor && !triedPlans.includes(id));
-}
-
 /**
  * Whether an account has ever paid for Business or First Class: one of its subscriptions was
  * paid on one (`paidRun`), or its subscription pays for one now (a free trial hasn't paid, extra
@@ -40,22 +25,6 @@ export const hasPaidForPlan = ({ paidRun = false, subscription = null } = {}) =>
 
 /** Whole days left, rounded up (a trial ending in 3 hours has 1 left); 0 once it's ended. */
 export const trialDaysLeft = (endsAt, now = new Date()) => Math.max(0, Math.ceil((time(endsAt) - time(now)) / DAY_MS));
-
-/**
- * The account's trial, from its subscription: a paid plan in Stripe's trial, until the first
- * payment. -> `{ plan, endsAt, interval, cancelling }`, or null
- */
-export function runningTrial(subscription, now = new Date()) {
-  const sub = subscription;
-  if (sub?.status !== 'trialing' || !PAID_PLAN_IDS.includes(sub.plan) || !sub.currentPeriodEnd) return null;
-  if (time(sub.currentPeriodEnd) <= time(now)) return null;
-  return {
-    plan: sub.plan,
-    endsAt: new Date(time(sub.currentPeriodEnd)),
-    interval: sub.interval ?? 'MONTH',
-    cancelling: Boolean(sub.cancelAtPeriodEnd),
-  };
-}
 
 /** The reminder a trial is due at `now`: 'week', 'day' or null (the server's daily emails). */
 export function trialNoticeDue(trial, now = new Date()) {
@@ -131,20 +100,8 @@ export const TRIAL_PROMISE = trialPromiseText();
 
 // One free trial per card (26 Dec 2026, the user's wish; the server's utils/trialCards.js, compared
 // by a test): a Checkout's free days on a card that had a free trial on another account are
-// cancelled before anything is charged. How long the pages say so, and when (the mock answers with it)
+// cancelled before anything is charged. How long the pages say so, and when
 export const TRIAL_REFUSAL_SHOWN_HOURS = 24;
-
-/**
- * GET /billing's and GET /billing/trial's `trialRefused`: `{ at }` while the account's latest
- * free days were refused within the day and no plan has been paid for since, else null.
- */
-export function trialRefusalView(latest, now = new Date(), { hasSubscription = false } = {}) {
-  if (hasSubscription) return null;
-  const at = latest?.refusedAt ? new Date(latest.refusedAt) : null;
-  if (!at || Number.isNaN(at.getTime())) return null;
-  const age = now.getTime() - at.getTime();
-  return age >= 0 && age <= TRIAL_REFUSAL_SHOWN_HOURS * HOUR_MS ? { at: at.toISOString() } : null;
-}
 
 /** Said where Checkout comes back to, and on the account page, when a trial was refused. */
 export const TRIAL_REFUSED_TEXT =

@@ -59,6 +59,7 @@ import { agreedToTermsIn, termsVersionIn } from './utils/termsAgreement.js';
 import { currencyOf } from './utils/constants/plans.js';
 import { OFFER_EMAILS_VIA, offerEmailsIn } from './utils/offerEmails.js';
 import { endSubscriptionOfDeletedAccount } from './services/billing/subscriptions.js';
+import { resumeRenewalOfReactivatedAccount } from './services/billing/deactivationRenewal.js';
 import { dropInviteOffer } from './services/billing/inviteOffer.js';
 // Responses
 import { EVENT_MESSAGES } from './utils/responses/responses.js';
@@ -519,6 +520,8 @@ export const auth = betterAuth({
           }
           if (outcome === 'reactivate' && (await reactivateUserInDB(user.id)).count > 0) {
             logEvent(createUserReactivateBySignInEvent({ userId: user.id }));
+            // Its plan renews again, where the deactivation stopped it (services/billing/deactivationRenewal.js)
+            runAfterResponse(resumeRenewalOfReactivatedAccount(user.id));
           }
           return { data: markSecondStep(session, context) };
         },

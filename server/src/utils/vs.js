@@ -2,7 +2,7 @@
 // badges compared. Able to add multiple people. Gold silver bronze ratings for top people";
 // docs/API.md "Vs mode"): what's compared, the medals in each, the medal table, and checking an
 // input. Pure, so tested on its own (tests/vs.test.js). The client's copy is
-// client/src/utils/vs/vsRules.js (the mock's; a test compares them).
+// client/src/utils/vs/vsRules.js (a test compares them).
 import { sanitizeText } from './sanitize.js';
 import { isUuid } from './travelValidation.js';
 

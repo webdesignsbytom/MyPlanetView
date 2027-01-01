@@ -22,4 +22,6 @@
   St Paul at the foot of the steps) and ../../hungarian-parliament/ (in pale limestone, the kings and
   saints on the river front's buttresses and in the central porch's niches) and ../../versailles/ (in
   bronze, the figures of the Water Parterre's groups on the basins' rims; in white marble, statues over
-  the garden front's columns, on the Royal Chapel's buttresses and along the garden walks). No credit is required; it's kept here all the same.
+  the garden front's columns, on the Royal Chapel's buttresses and along the garden walks) and
+  ../../peles-castle/ (in white marble, statues on the terrace's balustrade posts, the stair's newels, by
+  the portal and round the fountain). No credit is required; it's kept here all the same.

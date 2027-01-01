@@ -59,16 +59,11 @@ describe('the posters', () => {
     expect(files.filter((name) => OLD_POSTERS.includes(name))).toEqual([]);
   });
 
-  it('are the only posters the example offers and the mock’s stand-in photos show', () => {
+  it('are the only posters the example offers show', () => {
     const offers = readFileSync(join(repo, 'server/prisma/seed/data/offers.example.json'), 'utf8');
-    const mockOffers = readFileSync(join(repo, 'client/src/dev/mock/data/offers.js'), 'utf8');
-    const shown = [...`${offers}\n${mockOffers}`.matchAll(/visitCountryPosters\/([a-z0-9-]+)-800\.\w+/g)].map((m) => m[1]);
+    const shown = [...offers.matchAll(/visitCountryPosters\/([a-z0-9-]+)-800\.\w+/g)].map((m) => m[1]);
     expect(shown.length).toBeGreaterThan(0);
     expect(shown.filter((name) => !listed.has(name))).toEqual([]);
-    const seed = readFileSync(join(repo, 'client/src/dev/mock/seed.js'), 'utf8');
-    const standIns = [...seed.matchAll(/kind: 'asset', name: '([^']+)'/g)].map((m) => m[1]);
-    expect(standIns.length).toBeGreaterThan(0);
-    expect(standIns.filter((name) => !listed.has(name))).toEqual([]);
   });
 });
 

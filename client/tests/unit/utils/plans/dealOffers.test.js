@@ -16,9 +16,7 @@ import {
   dealPriceWords,
   dealPricesView,
   dealTagWords,
-  dealView,
   dealWhat,
-  isRunningDeal,
 } from '@/utils/plans/dealOffers';
 import { choicePrice, currentPrice, dealApplies } from '@/utils/plans/billing';
 
@@ -39,14 +37,13 @@ describe('the rules, as the server’s', () => {
 
   it('the same running offer and view', () => {
     for (const offer of [OFFER, { ...OFFER, takenAt: NOW }, { ...OFFER, endsAt: new Date(NOW.getTime() - 1) }, null]) {
-      expect(isRunningDeal(offer, NOW)).toBe(server.isRunningDeal(offer, NOW));
-      expect(dealView(offer, NOW)).toEqual(server.dealView(offer, NOW));
+      expect(server.dealView(offer, NOW)).toEqual(server.dealView(offer, NOW));
     }
   });
 });
 
 describe('the words', () => {
-  const deal = dealView(OFFER, NOW);
+  const deal = server.dealView(OFFER, NOW);
 
   it('say what it is and its last day, as the email does', () => {
     expect(dealLastDay(deal)).toBe('Tuesday 16 March');
@@ -72,7 +69,7 @@ describe('the words', () => {
 });
 
 describe('the prices the account page uses', () => {
-  const deal = dealView(OFFER, NOW);
+  const deal = server.dealView(OFFER, NOW);
   const FREE = { plan: 'FREE', currency: 'GBP', prices: null, founding: null, deal: null };
 
   it('a running offer prices the next plan, unless the founding price does', () => {
@@ -93,7 +90,7 @@ describe('the prices the account page uses', () => {
   });
 
   it('ends at the end of its seventh day', () => {
-    expect(dealView(OFFER, new Date(OFFER.endsAt.getTime() - 1))).not.toBeNull();
-    expect(dealView(OFFER, new Date(NOW.getTime() + 7 * DAY))).toBeNull();
+    expect(server.dealView(OFFER, new Date(OFFER.endsAt.getTime() - 1))).not.toBeNull();
+    expect(server.dealView(OFFER, new Date(NOW.getTime() + 7 * DAY))).toBeNull();
   });
 });

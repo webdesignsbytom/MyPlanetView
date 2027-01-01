@@ -1,5 +1,5 @@
 // Promo codes (docs/API.md, "Promo codes"): the format, as the server's
-// utils/promoCodes.js (mock mode uses these too), the words for the offer, and the code
+// utils/promoCodes.js, the words for the offer, and the code
 // kept for the visit from a `?code=` link, so it's still there when the person goes on
 // to sign up. Plan names come from the plan constants.
 import { PAID_PLAN_IDS, planOf } from '@/utils/constants/plans';
@@ -16,9 +16,6 @@ export const PROMO_MAX_USES_MAX = 1_000_000;
 // 2026, once every account could try a plan free for 30 days), a member's invite code the first month
 export const CREATOR_TRIAL_DAYS = 60;
 export const FRIEND_TRIAL_DAYS = 30;
-
-/** The free days a code gives, as the server's codeTrialDays: none for a plan for life. */
-export const codeTrialDays = (promo) => (!promo || promo.freePlan ? 0 : promo.ownerId ? FRIEND_TRIAL_DAYS : CREATOR_TRIAL_DAYS);
 
 /** A code's free time from the start: "first month", "first two months", else "first 45 days". */
 export const firstFreeWords = (days) => (days === 30 ? 'first month' : days === 60 ? 'first two months' : `first ${days} days`);

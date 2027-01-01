@@ -68,8 +68,6 @@ export const TRIP_MOMENT_KIND_GROUPS = Object.freeze([
   { label: 'Life events', options: MOMENT_KIND_OPTIONS.filter((option) => !TRIP_DAY_KINDS.includes(option.value)) },
 ]);
 
-export const isMomentKind = (value) => typeof value === 'string' && MOMENT_KINDS.includes(value);
-
 /** The status a moment suggests for a country with none yet: a birth or a move, Lived; anything else, Visited. */
 export const statusForKind = (kind) => (kind === 'BORN' || kind === 'MOVED_HERE' ? 'LIVED' : 'VISITED');
 
@@ -79,7 +77,6 @@ export const MOMENT_TEXT_MAX = 2000;
 export const MOMENT_PLACE_MAX = 120;
 // Chosen from the map's existing photos (nothing is uploaded)
 export const MOMENT_PHOTOS_MAX = 20;
-export const MOMENT_PAGE_DEFAULT = 30;
 export const MOMENT_PAGE_MAX = 60;
 // People met there who aren't on the map (15 Dec 2026): at most 20 names, each up to 60
 export const MOMENT_PEOPLE_MAX = 20;

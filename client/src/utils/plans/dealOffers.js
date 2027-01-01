@@ -1,7 +1,7 @@
 // A special offer for a free member (HISTORY.md job 22; docs/API.md "Special offers"): 25% off
 // Business or First Class for as long as they keep it, sent by email a few times a year to those
 // who said yes, 7 days to take it. The rules below are the server's
-// (server/src/utils/dealOffers.js, compared by a test; the mock uses them); the words are the
+// (server/src/utils/dealOffers.js, compared by a test); the words are the
 // site's. GET /billing's `deal` is `{ id, percentOff, endsAt, currency, prices }`, or null.
 import { DEFAULT_CURRENCY, PAID_PLAN_IDS, currencyOf, formatPrice, planPrice } from '@/utils/constants/plans';
 import { DAY_MS } from '@/utils/functions/time';
@@ -25,22 +25,6 @@ export const dealPricesView = (percentOff = DEAL_PERCENT_OFF, currency = DEFAULT
 /** When an offer sent at `sentAt` ends: the end of its seventh day, UTC. */
 export const dealEndsAt = (sentAt = new Date()) =>
   new Date(dayStartOf(sentAt) + DEAL_DAYS * DAY_MS);
-
-/** Is this offer usable now: not taken, not ended? */
-export const isRunningDeal = (offer, now = new Date()) =>
-  Boolean(offer) && !offer.takenAt && new Date(offer.endsAt).getTime() > now.getTime();
-
-/** GET /billing's `deal`: `{ id, percentOff, endsAt, currency, prices }` (`prices` in `currency`), or null. */
-export const dealView = (offer, now = new Date(), currency = DEFAULT_CURRENCY) =>
-  isRunningDeal(offer, now)
-    ? {
-        id: offer.id,
-        percentOff: offer.percentOff,
-        endsAt: new Date(offer.endsAt).toISOString(),
-        currency: currencyOf(currency) ?? DEFAULT_CURRENCY,
-        prices: dealPricesView(offer.percentOff, currency),
-      }
-    : null;
 
 // ── The words ────────────────────────────────────────────────────────────────
 

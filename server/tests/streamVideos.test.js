@@ -4,7 +4,7 @@
 import crypto from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const fake = vi.hoisted(() => ({ listAssets: vi.fn(), deleteAsset: vi.fn(), getAsset: vi.fn(), known: new Set(), updated: [] }));
+const fake = vi.hoisted(() => ({ listAssets: vi.fn(), deleteAsset: vi.fn(), getAsset: vi.fn(), known: new Set(), updated: [], places: new Map() }));
 vi.mock('../src/services/stream/streamApi.js', () => ({
   listAssets: fake.listAssets,
   deleteAsset: fake.deleteAsset,
@@ -15,6 +15,13 @@ vi.mock('../src/domain/photos.js', () => ({
   updateVideoByStreamUid: async (id, data) => {
     fake.updated.push({ id, data });
     return { count: 1 };
+  },
+}));
+// The clean-up's kept place in Mux's list
+vi.mock('../src/domain/cronCursors.js', () => ({
+  findCronCursor: async (job) => fake.places.get(job) ?? null,
+  saveCronCursor: async (job, cursor) => {
+    fake.places.set(job, cursor);
   },
 }));
 const signSpy = vi.hoisted(() => ({ count: 0 }));
@@ -29,7 +36,9 @@ vi.mock('../src/utils/streamTokens.js', async (importOriginal) => {
   };
 });
 
-const { applyStreamNotice, deleteOrphanStreamVideos, refreshVideoState, videoPlayback } = await import('../src/services/stream/videos.js');
+const { ORPHAN_SCAN_JOB, applyStreamNotice, deleteOrphanStreamVideos, deleteStreamVideosQuietly, refreshVideoState, videoPlayback } = await import(
+  '../src/services/stream/videos.js'
+);
 
 const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
 beforeEach(() => {
@@ -39,6 +48,7 @@ beforeEach(() => {
   vi.stubEnv('MUX_SIGNING_KEY_PRIVATE', Buffer.from(privateKey.export({ type: 'pkcs8', format: 'pem' })).toString('base64'));
   fake.known = new Set();
   fake.updated = [];
+  fake.places = new Map();
   fake.deleteAsset.mockReset().mockResolvedValue(true);
   fake.listAssets.mockReset();
   fake.getAsset.mockReset();
@@ -94,21 +104,89 @@ describe('deleteOrphanStreamVideos', () => {
   const now = new Date('2027-03-01T12:00:00Z');
   const at = (hoursAgo) => String(Math.floor((now.getTime() - hoursAgo * 3600 * 1000) / 1000));
 
-  it('pages through every video, deleting the old ones no row points at', async () => {
+  it('pages through every video, deleting the old ones no row points at, then starts from the top next time', async () => {
     fake.known = new Set(['saved-old']);
     fake.listAssets
       .mockResolvedValueOnce({ assets: [{ id: 'new', created_at: at(1) }, { id: 'saved-old', created_at: at(8) }], nextCursor: 'c2' })
       .mockResolvedValueOnce({ assets: [{ id: 'orphan', created_at: at(30) }], nextCursor: null });
-    expect(await deleteOrphanStreamVideos({ now })).toEqual({ checked: 2, deleted: 1 });
-    expect(fake.listAssets).toHaveBeenNthCalledWith(2, { cursor: 'c2' });
+    expect(await deleteOrphanStreamVideos({ now })).toEqual({ checked: 2, deleted: 1, count: 1, complete: true });
+    expect(fake.listAssets.mock.calls).toEqual([[{ cursor: null }], [{ cursor: 'c2' }]]);
     expect(fake.deleteAsset.mock.calls).toEqual([['orphan']]);
+    expect(fake.places.get(ORPHAN_SCAN_JOB)).toBeNull();
+  });
+
+  it('carries on where the last run stopped, and keeps its place when out of time', async () => {
+    fake.places.set(ORPHAN_SCAN_JOB, 'c7');
+    fake.listAssets.mockResolvedValueOnce({ assets: [{ id: 'orphan', created_at: at(30) }], nextCursor: 'c8' });
+    // No time for a second page: the next run starts at it
+    const realNow = Date.now;
+    fake.deleteAsset.mockImplementation(async () => {
+      Date.now = () => realNow() + 1000;
+      return true;
+    });
+    try {
+      expect(await deleteOrphanStreamVideos({ now, budgetMs: 50 })).toEqual({ checked: 1, deleted: 1, count: 1, complete: false });
+    } finally {
+      Date.now = realNow;
+    }
+    expect(fake.listAssets.mock.calls).toEqual([[{ cursor: 'c7' }]]);
+    expect(fake.places.get(ORPHAN_SCAN_JOB)).toBe('c8');
+  });
+
+  it('reads a page again when time runs out part-way through it', async () => {
+    fake.places.set(ORPHAN_SCAN_JOB, 'c3');
+    fake.listAssets.mockResolvedValueOnce({ assets: [{ id: 'a', created_at: at(30) }, { id: 'b', created_at: at(30) }], nextCursor: 'c4' });
+    const realNow = Date.now;
+    fake.deleteAsset.mockImplementation(async () => {
+      Date.now = () => realNow() + 1000;
+      return true;
+    });
+    try {
+      expect(await deleteOrphanStreamVideos({ now, budgetMs: 50 })).toMatchObject({ deleted: 1, complete: false });
+    } finally {
+      Date.now = realNow;
+    }
+    expect(fake.places.get(ORPHAN_SCAN_JOB)).toBe('c3');
+  });
+
+  it('starts from the top when Mux won’t take the kept place', async () => {
+    fake.places.set(ORPHAN_SCAN_JOB, 'stale');
+    fake.listAssets.mockRejectedValueOnce(new Error('Mux GET /video/v1/assets failed (400)')).mockResolvedValueOnce({ assets: [], nextCursor: null });
+    expect(await deleteOrphanStreamVideos({ now })).toMatchObject({ checked: 0, complete: true });
+    expect(fake.listAssets.mock.calls).toEqual([[{ cursor: 'stale' }], [{ cursor: null }]]);
+  });
+
+  it('fails when Mux can’t list from the top, keeping no place', async () => {
+    fake.listAssets.mockRejectedValue(new Error('Mux GET /video/v1/assets failed (500)'));
+    await expect(deleteOrphanStreamVideos({ now })).rejects.toThrow('(500)');
+    expect(fake.listAssets).toHaveBeenCalledTimes(1);
+    expect(fake.places.get(ORPHAN_SCAN_JOB)).toBeNull();
   });
 
   it('stops when out of time, and is null without Mux', async () => {
     fake.listAssets.mockResolvedValue({ assets: [{ id: 'orphan', created_at: at(30) }], nextCursor: 'more' });
-    expect(await deleteOrphanStreamVideos({ now, budgetMs: 0 })).toEqual({ checked: 1, deleted: 0 });
-    expect(fake.listAssets).toHaveBeenCalledTimes(1);
+    expect(await deleteOrphanStreamVideos({ now, budgetMs: 0 })).toEqual({ checked: 0, deleted: 0, count: 0, complete: false });
+    expect(fake.listAssets).not.toHaveBeenCalled();
     vi.stubEnv('MUX_TOKEN_ID', '');
     expect(await deleteOrphanStreamVideos({ now })).toBeNull();
+  });
+});
+
+describe('deleteStreamVideosQuietly', () => {
+  it('deletes each video once, counting the ones that went, and never throws', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fake.deleteAsset.mockImplementation(async (id) => {
+      if (id === 'broken') throw new Error('Mux DELETE failed (500)');
+      return true;
+    });
+    expect(await deleteStreamVideosQuietly(['a', 'b', 'a', null, 'broken'])).toBe(2);
+    expect(fake.deleteAsset.mock.calls.map(([id]) => id).sort()).toEqual(['a', 'b', 'broken']);
+  });
+
+  it('does nothing with no videos or without Mux', async () => {
+    expect(await deleteStreamVideosQuietly([])).toBe(0);
+    vi.stubEnv('MUX_TOKEN_ID', '');
+    expect(await deleteStreamVideosQuietly(['a'])).toBe(0);
+    expect(fake.deleteAsset).not.toHaveBeenCalled();
   });
 });

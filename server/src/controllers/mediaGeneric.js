@@ -12,6 +12,7 @@ import { refreshChallenges } from '../services/travel/challenges.js';
 import { giveDueReferralRewards } from '../services/billing/referrals.js';
 import { syncRecentPlanChanges } from '../services/billing/extraMapsPrice.js';
 import { deleteLapsedDeactivatedAccounts } from '../services/system/deactivatedAccounts.js';
+import { settleDeactivatedRenewals } from '../services/billing/deactivationRenewal.js';
 import {
   mintUploadUrl,
   signDownloadUrl,
@@ -110,9 +111,10 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
   // job 23: ranks move even when nobody looks). And the invite months whose friend's first payment is
   // past its 14 days, unrefunded (docs/API.md "Give a month, get a month"). And the extra maps of anyone
   // whose free plan began or ended lately, at the price of the plan now in force (docs/API.md "Extra maps"). And
-  // the accounts deactivated more than 30 days ago, deleted as "Delete my account" does (docs/API.md
-  // "Deactivated accounts")
-  const [expiredRateLimits, expiredAuthRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldTripOffers, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent, binnedMapsDeleted, challengesRefreshed, inviteMonthsGiven, extraMapsRepriced, deactivatedAccountsDeleted] =
+  // the accounts deactivated more than 30 days ago, deleted as "Delete my account" does, and the plans of
+  // deactivated accounts set not to renew, or to renew again once back, where Stripe wasn't told at the
+  // time (docs/API.md "Accounts", deactivated accounts)
+  const [expiredRateLimits, expiredAuthRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldTripOffers, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent, binnedMapsDeleted, challengesRefreshed, inviteMonthsGiven, extraMapsRepriced, deactivatedAccountsDeleted, deactivatedRenewalsSettled] =
     await Promise.all([
       purge('rate-limit', deleteExpiredRateLimits),
       purge('auth-rate-limit', () => deleteExpiredAuthRateLimits()),
@@ -136,6 +138,7 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
       purge('invite-month', () => giveDueReferralRewards({ budgetMs: 15000 })),
       purge('extra-maps-price', () => syncRecentPlanChanges({ budgetMs: 15000 })),
       purge('deactivated-account', () => deleteLapsedDeactivatedAccounts({ budgetMs: 15000 })),
+      purge('deactivated-renewal', () => settleDeactivatedRenewals({ budgetMs: 10000 })),
     ]);
   const purged = {
     expiredRateLimits,
@@ -159,6 +162,7 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
     inviteMonthsGiven,
     extraMapsRepriced,
     deactivatedAccountsDeleted,
+    deactivatedRenewalsSettled,
   };
 
   // Each run recorded, and a failure emails the admins (services/system/cronRuns.js; the audit,

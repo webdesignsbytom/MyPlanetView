@@ -12,22 +12,10 @@ import {
   fillOfferUrl,
   offerIsLive,
   offersIn,
-  parseOfferInput,
 } from '@/utils/offers/offerRules';
 // The server's rules, which these copy (change both together)
 import * as server from '../../../../../server/src/utils/offers.js';
 import { sanitizeText } from '../../../../../server/src/utils/sanitize.js';
-
-const known = (code) => ['JP', 'FR', 'GB'].includes(code);
-const newOffer = (extra = {}) => ({
-  key: 'example-stays-jp',
-  partner: 'Example Stays',
-  kind: 'HOTEL',
-  title: 'Hotels in Kyoto',
-  placements: ['GALLERY', 'TRAVEL_DESK'],
-  url: 'https://example.com/hotels?q={destination}&in={checkin}&out={checkout}',
-  ...extra,
-});
 
 describe('the constants', () => {
   it('are the server’s', () => {
@@ -99,73 +87,6 @@ describe('checkOfferUrl', () => {
     expect(checkOfferUrl('https://example.com/?q={city}')).toBeNull();
     expect(checkOfferUrl('https://example.com{destination}')).toBeNull();
     expect(checkOfferUrl('https://{destination}.example.com/')).toBeNull();
-  });
-});
-
-describe('parseOfferInput', () => {
-  // Each input, run through both: the same answer, field for field
-  const cases = [
-    ['a whole new offer', newOffer(), {}],
-    ['a new offer with every field', newOffer({ blurb: ' Stay <i>central</i> ', countryCode: 'JP', imageKey: 'offers/kyoto.webp', weight: 7, active: false, startsAt: '2027-06-01T00:00:00Z', endsAt: '2027-08-31T23:59:59Z' }), {}],
-    ['no body', null, {}],
-    ['a list', [], {}],
-    ['a bad key', newOffer({ key: 'Bad Key' }), {}],
-    ['a one-letter key', newOffer({ key: 'a' }), {}],
-    ['no partner', newOffer({ partner: undefined }), {}],
-    ['a blank partner', newOffer({ partner: ' <b></b> ' }), {}],
-    ['a partner that isn’t text', newOffer({ partner: 5 }), {}],
-    ['a null title', newOffer({ title: null }), {}],
-    ['a null blurb', newOffer({ blurb: null }), {}],
-    ['a blurb that isn’t text', newOffer({ blurb: ['x'] }), {}],
-    ['an unknown kind', newOffer({ kind: 'SPA' }), {}],
-    ['no placements', newOffer({ placements: [] }), {}],
-    ['an unknown placement', newOffer({ placements: ['GALLERY', 'BILLBOARD'] }), {}],
-    ['placements twice', newOffer({ placements: ['GALLERY', 'GALLERY'] }), {}],
-    ['an http link', newOffer({ url: 'http://example.com' }), {}],
-    ['an unknown country', newOffer({ countryCode: 'ZZ' }), {}],
-    ['a lower-case country', newOffer({ countryCode: 'jp' }), {}],
-    ['no country', newOffer({ countryCode: null }), {}],
-    ['an SVG picture', newOffer({ imageKey: 'offers/logo.svg' }), {}],
-    ['a weight of 0', newOffer({ weight: 0 }), {}],
-    ['a weight of 101', newOffer({ weight: 101 }), {}],
-    ['a weight of 2.5', newOffer({ weight: 2.5 }), {}],
-    ['active as text', newOffer({ active: 'yes' }), {}],
-    ['a start that isn’t a date', newOffer({ startsAt: 'soon' }), {}],
-    ['a start that isn’t text', newOffer({ startsAt: 12 }), {}],
-    ['dates cleared', newOffer({ startsAt: '', endsAt: null }), {}],
-    ['an end before the start', newOffer({ startsAt: '2027-06-01T00:00:00Z', endsAt: '2027-05-01T00:00:00Z' }), {}],
-    ['a change of title only', { title: 'Stays in Osaka' }, { existing: { key: 'example-stays-jp' } }],
-    ['a change of key', { key: 'another-key' }, { existing: { key: 'example-stays-jp' } }],
-    ['the same key sent with a change', { key: 'example-stays-jp', weight: 3 }, { existing: { key: 'example-stays-jp' } }],
-    ['a change ending before the stored start', { endsAt: '2027-01-01T00:00:00Z' }, { existing: { key: 'k', startsAt: new Date('2027-06-01T00:00:00Z') } }],
-    ['a change of start after the stored end', { startsAt: '2028-01-01T00:00:00Z' }, { existing: { key: 'k', endsAt: '2027-12-31T00:00:00Z' } }],
-  ];
-
-  it.each(cases)('answers %s as the server does', (_, body, options) => {
-    expect(parseOfferInput(body, { isKnownCountry: known, ...options })).toEqual(server.parseOfferInput(body, { isKnownCountry: known, ...options }));
-  });
-
-  it('gives a new offer’s fields cleaned, with dates as Dates', () => {
-    const result = parseOfferInput(newOffer({ blurb: ' Stay <i>central</i> ', startsAt: '2027-06-01T00:00:00Z', placements: ['GALLERY', 'GALLERY'] }), { isKnownCountry: known });
-    expect(result.ok).toBe(true);
-    expect(result.data).toMatchObject({ key: 'example-stays-jp', blurb: 'Stay central', placements: ['GALLERY'] });
-    expect(result.data.startsAt).toEqual(new Date('2027-06-01T00:00:00Z'));
-  });
-
-  it('names the first field that’s wrong', () => {
-    expect(parseOfferInput(newOffer({ key: 'BAD', kind: 'SPA' }), { isKnownCountry: known })).toEqual({ ok: false, field: 'key' });
-    expect(parseOfferInput(newOffer({ url: 'ftp://x' }), { isKnownCountry: known })).toEqual({ ok: false, field: 'url' });
-    expect(parseOfferInput(newOffer({ countryCode: 'ZZ' }), { isKnownCountry: known })).toEqual({ ok: false, field: 'countryCode' });
-  });
-
-  it('sends only what a change names', () => {
-    expect(parseOfferInput({ title: 'Stays in Osaka' }, { existing: { key: 'k' }, isKnownCountry: known })).toEqual({ ok: true, data: { title: 'Stays in Osaka' } });
-  });
-
-  it('refuses a date after the year 9999, as the server does', () => {
-    const body = newOffer({ endsAt: '+010000-01-01T00:00:00.000Z' });
-    expect(server.parseOfferInput(body, { isKnownCountry: known })).toEqual({ ok: false, field: 'endsAt' });
-    expect(parseOfferInput(body, { isKnownCountry: known })).toEqual({ ok: false, field: 'endsAt' });
   });
 });
 

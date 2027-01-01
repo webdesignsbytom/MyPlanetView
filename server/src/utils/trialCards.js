@@ -1,7 +1,7 @@
 // One free trial per card (docs/API.md "Free trials"; 26 Dec 2026, the user's wish: a new email
 // with the same card gets no second free trial). The rules; services/billing/trialCards.js reads
-// their inputs from Stripe and the database. The client's mock copies the notice's window
-// (src/dev/mock/trialCards.js).
+// their inputs from Stripe and the database. The client copies the notice's window
+// (client/src/utils/plans/trials.js).
 import crypto from 'node:crypto';
 import { HOUR_MS } from './time.js';
 

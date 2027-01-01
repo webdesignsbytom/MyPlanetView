@@ -37,28 +37,6 @@ const isRoutedPath = PUBLIC_STATIC_ROUTES.includes(path) || COUNTRY_ROUTES.inclu
 const hydrate = container.hasChildNodes() && (prerendered === 'page' || (prerendered === '404' && !isRoutedPath));
 const firstPage = prerendered === '404' && hydrate ? '*' : window.location.pathname;
 
-// Dev mock mode: signed in as a test user, every API call answered in the browser, no
-// server. `npm run dev` uses the real API (VITE_API_URL) unless this browser chose mock
-// mode with `?api=mock`; `?api=real` switches back, and the choice is remembered in this
-// browser. `npm run dev:mock` always uses mock mode. A production build compiles MOCK to
-// false and drops the import entirely.
-function devUsesMock() {
-  if (import.meta.env.MODE === 'mock') return true;
-  try {
-    const param = new URLSearchParams(window.location.search).get('api');
-    if (param === 'real' || param === 'mock') localStorage.setItem('mpv:apiSource', param);
-    return localStorage.getItem('mpv:apiSource') === 'mock';
-  } catch {
-    return false; // storage blocked: the real API
-  }
-}
-const MOCK = import.meta.env.DEV && devUsesMock();
-const mockReady = MOCK
-  ? import('./dev/mock/installMock.js')
-      .then((m) => m.installMock())
-      .catch((err) => console.error('Mock mode failed to start', err))
-  : Promise.resolve();
-
 // The same tree for the first render here and for the pre-render's markup (below)
 const app = () => (
   // A render error anywhere (or a page whose code didn't download) shows the error screen
@@ -74,10 +52,9 @@ const app = () => (
   </ErrorBoundary>
 );
 
-mockReady
+Promise.resolve()
   .then(() => {
-    // The session request goes out now, alongside the first page's code (in mock mode,
-    // once the mock answers requests)
+    // The session request goes out now, alongside the first page's code
     startSessionRequest();
     const pageCode = preloadPage(firstPage);
     // A map's address draws its own loading screen (the stamps) at once, the map page's code

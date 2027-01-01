@@ -5,13 +5,21 @@ import { currencyOf } from './constants/plans.js';
 
 // Statuses whose subscription still exists in Stripe: an account with one changes it
 // (change-plan, extra-maps) rather than starting another
-const ENDED_STATUSES = Object.freeze(['canceled', 'incomplete_expired']);
+export const ENDED_STATUSES = Object.freeze(['canceled', 'incomplete_expired']);
 
 /** Does this Subscription row hold a subscription that hasn't ended? */
 export const hasLiveSubscription = (row) =>
   Boolean(row?.stripeSubscriptionId && row.status && !ENDED_STATUSES.includes(row.status));
 
 export const isEndedStatus = (status) => ENDED_STATUSES.includes(status);
+
+/**
+ * Is this Stripe subscription still set to renew: not ended, with neither `cancel_at_period_end`
+ * nor a `cancel_at` date (a member's own cancel, from the portal, sets one)? What a deactivation
+ * stops (services/billing/deactivationRenewal.js); one already set to end is the member's to keep.
+ */
+export const renewsInStripe = (sub) =>
+  Boolean(sub && typeof sub.status === 'string' && !isEndedStatus(sub.status) && !sub.cancel_at_period_end && !sub.cancel_at);
 
 /**
  * The first of a customer's subscriptions as Stripe lists them (`subscriptions.list`'s `data`)

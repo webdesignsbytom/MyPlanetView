@@ -1,6 +1,6 @@
 // The files the public pages can load (31 Dec 2026, the audit's SPD-3): main.jsx's import tree, with
-// lazyPages.js followed only into its publicPage(...) pages, never the app's pages, the /dev labs or
-// mock mode. A build makes the public pages' stylesheet from these files alone (src/styles/public.css,
+// lazyPages.js followed only into its publicPage(...) pages, never the app's pages or the /dev
+// labs. A build makes the public pages' stylesheet from these files alone (src/styles/public.css,
 // scripts/lib/siteSheets.mjs). Generous on purpose: a file taken in that no public page loads only
 // adds a few rules, but one missed would leave a public page unstyled. So it follows every import it
 // can see, dynamic ones and import.meta.glob too, and each build checks this list against Rollup's
