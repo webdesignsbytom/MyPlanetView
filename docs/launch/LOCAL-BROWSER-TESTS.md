@@ -111,7 +111,7 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
     - Economy's cap on editors: the refusal names its limit.
     - Change a role, and remove someone.
 19. **What a viewer sees:** no hidden photos, no GPS, no originals, and no buttons that change anything. Also a viewer typing an editor's address into the URL.
-20. **What an editor can do:** add photos, countries and trips, but not delete the map or change who it's shared with.
+20. **What an editor can do:** add photos, countries and trips, change the map's look, and share it with viewers and editors (invite, change, remove, link on or off, a new link), but not add, change or remove a co-owner or the owner, hand the map over or delete it. On a trip, only the map's editors share it, not someone on the trip alone. An editor sees the role chooser offer only Viewer and Editor, and a co-owner's row with no chooser or bin.
 21. **"Anyone with the link".**
     - Turn it on, then open `/shared/<code>` and its passport signed out.
     - Turn it off: the link gives "not found".
