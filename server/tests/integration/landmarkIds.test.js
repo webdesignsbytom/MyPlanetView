@@ -48,6 +48,7 @@ describe('landmark ids', () => {
     expect(listed?.id).toBe(id);
     const res = await owner.agent.put(`/api/maps/${map.id}/landmarks/${id}/been`);
     expect(res.status).toBe(200);
-    expect(data(res)).toEqual({ landmarkId: id, been: true, countryCode: 'FR' });
+    // No day known for it (2 Jan 2027: a tick's day)
+    expect(data(res)).toEqual({ landmarkId: id, been: true, countryCode: 'FR', beenOn: null });
   });
 });

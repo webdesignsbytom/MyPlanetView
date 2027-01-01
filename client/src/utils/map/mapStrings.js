@@ -36,18 +36,25 @@ export function acrossOf(a, b) {
   return length ? { x: -(b.y - a.y) / length, y: (b.x - a.x) / length } : { x: 0, y: 0 };
 }
 
+// No turns known: every string reads in the server's code order (travelEnds)
+const NO_RANKS = new Map();
+
 /**
  * The strings to draw: `[{ id, from, to, d, label, across }]`, leaving out any whose end has
  * no pin or is hidden (the far south without Antarctica). `across`: acrossOf its pins, for the
- * strands of a twined string (twistStrands).
+ * strands of a twined string (twistStrands). `label` reads the string as travelled, by `ranks`
+ * (travelRanks), as the Strings list does (2 Jan 2027, the browser test run's finding 10: the
+ * map's own "Take off the string from …" still read in code order); `from` and `to` stay as the
+ * map keeps them, for untying.
  */
-export function drawnStrings(strings, { showAntarctica = true } = {}) {
+export function drawnStrings(strings, { showAntarctica = true, ranks = NO_RANKS } = {}) {
   const shown = (code) => showAntarctica || !SOUTHERN.has(code);
+  const turns = ranks || NO_RANKS;
   return (strings || []).flatMap((string) => {
     const a = pinOf(string.from);
     const b = pinOf(string.to);
     if (!a || !b || !shown(string.from) || !shown(string.to)) return [];
-    return [{ ...string, d: stringPath(a, b), label: stringLabel(string), across: acrossOf(a, b) }];
+    return [{ ...string, d: stringPath(a, b), label: stringLabel(travelEnds(string, turns)), across: acrossOf(a, b) }];
   });
 }
 

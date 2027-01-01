@@ -31,6 +31,8 @@ import { monthPagesPlugin, publishedMonthRoutes } from './scripts/month-pages.mj
 import { shippedTailwindSources } from './scripts/lib/shippedTailwindSources.mjs';
 // A build's two stylesheets: the public pages' own and the full one (scripts/lib/siteSheets.mjs)
 import { siteSheets } from './scripts/lib/siteSheets.mjs';
+// Each icon its own module, so it goes with the pages that show it (2 Jan 2027)
+import { iconModules } from './scripts/lib/iconModules.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -228,6 +230,7 @@ const blockerNamesWarning = () => ({
 // ANALYZE=true writes dist/stats.html
 export default defineConfig({
   plugins: [
+    iconModules(),
     react(),
     requireProductionBuild(),
     shippedTailwindSources(),
@@ -314,7 +317,8 @@ export default defineConfig({
           }
 
           // Every other package goes with the code that imports it, so a page downloads only
-          // what it uses: axios and react-head with the entry, icons with their pages, and the
+          // what it uses: axios and react-head with the entry, icons with their pages (each its own
+          // module since 2 Jan 2027: scripts/lib/iconModules.mjs), and the
           // lazily imported ones (exifr, react-ga4, web-vitals) only when needed.
           // Don't manually chunk eager imports (past regression); let Rollup decide the rest.
         },

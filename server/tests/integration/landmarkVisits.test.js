@@ -1,5 +1,6 @@
 // Collecting (docs/API.md "Collecting"): an editor ticks a landmark "been here" (no photo
 // needed), which marks its country visited; everyone on the map sees the ticks.
+import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { cleanUp, data, defaultMapOf, prisma, signUp, uploadPhoto } from './helpers.js';
 
@@ -26,7 +27,8 @@ describe('landmarks ticked "been here"', () => {
     expect(await ticksOf(owner)).toEqual([]);
     const res = await owner.agent.put(been(owner, colosseum.id));
     expect(res.status).toBe(200);
-    expect(data(res)).toEqual({ landmarkId: colosseum.id, been: true, countryCode: 'IT' });
+    // Nothing on the map says when (2 Jan 2027: a tick's day, else none)
+    expect(data(res)).toEqual({ landmarkId: colosseum.id, been: true, countryCode: 'IT', beenOn: null });
     // Again is fine
     expect((await owner.agent.put(been(owner, colosseum.id))).status).toBe(200);
     expect(await ticksOf(owner)).toEqual([colosseum.id]);
@@ -181,6 +183,35 @@ describe('the day a "been here" tick was there', () => {
     expect((await recapOf(2012)).stamps.landmarks.map((l) => l.id)).toEqual([eiffel.id]);
     // A viewer's year counts it too: nothing on a tick is hidden
     expect(data(await viewer.agent.get(`/api/maps/${map.id}/recap/2003`)).recap.stamps.count).toBe(1);
+  });
+
+  // The migration dates the ticks made before it by the same rules, from the map's own rows: run
+  // here on this map's ticks with their days taken away, then rolled back
+  it('has the migration date older ticks as a new tick is dated', async () => {
+    const sql = readFileSync(new URL('../../prisma/migrations/20270102020000_landmark_visit_been_on/migration.sql', import.meta.url), 'utf8');
+    const updates = sql
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('--'))
+      .join('\n')
+      .split(';')
+      .map((statement) => statement.trim())
+      .filter((statement) => statement.startsWith('UPDATE'));
+    expect(updates).toHaveLength(3);
+    const ROLL_BACK = new Error('roll back');
+    let days;
+    await prisma
+      .$transaction(async (tx) => {
+        await tx.landmarkVisit.updateMany({ where: { mapId: map.id }, data: { beenOn: null } });
+        for (const statement of updates) await tx.$executeRawUnsafe(statement);
+        days = Object.fromEntries((await tx.landmarkVisit.findMany({ where: { mapId: map.id }, select: { landmarkId: true, beenOn: true } })).map((row) => [row.landmarkId, row.beenOn ? row.beenOn.toISOString().slice(0, 10) : null]));
+        throw ROLL_BACK;
+      })
+      .catch((err) => {
+        if (err !== ROLL_BACK) throw err;
+      });
+    expect(days).toEqual({ [colosseum.id]: '2019-07-14', [farInItaly.id]: '2021-05-03', [eiffel.id]: '2012-02-04', [inJapan.id]: null });
+    // Rolled back: the day set by hand is still there
+    expect((await datesOf(owner))[inJapan.id]).toBe('2003-03-03');
   });
 
   it('dates its passport stamp, and goes in "Your data"', async () => {
