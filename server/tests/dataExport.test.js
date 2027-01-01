@@ -151,6 +151,32 @@ describe('the account and a map', () => {
     );
     expect(view.moments.map((m) => m.peopleMet)).toEqual([['Ketut', 'Made'], []]);
   });
+
+  // 2 Jan 2027, the user: a landmark ticked "been here" has the day they were there
+  it('gives each landmark ticked "been here" the day they were there, as a day, beside when it was ticked', () => {
+    const view = exportMapView(
+      {
+        members: [], invites: [], tripMembers: [], tripInvites: [], tripLinks: [], momentTravellers: [], momentPhotos: [], goals: [], badges: [], stampPhotos: [], trips: [], stops: [], tripTravellers: [], visits: [], moments: [],
+        map: {
+          id: 'm',
+          name: 'Mine',
+          createdAt: new Date(0),
+          updatedAt: new Date(0),
+          landmarkVisits: [
+            { landmarkId: 'l1', createdAt: new Date('2026-12-30T10:00:00Z'), beenOn: new Date('2019-07-14'), landmark: { name: 'Colosseum', countryCode: 'IT' } },
+            { landmarkId: 'l2', createdAt: new Date('2026-12-31T10:00:00Z'), beenOn: null, landmark: { name: 'Big Ben', countryCode: 'GB' } },
+          ],
+        },
+        travellers: [],
+        photoCount: 0,
+      },
+      { userId: 'u' }
+    );
+    expect(view.landmarksBeenTo).toEqual([
+      { landmarkId: 'l1', name: 'Colosseum', countryCode: 'IT', since: '2026-12-30T10:00:00.000Z', beenOn: '2019-07-14' },
+      { landmarkId: 'l2', name: 'Big Ben', countryCode: 'GB', since: '2026-12-31T10:00:00.000Z', beenOn: null },
+    ]);
+  });
 });
 
 // 2 Jan 2027, the browser test run's finding 45: a map in the bin was listed like any other; the

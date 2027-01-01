@@ -155,6 +155,39 @@ describe('buildRecap', () => {
     expect(recapHasAnything(recap)).toBe(true);
   });
 
+  // 2 Jan 2027, the user: "the year in travel can't count "been here" ticks, because they have no
+  // date ... so it can count them": a tick dated in the year is a place been to, reached that day
+  it('counts the places of landmarks ticked "been here" on a day in it, reached that day', () => {
+    const recap = buildRecap({
+      year: 2026,
+      photoGroups: [{ countryCode: 'FR', kind: 'PHOTO', count: 3, firstShotAt: new Date('2026-06-10') }],
+      ticks: [
+        { countryCode: 'IT', beenOn: new Date('2026-05-04') },
+        { countryCode: 'FR', beenOn: new Date('2026-06-01') },
+        // Another year's, and one with no place, count nothing
+        { countryCode: 'ES', beenOn: new Date('2025-12-31') },
+        { countryCode: null, beenOn: new Date('2026-03-01') },
+      ],
+      continentByCode: continents,
+    });
+    expect(recap.places).toEqual(['FR', 'IT']);
+    expect(recap.countries).toBe(2);
+    // France's tick is before its photos
+    expect(recap.firstReached).toEqual([
+      { countryCode: 'FR', on: '2026-06-01' },
+      { countryCode: 'IT', on: '2026-05-04' },
+    ]);
+    expect(recapHasAnything(recap)).toBe(true);
+    // A year with only another year's tick has nothing
+    expect(recapHasAnything(buildRecap({ year: 2024, ticks: [{ countryCode: 'ES', beenOn: new Date('2025-12-31') }] }))).toBe(false);
+  });
+
+  it('counts a UK nation ticked on a split map once, as the UK on a map that isn’t split', () => {
+    const ticks = [{ countryCode: 'XE', beenOn: new Date('2026-05-04') }];
+    expect(buildRecap({ year: 2026, splitUk: true, ticks }).countries).toBe(1);
+    expect(buildRecap({ year: 2026, splitUk: true, ticks: [...ticks, { countryCode: 'XC', beenOn: new Date('2026-05-05') }] }).countries).toBe(2);
+  });
+
   // 22 Dec 2026: the year cover share cards' months and countries
   it('gives each place the day it was first reached in the year, from its photos, trips, moments and first visit', () => {
     const recap = buildRecap({
@@ -270,6 +303,23 @@ describe('stampsOf', () => {
       landmarks: [
         { id: 'a', name: 'Eiffel Tower', countryCode: 'FR' },
         { id: 'b', name: 'Fushimi Inari', countryCode: 'JP' },
+      ],
+    });
+  });
+
+  // 2 Jan 2027: a landmark stamped by the year's photos and ticked "been here" that year too is
+  // one landmark
+  it('counts a landmark with a photo and a dated tick once', () => {
+    const photos = [{ landmarkId: 'a', name: 'Eiffel Tower', countryCode: 'FR' }];
+    const ticks = [
+      { landmarkId: 'a', name: 'Eiffel Tower', countryCode: 'FR' },
+      { landmarkId: 'c', name: 'Colosseum', countryCode: 'IT' },
+    ];
+    expect(stampsOf([...photos, ...ticks])).toEqual({
+      count: 2,
+      landmarks: [
+        { id: 'c', name: 'Colosseum', countryCode: 'IT' },
+        { id: 'a', name: 'Eiffel Tower', countryCode: 'FR' },
       ],
     });
   });

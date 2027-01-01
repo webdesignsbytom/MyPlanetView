@@ -22,7 +22,7 @@ import {
 } from '../../domain/passport.js';
 import { findPassportPets } from '../../domain/pets.js';
 import { loadMapFacts } from './achievements.js';
-import { landmarkPlace, placeOnMap } from '../../utils/ukNations.js';
+import { countedCountryCodes, landmarkPlace, placeOnMap } from '../../utils/ukNations.js';
 import { loadMapPlan } from './plans.js';
 import { planOf } from '../../utils/constants/plans.js';
 import { earliestOf, passportPageOrder } from '../../utils/passportOrder.js';
@@ -229,9 +229,13 @@ export async function buildPassport(mapId, role) {
     })
   );
 
-  // Regions (Bali, Tasmania) have their own visa page, but count only as their own total
+  // Regions (Bali, Tasmania) have their own visa page, but count only as their own total. The
+  // countries are counted as the map's statistics count them (2 Jan 2027, the browser test run:
+  // on a map split into the UK's nations, the UK marked before them was counted beside them, one
+  // country too many): each nation once, the UK only while none is marked (countedCountryCodes);
+  // every page stays
   const counted = [...facts.visited];
-  const countries = counted.filter((code) => !isSpecialPlace(code) && !isRegion(code));
+  const countries = countedCountryCodes(counted.filter((code) => !isSpecialPlace(code)), facts.splitUk);
   const homeCountryCode = homeOf({ homeCountryCode: map.homeCountryCode, ownerId: map.ownerId, travellers });
   // The days away and the distance, as the map's statistics count them (utils/mapStats.js)
   const extras = travelExtras({ completedTrips, visitedCodes: counted, positions, homeCountryCode, flights: flightRows });
