@@ -11,6 +11,11 @@ const GUESSES = ['France', 'Japan', 'Brazil', 'Kenya', 'Canada', 'Australia', 'I
 
 test.describe('The landmarks’ facts, one country at a time', () => {
   test('the daily landmark’s card fetches only its own country’s facts', async ({ page }) => {
+    // The card's photo and name come from the landmark list (hooks/useLandmarks.js); the test runs
+    // with no API, so it answers an empty one
+    await page.route(/\/api\/landmarks/, (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: { landmarks: [] } }) }),
+    );
     const errors = [];
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text());

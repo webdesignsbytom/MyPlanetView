@@ -112,7 +112,19 @@ describe('ensureDefaultMap', () => {
     const made = await ensureDefaultMap(user);
     expect(made).toMatchObject({ id: 'made', name: DEFAULT_MAP_NAME, isDefault: true, ownerId: 'u1' });
     expect(createMapInDB).toHaveBeenCalledWith(
-      expect.objectContaining({ ownerId: 'u1', groupType: 'SOLO', isDefault: true, travellers: [{ name: 'Riley', userId: 'u1' }] }),
+      expect.objectContaining({
+        ownerId: 'u1',
+        groupType: 'SOLO',
+        isDefault: true,
+        travellers: [{ name: 'Riley', lastName: null, userId: 'u1' }],
+      }),
+    );
+  });
+
+  it('splits a full name into the traveller’s first and last name', async () => {
+    await ensureDefaultMap({ id: 'u1', name: 'Riley Morgan' });
+    expect(createMapInDB).toHaveBeenCalledWith(
+      expect.objectContaining({ travellers: [{ name: 'Riley', lastName: 'Morgan', userId: 'u1' }] }),
     );
   });
 });

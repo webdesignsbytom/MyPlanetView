@@ -35,6 +35,9 @@ test.describe('A share link’s visitor', () => {
   test('has no Settings, and reads the owner’s name where the map’s own people read “your”', async ({ page }) => {
     await page.goto(`/shared/${CODE}`);
 
+    // The first-visit dialogs wait for the cookie pop-up's answer (MapExperience.jsx)
+    await page.getByRole('dialog', { name: 'Cookie choices' }).getByRole('button', { name: 'No thanks' }).click();
+
     // The tips open the first visit, pointing to no Settings
     const tips = page.getByRole('dialog', { name: 'Tips' });
     await expect(tips).toBeVisible({ timeout: 30000 });
