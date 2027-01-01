@@ -433,7 +433,7 @@ describe('changing a subscription', () => {
       row.stripeSubscriptionId,
       subscriptionObject({ id: row.stripeSubscriptionId, customer: row.stripeCustomerId, lines })
     );
-    return { ...who, subscriptionId: row.stripeSubscriptionId, customerId: row.stripeCustomerId };
+    return { ...who, subscriptionId: row.stripeSubscriptionId };
   }
 
   it('changes the plan line, moving the extra maps to the new plan’s price and interval', async () => {
@@ -766,7 +766,7 @@ describe('deleting an account', () => {
         subscriptionObject({ id: row.stripeSubscriptionId, customer: row.stripeCustomerId, lines: [['price_it_regular_month', 1]] })
       );
     }
-    return { ...who, subscriptionId: row.stripeSubscriptionId };
+    return { ...who, subscriptionId: row.stripeSubscriptionId, customerId: row.stripeCustomerId };
   }
   const deleteOwn = (who) => who.agent.post('/api/auth/delete-user').send({ password: PASSWORD });
 

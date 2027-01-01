@@ -94,7 +94,7 @@ function CreditsPage() {
             </FormField>
             <p aria-live='polite' className='text-sm text-atlas-muted' data-credit-count=''>
               {sections ? creditCountWords(foundCount, total, search) : ''}
-              {foundCount > CREDITS_SEARCH_LIMIT && searching ? ` The first ${CREDITS_SEARCH_LIMIT} are shown: add a word to narrow the search.` : ''}
+              {foundCount > CREDITS_SEARCH_LIMIT && searching ? `. The first ${CREDITS_SEARCH_LIMIT} are shown: add a word to narrow the search.` : ''}
             </p>
           </form>
         </PaperCard>
