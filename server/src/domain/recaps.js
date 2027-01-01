@@ -50,13 +50,6 @@ export const findYearHighlightPhotos = (mapId, { from, to, includeHidden, countr
     ),
   ).then((photos) => photos.filter(Boolean));
 
-/** The map's visits with a first-visit date (the recap takes the year's). */
-export const findDatedVisits = (mapId) =>
-  prisma.countryVisit.findMany({
-    where: { mapId, firstVisitedOn: { not: null } },
-    select: { countryCode: true, status: true, firstVisitedOn: true },
-  });
-
 /** The map's own trips that are done or under way, with their stops (the recap takes the year's). */
 export const findTripsForRecap = (mapId) =>
   prisma.trip.findMany({
@@ -67,8 +60,9 @@ export const findTripsForRecap = (mapId) =>
       status: true,
       startDate: true,
       endDate: true,
-      // In order, with what places each (utils/tripDistance.js): its landmark or the town it names
-      stops: { select: { position: true, countryCode: true, landmarkId: true, placeName: true, arriveOn: true }, orderBy: { position: 'asc' } },
+      // In order: the range's places come from their countries and days (the distance travelled
+      // reads the completed trips itself, domain/maps.js findCompletedTripsForStats)
+      stops: { select: { position: true, countryCode: true, arriveOn: true }, orderBy: { position: 'asc' } },
     },
     orderBy: [{ startDate: 'asc' }, { createdAt: 'asc' }],
   });
@@ -85,16 +79,8 @@ export const findYearMoments = (mapId, { from, to, includeHidden }) =>
 export const findYearFlights = (mapId, { from, to }) =>
   prisma.flight.findMany({
     where: { mapId, flownOn: { gte: from, lt: to } },
-    // The trip and day too: a trip's legs it flew aren't counted twice (utils/tripDistance.js)
-    select: { tripId: true, flownOn: true, fromAirport: true, toAirport: true, carrier: true, distanceKm: true },
+    select: { fromAirport: true, toAirport: true, carrier: true, distanceKm: true },
   });
-
-/** These landmarks' positions (the year's trips' stops'), as a Map by id. */
-export async function findLandmarkPositions(ids) {
-  if (!ids.length) return new Map();
-  const rows = await prisma.landmark.findMany({ where: { id: { in: ids } }, select: { id: true, latitude: true, longitude: true } });
-  return new Map(rows.map((row) => [row.id, { latitude: row.latitude, longitude: row.longitude }]));
-}
 
 /** How many of Life's One Shots were seen or done in the range (the undated ones never are). */
 export const countYearOneShots = (mapId, { from, to }) => prisma.oneShot.count({ where: { mapId, seenOn: { gte: from, lt: to } } });

@@ -183,4 +183,84 @@ describe('travel stats', () => {
     await owner.agent.patch(`/api/maps/${map.id}`).send({ homeCountryCode: 'IE' });
     expect(data(await owner.agent.get(`/api/users/export/maps/${map.id}`)).map.homeCountryCode).toBe('IE');
   });
+
+  // 1 Jan 2027, the browser test run's finding 36: a trip between two towns in one country
+  // (Lisbon, then Porto) added nothing, as both stops sat on the country's pin. Last, as it
+  // adds a completed trip
+  it('counts a trip between two towns it names in its home country', async () => {
+    const statsRoute = async () => data(await owner.agent.get(`/api/maps/${map.id}/stats`)).stats;
+    await owner.agent.patch(`/api/maps/${map.id}`).send({ homeCountryCode: 'PT' });
+    const before = (await statsRoute()).distanceKm;
+    const trip = data(await owner.agent.post(`/api/maps/${map.id}/trips`).send({ title: 'Portugal by train', startDate: '2023-05-01', endDate: '2023-05-06' })).trip;
+    expect((await owner.agent.post(`/api/trips/${trip.id}/stops`).send({ countryCode: 'PT', placeName: 'Lisbon', arriveOn: '2023-05-01' })).status).toBe(201);
+    expect((await owner.agent.post(`/api/trips/${trip.id}/stops`).send({ countryCode: 'PT', placeName: 'Porto', arriveOn: '2023-05-04' })).status).toBe(201);
+    // Planned: nothing yet
+    expect((await statsRoute()).distanceKm).toBe(before);
+
+    expect((await owner.agent.patch(`/api/trips/${trip.id}`).send({ status: 'COMPLETED' })).status).toBe(200);
+    // Home (Portugal's pin) to Lisbon, about 275 km to Porto, and home: at least the leg there and
+    // back, where it used to be nought (every point on Portugal's pin)
+    const gained = (await statsRoute()).distanceKm - before;
+    expect(gained).toBeGreaterThan(540);
+    expect(gained).toBeLessThan(900);
+    // The passport's back page says the same
+    const passport = data(await owner.agent.get(`/api/maps/${map.id}/passport`)).passport;
+    expect(passport.totals.distanceKm).toBe(before + gained);
+  });
+});
+
+// 2 Jan 2027, the user: "all stats should match and be correct": one rule (utils/tripDistance.js)
+describe('the distance travelled, the same on every page', () => {
+  it('is one number on the statistics, the passport, vs, a friends challenge and the year in travel', async () => {
+    const traveller = await signUp('SameDistance');
+    const own = await defaultMapOf(traveller.agent);
+    const mapUrl = `/api/maps/${own.id}`;
+    expect((await traveller.agent.patch(mapUrl).send({ homeCountryCode: 'GB' })).status).toBe(200);
+
+    // Paris then Rome in June 2025: out on the trip's own flight, home from Rome on a flight logged
+    // with no trip; Tokyo by a flight alone; Australia visited with no trip or flight (home and
+    // back); Iceland only planned
+    const trip = data(await traveller.agent.post(`${mapUrl}/trips`).send({ title: 'Paris and Rome', startDate: '2025-06-01', endDate: '2025-06-10' })).trip;
+    expect((await traveller.agent.post(`/api/trips/${trip.id}/stops`).send({ countryCode: 'FR', placeName: 'Paris', arriveOn: '2025-06-01' })).status).toBe(201);
+    expect((await traveller.agent.post(`/api/trips/${trip.id}/stops`).send({ countryCode: 'IT', placeName: 'Rome', arriveOn: '2025-06-05' })).status).toBe(201);
+    expect((await traveller.agent.patch(`/api/trips/${trip.id}`).send({ status: 'COMPLETED' })).status).toBe(200);
+    const planned = data(await traveller.agent.post(`${mapUrl}/trips`).send({ title: 'Iceland', startDate: '2025-08-01', endDate: '2025-08-05' })).trip;
+    expect((await traveller.agent.post(`/api/trips/${planned.id}/stops`).send({ countryCode: 'IS', placeName: 'Reykjavik' })).status).toBe(201);
+    expect((await traveller.agent.post(`${mapUrl}/flights`).send({ tripId: trip.id, flights: [{ from: 'LHR', to: 'CDG', flownOn: '2025-06-01' }] })).status).toBe(201);
+    const others = await traveller.agent.post(`${mapUrl}/flights`).send({
+      flights: [
+        { from: 'FCO', to: 'LHR', flownOn: '2025-06-10' },
+        { from: 'LHR', to: 'NRT', flownOn: '2025-09-01' },
+      ],
+    });
+    expect(others.status).toBe(201);
+    expect((await traveller.agent.put(`${mapUrl}/visits/JP`).send({ status: 'VISITED', firstVisitedOn: '2025-09-01' })).status).toBe(200);
+    expect((await traveller.agent.put(`${mapUrl}/visits/AU`).send({ status: 'VISITED', firstVisitedOn: '2025-02-01' })).status).toBe(200);
+
+    const stats = data(await traveller.agent.get(`${mapUrl}/stats`)).stats;
+    const detail = data(await traveller.agent.get(mapUrl)).map.stats;
+    const passport = data(await traveller.agent.get(`${mapUrl}/passport`)).passport.totals;
+    const vs = data(await traveller.agent.post('/api/vs').send({ title: 'How far', mapId: own.id })).group.members.find((m) => m.isYou).values;
+    const challenge = data(await traveller.agent.post('/api/challenges').send({ title: 'How far', measure: 'DISTANCE', allTime: true, mapId: own.id })).challenge;
+    // Everything was in 2025, so its year holds it all
+    const recap = data(await traveller.agent.get(`${mapUrl}/recap/2025`)).recap;
+
+    expect(stats.distanceKm).toBeGreaterThan(0);
+    expect({
+      detail: detail.distanceKm,
+      passport: passport.distanceKm,
+      vs: vs.distanceKm,
+      challenge: challenge.members.find((m) => m.isYou).count,
+      recap: recap.distanceKm,
+    }).toEqual({ detail: stats.distanceKm, passport: stats.distanceKm, vs: stats.distanceKm, challenge: stats.distanceKm, recap: stats.distanceKm });
+
+    // Its parts: the three flights whole; Paris to Rome (about 1,100 km) the one leg not flown;
+    // Australia home and back (about 30,000 km from the UK's pin); Japan the flight only
+    expect(recap.flights.count).toBe(3);
+    expect(recap.tripDistanceKm).toBe(stats.distanceKm - recap.flights.distanceKm);
+    expect(recap.tripDistanceKm).toBeGreaterThan(1050 + 28_000);
+    expect(recap.tripDistanceKm).toBeLessThan(1200 + 36_000);
+    // Another year has none of it
+    expect(data(await traveller.agent.get(`${mapUrl}/recap/2024`)).recap.distanceKm).toBe(0);
+  });
 });

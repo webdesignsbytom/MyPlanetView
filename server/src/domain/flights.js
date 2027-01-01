@@ -19,8 +19,13 @@ const FLIGHT_SELECT = {
 export const findFlightsForMap = (mapId) =>
   prisma.flight.findMany({ where: { mapId }, orderBy: [{ flownOn: 'desc' }, { createdAt: 'desc' }], select: FLIGHT_SELECT });
 
-/** How many flights a map has logged (the passport's totals). */
-export const countMapFlights = (mapId) => prisma.flight.count({ where: { mapId } });
+/**
+ * A map's flights for the distance travelled (utils/tripDistance.js; 2 Jan 2027, one rule on
+ * every page): each one's trip, day, airports and distance (the [mapId, flownOn] index). The
+ * passport counts them too.
+ */
+export const findFlightsForDistance = (mapId) =>
+  prisma.flight.findMany({ where: { mapId }, select: { id: true, tripId: true, flownOn: true, fromAirport: true, toAirport: true, distanceKm: true } });
 
 /**
  * Flights logged; one already on the map (the same day, airports, airline and number) is

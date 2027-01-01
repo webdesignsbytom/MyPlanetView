@@ -20,6 +20,7 @@ import { exportFiles } from '@/utils/import/exportFiles';
 import { readPolarstepsExport } from '@/utils/import/polarsteps';
 import { runPolarstepsImport } from '@/utils/import/runImport';
 import { forgetMapLists } from '@/utils/map/mapListCache';
+import { forgetMap } from '@/utils/data/panelCache';
 
 // Bringing your travels from Polarsteps (docs/API.md "Importing from Polarsteps"; 21 Nov 2026,
 // the user's wish, from the business review: "Already on Polarsteps? Bring your trips."). The
@@ -89,6 +90,8 @@ function ImportPage() {
     const controller = new AbortController();
     stopRef.current = controller;
     setRun({ progress: null, error: '', stopped: false, mapId });
+    // The trips it adds to, so their own pages' kept lists go too (below)
+    let tripIds = [];
     try {
       await runPolarstepsImport({
         mapId,
@@ -98,14 +101,21 @@ function ImportPage() {
         uploadRules: rulesByMap[mapId] ?? null,
         signal: controller.signal,
         onProgress: (progress) => setRun((was) => ({ ...was, progress })),
+        onTripIds: (ids) => {
+          tripIds = ids;
+        },
       });
     } catch (err) {
       if (err?.name === 'AbortError') setRun((was) => ({ ...was, stopped: true }));
       else setRun((was) => ({ ...was, error: err?.friendlyMessage || err?.message || 'The import stopped.' }));
     } finally {
       stopRef.current = null;
-      // The switcher's counts of trips are out of date now
+      // The switcher's counts of trips are out of date now, and what the map page kept of the
+      // map and of its trips' pages: its album, countries' tickets, timeline and trips fetched
+      // afresh when it opens (1 Jan 2027, the browser test run's finding 31: /scan's uploads
+      // didn't show there, and an import adds trips, photos and moments the same way)
       forgetMapLists();
+      forgetMap(mapId, tripIds);
     }
   };
 

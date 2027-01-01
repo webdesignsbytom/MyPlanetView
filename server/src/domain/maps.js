@@ -4,6 +4,7 @@ import { PARENT_PLACE, SPECIAL_PLACE_CODES, withParentPlaces } from '../utils/sp
 import { UK, UK_NATION_CODES } from '../utils/ukNations.js';
 import { REGION_CODES } from '../utils/regionPlaces.js';
 import { canEdit } from '../utils/access.js';
+import { nextMainMap } from '../utils/mapSlots.js';
 import { countPerParent, countPhotosPer } from './counts.js';
 import { toDateOnly } from '../utils/dates.js';
 
@@ -504,6 +505,11 @@ export const findCompletedTripsForStats = async (mapId) => {
         tripId: true,
         position: true,
         countryCode: true,
+        // Its exact spot (2 Jan 2027), else the town it names (1 Jan 2027, finding 36), places it
+        // for the distance (utils/tripDistance.js); only the numbers leave the server
+        latitude: true,
+        longitude: true,
+        placeName: true,
         arriveOn: true,
         leaveOn: true,
         landmark: { select: { latitude: true, longitude: true } },
@@ -592,14 +598,21 @@ export const findOwnedMapsWithMembers = (userId, { binned = false } = {}) =>
 /**
  * Make `toUserId` a map's owner, in one transaction: their member row goes, the map
  * stops being anyone's default (the new owner has their own), `graceUntil` is set (or
- * cleared), the old owner's choice to keep it on their plan (`upgradedAt`) goes, and with
+ * kept), the old owner's choice to keep it on their plan (`upgradedAt`) goes, and with
  * `keepOldOwnerAsEditor` the old owner becomes an EDITOR member.
- * -> `{ fromUserId, wasDefault }`, or null when the map doesn't exist
+ * `graceFor(tx, { graceUntil })` decides the grace (services/travel/maps.js transferMap), given
+ * the map's date from an earlier transfer, -> `{ graceUntil, shownUntil }`; it counts the new
+ * owner's map slots in `tx`, their row locked first (2 Jan 2027: it counted before the
+ * transaction, so two maps handed to them at once could both take their last free slot).
+ * -> `{ fromUserId, wasDefault, grace }` (`grace` graceFor's answer), or null when the map doesn't exist
  */
-export const transferMapInDB = ({ mapId, toUserId, keepOldOwnerAsEditor = false, graceUntil = null }) =>
+export const transferMapInDB = ({ mapId, toUserId, keepOldOwnerAsEditor = false, graceFor = null }) =>
   prisma.$transaction(async (tx) => {
-    const map = await tx.travelMap.findUnique({ where: { id: mapId }, select: { ownerId: true, isDefault: true } });
+    await tx.$queryRaw`SELECT 1 FROM "user" WHERE "id" = ${toUserId} FOR NO KEY UPDATE`;
+    const map = await tx.travelMap.findUnique({ where: { id: mapId }, select: { ownerId: true, isDefault: true, graceUntil: true } });
     if (!map) return null;
+    const grace = graceFor ? await graceFor(tx, map) : { graceUntil: map.graceUntil, shownUntil: null };
+    const { graceUntil } = grace;
     const before = await tx.mapMember.findUnique({ where: { mapId_userId: { mapId, userId: toUserId } }, select: { role: true } });
     await tx.mapMember.deleteMany({ where: { mapId, userId: toUserId } });
     // isDefault and defaultForOwnerId change together (the travel_map_default_owner CHECK).
@@ -631,13 +644,19 @@ export const transferMapInDB = ({ mapId, toUserId, keepOldOwnerAsEditor = false,
       // 19 Nov 2026, the audit). The visits already marked stay.
       await tx.tripMap.deleteMany({ where: { addedById: map.ownerId, trip: { mapId, members: { none: { userId: map.ownerId } } } } });
     }
-    return { fromUserId: map.ownerId, wasDefault: map.isDefault };
+    return { fromUserId: map.ownerId, wasDefault: map.isDefault, grace };
   });
+
+// A map made the main one keeps its grace date: it's the map's record (once per map), so made
+// the main map and then handed to someone with no free slot, it gets no fresh 60 days. The main
+// map is always on the plan, so the date is never shown on it (utils/mapSlots.js graceIds; 2 Jan
+// 2027, the browser test run's finding 42)
+const MAIN_MAP = (ownerId) => ({ isDefault: true, defaultForOwnerId: ownerId });
 
 /**
  * Make one of an owner's maps their default (the included one), in one transaction:
  * the old default is cleared first, so the unique defaultForOwnerId and the CHECK hold
- * after each statement.
+ * after each statement. Its grace date stays (MAIN_MAP).
  */
 export const makeDefaultMapInDB = (mapId, ownerId) =>
   prisma.$transaction(async (tx) => {
@@ -645,7 +664,30 @@ export const makeDefaultMapInDB = (mapId, ownerId) =>
       where: { ownerId, isDefault: true, id: { not: mapId } },
       data: { isDefault: false, defaultForOwnerId: null },
     });
-    await tx.travelMap.update({ where: { id: mapId }, data: { isDefault: true, defaultForOwnerId: ownerId } });
+    await tx.travelMap.update({ where: { id: mapId }, data: MAIN_MAP(ownerId) });
+  });
+
+/**
+ * An owner with no default map but other live maps (their main map was handed to someone
+ * else): one of them becomes the default (utils/mapSlots.js nextMainMap; its grace date stays,
+ * MAIN_MAP), in one transaction with the owner's row locked, so two at once pick one map between them
+ * (2 Jan 2027, the browser test run's finding 41: a blank "My map" was made beside them).
+ * -> `{ id }` of their default map (one another request made meanwhile, too), or null when they
+ * own no live map
+ */
+export const promoteDefaultMapInDB = (ownerId, now = new Date()) =>
+  prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT 1 FROM "user" WHERE "id" = ${ownerId} FOR NO KEY UPDATE`;
+    const existing = await tx.travelMap.findUnique({ where: { defaultForOwnerId: ownerId }, select: { id: true } });
+    if (existing) return existing;
+    const maps = await tx.travelMap.findMany({
+      where: { ownerId, ...LIVE_MAP },
+      select: { id: true, isDefault: true, createdAt: true, graceUntil: true, upgradedAt: true },
+    });
+    const next = nextMainMap(maps, now);
+    if (!next) return null;
+    await tx.travelMap.update({ where: { id: next.id }, data: MAIN_MAP(ownerId) });
+    return { id: next.id };
   });
 
 // Caps on people (utils/planLimits.js). The person being added is left out, so adding

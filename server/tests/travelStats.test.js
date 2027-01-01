@@ -11,11 +11,10 @@ import {
   longestTrip,
   travelExtras,
   tripDays,
-  tripDistanceKm,
-  untrippedKm,
 } from '../src/utils/travelStats.js';
 import { positionFromMap, projectToMap } from '../src/utils/projection.js';
 import { distanceKm } from '../src/utils/distance.js';
+import { distanceTravelledKm } from '../src/utils/tripDistance.js';
 
 const LONDON = { latitude: 51.5074, longitude: -0.1278 };
 const PARIS = { latitude: 48.8566, longitude: 2.3522 };
@@ -162,23 +161,6 @@ describe('the longest trip', () => {
   });
 });
 
-describe('distance travelled', () => {
-  const trip = {
-    stops: [
-      { position: 1, countryCode: 'AU' },
-      { position: 0, countryCode: 'FR', landmark: { latitude: 48.8584, longitude: 2.2945 } },
-    ],
-  };
-  it('goes from home through the stops in order and home again; a landmark is where it is', () => {
-    const km = tripDistanceKm(trip, positions, LONDON);
-    const expected = distanceKm(LONDON, { latitude: 48.8584, longitude: 2.2945 }) + distanceKm({ latitude: 48.8584, longitude: 2.2945 }, SYDNEY) + distanceKm(SYDNEY, LONDON);
-    expect(km).toBeCloseTo(expected, 6);
-    // No home: stop to stop
-    expect(tripDistanceKm(trip, positions, null)).toBeCloseTo(distanceKm({ latitude: 48.8584, longitude: 2.2945 }, SYDNEY), 6);
-    expect(tripDistanceKm({ stops: [] }, positions, LONDON)).toBe(0);
-  });
-});
-
 describe('home', () => {
   const travellers = [
     { id: 't1', userId: null, birthCountryCode: 'IE' },
@@ -241,29 +223,20 @@ describe('travelExtras', () => {
     const extras = travelExtras({ completedTrips: [paris], visitedCodes: ['FR', 'GB', 'AU'], positions, homeCountryCode: 'GB' });
     expect(extras.distanceKm).toBe(Math.round(2 * distanceKm(LONDON, PARIS) + 2 * distanceKm(LONDON, SYDNEY)));
   });
-});
 
-describe('untrippedKm', () => {
-  const xt = positions.get('XT');
-
-  it('is home and back to each country visited with no completed trip there, once a country', () => {
-    expect(untrippedKm({ visitedCodes: ['FR', 'AU'], positions, homeCountryCode: 'GB' })).toBeCloseTo(2 * distanceKm(LONDON, PARIS) + 2 * distanceKm(LONDON, SYDNEY), 6);
-    // Australia and Tasmania, a region of it: one journey, to the further of the two
-    const further = Math.max(distanceKm(LONDON, SYDNEY), distanceKm(LONDON, xt));
-    expect(untrippedKm({ visitedCodes: ['AU', 'XT'], positions, homeCountryCode: 'GB' })).toBeCloseTo(2 * further, 6);
-  });
-
-  it('leaves out home and its parts, and countries a completed trip reached', () => {
-    expect(untrippedKm({ visitedCodes: ['GB', 'XE'], positions, homeCountryCode: 'GB' })).toBe(0);
-    const trip = { stops: [{ position: 0, countryCode: 'XT' }] };
-    // A trip to Tasmania went to Australia: no second journey there
-    expect(untrippedKm({ completedTrips: [trip], visitedCodes: ['AU', 'FR'], positions, homeCountryCode: 'GB' })).toBeCloseTo(2 * distanceKm(LONDON, PARIS), 6);
-    // A trip's countries count too (a group trip's, with no stops given)
-    expect(untrippedKm({ completedTrips: [{ countryCodes: ['FR'] }], visitedCodes: ['FR'], positions, homeCountryCode: 'GB' })).toBe(0);
-  });
-
-  it('is nothing without a home, or a place with no pin', () => {
-    expect(untrippedKm({ visitedCodes: ['FR'], positions, homeCountryCode: null })).toBe(0);
-    expect(untrippedKm({ visitedCodes: ['ZZ'], positions, homeCountryCode: 'GB' })).toBe(0);
+  // 2 Jan 2027, the user: "all stats should match and be correct": the flights count, each
+  // journey once, by the one rule (utils/tripDistance.js, tested there)
+  it('counts the distance by the one rule, flights and all', () => {
+    const paris = { id: 't1', startDate: '2025-06-01', endDate: '2025-06-07', stops: [{ position: 0, countryCode: 'FR', placeName: 'Paris' }] };
+    const flights = [
+      { id: 'f1', tripId: 't1', flownOn: '2025-06-01', fromAirport: 'LHR', toAirport: 'CDG', distanceKm: 348 },
+      { id: 'f2', tripId: null, flownOn: '2025-09-01', fromAirport: 'LHR', toAirport: 'NRT', distanceKm: 9600 },
+    ];
+    const input = { completedTrips: [paris], visitedCodes: ['FR', 'JP', 'AU'], positions, homeCountryCode: 'GB', flights };
+    const extras = travelExtras(input);
+    expect(extras.distanceKm).toBe(distanceTravelledKm({ trips: [paris], flights, visits: ['FR', 'JP', 'AU'], positions, homeCountryCode: 'GB' }));
+    // Out by its flight, home by train, Japan flown once (not home and back too), Australia home and back
+    expect(extras.distanceKm).toBeGreaterThan(348 + 9600 + 2 * distanceKm(LONDON, SYDNEY));
+    expect(extras.distanceKm).toBeLessThan(348 + 9600 + 2 * distanceKm(LONDON, SYDNEY) + distanceKm(PARIS, LONDON) + 50);
   });
 });

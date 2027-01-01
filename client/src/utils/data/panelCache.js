@@ -149,6 +149,38 @@ export function forget(key) {
   entries.delete(key);
 }
 
+// Whether `key` names `id` whole: each key holds its ids between quotes, colons or its ends
+// (`photos:["<map>",…]`, `photo-groups:map:<map>`, `pin:map:<map>:<pin>`), and an id is a UUID,
+// so one id never matches inside a longer one
+const namesId = (key, id) => {
+  let at = key.indexOf(id);
+  while (at !== -1) {
+    const before = at === 0 ? '' : key[at - 1];
+    const after = key[at + id.length] ?? '';
+    if (!/[\w-]/.test(before) && !/[\w-]/.test(after)) return true;
+    at = key.indexOf(id, at + 1);
+  }
+  return false;
+};
+
+/**
+ * Drop everything kept about one map, and any fetch on its way there: every key that names
+ * `mapId` or one of `tripIds` (its album, country tickets, folders, tags, timeline, trips, pins,
+ * badges' stories, slideshows; a trip page's own lists). For a page that changes a map away
+ * from the map page (1 Jan 2027, the browser test run's finding 31: after /scan uploaded 3
+ * photos, "Open the map" showed the album's old 6 and the Netherlands' ticket "No photos from
+ * Netherlands yet": the copies kept from before the scan were within their 20 minutes, so the
+ * map's loading screen didn't ask again and the panels opened with them). With them gone, the map
+ * page fetches them afresh behind its loading screen; other maps keep theirs.
+ */
+export function forgetMap(mapId, tripIds = []) {
+  const ids = [mapId, ...tripIds].filter(Boolean).map(String);
+  if (!ids.length) return;
+  for (const key of [...entries.keys()]) {
+    if (ids.some((id) => namesId(key, id))) entries.delete(key);
+  }
+}
+
 /** Everything goes (signing in or out). */
 export function clearPanelCache() {
   entries.clear();

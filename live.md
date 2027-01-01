@@ -11,9 +11,7 @@
 2. **Mux:** put the production access token and signing key in Vercel and the live env file, and add a card to the account.
 3. **Printful:** put `PRINTFUL_API_KEY`, `PRINTFUL_STORE_ID` and `PRINTFUL_WEBHOOK_TOKEN` in Vercel and the live env file.
 4. **Addresses for the build**
-   - Client env: `VITE_API_URL=https://api.myplanetview.me` and `VITE_MEDIA_CDN=https://media.myplanetview.me`.
    - Vercel: `BETTER_AUTH_URL`, `STORAGE_PUBLIC_HOST`, and `FRONTEND_ORIGIN` including `https://myplanetview.me`.
-5. **Map colours:** switch back to the classic colours, unless you want to take the promo photos first.
 6. **Home page:** the build takes whatever is in the folder, including the new audience section (`HomeAudience.jsx`). Make sure that's the version you want live.
 7. **The API:** merge `dev` into `master`, with full local unit and e2e runs first, so Vercel deploys the latest server code.
 

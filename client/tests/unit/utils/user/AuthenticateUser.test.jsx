@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { act, render } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { AuthContext } from '@/auth/AuthContext';
 import {
@@ -230,6 +230,18 @@ describe('AuthenticateAdmin', () => {
     expect(panel().querySelector('a[href="/account#account-two-step-heading"]').textContent).toBe('Set up two-step sign-in');
   });
 
+  // 2 Jan 2027, the browser test run's finding 46: the tab showed only the address
+  it('gives the page a tab title of its own, as every page has, and keeps it out of search', async () => {
+    guard(AuthenticateAdmin, { at, auth: signedIn({ role: 'ADMIN', twoFactorEnabled: false }) });
+    await waitFor(() => expect(document.title).toBe('Two-step sign-in needed | My Planet View'));
+    expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toMatch(/^noindex,nofollow/);
+  });
+
+  it('titles the sign-in-again page by its heading too', async () => {
+    guard(AuthenticateAdmin, { at, auth: signedIn({ role: 'ADMIN', twoFactorEnabled: true, twoFactorVerified: false }) });
+    await waitFor(() => expect(document.title).toBe('Sign in again with your code | My Planet View'));
+  });
+
   it('tells staff whose sign-in used no code to sign in again, and signs them out', () => {
     const auth = signedIn({ role: 'DEVELOPER', twoFactorEnabled: true, twoFactorVerified: false });
     auth.logout = vi.fn(async () => ({ ok: true }));
@@ -278,9 +290,10 @@ describe('AuthenticateDeveloper', () => {
     expect(secret()).toBeTruthy();
   });
 
-  it('shows a developer without two-step sign-in the way to set it up', () => {
+  it('shows a developer without two-step sign-in the way to set it up, with its tab title', async () => {
     guard(AuthenticateDeveloper, { at, auth: signedIn({ role: 'DEVELOPER' }) });
     expect(secret()).toBeNull();
     expect(panel().dataset.staffTwoStep).toBe('setup');
+    await waitFor(() => expect(document.title).toBe('Two-step sign-in needed | My Planet View'));
   });
 });

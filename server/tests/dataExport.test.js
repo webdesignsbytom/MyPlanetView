@@ -108,7 +108,11 @@ describe('the account and a map', () => {
         travellers: [{ id: 't', name: 'Ann', userId: 'u', createdAt: new Date(0) }],
         visits: [{ countryCode: 'PT', status: 'VISITED', source: 'MANUAL', firstVisitedOn: new Date('2019-04-02T00:00:00Z'), createdAt: new Date(0), updatedAt: new Date(0) }],
         trips: [{ id: 'trip', title: 'Lisbon', status: 'COMPLETED', startDate: new Date('2019-04-01T00:00:00Z'), endDate: null, createdAt: new Date(0), updatedAt: new Date(0) }],
-        stops: [{ id: 's', tripId: 'trip', position: 0, countryCode: 'PT', landmarkId: 'lm', landmark: { name: 'Belém Tower' } }],
+        stops: [
+          { id: 's', tripId: 'trip', position: 0, countryCode: 'PT', landmarkId: 'lm', landmark: { name: 'Belém Tower' }, latitude: null, longitude: null },
+          // An imported step's exact spot (2 Jan 2027): the owner's export keeps it
+          { id: 's2', tripId: 'trip', position: 1, countryCode: 'PT', placeName: 'Sintra', latitude: 38.7975, longitude: -9.3904 },
+        ],
         tripTravellers: [{ tripId: 'trip', travellerId: 't' }],
         photoCount: 0,
       },
@@ -116,7 +120,15 @@ describe('the account and a map', () => {
     );
     expect(view.travellers[0]).toMatchObject({ isYou: true, linkedToAnAccount: true });
     expect(view.countries[0].firstVisitedOn).toBe('2019-04-02');
-    expect(view.trips[0]).toMatchObject({ startDate: '2019-04-01', endDate: null, travellerIds: ['t'], stops: [{ landmarkName: 'Belém Tower', placeName: null }] });
+    expect(view.trips[0]).toMatchObject({
+      startDate: '2019-04-01',
+      endDate: null,
+      travellerIds: ['t'],
+      stops: [
+        { landmarkName: 'Belém Tower', placeName: null, spot: null },
+        { placeName: 'Sintra', spot: { latitude: 38.7975, longitude: -9.3904 } },
+      ],
+    });
   });
 
   // 15 Dec 2026: a moment's people met there, by name, go with it

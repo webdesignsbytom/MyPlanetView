@@ -138,7 +138,8 @@ const summaryView = (map, role, slots = null) => ({
   // { countries, photos, trips }, from findOwnedMaps/findMemberMaps (photos per the caller's role)
   counts: map.counts,
   // `tier`: on the owner's plan, on Economy (a free map), or locked (19 Nov 2026)
-  ...(slots ? { locked: slots.lockedIds.includes(map.id), tier: slots.tiers[map.id], graceUntil: map.graceUntil ?? null } : {}),
+  // (a grace date only while the grace is what keeps it on the plan: utils/mapSlots.js graceIds)
+  ...(slots ? { locked: slots.lockedIds.includes(map.id), tier: slots.tiers[map.id], graceUntil: slots.graceIds.includes(map.id) ? map.graceUntil : null } : {}),
 });
 
 /**
@@ -261,7 +262,7 @@ export const getMyMapsHandler = handler(D, 'Get my maps', async (req, res) => {
     findGrantsInForce(req.user.id, now),
   ]);
   // The sign-up hook makes the default map; it's made here only if that ever failed
-  // (or the default was handed to someone else)
+  // (or the default was handed to someone else: then one of their other maps becomes it)
   let owned = ownedMaps;
   if (!owned.some((map) => map.isDefault)) {
     await ensureDefaultMap(req.user);
@@ -532,7 +533,8 @@ export const transferMapHandler = handler(D, 'Transfer map', async (req, res) =>
 
   const result = await transferMap({ mapId: map.id, toUserId: userId, keepOldOwnerAsEditor: stayAsEditor });
   if (!result) return notFound(req, res, D, EVENT_MESSAGES.mapNotFound);
-  // The included map goes with it: the old owner gets a new default, as at sign-up
+  // The main map goes with it: one of the old owner's other maps becomes their main map, or a
+  // new one is made when they have none left, as at sign-up (ensureDefaultMap)
   if (result.wasDefault) await ensureDefaultMap(req.user);
   logEvent(createMapEvent({
     user: req.user,

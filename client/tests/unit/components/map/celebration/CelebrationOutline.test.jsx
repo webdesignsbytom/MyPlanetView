@@ -47,6 +47,21 @@ describe('CelebrationOutline', () => {
     expect(render(<CelebrationOutline code='XN' name='North Pole' gold still />).container.firstChild).toBeNull();
   });
 
+  // 1 Jan 2027, the browser test run's finding 7: "You visited the Canary Islands!" showed only
+  // Lanzarote and Fuerteventura, though the map draws all seven
+  it('draws all seven Canary Islands, pale, in their colour and gold', () => {
+    for (const tone of ['pale', '', 'gold']) {
+      const props = tone ? { [tone]: true } : {};
+      const { container } = render(<CelebrationOutline code='IC' name='Canary Islands' still {...props} />);
+      const outline = container.querySelector(`[data-celebration-outline${tone ? `-${tone}` : ''}="IC"]`);
+      expect(outline.querySelectorAll('path'), tone || 'its colour').toHaveLength(7);
+      // From El Hierro's west tip (887.4) to Lanzarote's east (913.8)
+      const [x, , width] = outline.getAttribute('viewBox').split(' ').map(Number);
+      expect(x).toBeLessThan(887.4);
+      expect(x + width).toBeGreaterThan(913.8);
+    }
+  });
+
   it('draws no pale one for a place with no shape (its card shows once the plane lands)', () => {
     const { container } = render(<CelebrationOutline code='XN' name='North Pole' pale still />);
     expect(container.firstChild).toBeNull();

@@ -192,7 +192,7 @@ export async function findMapForExport(mapId) {
       }),
       prisma.tripStop.findMany({
         where: onMapsTrips,
-        select: { id: true, tripId: true, position: true, countryCode: true, ...PLACE, arriveOn: true, leaveOn: true, notes: true },
+        select: { id: true, tripId: true, position: true, countryCode: true, ...PLACE, latitude: true, longitude: true, arriveOn: true, leaveOn: true, notes: true },
         orderBy: [{ tripId: 'asc' }, { position: 'asc' }],
       }),
       prisma.tripTraveller.findMany({ where: onMapsTrips, select: { tripId: true, travellerId: true } }),

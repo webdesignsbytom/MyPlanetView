@@ -44,6 +44,176 @@ describe('useModalA11y', () => {
     expect(document.activeElement).toBe(getByText('Share last'));
   });
 
+  // The browser test run's finding 47 (1 Jan 2027): the share dialog's folded-up rows held its
+  // last controls, so Tab from its real last one went out through the map page behind
+  describe('skips what Tab can never land on, at both ends', () => {
+    function Folded({ children }) {
+      const ref = useModalA11y(() => {});
+      return (
+        <>
+          <button>Behind</button>
+          <div ref={ref} role='dialog' aria-label='Share'>
+            {children}
+          </div>
+        </>
+      );
+    }
+
+    // Tab from `last` wraps to `first`, Shift+Tab from `first` to `last`
+    const wraps = (getByText, first, last) => {
+      getByText(last).focus();
+      key('Tab');
+      expect(document.activeElement).toBe(getByText(first));
+      key('Tab', { shiftKey: true });
+      expect(document.activeElement).toBe(getByText(last));
+    };
+
+    it('a folded-up row’s body (hidden), as the share dialog’s', () => {
+      const { getByText } = render(
+        <Folded>
+          <div hidden>
+            <button>Folded first</button>
+          </div>
+          <button>Website</button>
+          <button>Slideshows</button>
+          <div hidden>
+            <a href='/x'>Open Europe highlights</a>
+            <button>Delete Europe highlights</button>
+          </div>
+        </Folded>,
+      );
+      // Opens on the first control that can take the focus, not the folded one before it
+      expect(document.activeElement).toBe(getByText('Website'));
+      wraps(getByText, 'Website', 'Slideshows');
+    });
+
+    it('a closed details’ contents, but not its own summary', () => {
+      const { getByText } = render(
+        <Folded>
+          <button>Top</button>
+          <details>
+            <summary>Put it on your website</summary>
+            <button>Copy the code</button>
+            <details open>
+              <summary>Inner</summary>
+              <button>Deep</button>
+            </details>
+          </details>
+        </Folded>,
+      );
+      wraps(getByText, 'Top', 'Put it on your website');
+    });
+
+    it('an open details’ contents are in', () => {
+      const { getByText } = render(
+        <Folded>
+          <details open>
+            <summary>Slideshows</summary>
+            <button>Delete Europe highlights</button>
+          </details>
+        </Folded>,
+      );
+      wraps(getByText, 'Slideshows', 'Delete Europe highlights');
+    });
+
+    it('inside inert or aria-hidden, or out of the tab order', () => {
+      const { getByText } = render(
+        <Folded>
+          <div aria-hidden='true'>
+            <button>Drawn only</button>
+          </div>
+          <button>Start</button>
+          <button>End</button>
+          <div inert>
+            <button>Asleep</button>
+          </div>
+          <button tabIndex={-2}>Off the order</button>
+          <input type='hidden' name='kept' />
+        </Folded>,
+      );
+      expect(document.activeElement).toBe(getByText('Start'));
+      wraps(getByText, 'Start', 'End');
+    });
+
+    it('switched off, one by one or in a disabled fieldset', () => {
+      const { getByText } = render(
+        <Folded>
+          <button>On</button>
+          <button>Also on</button>
+          <fieldset disabled>
+            <button>Off with its fieldset</button>
+          </fieldset>
+          <button disabled>Off</button>
+        </Folded>,
+      );
+      wraps(getByText, 'On', 'Also on');
+    });
+
+    it('display: none and visibility: hidden, on it or round it', () => {
+      const { getByText } = render(
+        <Folded>
+          <div style={{ display: 'none' }}>
+            <button>Gone</button>
+          </div>
+          <button>Seen</button>
+          <button>Seen too</button>
+          <div style={{ visibility: 'hidden' }}>
+            <button>Invisible</button>
+          </div>
+          <button style={{ display: 'none' }}>Gone too</button>
+        </Folded>,
+      );
+      expect(document.activeElement).toBe(getByText('Seen'));
+      wraps(getByText, 'Seen', 'Seen too');
+    });
+
+    it('looks at the controls as they are now, as a row folds open and shut', () => {
+      function Rows() {
+        const [open, setOpen] = useState(false);
+        const ref = useModalA11y(() => {});
+        return (
+          <div ref={ref} role='dialog' aria-label='Share'>
+            <button>Close</button>
+            <button onClick={() => setOpen((was) => !was)}>Slideshows</button>
+            <div hidden={!open}>
+              <button>Delete Europe highlights</button>
+            </div>
+          </div>
+        );
+      }
+      const { getByText } = render(<Rows />);
+      wraps(getByText, 'Close', 'Slideshows');
+      act(() => getByText('Slideshows').click());
+      wraps(getByText, 'Close', 'Delete Europe highlights');
+      act(() => getByText('Slideshows').click());
+      wraps(getByText, 'Close', 'Slideshows');
+    });
+
+    it('leaves Tab to the browser in the middle, and does nothing with no control to land on', () => {
+      const { getByText, rerender } = render(
+        <Folded>
+          <button>One</button>
+          <button>Two</button>
+          <button>Three</button>
+        </Folded>,
+      );
+      getByText('Two').focus();
+      // Not an end: the browser moves the focus itself, so the key isn't stopped
+      expect(fireEvent.keyDown(document.activeElement, { key: 'Tab' })).toBe(true);
+      expect(document.activeElement).toBe(getByText('Two'));
+      rerender(
+        <Folded>
+          <div hidden>
+            <button>Folded</button>
+          </div>
+        </Folded>,
+      );
+      getByText('Behind').focus();
+      expect(fireEvent.keyDown(document.activeElement, { key: 'Tab' })).toBe(true);
+      expect(document.activeElement).toBe(getByText('Behind'));
+    });
+  });
+
   it('only the newest dialog answers Escape and Tab', () => {
     const outerClose = vi.fn();
     const innerClose = vi.fn();

@@ -36,6 +36,7 @@ import { addSent, emptyPreview, previewUrls } from '@/utils/scan/sentPreview';
 import { savedWords, scanSummary, unplacedSummary, uploadSummary } from '@/utils/scan/scanWords';
 import { scanTripPlan, startingTripChoice, tripOfPhotos } from '@/utils/scan/scanTrips';
 import { forgetMapLists } from '@/utils/map/mapListCache';
+import { forgetMap } from '@/utils/data/panelCache';
 import { celebratesVisit } from '@/utils/map/celebrations';
 import { trackCountriesMarked, trackPhotosUploaded } from '@/utils/analytics/siteActions';
 
@@ -302,8 +303,10 @@ function ScanPage() {
       );
       setSaved({ mapId, added, dated, codes: sent.map((row) => row.code) });
       setRun(null);
-      // The switcher's counts are out of date, and the map's visits here
+      // The switcher's counts are out of date, and the map's visits here; and what the map page
+      // kept of it (its badges' stories, its countries' lists: utils/data/panelCache.js forgetMap)
       forgetMapLists();
+      forgetMap(mapId);
       await loadMapInfo(mapId);
       advanceTo('upload');
     } catch (err) {
@@ -351,6 +354,9 @@ function ScanPage() {
     } finally {
       if (uploadStopRef.current === controller) uploadStopRef.current = null;
       forgetMapLists();
+      // What the map page kept of the map, and its trips' pages: fetched afresh when it opens,
+      // stopped or not, so the photos sent show (1 Jan 2027, the browser test run's finding 31)
+      forgetMap(mapId, (info?.trips ?? NONE).map((trip) => trip.id));
       // Its photo counts and the scan's photos on it, for another run
       loadMapInfo(mapId);
     }

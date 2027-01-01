@@ -48,6 +48,11 @@ function fields(line) {
 
 const round = (n) => Math.round(n * 10000) / 10000;
 const tidy = (text) => text.replace(/\s+/g, ' ').trim();
+// The city alone (2 Jan 2027, the browser test run's finding 21): OurAirports often adds the
+// airport's own town or province in brackets ("Paris (Roissy-en-France, Val-d'Oise)", "Venezia
+// (VE)", "Dubai(Jebel Ali)"), which made a flight to CDG suggest "Trip to Paris (Roissy-en-France,
+// Val-d'Oise)" and filled its pass's city line; the part before the bracket is the city
+const cityOf = (text) => tidy(text).replace(/\s*\([^()]*\)$/, '').trim();
 
 function build(csvPath) {
   const [header, ...lines] = fs.readFileSync(csvPath, 'utf8').split(/\r?\n/).filter(Boolean);
@@ -70,7 +75,7 @@ function build(csvPath) {
       continue;
     }
     const nation = place === 'GB' ? ukNationAt(latitude, longitude) : null;
-    const row = [tidy(f[col.name]), tidy(f[col.municipality] || ''), place, round(latitude), round(longitude), nation];
+    const row = [tidy(f[col.name]), cityOf(f[col.municipality] || ''), place, round(latitude), round(longitude), nation];
     const kept = best.get(iata);
     if (!kept || RANK[type] > kept.rank) best.set(iata, { rank: RANK[type], row });
   }

@@ -75,7 +75,7 @@ How each is worked out:
 | **The photo viewer** | The screen's width less 66 (at most 1,600) by its height less 134 | The viewer is the whole screen, nothing behind it showing (the user, 29 Dec 2026): width less 34 by height less 86; on its side, height less 78 |
 | **Full screen** | The whole screen. The photo's title and close button sit over its top, back and forward over its bottom corners | The same |
 | **The slideshow** | The slide's area inside the player, at most 1,100 wide | The player is the whole screen and a photo fills its slide with no padding round it; on its side the bars above and below are half height (the user, 29 Dec 2026) |
-| **The year in travel** | The slides' stage, as big as the share card's | It fills the screen (the user, 29 Dec 2026). As much of the stage as the screen shows under the title, with Back and Done still in sight under it: the stage runs past a phone's screen |
+| **The year in travel** | The slides' stage, as big as the share card's | It fills the screen (the user, 29 Dec 2026). As much of the stage as the screen shows under the title, with Back and Done still in sight under it: the stage runs past a phone's screen. A travel offer is drawn as in the slideshow, its brochure in the middle of the box with "No ads with Business" under it; our own cards fill it (2 Jan 2027) |
 
 **An advert never covers the whole gallery** (the user, 29 Dec 2026: "i dont like the ads blocking out the entire gallery"). Three rows filled a country's panel on a 1440 × 900 screen and a phone's whole screen, so a gallery's advert is at most two rows tall on a computer and about half the screen on a phone, always ending where a row of photos ends.
 

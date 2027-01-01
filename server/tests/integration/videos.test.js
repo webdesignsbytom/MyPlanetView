@@ -2,7 +2,7 @@
 // ticket, PROCESSING until Mux converts them (its notice or a check when an editor opens
 // one), then played by anyone who can see them from signed links.
 import crypto from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { PASSWORD, anon, cleanUp, data, defaultMapOf, givePlan, prisma, signUp, uploadVideo } from './helpers.js';
 
 afterAll(cleanUp);
@@ -162,6 +162,44 @@ describe('videos', () => {
     expect((await uploadVideo(owner.agent, map.id, { durationS: 181 })).status).toBe(400);
     expect((await uploadVideo(owner.agent, map.id, { contentType: 'video/webm' })).status).toBe(400);
     expect((await uploadVideo(owner.agent, map.id, { bytes: 600 * 1024 * 1024 })).status).toBe(413);
+  });
+
+  // 2 Jan 2027, the browser test run's finding 50: Mux's refusal reached the upload box as
+  // "Mux POST /video/v1/uploads failed (400)"
+  it('say plainly when Mux fails, keeping Mux’s own words for the log alone', async () => {
+    const PLAIN = 'That video couldn’t be uploaded. Please try again later.';
+    const body = { bytes: 1000, durationS: 20, contentType: 'video/mp4' };
+    const started = data(await owner.agent.post(`/api/maps/${map.id}/videos/upload`).send(body));
+    const before = await prisma.photo.count({ where: { mapId: map.id } });
+    globalThis.__fakeMux.refusing = 400;
+    try {
+      const start = await owner.agent.post(`/api/maps/${map.id}/videos/upload`).send(body);
+      expect(start.status).toBe(502);
+      expect(start.body).toEqual({ status: 'error', message: PLAIN });
+      // Saving one whose upload Mux can't be asked about
+      const save = await owner.agent.post(`/api/maps/${map.id}/videos`).send({ ticket: started.ticket });
+      expect(save.status).toBe(502);
+      expect(save.body).toEqual({ status: 'error', message: PLAIN });
+      expect(JSON.stringify([start.body, save.body])).not.toMatch(/Mux|video\/v1|400/);
+    } finally {
+      globalThis.__fakeMux.refusing = null;
+    }
+    expect(await prisma.photo.count({ where: { mapId: map.id } })).toBe(before);
+    // The log has what Mux said, against the person, as an error
+    const where = { actorId: owner.user.id, domain: 'photos', action: 'service-error' };
+    await vi.waitFor(async () => {
+      if ((await prisma.appEvent.count({ where })) < 2) throw new Error('not logged yet');
+    }, { timeout: 10_000, interval: 50 });
+    const logged = await prisma.appEvent.findMany({ where, select: { level: true, statusCode: true, message: true } });
+    expect(logged).toEqual(
+      expect.arrayContaining([
+        { level: 'ERROR', statusCode: 502, message: 'Start video upload failed: Mux POST /video/v1/uploads failed (400)' },
+        { level: 'ERROR', statusCode: 502, message: expect.stringMatching(/^Save video failed: Mux GET \/video\/v1\/uploads\/\S+ failed \(400\)$/) },
+      ])
+    );
+    // Once Mux answers again, the same ticket saves it
+    globalThis.__fakeMuxUploaded(started.uploadUrl.split('/').pop());
+    expect((await owner.agent.post(`/api/maps/${map.id}/videos`).send({ ticket: started.ticket })).status).toBe(201);
   });
 
   it('have their own cap per country, counted in the storage too', async () => {

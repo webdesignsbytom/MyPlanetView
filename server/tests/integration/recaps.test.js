@@ -110,6 +110,9 @@ describe('year in travel', () => {
     // Rome to Milan (Malpensa), about 513 km (the trip's first stop, Italy alone, passed over: it has places there)
     expect(recap.tripDistanceKm).toBeGreaterThan(450);
     expect(recap.tripDistanceKm).toBeLessThan(540);
+    // The distance travelled, the statistics' rule kept to the year (2 Jan 2027): the flights and
+    // the leg not flown; the map has no home, so no legs from home and no places home and back
+    expect(recap.distanceKm).toBe(flown2025 + recap.tripDistanceKm);
   });
 
   it('a viewer never sees the hidden photo or moment', async () => {
@@ -127,7 +130,10 @@ describe('year in travel', () => {
   });
 
   it('another year has its own; an empty one is empty', async () => {
-    expect(data(await recapOf(owner, 2024)).recap).toMatchObject({ places: ['ES'], photos: 1, trips: [], flights: { count: 1, airports: 2, airlines: 0 }, oneShots: 1, tripDistanceKm: 0 });
+    const last = data(await recapOf(owner, 2024)).recap;
+    expect(last).toMatchObject({ places: ['ES'], photos: 1, trips: [], flights: { count: 1, airports: 2, airlines: 0 }, oneShots: 1, tripDistanceKm: 0 });
+    // Its one flight is its whole distance
+    expect(last.distanceKm).toBe(last.flights.distanceKm);
     expect(data(await recapOf(owner, 2001)).recap).toMatchObject({ places: [], photos: 0, countries: 0, flights: { count: 0, distanceKm: 0 }, oneShots: 0 });
   });
 

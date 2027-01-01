@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // Api
 import { continueTravelCopy } from '@/api/travelCopiesApi';
 // Utils
-import { fetchTravelCopies, keptTravelCopies, rememberTravelCopy } from '@/utils/travelCopies/travelCopyCache';
+import { fetchTravelCopies, forgetCopiedOnto, keptTravelCopies, rememberTravelCopy } from '@/utils/travelCopies/travelCopyCache';
 
 // A wait between runs when one made no progress (another run is copying it)
 const IDLE_WAIT_MS = 2000;
@@ -67,6 +67,8 @@ export default function useMapTravelCopies(mapId, { enabled = true } = {}) {
             const before = current.progress.done;
             current = (await continueTravelCopy(current.id)).request;
             if (!current) break;
+            // What it copied shows on the map it copies onto (finding 31), even after this page has gone
+            forgetCopiedOnto(current);
             if (alive.current) put(current);
             if (current.status === 'APPROVED' && current.progress.done === before) await wait(IDLE_WAIT_MS);
           }

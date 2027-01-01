@@ -122,6 +122,9 @@ function AccountTwoStepSection() {
   const onPassword = async (event) => {
     event.preventDefault();
     if (!password) {
+      // A field's error, or an edit, clears what the last try came to (2 Jan 2027, the browser
+      // test run's finding 43: an old message stayed beside a new error)
+      setAlert(CLEAR);
       setFieldError('Enter your password.');
       passwordRef.current?.focus();
       return;
@@ -169,6 +172,7 @@ function AccountTwoStepSection() {
     event.preventDefault();
     const typed = code.replace(/\s/g, '');
     if (!typed) {
+      setAlert(CLEAR);
       setFieldError(`Enter the ${TWO_STEP_CODE_LENGTH}-digit code your app shows.`);
       codeRef.current?.focus();
       return;
@@ -261,6 +265,7 @@ function AccountTwoStepSection() {
                 onChange={(event) => {
                   setPassword(event.target.value);
                   setFieldError('');
+                  setAlert(CLEAR);
                 }}
                 autoComplete='current-password'
                 required
@@ -313,6 +318,7 @@ function AccountTwoStepSection() {
                     onChange={(event) => {
                       setCode(event.target.value);
                       setFieldError('');
+                      setAlert(CLEAR);
                     }}
                     inputMode='numeric'
                     autoComplete='one-time-code'

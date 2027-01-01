@@ -20,8 +20,11 @@ const ALREADY = /imported already/i;
  * (its reply's). `onProgress(progress)` after each step. Resolves the final progress:
  * `{ stage: 'done', trips, tripsNew, photos, photosTotal, already, full, failed, stories,
  * storiesTotal, failures }`; rejects with an AbortError when `signal` stops it.
+ * `onTripIds(ids)`: the map's trip ids this run adds to, as it learns them (those imported before,
+ * then each batch's), so the page can forget their kept lists even after a stop (1 Jan 2027, the
+ * browser test run's finding 31: changes away from the map page didn't show there).
  */
-export async function runPolarstepsImport({ mapId, trips, withPhotos = true, withStories = true, uploadRules = null, onProgress, signal }) {
+export async function runPolarstepsImport({ mapId, trips, withPhotos = true, withStories = true, uploadRules = null, onProgress, onTripIds, signal }) {
   const holders = (trip) => [...trip.steps, trip.loose];
   const progress = {
     stage: 'trips',
@@ -59,6 +62,8 @@ export async function runPolarstepsImport({ mapId, trips, withPhotos = true, wit
 
   // The trips, with their stops
   const tripIds = new Map((done.trips ?? []).map((trip) => [trip.key, trip.tripId]));
+  const tellTripIds = () => onTripIds?.([...new Set(tripIds.values())].filter(Boolean));
+  tellTripIds();
   for (let i = 0; i < trips.length; i += TRIPS_PER_REQUEST) {
     const batch = trips.slice(i, i + TRIPS_PER_REQUEST);
     const answer = await patiently(() => importTrips(mapId, batch.map(tripPayload)));
@@ -66,6 +71,7 @@ export async function runPolarstepsImport({ mapId, trips, withPhotos = true, wit
       tripIds.set(row.key, row.tripId);
       if (row.created) progress.tripsNew += 1;
     }
+    tellTripIds();
     progress.trips += batch.length;
     report();
   }

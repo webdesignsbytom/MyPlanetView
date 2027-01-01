@@ -106,6 +106,7 @@ import { distanceUnitFor } from '@/utils/map/distanceUnits';
 import { MAP_PHOTOS, UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
 import { forgetMapLists, myMaps, sharedTrips as sharedTripList } from '@/utils/map/mapListCache';
 import { forgetLastMap } from '@/utils/map/lastMap';
+import { inTransferGrace } from '@/utils/map/mapGrace';
 import { countryListsOf, countryMomentFilters, countryPhotoFilters, preloadCountryLists } from '@/utils/map/preloadCountryLists';
 import { ROOMY_PANELS } from '@/utils/map/panelLoading';
 import { preloadSharing } from '@/utils/sharing/sharingCache';
@@ -355,7 +356,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // title; a map handed to its owner without a free slot is in a grace period
   const uploadRules = shareCode ? null : map.uploadRules || null;
   const mapLocked = !shareCode && Boolean(map.locked);
-  const inGrace = !shareCode && !mapLocked && Boolean(map.graceUntil) && new Date(map.graceUntil).getTime() > Date.now();
+  const inGrace = !shareCode && !mapLocked && inTransferGrace(map);
   const planBanner = mapLocked || (inGrace && isOwner);
   const [payingForMap, setPayingForMap] = useState(false);
   // A share card being made (the stats panel's "Share a picture of my map"): its options
@@ -1857,7 +1858,12 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       data-share-link={shareCode ? '' : undefined}
       // The Christmas map: which places wear the paper (index.css; the map's switch round)
       data-christmas={christmas ? christmasWrap(map) : undefined}
-      className='relative h-dvh w-full overflow-hidden bg-map-sea text-map-ink'
+      // Clipped, never scrollable (1 Jan 2027, the browser test run's finding 24: with Badges &
+      // Goals open after adding a goal, the browser had scrolled this hidden-overflow box 12 px to
+      // bring something into view, leaving a strip of sea along the bottom). overflow: clip can't
+      // be scrolled by focus, scrollIntoView or a script, and shows no scrollbar; flow-root keeps
+      // the new formatting context overflow: hidden gave it, so nothing inside moves
+      className='relative flow-root h-dvh w-full overflow-clip bg-map-sea text-map-ink'
     >
       <MapDesignStyle design={design} preview={designPreview} visited={shownVisited} visitedPreview={shownVisitedPreview} />
       {/* Black and white (a map style): everything here in greys (data-mono-map in index.css):

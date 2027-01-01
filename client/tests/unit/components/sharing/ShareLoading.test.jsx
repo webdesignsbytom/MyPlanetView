@@ -62,6 +62,23 @@ describe('ShareLoading', () => {
     }
   });
 
+  // 1 Jan 2027, the browser test run's finding 39: as tall as the dialog will be, whose leaving
+  // is only for someone on the trip itself
+  it('lays out leaving as the dialog will: the button on the trip, the map’s line through it, else nothing', () => {
+    render(<ShareLoading id='t1' name='X' role='VIEWER' resource='trips' onClose={() => {}} />);
+    expect(unseen().textContent).toContain('Remove me from this trip');
+    cleanup();
+
+    render(<ShareLoading id='t1' name='X' role='VIEWER' resource='trips' canLeave={false} throughMap='Riley’s travels' onClose={() => {}} />);
+    expect(unseen().textContent).not.toContain('Remove me from this trip');
+    expect(unseen().querySelector('[data-share-through-map]').textContent).toContain('“Riley’s travels”');
+    cleanup();
+
+    render(<ShareLoading id='t1' name='X' role='VIEWER' resource='trips' canLeave={false} onClose={() => {}} />);
+    expect(unseen().textContent).not.toContain('Remove me from this trip');
+    expect(unseen().querySelector('[data-share-through-map]')).toBeNull();
+  });
+
   it('takes the link setting kept from an earlier opening this visit', () => {
     remember(sharingKey('maps', 'm9'), { linkAccess: 'ANYONE_WITH_LINK' });
     render(<ShareLoading id='m9' name='X' role='OWNER' resource='maps' onClose={() => {}} />);

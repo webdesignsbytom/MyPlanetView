@@ -36,7 +36,8 @@ import { loadMapPlan } from '../services/travel/plans.js';
 import { countPhotosInCountry, createPhotoInDB, findPhotoById, findPhotoDetail } from '../domain/photos.js';
 import { countryNameOf, parseOptionalCountry } from './helpers/countries.js';
 import { placeOnMap } from '../utils/ukNations.js';
-import { badRequest, conflict, denyUnless, forbidden, handler, loadUploadTarget, notFound } from './helpers/travel.js';
+import { badRequest, conflict, denyUnless, forbidden, handler, loadUploadTarget, notFound, reply } from './helpers/travel.js';
+import { ServiceErrorEvent } from '../event/errorUtils.js';
 import { photoDetailView } from './helpers/views.js';
 import { HOUR_MS } from '../utils/time.js';
 import { signingSecret } from '../utils/signingSecret.js';
@@ -48,6 +49,9 @@ export const VIDEO_UPLOAD_MESSAGES = Object.freeze({
   ticket: 'That upload has expired or wasn’t started here. Start it again.',
   notArrived: 'The video hasn’t finished uploading yet.',
   failed: 'That video couldn’t be read. Try another file.',
+  // Mux failed or refused (2 Jan 2027, the browser test run's finding 50: the upload box showed
+  // "Mux POST /video/v1/uploads failed (400)"): Mux's own words go in the log only
+  unavailable: 'That video couldn’t be uploaded. Please try again later.',
 });
 
 const ticketSecret = () => signingSecret('');
@@ -100,6 +104,19 @@ async function finishedUpload(uploadId) {
   return upload;
 }
 
+/**
+ * `ask()`'s answer from Mux; when Mux fails, a 502 with the plain `unavailable` message (Mux's own
+ * words, its API path and status, kept for the log alone; finding 50) and null.
+ */
+async function fromMux(req, res, label, ask) {
+  try {
+    return await ask();
+  } catch (err) {
+    reply(res, new ServiceErrorEvent(req.user, D, VIDEO_UPLOAD_MESSAGES.unavailable, `${label} failed: ${err?.message}`));
+    return null;
+  }
+}
+
 const videoLimits = async (planId, countryCode) => ({
   planId,
   kind: 'VIDEO',
@@ -141,11 +158,15 @@ export const startVideoUploadHandler = handler(D, 'Start video upload', async (r
   const photoId = crypto.randomUUID();
   const expiresAt = new Date(Date.now() + VIDEO_UPLOAD_HOURS * HOUR_MS);
   // Mux's video carries the photo id, for anyone looking at the account
-  const { uploadId, uploadUrl } = await createDirectUpload({
-    passthrough: photoId,
-    corsOrigin: uploadOrigin(req),
-    timeoutS: VIDEO_UPLOAD_HOURS * 60 * 60,
-  });
+  const upload = await fromMux(req, res, 'Start video upload', () =>
+    createDirectUpload({
+      passthrough: photoId,
+      corsOrigin: uploadOrigin(req),
+      timeoutS: VIDEO_UPLOAD_HOURS * 60 * 60,
+    })
+  );
+  if (!upload) return undefined;
+  const { uploadId, uploadUrl } = upload;
   const ticket = signUploadTicket(
     { photoId, uploadId, mapId: target.map.id, tripId, userId: req.user.id, bytes: body.bytes, durationS: body.durationS },
     { secret: ticketSecret(), expiresAt }
@@ -171,13 +192,18 @@ export const saveVideoHandler = handler(D, 'Save video', async (req, res) => {
   const takenAt = parseDateTime(body.takenAt);
   if (!takenAt.ok) return badRequest(req, res, D, EVENT_MESSAGES.invalidDate);
 
-  const upload = await finishedUpload(ticket.uploadId);
+  // The upload, and its video once Mux has made one (an upload that failed, was cancelled or timed
+  // out has none)
+  const muxAnswer = await fromMux(req, res, 'Save video', async () => {
+    const found = await finishedUpload(ticket.uploadId);
+    return { upload: found, video: found?.asset_id ? await getAsset(found.asset_id) : null };
+  });
+  if (!muxAnswer) return undefined;
+  const { upload, video } = muxAnswer;
   if (!upload) return badRequest(req, res, D, VIDEO_UPLOAD_MESSAGES.notArrived);
   // Mux hasn't taken the file yet: 409 with `waiting`, so the browser asks again with the same
   // ticket, not sending the whole video again (1 Jan 2027)
   if (upload.status === 'waiting') return conflict(req, res, D, VIDEO_UPLOAD_MESSAGES.notArrived, { waiting: true });
-  // An upload that failed, was cancelled or timed out has no video
-  const video = upload.asset_id ? await getAsset(upload.asset_id) : null;
   if (!video) return badRequest(req, res, D, VIDEO_UPLOAD_MESSAGES.failed);
   const playbackId = signedPlaybackIdOf(video);
   if (videoTooLong(video) || videoStateFrom(video) === 'FAILED' || !playbackId) {

@@ -58,6 +58,17 @@ export function recapSlides(recap, { advert = false } = {}) {
   return slides;
 }
 
+// Our advert is a slide to move through but not one of the year's own, so it has no number and
+// isn't counted: the cover's "Coming up" and each slide's "n of N" run with no gap (2 Jan 2027, the
+// browser test run's finding 28: 2026's list went 2, 3, 4, 6, the advert taking 5)
+const ownSlides = (slides) => slides.filter((kind) => kind !== 'advert');
+
+/** The slide at `index`'s number among the year's own (the cover 1), or null for our advert. */
+export const recapSlideNumber = (slides, index) => (slides[index] === undefined || slides[index] === 'advert' ? null : ownSlides(slides.slice(0, index + 1)).length);
+
+/** How many of the year's own slides there are, our advert left out. */
+export const recapSlideCount = (slides) => ownSlides(slides).length;
+
 /**
  * The year's share card (drawShareCard's options): its places coloured in (in `design`'s
  * colours: the design the map is shown in, or null), three numbers. `closeUp` (24 Nov 2026,

@@ -154,6 +154,9 @@ export const findTripDetail = async (tripId) => {
         landmarkId: true,
         landmark: { select: { name: true } },
         placeName: true,
+        // The exact spot (an imported step's, 2 Jan 2027): sent to editors only (tripDetailView)
+        latitude: true,
+        longitude: true,
         arriveOn: true,
         leaveOn: true,
         notes: true,

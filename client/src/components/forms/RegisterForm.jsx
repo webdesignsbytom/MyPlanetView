@@ -23,7 +23,7 @@ import { useLocation } from 'react-router-dom';
 import useNavigateToPage from '@/hooks/useNavigateToPage';
 import usePromoCodeCheck from '@/hooks/usePromoCodeCheck';
 // Regex
-import { PASSWORD_REGEX, PASSWORD_RULE } from '@/utils/regex/regex';
+import { PASSWORD_RULE, confirmPasswordProblem, passwordProblem } from '@/utils/regex/regex';
 // Utils
 import {
   PROMO_CODE_INVALID,
@@ -89,12 +89,6 @@ function RegisterForm() {
     if (code) setRegisterFormData((prev) => (prev.promoCode ? prev : { ...prev, promoCode: code }));
   }, [search]);
 
-  const isPasswordValid = PASSWORD_REGEX.test(registerFormData.password);
-  const isConfirmValid =
-    registerFormData.confirmPassword.length > 0 &&
-    registerFormData.confirmPassword === registerFormData.password &&
-    PASSWORD_REGEX.test(registerFormData.confirmPassword);
-
   useEffect(() => {
     if (registerError) {
       if (!registerFormData.username && usernameRef.current) {
@@ -127,16 +121,14 @@ function RegisterForm() {
     setRegistrationInProgress(true);
     setRegisterError(null);
 
-    if (!isPasswordValid) {
-      setRegisterError(PASSWORD_RULE);
-      setRegistrationInProgress(false);
-      return;
-    }
-
-    if (!isConfirmValid) {
-      setRegisterError(
-        'Passwords do not match or fail requirements. Please re-enter them.'
-      );
+    // Each password mistake in its own words: the rule it breaks, then an empty or different
+    // copy (2 Jan 2027, the browser test run's finding 2: both were "Passwords do not match or
+    // fail requirements")
+    const passwordError =
+      passwordProblem(registerFormData.password) ||
+      confirmPasswordProblem(registerFormData.password, registerFormData.confirmPassword);
+    if (passwordError) {
+      setRegisterError(passwordError);
       setRegistrationInProgress(false);
       return;
     }

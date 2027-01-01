@@ -32,6 +32,11 @@ describe('MaintenancePage', () => {
     expect(sign.textContent).toBe('Maintenancein progress');
     const path = sign.querySelector('[data-flight-path]');
     expect(path.dataset.flightPath).toBe('parked');
+    expect(sign.hasAttribute('data-keep-navy')).toBe(true);
+    // "Maintenance" can't wrap: the pictogram sits over the words below a 386px screen, beside them from it
+    const row = sign.querySelector('[data-sign-row]').className.split(/\s+/);
+    expect(row).toContain('min-[386px]:grid-cols-[auto_auto]');
+    expect(row).not.toContain('grid-cols-[auto_auto]');
     // Parked: the plane doesn't move
     expect(path.querySelector('[class*="animate-"]')).toBeNull();
     // In the middle of the screen, as the error screens

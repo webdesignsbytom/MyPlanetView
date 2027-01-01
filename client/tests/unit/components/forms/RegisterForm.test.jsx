@@ -8,7 +8,7 @@ import FormAlert from '@/components/forms/FormAlert';
 import { AuthContext } from '@/auth/AuthContext';
 import usePromoCodeCheck from '@/hooks/usePromoCodeCheck';
 import { forgetMapLists } from '@/utils/map/mapListCache';
-import { PASSWORD_RULE } from '@/utils/regex/regex';
+import { PASSWORD_CONFIRM_MISSING, PASSWORD_MISMATCH, PASSWORD_RULE } from '@/utils/regex/regex';
 import { PROMO_CODE_INVALID, promoOfferText } from '@/utils/plans/promoCodes';
 import { PRIVACY_POLICIES_PAGE_URL, WELCOME_PLAN_PAGE_URL, mapPath, tripPath } from '@/utils/constants/routes';
 import { OFFER_EMAILS_SIGN_UP_LABEL } from '@/utils/account/offerEmails';
@@ -77,20 +77,44 @@ describe('RegisterForm', { timeout: 20000 }, () => {
     expect(button.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('refuses a weak password with the one wording of the rule, sending nothing', async () => {
+  // 2 Jan 2027, the browser test run's finding 2: each password mistake in its own words, the
+  // rule's wording for the rule it breaks, never "do not match or fail requirements"
+  it('refuses a weak password by the rules it breaks, in the rule’s words, sending nothing', async () => {
     const { field, register } = open();
     fill(field, { password: 'short' });
     await submit();
-    expect(alertText()).toBe(PASSWORD_RULE);
+    expect(alertText()).toBe(
+      'Your password is too short: use 8 to 128 characters. It needs an uppercase letter, a number and a special character.',
+    );
     expect(register).not.toHaveBeenCalled();
     expect(field('password').getAttribute('aria-invalid')).toBe('true');
   });
 
-  it('refuses passwords that don’t match', async () => {
+  it('says what a matching but weak password lacks, not that they don’t match', async () => {
+    const { field, register } = open();
+    fill(field, { password: 'travel1!go' });
+    await submit();
+    expect(alertText()).toBe('Your password needs an uppercase letter.');
+    fill(field, { password: 'Travel/go1', terms: false });
+    await submit();
+    expect(alertText()).toBe('Your password needs a special character. It can’t use / \\ " or \'.');
+    expect(register).not.toHaveBeenCalled();
+  });
+
+  it('refuses passwords that don’t match, saying just that', async () => {
     const { field, register } = open();
     fill(field, { confirm: 'Travel1!gone' });
     await submit();
-    expect(alertText()).toBe('Passwords do not match or fail requirements. Please re-enter them.');
+    expect(alertText()).toBe(PASSWORD_MISMATCH);
+    expect(register).not.toHaveBeenCalled();
+  });
+
+  it('asks for the copy when it’s empty, focusing it', async () => {
+    const { field, register } = open();
+    fill(field, { confirm: '' });
+    await submit();
+    expect(alertText()).toBe(PASSWORD_CONFIRM_MISSING);
+    await waitFor(() => expect(document.activeElement).toBe(field('confirmPassword')));
     expect(register).not.toHaveBeenCalled();
   });
 

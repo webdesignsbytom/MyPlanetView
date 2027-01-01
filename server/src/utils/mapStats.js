@@ -20,6 +20,7 @@ import { unMembersVisited } from './unMembers.js';
  * @param {Map<string, { latitude: number, longitude: number }>} input.positions each place's
  *   pin, for the distances (utils/travelStats.js)
  * @param {string|null} input.homeCountryCode the map's home (travelStats.js homeOf)
+ * @param {object[]} input.flights the flight log, for the distance (utils/tripDistance.js)
  * @param {{ whole: number, splitUk: number }} input.worldTotals how many countries the world has
  * @param {boolean} input.showBirthDates the caller may see the travellers' dates of birth (the
  *   map's editors): each traveller's `lifeAwayShare` comes too
@@ -36,6 +37,7 @@ export function buildMapStats({
   splitUk = false,
   positions = new Map(),
   homeCountryCode = null,
+  flights = [],
   worldTotals = null,
   showBirthDates = false,
   today = new Date(),
@@ -78,6 +80,6 @@ export function buildMapStats({
     countriesInWorld: worldTotals ? (splitUk ? worldTotals.splitUk : worldTotals.whole) : null,
     // Collector's counts (24 Nov 2026): the UN's 193 member states been to (utils/unMembers.js)
     unCountries: unMembersVisited(counted).length,
-    ...travelExtras({ completedTrips, visitedCodes: counted, positions, homeCountryCode }),
+    ...travelExtras({ completedTrips, visitedCodes: counted, positions, homeCountryCode, flights }),
   };
 }

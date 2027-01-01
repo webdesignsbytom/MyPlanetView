@@ -88,8 +88,24 @@ describe('RecapSlide', () => {
       const rows = [...container.querySelectorAll('[data-recap-go]')];
       expect(rows.map((row) => row.dataset.recapGo)).toEqual(['places', 'photos', 'stamps', 'trips', 'stats', 'share']);
       expect(container.textContent).toContain('in six slides.');
+      // Numbered with no gap, the advert's place not counted (2 Jan 2027, the browser test run's
+      // finding 28: they went 2 to 6, then 8)
+      expect(rows.map((row) => row.lastElementChild.textContent)).toEqual(['2', '3', '4', '5', '6', '7']);
       fireEvent.click(rows.at(-1).querySelector('button') || rows.at(-1));
       expect(onGo).toHaveBeenCalledWith(7);
+    });
+
+    // 2 Jan 2027, the browser test run's finding 28: 2026's list went 2, 3, 4, 6
+    it('numbers a short year’s slides with no gap where the advert comes', () => {
+      const onGo = vi.fn();
+      const { container } = cover({ slides: ['cover', 'places', 'photos', 'stamps', 'advert', 'share'], onGo });
+      const rows = [...container.querySelectorAll('[data-recap-go]')];
+      expect(rows.map((row) => row.dataset.recapGo)).toEqual(['places', 'photos', 'stamps', 'share']);
+      expect(rows.map((row) => row.lastElementChild.textContent)).toEqual(['2', '3', '4', '5']);
+      expect(container.textContent).toContain('in four slides.');
+      // The share card's row still goes to its own place, past the advert
+      fireEvent.click(rows.at(-1));
+      expect(onGo).toHaveBeenCalledWith(5);
     });
 
     it('lists the slides to come with their words, a picture each, and goes to the one pressed', () => {
@@ -417,10 +433,14 @@ describe('YearRecapDialog', () => {
     open({ adEvery: 12 });
     await waitFor(() => expect(stage()).toBeTruthy());
     expect(useGalleryOffers.mock.lastCall[0]).toMatchObject({ every: 12, slotKey: 'map:map-1:year', placement: 'SLIDESHOW', mapId: 'map-1', fill: true });
-    expect(stage().getAttribute('aria-label')).toBe('1 of 8');
+    // The advert isn't counted in "n of N", nor given a number (2 Jan 2027, the browser test run's finding 28)
+    expect(stage().getAttribute('aria-label')).toBe('1 of 7');
+    // The cover's contents: the year's own six after it, numbered 2 to 7 with no gap
+    const numbers = [...stage().querySelectorAll('[data-recap-go]')].map((row) => row.lastElementChild.textContent);
+    expect(numbers).toEqual(['2', '3', '4', '5', '6', '7']);
     for (let i = 0; i < 6; i++) fireEvent.click(screen.getByText('Next'));
     expect(stage().getAttribute('data-recap-slide-kind')).toBe('advert');
-    expect(stage().getAttribute('aria-label')).toBe('7 of 8');
+    expect(stage().getAttribute('aria-label')).toBe('Advert');
     expect(stage().querySelector('[data-recap-advert] [data-recap-offer]').getAttribute('data-recap-offer')).toBe('gift');
     // No paper box round it: it fills the stage, whose room it takes (never its content's: on a phone
     // Back and Next stay in sight), at least a strip's height on a phone on its side
@@ -428,11 +448,15 @@ describe('YearRecapDialog', () => {
     const room = document.querySelector('[data-recap-stage]').className.split(' ');
     expect(room).toEqual(expect.arrayContaining(['min-h-0', 'content-stretch', 'phone:min-h-[14.5rem]!']));
     expect(stage().querySelector('[data-recap-advert]').className).toContain('[contain:size]');
+    // A travel offer in its middle, as the slideshow's stage has it (2 Jan 2027, finding 28: it sat in the top left)
+    expect(stage().querySelector('[data-recap-advert]').className).toContain('place-items-center-safe');
     expect(stage().className).toContain('grid-rows-[minmax(0,1fr)]');
     // It takes the focus a slide's heading would
     expect(document.activeElement).toBe(stage().querySelector('[data-recap-advert]'));
     fireEvent.click(screen.getByText('Next'));
     expect(stage().getAttribute('data-recap-slide-kind')).toBe('share');
+    // The share card is the year's seventh, the advert before it not counted
+    expect(stage().getAttribute('aria-label')).toBe('7 of 7');
     useGalleryOffers.mockReturnValue(null);
   });
 

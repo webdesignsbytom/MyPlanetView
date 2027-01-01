@@ -217,6 +217,28 @@ describe('a trip-only editor', () => {
     expect(await prisma.trip.findUnique({ where: { id: trip.id } })).not.toBeNull();
   });
 
+  // 1 Jan 2027, the browser test run's finding 39: a viewer of the map who isn't on the trip was
+  // offered "Remove me from this trip", which answered "That person doesn't have access"
+  it('says who can leave the trip: only someone on it themselves, not through the map', async () => {
+    const canLeave = async (who) => data(await who.agent.get(`/api/trips/${trip.id}`)).trip.canLeave;
+    expect(await canLeave(guest)).toBe(true);
+    // On the map and the trip
+    expect(await canLeave(mapViewer)).toBe(true);
+    expect(await canLeave(mapEditor)).toBe(false);
+    expect(await canLeave(owner)).toBe(false);
+    // The trip's other replies say it too
+    expect(data(await guest.agent.patch(`/api/trips/${trip.id}`).send({ description: 'Coast first, then the islands' })).trip.canLeave).toBe(true);
+    expect(data(await mapEditor.agent.patch(`/api/trips/${trip.id}`).send({ description: 'Coast first' })).trip.canLeave).toBe(false);
+    // Leaving through the map alone is still refused as before: the server's rules are unchanged
+    const refused = await mapEditor.agent.delete(`/api/trips/${trip.id}/members/${mapEditor.user.id}`);
+    expect(refused.status).toBe(404);
+    // Off the trip, still on the map: it shows through the map, with nothing to leave
+    expect((await mapViewer.agent.delete(`/api/trips/${trip.id}/members/${mapViewer.user.id}`)).status).toBe(200);
+    expect(data(await mapViewer.agent.get(`/api/trips/${trip.id}`)).trip).toMatchObject({ role: 'VIEWER', canLeave: false, canOpenMap: true });
+    // Nothing about anyone else: the reply has no one's membership but the caller's
+    expect(JSON.stringify(data(await mapViewer.agent.get(`/api/trips/${trip.id}`)).trip)).not.toContain(guest.user.id);
+  });
+
   it("lets the map's editors and owner delete it", async () => {
     expect(data(await owner.agent.get(`/api/trips/${trip.id}`)).trip.canDelete).toBe(true);
     expect(data(await mapEditor.agent.get(`/api/trips/${trip.id}`)).trip.canDelete).toBe(true);

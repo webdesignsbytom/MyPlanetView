@@ -8,6 +8,7 @@ import { DistanceUnitProvider } from '@/hooks/useDistanceUnit';
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { loadedAirports } from '@/utils/flights/airports';
 import { keptFlightLog, preloadFlightLog } from '@/utils/flights/flightLogCache';
+import { AIRPORT_DATA } from '@/utils/flights/airportData';
 
 vi.mock('@/api/flightsApi', () => ({ getMapFlights: vi.fn(), addFlights: vi.fn(), deleteFlight: vi.fn() }));
 vi.mock('@/api/travelApi', () => ({ createTrip: vi.fn(), createStop: vi.fn() }));
@@ -15,6 +16,8 @@ const AIRPORTS = vi.hoisted(() => ({
   LHR: ['London Heathrow Airport', 'London', 'GB', 51.4707, -0.4599, 'XE'],
   JFK: ['John F. Kennedy International Airport', 'New York', 'US', 40.6394, -73.7793, null],
   FCO: ['Rome Fiumicino', 'Rome', 'IT', 41.8, 12.25, null],
+  // As the real data has it (checked below against airportData.js)
+  CDG: ['Charles de Gaulle International Airport', 'Paris', 'FR', 49.009, 2.5541, null],
 }));
 vi.mock('@/utils/flights/airports', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -355,8 +358,91 @@ describe('FlightLogDialog', () => {
     fireEvent.click(screen.getByLabelText('Stop adding flights'));
     getMapFlights.mockResolvedValue({ flights: [], totals: { flights: 0, distanceKm: 0, airports: [], airlines: 0, longest: null } });
     fireEvent.click(screen.getByLabelText('Delete the flight LHR to FCO, 2 Jul 2025'));
+    // It asks first (finding 19)
+    fireEvent.click(screen.getByText('Delete'));
     await waitFor(() => expect(deleteFlight).toHaveBeenCalledWith('f1'));
     // The log as it now is, kept for next time
     await waitFor(() => expect(keptFlightLog('m1').flights).toEqual([]));
+  });
+
+  // 2 Jan 2027, the browser test run's finding 19: the bin deleted a flight at once, where photos
+  // and bucket list things ask in the site's own box
+  it('asks in the site’s confirm box, in the middle of the screen, before a flight is deleted, and Cancel keeps it', async () => {
+    render(<FlightLogDialog mapId='m1' canEdit canAdd onClose={vi.fn()} />);
+    await screen.findByText('LHR → FCO · BA 548');
+    fireEvent.click(screen.getByLabelText('Delete the flight LHR to FCO, 2 Jul 2025'));
+    const confirm = screen.getByText('Delete this flight?').closest('[role="dialog"]');
+    expect(confirm.textContent).toContain('The flight LHR to FCO on 2 Jul 2025 will be deleted from your flight log. It can’t be brought back.');
+    // Over the log, in the page's body (ConfirmModal's portal), its Delete the red one
+    expect(confirm.parentElement.parentElement).toBe(document.body);
+    expect(screen.getByText('Delete').closest('button').className).toContain('btn-danger');
+    expect(deleteFlight).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(screen.queryByText('Delete this flight?')).toBeNull();
+    expect(deleteFlight).not.toHaveBeenCalled();
+    expect(screen.getByText('LHR → FCO · BA 548')).toBeTruthy();
+  });
+
+  it('once asked, deletes the flight, saying so in place of the last add’s line, and puts the focus on “Flights taken”', async () => {
+    createTrip.mockResolvedValue({ trip: { id: 'trip-new' } });
+    createStop.mockResolvedValue({});
+    addFlights.mockResolvedValue({ flights: [{ id: 'f2' }], skipped: 0 });
+    deleteFlight.mockResolvedValue({ deleted: true });
+    render(<FlightLogDialog mapId='m1' canEdit canAdd onSetVisit={vi.fn().mockResolvedValue({})} onChanged={vi.fn()} onClose={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add flights' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Paste its text' }));
+    fireEvent.change(screen.getByLabelText(/The barcode’s text/), { target: { value: IATA_PASS } });
+    fireEvent.click(screen.getByText('Read it'));
+    fireEvent.click(await screen.findByText('Save to my flight log'));
+    expect(await screen.findByText(/1 flight added/)).toBeTruthy();
+
+    getMapFlights.mockResolvedValue({ flights: [], totals: { flights: 0, distanceKm: 0, airports: [], airlines: 0, longest: null } });
+    fireEvent.click(screen.getByLabelText('Delete the flight LHR to FCO, 2 Jul 2025'));
+    fireEvent.click(screen.getByText('Delete'));
+    await waitFor(() => expect(deleteFlight).toHaveBeenCalledWith('f1'));
+    expect(await screen.findByText('The flight LHR to FCO was deleted.')).toBeTruthy();
+    expect(screen.queryByText(/1 flight added/)).toBeNull();
+    await waitFor(() => expect(document.activeElement?.closest('[data-flight-section="flights"] h3')).toBeTruthy());
+    expect(document.activeElement.textContent).toBe('Flights taken');
+  });
+
+  it('says why a delete failed, with no line left from the last add', async () => {
+    createTrip.mockResolvedValue({ trip: { id: 'trip-new' } });
+    createStop.mockResolvedValue({});
+    addFlights.mockResolvedValue({ flights: [{ id: 'f2' }], skipped: 0 });
+    deleteFlight.mockRejectedValue(Object.assign(new Error('nope'), { friendlyMessage: 'That flight wasn’t found.' }));
+    render(<FlightLogDialog mapId='m1' canEdit canAdd onSetVisit={vi.fn().mockResolvedValue({})} onChanged={vi.fn()} onClose={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add flights' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Paste its text' }));
+    fireEvent.change(screen.getByLabelText(/The barcode’s text/), { target: { value: IATA_PASS } });
+    fireEvent.click(screen.getByText('Read it'));
+    fireEvent.click(await screen.findByText('Save to my flight log'));
+    expect(await screen.findByText(/1 flight added/)).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText('Delete the flight LHR to FCO, 2 Jul 2025'));
+    fireEvent.click(screen.getByText('Delete'));
+    expect((await screen.findByText('That flight wasn’t found.')).className).toContain('alert-danger');
+    expect(screen.queryByText(/1 flight added/)).toBeNull();
+    expect(screen.getByText('LHR → FCO · BA 548')).toBeTruthy();
+  });
+
+  // 2 Jan 2027, the browser test run's finding 21: a flight to CDG suggested "Trip to Paris
+  // (Roissy-en-France, Val-d'Oise)", and its pass said "Paris (Roissy-en-France, Val-…"
+  it('names a flight’s trip and its pass for the airport’s city alone', async () => {
+    expect(AIRPORTS.CDG).toEqual(AIRPORT_DATA.CDG);
+    getMapFlights.mockResolvedValue({
+      flights: [{ id: 'f3', tripId: null, from: 'LHR', to: 'CDG', flownOn: '2025-09-01', carrier: null, flightNumber: null, distanceKm: 348, source: 'MANUAL' }],
+      totals: { flights: 1, distanceKm: 348, airports: ['CDG', 'LHR'], airlines: 0, longest: null },
+    });
+    render(<FlightLogDialog mapId='m1' canEdit canAdd onSetVisit={vi.fn()} onClose={vi.fn()} />);
+    await waitFor(() => expect(document.querySelector('[data-flight-route]')?.textContent).toMatch(/CDGParis$/));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add flights' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Type a flight in' }));
+    fireEvent.change(screen.getByLabelText('From (airport code)'), { target: { value: 'lhr' } });
+    fireEvent.change(screen.getByLabelText('To (airport code)'), { target: { value: 'cdg' } });
+    fireEvent.change(screen.getByLabelText('Day'), { target: { value: '2026-06-01' } });
+    fireEvent.click(screen.getByText('Add this flight'));
+    await waitFor(() => expect(screen.getByLabelText('Its title').value).toBe('Trip to Paris'));
+    expect(document.querySelector('[data-flight-leg]').textContent).toMatch(/London \(LHR\) to Paris \(CDG\)/);
   });
 });

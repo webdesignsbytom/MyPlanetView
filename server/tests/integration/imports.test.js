@@ -95,6 +95,91 @@ describe('importing from Polarsteps', () => {
     });
   });
 
+  // 1 Jan 2027, the browser test run's finding 36: the distance travelled stayed put after
+  // "Portugal by train" (Lisbon, then Porto) came in, both stops on Portugal's pin
+  it('counts an imported trip’s leg between its towns in the distance travelled; a planned one adds nothing', async () => {
+    const distance = async () => data(await owner.agent.get(`/api/maps/${map.id}/stats`)).stats.distanceKm;
+    const before = await distance();
+    const byTrain = {
+      key: 'polarsteps:trip:20230501',
+      title: 'Portugal by train',
+      status: 'COMPLETED',
+      startDate: '2023-05-01',
+      endDate: '2023-05-06',
+      stops: [
+        { countryCode: 'PT', placeName: 'Lisbon', arriveOn: '2023-05-01', latitude: 38.7223, longitude: -9.1393 },
+        { countryCode: 'PT', placeName: 'Porto', arriveOn: '2023-05-04', latitude: 41.1579, longitude: -8.6291 },
+      ],
+    };
+    expect((await importTrips(owner, [byTrain])).status).toBe(201);
+    // The map has no home, so the trip's leg alone: Lisbon to Porto is about 275 km
+    const after = await distance();
+    expect(after - before).toBeGreaterThan(250);
+    expect(after - before).toBeLessThan(300);
+
+    // A trip still to come isn't travelled yet
+    const planned = { ...byTrain, key: 'polarsteps:trip:20270601', title: 'Spain next summer', status: 'PLANNED', startDate: '2027-06-01', endDate: '2027-06-10' };
+    planned.stops = [
+      { countryCode: 'ES', placeName: 'Madrid', arriveOn: '2027-06-01' },
+      { countryCode: 'ES', placeName: 'Barcelona', arriveOn: '2027-06-05' },
+    ];
+    expect((await importTrips(owner, [planned])).status).toBe(201);
+    expect(await distance()).toBe(after);
+  });
+
+  // 2 Jan 2027, the user: "yes keep the exact spot for imported stops". Sintra is no town the
+  // site knows (no capital, no airport): without its spot it would count nothing
+  it('keeps each step’s exact spot, counts the distance from it, and sends it to editors only', async () => {
+    const distance = async () => data(await owner.agent.get(`/api/maps/${map.id}/stats`)).stats.distanceKm;
+    const before = await distance();
+    const LISBON = { latitude: 38.7223, longitude: -9.1393 };
+    const SINTRA = { latitude: 38.7975, longitude: -9.3904 };
+    const dayOut = {
+      key: 'polarsteps:trip:20240301',
+      title: 'Sintra day out',
+      status: 'COMPLETED',
+      startDate: '2024-03-01',
+      endDate: '2024-03-01',
+      stops: [
+        { countryCode: 'PT', placeName: 'Lisbon', arriveOn: '2024-03-01', ...LISBON },
+        { countryCode: 'PT', placeName: 'Sintra', arriveOn: '2024-03-01', ...SINTRA },
+        // Half a spot is no spot
+        { countryCode: 'PT', placeName: 'Cascais', arriveOn: '2024-03-01', latitude: 38.6979 },
+      ],
+    };
+    const res = await importTrips(owner, [dayOut]);
+    expect(res.status).toBe(201);
+    const dayOutId = data(res).trips[0].tripId;
+
+    const rows = await prisma.tripStop.findMany({ where: { tripId: dayOutId }, orderBy: { position: 'asc' }, select: { placeName: true, latitude: true, longitude: true } });
+    expect(rows).toEqual([
+      { placeName: 'Lisbon', ...LISBON },
+      { placeName: 'Sintra', ...SINTRA },
+      { placeName: 'Cascais', latitude: null, longitude: null },
+    ]);
+
+    // No home: Lisbon to Sintra, spot to spot (about 23 km); Cascais, with no spot and no town of
+    // that name, is passed over. The total is rounded, so within a kilometre
+    const { distanceKm } = await import('../../src/utils/distance.js');
+    const leg = distanceKm(LISBON, SINTRA);
+    expect(leg).toBeGreaterThan(20);
+    expect(Math.abs((await distance()) - before - leg)).toBeLessThanOrEqual(1);
+
+    // GPS, as a photo's location: the owner gets it, a viewer never does, not even as null
+    const stopsFor = async (who) => data(await who.agent.get(`/api/trips/${dayOutId}`)).trip.stops;
+    expect((await stopsFor(owner)).map((s) => [s.placeName, s.latitude, s.longitude])).toEqual([
+      ['Lisbon', LISBON.latitude, LISBON.longitude],
+      ['Sintra', SINTRA.latitude, SINTRA.longitude],
+      ['Cascais', null, null],
+    ]);
+    const seen = await stopsFor(viewer);
+    expect(seen.map((s) => s.placeName)).toEqual(['Lisbon', 'Sintra', 'Cascais']);
+    for (const s of seen) {
+      expect('latitude' in s).toBe(false);
+      expect('longitude' in s).toBe(false);
+    }
+  });
+
   it('is for editors: a viewer gets a 403, a stranger a 404, a bad import a 400', async () => {
     expect((await importTrips(viewer, [TRIP])).status).toBe(403);
     expect((await imported(viewer)).status).toBe(403);

@@ -6,11 +6,15 @@ import { streamConfig } from './streamConfig.js';
 
 const API = 'https://api.mux.com';
 
+// Mux's own status is `muxStatus`, never `status`: the controllers' handler() and the server's
+// last error handler pass a 4xx `status` on to the browser with its message, and so Mux's refusal
+// reached the upload box as "Mux POST /video/v1/uploads failed (400)" (2 Jan 2027, the browser test
+// run's finding 50). Its message, naming Mux and its API path, is for the server's log only.
 class StreamApiError extends Error {
-  constructor(message, status) {
+  constructor(message, muxStatus) {
     super(message);
     this.name = 'StreamApiError';
-    this.status = status;
+    this.muxStatus = muxStatus;
   }
 }
 

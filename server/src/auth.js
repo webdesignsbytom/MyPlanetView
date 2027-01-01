@@ -27,8 +27,8 @@ import { endCodelessEmailSignIn, forgetPasswordOnlySessions, guardTwoFactorEndpo
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
-  PASSWORD_RULES_MESSAGE,
   isValidPassword,
+  passwordProblem,
 } from './utils/passwordRules.js';
 import {
   sendUserChangeEmailConfirmation,
@@ -273,12 +273,13 @@ const beforeHook = createAuthMiddleware(async (ctx) => {
 
   // A new password follows the client's rules (utils/passwordRules.js). Only for
   // requests over HTTP: the seed's sign-ups (auth.api, no request) keep their
-  // simple test passwords. A missing password is left to better-auth (400).
+  // simple test passwords. A missing password is left to better-auth (400). The message says
+  // which rule it breaks, as the forms do (2 Jan 2027, the browser test run's finding 2).
   const passwordField = NEW_PASSWORD_FIELDS[ctx.path];
   if (passwordField && ctx.request) {
     const password = ctx.body?.[passwordField];
     if (typeof password === 'string' && !isValidPassword(password)) {
-      throw new APIError('BAD_REQUEST', { message: PASSWORD_RULES_MESSAGE });
+      throw new APIError('BAD_REQUEST', { message: passwordProblem(password) });
     }
   }
 

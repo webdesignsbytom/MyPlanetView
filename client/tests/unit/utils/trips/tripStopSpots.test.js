@@ -12,6 +12,16 @@ const LANDMARKS = [
 ];
 
 describe('stopSpot', () => {
+  it('puts a stop where it was exactly first, before its landmark; half a spot or a wrong one is passed over', () => {
+    // Sintra: an imported step's position (2 Jan 2027), sent to the trip's editors
+    const sintra = { countryCode: 'PT', landmarkId: 'cologne', placeName: 'Sintra', latitude: 38.7975, longitude: -9.3904 };
+    expect(stopSpot(sintra, LANDMARKS)).toEqual({ ...projectToMap(38.7975, -9.3904), exact: true });
+    expect(stopSpot({ ...sintra, longitude: null }, LANDMARKS)).toEqual({ x: 1030, y: 240, exact: true });
+    expect(stopSpot({ ...sintra, latitude: 120 }, LANDMARKS)).toEqual({ x: 1030, y: 240, exact: true });
+    // A viewer's stop comes without it: as before
+    expect(stopSpot({ countryCode: 'PT', landmarkId: 'cologne' }, LANDMARKS)).toEqual({ x: 1030, y: 240, exact: true });
+  });
+
   it('puts a stop at its landmark', () => {
     expect(stopSpot({ countryCode: 'DE', landmarkId: 'cologne', placeName: 'Cologne' }, LANDMARKS)).toEqual({ x: 1030, y: 240, exact: true });
   });

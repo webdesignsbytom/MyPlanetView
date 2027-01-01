@@ -1,8 +1,9 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import TripView from '@/components/trips/TripView';
+import { clearPanelCache, recall, remember } from '@/utils/data/panelCache';
 import TripMiniMap from '@/components/trips/TripMiniMap';
 import TripMoments from '@/components/trips/TripMoments';
 import TripPhotosSection from '@/components/trips/TripPhotosSection';
@@ -42,25 +43,47 @@ vi.mock('@/components/moments/MomentList', () => ({
   )),
 }));
 vi.mock('@/components/photos/PhotoViewer', () => ({
-  default: ({ photoId, canEdit, locked, list }) => (
-    <div data-photo-viewer={photoId} data-can-edit={String(Boolean(canEdit))} data-locked={String(Boolean(locked))} data-list={JSON.stringify(list)} />
+  default: ({ photoId, canEdit, locked, list, onChanged, onDeleted }) => (
+    <div data-photo-viewer={photoId} data-can-edit={String(Boolean(canEdit))} data-locked={String(Boolean(locked))} data-list={JSON.stringify(list)}>
+      {onChanged ? (
+        <button type='button' onClick={() => onChanged({ id: photoId, caption: 'Edited' })}>
+          Edit the photo
+        </button>
+      ) : null}
+      {onDeleted ? (
+        <button type='button' onClick={() => onDeleted(photoId)}>
+          Delete the photo
+        </button>
+      ) : null}
+    </div>
   ),
 }));
 vi.mock('@/components/photos/PrintDownload', () => ({ default: ({ scope }) => <div data-print-download={scope.tripId} /> }));
 vi.mock('@/components/shows/ShareShow', () => ({
   default: ({ mapId, source, defaultTitle }) => <div data-share-show={mapId} data-source={JSON.stringify(source)} data-title={defaultTitle} />,
 }));
-vi.mock('@/components/photos/PhotoUploader', () => ({ default: ({ tripId, defaultCountryCode }) => <div data-uploader={tripId} data-country={defaultCountryCode} /> }));
+vi.mock('@/components/photos/PhotoUploader', () => ({
+  default: ({ tripId, defaultCountryCode, onUploaded }) => (
+    <div data-uploader={tripId} data-country={defaultCountryCode}>
+      <button type='button' onClick={() => onUploaded?.({ id: 'p-new' })}>
+        Finish an upload
+      </button>
+    </div>
+  ),
+}));
 vi.mock('@/components/map/lazyMapPanels', () => ({
   Slideshow: ({ title, adEvery }) => <div data-slideshow={title} data-ad-every={adEvery} />,
-  ShareDialog: ({ resource, id }) => <div data-share-dialog={`${resource}:${id}`} />,
+  ShareDialog: ({ resource, id, canLeave, throughMap }) => <div data-share-dialog={`${resource}:${id}`} data-can-leave={String(canLeave)} data-through-map={throughMap ?? ''} />,
 }));
 vi.mock('@/components/offers/TravelDesk', () => ({ default: ({ countryCodes }) => <div data-travel-desk={countryCodes.join(',')} /> }));
 // TripView's own children are tested on their own; here, what it gives each
 vi.mock('@/components/trips/TripHeader', () => ({
-  default: ({ canEdit, locked, onShare, onDelete, tripsHref, travelDesk, myMaps }) => (
+  default: ({ canEdit, locked, onChanged, onShare, onDelete, tripsHref, travelDesk, myMaps }) => (
     <header data-trip-header data-can-edit={String(canEdit)} data-locked={String(locked)}>
       {myMaps}
+      <button type='button' onClick={() => onChanged({ title: 'Renamed' })}>
+        Save the header
+      </button>
       {tripsHref ? <span data-trips-href={tripsHref}>All trips</span> : null}
       {onShare ? (
         <button type='button' onClick={onShare}>
@@ -76,7 +99,15 @@ vi.mock('@/components/trips/TripHeader', () => ({
     </header>
   ),
 }));
-vi.mock('@/components/trips/TripStopList', () => ({ default: ({ canEdit }) => <div data-stop-list={String(canEdit)} /> }));
+vi.mock('@/components/trips/TripStopList', () => ({
+  default: ({ canEdit, onChanged }) => (
+    <div data-stop-list={String(canEdit)}>
+      <button type='button' onClick={() => onChanged({ stops: [] })}>
+        Save a stop
+      </button>
+    </div>
+  ),
+}));
 vi.mock('@/components/trips/TripMyMaps', () => ({ default: ({ locked }) => <div data-my-maps={String(locked)} /> }));
 vi.mock('@/components/trips/TripSeen', () => ({ default: ({ shareCode }) => <div data-trip-seen-stub={shareCode ?? ''} /> }));
 
@@ -464,6 +495,98 @@ describe('TripView', () => {
     view();
     fireEvent.click(screen.getByText('Share the trip'));
     await waitFor(() => expect(document.querySelector('[data-share-dialog="trips:t1"]')).toBeTruthy());
+  });
+
+  // 1 Jan 2027, the browser test run's finding 39: leaving the trip only for someone on it
+  // (the reply's canLeave); someone on its map alone is pointed to the map by its name
+  it('gives the share dialog whether you can leave the trip, else the map you see it through', async () => {
+    const shared = async (trip) => {
+      const { unmount } = view({ trip: { ...TRIP, role: 'VIEWER', mapName: 'Riley’s travels', ...trip } });
+      fireEvent.click(screen.getByText('Share the trip'));
+      await waitFor(() => expect(document.querySelector('[data-share-dialog="trips:t1"]')).toBeTruthy());
+      const dialog = document.querySelector('[data-share-dialog]');
+      const props = { canLeave: dialog.getAttribute('data-can-leave'), throughMap: dialog.getAttribute('data-through-map') };
+      unmount();
+      return props;
+    };
+    expect(await shared({ canLeave: false, canOpenMap: true })).toEqual({ canLeave: 'false', throughMap: 'Riley’s travels' });
+    expect(await shared({ canLeave: true, canOpenMap: true })).toEqual({ canLeave: 'true', throughMap: 'Riley’s travels' });
+    // On the trip alone: no map to point to
+    expect(await shared({ canLeave: true, canOpenMap: false })).toEqual({ canLeave: 'true', throughMap: '' });
+    // An older reply without it: no leaving offered
+    expect(await shared({ canOpenMap: true })).toEqual({ canLeave: 'false', throughMap: 'Riley’s travels' });
+  });
+
+  // 1 Jan 2027, the browser test run's finding 31: changes made away from the map page didn't show
+  // on it, from what it had kept of the map (utils/data/panelCache.js forgetMap)
+  describe('a change here drops what the map page kept of the trip’s map', () => {
+    const album = (mapId) => `photos:${JSON.stringify([mapId, null, null, null, false, 30, true])}`;
+    const tripPhotos = `photos:${JSON.stringify([null, 't1', null, null, false, 30, true])}`;
+    const keepAll = () => {
+      remember(album('m1'), { photos: [], nextCursor: null, total: 6 });
+      remember('mapTrips:m1', []);
+      remember(tripPhotos, { photos: [], nextCursor: null, total: 2 });
+      remember(album('m2'), { photos: [], nextCursor: null, total: 4 });
+    };
+    const dropped = () => {
+      expect(recall(album('m1'))).toBeNull();
+      expect(recall('mapTrips:m1')).toBeNull();
+      expect(recall(tripPhotos)).toBeNull();
+      // Another map's stay
+      expect(recall(album('m2'))).toEqual({ photos: [], nextCursor: null, total: 4 });
+    };
+
+    beforeEach(() => clearPanelCache());
+
+    it('nothing goes just from opening the trip', () => {
+      keepAll();
+      view();
+      expect(recall(album('m1'))).not.toBeNull();
+      expect(recall(tripPhotos)).not.toBeNull();
+    });
+
+    it('the trip saved from its header or its stops, the trip handed on as before', () => {
+      const onTripChange = vi.fn();
+      view({ onTripChange });
+      keepAll();
+      fireEvent.click(screen.getByText('Save the header'));
+      dropped();
+      expect(onTripChange).toHaveBeenCalledWith({ title: 'Renamed' });
+      keepAll();
+      fireEvent.click(screen.getByText('Save a stop'));
+      dropped();
+      expect(onTripChange).toHaveBeenCalledWith({ stops: [] });
+    });
+
+    it('a moment saved or deleted, or photos uploaded from its form', () => {
+      // The Photos card reads its list again after the form's uploads
+      const reload = vi.fn();
+      usePhotoPage.mockReturnValue(pageOf(PHOTOS, { reload }));
+      view();
+      keepAll();
+      act(() => MomentList.mock.lastCall[0].onChanged());
+      dropped();
+      keepAll();
+      act(() => MomentList.mock.lastCall[0].form.uploader.onUploaded());
+      dropped();
+      expect(reload).toHaveBeenCalled();
+    });
+
+    it('photos added, edited or deleted in the Photos card', async () => {
+      view();
+      keepAll();
+      fireEvent.click(screen.getByText('Add photos'));
+      fireEvent.click(await screen.findByText('Finish an upload', {}, { timeout: 10000 }));
+      dropped();
+      fireEvent.click(screen.getByLabelText('Close'));
+      keepAll();
+      fireEvent.click(screen.getByLabelText('Open Nice'));
+      fireEvent.click(screen.getByText('Edit the photo'));
+      dropped();
+      keepAll();
+      fireEvent.click(screen.getByText('Delete the photo'));
+      dropped();
+    });
   });
 
   // 15 Dec 2026, the user's wish: a dialog asking, not a box under the header

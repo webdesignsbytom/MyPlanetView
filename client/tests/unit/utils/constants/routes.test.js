@@ -103,8 +103,9 @@ describe('the analytics lists', () => {
   });
 
   it('redacts every route with an id or a secret in its address', () => {
-    // A print shop product's key is one of a fixed few words (poster, canvas, mug…), never an id
-    const publicWords = new Set([routes.SHOP_PRODUCT_PAGE_URL]);
+    // A print shop product's key is one of a fixed few words (poster, canvas, mug…), never an id;
+    // so is a credits section's (home, landmarks…)
+    const publicWords = new Set([routes.SHOP_PRODUCT_PAGE_URL, routes.CREDITS_SECTION_PAGE_URL]);
     const withParams = Object.values(routes).filter((value) => typeof value === 'string' && value.includes('/:') && !publicWords.has(value));
     expect([...ANALYTICS_REDACTED_ROUTES].sort()).toEqual([...new Set(withParams)].sort());
   });

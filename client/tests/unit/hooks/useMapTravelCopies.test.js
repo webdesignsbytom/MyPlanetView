@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import useMapTravelCopies from '@/hooks/useMapTravelCopies';
 import { continueTravelCopy, getMapTravelCopies } from '@/api/travelCopiesApi';
-import { clearPanelCache } from '@/utils/data/panelCache';
+import { clearPanelCache, recall, remember } from '@/utils/data/panelCache';
 import { fetchTravelCopies, keptTravelCopies } from '@/utils/travelCopies/travelCopyCache';
 
 vi.mock('@/api/travelCopiesApi', () => ({ getMapTravelCopies: vi.fn(), continueTravelCopy: vi.fn(), getTravelCopy: vi.fn() }));
@@ -75,6 +75,34 @@ describe('useMapTravelCopies', () => {
     await waitFor(() => expect(result.current.incoming[0].status).toBe('DONE'));
     expect(continueTravelCopy).toHaveBeenCalledTimes(2);
     expect(continueTravelCopy).toHaveBeenCalledWith('r1');
+  });
+
+  // 1 Jan 2027, the browser test run's finding 31: photos added away from a map's page didn't show
+  // on it, from what it had kept of the map
+  it('drops what the map page kept of the map it copies onto after each run, this map’s staying', async () => {
+    const album = (mapId) => `photos:${JSON.stringify([mapId, null, null, null, false, 30, true])}`;
+    const onto = (status, done) => ({ ...request('r1', status, done), fromMap: { id: 'm1' }, toMap: { id: 'm2' } });
+    getMapTravelCopies.mockResolvedValue({ incoming: [onto('APPROVED', 0)], outgoing: [] });
+    let second;
+    continueTravelCopy.mockResolvedValueOnce({ request: onto('APPROVED', 5) });
+    continueTravelCopy.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          second = () => resolve({ request: onto('DONE', 10) });
+        }),
+    );
+    remember(album('m1'), { photos: [], nextCursor: null, total: 3 });
+    remember(album('m2'), { photos: [], nextCursor: null, total: 0 });
+    const { result } = renderHook(() => useMapTravelCopies('m1'));
+    await waitFor(() => expect(second).toBeTypeOf('function'));
+    expect(recall(album('m2'))).toBeNull();
+    expect(recall(album('m1'))).not.toBeNull();
+    // That map's page opened meanwhile, say: the next run drops it again
+    remember(album('m2'), { photos: [], nextCursor: null, total: 5 });
+    await act(async () => second());
+    await waitFor(() => expect(result.current.incoming[0].status).toBe('DONE'));
+    expect(recall(album('m2'))).toBeNull();
+    expect(recall(album('m1'))).toEqual({ photos: [], nextCursor: null, total: 3 });
   });
 
   it('waits a moment before asking again when a run made no progress', async () => {

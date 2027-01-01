@@ -306,6 +306,8 @@ export const findTripsToCopy = (ids, mapId) =>
           ukNation: true,
           landmarkId: true,
           placeName: true,
+          latitude: true,
+          longitude: true,
           arriveOn: true,
           leaveOn: true,
           notes: true,

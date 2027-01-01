@@ -8,7 +8,7 @@ import CheckboxInput from '@/components/ui/CheckboxInput';
 import LoadingSpinner from '@/components/utils/LoadingSpinner';
 import { AccountAlert, BUTTON_SIZE, FORM_BUTTONS } from '@/components/account/accountParts';
 // Regex
-import { PASSWORD_REGEX, PASSWORD_RULE } from '@/utils/regex/regex';
+import { PASSWORD_RULE, confirmPasswordProblem, passwordProblem } from '@/utils/regex/regex';
 
 const emptyForm = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
@@ -42,12 +42,17 @@ function ChangePasswordForm() {
     const { currentPassword, newPassword, confirmPassword } = formData;
     const errors = {};
     if (!currentPassword) errors.currentPassword = 'Enter your current password.';
-    if (!PASSWORD_REGEX.test(newPassword)) {
-      errors.newPassword = PASSWORD_RULE;
+    // The rule the new password breaks, in the rule's words, and an empty or different copy,
+    // each in its own (2 Jan 2027, the browser test run's finding 2). No copy is asked for
+    // before there's a new password to copy.
+    const newPasswordError = passwordProblem(newPassword);
+    if (newPasswordError) {
+      errors.newPassword = newPasswordError;
     } else if (newPassword === currentPassword) {
       errors.newPassword = 'Your new password must be different from your current one.';
     }
-    if (newPassword !== confirmPassword) errors.confirmPassword = 'Passwords do not match.';
+    const confirmError = newPassword ? confirmPasswordProblem(newPassword, confirmPassword) : null;
+    if (confirmError) errors.confirmPassword = confirmError;
     return errors;
   };
 

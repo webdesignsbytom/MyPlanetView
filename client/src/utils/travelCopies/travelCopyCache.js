@@ -6,7 +6,7 @@
 // show them at once. In the panel cache (utils/data/panelCache.js: in memory, shown for 20
 // minutes, cleared on signing in or out).
 import { getMapTravelCopies, getTravelCopy } from '@/api/travelCopiesApi';
-import { forget, inFlight, prefetch, recall, remember } from '@/utils/data/panelCache';
+import { forget, forgetMap, inFlight, prefetch, recall, remember } from '@/utils/data/panelCache';
 
 const listsKey = (mapId) => `travel-copies:${mapId}`;
 const requestKey = (id) => `travel-copy:${id}`;
@@ -75,6 +75,16 @@ export async function loadTravelCopy(id) {
     }
   }
   return fetchTravelCopy(id);
+}
+
+/**
+ * A run of a copy answered (carried on, or done): it puts trips, moments and photos on the map
+ * it copies onto, so what the map page kept of that map goes, and it's fetched afresh when it
+ * opens (1 Jan 2027, the browser test run's finding 31: photos added away from the map page didn't
+ * show on it). Before rememberTravelCopy, which then keeps the request in the other map's list.
+ */
+export function forgetCopiedOnto(request) {
+  if (request?.toMap?.id) forgetMap(request.toMap.id);
 }
 
 /**

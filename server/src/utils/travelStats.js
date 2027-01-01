@@ -4,13 +4,12 @@
 // so tested on its own (tests/travelStats.test.js).
 //
 // Places are where their pins are (each place's pin turned back into a position:
-// utils/projection.js positionFromMap), and a stop at a landmark is at the landmark, so the
-// distances are "about": home, then each completed trip's stops in order, then home again; and
-// each visited country no completed trip reached, home and back (24 Nov 2026).
+// utils/projection.js positionFromMap), so the distances are "about". The distance travelled is
+// the one rule in utils/tripDistance.js (2 Jan 2027).
 import { placeOnMap } from './ukNations.js';
-import { PARENT_PLACE } from './specialPlaces.js';
 import { DAY_MS } from './time.js';
 import { distanceKm } from './distance.js';
+import { distanceTravelledKm } from './tripDistance.js';
 
 // A date (a Date or "YYYY-MM-DD…") as a day number, or null
 function dayOf(value) {
@@ -144,52 +143,6 @@ export function longestTrip(trips) {
   return best;
 }
 
-// Where a stop is: its landmark, else its place's pin
-const stopPoint = (stop, positions) =>
-  (Number.isFinite(stop.landmark?.latitude) && Number.isFinite(stop.landmark?.longitude) ? stop.landmark : positions.get(stop.countryCode)) ?? null;
-
-/** A trip's distance in km: from home through its stops in order and home again (without a home, stop to stop). */
-export function tripDistanceKm(trip, positions, home = null) {
-  const points = [...(trip.stops ?? [])]
-    .sort((a, b) => a.position - b.position)
-    .map((stop) => stopPoint(stop, positions))
-    .filter(Boolean);
-  if (!points.length) return 0;
-  const path = home ? [home, ...points, home] : points;
-  let km = 0;
-  for (let i = 1; i < path.length; i++) km += distanceKm(path[i - 1], path[i]);
-  return km;
-}
-
-// The country a place is a journey to: a region its country's, the South Pole Antarctica's, a
-// UK nation the UK's
-const journeyOf = (code) => placeOnMap(PARENT_PLACE[code] ?? code, false);
-
-/**
- * The places no completed trip reached, as journeys from home and back, in km (24 Nov 2026, the
- * user's report: a map with 12 countries said 3,500 km, its one completed trip): one journey per
- * country, to the furthest of its places visited (Hawaii for the US when both are), never to
- * home's own country. Nothing without a home.
- */
-export function untrippedKm({ completedTrips = [], visitedCodes = [], positions = new Map(), homeCountryCode = null }) {
-  const home = homeCountryCode ? positions.get(homeCountryCode) : null;
-  if (!home) return 0;
-  const homeJourney = journeyOf(homeCountryCode);
-  const reached = new Set(completedTrips.flatMap((trip) => [...(trip.countryCodes ?? []), ...(trip.stops ?? []).map((s) => s.countryCode)].map(journeyOf)));
-  const furthest = new Map();
-  for (const code of new Set(visitedCodes)) {
-    const journey = journeyOf(code);
-    if (journey === homeJourney || reached.has(journey)) continue;
-    const point = positions.get(code);
-    if (!point) continue;
-    const km = distanceKm(home, point);
-    if (km > (furthest.get(journey) ?? 0)) furthest.set(journey, km);
-  }
-  let total = 0;
-  for (const km of furthest.values()) total += 2 * km;
-  return total;
-}
-
 /**
  * The map's home: its own setting (`homeCountryCode`), else the owner's own traveller's home (11
  * Dec 2026: a traveller's own, where they live), else their birth country, else the first
@@ -230,17 +183,17 @@ export function furthestFromHome(codes, positions, homeCode) {
  * The extra stats: `{ homeCountryCode, daysAway, daysByYear, daysByPlace, longestTrip,
  * distanceKm, furthest }`.
  * @param {object} input
- * @param {{ id, title, startDate, endDate, stops: { position, countryCode, arriveOn, leaveOn, landmark }[] }[]} input.completedTrips
+ * @param {{ id, title, startDate, endDate, stops: { position, countryCode, placeName, arriveOn, leaveOn, landmark }[] }[]} input.completedTrips
  * @param {string[]} input.visitedCodes the places counted visited (visited or lived)
  * @param {Map<string, { latitude: number, longitude: number }>} input.positions each place's pin
  * @param {string|null} input.homeCountryCode the map's home (homeOf)
+ * @param {{ tripId, flownOn, fromAirport, toAirport, distanceKm }[]} input.flights the flight log
  */
-export function travelExtras({ completedTrips = [], visitedCodes = [], positions = new Map(), homeCountryCode = null }) {
-  const home = homeCountryCode ? (positions.get(homeCountryCode) ?? null) : null;
-  // Each completed trip's route, and home and back to every other country visited (24 Nov 2026)
-  const km =
-    completedTrips.reduce((sum, trip) => sum + tripDistanceKm(trip, positions, home), 0) +
-    untrippedKm({ completedTrips, visitedCodes, positions, homeCountryCode });
+export function travelExtras({ completedTrips = [], visitedCodes = [], positions = new Map(), homeCountryCode = null, flights = [] }) {
+  // The one rule every page counts the distance by (2 Jan 2027, the user: "all stats should match
+  // and be correct"): the trips' routes, the flights, each journey once, and home and back to
+  // every other place visited (utils/tripDistance.js)
+  const km = distanceTravelledKm({ trips: completedTrips, flights, visits: visitedCodes, positions, homeCountryCode });
   return {
     homeCountryCode,
     daysAway: daysAway(completedTrips),
@@ -248,7 +201,7 @@ export function travelExtras({ completedTrips = [], visitedCodes = [], positions
     daysByYear: daysByYear(completedTrips),
     daysByPlace: daysByPlace(completedTrips),
     longestTrip: longestTrip(completedTrips),
-    distanceKm: Math.round(km),
+    distanceKm: km,
     furthest: furthestFromHome(visitedCodes, positions, homeCountryCode),
   };
 }

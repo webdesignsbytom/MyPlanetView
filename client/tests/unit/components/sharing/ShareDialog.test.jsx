@@ -24,9 +24,14 @@ vi.mock('@/api/travelApi', () => ({
 vi.mock('@/api/photoShowsApi', () => ({ getMapPhotoShows: vi.fn() }));
 vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }));
 vi.mock('@/utils/map/mapListCache', () => ({ forgetMapLists: vi.fn() }));
-// A map's slideshows are their own test's (MapShowsSection.test.jsx): here, where they show
+// A map's slideshows are their own test's (MapShowsSection.test.jsx): here, where they show, with
+// a control of their own as the real list's, the dialog's last (the Tab test's, finding 47)
 vi.mock('@/components/shows/MapShowsSection', () => ({
-  default: ({ mapId, locked }) => <section data-test-shows={mapId} data-locked={String(locked)} />,
+  default: ({ mapId, locked }) => (
+    <section data-test-shows={mapId} data-locked={String(locked)}>
+      <button type='button'>Delete Europe highlights</button>
+    </section>
+  ),
 }));
 
 const SHARING = {
@@ -283,6 +288,42 @@ describe('ShareDialog', () => {
     expect(screen.getByText('Remove me from this trip')).toBeTruthy();
   });
 
+  // 1 Jan 2027, the browser test run's finding 39: Ella, a viewer of Riley's map who isn't on the
+  // trip herself, was offered "Remove me from this trip", which answered "That person doesn't have access"
+  describe('a trip seen only through its map', () => {
+    it('offers no leaving, only the way to leave the map', () => {
+      open({ resource: 'trips', id: 't1', role: 'VIEWER', currentUserId: 'u5', canLeave: false, throughMap: 'Riley’s travels' });
+      expect(screen.getByText(/You’re a viewer on this trip\./)).toBeTruthy();
+      expect(screen.queryByText('Remove me from this trip')).toBeNull();
+      const note = document.querySelector('[data-share-through-map]');
+      expect(note.textContent).toBe('You see this trip through its map, “Riley’s travels”. To leave, press “Share this map” on the map and choose “Remove me from this map”.');
+      expect(removeMember).not.toHaveBeenCalled();
+    });
+
+    it('with no map to name, shows nothing about leaving', () => {
+      open({ resource: 'trips', id: 't1', role: 'EDITOR', currentUserId: 'u5', canLeave: false });
+      expect(screen.getByText(/You’re an editor on this trip\./)).toBeTruthy();
+      expect(screen.queryByText('Remove me from this trip')).toBeNull();
+      expect(document.querySelector('[data-share-through-map]')).toBeNull();
+    });
+
+    it('unverified: no "leaving needs a verified email" either, as there is nothing to leave here', () => {
+      useAuth.mockReturnValue({ user: { id: 'u5', emailVerified: false } });
+      open({ resource: 'trips', id: 't1', role: 'VIEWER', currentUserId: 'u5', canLeave: false, throughMap: 'Riley’s travels' });
+      expect(screen.queryByText(/Leaving it needs a verified email address/)).toBeNull();
+      expect(document.querySelector('[data-share-through-map]')).toBeTruthy();
+    });
+
+    it('on the trip itself: leaves it', async () => {
+      removeMember.mockResolvedValue({});
+      const { onLeft } = open({ resource: 'trips', id: 't1', role: 'VIEWER', currentUserId: 'u5', canLeave: true, throughMap: 'Riley’s travels' });
+      expect(document.querySelector('[data-share-through-map]')).toBeNull();
+      fireEvent.click(screen.getByText('Remove me from this trip'));
+      await waitFor(() => expect(onLeft).toHaveBeenCalled());
+      expect(removeMember).toHaveBeenCalledWith('trips', 't1', 'u5');
+    });
+  });
+
   // No "Done" button (14 Dec 2026, the user's wish): the close stamp closes it
   it('closes with its close stamp, and has no Done button', () => {
     const { onClose } = open({ role: 'VIEWER' });
@@ -425,6 +466,48 @@ describe('ShareDialog: the layout', () => {
     expect(row('invite').querySelector('[data-share-row-body]').hidden).toBe(true);
     fireEvent.click(toggleOf('invite'));
     expect(screen.getByLabelText('Email address').value).toBe('sam@exa');
+  });
+
+  // The browser test run's finding 47 (1 Jan 2027): Tab from "Slideshows" went out through the
+  // map page behind, as the trap counted the controls in the folded-up rows
+  it('keeps Tab inside: from the last row round to the top, never into what the folded rows hold', async () => {
+    open();
+    await loaded();
+    const dialog = document.querySelector('[role="dialog"]');
+    // The folded rows hold controls Tab can't reach, the folded slideshows' last of all
+    expect(dialog.querySelectorAll('[data-share-row-body][hidden] button').length).toBeGreaterThan(0);
+    const all = [...dialog.querySelectorAll('button')];
+    expect(all.at(-1).textContent).toBe('Delete Europe highlights');
+    expect(all.at(-1).closest('[hidden]')).toBeTruthy();
+    const reachable = () =>
+      [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(
+        (el) => !el.closest('[hidden], [aria-hidden="true"]'),
+      );
+    const tab = (shiftKey = false) => fireEvent.keyDown(document.activeElement, { key: 'Tab', shiftKey });
+    expect(reachable().at(-1)).toBe(toggleOf('slideshows'));
+    // Opened on its first control (the loading stamp's dialog hands over once the page settles)
+    await waitFor(() => expect(document.activeElement).toBe(reachable()[0]));
+    toggleOf('slideshows').focus();
+    expect(tab()).toBe(false);
+    expect(document.activeElement).toBe(reachable()[0]);
+    expect(tab(true)).toBe(false);
+    expect(document.activeElement).toBe(toggleOf('slideshows'));
+    // With "Invite people" open, its fields are in and the last row still ends it
+    fireEvent.click(toggleOf('invite'));
+    expect(reachable()).toContain(screen.getByLabelText('Email address'));
+    expect(reachable().at(-1)).toBe(toggleOf('slideshows'));
+    toggleOf('slideshows').focus();
+    tab();
+    expect(document.activeElement).toBe(reachable()[0]);
+    // With the slideshows open, their last control ends it
+    fireEvent.click(toggleOf('slideshows'));
+    const last = screen.getByText('Delete Europe highlights');
+    expect(reachable().at(-1)).toBe(last);
+    last.focus();
+    expect(tab()).toBe(false);
+    expect(document.activeElement).toBe(reachable()[0]);
+    tab(true);
+    expect(document.activeElement).toBe(last);
   });
 
   it('shows someone who can’t manage it the picture, their role and the slideshows, with no link', async () => {

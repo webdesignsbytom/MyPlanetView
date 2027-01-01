@@ -380,6 +380,8 @@ export function exportMapView(rows, { userId }) {
         position: s.position,
         countryCode: s.countryCode,
         ...place(s),
+        // Its exact spot, as a moment's (2 Jan 2027: an imported step's position)
+        spot: s.latitude === null || s.latitude === undefined ? null : { latitude: s.latitude, longitude: s.longitude },
         arriveOn: toDateOnly(s.arriveOn),
         leaveOn: toDateOnly(s.leaveOn),
         notes: s.notes ?? null,

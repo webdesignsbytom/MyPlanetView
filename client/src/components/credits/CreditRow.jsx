@@ -14,7 +14,7 @@ const LINK = 'text-colour6 underline underline-offset-2 hover:brightness-75';
 // the credit, 7rem wide, until 25 Dec 2026, the user's wish: "all the images could use more space")
 const BOX = 'grid aspect-[3/2] w-full place-items-center overflow-hidden bg-atlas-field';
 
-// The photo at the top of its credit, a button that opens it full screen (or the globe's icon for
+// The photo at the top of its credit, over its whole box whatever its shape (a panorama too), a button that opens it full screen (or the globe's icon for
 // a picture with no copy to show)
 function CreditPicture({ item, onOpen }) {
   const { picture } = item;
@@ -30,13 +30,13 @@ function CreditPicture({ item, onOpen }) {
       type='button'
       onClick={onOpen}
       aria-label={`Show the photo of ${item.name} full screen`}
-      className={`${BOX} cursor-zoom-in transition hover:brightness-110`}
+      className={`${BOX} relative cursor-zoom-in transition hover:brightness-110`}
       data-credit-open=''
     >
       <picture className='contents' data-credit-picture=''>
         {picture.avif ? <source type='image/avif' srcSet={picture.avif} sizes='(min-width: 40rem) 24rem, 100vw' /> : null}
         {picture.webp ? <source type='image/webp' srcSet={picture.webp} sizes='(min-width: 40rem) 24rem, 100vw' /> : null}
-        <img src={picture.src} alt='' loading='lazy' decoding='async' className='h-full w-full object-cover' />
+        <img src={picture.src} alt='' loading='lazy' decoding='async' className='absolute inset-0 h-full w-full object-cover' />
       </picture>
     </button>
   );

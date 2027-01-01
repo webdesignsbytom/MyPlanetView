@@ -11,6 +11,7 @@ import VerifyFirstNote from '@/components/map/VerifyFirstNote';
 import ListLoading from '@/components/common/ListLoading';
 // Utils
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
+import { forgetMap } from '@/utils/data/panelCache';
 
 // A map in its lists: a dashed gold row, its name in capitals and its button at the end
 const MAP_ROW = 'grid grid-cols-rev items-center gap-3 rounded-md border border-dashed border-atlas-gold-muted px-3 py-2';
@@ -61,6 +62,9 @@ function TripMyMaps({ trip, userId, locked = false, onTripChange, className = ''
     try {
       const { trip: updated } = await addTripToMap(trip.id, map.id);
       forgetMapLists();
+      // What the map page kept of that map goes too: its trips and countries now have this one
+      // (1 Jan 2027, the browser test run's finding 31)
+      forgetMap(map.id);
       onTripChange(updated);
       setOpen(false);
       setDone(
@@ -82,6 +86,7 @@ function TripMyMaps({ trip, userId, locked = false, onTripChange, className = ''
     try {
       await removeTripFromMap(trip.id, link.mapId);
       forgetMapLists();
+      forgetMap(link.mapId);
       const { trip: updated } = await getTrip(trip.id);
       onTripChange(updated);
       setDone(`Taken off ${link.name}. The countries it marked there stay.`);

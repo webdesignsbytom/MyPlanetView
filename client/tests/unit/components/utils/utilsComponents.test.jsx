@@ -56,6 +56,10 @@ describe('AppErrorScreen', () => {
     expect(sign.getAttribute('aria-hidden')).toBe('true');
     expect(sign.textContent).toBe('Fastenseat belt');
     expect(sign.querySelector('[data-flight-path]').dataset.flightPath).toBe('bumpy');
+    // Lit on its navy in dark mode too, where the card is cream (its words were the sign's navy)
+    expect(sign.hasAttribute('data-keep-navy')).toBe(true);
+    // The pictogram beside the words at every width
+    expect(sign.querySelector('[data-sign-row]').className.split(/\s+/)).toContain('grid-cols-[auto_auto]');
     expect(document.querySelector('[data-app-error]').dataset.appError).toBe('turbulence');
     expect(screen.getByText('Reload the page').tagName).toBe('BUTTON');
     // a plain link: it sits outside the router

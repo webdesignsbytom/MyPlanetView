@@ -1,5 +1,9 @@
 // The flight log: the rules (src/utils/flights.js), pure, over the airports' data.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import AIRPORTS from '../src/data/airports.json' with { type: 'json' };
 import { FLIGHTS_PER_REQUEST, airportByCode, flightDistanceKm, flightTotals, parseFlights } from '../src/utils/flights.js';
 
 describe('airportByCode', () => {
@@ -12,6 +16,20 @@ describe('airportByCode', () => {
   it('is null for a code no airport has', () => {
     expect(airportByCode('QQQ')).toBeNull();
     expect(airportByCode(null)).toBeNull();
+  });
+  // 2 Jan 2027, the browser test run's finding 21: OurAirports' bracketed town or province
+  // ("Paris (Roissy-en-France, Val-d'Oise)") made a flight to CDG's trip "Trip to Paris (Roissy-…"
+  it('gives the city alone, with no bracketed town, province or other name after it', () => {
+    expect(airportByCode('CDG').city).toBe('Paris');
+    expect(airportByCode('ORY').city).toBe('Paris');
+    expect(airportByCode('VCE').city).toBe('Venezia');
+    expect(airportByCode('DWC').city).toBe('Dubai');
+    expect(airportByCode('SYD').city).toBe('Sydney');
+    expect(Object.entries(AIRPORTS).filter(([, row]) => /[()]/.test(row[1])).map(([code]) => code)).toEqual([]);
+  });
+  it('is the same data as the client’s copy, which the flight log reads', () => {
+    const client = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/src/utils/flights/airportData.js'), 'utf8');
+    expect(JSON.parse(client.match(/AIRPORT_DATA = (\{.*\});\s*$/)[1])).toEqual(AIRPORTS);
   });
 });
 

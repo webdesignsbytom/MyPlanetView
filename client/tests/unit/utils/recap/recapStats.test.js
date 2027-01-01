@@ -102,6 +102,16 @@ describe('recapStats', () => {
     expect(of(recap)).toBeUndefined();
   });
 
+  // 2 Jan 2027, the user: "all stats should match and be correct": the server's own total, the
+  // statistics' rule kept to the range, rather than adding the parts here
+  it('the distance travelled is the reply’s distanceKm when it has one, nought included', () => {
+    const of = (r) => recapStats(r).find((stat) => stat.key === 'distance');
+    expect(of({ ...flying, tripDistanceKm: 515, distanceKm: 14_200 })).toMatchObject({ value: 14200, shown: '14,200' });
+    expect(of({ ...recap, distanceKm: 730 })).toMatchObject({ value: 730, shown: '730' });
+    // Nought is nought, whatever the parts say
+    expect(of({ ...flying, tripDistanceKm: 515, distanceKm: 0 })).toBeUndefined();
+  });
+
   it('a reply with no flight log numbers has none', () => {
     const { flights, oneShots, ...older } = flying;
     expect(flights && oneShots).toBeTruthy();

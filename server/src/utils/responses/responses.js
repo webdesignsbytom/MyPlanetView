@@ -504,6 +504,8 @@ export const RESPONSE_MESSAGES = {
   ConflictEvent: `Request conflicts with data on server.`,
   DeactivatedUserEvent: `The target user account has been deactivated.`,
   ServerErrorEvent: `Internal Server Error.`,
+  // A service the site relies on failed (2 Jan 2027, the browser test run's finding 50)
+  ServiceErrorEvent: `That couldn't be done just now. Please try again later.`,
   NotFoundEvent: `Was not found.`,
   NoPermissionEvent: `You are not authorized to perform this action.`,
   NoValidationEvent: `Unable to verify user.`,

@@ -11,6 +11,9 @@ import PanelEmptyState from '@/components/map/PanelEmptyState';
  * `qrcode` library loads only now, and the code is drawn as one SVG path from its squares: no
  * image file, no data address (the CSP's img-src has none) and no innerHTML. Black on the photos'
  * white in both modes, as every app reads that. Until it's drawn, the stamp loader in its square.
+ * The squares are `photo-ink`, never `poster-ink` (1 Jan 2027, the browser test run's finding 44:
+ * the atlas cards repoint poster-ink, so inside the navy card the code came out cream on white
+ * and a phone might not scan it; photo-ink stays black in every card and mode).
  */
 function TwoStepQrCode({ uri }) {
   const [drawn, setDrawn] = useState({ uri: null, path: null });
@@ -46,7 +49,7 @@ function TwoStepQrCode({ uri }) {
   return (
     <svg
       viewBox={`0 0 ${drawn.path.side} ${drawn.path.side}`}
-      className='size-48 max-w-full rounded-sm bg-photo-white text-poster-ink'
+      className='size-48 max-w-full rounded-sm bg-photo-white text-photo-ink'
       role='img'
       aria-label='QR code to scan with your authenticator app'
       shapeRendering='crispEdges'

@@ -85,6 +85,32 @@ describe('recapHasAnything and recapSlides', () => {
   });
 });
 
+// 2 Jan 2027, the browser test run's finding 28: the contents went 2, 3, 4, 6, the advert taking 5
+describe('recapSlideNumber and recapSlideCount', () => {
+  const numbers = (slides) => slides.map((_, index) => recap.recapSlideNumber(slides, index));
+
+  it('numbers the year’s own slides from 1 with no gap, our advert unnumbered and uncounted', () => {
+    const withAdvert = recap.recapSlides(year(), { advert: true });
+    expect(numbers(withAdvert)).toEqual([1, 2, 3, 4, 5, 6, null, 7]);
+    expect(recap.recapSlideCount(withAdvert)).toBe(7);
+    // A short year: the cover, the photos, the advert and the share card
+    const short = recap.recapSlides({ ...empty(), videos: 2 }, { advert: true });
+    expect(numbers(short)).toEqual([1, 2, null, 3]);
+    expect(recap.recapSlideCount(short)).toBe(3);
+  });
+
+  it('numbers them the same without the advert (someone paying)', () => {
+    const slides = recap.recapSlides(year());
+    expect(numbers(slides)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(recap.recapSlideCount(slides)).toBe(7);
+  });
+
+  it('gives no number past the end, and none to count with no slides', () => {
+    expect(recap.recapSlideNumber(['cover', 'share'], 2)).toBe(null);
+    expect(recap.recapSlideCount([])).toBe(0);
+  });
+});
+
 describe('recapCardOptions', () => {
   it('makes the year’s card with three numbers, in the shown design’s colours', () => {
     expect(recap.recapCardOptions(year(), { name: 'Our map', splitUk: true }, { countries: { FR: '#112233' } })).toEqual({

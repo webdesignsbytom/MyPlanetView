@@ -5,6 +5,7 @@ import TripPage from '@/pages/trips/TripPage';
 import { deleteTrip, getTrip } from '@/api/travelApi';
 import { preloadPhotoPage } from '@/hooks/usePhotoPage';
 import { forgetMapLists } from '@/utils/map/mapListCache';
+import { clearPanelCache, recall, remember } from '@/utils/data/panelCache';
 import { TRIP_PAGE_URL } from '@/utils/constants/routes';
 import { elsewhere, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
@@ -37,6 +38,7 @@ const view = () => document.querySelector('[data-trip-view]');
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearPanelCache();
 });
 
 describe('TripPage', () => {
@@ -84,6 +86,23 @@ describe('TripPage', () => {
     await waitFor(() => expect(elsewhere()?.getAttribute('data-elsewhere')).toBe('/maps/map-1'));
     expect(deleteTrip).toHaveBeenCalledWith('trip-1');
     expect(forgetMapLists).toHaveBeenCalled();
+  });
+
+  // 1 Jan 2027, the browser test run's finding 31: the map showed what it had kept from before
+  it('deleting the trip drops what the map page kept of its map and of the trip, other maps’ staying', async () => {
+    const album = (mapId) => `photos:${JSON.stringify([mapId, null, null, null, false, 30, true])}`;
+    remember(album('map-1'), { photos: [], nextCursor: null, total: 4 });
+    remember('mapTrips:map-1', [{ id: 'trip-1' }]);
+    remember(`photos:${JSON.stringify([null, 'trip-1', null, null, false, 30, true])}`, { photos: [], nextCursor: null, total: 2 });
+    remember(album('map-2'), { photos: [], nextCursor: null, total: 1 });
+    getTrip.mockResolvedValue({ trip: TRIP });
+    deleteTrip.mockResolvedValue({});
+    open();
+    fireEvent.click(await screen.findByText('Delete'));
+    await waitFor(() => expect(recall('mapTrips:map-1')).toBeNull());
+    expect(recall(album('map-1'))).toBeNull();
+    expect(recall(`photos:${JSON.stringify([null, 'trip-1', null, null, false, 30, true])}`)).toBeNull();
+    expect(recall(album('map-2'))).not.toBeNull();
   });
 
   it('deleting a trip whose map you can’t open goes to your own map', async () => {

@@ -9,6 +9,7 @@ import PanelEmptyState from '@/components/map/PanelEmptyState';
 import ShareFoldRow from './ShareFoldRow';
 import ShareGeneralAccess from './ShareGeneralAccess';
 import SharePass from './SharePass';
+import ThroughMapNote from './ThroughMapNote';
 // Constants
 import { FULL_BUSINESS_URL } from '@/utils/constants/constants';
 // Utils
@@ -27,7 +28,7 @@ const nothing = () => {};
  * a new map starts. The facts and the rows' lines are one line whatever they will say, so the
  * stand-ins' numbers lay them out as tall.
  */
-function UnseenLayout({ id, role, resource, picture }) {
+function UnseenLayout({ id, role, resource, picture, canLeave, throughMap }) {
   const isMap = resource === 'maps';
   const kind = isMap ? 'map' : 'trip';
   const manages = canManageRole(role);
@@ -53,6 +54,11 @@ function UnseenLayout({ id, role, resource, picture }) {
         </SharePass>
         {manages ? (
           <ShareLinkBox feature title='Share link' link={`${FULL_BUSINESS_URL}/shared/XXXX-XXXX-XXXX`} reset={{ label: 'Make a new link', question: '', onConfirm: nothing }} />
+        ) : !canLeave ? (
+          // Seen only through its map: the dialog's line on leaving the map, or nothing (finding 39)
+          throughMap ? (
+            <ThroughMapNote kind={kind} mapName={throughMap} />
+          ) : null
         ) : (
           <div className='grid justify-start'>
             <Button quiet>Remove me from this {kind}</Button>
@@ -92,11 +98,11 @@ function UnseenLayout({ id, role, resource, picture }) {
  * and the map's slideshows load (ShareDialog), so the dialog only ever opens whole. Escape, its
  * close stamp or a press on the dimmed page closes it.
  */
-function ShareLoading({ id = null, name = '', role = 'VIEWER', resource = 'maps', picture = false, onClose }) {
+function ShareLoading({ id = null, name = '', role = 'VIEWER', resource = 'maps', picture = false, canLeave = true, throughMap = null, onClose }) {
   return (
     <Modal title={`Share ${name}`} onClose={() => onClose?.()} roomy plainTitle fixedBody='grid-rows-[minmax(0,max-content)]'>
       <div className='grid min-h-0 grid-rows-[minmax(0,1fr)] overflow-hidden' data-share-loading=''>
-        <UnseenLayout id={id} role={role} resource={resource} picture={picture} />
+        <UnseenLayout id={id} role={role} resource={resource} picture={picture} canLeave={canLeave} throughMap={throughMap} />
         <div className='grid min-h-0 [grid-area:1/1]'>
           <PanelEmptyState busy shape='fill' icon={<IoShareSocial />} title='Opening sharing…' />
         </div>

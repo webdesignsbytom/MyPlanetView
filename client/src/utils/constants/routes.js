@@ -358,6 +358,8 @@ export const ANALYTICS_REDACTED_ROUTES = [
   VERIFY_EMAIL_PAGE_URL,
   MAP_BY_ID_PAGE_URL,
   TRIP_PAGE_URL,
+  // A country's credits: a place, which analytics never carries
+  CREDITS_PLACE_PAGE_URL,
 ];
 
 // Sitemap lastmod per page (YYYY-MM-DD): the day its words last changed, never the build's, so

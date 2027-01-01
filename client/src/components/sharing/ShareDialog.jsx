@@ -50,6 +50,7 @@ import { sharingKey } from '@/utils/sharing/sharingCache';
 import { keepPhotoShows, keptPhotoShows, showsKey } from '@/utils/shows/showsCache';
 import { SHARE_ROW_ICONS, SHARE_ROW_TITLES, keepOpenRow, keptOpenRow, nextOpenRow, rowSummary } from '@/utils/sharing/shareRows';
 import { mapShare } from '@/utils/sharing/shareLinks';
+import ThroughMapNote from './ThroughMapNote';
 
 // Sharing a map or a trip, Google Docs style. The owner, or a map's co-owner (19 Nov 2026),
 // adds people by email as viewer or editor (or, on a map, co-owner: one of `travellers`, the
@@ -76,7 +77,11 @@ import { mapShare } from '@/utils/sharing/shareLinks';
 // their row (the user's choice), one at a time (opening one closes the others; the one left open
 // kept for the visit): Invite people, People with access (who has it, the share code), Put it on
 // your website (a map) and Slideshows (a map's editors).
-function ShareDialog({ resource, id, name, role, travellers = null, picture = null, currentUserId, onLeft, onTransferred, onClose }) {
+// `canLeave`: whether the person is on it themselves (a trip's `canLeave`; always on a map they
+// don't own). A trip they see only through its map (1 Jan 2027, the browser test run's finding 39:
+// "Remove me from this trip" answered "That person doesn't have access") offers no leaving, only a
+// line on leaving the map (`throughMap`, its name), where "Remove me from this map" is.
+function ShareDialog({ resource, id, name, role, travellers = null, picture = null, currentUserId, canLeave = true, throughMap = null, onLeft, onTransferred, onClose }) {
   const { user } = useAuth();
   const isOwner = role === 'OWNER';
   const canManage = canManageRole(role);
@@ -186,7 +191,8 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
   // The settings (or why they couldn't be loaded) and the slideshows, before the dialog shows
   // The rows that fold open: the managers' four (a trip's two), an editor's Slideshows; a viewer's none
   const hasRows = Boolean((canManage && sharing) || listsShows);
-  if ((canManage && !sharing && !error) || !showsIn) return <ShareLoading id={id} name={name} role={role} resource={resource} picture={Boolean(picture)} onClose={onClose} />;
+  if ((canManage && !sharing && !error) || !showsIn)
+    return <ShareLoading id={id} name={name} role={role} resource={resource} picture={Boolean(picture)} canLeave={canLeave} throughMap={throughMap} onClose={onClose} />;
 
   // The boarding pass's facts: your role; the people it's shared with (a manager's, who sees them);
   // the places in its picture
@@ -271,7 +277,9 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
         ) : null}
 
         {!canManage && currentUserId && onLeft ? (
-          mustVerifyEmail ? (
+          !canLeave ? (
+            throughMap ? <ThroughMapNote kind={kind} mapName={throughMap} /> : null
+          ) : mustVerifyEmail ? (
             <InlineAlert tone='info'>Leaving it needs a verified email address. The link is in the email we sent you.</InlineAlert>
           ) : (
             <div className='grid justify-start'>

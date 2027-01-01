@@ -6,7 +6,7 @@
 import { landmarkPhotoInfo } from '@/utils/map/landmarkPhotoInfo';
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
 import { festivalGuidePhoto } from '@/utils/countries/guidePhotos';
-import { COUNTRIES, countryName } from '@/utils/map/countries';
+import { COUNTRIES, COUNTRY_BY_CODE, countryName } from '@/utils/map/countries';
 import { countryPagePath } from '@/utils/countries/countryPages';
 import { HOME_PAGE_PHOTOS, HOME_PLACES } from '@/utils/home/destinations';
 import {
@@ -123,21 +123,18 @@ const plain = (text) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
 
-/** A country's part of its credits page's address, from its name: "Côte d’Ivoire" → "cote-d-ivoire". */
-export const placeKey = (name) =>
-  plain(name)
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-
 // The group of landmarks with no country
 export const OTHER_PLACE = Object.freeze({ key: 'other', title: 'Other landmarks' });
+
+// A country's part of its credits page's address: its slug in the country list ("cote-d-ivoire")
+const placeKeyOf = (code) => COUNTRY_BY_CODE[code]?.slug || code.toLowerCase();
 
 let countriesByKey = null;
 
 /** The place an address's key names ("japan" → "Japan", "other" → "Other landmarks"), so its page is titled before the credits load; '' for none. */
 export function placeTitle(key) {
   if (key === OTHER_PLACE.key) return OTHER_PLACE.title;
-  countriesByKey ??= new Map(COUNTRIES.map((country) => [placeKey(country.name), country.name]));
+  countriesByKey ??= new Map(COUNTRIES.map((country) => [placeKeyOf(country.code), country.name]));
   return countriesByKey.get(key) ?? '';
 }
 
@@ -153,7 +150,7 @@ function byCountry(entries, prefix) {
   return [...groups]
     .map(([code, list]) => ({
       id: `${prefix}-${code ? code.toLowerCase() : OTHER_PLACE.key}`,
-      key: code ? placeKey(countryName(code)) : OTHER_PLACE.key,
+      key: code ? placeKeyOf(code) : OTHER_PLACE.key,
       title: code ? countryName(code) : OTHER_PLACE.title,
       entries: list.sort(byName),
     }))

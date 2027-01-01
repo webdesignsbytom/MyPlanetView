@@ -10,7 +10,7 @@ import ChangePasswordForm from '@/components/forms/ChangePasswordForm';
 import ContactForm from '@/components/forms/ContactForm';
 import { AuthContext } from '@/auth/AuthContext';
 import client from '@/api/client';
-import { PASSWORD_RULE } from '@/utils/regex/regex';
+import { PASSWORD_CONFIRM_MISSING, PASSWORD_MISMATCH, PASSWORD_RULE } from '@/utils/regex/regex';
 import { LOGIN_PAGE_URL, MAP_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
 import { RESET_PASSWORD_REQUEST_API, SUBMIT_CONTACT_FORM_API } from '@/utils/constants/apiRoutes';
 
@@ -152,16 +152,38 @@ describe('ResetLostPasswordForm', () => {
     return { resetPassword };
   };
 
-  it('refuses a weak password with the rule, and passwords that don’t match', async () => {
+  // 2 Jan 2027, the browser test run's finding 2: the rule a password breaks, in the rule's words,
+  // and an empty or different copy, each its own message under its own field
+  it('refuses a weak password by the rule it breaks, and passwords that don’t match', async () => {
     const { resetPassword } = open();
     type('password', 'weak');
     await press(screen.getByLabelText('Set new password'));
-    expect(formAlert().textContent).toBe(PASSWORD_RULE);
+    const weak = 'Your password is too short: use 8 to 128 characters. It needs an uppercase letter, a number and a special character.';
+    expect(formAlert().textContent).toBe(weak);
+    expect(byId('password-error').textContent).toBe(weak);
+    expect(byId('confirmPassword-error')).toBeNull();
+    expect(byId('confirmPassword').getAttribute('aria-invalid')).toBe('false');
     expect(document.activeElement).toBe(byId('password'));
     type('password', GOOD);
     type('confirmPassword', 'Travel1!gone');
     await press(screen.getByLabelText('Set new password'));
-    expect(formAlert().textContent).toBe('Passwords do not match. Please re-enter them.');
+    expect(formAlert().textContent).toBe(PASSWORD_MISMATCH);
+    expect(byId('confirmPassword-error').textContent).toBe(PASSWORD_MISMATCH);
+    expect(byId('password-error')).toBeNull();
+    expect(document.activeElement).toBe(byId('confirmPassword'));
+    expect(resetPassword).not.toHaveBeenCalled();
+  });
+
+  it('says what a matching but weak password lacks, and asks for an empty copy', async () => {
+    const { resetPassword } = open();
+    type('password', 'travel1!go');
+    type('confirmPassword', 'travel1!go');
+    await press(screen.getByLabelText('Set new password'));
+    expect(formAlert().textContent).toBe('Your password needs an uppercase letter.');
+    type('password', GOOD);
+    type('confirmPassword', '');
+    await press(screen.getByLabelText('Set new password'));
+    expect(formAlert().textContent).toBe(PASSWORD_CONFIRM_MISSING);
     expect(document.activeElement).toBe(byId('confirmPassword'));
     expect(resetPassword).not.toHaveBeenCalled();
   });
@@ -195,12 +217,14 @@ describe('ResetLostPasswordForm', () => {
     }
   });
 
-  it('shows the server’s refusal', async () => {
+  it('shows the server’s refusal in the form’s message only, under neither field', async () => {
     open({ resetPassword: vi.fn().mockResolvedValue({ ok: false, error: 'The link has expired.' }) });
     type('password', GOOD);
     type('confirmPassword', GOOD);
     await press(screen.getByLabelText('Set new password'));
     expect(formAlert().textContent).toBe('The link has expired.');
+    expect(byId('password-error')).toBeNull();
+    expect(byId('confirmPassword-error')).toBeNull();
   });
 
   it('describes each field by its hint and error once', async () => {
@@ -280,7 +304,7 @@ describe('ChangePasswordForm', () => {
     const { changePassword } = open();
     await press(screen.getByText('Change password'));
     expect(byId('currentPassword-error').textContent).toBe('Enter your current password.');
-    expect(byId('newPassword-error').textContent).toBe(PASSWORD_RULE);
+    expect(byId('newPassword-error').textContent).toBe(`Enter a password. ${PASSWORD_RULE}`);
     expect(byId('confirmPassword-error')).toBeNull();
     expect(document.activeElement).toBe(byId('currentPassword'));
     type('currentPassword', GOOD);
@@ -288,8 +312,39 @@ describe('ChangePasswordForm', () => {
     type('confirmPassword', 'other');
     await press(screen.getByText('Change password'));
     expect(byId('newPassword-error').textContent).toBe('Your new password must be different from your current one.');
-    expect(byId('confirmPassword-error').textContent).toBe('Passwords do not match.');
+    expect(byId('confirmPassword-error').textContent).toBe(PASSWORD_MISMATCH);
     expect(changePassword).not.toHaveBeenCalled();
+  });
+
+  // 2 Jan 2027, the browser test run's finding 2: each mistake its own message, under its field
+  it('says which rule a new password breaks, and asks for an empty copy', async () => {
+    const { changePassword } = open();
+    type('currentPassword', 'Old1!pass');
+    type('newPassword', 'travel1!go');
+    type('confirmPassword', 'travel1!go');
+    await press(screen.getByText('Change password'));
+    expect(byId('newPassword-error').textContent).toBe('Your password needs an uppercase letter.');
+    expect(byId('confirmPassword-error')).toBeNull();
+    type('newPassword', GOOD);
+    type('confirmPassword', '');
+    await press(screen.getByText('Change password'));
+    expect(byId('newPassword-error')).toBeNull();
+    expect(byId('confirmPassword-error').textContent).toBe(PASSWORD_CONFIRM_MISSING);
+    expect(document.activeElement).toBe(byId('confirmPassword'));
+    expect(changePassword).not.toHaveBeenCalled();
+  });
+
+  // 2 Jan 2027, the browser test run's finding 43: an old "done" never stays beside a new error
+  it('drops the last "done" when a new try finds a mistake, or a field is edited', async () => {
+    open();
+    type('currentPassword', 'Old1!pass');
+    type('newPassword', GOOD);
+    type('confirmPassword', GOOD);
+    await press(screen.getByText('Change password'));
+    expect(formAlert().textContent).toBe('Your password has been updated.');
+    await press(screen.getByText('Change password'));
+    expect(formAlert()).toBeNull();
+    expect(byId('currentPassword-error').textContent).toBe('Enter your current password.');
   });
 
   it('changes it, signing out the other devices unless unticked', async () => {

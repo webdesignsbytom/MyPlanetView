@@ -98,12 +98,13 @@ const SIGNS = {
  * plane on it. `kind` is 'turbulence' (the seat belt sign, the plane jolting along a bumpy path),
  * 'offline' (no signal, the plane swaying on a calm one) or 'maintenance' (the maintenance page:
  * a spanner, "Maintenance in progress", the plane parked still on the calm path). Decoration: the
- * screen's words say it.
+ * screen's words say it. The sign stays navy in dark mode too (data-keep-navy), where its card is
+ * cream: with the cream card's colours its lit words were the sign's own navy (1 Jan 2027).
  */
 export default function CabinSign({ kind }) {
   const { Icon, words, path, layout } = SIGNS[kind];
   return (
-    <div aria-hidden='true' data-cabin-sign={kind} className='grid w-full max-w-sm gap-3 rounded-lg border border-atlas-gold-muted bg-atlas-deep px-4 pb-3 pt-4'>
+    <div aria-hidden='true' data-cabin-sign={kind} data-keep-navy='' className='grid w-full max-w-sm gap-3 rounded-lg border border-atlas-gold-muted bg-atlas-deep px-4 pb-3 pt-4'>
       <div data-sign-row='' className={`grid items-center justify-center gap-4 ${layout.row}`}>
         <span className='grid h-16 w-24 place-items-center rounded-md border border-atlas-gold-muted bg-atlas-raised shadow-[inset_0_0_14px_var(--atlas-shadow)]'>
           <Icon className={`w-14 motion-safe:animate-sign-on ${LIT}`} />

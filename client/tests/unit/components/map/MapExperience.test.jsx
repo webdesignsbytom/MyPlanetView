@@ -1103,6 +1103,19 @@ describe('MapExperience', () => {
       expect(q('main#main-content h1').textContent).toBe('Our trips');
     });
 
+    // The browser test run's finding 24 (1 Jan 2027): the page's box, hidden-overflow, had been
+    // scrolled 12 px with Badges & Goals open, showing a strip of sea along the bottom
+    it('fills the screen in a box that clips, never one that can be scrolled', () => {
+      const own = open();
+      const page = own.q('[data-map-page]').className.split(/\s+/);
+      expect(page).toEqual(expect.arrayContaining(['relative', 'flow-root', 'h-dvh', 'w-full', 'overflow-clip']));
+      expect(page.filter((name) => /^overflow-/.test(name))).toEqual(['overflow-clip']);
+      own.unmount();
+      // A share link's page the same
+      const shared = open({ map: MAP, role: 'VIEWER', actions: null, shareCode: 'ABCD-EFGH-JKMN' });
+      expect(shared.q('[data-map-page]').className).toContain('overflow-clip');
+    });
+
     it('wears the map’s own style, else the viewer’s', () => {
       const own = open({ map: { ...MAP, style: 'starry' } });
       expect(own.q('[data-map-style]').getAttribute('data-map-style')).toBe('starry');

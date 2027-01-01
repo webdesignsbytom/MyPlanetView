@@ -4,8 +4,8 @@
 // (24 Nov 2026, the user's wish: "just the main country outline, not the little outlying
 // areas"): its largest piece, and the big pieces near it that are the country itself (Northern
 // Ireland, Sicily and Sardinia, New Zealand's two islands, Japan's four, Indonesia's big ones,
-// Alaska), never the little islands (the Hebrides, Corsica, Okinawa) or far-flung ones (France's
-// Saint Pierre and Miquelon and Kerguelen Islands, Chile's Easter Island), and never a piece
+// Alaska, an archipelago's islands: the Canaries' seven, Cape Verde's), never the little
+// islands (the Hebrides, Corsica, Okinawa) or far-flung ones (France's Saint Pierre and Miquelon and Kerguelen Islands, Chile's Easter Island), and never a piece
 // past the 180° line, which lands elsewhere on the Robinson map (Russia's Chukotka tip).
 //
 // A small place is drawn from its detailed outline (17 Dec 2026, the user's report: Bali was
@@ -23,6 +23,16 @@ import { keptDetailedOutline, loadDetailedOutline } from './detailedOutlines.js'
 const NUMBERS = /-?\d+(?:\.\d+)?/g;
 // How near a piece must be to what's kept so far, as a share of that box's longer side
 const NEAR = 0.5;
+// Or how near, as many times the main piece's longer side (1 Jan 2027, the browser test run's
+// finding 7: the Canary Islands' outline was Fuerteventura and Lanzarote alone). An archipelago
+// of islands much the same size has a main island small beside the sea between them, so the
+// share of the box above never reaches the next one: Gran Canaria is 4.8 map units off
+// Fuerteventura and Lanzarote's box of 7.4. Three island lengths brings the whole of the
+// Canaries, Cape Verde, the Comoros, the Azores and São Tomé and Príncipe, Peninsular Malaysia
+// with Borneo's half, and never a big country's far piece (those are never BIG). Every hop from
+// 2.9 (the Azores' Flores and Corvo) until the Cayman Islands' Sister Islands join, by 3.5,
+// keeps the same pieces.
+const HOP = 3;
 // How big a piece must be to be kept, as a share of the largest piece's box (Northern Ireland's
 // is 4.8% of Great Britain's, Sardinia's 3.7% of Italy's mainland, Corsica's 1.6% of France's)
 const BIG = 0.03;
@@ -57,7 +67,8 @@ const gap = (a, b) => Math.max(0, a.minX - b.maxX, b.minX - a.maxX, a.minY - b.m
 /**
  * `{ paths, viewBox, wantsDetail }` for a place's outline: its largest piece, and every big
  * piece within reach of what's kept (growing as islands join, so Japan or Indonesia comes
- * whole), the box padded a little; `wantsDetail` when it's small enough to want its detailed
+ * whole; or within HOP of the main piece's lengths, so an archipelago such as the Canaries
+ * does too), the box padded a little; `wantsDetail` when it's small enough to want its detailed
  * outline. From the whole map's outlines, or `shapes` (the place's detailed paths) when given.
  * Null for a place with no shape (a micro-state's dot, a pole).
  */
@@ -70,9 +81,10 @@ export function countryOutline(code, { pad = 0.04, shapes = null } = {}) {
   const big = pieces.filter((piece) => area(piece) >= area(main) * BIG);
   const kept = new Set([main]);
   let box = main.box;
+  const hop = Math.max(main.box.maxX - main.box.minX, main.box.maxY - main.box.minY) * HOP;
   for (let added = true; added; ) {
     added = false;
-    const reach = Math.max(box.maxX - box.minX, box.maxY - box.minY) * NEAR;
+    const reach = Math.max(Math.max(box.maxX - box.minX, box.maxY - box.minY) * NEAR, hop);
     for (const piece of big) {
       if (kept.has(piece) || gap(box, piece.box) > reach) continue;
       kept.add(piece);

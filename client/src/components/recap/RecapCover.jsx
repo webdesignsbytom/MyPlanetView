@@ -7,6 +7,7 @@ import PosterImage from '@/components/map/PosterImage';
 import EntryStamp from '@/components/passport/EntryStamp';
 // Utils
 import { postersFor } from '@/utils/map/posterData';
+import { recapSlideNumber } from '@/utils/recap/recap';
 // Styles
 import '@/styles/stubTicket.css';
 
@@ -98,11 +99,12 @@ function slideRow(kind, recap) {
  * Under md, the list goes under the photo. The map's name has no quotes here (the user's word).
  */
 function RecapCover({ recap, map, occasion = null, slides = [], onGo, onPlay = null, headingRef }) {
-  // Our advert isn't one of the year's slides to list
+  // Our advert isn't one of the year's slides to list, nor counted in their numbers (2 Jan 2027, the
+  // browser test run's finding 28: the numbers skipped the advert's); `index` is still its place to go to
   const coming = slides
-    .map((kind, index) => ({ kind, index }))
+    .map((kind, index) => ({ kind, index, number: recapSlideNumber(slides, index) }))
     .slice(1)
-    .filter(({ kind }) => kind !== 'advert');
+    .filter(({ number }) => number !== null);
   const photo = recap.highlights?.[0] ?? null;
   const birthday = occasion?.kind === 'birthday' ? occasion : null;
   const inSlides = coming.length ? `, in ${SLIDE_WORDS[coming.length - 1] ?? count(coming.length)} ${word(coming.length, 'slide', 'slides')}` : '';
@@ -138,7 +140,7 @@ function RecapCover({ recap, map, occasion = null, slides = [], onGo, onPlay = n
         <section className='grid content-start gap-2' aria-label='Coming up'>
           <p className={LABEL}>Coming up</p>
           <ol className='grid gap-2' data-recap-coming-up=''>
-            {coming.map(({ kind, index }) => {
+            {coming.map(({ kind, index, number }) => {
               const row = slideRow(kind, recap);
               // A slim ticket each (22 Dec 2026, the user's wish: "a tiny bit more of a ticket style"),
               // as the years' and Life's One Shots' chapters: a shade lighter pointed at, its slide's
@@ -159,7 +161,7 @@ function RecapCover({ recap, map, occasion = null, slides = [], onGo, onPlay = n
                       <span className='text-xs text-atlas-muted'>{row.words}</span>
                     </span>
                     <span aria-hidden='true' className='grid place-items-center border-l-2 border-dashed border-atlas-gold-muted font-travel text-lg text-atlas-gold'>
-                      {index + 1}
+                      {number}
                     </span>
                   </button>
                   {/* The perforation's punched ends, showing the slide's navy */}

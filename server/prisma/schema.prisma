@@ -991,6 +991,12 @@ model TripStop {
   landmarkId  String?
   landmark    Landmark? @relation(fields: [landmarkId], references: [id], onDelete: SetNull)
   placeName   String? // a town or place that isn't a seeded landmark
+  // Where it was exactly, when known (2 Jan 2027, the user: "yes keep the exact spot for imported
+  // stops"): a Polarsteps step's position. Both or neither, in range (CHECK trip_stop_position).
+  // It places the stop before its landmark or town (utils/tripDistance.js); GPS, so never sent
+  // below editor (docs/API.md "Access")
+  latitude    Float?
+  longitude   Float?
 
   arriveOn DateTime? @db.Date
   leaveOn  DateTime? @db.Date

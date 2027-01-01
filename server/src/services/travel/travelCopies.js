@@ -75,11 +75,19 @@ async function copyTrips(request, ctx) {
     const stops = trip.stops.map((s) => ({
       position: s.position,
       ...placeCopy(
-        { countryCode: s.countryCode, ukNation: s.ukNation, latitude: s.landmark?.latitude ?? null, longitude: s.landmark?.longitude ?? null },
+        {
+          countryCode: s.countryCode,
+          ukNation: s.ukNation,
+          latitude: s.latitude ?? s.landmark?.latitude ?? null,
+          longitude: s.longitude ?? s.landmark?.longitude ?? null,
+        },
         ctx.splitUk,
       ),
       landmarkId: s.landmarkId,
       placeName: s.placeName,
+      // Its exact spot comes too (2 Jan 2027), as a moment's does: the copy's distance matches
+      latitude: s.latitude ?? null,
+      longitude: s.longitude ?? null,
       arriveOn: s.arriveOn,
       leaveOn: s.leaveOn,
       notes: s.notes,

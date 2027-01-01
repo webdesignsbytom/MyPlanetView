@@ -13,7 +13,7 @@ import SlideshowOffer from '@/components/slideshow/SlideshowOffer';
 // Hooks
 import useGalleryOffers from '@/hooks/useGalleryOffers';
 // Utils
-import { loadRangeRecap, loadYearRecap, recapCardOptions, recapSlides } from '@/utils/recap/recap';
+import { loadRangeRecap, loadYearRecap, recapCardOptions, recapSlideCount, recapSlideNumber, recapSlides } from '@/utils/recap/recap';
 import { cardMapView } from '@/utils/shareCard/cardMapView';
 import { clamp } from '@/utils/functions/numbers';
 
@@ -184,7 +184,9 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
             // user's wish: "fill the space available"); the others sit at its top
             <section
               aria-roledescription='slide'
-              aria-label={`${at + 1} of ${slides.length}`}
+              // Read out as "3 of 7": the year's own slides alone, our advert named for what it is and
+              // never counted (2 Jan 2027, the browser test run's finding 28)
+              aria-label={slides[at] === 'advert' ? 'Advert' : `${recapSlideNumber(slides, at)} of ${recapSlideCount(slides)}`}
               className={
                 slides[at] === 'advert'
                   ? 'grid min-h-0 grid-rows-[minmax(0,1fr)]'
@@ -194,8 +196,12 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
             >
               {slides[at] === 'advert' ? (
                 // Our advert filling the stage; it takes the focus a slide's heading would. Its size the
-                // stage's, never its content's (contain: size), so it never pushes Back and Next away
-                <div ref={headingRef} tabIndex={-1} className='grid min-h-0 outline-none [contain:size]' data-recap-advert=''>
+                // stage's, never its content's (contain: size), so it never pushes Back and Next away.
+                // Our own card fills it; a travel offer's brochure sits in its middle with "No ads with
+                // Business" just under it, as in the slideshow, whose stage centres it (2 Jan 2027, the
+                // browser test run's finding 28: here it sat in the top left, the stretched rows leaving
+                // the link floating far below); safe, so a box shorter than it starts it at the top
+                <div ref={headingRef} tabIndex={-1} className='grid min-h-0 place-items-center-safe outline-none [contain:size]' data-recap-advert=''>
                   <SlideshowOffer card={adverts?.cardAt(0, []) ?? null} onLeave={onClose} />
                 </div>
               ) : (
