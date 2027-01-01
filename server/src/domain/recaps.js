@@ -21,6 +21,8 @@ export async function findRecapYears(mapId, { includeHidden }) {
         WHERE t."mapId" = ${mapId} AND t."endDate" IS NOT NULL AND t."status" IN ('ACTIVE', 'COMPLETED')
       UNION SELECT EXTRACT(YEAR FROM m."happenedOn")::int FROM "moment" m
         WHERE m."mapId" = ${mapId} AND m."happenedOn" IS NOT NULL ${hiddenMoments}
+      UNION SELECT EXTRACT(YEAR FROM lv."beenOn")::int FROM "landmark_visit" lv
+        WHERE lv."mapId" = ${mapId} AND lv."beenOn" IS NOT NULL
     ) years
     WHERE y IS NOT NULL
     ORDER BY y DESC`;
@@ -93,3 +95,15 @@ export async function findYearStamps(mapId, { from, to, includeHidden }) {
   });
   return rows.map((row) => ({ landmarkId: row.landmarkId, name: row.landmark.name, countryCode: row.landmark.countryCode }));
 }
+
+/**
+ * The landmarks ticked "been here" with a day in the range (2 Jan 2027, the user: "the year in
+ * travel can't count "been here" ticks, because they have no date"), read through the tick's
+ * primary key [mapId, landmarkId]: a map's ticks are few. Nothing on a tick is hidden.
+ * -> `[{ landmarkId, beenOn, landmark: { name, countryCode, latitude, longitude } }]`
+ */
+export const findYearTicks = (mapId, { from, to }) =>
+  prisma.landmarkVisit.findMany({
+    where: { mapId, beenOn: { gte: from, lt: to } },
+    select: { landmarkId: true, beenOn: true, landmark: { select: { name: true, countryCode: true, latitude: true, longitude: true } } },
+  });

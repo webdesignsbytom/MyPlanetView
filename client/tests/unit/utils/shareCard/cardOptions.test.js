@@ -40,6 +40,14 @@ describe('mapCardOptions', () => {
     expect(card.stats).toEqual(mapCardStats(map.stats));
     expect(card.shareText).toBe('My travel map: 3 countries so far.');
   });
+
+  // 2 Jan 2027, the browser test run's finding 38: a visitor's card is of the owner's map
+  it('names the owner on a visitor’s card, or none with no name', () => {
+    const map = { name: 'Our map', stats: { countries: 1 }, visits: [] };
+    expect(mapCardOptions(map, null, { whose: 'Riley' })).toMatchObject({ kicker: 'Riley’s travel map', shareText: 'Riley’s travel map: 1 country so far.' });
+    expect(mapCardOptions(map, null, { whose: '' })).toMatchObject({ kicker: 'Travel map', shareText: 'Travel map: 1 country so far.' });
+    expect(mapCardOptions(map, null, { whose: null }).kicker).toBe('My travel map');
+  });
 });
 
 describe('tripDayCount', () => {

@@ -8,6 +8,7 @@ import { recapStats } from './recapStats';
 import { tripDates } from '@/utils/shareCard/cardOptions';
 import { countryName } from '@/utils/map/countries';
 import { isSpecialPlace } from '@/utils/map/specialPlaces';
+import { yoursOr } from '@/utils/map/mapOwnerWords';
 
 /** The year to show: last year in January, this year otherwise. */
 export const recapYearFor = (now = new Date()) => (now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear());
@@ -74,19 +75,21 @@ export const recapSlideCount = (slides) => ownSlides(slides).length;
  * colours: the design the map is shown in, or null), three numbers. `closeUp` (24 Nov 2026,
  * the user's wish: "offer both on the year card"): the places close up instead of the whole
  * world (a one-country year on that country's own map, neighbours cropped round them). The year
- * since a birthday is the year at `age` (8 Dec 2026: "My year at 34").
+ * since a birthday is the year at `age` (8 Dec 2026: "My year at 34"). `whose` (utils/map/mapOwnerWords.js):
+ * a viewer's card is the owner's year, "Riley’s year in travel" (2 Jan 2027, the browser test run's
+ * finding 38); null, the map's own people's "My".
  */
 // What the year cover's designs draw (ticketCards.js; 22 Dec 2026): the year big with "My year in
 // travel" under it, its trips (each with its month, days and countries) and its countries (each
 // with the month first reached that year, the server's `firstReached`, and whether it was new)
 const firstMonthOf = (on) => (on ? Number(String(on).slice(5, 7)) - 1 : null);
-function recapTicket(recap, { ofYear, age }) {
+function recapTicket(recap, { ofYear, age, mine }) {
   const reached = new Map((recap.firstReached || []).map((row) => [row.countryCode, row.on]));
   const fresh = new Set(recap.newCountries || []);
   const counted = (recap.places || []).filter((code) => !isSpecialPlace(code) && countryName(code));
   return {
     title: ofYear ? String(recap.year) : `My year at ${age}`,
-    tagline: ofYear ? 'My year in travel' : '',
+    tagline: ofYear ? `${mine} year in travel` : '',
     trips: (recap.trips || []).map((trip) => ({
       title: trip.title,
       month: firstMonthOf(trip.startDate) ?? firstMonthOf(reached.get(trip.countryCodes?.[0])),
@@ -97,7 +100,8 @@ function recapTicket(recap, { ofYear, age }) {
   };
 }
 
-export function recapCardOptions(recap, map, design = null, { closeUp = false, age = null } = {}) {
+export function recapCardOptions(recap, map, design = null, { closeUp = false, age = null, whose = null } = {}) {
+  const mine = whose === null || whose === undefined ? 'My' : yoursOr(whose);
   const stats = [{ value: recap.countries, label: word(recap.countries, 'country', 'countries') }];
   if (recap.newCountries.length) stats.push({ value: recap.newCountries.length, label: word(recap.newCountries.length, 'new country', 'new countries') });
   if (recap.photos) stats.push({ value: recap.photos, label: word(recap.photos, 'photo', 'photos') });
@@ -107,7 +111,7 @@ export function recapCardOptions(recap, map, design = null, { closeUp = false, a
   const ofYear = recap.year !== null && recap.year !== undefined;
   return {
     kind: 'year',
-    ticket: recapTicket(recap, { ofYear, age }),
+    ticket: recapTicket(recap, { ofYear, age, mine }),
     kicker: map.name,
     title: ofYear ? `${recap.year} in travel` : `My year at ${age}`,
     highlight: recap.places,
@@ -116,7 +120,7 @@ export function recapCardOptions(recap, map, design = null, { closeUp = false, a
     colours: design?.countries ?? null,
     mapView: closeUp ? 'fit' : 'world',
     fileName: `my-planet-view-${ofYear ? recap.year : `at-${age}`}.png`,
-    shareText: ofYear ? `My ${recap.year} in travel: ${countries}.` : `My year of travel at ${age}: ${countries}.`,
+    shareText: ofYear ? `${mine} ${recap.year} in travel: ${countries}.` : `My year of travel at ${age}: ${countries}.`,
   };
 }
 

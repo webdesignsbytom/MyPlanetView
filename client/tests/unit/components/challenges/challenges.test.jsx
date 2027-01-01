@@ -78,10 +78,17 @@ const inPage = (element) => renderPage(element, { path: AT });
 
 // The challenges page's list, as kept for the visit (hooks/useMyChallenges.js)
 const keptList = () => recall('my-challenges', FOR_THE_VISIT);
-// The list kept as the background load after signing in keeps it
-const keepList = async (challenges) => {
+// The list kept as the background load after signing in keeps it, a minute ago unless `ago` says
+// otherwise: an answer from the last few seconds isn't asked for again as the page opens
+// (panelCache justAnswered; 2 Jan 2027, the browser test run's finding 3)
+const keepList = async (challenges, { ago = 60 * 1000 } = {}) => {
   getMyChallenges.mockResolvedValueOnce({ challenges });
-  await preloadMyChallenges();
+  const then = vi.spyOn(Date, 'now').mockReturnValue(Date.now() - ago);
+  try {
+    await preloadMyChallenges();
+  } finally {
+    then.mockRestore();
+  }
 };
 
 beforeEach(() => {
@@ -306,6 +313,16 @@ describe('ChallengeListCard', () => {
     await act(async () => {});
     expect(container.querySelectorAll('li').length).toBe(1);
     expect(screen.queryByText('Challenges are resting.')).toBeNull();
+  });
+
+  // 2 Jan 2027, the browser test run's finding 3 ("we dont want to double call apis"): the map's
+  // challenges tag asked again a moment after the background load once signed in had answered
+  it('doesn’t ask again for a list answered a moment ago', async () => {
+    await keepList([{ ...challenge(), counting: true, myCount: 2, memberCount: 3 }], { ago: 0 });
+    const { container } = inPage(<ChallengeListCard />);
+    expect(container.querySelector('li').textContent).toContain('You: 2 new countries · 3 people');
+    // The check would start as the list mounts (its effect, run by render)
+    expect(getMyChallenges).toHaveBeenCalledTimes(1);
   });
 
   // 19 Dec 2026, the user's wish: no plain spinner, and a challenge's page opening whole

@@ -24,8 +24,9 @@ const usable = (date, today) => DATE_ONLY.test(date) && date >= EARLIEST && date
  * Clearing is deliberate: empty every part and leave the field (its "Clear date" link went on
  * 15 Dec 2026, the user's wish). `onSave(date | null)`. Its label sits half the usual gap above
  * the box, as the ticket's "Been there?" does (18 Dec 2026, the user's wish: these two only).
+ * `label`: its words, "First went" unless given (2 Jan 2027: a landmark's "When?" is the same field).
  */
-function FirstVisitDateField({ id, value, onSave }) {
+function FirstVisitDateField({ id, value, onSave, label = 'First went' }) {
   // null while not being edited: the field shows the saved value
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState(null);
@@ -70,7 +71,7 @@ function FirstVisitDateField({ id, value, onSave }) {
 
   return (
     <div className='grid content-start gap-1'>
-      <FormField id={id} label='First went' error={error} className='grid gap-y-1'>
+      <FormField id={id} label={label} error={error} className='grid gap-y-1'>
         <TextInput
           type='date'
           value={draft ?? value ?? ''}

@@ -75,7 +75,7 @@ import {
   TRAVEL_COPY_DAILY_USER_LIMIT,
 } from '../utils/constants/rateLimitConstants.js';
 import { getImportsHandler, getScannedPhotosHandler, importTripsHandler } from '../controllers/imports.js';
-import { tickLandmarkHandler, untickLandmarkHandler } from '../controllers/landmarkVisits.js';
+import { setLandmarkDayHandler, tickLandmarkHandler, untickLandmarkHandler } from '../controllers/landmarkVisits.js';
 import { capitalSuggestionsHandler, tickCapitalHandler, untickCapitalHandler } from '../controllers/capitalVisits.js';
 import { addAutoStringsHandler, addMapStringHandler, deleteAllMapStringsHandler, deleteMapStringHandler } from '../controllers/mapStrings.js';
 import { createGuessGameHandler, getMapGuessGamesHandler } from '../controllers/guessGames.js';
@@ -135,6 +135,8 @@ router.get('/:mapId/imports/scan', getScannedPhotosHandler);
 
 // Collecting (docs/API.md "Collecting"): a landmark ticked "been here", or not
 router.put('/:mapId/landmarks/:landmarkId/been', verified, tickLandmarkHandler);
+// The day they were there (2 Jan 2027, the year in travel counts it), set or cleared by hand
+router.patch('/:mapId/landmarks/:landmarkId/been', verified, setLandmarkDayHandler);
 router.delete('/:mapId/landmarks/:landmarkId/been', verified, untickLandmarkHandler);
 // The capital cities checklist (docs/API.md "Capital cities"): a capital ticked "been here", or
 // not, and the capitals the map's photos say it's been to (editors)

@@ -1,5 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FOR_THE_VISIT, ask, clearPanelCache, forgetMap, inFlight, prefetch, prefetchMany, recall, refetch, remember, rememberIfMissing } from '@/utils/data/panelCache';
+import {
+  FOR_THE_VISIT,
+  JUST_ANSWERED_MS,
+  ask,
+  clearPanelCache,
+  forgetMap,
+  inFlight,
+  justAnswered,
+  prefetch,
+  prefetchMany,
+  recall,
+  refetch,
+  remember,
+  rememberIfMissing,
+} from '@/utils/data/panelCache';
 
 const MINUTE = 60 * 1000;
 // A promise to settle by hand
@@ -280,6 +294,46 @@ describe('panelCache', () => {
       prefetch('loading', () => new Promise(() => {}));
       rememberIfMissing('loading', []);
       expect(recall('loading')).toBeNull();
+    });
+  });
+
+  // 2 Jan 2027, the browser test run's finding 3: a list opening a moment after it was fetched
+  // (the map page's preload) shows that answer and doesn't ask again
+  describe('justAnswered', () => {
+    it('is the server’s answer for 10 seconds after it arrives, then not', async () => {
+      await prefetch('photos:unplaced', () => Promise.resolve(['p1']));
+      expect(JUST_ANSWERED_MS).toBe(10 * 1000);
+      expect(justAnswered('photos:unplaced')).toBe(true);
+      vi.setSystemTime(Date.now() + JUST_ANSWERED_MS - 1);
+      expect(justAnswered('photos:unplaced')).toBe(true);
+      vi.setSystemTime(Date.now() + 1);
+      expect(justAnswered('photos:unplaced')).toBe(false);
+      // Still shown all the same
+      expect(recall('photos:unplaced')).toEqual(['p1']);
+    });
+
+    it('is never a list changed here, one with a fetch on its way, or nothing', async () => {
+      expect(justAnswered('nothing')).toBe(false);
+      remember('mine', ['p1']);
+      expect(justAnswered('mine')).toBe(false);
+      await prefetch('changed', () => Promise.resolve(['p1']));
+      remember('changed', ['p1', 'p2']);
+      expect(justAnswered('changed')).toBe(false);
+      await prefetch('again', () => Promise.resolve(['p1']));
+      const next = deferred();
+      const asked = refetch('again', () => next.promise);
+      expect(justAnswered('again')).toBe(false);
+      next.resolve(['p1', 'p2']);
+      await asked;
+      expect(justAnswered('again')).toBe(true);
+    });
+
+    it('is never a failed fetch’s old copy', async () => {
+      await prefetch('failing', () => Promise.resolve(['p1']));
+      vi.setSystemTime(Date.now() + JUST_ANSWERED_MS);
+      await refetch('failing', () => Promise.reject(new Error('offline')));
+      expect(recall('failing')).toEqual(['p1']);
+      expect(justAnswered('failing')).toBe(false);
     });
   });
 

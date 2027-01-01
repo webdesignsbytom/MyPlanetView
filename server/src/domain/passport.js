@@ -9,8 +9,9 @@ import { prisma } from '../prisma.js';
  * Each stamped landmark on a map, with its earliest confirmed photo (by when it was
  * taken), how many confirmed photos it has, and when it was first confirmed. Below
  * editor, hidden photos neither count nor show. A landmark ticked "been here" with no such
- * photo is a stamp too, with no photo (`photoId` null, `photoCount` 0), dated the day it was
- * ticked. -> `[{ landmarkId, photoId, shotAt, photoCount, confirmedAt }]`
+ * photo is a stamp too, with no photo (`photoId` null, `photoCount` 0), dated the day they were
+ * there when the tick has one (2 Jan 2027, `beenOn`: as a photo's stamp is dated when it was
+ * taken), else the day it was ticked. -> `[{ landmarkId, photoId, shotAt, photoCount, confirmedAt }]`
  */
 export const findStamps = (mapId, { includeHidden }) =>
   prisma.$queryRaw`
@@ -28,7 +29,7 @@ export const findStamps = (mapId, { includeHidden }) =>
     )
     SELECT * FROM photo_stamps
     UNION ALL
-    SELECT lv."landmarkId", NULL::text AS "photoId", lv."createdAt" AS "shotAt", 0 AS "photoCount", lv."createdAt" AS "confirmedAt"
+    SELECT lv."landmarkId", NULL::text AS "photoId", COALESCE(lv."beenOn"::timestamp, lv."createdAt") AS "shotAt", 0 AS "photoCount", lv."createdAt" AS "confirmedAt"
     FROM "landmark_visit" AS lv
     WHERE lv."mapId" = ${mapId}
       AND lv."landmarkId" NOT IN (SELECT "landmarkId" FROM photo_stamps)`;

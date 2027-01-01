@@ -226,11 +226,13 @@ function RecapSlide({ kind, recap, map, card, occasion = null, whose = null, clo
     );
   }
 
+  // The landmarks stamped that year: by its photos, and (2 Jan 2027, the user: "so it can count
+  // them") ticked "Been here" on a day in it, each once
   if (kind === 'stamps') {
     const more = recap.stamps.count - recap.stamps.landmarks.length;
     return (
       <div className='grid gap-3'>
-        {titled(`${count(recap.stamps.count)} ${word(recap.stamps.count, 'landmark', 'landmarks')} stamped`, <p>New stamps in {yoursOr(whose, { lower: true })} passport, from the year’s photos:</p>, {
+        {titled(`${count(recap.stamps.count)} ${word(recap.stamps.count, 'landmark', 'landmarks')} stamped`, <p>New stamps in {yoursOr(whose, { lower: true })} passport, from the year’s photos and “Been here” ticks:</p>, {
           centred: true,
         })}
         {/* A slim ticket each, an icon for the kind of place on the stub (22 Dec 2026, the user's wish) */}

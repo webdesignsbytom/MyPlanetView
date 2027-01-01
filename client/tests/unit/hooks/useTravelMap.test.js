@@ -14,6 +14,7 @@ vi.mock('@/api/travelApi', () => ({
   updateMap: vi.fn(),
   tickLandmark: vi.fn(),
   untickLandmark: vi.fn(),
+  setLandmarkBeenOn: vi.fn(),
   tickCapital: vi.fn(),
   untickCapital: vi.fn(),
   createTraveller: vi.fn(),
@@ -377,6 +378,29 @@ describe('useTravelMap: landmarks, travellers and trips', () => {
     api.tickLandmark.mockRejectedValue(new Error('Forbidden'));
     await act(async () => expect(result.current.setLandmarkBeen('l2', true)).rejects.toThrow('Forbidden'));
     expect(trackLandmarkMarked).not.toHaveBeenCalled();
+  });
+
+  // 2 Jan 2027, the user: a tick gets the day they were there, so the year in travel counts it
+  it('sets a tick’s day at once, clears one, and puts the day back when the server refuses', async () => {
+    api.getMap.mockResolvedValue({ map: mapOf('m1', { tickedLandmarkIds: ['l1', 'l2'], tickedLandmarkDates: { l2: '2020-01-02' } }) });
+    const { result } = await open();
+    api.setLandmarkBeenOn.mockResolvedValue({ landmarkId: 'l1', beenOn: '2019-07-14' });
+    let answer;
+    await act(async () => {
+      answer = await result.current.setLandmarkDay('l1', '2019-07-14', null);
+    });
+    expect(api.setLandmarkBeenOn).toHaveBeenCalledWith('m1', 'l1', '2019-07-14');
+    expect(answer).toEqual({ landmarkId: 'l1', beenOn: '2019-07-14' });
+    expect(result.current.map.tickedLandmarkDates).toEqual({ l1: '2019-07-14', l2: '2020-01-02' });
+    // Cleared
+    api.setLandmarkBeenOn.mockResolvedValue({ landmarkId: 'l2', beenOn: null });
+    await act(async () => result.current.setLandmarkDay('l2', null, '2020-01-02'));
+    expect(api.setLandmarkBeenOn).toHaveBeenLastCalledWith('m1', 'l2', null);
+    expect(result.current.map.tickedLandmarkDates).toEqual({ l1: '2019-07-14' });
+    // Refused: the day it had comes back
+    api.setLandmarkBeenOn.mockRejectedValue(new Error('Forbidden'));
+    await act(async () => expect(result.current.setLandmarkDay('l1', '2001-01-01', '2019-07-14')).rejects.toThrow('Forbidden'));
+    expect(result.current.map.tickedLandmarkDates).toEqual({ l1: '2019-07-14' });
   });
 
   // The capital cities checklist (job 19): a tick as a landmark's, counted by how it was made

@@ -424,6 +424,38 @@ describe('YearRecapDialog', () => {
   const open = (props = {}) => render(<YearRecapDialog map={MAP} year={2025} onClose={vi.fn()} {...props} />);
   const stage = () => document.querySelector('[aria-roledescription="slide"]');
   const yearTicket = (y) => document.querySelector(`[data-recap-year="${y}"] button`);
+  const goTo = (kind) => {
+    for (let i = 0; i < 10 && stage().getAttribute('data-recap-slide-kind') !== kind; i++) fireEvent.click(screen.getByText('Next'));
+  };
+
+  // 2 Jan 2027, the browser test run's finding 38 (the user: yes): a viewer's year is the owner's
+  it('names the owner for a visitor, on the cover, the slides and the share card', async () => {
+    loadYearRecap.mockResolvedValue(recap());
+    open({ whose: 'Riley', onShareLink: vi.fn() });
+    await waitFor(() => expect(stage()).toBeTruthy());
+    expect(screen.getAllByText('Riley’s year in travel').length).toBe(2);
+    expect(screen.getByText('Riley’s year at a glance')).toBeTruthy();
+    expect(screen.getByText('Share Riley’s year')).toBeTruthy();
+    goTo('stamps');
+    expect(screen.getByText('New stamps in Riley’s passport, from the year’s photos and “Been here” ticks:')).toBeTruthy();
+    goTo('share');
+    expect(screen.getByText('Share this map’s link')).toBeTruthy();
+    expect(screen.queryByText('Share my map’s link')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/\bYour year\b|\bmy map\b/);
+  });
+
+  it('keeps “your” on the map’s own people’s, and says “this map’s” with no owner’s name', async () => {
+    loadYearRecap.mockResolvedValue(recap());
+    const own = open({ onShareLink: vi.fn() });
+    await waitFor(() => expect(stage()).toBeTruthy());
+    expect(screen.getAllByText('Your year in travel').length).toBe(2);
+    goTo('share');
+    expect(screen.getByText('Share my map’s link')).toBeTruthy();
+    own.unmount();
+    open({ whose: '' });
+    await waitFor(() => expect(stage()).toBeTruthy());
+    expect(screen.getAllByText('This map’s year in travel').length).toBe(2);
+  });
 
   // docs/adverts/PLACEMENTS.md (29 Dec 2026, the user: "i agree with 3")
   it('has our advert as a slide of its own just before the share card where the map shows them, filling the stage', async () => {
@@ -899,5 +931,35 @@ describe('RecapTag', () => {
     loadYearRecap.mockClear();
     render(<RecapTag mapId='map-1' onOpen={() => {}} />);
     expect(loadYearRecap).not.toHaveBeenCalled();
+  });
+
+  // 2 Jan 2027, the browser test run's finding 38 (the user: yes): a visitor reads the owner's name
+  it('names the owner for a visitor, the map for one with no name, wrapping a long name', async () => {
+    at('2026-12-10T12:00:00Z');
+    loadYearRecap.mockResolvedValue(recap({ year: 2026 }));
+    const onOpen = vi.fn();
+    const riley = render(<RecapTag mapId='map-1' whose='Riley' onOpen={onOpen} />);
+    await waitFor(() => expect(riley.container.querySelector('[data-recap-tag]')).toBeTruthy());
+    const tag = riley.container.querySelector('[data-recap-tag]');
+    expect(tag.getAttribute('aria-label')).toBe('Riley’s 2026 in travel');
+    expect(tag.textContent).toContain('Riley’s 2026 in travel is ready.');
+    expect(tag.textContent).not.toMatch(/\byour\b/i);
+    expect(riley.container.querySelector('button[aria-label="Close: Riley’s 2026 in travel"]')).toBeTruthy();
+    fireEvent.click(screen.getByText('See Riley’s year'));
+    expect(onOpen).toHaveBeenCalledWith(2026);
+    riley.unmount();
+
+    const long = 'Maximilianabartholomewina';
+    const named = render(<RecapTag mapId='map-1' whose={long} onOpen={() => {}} />);
+    await waitFor(() => expect(named.container.querySelector('[data-recap-tag]')).toBeTruthy());
+    const sentence = screen.getByText(`${long}’s 2026 in travel is ready.`);
+    expect(sentence.className).toContain('[overflow-wrap:anywhere]');
+    expect(sentence.parentElement.className).toContain('min-w-0');
+    named.unmount();
+
+    const nameless = render(<RecapTag mapId='map-1' whose='' onOpen={() => {}} />);
+    await waitFor(() => expect(nameless.container.querySelector('[data-recap-tag]')).toBeTruthy());
+    expect(nameless.container.querySelector('[data-recap-tag]').textContent).toContain('This map’s 2026 in travel is ready.');
+    expect(screen.getByText('See this map’s year')).toBeTruthy();
   });
 });

@@ -243,6 +243,9 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
     // ticked "been here" (docs/API.md "Collecting"), which stamp it too: both pins are marked
     stampedLandmarkIds: counts.stampedLandmarkIds,
     tickedLandmarkIds: counts.tickedLandmarkIds,
+    // The day each tick was there, where known (2 Jan 2027: `{ [landmarkId]: 'YYYY-MM-DD' }`; a
+    // date like any other, so viewers get it too)
+    tickedLandmarkDates: counts.tickedLandmarkDates,
     // The capital cities ticked "been here", in the order ticked (docs/API.md "Capital cities")
     tickedCapitalKeys,
     strings,

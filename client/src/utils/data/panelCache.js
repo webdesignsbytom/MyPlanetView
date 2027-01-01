@@ -38,6 +38,23 @@ export function recall(key, showForMs = SHOW_FOR_MS) {
 /** A fetch for `key` already on its way (a prefetch), to wait for instead of asking twice. */
 export const inFlight = (key) => entries.get(key)?.promise || null;
 
+// How long the server's answer counts as just given: a list or panel opening this soon after it
+// arrived shows it and doesn't ask again (2 Jan 2027, the browser test run's finding 3, "we don't
+// want to double call apis": the map page's preload of the unplaced photos, and the challenges
+// fetched once signed in, were each asked for again a moment later as the map's own hooks
+// mounted and checked quietly for changes, which a second-old answer can't have missed)
+export const JUST_ANSWERED_MS = 10 * 1000;
+
+/**
+ * Whether what's kept under `key` is the server's answer from the last `withinMs` (10 seconds),
+ * unchanged here since (`remember` counts as a change) and with no fresh fetch on its way. For a
+ * quiet check as something opens, never after a change of our own (that asks again whatever).
+ */
+export function justAnswered(key, withinMs = JUST_ANSWERED_MS) {
+  const entry = entries.get(key);
+  return Boolean(entry && 'value' in entry && !entry.promise && entry.answeredAt && Date.now() - entry.answeredAt < withinMs);
+}
+
 /**
  * Fetch `key` now and keep the answer, unless a fresh copy is here or one is on its way.
  * `toValue` turns the reply into what's kept (a list's first page into its list shape).
@@ -121,7 +138,9 @@ function track(key, promise, toValue) {
   promise.then(
     (reply) => {
       if (entries.get(key)?.promise !== promise) return;
-      entries.set(key, { value: toValue(reply), at: Date.now() });
+      const now = Date.now();
+      // `answeredAt`: when the server said it (justAnswered); `remember` leaves it out
+      entries.set(key, { value: toValue(reply), at: now, answeredAt: now });
     },
     () => {
       // A failure is reported by the panel, when it asks for itself

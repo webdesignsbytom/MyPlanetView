@@ -42,6 +42,14 @@ describe('mapTips', () => {
     expect(tip({ phone: false }, 'tools').text).toContain('Settings, near the bottom, brings these tips back any time');
   });
 
+  // 2 Jan 2027, the browser test run's findings 38 and 40: a visitor has no Settings, and the
+  // statistics are the map's, not theirs
+  it('sends a visitor to no Settings, and calls the statistics the map’s', () => {
+    expect(tip({ phone: true, settings: false }, 'tools').text).toBe('Every tool is in the Menu at the top right: the statistics, trips, the photo album and more.');
+    expect(tip({ phone: false, settings: false }, 'tools').text).toBe('The stamps at the top right are the map’s tools: the statistics, trips, the photo album and more.');
+    expect(tip({ phone: false }, 'tools').text).toContain('your statistics');
+  });
+
   it('ends with sharing, no app or account needed, only for those who can share the map', () => {
     expect(ids({ share: true }).at(-1)).toBe('share');
     expect(tip({ share: true }, 'share').text).toContain('no app to install and no account needed');

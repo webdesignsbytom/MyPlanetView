@@ -140,6 +140,17 @@ describe('recapCardOptions', () => {
     });
   });
 
+  // 2 Jan 2027, the browser test run's finding 38: a visitor's card is of the owner's year
+  it('names the owner on a visitor’s year card, or the map with no name', () => {
+    const riley = recap.recapCardOptions(year(), { name: 'M' }, null, { whose: 'Riley' });
+    expect(riley.ticket.tagline).toBe('Riley’s year in travel');
+    expect(riley.shareText).toBe('Riley’s 2025 in travel: 2 countries.');
+    const unnamed = recap.recapCardOptions(year(), { name: 'M' }, null, { whose: '' });
+    expect(unnamed.ticket.tagline).toBe('This map’s year in travel');
+    expect(unnamed.shareText).toBe('This map’s 2025 in travel: 2 countries.');
+    expect(recap.recapCardOptions(year(), { name: 'M' }, null, { whose: null }).ticket.tagline).toBe('My year in travel');
+  });
+
   // 22 Dec 2026: the year cover's designs (ticketCards.js) list its trips and its countries, each
   // with the month (0 is January) it started or was first reached that year (the recap's `firstReached`)
   it('gives the year cover its trips and countries, each with its month', () => {

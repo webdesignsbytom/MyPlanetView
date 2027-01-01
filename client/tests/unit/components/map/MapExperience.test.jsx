@@ -91,7 +91,7 @@ vi.mock('@/hooks/useAchievements', () => ({
 }));
 vi.mock('@/utils/map/mapListCache', () => ({
   forgetMapLists: vi.fn(),
-  myMaps: { load: vi.fn(() => Promise.resolve([])) },
+  myMaps: { load: vi.fn(() => Promise.resolve([])), peek: vi.fn(() => null) },
   sharedTrips: { load: vi.fn(() => Promise.resolve([])) },
 }));
 vi.mock('@/utils/map/preloadCountryLists', () => ({
@@ -257,6 +257,21 @@ describe('MapExperience', () => {
       const { q } = open({ role: 'EDITOR' });
       await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
       expect(preloadReferral).not.toHaveBeenCalled();
+    });
+
+    // 2 Jan 2027, the browser test run's finding 3: /map's pick of your map (or the background
+    // fetch once signed in) had just read your maps, and the map asked for them again
+    it('asks for your maps only when the page hasn’t got them already', async () => {
+      seenDialogs();
+      myMaps.peek.mockReturnValue([{ id: 'map-1', role: 'OWNER' }]);
+      try {
+        const { q } = open();
+        await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
+        expect(myMaps.peek).toHaveBeenCalledWith('user-1');
+        expect(myMaps.load).not.toHaveBeenCalled();
+      } finally {
+        myMaps.peek.mockReturnValue(null);
+      }
     });
 
     it('lifts after 20 seconds whatever is still on its way', async () => {
@@ -943,11 +958,75 @@ describe('MapExperience', () => {
       expect(panel('MapTipsDialog')).toBeNull();
     });
 
-    it('leaves sharing out of the tips through a share link', () => {
-      const { panel, click } = open({ shareCode: 'ABCD-EFGH-JKMN', role: 'VIEWER', actions: null, currentUser: null });
-      click('tool settings');
-      act(() => panelProps.SettingsPanel.onShowTips());
+    // 2 Jan 2027, the browser test run's finding 40: a visitor has no Settings, so the tips come
+    // only as the map opens, and point to neither sharing nor Settings
+    it('leaves sharing and Settings out of the tips through a share link', async () => {
+      sessionStorage.removeItem(TIPS_SHOWN_KEY);
+      const { panel } = open({ shareCode: 'ABCD-EFGH-JKMN', role: 'VIEWER', actions: null, currentUser: null });
+      await waitFor(() => expect(panel('MapTipsDialog')).not.toBeNull());
       expect(panel('MapTipsDialog').getAttribute('data-share')).toBe('false');
+      expect(panelProps.MapTipsDialog.settings).toBe(false);
+    });
+
+    // 2 Jan 2027, the browser test run's finding 40 and the user: "dont show the settings panel on
+    // a shared map then? visitors dont need it right?"; "editors are part of the map so get everything"
+    it('gives a visitor no Settings, on a map shared with them or a share link, and never opens it', async () => {
+      const { preloadWhenIdle } = await import('@/components/map/lazyMapPanels');
+      const visitors = [{ role: 'VIEWER' }, { shareCode: 'ABCD-EFGH-JKMN', role: 'VIEWER', actions: null, currentUser: null }];
+      for (const props of visitors) {
+        for (const key of Object.keys(panelProps)) delete panelProps[key];
+        const page = open(props);
+        await waitFor(() => expect(page.q('[data-map-loading]')).toBeNull());
+        expect(toolbar.props.showSettings).toBe(false);
+        expect(preloadWhenIdle.mock.calls.at(-1)[0]).not.toContain('settings');
+        // Whatever asks for it: the stand-in toolbar still has the stamp
+        page.click('tool settings');
+        expect(page.panel('SettingsPanel')).toBeNull();
+        expect(panelProps.SettingsPanel).toBeUndefined();
+        expect(toolbar.props.openPanel ?? null).toBeNull();
+        page.unmount();
+      }
+    });
+
+    // 2 Jan 2027, the user: "editors and owners should have pretty much the same powers"
+    it('gives the map’s editors Settings with the map’s look: its style, the Christmas swap and the visited look', async () => {
+      for (const role of ['EDITOR', 'CO_OWNER', 'OWNER']) {
+        for (const key of Object.keys(panelProps)) delete panelProps[key];
+        const page = open({ role, actions: { ...actions(), setChristmasSwapped: vi.fn(), setVisitedLook: vi.fn() } });
+        expect(toolbar.props.showSettings).toBe(true);
+        page.click('tool settings');
+        await waitFor(() => expect(page.panel('SettingsPanel')).not.toBeNull());
+        expect(panelProps.SettingsPanel.onMapStyleChange).toEqual(expect.any(Function));
+        expect(panelProps.SettingsPanel.onChristmasSwap).toEqual(expect.any(Function));
+        expect(panelProps.SettingsPanel.onVisitedLookChange).toEqual(expect.any(Function));
+        page.unmount();
+        for (const key of Object.keys(panelProps)) delete panelProps[key];
+      }
+    });
+
+    // 2 Jan 2027, the browser test run's finding 38: a visitor reads the owner's first name where
+    // the map's own people read "your"; with no name, "this map’s"
+    it('names the owner to a visitor, and no one to the map’s own people', async () => {
+      const named = { ...MAP, ownerName: 'Riley Morgan' };
+      const cases = [
+        [{ role: 'VIEWER', map: named }, 'Riley'],
+        [{ shareCode: 'ABCD-EFGH-JKMN', role: 'VIEWER', actions: null, currentUser: null, map: named }, 'Riley'],
+        [{ shareCode: 'ABCD-EFGH-JKMN', role: 'VIEWER', actions: null, currentUser: null, map: { ...MAP, ownerName: null } }, ''],
+        [{ role: 'EDITOR', map: named }, null],
+        [{ role: 'OWNER', map: named }, null],
+      ];
+      for (const [props, whose] of cases) {
+        for (const key of Object.keys(panelProps)) delete panelProps[key];
+        const page = open(props);
+        page.click('tool stats');
+        await waitFor(() => expect(panelProps.StatsPanel).toBeTruthy());
+        expect(panelProps.StatsPanel.whose).toBe(whose);
+        page.click('tool photos');
+        await waitFor(() => expect(panelProps.MapPhotosPanel).toBeTruthy());
+        expect(panelProps.MapPhotosPanel.whose).toBe(whose);
+        page.unmount();
+        for (const key of Object.keys(panelProps)) delete panelProps[key];
+      }
     });
 
     it('opens a country picked on the map, edge to edge on phones, hiding the key', () => {
@@ -1025,6 +1104,7 @@ describe('MapExperience', () => {
       expect(panel('ShortcutsDialog')).not.toBeNull();
       // No full screen in this browser (jsdom)
       expect(panelProps.ShortcutsDialog.hidden).toEqual(['fullscreen']);
+      expect(panelProps.ShortcutsDialog.settings).toBe(true);
       click('close ShortcutsDialog');
       expect(panel('ShortcutsDialog')).toBeNull();
       key('?');
@@ -1051,6 +1131,8 @@ describe('MapExperience', () => {
       key('g');
       key('?');
       expect(panelProps.ShortcutsDialog.hidden).toEqual(['switcher', 'fullscreen']);
+      // No Settings to turn them off in (2 Jan 2027, the browser test run's finding 40)
+      expect(panelProps.ShortcutsDialog.settings).toBe(false);
     });
 
     it('does nothing while the loading screen is up, or when the viewer turned them off', async () => {

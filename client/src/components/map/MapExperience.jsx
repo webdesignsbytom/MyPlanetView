@@ -466,7 +466,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       canManage ? preloadTravelCopies(map.id) : null,
       // The owner's invite link, for Settings' "A free month from you" (21 Dec 2026)
       isOwner && userId ? preloadReferral() : null,
-      userId && !shareCode ? myMaps.load(userId).catch(() => {}) : null,
+      // Your maps, for the switcher, unless the page already has them: /map's pick of your map
+      // (useDefaultMap) or the background fetch once signed in read them a moment ago, and this
+      // asked for them again as the map mounted (2 Jan 2027, the browser test run's finding 3).
+      // The switcher still asks again as it opens
+      userId && !shareCode && !myMaps.peek(userId) ? myMaps.load(userId).catch(() => {}) : null,
       userId && !shareCode ? sharedTripList.load(userId).catch(() => {}) : null,
       preloadCountryLists(mapNowRef.current, photoSource, () => left),
     ];
@@ -1066,14 +1070,20 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   }, []);
   const oneShotsHere = useMemo(() => ({ oneShots: oneShots.oneShots, open: openOneShot }), [oneShots.oneShots, openOneShot]);
 
+  // Each tick's day too, and an editor's way to set it (2 Jan 2027, the user: ticks get a date so
+  // the year in travel counts them; the landmark card's "When?")
+  const tickedDates = map.tickedLandmarkDates;
+  const setLandmarkDay = canChange ? actions?.setLandmarkDay : null;
   const landmarkMarks = useMemo(
     () => ({
       stamped: photoStamped,
       ticked: tickedLandmarks,
+      beenOn: tickedDates || {},
       onToggle: toggleLandmark,
+      onSetBeenOn: setLandmarkDay || null,
       onPhotoStamped: canChange ? photoStampedLandmark : null,
     }),
-    [photoStamped, tickedLandmarks, toggleLandmark, canChange, photoStampedLandmark],
+    [photoStamped, tickedLandmarks, tickedDates, toggleLandmark, setLandmarkDay, canChange, photoStampedLandmark],
   );
 
   // The capital cities checklist (docs/API.md "Capital cities"; 10 Dec 2026, job 19): a tick

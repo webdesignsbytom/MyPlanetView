@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 // Api
 import { getMyChallenges } from '@/api/challengesApi';
 // Utils
-import { FOR_THE_VISIT, ask, forget, prefetch, recall, refetch, remember } from '@/utils/data/panelCache';
+import { FOR_THE_VISIT, ask, forget, justAnswered, prefetch, recall, refetch, remember } from '@/utils/data/panelCache';
 import { listHasNews, setChallengeNews } from '@/utils/challenges/challengeNews';
 
 // The challenges you're in, kept for the visit in the panel cache (cleared when the account
@@ -53,6 +53,9 @@ export default function useMyChallenges() {
   useEffect(() => {
     let cancelled = false;
     const kept = recall(CHALLENGES_KEY, FOR_THE_VISIT);
+    // An answer from a moment ago (the one fetched once signed in, as the map's challenges tag
+    // mounts) is the check: not asked for twice (2 Jan 2027, the browser test run's finding 3)
+    if (kept && justAnswered(CHALLENGES_KEY)) return undefined;
     ask(CHALLENGES_KEY, () => getMyChallenges(), listOf).then(
       (challenges) => {
         if (!cancelled) setState({ challenges, error: null });

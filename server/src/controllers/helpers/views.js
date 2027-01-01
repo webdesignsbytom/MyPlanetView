@@ -23,7 +23,7 @@ import {
   findMapTravellers,
   findMapVisitsForStats,
 } from '../../domain/maps.js';
-import { findTickedLandmarkIds } from '../../domain/landmarkVisits.js';
+import { findTickedLandmarks } from '../../domain/landmarkVisits.js';
 import { findFlightsForDistance } from '../../domain/flights.js';
 import { continentsByCode, placePositions, worldCountryTotals } from './countries.js';
 import { spotView } from '../../utils/momentSpots.js';
@@ -370,10 +370,10 @@ export async function pinView(pin, { role }) {
  */
 export async function loadStatsCounts(mapId, role) {
   const includeHidden = canEdit(role);
-  const [photoCount, stampedLandmarkIds, tickedLandmarkIds, tripCount, completedTrips, continentByCode, positions, worldTotals, flights] = await Promise.all([
+  const [photoCount, stampedLandmarkIds, ticks, tripCount, completedTrips, continentByCode, positions, worldTotals, flights] = await Promise.all([
     countMapPhotos(mapId, { includeHidden }),
     findMapStampedLandmarkIds(mapId, { includeHidden }),
-    findTickedLandmarkIds(mapId),
+    findTickedLandmarks(mapId),
     countMapTrips(mapId),
     findCompletedTripsForStats(mapId),
     continentsByCode(),
@@ -384,8 +384,12 @@ export async function loadStatsCounts(mapId, role) {
   ]);
   // The ids too: the map's reply marks those landmarks' pins (mapDetailView). A tick stamps
   // the passport as a photo does (23 Nov 2026), so the stats count both, each landmark once
+  const tickedLandmarkIds = ticks.map((tick) => tick.landmarkId);
   const landmarkCount = new Set([...stampedLandmarkIds, ...tickedLandmarkIds]).size;
-  return { photoCount, landmarkCount, stampedLandmarkIds, tickedLandmarkIds, tripCount, completedTrips, continentByCode, positions, worldTotals, flights };
+  // Each dated tick's day, 'YYYY-MM-DD' by landmark id (2 Jan 2027, the user: a tick gets the day
+  // they were there, so the year in travel counts it; the landmark card shows and sets it)
+  const tickedLandmarkDates = Object.fromEntries(ticks.filter((tick) => tick.beenOn).map((tick) => [tick.landmarkId, toDateOnly(tick.beenOn)]));
+  return { photoCount, landmarkCount, stampedLandmarkIds, tickedLandmarkIds, tickedLandmarkDates, tripCount, completedTrips, continentByCode, positions, worldTotals, flights };
 }
 
 /**

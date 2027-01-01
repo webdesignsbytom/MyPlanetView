@@ -10,6 +10,7 @@ import {
   getMapTrips,
   putVisit,
   removeTripFromMap,
+  setLandmarkBeenOn,
   tickCapital,
   tickLandmark,
   tieAutoMapStrings,
@@ -315,6 +316,29 @@ export default function useTravelMap(mapId, { optimistic = true } = {}) {
     [mapId, refresh],
   );
 
+  // The day a ticked landmark was there, set or cleared (2 Jan 2027, the user: ticks get a date so
+  // the year in travel counts them): shown at once, put back to `was` if it fails, as a tick is
+  const setLandmarkDay = useCallback(
+    async (landmarkId, day, was = null) => {
+      const apply = (next) =>
+        setState((prev) => {
+          if (!onMap(prev, mapId)) return prev;
+          const dates = { ...(prev.map.tickedLandmarkDates || {}) };
+          if (next) dates[landmarkId] = next;
+          else delete dates[landmarkId];
+          return { ...prev, map: { ...prev.map, tickedLandmarkDates: dates } };
+        });
+      apply(day || null);
+      try {
+        return await setLandmarkBeenOn(mapId, landmarkId, day || null);
+      } catch (err) {
+        apply(was);
+        throw err;
+      }
+    },
+    [mapId],
+  );
+
   // A capital city ticked "been here", or not (docs/API.md "Capital cities"): shown at once, undone
   // if it fails, as a landmark's tick. A tick can mark its place visited, so the map is read again
   // quietly after one. `method`: `tick`, or `photos` from the checklist's suggestions.
@@ -470,6 +494,7 @@ export default function useTravelMap(mapId, { optimistic = true } = {}) {
     setChristmasSwapped,
     setVisitedLook,
     setLandmarkBeen,
+    setLandmarkDay,
     setCapitalBeen,
     tieString,
     tieAutoStrings,

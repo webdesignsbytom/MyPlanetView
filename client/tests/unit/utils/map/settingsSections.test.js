@@ -33,9 +33,13 @@ describe('settingsSectionsFor', () => {
     expect(ids(settingsSectionsFor(OWNER))).toEqual(ids(SETTINGS_SECTIONS));
   });
 
-  it('gives a co-owner all but the plan, an editor the map but not its look', () => {
-    expect(ids(settingsSectionsFor({ ...OWNER, isOwner: false }))).toEqual(['style', 'visited', 'design', 'overlays', 'details', 'preferences', 'thisMap', 'import']);
-    expect(ids(settingsSectionsFor({ ...OWNER, isOwner: false, canManage: false }))).toEqual(['style', 'overlays', 'details', 'preferences', 'thisMap', 'import']);
+  // An editor changes the map's look too since 2 Jan 2027 (the user: "editors and owners should have
+  // pretty much the same powers"): the visited look and the design as well as the map
+  it('gives a co-owner and an editor all but the plan, the visited look and the design included', () => {
+    const allButPlan = ['style', 'visited', 'design', 'overlays', 'details', 'preferences', 'thisMap', 'import'];
+    expect(ids(settingsSectionsFor({ ...OWNER, isOwner: false }))).toEqual(allButPlan);
+    expect(ids(settingsSectionsFor({ ...OWNER, isOwner: false, canManage: false }))).toEqual(allButPlan);
+    expect(SETTINGS_SECTIONS.filter((section) => section.manage)).toEqual([]);
   });
 
   it('gives a viewer, a share link or a page with no map how it looks alone', () => {

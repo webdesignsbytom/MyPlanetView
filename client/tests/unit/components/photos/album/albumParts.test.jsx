@@ -135,6 +135,18 @@ describe('AlbumActions', () => {
     expect(screen.queryByRole('button', { name: 'Add photos' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Slideshows' })).toBeNull();
   });
+
+  // 2 Jan 2027, the browser test run's finding 38: a visitor plays the owner's world
+  it('plays the owner’s world for a visitor, its words cut short if long', () => {
+    const { container, rerender } = render(<AlbumActions labelled canPlay onPlay={vi.fn()} whose='Riley' source={{ mapId: 'm1' }} />);
+    expect(screen.getByText('Play Riley’s world').className).toContain('truncate');
+    // The round button, with no room for words, is named so
+    rerender(<AlbumActions canPlay onPlay={vi.fn()} whose='Riley' source={{ mapId: 'm1' }} />);
+    expect(container.querySelector('[aria-label="Play Riley’s world"]')).not.toBeNull();
+    rerender(<AlbumActions labelled canPlay onPlay={vi.fn()} whose='' source={{ mapId: 'm1' }} />);
+    expect(screen.getByText('Play this map’s world')).toBeTruthy();
+    expect(screen.queryByText('Play my world')).toBeNull();
+  });
 });
 
 describe('AlbumSidebar', () => {

@@ -116,7 +116,7 @@ export async function findMapForExport(mapId) {
             orderBy: { style: 'asc' },
           },
           // Landmarks ticked "been here" (docs/API.md "Collecting")
-          landmarkVisits: { select: { landmarkId: true, createdAt: true, landmark: { select: { name: true, countryCode: true } } }, orderBy: { createdAt: 'asc' } },
+          landmarkVisits: { select: { landmarkId: true, createdAt: true, beenOn: true, landmark: { select: { name: true, countryCode: true } } }, orderBy: { createdAt: 'asc' } },
           // Capital cities ticked "been here" (docs/API.md "Capital cities")
           capitalVisits: { select: { capitalKey: true, createdAt: true }, orderBy: [{ createdAt: 'asc' }, { capitalKey: 'asc' }] },
           // Strings tied between its places (docs/API.md "Strings")

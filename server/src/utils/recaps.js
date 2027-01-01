@@ -84,7 +84,10 @@ export function tripsInRange(trips, range) {
  *   the year cover's months and countries (22 Dec 2026, the user's wish: the share card designs).
  * `photoGroups`: `[{ countryCode, kind, count, firstShotAt? }]`; `visits`: `[{ countryCode,
  * status, firstVisitedOn }]`; `trips`: tripsInYear's (each trip's `countryCodes` in the reply are
- * its `codes`, each once); `moments`: `[{ countryCode, happenedOn? }]`.
+ * its `codes`, each once); `moments`: `[{ countryCode, happenedOn? }]`; `ticks`: the landmarks
+ * ticked "been here" on a day in it, `[{ countryCode, beenOn }]`, each at its place on the map
+ * (2 Jan 2027, the user: a tick's date lets the year count it; a landmark seen is a place been to,
+ * as a photo's is).
  * A calendar `year`, or any `range` (`{ from, to }`: the year since a birthday), whose reply has
  * `year` null; either way `from` and `to` (days, `to` not included).
  */
@@ -96,17 +99,20 @@ export function buildRecap({
   visits = [],
   trips = [],
   moments = [],
+  ticks = [],
   continentByCode = new Map(),
 }) {
   const range = given ?? yearRange(year);
   const firstVisits = visits
     .filter((visit) => COUNTED_VISIT_STATUSES.includes(visit.status) && inRange(visit.firstVisitedOn, range))
     .map((visit) => visit.countryCode);
+  const rangeTicks = ticks.filter((tick) => tick.countryCode && inRange(tick.beenOn, range));
   const places = new Set([
     ...photoGroups.filter((group) => group.countryCode && group.count > 0).map((group) => group.countryCode),
     ...trips.flatMap((trip) => trip.codes),
     ...moments.map((moment) => moment.countryCode).filter(Boolean),
     ...firstVisits,
+    ...rangeTicks.map((tick) => tick.countryCode),
   ]);
   const list = [...places].sort();
   const countries = countedCountryCodes(list.filter((code) => !isSpecialPlace(code)), splitUk);
@@ -130,6 +136,7 @@ export function buildRecap({
     } else for (const code of trip.codes) reached(code, start ?? range.from);
   }
   for (const moment of moments) reached(moment.countryCode, moment.happenedOn);
+  for (const tick of rangeTicks) reached(tick.countryCode, tick.beenOn);
   for (const visit of visits) if (COUNTED_VISIT_STATUSES.includes(visit.status) && inRange(visit.firstVisitedOn, range)) reached(visit.countryCode, visit.firstVisitedOn);
 
   const photosByCountry = new Map();
@@ -211,7 +218,12 @@ export function flightsOf(rows) {
   return { count: rows.length, distanceKm, airports: airports.size, airlines: airlines.size };
 }
 
-/** The landmarks stamped from the year's photos: `{ count, landmarks }` (A to Z, the first RECAP_STAMPS_LISTED). */
+/**
+ * The landmarks stamped in the year: `{ count, landmarks }` (A to Z, the first RECAP_STAMPS_LISTED),
+ * from `rows` `[{ landmarkId, name, countryCode }]`: those confirmed on the year's photos and (2 Jan
+ * 2027, the user: "so it can count them") those ticked "been here" on a day in it, each landmark
+ * once however many photos or a tick stamp it.
+ */
 export function stampsOf(rows) {
   const byId = new Map();
   for (const row of rows) if (!byId.has(row.landmarkId)) byId.set(row.landmarkId, { id: row.landmarkId, name: row.name, countryCode: row.countryCode });

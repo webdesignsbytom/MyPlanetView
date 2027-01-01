@@ -218,6 +218,16 @@ describe('StatsPanel', () => {
     ]);
   });
 
+  // 2 Jan 2027, the browser test run's finding 38: a visitor's card is of the owner's map
+  it('names the owner’s map on the share button for a visitor', () => {
+    const riley = open({ onShareCard: vi.fn(), whose: 'Riley' });
+    expect(screen.getByText('Share a picture of Riley’s map')).toBeTruthy();
+    riley.unmount();
+    open({ onShareCard: vi.fn(), whose: '' });
+    expect(screen.getByText('Share a picture of this map')).toBeTruthy();
+    expect(screen.queryByText('Share a picture of my map')).toBeNull();
+  });
+
   // 15 Dec 2026, the user's wish: every button but the share button two across
   it('puts the share button on its own and the rest two across, each filling its place', () => {
     const calls = { onShareCard: vi.fn(), onPoster: vi.fn(), onMakeVideo: vi.fn(), onFlightLog: vi.fn(), onYearRecap: vi.fn(), onShowBadges: vi.fn(), onShowUnplaced: vi.fn() };

@@ -23,6 +23,15 @@ describe('badgeWords', () => {
     expect(badgeWords('countries-25').description).toBe('25 countries visited or lived in. Antarctica and the poles count apart.');
   });
 
+  // 2 Jan 2027, the browser test run's finding 38: a visitor reads the owner's name for "your"
+  it('names the owner to a visitor, or the map when there’s no name', () => {
+    expect(badgeWords('countries-1', { whose: 'Riley' }).description).toBe('Riley’s first country visited or lived in.');
+    expect(badgeWords('countries-1', { whose: '' }).description).toBe('This map’s first country visited or lived in.');
+    expect(badgeWords('countries-1', { whose: null }).description).toBe('Your first country visited or lived in.');
+    // Words with no "your" stay as they are
+    expect(badgeWords('countries-25', { whose: 'Riley' })).toEqual(badgeWords('countries-25'));
+  });
+
   it('names a continent badge by the continent', () => {
     expect(badgeWords('continent-north-america')).toEqual({
       name: 'North America',

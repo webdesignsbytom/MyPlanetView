@@ -46,15 +46,17 @@ export function yearCardStoryDesign(card, look) {
  * share) on `look`'s ticket. `map` (its name, `splitUk`), `design` (the shown design, or null),
  * `occasion` (a look back's: `{ kind: 'newYear' }` or `{ kind: 'birthday', name }`), `closeUp`
  * (the year's card's map close up: the owner's choice on the last slide) and `age` (the year
- * since a birthday's) as the dialog has them. -> a PNG blob
+ * since a birthday's) as the dialog has them. `whose` (utils/map/mapOwnerWords.js): a viewer's
+ * stories are the owner's year, "Riley’s year in travel" (2 Jan 2027, the browser test run's finding 38).
+ * -> a PNG blob
  */
-export async function drawRecapStory(kind, { recap, map, design = null, occasion = null, closeUp = false, age = null, look = DEFAULT_TICKET_LOOK }) {
-  const card = recapCardOptions(recap, map, design, { closeUp, age });
+export async function drawRecapStory(kind, { recap, map, design = null, occasion = null, closeUp = false, age = null, whose = null, look = DEFAULT_TICKET_LOOK }) {
+  const card = recapCardOptions(recap, map, design, { closeUp, age, whose });
   if (kind === 'share' || !STORY_NAMES[kind]) {
     const chosen = yearCardStoryDesign(card, look);
     return drawTicketCard({ ...card, design: chosen.design, mapStyle: chosen.mapStyle, format: 'story' });
   }
-  return drawTicketStory(kind, look, { recap, map, photos: recap.highlights ?? [], occasion, age });
+  return drawTicketStory(kind, look, { recap, map, photos: recap.highlights ?? [], occasion, age, whose });
 }
 
 /**
@@ -62,7 +64,7 @@ export async function drawRecapStory(kind, { recap, map, design = null, occasion
  * fileName, label }]` (`label` what it shows, for its description).
  */
 export async function drawRecapStories(options) {
-  const card = recapCardOptions(options.recap, options.map, options.design ?? null, { closeUp: options.closeUp, age: options.age ?? null });
+  const card = recapCardOptions(options.recap, options.map, options.design ?? null, { closeUp: options.closeUp, age: options.age ?? null, whose: options.whose ?? null });
   const stories = [];
   // The year in numbers has no story of its own: the year's card carries its numbers
   const slides = recapSlides(options.recap).filter((kind) => kind !== 'stats');

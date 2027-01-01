@@ -132,6 +132,9 @@ export const EVENT_MESSAGES = {
   // A traveller's optional date of birth (23 Nov 2026)
   invalidBirthDate: 'Give a date of birth from 1 January 1900 up to today, or leave it empty.',
   landmarkNotFound: `That landmark doesn't exist.`,
+  // A "been here" tick's day (2 Jan 2027, the year in travel counts it)
+  landmarkNotTicked: `That landmark isn't ticked "Been here" on this map.`,
+  invalidLandmarkDay: 'Choose a day from 1 January 1900 up to today, or leave it empty.',
   // The capital cities checklist (docs/API.md "Capital cities")
   capitalNotFound: `That isn't one of the capital cities.`,
   // Strings between places (docs/API.md "Strings")

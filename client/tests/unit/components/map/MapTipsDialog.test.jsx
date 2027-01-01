@@ -137,4 +137,16 @@ describe('MapTipsDialog', () => {
     open({ hideTips: true });
     expect(screen.getByLabelText('Don’t show these tips again').checked).toBe(true);
   });
+
+  // 2 Jan 2027, the browser test run's finding 40: a visitor has no Settings to turn them back on
+  it('points to Settings only for those who have it', () => {
+    stubMatchMedia(() => false);
+    const { unmount } = render(<MapTipsDialog hideTips={false} onHideTips={() => {}} onClose={() => {}} />);
+    expect(screen.getByText(/Settings can turn them back on/)).toBeTruthy();
+    unmount();
+    open({ settings: false });
+    expect(screen.getByText('They won’t open with the map.')).toBeTruthy();
+    expect(screen.queryByText(/Settings can turn them back on/)).toBeNull();
+    expect(document.body.textContent).not.toContain('brings these tips back');
+  });
 });

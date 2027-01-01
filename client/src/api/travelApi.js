@@ -50,6 +50,9 @@ export const getMapStats = (mapId) => data(client.get(`${MAPS_API}/${enc(mapId)}
 // A landmark ticked "been here", or not (docs/API.md "Collecting")
 export const tickLandmark = (mapId, landmarkId) => data(client.put(`${MAPS_API}/${enc(mapId)}/landmarks/${enc(landmarkId)}/been`, {}));
 export const untickLandmark = (mapId, landmarkId) => data(client.delete(`${MAPS_API}/${enc(mapId)}/landmarks/${enc(landmarkId)}/been`));
+// The day a tick was there, set or cleared (2 Jan 2027: the year in travel counts it) -> { landmarkId, beenOn }
+export const setLandmarkBeenOn = (mapId, landmarkId, beenOn) =>
+  data(client.patch(`${MAPS_API}/${enc(mapId)}/landmarks/${enc(landmarkId)}/been`, { beenOn: beenOn || null }));
 // A capital city ticked "been here", or not, and the capitals the map's photos say it's been to
 // (editors; docs/API.md "Capital cities")
 export const tickCapital = (mapId, capitalKey) => data(client.put(`${MAPS_API}/${enc(mapId)}/capitals/${enc(capitalKey)}/been`, {}));

@@ -132,4 +132,21 @@ describe('the rest of the card', () => {
     expect(storyListHeading({ kind: 'capitals', measure: 'capitals', items: [{}, {}] })).toBe('In the order ticked');
     expect(storyListHeading({ kind: 'photos', measure: 'photos', items: [] })).toBeNull();
   });
+
+  // 2 Jan 2027, the browser test run's finding 38: a visitor reads the owner's name for "your"
+  it('names the owner to a visitor, or the map when there’s no name', () => {
+    const ten = places('countries', ['GB', 'IE', 'US', 'NL', 'ES', 'FR', 'PT', 'GR', 'TR', 'MA']);
+    expect(storyLabel(ten, { whose: 'Riley' })).toBe('Riley’s tenth country');
+    expect(storyLabel(ten, { whose: '' })).toBe('This map’s tenth country');
+    // A traveller chosen is named over the owner
+    expect(storyLabel(ten, { name: 'Ann', whose: 'Riley' })).toBe('Ann’s tenth country');
+    expect(storyLabel(places('place', ['AQ'], { code: 'AQ' }), { whose: 'Riley' })).toBe('Riley made it to');
+    expect(storyLabel(places('place', ['AQ'], { code: 'AQ' }), { whose: '' })).toBe('Made it to');
+    const photo = { need: 100, photo: { video: false, addedOn: '2024-03-03' } };
+    expect(photoHeadline(photo, { whose: 'Riley' })).toBe('Riley’s 100th photo went on the map on 3 Mar 2024.');
+    expect(photoHeadline(photo, { whose: '' })).toBe('This map’s 100th photo went on the map on 3 Mar 2024.');
+    expect(storyListHeading(places('countries', ['GB', 'IE']), { whose: 'Riley' })).toBe('In the order Riley went');
+    expect(storyListHeading(places('countries', ['GB', 'IE']), { whose: '' })).toBe('In the order first visited');
+    expect(storyListHeading({ kind: 'stamps', measure: 'landmarks', items: [{}, {}] }, { whose: 'Riley' })).toBe('In the order stamped');
+  });
 });

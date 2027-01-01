@@ -465,7 +465,7 @@ export const findNthPhoto = (mapId, n, { includeHidden }) =>
 /**
  * The landmarks a map has stamped with a photo: those with a confirmed photo (never a
  * video: a video can't be matched). A landmark ticked "been here" is a stamp too (23 Nov
- * 2026; landmarkVisits.js findTickedLandmarkIds): the stats count both, and the map marks
+ * 2026; landmarkVisits.js findTickedLandmarks): the stats count both, and the map marks
  * both pins.
  */
 export const findMapStampedLandmarkIds = async (mapId, { includeHidden }) =>

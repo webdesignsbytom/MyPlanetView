@@ -14,7 +14,9 @@ import {
   findYearMoments,
   findYearPhotoGroups,
   findYearStamps,
+  findYearTicks,
 } from '../domain/recaps.js';
+import { landmarkPlace } from '../utils/ukNations.js';
 import { findCompletedTripsForStats, findMapStatsRow, findMapTravellers, findMapVisitsForStats } from '../domain/maps.js';
 import { findFlightsForDistance } from '../domain/flights.js';
 import { DISPLAY_LIST_SELECT } from '../domain/photos.js';
@@ -31,13 +33,16 @@ const D = DOMAINS.maps;
 async function recapOf(map, role, range, year = null) {
   const includeHidden = canEdit(role);
   const query = { ...range, includeHidden };
-  const [photoGroups, visits, trips, moments, stampRows, flightRows, oneShots, continentByCode, completedTrips, allFlights, travellers, statsRow, positions] = await Promise.all([
+  const [photoGroups, visits, trips, moments, stampRows, tickRows, flightRows, oneShots, continentByCode, completedTrips, allFlights, travellers, statsRow, positions] = await Promise.all([
     findYearPhotoGroups(map.id, query),
     // Every visit: the range's first visits for its places, and all of them for the distance
     findMapVisitsForStats(map.id),
     findTripsForRecap(map.id),
     findYearMoments(map.id, query),
     findYearStamps(map.id, query),
+    // The landmarks ticked "been here" on a day in the range (2 Jan 2027, the user: "so it can
+    // count them"): stamps with the photos' (each landmark once), and places been to that year
+    findYearTicks(map.id, range),
     findYearFlights(map.id, range),
     countYearOneShots(map.id, range),
     continentsByCode(),
@@ -50,13 +55,15 @@ async function recapOf(map, role, range, year = null) {
     placePositions(),
   ]);
   const rangeTrips = tripsInRange(trips, range);
+  const splitUk = Boolean(map.splitUk);
   const { photoCountries, ...recap } = buildRecap({
     ...(year ? { year } : { range }),
-    splitUk: Boolean(map.splitUk),
+    splitUk,
     photoGroups,
     visits,
     trips: rangeTrips,
     moments,
+    ticks: tickRows.map((row) => ({ countryCode: landmarkPlace(row.landmark, splitUk), beenOn: row.beenOn })),
     continentByCode,
   });
   // A photo from each country it has photos of, most photographed first
@@ -76,7 +83,7 @@ async function recapOf(map, role, range, year = null) {
   const flights = flightsOf(flightRows);
   return {
     ...recap,
-    stamps: stampsOf(stampRows),
+    stamps: stampsOf([...stampRows, ...tickRows.map((row) => ({ landmarkId: row.landmarkId, name: row.landmark.name, countryCode: row.landmark.countryCode }))]),
     momentList: momentListOf(moments),
     flights,
     oneShots,

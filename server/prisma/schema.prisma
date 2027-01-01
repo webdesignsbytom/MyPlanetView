@@ -2458,6 +2458,10 @@ model LandmarkVisit {
   createdById String?
   createdBy   User?   @relation(fields: [createdById], references: [id], onDelete: SetNull)
   createdAt   DateTime @default(now())
+  // The day they were there, not the day it was ticked (2 Jan 2027, the user: landmarks ticked
+  // "been here" get a date so the year in travel counts them): filled as it's ticked from what
+  // the map already knows (utils/landmarkVisitDay.js), else none; editors may set or clear it
+  beenOn      DateTime? @db.Date
 
   @@id([mapId, landmarkId])
   // Foreign keys: a landmark removed by hand, a user deleted (SET NULL)

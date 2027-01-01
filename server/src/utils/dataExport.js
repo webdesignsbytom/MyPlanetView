@@ -301,8 +301,15 @@ export function exportMapView(rows, { userId }) {
       plannedStringTwistColour: design.plannedStringTwistColour ?? null,
       hasSeaPicture: Boolean(design.pictureId),
     })),
-    // Landmarks ticked "been here" (docs/API.md "Collecting")
-    landmarksBeenTo: (map.landmarkVisits ?? []).map((v) => ({ landmarkId: v.landmarkId, name: v.landmark?.name ?? null, countryCode: v.landmark?.countryCode ?? null, since: iso(v.createdAt) })),
+    // Landmarks ticked "been here" (docs/API.md "Collecting"), each with the day they were there
+    // when known (`beenOn`, 2 Jan 2027), beside the day it was ticked (`since`)
+    landmarksBeenTo: (map.landmarkVisits ?? []).map((v) => ({
+      landmarkId: v.landmarkId,
+      name: v.landmark?.name ?? null,
+      countryCode: v.landmark?.countryCode ?? null,
+      since: iso(v.createdAt),
+      beenOn: toDateOnly(v.beenOn ?? null),
+    })),
     // Capital cities ticked "been here" (docs/API.md "Capital cities"): the key is its Wikidata item
     capitalsBeenTo: (map.capitalVisits ?? []).map((v) => ({
       key: v.capitalKey,

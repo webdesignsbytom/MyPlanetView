@@ -28,7 +28,7 @@ vi.mock('@/components/photos/album/AlbumSearchBox', () => ({
 }));
 vi.mock('@/components/photos/album/AlbumActions', () => ({
   default: (props) => (
-    <div data-stub-actions data-labelled={String(props.labelled)} data-small={String(props.small)} data-can-play={String(props.canPlay)} data-show-map={props.showMapId ?? ''} data-add={String(Boolean(props.onAddPhotos))}>
+    <div data-stub-actions data-whose={String(props.whose)} data-labelled={String(props.labelled)} data-small={String(props.small)} data-can-play={String(props.canPlay)} data-show-map={props.showMapId ?? ''} data-add={String(Boolean(props.onAddPhotos))}>
       {props.canPlay ? (
         <button type='button' onClick={() => props.onPlay()}>
           Play my world
@@ -162,6 +162,11 @@ describe('MapPhotosPanel: its header', () => {
     const viewer = render(<MapPhotosPanel photoSource={{ mapId: 'map-1' }} onPlay={onPlay} onClose={() => {}} />);
     expect(viewer.container.querySelector('[data-stub-actions]').getAttribute('data-show-map')).toBe('');
     expect(viewer.container.querySelector('[data-stub-actions]').getAttribute('data-add')).toBe('false');
+    viewer.unmount();
+
+    // A visitor plays the owner's world (2 Jan 2027, the browser test run's finding 38)
+    const visitor = render(<MapPhotosPanel photoSource={{ mapId: 'map-1' }} onPlay={onPlay} whose='Riley' onClose={() => {}} />);
+    expect(visitor.container.querySelector('[data-stub-actions]').getAttribute('data-whose')).toBe('Riley');
   });
 });
 
