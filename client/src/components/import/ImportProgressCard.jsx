@@ -39,8 +39,11 @@ function ImportProgressCard({ progress, mapId, error, stoppedEarly, onStop }) {
               </li>
             ) : null}
             {progress.storiesTotal ? (
-              <li>
+              <li data-import-stories={progress.stories}>
                 Stories: {progress.stories} of {progress.storiesTotal}
+                {/* As the photos' (2 Jan 2027, the browser test run's finding 32: a second run
+                    counted the story there already as brought) */}
+                {progress.storiesAlready ? `, ${progress.storiesAlready} there already` : ''}
               </li>
             ) : null}
             {progress.failed ? <li>{pluralCount(progress.failed, 'thing')} couldn’t be brought.</li> : null}

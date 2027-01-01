@@ -85,7 +85,6 @@ import {
   WhereNextPanel,
   StringsPanel,
   FeedbackPanel,
-  UnplacedPhotosPanel,
   MapPhotosPanel,
   OneShotsPanel,
   CapitalsPanel,
@@ -122,6 +121,7 @@ import { preloadReferral } from '@/hooks/useReferral';
 import { createValueStore } from '@/utils/map/valueStore';
 import { createLoadingProgress } from '@/utils/map/loadingProgress';
 import { canEditRole, canManageRole } from '@/utils/sharing/shareRoles';
+import { mapWhose } from '@/utils/map/mapOwnerWords';
 import { mapExtent } from '@/utils/map/projection';
 import { SEASON_STYLES, isMonoStyle, isSeasonStyle, mapStyleById, shownStyle } from '@/utils/map/mapStyles';
 import { CHRISTMAS_STYLE, christmasInviteYear, christmasWrap, isChristmasSeason, localDay, seasonEndFor } from '@/utils/map/seasonStyles';
@@ -341,6 +341,13 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   const locked = canEdit && mustVerify;
   const canChange = canEdit && !mustVerify;
   const isOwner = !shareCode && role === 'OWNER';
+  // A visitor: a viewer on someone else's map, or anyone through a share link, signed in or out
+  // (2 Jan 2027, the user: "editors are part of the map so get everything only visitors get stuff
+  // hidden and text changed"). Where the map's travels were "your", a visitor reads the owner's
+  // name (the browser test run's finding 38: "Riley’s 2026 in travel is ready"), and a visitor
+  // has no Settings (finding 40: the owner chose how the map looks)
+  const visitor = Boolean(shareCode) || !canEditRole(role);
+  const whose = mapWhose({ visitor, ownerName: map.ownerName });
   // The map's settings and sharing: the owner or a co-owner (19 Nov 2026)
   const canManage = !shareCode && canManageRole(role);
   const canShare = Boolean(currentUser) && !shareCode;
@@ -394,7 +401,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         'badges',
         'oneShots',
         ...(shareCode ? [] : ['bucket']),
-        'settings',
+        // Never a visitor's (2 Jan 2027, finding 40)
+        ...(visitor ? [] : ['settings']),
         'play',
         'photos',
         ...(canEdit ? ['upload'] : []),
@@ -404,7 +412,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         'goTo',
         'shortcuts',
       ]),
-    [canEdit, canShare, signedIn, shareCode],
+    [canEdit, canShare, signedIn, shareCode, visitor],
   );
 
   // Every panel's data, fetched behind the loading screen before the map shows (17 Nov 2026,
@@ -1362,12 +1370,18 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
 
   // A tool from the toolbar or the phone's menu: whatever was open closes (uiReducer 'tool'),
   // string mode too. 'tips' (Settings' "Show the tips", 24 Nov 2026) opens the tips, or shuts them.
-  const handleToggle = useCallback((panel) => {
-    setStringMode(null);
-    setOneShotFocus(null);
-    dispatch({ type: 'tool', panel });
-    setTipsOpen((open) => panel === 'tips' && !open);
-  }, []);
+  const handleToggle = useCallback(
+    (panel) => {
+      // Settings never opens for a visitor, whatever asks (2 Jan 2027, the browser test run's
+      // finding 40; the panel's render checks too)
+      if (panel === 'settings' && visitor) return;
+      setStringMode(null);
+      setOneShotFocus(null);
+      dispatch({ type: 'tool', panel });
+      setTipsOpen((open) => panel === 'tips' && !open);
+    },
+    [visitor],
+  );
 
   // String mode: the first country pressed starts a string, the second ties it (and the next
   // starts afresh); a press on a string takes it off

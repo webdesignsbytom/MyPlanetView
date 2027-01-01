@@ -137,6 +137,10 @@ async function billingView(userId, ask = {}) {
     // Which owned maps are on Economy (free) and which are locked
     economyMapIds: state.slots.economyIds,
     lockedMapIds: state.slots.lockedIds,
+    // Whether a new map fits without paying (utils/mapSlots.js canCreate, the rule POST /maps
+    // refuses by with a 402), so the new map form can say a 4th costs money before it's pressed
+    // (2 Jan 2027, the browser test run's finding 35)
+    canCreateMap: state.slots.canCreate,
     prices: pricesView(currency),
     paymentsEnabled: paymentsEnabled(),
   };

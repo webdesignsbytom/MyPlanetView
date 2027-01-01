@@ -32,15 +32,15 @@ describe('seasonal map styles', () => {
     expect(await mapFor(viewer)).toMatchObject({ style: 'starry', seasonStyle: null, seasonStyleUntil: null, christmasSwapped: false });
   });
 
-  it('is refused out of season, and to an editor or a viewer', async () => {
+  it('is refused out of season, and to a viewer', async () => {
     onDay('2026-06-10T12:00:00Z');
     const refused = await owner.agent.patch(`/api/maps/${map.id}`).send({ seasonStyle: 'christmas' });
     expect(refused.status).toBe(400);
     expect(refused.body.message).toBe('The Christmas map is offered in December and January.');
     vi.useRealTimers();
     onDay('2025-12-10T12:00:00Z');
-    expect((await editor.agent.patch(`/api/maps/${map.id}`).send({ seasonStyle: 'christmas' })).status).toBe(403);
     expect((await viewer.agent.patch(`/api/maps/${map.id}`).send({ seasonStyle: 'christmas' })).status).toBe(403);
+    expect((await viewer.agent.patch(`/api/maps/${map.id}`).send({ christmasSwapped: true })).status).toBe(403);
     expect((await owner.agent.patch(`/api/maps/${map.id}`).send({ seasonStyle: 'halloween' })).status).toBe(400);
     expect((await owner.agent.patch(`/api/maps/${map.id}`).send({ christmasSwapped: 'yes' })).status).toBe(400);
   });
@@ -58,6 +58,18 @@ describe('seasonal map styles', () => {
     onDay('2025-12-11T12:00:00Z');
     expect(data(await owner.agent.patch(`/api/maps/${map.id}`).send({ christmasSwapped: true })).map.christmasSwapped).toBe(true);
     expect((await mapFor(editor)).christmasSwapped).toBe(true);
+  });
+
+  // Its editors dress it and switch it round too (2 Jan 2027, the user: "editors and owners should
+  // have pretty much the same powers"); left as the owner had it for the tests after
+  it('is put on and switched round by an editor too', async () => {
+    onDay('2025-12-12T12:00:00Z');
+    const dressed = await editor.agent.patch(`/api/maps/${map.id}`).send({ seasonStyle: 'christmas' });
+    expect(dressed.status).toBe(200);
+    expect(data(dressed).map).toMatchObject({ style: 'starry', seasonStyle: 'christmas' });
+    expect(data(await editor.agent.patch(`/api/maps/${map.id}`).send({ christmasSwapped: false })).map.christmasSwapped).toBe(false);
+    expect((await mapFor(viewer)).christmasSwapped).toBe(false);
+    expect(data(await editor.agent.patch(`/api/maps/${map.id}`).send({ christmasSwapped: true })).map.christmasSwapped).toBe(true);
   });
 
   it('shows on a share link and in the owner’s data download', async () => {

@@ -63,6 +63,23 @@ export const canManage = (role) => hasAtLeast(role, ROLES.CO_OWNER);
 export const isOwner = (role) => role === ROLES.OWNER;
 
 /**
+ * How the map looks to everyone who opens it: its style, a seasonal style and the Christmas map's
+ * swap, the visited look, and its designs. Its editors change these too, as the owner and co-owners
+ * do (2 Jan 2027, the user: "editors and owners should have pretty much the same powers"; a child
+ * added to a family's map as an editor can). Everything else a map change names stays canManage's.
+ */
+export const canChangeMapLook = (role) => canEdit(role);
+/** The fields of PATCH /maps/:mapId that are the map's look (canChangeMapLook). */
+export const MAP_LOOK_FIELDS = Object.freeze(['style', 'seasonStyle', 'christmasSwapped', 'visitedLook', 'visitedColour', 'visitedFinish']);
+/**
+ * Whether `role` may make a map change naming `fields` (the body's keys that are set): the look
+ * alone needs an editor, anything else (its name, kind, home, passport, scrapbook, the UK's
+ * nations) the owner or a co-owner.
+ */
+export const canChangeMapFields = (role, fields) =>
+  fields.every((field) => MAP_LOOK_FIELDS.includes(field)) ? canChangeMapLook(role) : canManage(role);
+
+/**
  * Deleting a trip: the map's owner or an editor of the map. Someone added to the trip
  * alone (a TripMember EDITOR) edits it, but can't remove it. `mapRole` is the caller's
  * role on the trip's map.

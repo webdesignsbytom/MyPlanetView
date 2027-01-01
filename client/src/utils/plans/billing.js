@@ -141,6 +141,20 @@ export const extraMapSentence = (billing) => {
   return `An extra map is ${priceText(extraMapPrice(billing, 'MONTH'), 'MONTH', currency)} or ${priceText(extraMapPrice(billing, 'YEAR'), 'YEAR', currency)}.`;
 };
 
+/**
+ * What the next map costs while every map slot is in use (GET /billing's `canCreateMap` false):
+ * one more extra map, as ExtraMapDialog charges it, on the subscription's interval, else on the
+ * yearly price the dialog starts on: "£29.00 a year". Null while a new map fits, or before the
+ * billing is known. (2 Jan 2027, the browser test run's finding 35, the user's wish: "create map
+ * button should say create new map for £xxx", so a 4th map's cost shows before it's pressed.)
+ */
+export const newMapPriceText = (billing) => {
+  if (!billing || billing.canCreateMap !== false) return null;
+  const interval = hasSubscription(billing) ? billing.interval || 'MONTH' : FIRST_INTERVAL;
+  const amount = extraMapPrice(billing, interval);
+  return Number.isFinite(amount) ? priceText(amount, interval, billingCurrency(billing)) : null;
+};
+
 /** A change-plan or extra-maps answer: the new billing state, else null (a URL to go to instead). */
 export const billingFrom = (answer) => answer?.billing ?? null;
 

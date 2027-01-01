@@ -153,16 +153,23 @@ function DoneStamp({ roomy = false }) {
   );
 }
 
-// The editors' buttons: move up and down, Edit, and the site's red delete
+// The editors' buttons: move up and down, Edit, and the site's red delete. While a move is being
+// saved (`busy`) the arrows stay enabled and a press is ignored: disabling the button that has
+// focus made the browser drop focus to the top of the page (2 Jan 2027, the browser test run's
+// finding 18). `data-bucket-move` is how the list finds them to keep focus on the moved thing
+// (BucketListSection)
 function RowActions({ item, canMove, first, last, busy, onMove, onEdit, onDelete }) {
+  const press = (step) => () => {
+    if (!busy) onMove(step);
+  };
   return (
     <div className='grid grid-flow-col items-center gap-2' data-bucket-actions=''>
       {canMove ? (
         <>
-          <MapIconButton quiet small disabled={first || busy} label={`Move ${item.title} up`} onClick={() => onMove(-1)}>
+          <MapIconButton quiet small disabled={first} label={`Move ${item.title} up`} onClick={press(-1)} data-bucket-move='up'>
             <PlaneArrow way='up' className='size-4' />
           </MapIconButton>
-          <MapIconButton quiet small disabled={last || busy} label={`Move ${item.title} down`} onClick={() => onMove(1)}>
+          <MapIconButton quiet small disabled={last} label={`Move ${item.title} down`} onClick={press(1)} data-bucket-move='down'>
             <PlaneArrow way='down' className='size-4' />
           </MapIconButton>
         </>

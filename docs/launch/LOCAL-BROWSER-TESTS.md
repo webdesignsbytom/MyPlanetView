@@ -363,9 +363,9 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
 
 **Looks off:** 32, 35, 40.
 
-**To check (may be by design):** 3, 12, 13, 18.
+**To check (may be by design):** 3, 18.
 
-**Fixed since (your call):** 2, 4, 5, 7, 9, 11, 16, 19, 21, 22, 24, 25, 28, 29, 31, 33, 36, 37, 39, 41, 42, 43, 44, 45, 46, 47, 49, 50, 51, 53, 54, 55, 56. **Left as they are (your call):** 15, 20, 23, 26, 27. **Not seen again:** 48. **Deleted:** 8, 14, 17.
+**Fixed since (your call):** 2, 4, 5, 7, 9, 11, 16, 19, 21, 22, 24, 25, 28, 29, 31, 33, 36, 37, 39, 41, 42, 43, 44, 45, 46, 47, 49, 50, 51, 53, 54, 55, 56. **Left as they are (your call):** 13, 15, 20, 23, 26, 27. **Not seen again:** 48. **Deleted:** 8, 12, 14, 17.
 
 **Slow or frozen, probably the computer's load:** 1, 6, 34. Each came while other work had the computer at 70 to 100% CPU, and none came back with it quiet. To retry in a build. 30 was the test tool's click, not the site.
 
@@ -398,8 +398,7 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
     - "Tick several countries" ties no strings, though marking places one at a time ties each to the one before (your rule of 24 Nov).
     - The strings list shows each pair in code order, not travel order. Marking Antarctica after Kosovo lists "Antarctica to Kosovo".
 11. **Fixed (your call): "Carry on" after a celebration sometimes closed the country list.** After marking Japan "Lived there" from the list, the list had closed. After the quick fill it stayed open. Couldn't be made to happen again in tests; the likeliest cause is fixed: after choosing a status in a row, its dropdown stayed open under the celebration, where a click or Escape closed the list. Now the row turns back into its stamp straight away, and "Carry on" returns focus to it.
-12. **To check: one landmark per photo?** After confirming a photo's suggested landmark (Eiffel Tower), the "Add a landmark" dropdown disappears, so a second landmark can't be added.
-13. **To check: the badges total keeps changing.** It went from "of 57" to "of 63" while marking countries and adding landmarks, then to "of 72" after using the bucket list. If badges are meant to appear as features get used, fine; if not, the total is wrong.
+13. **Left as it is (your call): the badges total keeps changing.** It went from "of 57" to "of 63" while marking countries and adding landmarks, then to "of 72" after using the bucket list. If badges are meant to appear as features get used, fine; if not, the total is wrong. It's by design: a country's landmark set (bronze, silver, gold) appears once a landmark there is stamped, and each year with a bucket list tick gets its own badge.
 15. **Left as it is (your call): the trip's title doesn't follow its stops.** It was named "Trip to Italy" from its first stop. After adding Ljubljana and moving it first, the header photo changed to Slovenia's but the title stayed "Trip to Italy". A trip's name is made from its first stop once, then it's the trip's own.
 16. **Fixed (your call): unplaced photos are hard to find.** The upload message points to "Unplaced photos", but the only way there is the "Unplaced (N)" button in Travel statistics. The album calls the same photos "No country yet". Fixed: the album has an "Unplaced photos (N)" section for the map's editors, where a photo opens to be given a country. The upload note's "Unplaced photos" opens it, and "No country yet" is now "Unplaced" everywhere. The statistics' "Unplaced (N)" opens it too.
 18. **To check: focus is lost after moving a bucket list item.** After "Move up", keyboard focus goes back to the top of the page, so a keyboard user has to find the list again. After a delete, it moves to the list's heading, which is better.

@@ -15,7 +15,7 @@ import { isScrapbookDesign } from '../utils/scrapbookDesigns.js';
 import { parseVisitedLook } from '../utils/mapDesigns.js';
 import { parseSeasonStyle, seasonStyleView } from '../utils/seasonStyles.js';
 import { parseQuickFill, quickFillPlaces } from '../utils/quickFill.js';
-import { canEdit, canManage, canView, isOwner, mapRoleFor, ROLES } from '../utils/access.js';
+import { canChangeMapFields, canEdit, canManage, canView, isOwner, mapRoleFor, ROLES } from '../utils/access.js';
 import { MAP_BIN_DAYS, binnedMapView, binPurgeAt } from '../utils/mapBin.js';
 import { runAfterResponse } from '../utils/background.js';
 import {
@@ -327,7 +327,10 @@ const MAP_CHANGE_FIELDS = [
 
 export const updateMapHandler = handler(D, 'Update map', async (req, res) => {
   const { map, role } = await loadMap(req, req.params.mapId);
-  if (denyUnless(req, res, D, role, canManage, EVENT_MESSAGES.mapNotFound)) return undefined;
+  // Its look alone (style, seasonal style, visited look) is its editors' too; anything else the
+  // owner's or a co-owner's (2 Jan 2027, the user's wish; utils/access.js canChangeMapFields)
+  const named = MAP_CHANGE_FIELDS.filter((field) => req.body?.[field] !== undefined);
+  if (denyUnless(req, res, D, role, (r) => canChangeMapFields(r, named), EVENT_MESSAGES.mapNotFound)) return undefined;
 
   if (!namesAnyField(req.body, MAP_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
   const body = req.body;

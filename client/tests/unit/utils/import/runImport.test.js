@@ -89,7 +89,7 @@ describe('runPolarstepsImport', () => {
       photoIds: ['p1', 'p2'],
       importedFrom: 'polarsteps:moment:11',
     }));
-    expect(result).toMatchObject({ stage: 'done', trips: 1, tripsTotal: 1, tripsNew: 1, photos: 3, photosTotal: 3, already: 0, full: 0, failed: 0, stories: 1, storiesTotal: 1, failures: [] });
+    expect(result).toMatchObject({ stage: 'done', trips: 1, tripsTotal: 1, tripsNew: 1, photos: 3, photosTotal: 3, already: 0, full: 0, failed: 0, stories: 1, storiesAlready: 0, storiesTotal: 1, failures: [] });
     expect(stages[0]).toBe('trips');
     expect(stages).toContain('photos');
     expect(stages).toContain('stories');
@@ -144,7 +144,9 @@ describe('runPolarstepsImport', () => {
     expect(uploadPhoto).toHaveBeenCalledTimes(1);
     expect(uploadPhoto.mock.calls[0][0]).toMatchObject({ importedFrom: 's1b', tripId: 'old-trip' });
     expect(createMoment).not.toHaveBeenCalled();
-    expect(result).toMatchObject({ tripsNew: 0, photos: 1, already: 2, stories: 1 });
+    // The story there already is said apart, as the photos are, never counted as brought (2 Jan
+    // 2027, the browser test run's finding 32: a second run said "Stories: 1 of 1")
+    expect(result).toMatchObject({ tripsNew: 0, photos: 1, already: 2, stories: 0, storiesAlready: 1, storiesTotal: 1 });
   });
 
   it('counts a photo the server already has, one over the plan’s limit, and failures, keeping the first five messages', async () => {
@@ -175,7 +177,8 @@ describe('runPolarstepsImport', () => {
   it('counts a story the server already has, and a failed one', async () => {
     createMoment.mockRejectedValueOnce(failure(409)).mockRejectedValueOnce(Object.assign(new Error('Network Error'), { response: undefined }));
     const result = await runPolarstepsImport({ mapId: 'm', trips: [makeTrip(1), makeTrip(2)], withPhotos: false });
-    expect(result).toMatchObject({ stories: 1, failed: 1, failures: ['Network Error'] });
+    // The one the server has already is there already, not brought (2 Jan 2027, finding 32)
+    expect(result).toMatchObject({ stories: 0, storiesAlready: 1, failed: 1, failures: ['Network Error'] });
   });
 
   it('leaves the photos or the stories out when asked', async () => {

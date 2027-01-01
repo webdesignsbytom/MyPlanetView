@@ -9,6 +9,9 @@ import {
   canEdit,
   canManage,
   isOwner,
+  canChangeMapLook,
+  canChangeMapFields,
+  MAP_LOOK_FIELDS,
   canSetMemberRole,
   canSeePhoto,
   canSeeLocation,
@@ -219,5 +222,34 @@ describe('roleAsAsked (?as=viewer: the passport video, job 8)', () => {
     expect(roleAsAsked('EDITOR', undefined)).toBe('EDITOR');
     expect(roleAsAsked('OWNER', 'owner')).toBe('OWNER');
     expect(roleAsAsked('OWNER', ['viewer'])).toBe('OWNER');
+  });
+});
+
+// The map's look is its editors' too (2 Jan 2027, the user: "editors and owners should have pretty
+// much the same powers"); the rest of a map change stays the owner's and co-owners'
+describe('canChangeMapLook and canChangeMapFields', () => {
+  it('lets the owner, a co-owner and an editor change the look, never a viewer or no one', () => {
+    for (const role of ['OWNER', 'CO_OWNER', 'EDITOR']) expect(canChangeMapLook(role)).toBe(true);
+    for (const role of ['VIEWER', null, undefined]) expect(canChangeMapLook(role)).toBe(false);
+  });
+
+  it('names the style, the seasonal style and its swap, and the visited look as the look', () => {
+    expect([...MAP_LOOK_FIELDS].sort()).toEqual(['christmasSwapped', 'seasonStyle', 'style', 'visitedColour', 'visitedFinish', 'visitedLook']);
+  });
+
+  it('lets an editor make a change of the look alone', () => {
+    expect(canChangeMapFields('EDITOR', ['style'])).toBe(true);
+    expect(canChangeMapFields('EDITOR', ['seasonStyle'])).toBe(true);
+    expect(canChangeMapFields('EDITOR', ['christmasSwapped'])).toBe(true);
+    expect(canChangeMapFields('EDITOR', ['visitedLook', 'visitedColour', 'visitedFinish'])).toBe(true);
+    expect(canChangeMapFields('VIEWER', ['style'])).toBe(false);
+  });
+
+  it('keeps anything else the owner’s and co-owners’, with the look or without it', () => {
+    for (const fields of [['name'], ['groupType'], ['homeCountryCode'], ['passportColour'], ['passportLettering'], ['scrapbookDesign'], ['splitUk'], ['style', 'name']]) {
+      expect(canChangeMapFields('EDITOR', fields)).toBe(false);
+      expect(canChangeMapFields('CO_OWNER', fields)).toBe(true);
+      expect(canChangeMapFields('OWNER', fields)).toBe(true);
+    }
   });
 });

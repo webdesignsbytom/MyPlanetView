@@ -7,6 +7,7 @@ import ContinentPage from '@/pages/countries/ContinentPage';
 import CountryPage from '@/pages/countries/CountryPage';
 import { loadCountryIndex, loadCountryPage } from '@/utils/countries/countryPages';
 import { guideQuestions } from '@/utils/countries/countriesIndexWords';
+import { continentIntro, continentIntroTitle } from '@/utils/countries/continentIntros';
 import { headings, onlyMain, renderPage } from '../renderPage';
 
 // The guides' partner cards and Travel Desk ask for the offers: one general offer for the desk
@@ -123,6 +124,46 @@ describe('ContinentPage', { timeout: 20000 }, () => {
     // A search narrows them
     fireEvent.change(screen.getByLabelText('Search by name'), { target: { value: 'France' } });
     await waitFor(() => expect(main.querySelectorAll('[data-country-guide]')).toHaveLength(1));
+  });
+
+  // 2 Jan 2027, the user's wish after the SEO check (the playbook's C10: a list page earns its
+  // place in search with words of its own, in the first render, which is what's pre-rendered)
+  it('opens with the continent’s own introduction, under the hero and over its guides', async () => {
+    const pages = await europe();
+    renderPage(<ContinentPage pages={pages} />, { path: '/travel/europe' });
+    const { main } = onlyMain();
+    const intro = main.querySelector('section[data-continent-intro="europe"]');
+    expect(intro).toBeTruthy();
+    expect(intro.getAttribute('aria-labelledby')).toBe('continent-intro-heading');
+    const heading = document.getElementById('continent-intro-heading');
+    expect(heading.tagName).toBe('H2');
+    expect(heading.textContent).toBe(continentIntroTitle('Europe'));
+    expect(intro.textContent).toContain('Before you book');
+    const paragraphs = [...intro.querySelectorAll('p.max-w-prose')];
+    expect(paragraphs.map((paragraph) => paragraph.textContent)).toEqual([...continentIntro('europe')]);
+    expect(paragraphs[0].className).toContain('guide-dropcap');
+    expect(paragraphs[1].className).not.toContain('guide-dropcap');
+    // In from the page's edge as a guide's words are, below lg
+    expect(intro.querySelector('.ground-inset > p.guide-dropcap')).toBeTruthy();
+    // After the hero, then a gold star, then the finder with the guides
+    const hero = main.querySelector('[data-continent-hero-shape]');
+    const divider = intro.nextElementSibling;
+    expect(divider.hasAttribute('data-guide-divider')).toBe(true);
+    expect(hero.compareDocumentPosition(intro) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(intro.compareDocumentPosition(main.querySelector('[data-country-guide]')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Still one h1, the page still described by the hero's line
+    expect(headings()).toHaveLength(1);
+    expect(main.getAttribute('aria-describedby')).toBe('continent-subtitle');
+  });
+
+  it('gives each continent its own introduction', async () => {
+    const all = await loadCountryIndex();
+    const pages = all.filter((page) => page.continentSlug === 'north-america');
+    renderPage(<ContinentPage pages={pages} />, { path: '/travel/north-america' });
+    const intro = onlyMain().main.querySelector('section[data-continent-intro="north-america"]');
+    expect(document.getElementById('continent-intro-heading').textContent).toBe('North America through the year');
+    expect(intro.textContent).toContain(continentIntro('north-america')[0]);
+    expect(intro.textContent).not.toContain(continentIntro('europe')[0]);
   });
 
   it('gives the page its title, canonical link and its guides as structured data', async () => {

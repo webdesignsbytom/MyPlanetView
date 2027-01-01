@@ -9,8 +9,11 @@ import InlineAlert from '@/components/common/InlineAlert';
 import { splitFullName } from '@/utils/map/travellerNames';
 
 // Another map, e.g. a couple's shared one beside each person's own. Travellers can be
-// added in its settings afterwards; `firstTraveller` (you) starts it off.
-function NewMapForm({ firstTraveller, onCreate, onCancel }) {
+// added in its settings afterwards; `firstTraveller` (you) starts it off. `price`: what the map
+// costs when every map slot is used ("£29.00 a year", newMapPriceText), said on the button so
+// it's known before it's pressed; pressing still opens the extra-map dialog to pay (2 Jan 2027,
+// the browser test run's finding 35, the user's wish: "create new map for £xxx").
+function NewMapForm({ firstTraveller, price = null, onCreate, onCancel }) {
   const [name, setName] = useState('');
   const [groupType, setGroupType] = useState('COUPLE');
   const [busy, setBusy] = useState(false);
@@ -46,7 +49,7 @@ function NewMapForm({ firstTraveller, onCreate, onCancel }) {
           Cancel
         </Button>
         <Button type='submit' busy={busy}>
-          Create map
+          {price ? `Create new map for ${price}` : 'Create map'}
         </Button>
       </div>
     </form>

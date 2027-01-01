@@ -7,12 +7,14 @@ import MapSwitcherItem from '@/components/map/MapSwitcherItem';
 import NewMapForm from '@/components/map/NewMapForm';
 import { createMap } from '@/api/travelApi';
 import { getMyTripOffers } from '@/api/tripOffersApi';
+import { getBilling } from '@/api/plansApi';
 import { forgetMapLists, myMaps, sharedTrips } from '@/utils/map/mapListCache';
 import { SiteLookContext } from '@/components/site/siteLook';
 import { withProviders } from './helpers';
 
 vi.mock('@/api/travelApi', () => ({ createMap: vi.fn() }));
 vi.mock('@/api/tripOffersApi', () => ({ getMyTripOffers: vi.fn() }));
+vi.mock('@/api/plansApi', () => ({ getBilling: vi.fn() }));
 vi.mock('@/utils/map/mapListCache', () => ({
   forgetMapLists: vi.fn(),
   myMaps: { peek: vi.fn(), load: vi.fn() },
@@ -69,6 +71,8 @@ beforeEach(() => {
   myMaps.load.mockResolvedValue(MAPS);
   sharedTrips.load.mockResolvedValue([{ id: 't1', title: 'Stag do', mapName: 'Tom’s map' }]);
   getMyTripOffers.mockResolvedValue({ offers: [] });
+  // Room for a new map, unless a test says otherwise
+  getBilling.mockResolvedValue({ plan: 'FREE', currency: 'GBP', canCreateMap: true });
 });
 
 // Trips people sent you (docs/API.md "Sending a trip"; 25 Dec 2026)
@@ -167,6 +171,16 @@ describe('NewMapForm', () => {
     expect(onCreate.mock.calls[0][0].travellers).toEqual([{ name: 'Riley', lastName: 'Anne Morgan' }]);
   });
 
+  // 2 Jan 2027, the browser test run's finding 35: the cost of a map past the free ones on the button
+  it('says the price on its button when the map must be paid for, and makes it the same way', async () => {
+    const onCreate = vi.fn().mockResolvedValue();
+    render(<NewMapForm firstTraveller='Charlie' price='£2.99 a month' onCreate={onCreate} onCancel={() => {}} />);
+    expect(screen.queryByText('Create map')).toBeNull();
+    fireEvent.change(screen.getByLabelText(/Map name/), { target: { value: 'Fourth' } });
+    fireEvent.click(screen.getByText('Create new map for £2.99 a month'));
+    await waitFor(() => expect(onCreate).toHaveBeenCalledWith({ name: 'Fourth', groupType: 'COUPLE', travellers: [{ name: 'Charlie' }] }));
+  });
+
   it('calls you "Me" without a name, and says why a map wasn’t made', async () => {
     const onCreate = vi.fn().mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Too many maps today.' }));
     const onCancel = vi.fn();
@@ -231,6 +245,38 @@ describe('MapSwitcher', () => {
     expect(dialog.getAttribute('data-pending')).toBe('Extra');
     fireEvent.click(screen.getByText('Paid'));
     await waitFor(() => expect(where()).toBe('/maps/m8'));
+  });
+
+  // 2 Jan 2027, the browser test run's finding 35, the user's wish: "create map button should say
+  // create new map for £xxx" (at 3 of 3 maps the cost showed only after "Create map" was pressed)
+  it('says on the button what a new map costs when every slot is used, then offers to pay as before', async () => {
+    getBilling.mockResolvedValue({ plan: 'FREE', currency: 'GBP', canCreateMap: false });
+    createMap.mockRejectedValueOnce(Object.assign(new Error('x'), { response: { status: 402 } }));
+    const { container } = open();
+    fireEvent.click(await screen.findByText('New map'));
+    expect(await screen.findByText('Create new map for £29.00 a year')).toBeTruthy();
+    expect(screen.queryByText('Create map')).toBeNull();
+    // Asked for once, as the form opened
+    expect(getBilling).toHaveBeenCalledTimes(1);
+    fireEvent.change(screen.getByLabelText(/Map name/), { target: { value: 'Fourth' } });
+    fireEvent.click(screen.getByText('Create new map for £29.00 a year'));
+    await waitFor(() => expect(container.querySelector('[data-extra-map="new"]')).not.toBeNull());
+    expect(container.querySelector('[data-extra-map]').getAttribute('data-pending')).toBe('Fourth');
+  });
+
+  it('keeps “Create map” while a new map fits, or when the plan can’t be loaded', async () => {
+    const { unmount } = open();
+    expect(getBilling).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByText('New map'));
+    await waitFor(() => expect(getBilling).toHaveBeenCalled());
+    expect(screen.getByText('Create map')).toBeTruthy();
+    expect(screen.queryByText(/Create new map for/)).toBeNull();
+    unmount();
+    getBilling.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Offline.' }));
+    open();
+    fireEvent.click(await screen.findByText('New map'));
+    await waitFor(() => expect(getBilling).toHaveBeenCalledTimes(2));
+    expect(screen.getByText('Create map')).toBeTruthy();
   });
 
   // 19 Dec 2026, the user's design: the title as written, in cream, and "+ New map" as the burgundy button

@@ -1,11 +1,12 @@
 // A map's own design (docs/API.md "Map designs"; 21 Nov 2026): its colours, and the sea's
 // picture, one design per map style (22 Nov 2026, the user's wish), shown while the map is in
-// that style. The owner and co-owners change them; everyone who can open the map sees them
-// (the map's reply carries them, share links' too). Free on every plan, locked maps included.
+// that style. The owner, co-owners and editors change them (editors since 2 Jan 2027, the user's
+// wish: "editors and owners should have pretty much the same powers"); everyone who can open the
+// map sees them (the map's reply carries them, share links' too). Free on every plan, locked maps included.
 import { DOMAINS, EVENT_MESSAGES, sendDataResponse, sendMessageResponse } from '../utils/responses/responses.js';
 import { logEvent } from '../utils/events/logEvent.js';
 import { createMapEvent } from '../event/travelUtils.js';
-import { canManage } from '../utils/access.js';
+import { canChangeMapLook } from '../utils/access.js';
 import { MAP_STYLES } from '../utils/mapSettings.js';
 import {
   DESIGN_PICTURE_MAX_BYTES,
@@ -69,7 +70,7 @@ const designStyleOf = (value) => (MAP_STYLES.includes(value) ? value : null);
 /** The map, if the caller may change its design; otherwise the reply has been sent. */
 async function loadDesignableMap(req, res) {
   const { map, role } = await loadMap(req, req.params.mapId);
-  if (denyUnless(req, res, D, role, canManage, EVENT_MESSAGES.mapNotFound)) return null;
+  if (denyUnless(req, res, D, role, canChangeMapLook, EVENT_MESSAGES.mapNotFound)) return null;
   return map;
 }
 

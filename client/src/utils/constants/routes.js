@@ -1,3 +1,6 @@
+// The continents' pages' own words, for their sitemap dates (no @ alias: the build's scripts read this file)
+import { CONTINENT_INTROS, CONTINENT_INTROS_WRITTEN } from '../countries/continentIntros.js';
+
 // Pages
 export const HOME_PAGE_URL = '/';
 export const ABOUT_PAGE_URL = '/about';
@@ -375,4 +378,7 @@ export const ROUTE_SITEMAP_META = {
   [CONTACT_PAGE_URL]: { lastmod: '2026-11-16' },
   [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2027-01-02' },
   [TRAVEL_PAGE_URL]: { lastmod: '2026-12-26' },
+  // Each continent's page by its introduction's day (utils/countries/continentIntros.js), or its
+  // newest guide's check when that's later
+  ...Object.fromEntries(Object.keys(CONTINENT_INTROS).map((continent) => [continentPagePath(continent), { lastmod: CONTINENT_INTROS_WRITTEN }])),
 };

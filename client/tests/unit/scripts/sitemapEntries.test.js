@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { laterDay, sitemapEntries } from '../../../scripts/lib/sitemapEntries.mjs';
 import { publishedCountrySitemap } from '../../../scripts/country-pages.mjs';
-import { TRAVEL_PAGE_URL, PUBLIC_STATIC_ROUTES, ROUTE_SITEMAP_META } from '@/utils/constants/routes';
+import { TRAVEL_PAGE_URL, PUBLIC_STATIC_ROUTES, ROUTE_SITEMAP_META, continentPagePath } from '@/utils/constants/routes';
+import { CONTINENT_INTROS, CONTINENT_INTROS_WRITTEN } from '@/utils/countries/continentIntros';
 
 // The sitemap's dates (19 Dec 2026, the SEO review, docs/seo/reports/2026-12-19.md; playbook S2):
 // every page dated by the day its writing last changed, never the build's
@@ -78,6 +79,26 @@ describe('the sitemap’s dates', () => {
       { route: '/travel/antarctica', lastmod: '2026-12-10' },
     ]);
     expect(publishedCountrySitemap([])).toEqual([]);
+  });
+
+  // 2 Jan 2027: each continent's page has words of its own (utils/countries/continentIntros.js),
+  // so it's dated by them when its guides were all checked before
+  it('dates each real continent’s page by its introduction as well as its guides', () => {
+    const sections = publishedCountrySitemap();
+    const entries = sitemapEntries({ staticRoutes: [], meta: ROUTE_SITEMAP_META, sections: [sections] });
+    const continents = Object.keys(CONTINENT_INTROS);
+    expect(continents).toHaveLength(6);
+    for (const continent of continents) {
+      const route = continentPagePath(continent);
+      const own = sections.find((entry) => entry.route === route);
+      expect(own, route).toBeTruthy();
+      expect(ROUTE_SITEMAP_META[route], route).toEqual({ lastmod: CONTINENT_INTROS_WRITTEN });
+      expect(entries.find((entry) => entry.route === route).lastmod, route).toBe(laterDay(own.lastmod, CONTINENT_INTROS_WRITTEN));
+    }
+    expect(CONTINENT_INTROS_WRITTEN).toMatch(DAY);
+    expect(CONTINENT_INTROS_WRITTEN <= today).toBe(true);
+    // Antarctica's guide is its page, with no introduction of its own
+    expect(ROUTE_SITEMAP_META[continentPagePath('antarctica')]).toBeUndefined();
   });
 
   it('takes the latest of some days', () => {

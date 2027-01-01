@@ -9,6 +9,7 @@ import {
   goToUrl,
   hasSubscription,
   intervalPriceText,
+  newMapPriceText,
   monthsFreeWords,
   perMonthPrice,
   planCardLabel,
@@ -90,6 +91,24 @@ describe('prices', () => {
   it('says what an extra map costs on the account’s plan', () => {
     expect(extraMapSentence({ plan: 'FREE' })).toBe('An extra map is £2.99 a month or £29.00 a year.');
     expect(extraMapSentence({ plan: 'PREMIUM' })).toBe('An extra map is £3.99 a month or £39.00 a year.');
+  });
+
+  // 2 Jan 2027, the browser test run's finding 35, the user's wish: "create map button should say
+  // create new map for £xxx" once every map slot is used
+  it('says what the next map costs only while every map slot is used, as the extra-map dialog charges it', () => {
+    // Room for one, or not known yet: nothing
+    expect(newMapPriceText(null)).toBeNull();
+    expect(newMapPriceText({ plan: 'FREE', currency: 'GBP', canCreateMap: true })).toBeNull();
+    expect(newMapPriceText({ plan: 'FREE', currency: 'GBP' })).toBeNull();
+    // No subscription: the yearly price the dialog starts on
+    expect(newMapPriceText({ plan: 'FREE', currency: 'GBP', canCreateMap: false })).toBe('£29.00 a year');
+    expect(newMapPriceText({ plan: 'PREMIUM', currency: 'GBP', canCreateMap: false })).toBe('£39.00 a year');
+    // A subscription: its own interval, as the extra map goes on it
+    expect(newMapPriceText({ plan: 'REGULAR', currency: 'GBP', status: 'active', interval: 'MONTH', canCreateMap: false })).toBe('£2.99 a month');
+    expect(newMapPriceText({ plan: 'PREMIUM', currency: 'GBP', status: 'active', interval: 'YEAR', canCreateMap: false })).toBe('£39.00 a year');
+    // The server's prices and currency win
+    expect(newMapPriceText({ plan: 'FREE', currency: 'GBP', canCreateMap: false, prices: { currency: 'GBP', extraMap: { FREE: { YEAR: 3100 } } } })).toBe('£31.00 a year');
+    expect(newMapPriceText({ plan: 'FREE', currency: 'USD', canCreateMap: false })).toMatch(/^\$\d+\.\d{2} a year$/);
   });
 
   it('takes the new billing from an answer, else null', () => {

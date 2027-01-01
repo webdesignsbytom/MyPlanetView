@@ -159,6 +159,18 @@ describe('ImportProgressCard', () => {
     expect(screen.queryByText('Open the map')).toBeNull();
   });
 
+  // 2 Jan 2027, the browser test run's finding 32: a second run said "Stories: 1 of 1" though the
+  // story was there already and nothing was added
+  it('says the stories there already apart from those brought, as the photos', () => {
+    const { container } = inRouter(
+      <ImportProgressCard progress={progress({ stage: 'done', trips: 1, tripsNew: 0, tripsTotal: 1, photos: 0, photosTotal: 1, already: 1, full: 0, failed: 0, stories: 0, storiesAlready: 1, storiesTotal: 1, failures: [] })} mapId='m1' onStop={() => {}} />,
+    );
+    expect(container.textContent).toContain('Trips: 1 trip of 1 (1 was there already)');
+    expect(container.textContent).toContain('Photos: 0 photos of 1, 1 there already');
+    expect(container.querySelector('[data-import-stories]').textContent).toBe('Stories: 0 of 1, 1 there already');
+    expect(container.querySelector('[data-import-stories]').getAttribute('data-import-stories')).toBe('0');
+  });
+
   it('says it is waiting out the upload limit', () => {
     const { container } = inRouter(<ImportProgressCard progress={progress({ waitingUntil: Date.now() + 1000 })} mapId='m1' onStop={() => {}} />);
     expect(container.textContent).toContain('Waiting a little');

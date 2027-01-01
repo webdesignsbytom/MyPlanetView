@@ -208,6 +208,8 @@ describe('GET /billing', () => {
       ownedMaps: 1,
       economyMapIds: [],
       lockedMapIds: [],
+      // Room for a new map without paying (2 Jan 2027, the browser test run's finding 35)
+      canCreateMap: true,
       // Prices in your currency (docs/API.md): the one the sign-up kept, not billed in yet
       currency: 'GBP',
       currencyFixed: false,
@@ -545,8 +547,13 @@ describe('changing a subscription', () => {
     expect(callsTo('subscriptions.update')[0].args[1]).toEqual({ items: [{ price: 'price_it_extra_month', quantity: 3 }], proration_behavior: 'always_invoice' });
     // Five new maps fit now: the other two free ones, three paid for
     for (let i = 0; i < 5; i++) {
+      expect(data(await s.agent.get('/api/billing')).canCreateMap).toBe(true);
       expect((await s.agent.post('/api/maps').send({ name: `Extra ${i}`, groupType: 'SOLO', travellers: [{ name: 'Me' }] })).status).toBe(201);
     }
+    // Every slot in use: the next map is paid for, which GET /billing says before it's asked for
+    // (2 Jan 2027, the browser test run's finding 35: the new map form says so on its button)
+    expect(data(await s.agent.get('/api/billing'))).toMatchObject({ ownedMaps: 6, canCreateMap: false });
+    expect((await s.agent.post('/api/maps').send({ name: 'One too many', groupType: 'SOLO', travellers: [{ name: 'Me' }] })).status).toBe(402);
 
     const fewer = await s.agent.post('/api/billing/extra-maps').send({ quantity: 1 });
     expect(data(fewer).billing).toMatchObject({ extraMapsPaid: 1, ownedMaps: 6 });
