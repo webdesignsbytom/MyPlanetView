@@ -48,6 +48,22 @@ describe('tripDetailView canLeave', () => {
   });
 });
 
+// 2 Jan 2027, the user: "give editors sharing too": the map's editors manage a trip's sharing, as its
+// owner and co-owners do; someone on the trip alone (their trip role EDITOR) doesn't
+describe('tripDetailView canManageSharing', () => {
+  it('goes by the role on the trip’s map, never the trip role', async () => {
+    for (const mapRole of ['OWNER', 'CO_OWNER', 'EDITOR']) {
+      expect((await tripDetailView(detail, mapRole, { mapRole })).canManageSharing).toBe(true);
+    }
+    expect((await tripDetailView(detail, 'VIEWER', { mapRole: 'VIEWER' })).canManageSharing).toBe(false);
+    // On the trip alone as an editor, and a map viewer who edits the trip
+    expect((await tripDetailView(detail, 'EDITOR', { mapRole: null, tripMember: { role: 'EDITOR' } })).canManageSharing).toBe(false);
+    expect((await tripDetailView(detail, 'EDITOR', { mapRole: 'VIEWER', tripMember: { role: 'EDITOR' } })).canManageSharing).toBe(false);
+    // Through a share link: no map role
+    expect((await tripDetailView(detail, 'VIEWER')).canManageSharing).toBe(false);
+  });
+});
+
 describe('tripView for the caller', () => {
   it('a viewer of the map who isn’t on the trip: can’t leave it, and can open the map', async () => {
     const trip = await tripView(TRIP_ID, 'VIEWER', 'VIEWER', { forUser: 'ella' });

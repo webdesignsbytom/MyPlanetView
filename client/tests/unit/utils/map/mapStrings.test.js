@@ -106,6 +106,18 @@ describe('drawnStrings', () => {
   it('is nothing for no strings', () => {
     expect(drawnStrings(null)).toEqual([]);
   });
+
+  // 2 Jan 2027, the browser test run's finding 10: the map's own words read as the Strings list's
+  it('labels each string as travelled, keeping its ends as the map keeps them', () => {
+    const visits = [
+      { countryCode: 'XK', status: 'VISITED', firstVisitedOn: null, markedAt: '2027-01-02T10:00:00Z' },
+      { countryCode: 'AQ', status: 'VISITED', firstVisitedOn: null, markedAt: '2027-01-02T10:05:00Z' },
+    ];
+    const [drawn] = drawnStrings([{ id: 's1', from: 'AQ', to: 'XK' }], { ranks: travelRanks(visits) });
+    expect(drawn).toMatchObject({ from: 'AQ', to: 'XK', label: 'Kosovo to Antarctica' });
+    // No turns known (or none given): the code order
+    expect(drawnStrings([{ id: 's1', from: 'AQ', to: 'XK' }], { ranks: null })[0].label).toBe('Antarctica to Kosovo');
+  });
 });
 
 describe('stringPins', () => {

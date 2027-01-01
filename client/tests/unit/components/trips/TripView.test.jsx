@@ -73,7 +73,9 @@ vi.mock('@/components/photos/PhotoUploader', () => ({
 }));
 vi.mock('@/components/map/lazyMapPanels', () => ({
   Slideshow: ({ title, adEvery }) => <div data-slideshow={title} data-ad-every={adEvery} />,
-  ShareDialog: ({ resource, id, canLeave, throughMap }) => <div data-share-dialog={`${resource}:${id}`} data-can-leave={String(canLeave)} data-through-map={throughMap ?? ''} />,
+  ShareDialog: ({ resource, id, canLeave, throughMap, manages }) => (
+    <div data-share-dialog={`${resource}:${id}`} data-can-leave={String(canLeave)} data-through-map={throughMap ?? ''} data-manages={String(manages)} />
+  ),
 }));
 vi.mock('@/components/offers/TravelDesk', () => ({ default: ({ countryCodes }) => <div data-travel-desk={countryCodes.join(',')} /> }));
 // TripView's own children are tested on their own; here, what it gives each
@@ -515,6 +517,23 @@ describe('TripView', () => {
     expect(await shared({ canLeave: true, canOpenMap: false })).toEqual({ canLeave: 'true', throughMap: '' });
     // An older reply without it: no leaving offered
     expect(await shared({ canOpenMap: true })).toEqual({ canLeave: 'false', throughMap: 'Riley’s travels' });
+  });
+
+  // 2 Jan 2027, the user: "give editors sharing too": the map's editors manage the trip's sharing,
+  // never someone on the trip alone, though their role on it can be editor too, so the reply says
+  it('gives the share dialog whether you manage the trip’s sharing, as its reply says', async () => {
+    const manages = async (trip) => {
+      const { unmount } = view({ trip: { ...TRIP, role: 'EDITOR', ...trip } });
+      fireEvent.click(screen.getByText('Share the trip'));
+      await waitFor(() => expect(document.querySelector('[data-share-dialog="trips:t1"]')).toBeTruthy());
+      const said = document.querySelector('[data-share-dialog]').getAttribute('data-manages');
+      unmount();
+      return said;
+    };
+    expect(await manages({ canManageSharing: true })).toBe('true');
+    expect(await manages({ canManageSharing: false })).toBe('false');
+    // An older reply without it: not offered
+    expect(await manages({})).toBe('false');
   });
 
   // 1 Jan 2027, the browser test run's finding 31: changes made away from the map page didn't show

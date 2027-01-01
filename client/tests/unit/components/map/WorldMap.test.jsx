@@ -160,6 +160,16 @@ describe('WorldMap', { timeout: 20000 }, () => {
     expect(draw({ showAntarctica: false }).svg.querySelector('[data-code="AQ"]')).toBeNull();
   });
 
+  // 2 Jan 2027, the browser test run's finding 10: string mode's words read as the Strings list's
+  it('in string mode, names a string in the order travelled by the page’s ranks', () => {
+    const onRemoveString = vi.fn();
+    const { svg } = draw({ strings: [{ id: 's1', from: 'AQ', to: 'XK' }], onRemoveString, stringRanks: new Map([['XK', 0], ['AQ', 1]]) });
+    const press = svg.querySelector('[data-string="AQ-XK"] [data-string-press]');
+    expect(press.querySelector('title').textContent).toBe('Take off the string from Kosovo to Antarctica');
+    fireEvent.click(press);
+    expect(onRemoveString).toHaveBeenCalledWith(expect.objectContaining({ id: 's1', from: 'AQ', to: 'XK' }));
+  });
+
   it('draws the UK as its nations on a map that splits it', () => {
     const { svg } = draw({}, true);
     expect(svg.querySelector('[data-code="XE"]')).not.toBeNull();

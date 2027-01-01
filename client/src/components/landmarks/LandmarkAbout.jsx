@@ -63,7 +63,7 @@ function FactTiles({ rows }) {
  * other on smaller screens):
  *   - `picture`, big, in the middle of its column (`pictureProps` on that column);
  *   - about the place, headed by its `name` alone (20 Dec 2026, the user's wish: no "About"): a few sentences from its Wikipedia article when its `model` has
- *     them (utils/map/landmarkModelFacts.js, its own chunk: useModelFacts), with the article and
+ *     them (utils/map/landmarkModelFacts/, its country's chunk: useModelFacts), with the article and
  *     the licence credited and "Read more" right under them, else just "Read more" (the
  *     landmark's article, by its Wikidata item); its facts as tiles (where, the landmark it's
  *     part of, when it dates from, height or elevation, architects, the World Heritage Site:
@@ -76,15 +76,16 @@ function FactTiles({ rows }) {
  *     knows it, changed or cleared here, as "First went" is; viewers see the day with the tick).
  * `children` come last in the about column (the ticket's: the moments there).
  * `words`: whose words and facts, 'model' (the model's, as above) or 'landmark' (the landmark's
- * own article's, utils/map/landmarkFacts.js, its own chunk: useLandmarkFacts; the country ticket's
+ * own article's, utils/map/landmarkFacts/, its country's chunk: useLandmarkFacts; the country ticket's
  * landmark cards, about the landmark whether it has a model or not: 15 Dec 2026, the user's wish,
  * as most landmarks have no model, and so had only "Read more").
  */
 function LandmarkAbout({ name, model = null, landmark = null, stateName = null, countryName = null, picture, pictureProps = {}, words = 'model', children = null }) {
   const aboutId = useId();
   const ofLandmark = words === 'landmark';
-  const modelData = useModelFacts(!ofLandmark);
-  const landmarkData = useLandmarkFacts(ofLandmark);
+  // Each fetches its country's words only (utils/map/factChunks.js)
+  const modelData = useModelFacts(model, !ofLandmark);
+  const landmarkData = useLandmarkFacts(landmark, ofLandmark);
   const factsData = ofLandmark ? landmarkData : modelData;
   const facts = (ofLandmark ? landmark && factsData?.LANDMARK_FACTS?.[landmark.wikidataId] : model && factsData?.MODEL_FACTS?.[model.id]) || null;
   const textLicence = factsData?.TEXT_LICENCE;

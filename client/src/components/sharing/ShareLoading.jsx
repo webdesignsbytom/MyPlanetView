@@ -15,7 +15,7 @@ import { FULL_BUSINESS_URL } from '@/utils/constants/constants';
 // Utils
 import { FOR_THE_VISIT, recall } from '@/utils/data/panelCache';
 import { sharingKey } from '@/utils/sharing/sharingCache';
-import { ROLE_LABELS, ROLE_WITH_ARTICLE, canManageRole } from '@/utils/sharing/shareRoles';
+import { ROLE_LABELS, ROLE_WITH_ARTICLE, WHO_MANAGES_WORDS, managesSharing } from '@/utils/sharing/shareRoles';
 import { SHARE_ROW_ICONS, SHARE_ROW_TITLES, rowSummary, shareRowsFor } from '@/utils/sharing/shareRows';
 
 const nothing = () => {};
@@ -26,14 +26,14 @@ const nothing = () => {};
  * member's note and leaving), then the rows the person will have (shareRowsFor), folded, each with
  * its line. The link setting is the one kept from an earlier opening this visit, else Restricted, as
  * a new map starts. The facts and the rows' lines are one line whatever they will say, so the
- * stand-ins' numbers lay them out as tall.
+ * stand-ins' numbers lay them out as tall. `said`: a trip's `canManageSharing`, as the dialog's
+ * `manages` (its editors manage it too since 2 Jan 2027, someone on the trip alone doesn't).
  */
-function UnseenLayout({ id, role, resource, picture, canLeave, throughMap }) {
-  const isMap = resource === 'maps';
-  const kind = isMap ? 'map' : 'trip';
-  const manages = canManageRole(role);
+function UnseenLayout({ id, role, said, resource, picture, canLeave, throughMap }) {
+  const kind = resource === 'maps' ? 'map' : 'trip';
+  const manages = managesSharing(resource, role, said);
   const linkAccess = (id && recall(sharingKey(resource, id), FOR_THE_VISIT)?.linkAccess) || 'RESTRICTED';
-  const rows = shareRowsFor(resource, role);
+  const rows = shareRowsFor(resource, role, said);
   const facts = [
     { key: 'role', label: 'Role', value: ROLE_LABELS[role] || 'Viewer' },
     ...(manages ? [{ key: 'people', label: 'People', value: 0 }] : []),
@@ -47,8 +47,7 @@ function UnseenLayout({ id, role, resource, picture, canLeave, throughMap }) {
             <ShareGeneralAccess value={linkAccess} busy onChange={nothing} />
           ) : (
             <p className='text-sm'>
-              You’re {ROLE_WITH_ARTICLE[role] || 'a viewer'} on this {kind}. Only its owner{isMap ? ' and co-owners' : ''} can change who
-              has access.
+              You’re {ROLE_WITH_ARTICLE[role] || 'a viewer'} on this {kind}. {WHO_MANAGES_WORDS[kind]}
             </p>
           )}
         </SharePass>
@@ -98,11 +97,11 @@ function UnseenLayout({ id, role, resource, picture, canLeave, throughMap }) {
  * and the map's slideshows load (ShareDialog), so the dialog only ever opens whole. Escape, its
  * close stamp or a press on the dimmed page closes it.
  */
-function ShareLoading({ id = null, name = '', role = 'VIEWER', resource = 'maps', picture = false, canLeave = true, throughMap = null, onClose }) {
+function ShareLoading({ id = null, name = '', role = 'VIEWER', manages = null, resource = 'maps', picture = false, canLeave = true, throughMap = null, onClose }) {
   return (
     <Modal title={`Share ${name}`} onClose={() => onClose?.()} roomy plainTitle fixedBody='grid-rows-[minmax(0,max-content)]'>
       <div className='grid min-h-0 grid-rows-[minmax(0,1fr)] overflow-hidden' data-share-loading=''>
-        <UnseenLayout id={id} role={role} resource={resource} picture={picture} canLeave={canLeave} throughMap={throughMap} />
+        <UnseenLayout id={id} role={role} said={manages} resource={resource} picture={picture} canLeave={canLeave} throughMap={throughMap} />
         <div className='grid min-h-0 [grid-area:1/1]'>
           <PanelEmptyState busy shape='fill' icon={<IoShareSocial />} title='Opening sharing…' />
         </div>

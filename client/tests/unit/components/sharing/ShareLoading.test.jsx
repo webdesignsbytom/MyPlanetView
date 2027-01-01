@@ -46,20 +46,32 @@ describe('ShareLoading', () => {
     expect(unseen().querySelector('[data-share-row="embed"] [data-share-row-summary]').textContent).toBe('Needs “Anyone with the link” above');
   });
 
-  it('has the rows the person will have: a trip’s owner two, a map’s editor one, a viewer none', () => {
-    for (const [resource, role, rows] of [
-      ['trips', 'OWNER', ['invite', 'access']],
-      ['maps', 'CO_OWNER', ['invite', 'access', 'embed', 'slideshows']],
-      ['maps', 'EDITOR', ['slideshows']],
-      ['maps', 'VIEWER', []],
-      ['trips', 'EDITOR', []],
+  // A map's editors manage its sharing, and its trips', since 2 Jan 2027 (a trip's reply says:
+  // `manages`); someone on a trip alone, or a viewer, doesn't
+  it('has the rows the person will have: a trip’s owner two, a map’s editor all four, a viewer none', () => {
+    for (const [resource, role, manages, rows] of [
+      ['trips', 'OWNER', null, ['invite', 'access']],
+      ['maps', 'CO_OWNER', null, ['invite', 'access', 'embed', 'slideshows']],
+      ['maps', 'EDITOR', null, ['invite', 'access', 'embed', 'slideshows']],
+      ['maps', 'VIEWER', null, []],
+      ['trips', 'EDITOR', null, []],
+      ['trips', 'EDITOR', true, ['invite', 'access']],
+      ['trips', 'EDITOR', false, []],
     ]) {
-      render(<ShareLoading id='x' name='X' role={role} resource={resource} onClose={() => {}} />);
+      render(<ShareLoading id='x' name='X' role={role} manages={manages} resource={resource} onClose={() => {}} />);
       expect(rowIds()).toEqual(rows);
       // A member's note in the link's place
-      expect(Boolean(unseen().querySelector('[data-share-link-feature]'))).toBe(role === 'OWNER' || role === 'CO_OWNER');
+      expect(Boolean(unseen().querySelector('[data-share-link-feature]'))).toBe(rows.includes('access'));
       cleanup();
     }
+  });
+
+  it('tells someone who can’t manage it who can, as the dialog does', () => {
+    render(<ShareLoading id='m1' name='X' role='VIEWER' resource='maps' onClose={() => {}} />);
+    expect(unseen().textContent).toContain('You’re a viewer on this map. Only its owner, co-owners and editors can change who has access.');
+    cleanup();
+    render(<ShareLoading id='t1' name='X' role='EDITOR' manages={false} resource='trips' onClose={() => {}} />);
+    expect(unseen().textContent).toContain('You’re an editor on this trip. Only the people who own or edit its map can change who has access.');
   });
 
   // 1 Jan 2027, the browser test run's finding 39: as tall as the dialog will be, whose leaving

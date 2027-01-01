@@ -3,6 +3,7 @@ import {
   canDeleteTrip,
   canEdit,
   canManage,
+  canManageSharing,
   canSeeLocation,
   canSeeMomentPhoto,
   canSeePhoto,
@@ -237,6 +238,10 @@ export async function tripDetailView(trip, role, { mapRole = null, uploadRules =
     // from this trip", which could only answer "That person doesn't have access"). Their own row
     // only: it says nothing about anyone else
     canLeave: Boolean(tripMember),
+    // Whether the caller manages who has the trip: its map's owner, co-owners and, since 2 Jan 2027,
+    // editors (canManageSharing; the user: "give editors sharing too"), never someone on the trip
+    // alone, whose trip role can be EDITOR too, so the share box can't go by the role
+    canManageSharing: canManageSharing(mapRole),
     // Its map's owner and co-owners can send a copy to someone who was there (docs/API.md "Sending a trip")
     canSendCopy: canManage(mapRole),
     onMyMaps: myMaps?.links ?? [],

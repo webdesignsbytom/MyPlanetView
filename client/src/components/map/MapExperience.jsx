@@ -100,7 +100,7 @@ import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { countryMapTrips } from '@/utils/map/countryMapTrips';
 import { countsAsVisited } from '@/utils/map/visitStatus';
 import { firstVisitOfTick } from '@/utils/map/firstVisit';
-import { hasString, previousPlannedPlace, previousVisitedPlace, stringKindOf } from '@/utils/map/mapStrings';
+import { hasString, previousPlannedPlace, previousVisitedPlace, stringKindOf, stringLabel, travelEnds, travelRanks } from '@/utils/map/mapStrings';
 import { distanceUnitFor } from '@/utils/map/distanceUnits';
 import { MAP_PHOTOS, UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
 import { UNPLACED_VIEW, keepAlbumView } from '@/utils/photos/photoFolders';
@@ -348,8 +348,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // has no Settings (finding 40: the owner chose how the map looks)
   const visitor = Boolean(shareCode) || !canEditRole(role);
   const whose = mapWhose({ visitor, ownerName: map.ownerName });
-  // The map's settings and sharing: the owner or a co-owner (19 Nov 2026)
+  // The map's settings: the owner or a co-owner (19 Nov 2026)
   const canManage = !shareCode && canManageRole(role);
+  // Its sharing: its editors too since 2 Jan 2027 (the user: "give editors sharing too"), so their
+  // share dialog's settings are fetched as the map loads, as the owner's and co-owners' are
+  const managesSharing = !shareCode && canEditRole(role);
   const canShare = Boolean(currentUser) && !shareCode;
   // Feedback is for anyone signed in, on a share link too (FeedbackPanel)
   const signedIn = Boolean(currentUser);
@@ -446,7 +449,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   useEffect(() => {
     let left = false;
     const jobs = [
-      canManage ? preloadSharing('maps', map.id) : null,
+      managesSharing ? preloadSharing('maps', map.id) : null,
       // The map's saved slideshows, its editors' (the share dialog and the photo album list them; 14 Dec 2026)
       canEdit ? preloadPhotoShows(map.id) : null,
       preloadPhotoPage({ ...photoSource, ...MAP_PHOTOS }),
@@ -493,7 +496,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       left = true;
       window.clearTimeout(cap);
     };
-  }, [map.id, canManage, canEdit, isOwner, photoSource, userId, shareCode, loadingProgress]);
+  }, [map.id, canManage, managesSharing, canEdit, isOwner, photoSource, userId, shareCode, loadingProgress]);
 
   // The bucket list's page sends you back to tick things off (`state.openPanel`, 10 Dec 2026) or
   // to the photo album (its "My photos", 16 Dec 2026), and the email about a map deleted opens
@@ -1398,6 +1401,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // starts afresh); a press on a string takes it off
   const tieString = actions?.tieString;
   const untieString = actions?.untieString;
+  // Each place's turn in the order travelled, worked out once per change to the map's places, not
+  // per string, so the map's strings and what string mode says read as the Strings list does
+  // (2 Jan 2027, the browser test run's finding 10: they read in the server's code order, as
+  // "Antarctica to Kosovo" for Antarctica marked after Kosovo); what's untied stays as stored
+  const stringRanks = useMemo(() => travelRanks(map.visits, { splitUk: Boolean(map.splitUk) }), [map.visits, map.splitUk]);
   const pickStringEnd = useCallback(
     (code) => {
       const start = stringMode?.start;
@@ -1407,13 +1415,11 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       setStringMode({ kind, start: null, message: 'Tying…', error: false });
       return tieString(start, code, kind).then(
         (string) =>
-          setStringMode((mode) =>
-            mode ? { ...mode, message: `Tied ${COUNTRY_BY_CODE[string.from]?.name ?? string.from} to ${COUNTRY_BY_CODE[string.to]?.name ?? string.to}.`, error: false } : mode,
-          ),
+          setStringMode((mode) => (mode ? { ...mode, message: `Tied ${stringLabel(travelEnds(string, stringRanks))}.`, error: false } : mode)),
         (err) => setStringMode((mode) => (mode ? { ...mode, message: err?.friendlyMessage || 'That string didn’t tie. Please try again.', error: true } : mode)),
       );
     },
-    [stringMode, tieString],
+    [stringMode, tieString, stringRanks],
   );
   const removeString = useCallback(
     (string) =>
@@ -1970,6 +1976,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             stringStart={stringMode?.start ?? null}
             stringKind={stringMode?.kind ?? 'VISITED'}
             onRemoveString={stringMode ? removeString : null}
+            stringRanks={stringRanks}
             onHoverCountry={hoverCountry}
             showGrid={settings.showGrid || detailed}
             gridColoured={Boolean(design?.grid)}

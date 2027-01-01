@@ -184,12 +184,19 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
       ) : null}
 
       {sharing ? (
-        <Suspense fallback={<ShareLoading id={trip.id} name={trip.title} role={trip.role} resource='trips' picture {...leaving} onClose={() => setSharing(false)} />}>
+        <Suspense
+          fallback={
+            <ShareLoading id={trip.id} name={trip.title} role={trip.role} manages={Boolean(trip.canManageSharing)} resource='trips' picture {...leaving} onClose={() => setSharing(false)} />
+          }
+        >
           <ShareDialog
             resource='trips'
             id={trip.id}
             name={trip.title}
             role={trip.role}
+            // Its map's owner, co-owners and editors manage who has it (2 Jan 2027), never someone
+            // on the trip alone, though their role on it can be editor too: the reply says
+            manages={Boolean(trip.canManageSharing)}
             // Its picture: the countries the trip stops in, in gold (17 Dec 2026, the user's design)
             picture={{ codes: placeCountries(trip) }}
             currentUserId={currentUser?.id}

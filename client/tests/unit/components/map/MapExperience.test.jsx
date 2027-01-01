@@ -117,6 +117,7 @@ vi.mock('@/components/map/WorldMap', async () => {
   const { useOneShotsHere } = await vi.importActual('@/hooks/useOneShots');
   const WorldMap = (props) => {
     toolbar.oneShotsHere = useOneShotsHere();
+    toolbar.worldMap = props;
     return (
       <div data-world-map={props.label}>
         <button type='button' onClick={() => props.onSelectCountry('FR')}>
@@ -257,6 +258,19 @@ describe('MapExperience', () => {
       const { q } = open({ role: 'EDITOR' });
       await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
       expect(preloadReferral).not.toHaveBeenCalled();
+    });
+
+    // 2 Jan 2027, the user: "give editors sharing too": an editor's share dialog has the settings
+    it('fetches the share settings for an editor too, never for a viewer', async () => {
+      seenDialogs();
+      const editor = open({ role: 'EDITOR' });
+      await waitFor(() => expect(editor.q('[data-map-loading]')).toBeNull());
+      expect(preloadSharing).toHaveBeenCalledWith('maps', 'map-1');
+      editor.unmount();
+      preloadSharing.mockClear();
+      const viewer = open({ role: 'VIEWER' });
+      await waitFor(() => expect(viewer.q('[data-map-loading]')).toBeNull());
+      expect(preloadSharing).not.toHaveBeenCalled();
     });
 
     // 2 Jan 2027, the browser test run's finding 3: /map's pick of your map (or the background
@@ -872,6 +886,36 @@ describe('MapExperience', () => {
         act(() => panelProps.CountryPanel.onVisitMarked('JP', null, 'WANT_TO_GO', null));
         expect(acts.tieString).not.toHaveBeenCalled();
       });
+    });
+
+    // 2 Jan 2027, the browser test run's finding 10: the map's strings and string mode's words
+    // read in travel order, as the Strings list does, not the server's code order
+    it('hands the map its strings’ travel order, worked out once, and says a string tied that way', async () => {
+      const visits = [
+        { countryCode: 'XK', status: 'VISITED', firstVisitedOn: null, markedAt: '2027-01-02T10:00:00Z' },
+        { countryCode: 'AQ', status: 'VISITED', firstVisitedOn: null, markedAt: '2027-01-02T10:05:00Z' },
+      ];
+      const acts = { ...actions(), tieString: vi.fn().mockResolvedValue({ id: 's1', from: 'AQ', to: 'XK' }) };
+      const { container, click } = open({ actions: acts, map: { ...MAP, visits, strings: [] } });
+      const ranks = toolbar.worldMap.stringRanks;
+      expect([...ranks.entries()]).toEqual([
+        ['XK', 0],
+        ['AQ', 1],
+      ]);
+      // Memoised: the same order after a change that isn't the map's places, so the map's
+      // strings aren't drawn again for it
+      click('tool stats');
+      expect(toolbar.worldMap.stringRanks).toBe(ranks);
+      // String mode: Antarctica pressed first, then Kosovo; said as travelled
+      act(() => toolbar.props.onToggle('strings'));
+      await waitFor(() => expect(panelProps.StringsPanel).toBeTruthy());
+      act(() => panelProps.StringsPanel.onStringMode('VISITED'));
+      act(() => toolbar.worldMap.onSelectCountry('AQ'));
+      await act(async () => {
+        await toolbar.worldMap.onSelectCountry('XK');
+      });
+      expect(acts.tieString).toHaveBeenCalledWith('AQ', 'XK', 'VISITED');
+      await waitFor(() => expect(container.textContent).toContain('Tied Kosovo to Antarctica.'));
     });
 
     it('swaps one panel for another, and the same tool again closes it', () => {

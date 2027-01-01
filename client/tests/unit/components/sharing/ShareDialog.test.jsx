@@ -361,20 +361,113 @@ describe('ShareDialog', () => {
     });
   });
 
-  it('tells an editor their role, letting them leave, loading only the slideshows', async () => {
+  it('tells a viewer their role and who manages it, letting them leave, loading nothing', async () => {
     removeMember.mockResolvedValue({});
-    const { onLeft } = open({ role: 'EDITOR', currentUserId: 'u2' });
-    expect(await screen.findByText(/You’re an editor on this map\. Only its owner and co-owners can change who has access\./)).toBeTruthy();
+    const { onLeft } = open({ role: 'VIEWER', currentUserId: 'u5' });
+    expect(screen.getByText(/You’re a viewer on this map\. Only its owner, co-owners and editors can change who has access\./)).toBeTruthy();
     expect(getSharing).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Remove me from this map'));
     await waitFor(() => expect(onLeft).toHaveBeenCalled());
-    expect(removeMember).toHaveBeenCalledWith('maps', 'm1', 'u2');
+    expect(removeMember).toHaveBeenCalledWith('maps', 'm1', 'u5');
   });
 
-  it('tells a trip’s viewer only its owner manages it', () => {
+  it('tells a trip’s viewer the people who own or edit its map manage it', () => {
     open({ resource: 'trips', role: 'VIEWER', currentUserId: 'u5' });
-    expect(screen.getByText(/You’re a viewer on this trip\. Only its owner can change who has access\./)).toBeTruthy();
+    expect(screen.getByText(/You’re a viewer on this trip\. Only the people who own or edit its map can change who has access\./)).toBeTruthy();
     expect(screen.getByText('Remove me from this trip')).toBeTruthy();
+  });
+
+  // 2 Jan 2027, the user: "editors and owners should have pretty much the same powers … give editors
+  // sharing too", within their own role
+  describe('an editor', () => {
+    const EDITORS_VIEW = {
+      ...SHARING,
+      members: [...SHARING.members, { userId: 'u4', name: 'Sam', email: 'sam@example.com', role: 'VIEWER' }],
+      invites: [...SHARING.invites, { id: 'i2', email: 'mia@example.com', role: 'CO_OWNER', travellerId: 'tr3', travellerName: 'Mia', expiresAt: '2026-12-01' }],
+    };
+    const optionsOf = (select) => [...select.querySelectorAll('option')].map((o) => o.textContent);
+    const personRow = (userId) => document.querySelector(`[data-access-person="${userId}"]`);
+    beforeEach(() => {
+      useAuth.mockReturnValue({ user: { id: 'u2', emailVerified: true } });
+      getSharing.mockResolvedValue(EDITORS_VIEW);
+    });
+
+    it('gets the sharing controls: the link, its access, inviting people and the people with access', async () => {
+      open({ role: 'EDITOR', currentUserId: 'u2' });
+      await loaded();
+      expect(getSharing).toHaveBeenCalledWith('maps', 'm1');
+      expect(rowIds()).toEqual(['invite', 'access', 'embed', 'slideshows']);
+      expect(generalAccess().disabled).toBe(false);
+      expect(screen.getByText('Make a new link')).toBeTruthy();
+      expect(document.querySelector('[data-share-pass] [data-share-role]')).toBeNull();
+    });
+
+    it('offers only Viewer and Editor, when inviting and on a viewer’s or editor’s row', async () => {
+      open({ role: 'EDITOR', currentUserId: 'u2' });
+      await loaded();
+      expect(optionsOf(screen.getByLabelText('Role'))).toEqual(['Viewer', 'Editor']);
+      expect(row('invite').textContent).toContain('By email, as a viewer or editor');
+      expect(screen.queryByLabelText('Which traveller is this?')).toBeNull();
+      expect(optionsOf(screen.getByLabelText('Role for Sam'))).toEqual(['Viewer', 'Editor']);
+      expect(screen.getByLabelText('Role for Sam').disabled).toBe(false);
+      expect(screen.getByLabelText('Remove Sam')).toBeTruthy();
+      // The viewer's invite can be cancelled
+      expect(screen.getByLabelText('Cancel the invite to new@example.com')).toBeTruthy();
+    });
+
+    it('shows no controls on a co-owner’s row, the owner’s, or a co-owner’s invite', async () => {
+      open({ role: 'EDITOR', currentUserId: 'u2' });
+      await loaded();
+      // The co-owner's role in words, with no dropdown or bin
+      expect(screen.queryByLabelText('Role for Alex')).toBeNull();
+      expect(screen.queryByLabelText('Remove Alex')).toBeNull();
+      expect(personRow('u3').querySelector('[data-member-role-words]').textContent).toBe('Co-owner');
+      expect(personRow('u3').querySelector('select, button')).toBeNull();
+      // The owner's row: "Owner", nothing to press
+      const ownerRow = document.querySelector('[data-access-owner]');
+      expect(ownerRow.textContent).toContain('Owner');
+      expect(ownerRow.querySelector('select, button')).toBeNull();
+      // A co-owner's invite: no bin; and no one made the owner
+      expect(screen.queryByLabelText('Cancel the invite to mia@example.com')).toBeNull();
+      expect(screen.getByText(/Invited as co-owner \(Mia\)/)).toBeTruthy();
+      expect(screen.queryByText('Make owner')).toBeNull();
+    });
+
+    it('changes a viewer to an editor, saying so', async () => {
+      updateMember.mockResolvedValue({});
+      open({ role: 'EDITOR', currentUserId: 'u2' });
+      await loaded();
+      fireEvent.change(screen.getByLabelText('Role for Sam'), { target: { value: 'EDITOR' } });
+      await waitFor(() => expect(updateMember).toHaveBeenCalledWith('maps', 'm1', 'u4', 'EDITOR'));
+      expect(await screen.findByText('Sam is now an editor.')).toBeTruthy();
+    });
+
+    it('leaves from their own row, as a co-owner does', async () => {
+      removeMember.mockResolvedValue({});
+      const { onLeft } = open({ role: 'EDITOR', currentUserId: 'u2' });
+      await loaded();
+      expect(screen.getByLabelText('Role for Jo').disabled).toBe(true);
+      fireEvent.click(screen.getByLabelText('Leave this map'));
+      fireEvent.click(screen.getByText('Leave'));
+      await waitFor(() => expect(onLeft).toHaveBeenCalled());
+      expect(removeMember).toHaveBeenCalledWith('maps', 'm1', 'u2');
+    });
+
+    it('on a trip: manages it when its reply says so, never by the role alone', async () => {
+      const { unmount } = render(
+        <ShareDialog resource='trips' id='t1' name='Rome' role='EDITOR' manages currentUserId='u2' onClose={() => {}} />,
+        { wrapper: MemoryRouter },
+      );
+      await loaded();
+      expect(getSharing).toHaveBeenCalledWith('trips', 't1');
+      expect(optionsOf(screen.getByLabelText('Role'))).toEqual(['Viewer', 'Editor']);
+      unmount();
+      getSharing.mockClear();
+      // Someone on the trip alone, an editor of it
+      render(<ShareDialog resource='trips' id='t1' name='Rome' role='EDITOR' manages={false} currentUserId='u2' onClose={() => {}} />, { wrapper: MemoryRouter });
+      expect(screen.getByText(/You’re an editor on this trip\. Only the people who own or edit its map can change who has access\./)).toBeTruthy();
+      expect(getSharing).not.toHaveBeenCalled();
+    });
   });
 
   // 1 Jan 2027, the browser test run's finding 39: Ella, a viewer of Riley's map who isn't on the
@@ -599,19 +692,19 @@ describe('ShareDialog: the layout', () => {
     expect(document.activeElement).toBe(last);
   });
 
-  it('shows someone who can’t manage it the picture, their role and the slideshows, with no link', async () => {
-    open({ role: 'EDITOR', currentUserId: 'u2', picture: { codes: ['FR'] } });
-    await waitFor(() => expect(row('slideshows')).toBeTruthy());
+  // A map's editors manage it since 2 Jan 2027: a viewer is the one who can't
+  it('shows someone who can’t manage it the picture and their role, with no link', async () => {
+    open({ role: 'VIEWER', currentUserId: 'u5', picture: { codes: ['FR'] } });
     // Their role a fact on the boarding pass, and why they can't change it inside it
-    expect(document.querySelector('[data-share-fact="role"] dd').textContent).toBe('Editor');
+    expect(document.querySelector('[data-share-fact="role"] dd').textContent).toBe('Viewer');
     expect(document.querySelector('[data-share-fact="people"]')).toBeNull();
     expect(document.querySelector('[data-share-pass] [data-share-role]').textContent).toBe(
-      'You’re an editor on this map. Only its owner and co-owners can change who has access.',
+      'You’re a viewer on this map. Only its owner, co-owners and editors can change who has access.',
     );
     expect(document.querySelector('[data-share-picture]').getAttribute('data-lit')).toBe('1');
     expect(document.querySelector('[data-share-link-feature]')).toBeNull();
     expect(generalAccess()).toBeNull();
-    expect(rowIds()).toEqual(['slideshows']);
+    expect(rowIds()).toEqual([]);
   });
 
   it('in the atlas look, its title is big and as written, not in capitals', async () => {
@@ -749,12 +842,13 @@ describe('ShareDialog: the map’s slideshows', () => {
     expect(shows().getAttribute('data-locked')).toBe('false');
   });
 
-  it('lists them for an editor, who can’t change who has access', async () => {
+  it('lists them for an editor, locked until the email is verified, beside the sharing settings', async () => {
     useAuth.mockReturnValue({ user: { id: 'u2', emailVerified: false } });
     open({ role: 'EDITOR', currentUserId: 'u2' });
     await waitFor(() => expect(shows()).toBeTruthy());
     expect(shows().getAttribute('data-locked')).toBe('true');
-    expect(getSharing).not.toHaveBeenCalled();
+    // An editor manages sharing too since 2 Jan 2027
+    expect(getSharing).toHaveBeenCalledWith('maps', 'm1');
   });
 
   it('not for a viewer, nor on a trip', async () => {

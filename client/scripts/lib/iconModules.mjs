@@ -55,7 +55,8 @@ export function iconModules({ readSet } = {}) {
   const sets = new Map();
   const read =
     readSet ??
-    ((set) => fs.readFileSync(path.join(path.dirname(require.resolve('react-icons/package.json')), set, 'index.mjs'), 'utf8'));
+    // The set's own folder (react-icons exports no package.json to look up)
+    ((set) => fs.readFileSync(path.join(path.dirname(require.resolve(`react-icons/${set}`)), 'index.mjs'), 'utf8'));
   const iconsIn = (set) => {
     if (!sets.has(set)) sets.set(set, iconsOfSet(read(set)));
     return sets.get(set);

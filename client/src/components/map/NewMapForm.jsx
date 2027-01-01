@@ -44,12 +44,26 @@ function NewMapForm({ firstTraveller, price = null, onCreate, onCancel }) {
         <TextInput value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
       </FormField>
       <InlineAlert>{error}</InlineAlert>
-      <div className='grid grid-row justify-end gap-2'>
+      {/* On its own line above Cancel, full width, when the words don't fit beside it (2 Jan 2027,
+          the browser test run's finding 35 and the user's yes). Measured in the map page's bold
+          Gelasio at this size: Cancel 91px, "Create map" 136px, the priced button up to 356px
+          on one line ("… A$6.99 a month"), and the row is the screen less 94px on a phone, 386px
+          in the 28.5rem panel. "Create map" fits beside Cancel from 329px wide. The priced pair
+          (up to 455px) never fits, so it always stacks, its words breaking after "Create new
+          map" below 450px wide, where one line is wider than the row */}
+      <div className={price ? 'grid gap-2' : 'grid gap-2 min-[329px]:grid-row min-[329px]:justify-end'} data-new-map-buttons={price ? 'stacked' : 'row'}>
         <Button quiet onClick={onCancel}>
           Cancel
         </Button>
-        <Button type='submit' busy={busy}>
-          {price ? `Create new map for ${price}` : 'Create map'}
+        <Button type='submit' busy={busy} className={price ? 'row-start-1' : 'row-start-1 min-[329px]:row-start-auto'}>
+          {price ? (
+            <span>
+              Create new map
+              <br className='min-[450px]:hidden' /> for {price}
+            </span>
+          ) : (
+            'Create map'
+          )}
         </Button>
       </div>
     </form>

@@ -6,7 +6,17 @@ import { createSharingEvent } from '../event/travelUtils.js';
 import { runAfterResponse } from '../utils/background.js';
 import { sanitizeEmail } from '../utils/sanitize.js';
 import { cleanDisplayName } from '../utils/displayName.js';
-import { SHARE_ROLES, TRIP_SHARE_ROLES, canManage, canRemoveMember, canSetMemberRole, canView } from '../utils/access.js';
+import {
+  ROLES,
+  SHARE_ROLES,
+  TRIP_SHARE_ROLES,
+  canCancelInvite,
+  canManage,
+  canManageSharing,
+  canRemoveMember,
+  canSetMemberRole,
+  canView,
+} from '../utils/access.js';
 import { LINK_ACCESS_VALUES, isEmail, isOneOf, isUuid } from '../utils/travelValidation.js';
 import { formatShareCode, generateInviteToken, hashInviteToken } from '../utils/shareCodes.js';
 import {
@@ -46,6 +56,8 @@ import {
 } from '../domain/trips.js';
 import {
   deleteInviteInDB,
+  findLiveInviteForEmail,
+  findOpenInvite,
   findPendingInvites,
   findSharingOwner,
   findTakenTravellerIds,
@@ -57,7 +69,7 @@ import {
   withShareTargetLocked,
 } from '../domain/sharing.js';
 import { newUniqueShareCode } from '../services/travel/maps.js';
-import { badRequest, conflict, denyUnless, forbidden, handler, loadMap, loadTrip, notFound } from './helpers/travel.js';
+import { badRequest, conflict, forbidden, handler, loadMap, loadTrip, notFound } from './helpers/travel.js';
 import { DAY_MS } from '../utils/time.js';
 
 const D = DOMAINS.sharing;
@@ -74,9 +86,10 @@ const RESOURCES = {
     roles: SHARE_ROLES,
     invalidRoleMessage: EVENT_MESSAGES.invalidMapShareRole,
     ownerId: (map) => map.ownerId,
+    // `sharingRole`: the role its sharing is managed with (canManageSharing), the map role
     async load(req, id) {
       const { map, role } = await loadMap(req, id);
-      return { resource: map, role };
+      return { resource: map, role, sharingRole: role };
     },
     label: (map) => map.name,
     pageUrl: (map) => `${MapPageUrl}/${map.id}`,
@@ -115,9 +128,12 @@ const RESOURCES = {
     invalidRoleMessage: EVENT_MESSAGES.invalidShareRole,
     ownerId: (trip) => trip.map?.ownerId,
     async load(req, id) {
-      // The map's owner manages a trip's sharing (their role on it is OWNER)
-      const { trip, role } = await loadTrip(req, id);
-      return { resource: trip, role };
+      // A trip's sharing is managed with the caller's role on its map (`sharingRole`): its owner and
+      // co-owners, and since 2 Jan 2027 its editors (canManageSharing; the user: "give editors
+      // sharing too"). Someone added to the trip alone, whose trip role can be EDITOR, still doesn't
+      // manage it, as they can't delete it (canDeleteTrip)
+      const { trip, mapRole, role } = await loadTrip(req, id);
+      return { resource: trip, role, sharingRole: mapRole };
     },
     label: (trip) => trip.title,
     pageUrl: (trip) => `${TripPageUrl}/${trip.id}`,
@@ -161,7 +177,7 @@ async function sharingView(adapter, resource) {
     adapter.takenTravellers ? adapter.takenTravellers(resource) : null,
   ]);
   return {
-    // The list's first row (a co-owner manages sharing too, so isn't always the owner)
+    // The list's first row (a co-owner or an editor manages sharing too, so isn't always the owner)
     owner: owner ? { userId: owner.id, name: owner.name, email: owner.email } : null,
     linkAccess: resource.linkAccess,
     shareCode: formatShareCode(resource.shareCode),
@@ -217,14 +233,25 @@ function sendShareEmail({ to, sharer, adapter, resource, role, isInvite, token, 
 export function sharingHandlers(resourceName) {
   const adapter = RESOURCES[resourceName];
 
-  // Load the resource; answer and return null unless the caller may manage it (the owner,
-  // or a map's co-owner)
+  // Load the resource; answer and return {} unless the caller may manage its sharing (the owner, a
+  // map's co-owner or editor: canManageSharing). No role on it is a 404, a viewer's a 403.
+  // -> `{ resource, role }`, `role` the one its sharing is managed with
   async function loadManagedWithRole(req, res) {
-    const { resource, role } = await adapter.load(req, req.params.id);
-    if (denyUnless(req, res, D, role, canManage, adapter.notFoundMessage)) return {};
-    return { resource, role };
+    const { resource, role, sharingRole } = await adapter.load(req, req.params.id);
+    if (!canView(role)) {
+      notFound(req, res, D, adapter.notFoundMessage);
+      return {};
+    }
+    if (!canManageSharing(sharingRole)) {
+      forbidden(req, res, D);
+      return {};
+    }
+    return { resource, role: sharingRole };
   }
   const loadManaged = async (req, res) => (await loadManagedWithRole(req, res)).resource ?? null;
+  // Why a role change was refused: an editor's is their own role's limit (2 Jan 2027); a co-owner's,
+  // that only the owner takes a co-owner's role away
+  const roleRefusal = (actorRole) => (canManage(actorRole) ? EVENT_MESSAGES.onlyOwnerChangesCoOwner : EVENT_MESSAGES.editorSharesWithinRole);
 
   // A role from the body, and for a co-owner the traveller they are -> { role, travellerId } or { error }
   function parseRole(body) {
@@ -276,16 +303,19 @@ export function sharingHandlers(resourceName) {
       if (email === String(req.user.email).toLowerCase()) {
         return badRequest(req, res, D, EVENT_MESSAGES.cannotShareWithOwner);
       }
+      // An editor adds viewers and editors only (2 Jan 2027, canSetMemberRole)
+      if (!canSetMemberRole({ actorRole, currentRole: null, newRole: role })) return forbidden(req, res, D, roleRefusal(actorRole));
 
       // Access straight away only for an active account whose address is verified.
       // Anyone could sign up with an address they don't own and never verify it.
       const user = await findUserForSharing(email);
       if (user && user.isActive !== false && user.emailVerified === true) {
-        // A co-owner can share too (never with the owner), but only the owner takes a co-owner's role away
+        // A co-owner or an editor can share too (never with the owner), but only the owner takes a
+        // co-owner's role away, and an editor changes viewers and editors only
         if (user.id === adapter.ownerId(resource)) return badRequest(req, res, D, EVENT_MESSAGES.cannotShareWithOwner);
         const current = await adapter.findMember(resource, user.id);
         if (!canSetMemberRole({ actorRole, currentRole: current?.role ?? null, newRole: role })) {
-          return forbidden(req, res, D, EVENT_MESSAGES.onlyOwnerChangesCoOwner);
+          return forbidden(req, res, D, roleRefusal(actorRole));
         }
         const { full, member } = await withShareTargetLocked(adapter.target(resource), async (tx) => {
           const problem = await adapter.seatProblem(resource, { role, userId: user.id, email, travellerId }, tx);
@@ -308,12 +338,17 @@ export function sharingHandlers(resourceName) {
       // It holds a place until then (accepting it never fails on the cap).
       const token = generateInviteToken();
       const expiresAt = new Date(Date.now() + INVITE_DAYS * DAY_MS);
-      const { full, invite } = await withShareTargetLocked(adapter.target(resource), async (tx) => {
+      const { full, refused, invite } = await withShareTargetLocked(adapter.target(resource), async (tx) => {
+        // The new invite replaces any live one to that address, so an editor can't swap a
+        // co-owner's invite for their own (2 Jan 2027, canCancelInvite); read with the row locked
+        const live = await findLiveInviteForEmail(tx, { ...adapter.target(resource), email });
+        if (live && !canCancelInvite({ actorRole, inviteRole: live.role })) return { refused: true };
         const problem = await adapter.seatProblem(resource, { role, email, travellerId }, tx);
         if (problem) return { full: problem };
         const data = { ...adapter.target(resource), email, role, travellerId, invitedById: req.user.id, tokenHash: hashInviteToken(token), expiresAt };
         return { invite: await replaceInviteInDB(data, tx) };
       });
+      if (refused) return forbidden(req, res, D, roleRefusal(actorRole));
       if (full) return conflict(req, res, D, full);
       logEvent(createSharingEvent({ user: req.user, action: 'Invite Create Success', id: resource.id, detail: `${adapter.kind} ${role}`, statusCode: 201 }));
       const mapPlan = await invitePlanOf(adapter.target(resource)).catch(() => null);
@@ -334,7 +369,7 @@ export function sharingHandlers(resourceName) {
       if (parsed.error) return badRequest(req, res, D, parsed.error);
       const { role, travellerId, keep } = parsed;
       if (!canSetMemberRole({ actorRole, currentRole: current.role, newRole: role })) {
-        return forbidden(req, res, D, EVENT_MESSAGES.onlyOwnerChangesCoOwner);
+        return forbidden(req, res, D, roleRefusal(actorRole));
       }
       // Promoting a map viewer to editor takes an editor's place; a co-owner, a traveller's
       const { full, member } = await withShareTargetLocked(adapter.target(resource), async (tx) => {
@@ -354,14 +389,19 @@ export function sharingHandlers(resourceName) {
       return sendDataResponse(res, 200, { member: memberView(members?.find((m) => m.userId === member.userId) ?? member) });
     }),
 
-    // The owner removes someone, a co-owner anyone but a co-owner, or a member leaves
+    // The owner removes someone, a co-owner anyone but a co-owner, an editor viewers and editors
+    // (2 Jan 2027), or a member leaves. The owner, who has no member row, is named as the owner,
+    // so removing them is refused, not answered as someone with no access
     removeMember: handler(D, `Remove ${adapter.kind} member`, async (req, res) => {
-      const { resource, role } = await adapter.load(req, req.params.id);
+      const { resource, role, sharingRole } = await adapter.load(req, req.params.id);
       if (!canView(role)) return notFound(req, res, D, adapter.notFoundMessage);
       const targetUserId = req.params.userId;
       const target = await adapter.findMember(resource, targetUserId);
-      if (!canRemoveMember({ actorRole: role, actorId: req.user.id, targetUserId, targetRole: target?.role ?? null })) {
-        return forbidden(req, res, D);
+      const targetRole = targetUserId === adapter.ownerId(resource) ? ROLES.OWNER : target?.role ?? null;
+      if (!canRemoveMember({ actorRole: sharingRole, actorId: req.user.id, targetUserId, targetRole })) {
+        // An editor is told their role's limit; anyone else the usual refusal, as before
+        const editorOnly = canManageSharing(sharingRole) && !canManage(sharingRole);
+        return forbidden(req, res, D, editorOnly ? EVENT_MESSAGES.editorSharesWithinRole : undefined);
       }
       const result = await adapter.deleteMember(resource, targetUserId);
       if (!result.count) return notFound(req, res, D, EVENT_MESSAGES.memberNotFound);
@@ -370,10 +410,15 @@ export function sharingHandlers(resourceName) {
     }),
 
     deleteInvite: handler(D, `Delete ${adapter.kind} invite`, async (req, res) => {
-      const resource = await loadManaged(req, res);
+      const { resource, role: actorRole } = await loadManagedWithRole(req, res);
       if (!resource) return undefined;
       if (!isUuid(req.params.inviteId)) return notFound(req, res, D, EVENT_MESSAGES.inviteNotFound);
-      const result = await deleteInviteInDB({ inviteId: req.params.inviteId, ...adapter.target(resource) });
+      // Whoever could have sent it: an editor never cancels a co-owner's invite (2 Jan 2027). An
+      // invite's role never changes (a new one to the address is a new row), so it's checked once
+      const invite = await findOpenInvite({ inviteId: req.params.inviteId, ...adapter.target(resource) });
+      if (!invite) return notFound(req, res, D, EVENT_MESSAGES.inviteNotFound);
+      if (!canCancelInvite({ actorRole, inviteRole: invite.role })) return forbidden(req, res, D, roleRefusal(actorRole));
+      const result = await deleteInviteInDB({ inviteId: invite.id, ...adapter.target(resource) });
       if (!result.count) return notFound(req, res, D, EVENT_MESSAGES.inviteNotFound);
       logEvent(createSharingEvent({ user: req.user, action: 'Invite Delete Success', id: resource.id, detail: adapter.kind }));
       return sendDataResponse(res, 200, { message: 'Invite cancelled.' });

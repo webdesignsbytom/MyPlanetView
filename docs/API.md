@@ -562,6 +562,8 @@ The landmark book (docs/HISTORY.md, "The passport"). A landmark is **stamped** w
 - **Totals:** `countries`, `specialPlaces` and `regions` as the map's stats; `continents` counts Antarctica; `landmarks` and `unesco` are the stamps.
 - **One passport per map, everyone in it** (29 Nov 2026, the user's decision: "you dont get individual passports for everyone in the family map, they all share one"; you get one for each map you're on, so a solo map has just you, a couple's map both of you, a family's map the whole family). Each traveller's own passport (21 Nov 2026, `?traveller=`, `travellerFacts`, `map.traveller`) went: a `?traveller=` is ignored. `travellers` come in the order of their pages (`utils/travellerPassport.js` `passportTravellerOrder`; the user's wish: "parents on the first pages and children on as many pages as needed"): the travellers linked to the owner and the co-owners first, as the map lists them, then the rest oldest first by date of birth, then those with none, as the map lists them. The client's book gives each a page, two a spread on a wide screen (`utils/passport/passportBook.js` `bookLeaves`, `perLeaf`).
 
+- **Its countries' total** (2 Jan 2027): `totals.countries` counts as the stats do (`countedCountryCodes`): on a map split into the UK's nations, the UK marked before the nations were chosen no longer counts beside them.
+
 ## Badges and goals
 
 Counted from the map's own data (visits, photos, stamps); only awards and goals are stored. Badges and goals belong to a map, so a couple or family earns them together. **The owner and editors award** them by loading them: a badge earned since is stored with the date (`BadgeAward`, one per map and key) and listed in `newlyEarned`, and a goal met for the first time gets `achievedAt` and is listed in `newlyAchieved`, so the client can say so once. **Neither is ever taken back** (unmarking a country keeps the badge). Viewers and share links see the stored awards, with progress counted from what they can see, and never award.
@@ -611,7 +613,7 @@ Red thread tied pin to pin between places, like a map on a corkboard (23 Nov 202
 
 No role → 404; a viewer → 403; no verified email → 403 before any lookup. The client's Strings tool (`components/map/StringsPanel.jsx`, opened from the country list's "Strings" button: its toolbar stamp until 24 Nov 2026, the user's wish) has a tab for each kind, "Visited" and "Planned" (`StringsTab.jsx`; 25 Nov 2026), each with its switch on the map, string mode for that kind (two presses on the map tie one, a press on one of its strings takes it off: `MapExperience`, `StringModeTag.jsx`), the automatic ones, its colours in the map's design (`design/StringColourFields.jsx`, the owner and co-owners; they were in Settings until then), two lists to tie one from the keyboard and the list of strings; `MapStrings.jsx` draws them, the planned under the visited. "Your data" carries each owned map's `strings` (`kind`, `from`, `to`, `since`).
 
-- **Travel order** (2 Jan 2027, the browser test run's finding 10; the user: "make strings in travel order"): the Strings tool lists each string from the place reached first to the other (the passport's order: the first visit, else when it was marked; then places wanted, in the order marked), sorted by the place it reaches, then the one it leaves; strings to places not on the map come last, as tied (`utils/map/mapStrings.js` `travelRanks`, `travelEnds`, `stringsInTravelOrder`). Stored pairs stay in code order, and so do "Your data" and the map's own string tooltip.
+- **Travel order** (2 Jan 2027, the browser test run's finding 10; the user: "make strings in travel order"): the Strings tool lists each string from the place reached first to the other (the passport's order: the first visit, else when it was marked; then places wanted, in the order marked), sorted by the place it reaches, then the one it leaves; strings to places not on the map come last, as tied (`utils/map/mapStrings.js` `travelRanks`, `travelEnds`, `stringsInTravelOrder`). The map's own string words (string mode's "Take off the string from …" tooltip and its "Tied … to …." message) read the same way (`travelRanks`, worked out once in MapExperience, through WorldMap's `stringRanks` to MapStrings). Stored pairs stay in code order, and so does "Your data".
 
 ## Collecting
 
@@ -624,6 +626,8 @@ No role → 404; a viewer → 403; no verified email → 403 before any lookup. 
 
 - An unknown landmark → 404. A stamp can't be unticked here: it's the photo's match.
 - "Your data" carries each owned map's `landmarksBeenTo`.
+
+- **The day you were there** (2 Jan 2027, the user: "start adding dates to these landmarks … so it can count them"): a landmark ticked "been here" carries `beenOn` (`LandmarkVisit.beenOn`, migration `20270102020000_landmark_visit_been_on`, which dated older ticks by the same rules; UK landmarks on a split map left empty). A new tick is dated by the earliest photo taken at it, else a finished trip's stop at it (the landmark, or an exact spot within its match radius: arrival, else the trip's start), else its place's "First went" when visited (not lived in), else null; ticked again, it keeps its day (`utils/landmarkVisitDay.js`). `PUT …/landmarks/:id/been` replies `beenOn`; `PATCH /maps/:mapId/landmarks/:landmarkId/been` (editor, verified) `{ beenOn: 'YYYY-MM-DD' | null }` → `{ landmarkId, beenOn }` (1900 to today, else 400; not ticked, 404). The map reply has `tickedLandmarkDates` (`{ [landmarkId]: day }`, viewers too); a ticked stamp in the passport is dated `beenOn`, else the day ticked; "Your data"'s `landmarksBeenTo` carries `beenOn`. The landmark card's "When?" is the "First went" field.
 
 ## Capital cities
 
@@ -713,6 +717,8 @@ The client (`components/recap/`) shows it as slides (the cover, the places with 
 - **at New Year:** in January, last year's, "Happy New Year!" on its cover;
 - **on your birthday:** on the day and the six after it, the year since your last birthday (`recap?from=&to=`), from the date of birth of your own traveller on the map (the one linked to your account; 29 February is the 28th in other years), "Happy birthday, <name>!", the share card "My year at <age>";
 - each while its map setting is on (`showNewYearReview`, `showBirthdayReview`: Settings, "Looking back"), once a year (`newYearReviewShown`, `birthdayReviewShown`, set as it opens), one a visit, and only when those days hold something, after the cookie pop-up, "Where have you been?", the tips and the Christmas pop-up. Rules in `client/src/utils/recap/lookBacks.js`.
+
+- **Landmarks ticked "been here"** (2 Jan 2027): a tick with a day in the year counts among the year's stamps (each landmark once, beside the photos' stamps), and its place joins `places`, `firstReached` and `years`. The stamps slide reads "from the year's photos and “Been here” ticks".
 
 ## Photo themes
 

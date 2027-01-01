@@ -51,7 +51,7 @@ describe('LandmarkDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     useModelFacts.mockReturnValue(null);
-    useLandmarkFacts.mockImplementation((enabled = true) => (enabled ? LANDMARK_WORDS : null));
+    useLandmarkFacts.mockImplementation((landmark, enabled = true) => (enabled && landmark ? LANDMARK_WORDS : null));
   });
 
   it('is a dialog in the page’s body, named by the landmark, about it', () => {
@@ -76,8 +76,10 @@ describe('LandmarkDialog', () => {
     const facts = [...body.querySelectorAll('[data-landmark-fact]')].map((row) => row.getAttribute('data-landmark-fact'));
     expect(facts).toEqual(['Where', 'Dates from', 'World Heritage']);
     expect(body.querySelector('[data-landmark-fact="Where"]').textContent).toContain('United Kingdom');
-    expect(useModelFacts).toHaveBeenCalledWith(false);
-    expect(useLandmarkFacts).toHaveBeenCalledWith(true);
+    // Each asked for by what it's about, so only its country's words are fetched (2 Jan 2027):
+    // the model's words not wanted, the landmark's wanted
+    expect(useModelFacts).toHaveBeenCalledWith(expect.objectContaining({ id: 'big-ben' }), false);
+    expect(useLandmarkFacts).toHaveBeenCalledWith(expect.objectContaining({ id: 'lm-westminster' }), true);
   });
 
   it('shows a landmark with no model as its photo from Wikimedia Commons, credited, with its own words', () => {

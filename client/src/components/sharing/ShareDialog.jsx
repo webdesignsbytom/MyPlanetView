@@ -35,13 +35,16 @@ import ShareFoldRow from './ShareFoldRow';
 import PersonDisc from './PersonDisc';
 // Utils
 import {
-  MAP_SHARE_ROLE_OPTIONS,
   ROLE_LABELS,
   ROLE_WITH_ARTICLE,
-  SHARE_ROLE_OPTIONS,
+  WHO_MANAGES_WORDS,
+  canCancelInviteOf,
+  canChangeMemberOf,
   canEditRole,
   canManageRole,
   coOwnerChoices,
+  managesSharing,
+  shareRoleOptionsFor,
 } from '@/utils/sharing/shareRoles';
 import { forgetMapLists } from '@/utils/map/mapListCache';
 import { trackShare } from '@/utils/analytics/siteActions';
@@ -81,10 +84,19 @@ import ThroughMapNote from './ThroughMapNote';
 // don't own). A trip they see only through its map (1 Jan 2027, the browser test run's finding 39:
 // "Remove me from this trip" answered "That person doesn't have access") offers no leaving, only a
 // line on leaving the map (`throughMap`, its name), where "Remove me from this map" is.
-function ShareDialog({ resource, id, name, role, travellers = null, picture = null, currentUserId, canLeave = true, throughMap = null, onLeft, onTransferred, onClose }) {
+// Since 2 Jan 2027 (the user: "editors and owners should have pretty much the same powers … give
+// editors sharing too") a map's editors manage its sharing too, and its trips', within their own
+// role: they add viewers and editors (never a co-owner), change and remove them and cancel their
+// invites, and set the link; a co-owner's row shows them its role in words and no bin, and a
+// co-owner's invite no bin. Like a co-owner, an editor leaves from their own row. A trip's
+// `manages` (its reply's `canManageSharing`) says whether the person manages it, as someone on the
+// trip alone can be its editor too (managesSharing).
+function ShareDialog({ resource, id, name, role, manages = null, travellers = null, picture = null, currentUserId, canLeave = true, throughMap = null, onLeft, onTransferred, onClose }) {
   const { user } = useAuth();
   const isOwner = role === 'OWNER';
-  const canManage = canManageRole(role);
+  const canManage = managesSharing(resource, role, manages);
+  // Co-owners are given, changed and removed by the owner and co-owners alone, never an editor
+  const givesCoOwner = canManageRole(role);
   const mustVerifyEmail = user?.emailVerified === false;
   // The settings the map page fetched once the map drew, or this dialog last saw, show at
   // once (17 Nov 2026); a fresh copy replaces them as soon as it arrives
@@ -210,7 +222,9 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
   // The rows that fold open: the managers' four (a trip's two), an editor's Slideshows; a viewer's none
   const hasRows = Boolean((canManage && sharing) || listsShows);
   if ((canManage && !sharing && !error) || !showsIn)
-    return <ShareLoading id={id} name={name} role={role} resource={resource} picture={Boolean(picture)} canLeave={canLeave} throughMap={throughMap} onClose={onClose} />;
+    return (
+      <ShareLoading id={id} name={name} role={role} manages={manages} resource={resource} picture={Boolean(picture)} canLeave={canLeave} throughMap={throughMap} onClose={onClose} />
+    );
 
   // The boarding pass's facts: your role; the people it's shared with (a manager's, who sees them);
   // the places in its picture
@@ -265,8 +279,7 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
             />
           ) : (
             <p className='text-sm' data-share-role=''>
-              You’re {ROLE_WITH_ARTICLE[role] || 'a viewer'} on this {kind}. Only its owner{isMap ? ' and co-owners' : ''} can
-              change who has access.
+              You’re {ROLE_WITH_ARTICLE[role] || 'a viewer'} on this {kind}. {WHO_MANAGES_WORDS[kind]}
             </p>
           )}
         </SharePass>
@@ -319,8 +332,8 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
                   <p className='text-sm'>Inviting people needs a verified email address.</p>
                 ) : (
                   <ShareAddPersonForm
-                    roleOptions={isMap ? MAP_SHARE_ROLE_OPTIONS : SHARE_ROLE_OPTIONS}
-                    coOwner={isMap ? coOwnerChoices(travellers || [], sharing) : null}
+                    roleOptions={shareRoleOptionsFor(resource, role)}
+                    coOwner={isMap && givesCoOwner ? coOwnerChoices(travellers || [], sharing) : null}
                     onAdd={(body) =>
                       run(async () => {
                         const result = await addMember(resource, id, body);
@@ -360,7 +373,9 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
                         member={member}
                         busy={busy || mustVerifyEmail}
                         isYou={member.userId === currentUserId}
-                        locked={!isOwner && member.role === 'CO_OWNER' && member.userId !== currentUserId}
+                        locked={member.userId !== currentUserId && !canChangeMemberOf(role, member.role)}
+                        // A co-owner's role in words to an editor, who can't change co-owners (2 Jan 2027)
+                        roleAsWords={!givesCoOwner && member.role === 'CO_OWNER'}
                         // Said, as adding someone is (2 Jan 2027, the browser test run's finding 37:
                         // a role changed with no word on screen or read out)
                         onChangeRole={(next) => {
@@ -379,6 +394,7 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
                         key={invite.id}
                         invite={invite}
                         busy={busy || mustVerifyEmail}
+                        locked={!canCancelInviteOf(role, invite.role)}
                         onCancel={() => setRemoving({ invite, row: sharing.members.length + index + 1 })}
                       />
                     ))}

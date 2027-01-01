@@ -29,8 +29,11 @@ describe('shareRowsFor', () => {
     expect(shareRowsFor('maps', 'OWNER')).toEqual(['invite', 'access', 'embed', 'slideshows']);
     expect(shareRowsFor('maps', 'CO_OWNER')).toEqual(['invite', 'access', 'embed', 'slideshows']);
     expect(shareRowsFor('trips', 'OWNER')).toEqual(['invite', 'access']);
-    expect(shareRowsFor('maps', 'EDITOR')).toEqual(['slideshows']);
+    // A map's editors manage its sharing too since 2 Jan 2027; a trip's, when its reply says so
+    expect(shareRowsFor('maps', 'EDITOR')).toEqual(['invite', 'access', 'embed', 'slideshows']);
     expect(shareRowsFor('trips', 'EDITOR')).toEqual([]);
+    expect(shareRowsFor('trips', 'EDITOR', true)).toEqual(['invite', 'access']);
+    expect(shareRowsFor('trips', 'OWNER', false)).toEqual([]);
     expect(shareRowsFor('maps', 'VIEWER')).toEqual([]);
     for (const row of shareRowsFor('maps', 'OWNER')) {
       expect(SHARE_ROW_TITLES[row]).toBeTruthy();
@@ -65,6 +68,9 @@ describe('rowSummary', () => {
   it('says the roles someone can be invited as: a trip has no co-owners', () => {
     expect(rowSummary('invite', { resource: 'maps' })).toBe('By email, as a viewer, editor or co-owner');
     expect(rowSummary('invite', { resource: 'trips' })).toBe('By email, as a viewer or editor');
+    // An editor never invites a co-owner (2 Jan 2027)
+    expect(rowSummary('invite', { resource: 'maps', role: 'CO_OWNER' })).toBe('By email, as a viewer, editor or co-owner');
+    expect(rowSummary('invite', { resource: 'maps', role: 'EDITOR' })).toBe('By email, as a viewer or editor');
   });
   it('says how many have access and your part in it', () => {
     expect(rowSummary('access', { role: 'OWNER', people: 4 })).toBe('4 people · you’re the owner');

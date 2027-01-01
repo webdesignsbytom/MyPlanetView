@@ -1,5 +1,5 @@
 import { FiCode, FiImage, FiUserPlus, FiUsers } from 'react-icons/fi';
-import { ROLE_LABELS, canEditRole, canManageRole } from './shareRoles';
+import { ROLE_LABELS, canEditRole, canManageRole, managesSharing } from './shareRoles';
 import { pluralCount } from '../functions/plural.js';
 
 // The share dialog's row left open this visit (17 Dec 2026, the user's design and wishes: Invite
@@ -36,6 +36,8 @@ export const nextOpenRow = (open, id) => (open === id ? null : id);
 // Since 21 Dec 2026 (the user's pick from the design lab: "easy use option 2 anywhere we have the
 // share modal like that") each is a slim ticket with a line saying what's in it (`rowSummary`);
 // "Manage access" became "People with access", "Embed on your website" "Put it on your website".
+// Its managers are its owner, co-owners and, since 2 Jan 2027, editors (managesSharing; on a trip,
+// `manages`, what the trip's reply says).
 export const SHARE_ROW_TITLES = {
   invite: 'Invite people',
   access: 'People with access',
@@ -44,9 +46,9 @@ export const SHARE_ROW_TITLES = {
 };
 export const SHARE_ROW_ICONS = { invite: FiUserPlus, access: FiUsers, embed: FiCode, slideshows: FiImage };
 
-export function shareRowsFor(resource, role) {
+export function shareRowsFor(resource, role, said = null) {
   const isMap = resource === 'maps';
-  const manages = canManageRole(role);
+  const manages = managesSharing(resource, role, said);
   return [manages && 'invite', manages && 'access', manages && isMap && 'embed', isMap && canEditRole(role) && 'slideshows'].filter(Boolean);
 }
 
@@ -63,7 +65,8 @@ export function peopleWords(count) {
  * slideshows (`shows`, null while unknown).
  */
 export function rowSummary(row, { resource = 'maps', role = 'OWNER', people = 0, linkOn = false, shows = null } = {}) {
-  if (row === 'invite') return resource === 'trips' ? 'By email, as a viewer or editor' : 'By email, as a viewer, editor or co-owner';
+  // An editor offers viewers and editors only (2 Jan 2027)
+  if (row === 'invite') return resource === 'trips' || !canManageRole(role) ? 'By email, as a viewer or editor' : 'By email, as a viewer, editor or co-owner';
   if (row === 'access') return `${peopleWords(people)} · you’re the ${(ROLE_LABELS[role] || 'Viewer').toLowerCase()}`;
   if (row === 'embed') return linkOn ? 'Your map on a blog or website, kept up to date' : 'Needs “Anyone with the link” above';
   if (row === 'slideshows') return Number.isInteger(shows) ? `${shows} saved, each with its own link` : 'Each with its own link';

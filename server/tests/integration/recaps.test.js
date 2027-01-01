@@ -76,16 +76,20 @@ describe('year in travel', () => {
     expect(recap.years).toEqual(expect.arrayContaining([2025, 2024]));
     expect(recap.places).toEqual(['FR', 'GR', 'IT', 'JP', 'PE', 'PT']);
     expect(recap.countries).toBe(6);
-    // France too: its photo at the Eiffel Tower dated its first visit (22 Dec 2026)
-    expect(recap.newCountries).toEqual(['FR', 'JP']);
+    // France too: its photo at the Eiffel Tower dated its first visit (22 Dec 2026). Italy too:
+    // its completed Rome trip's stop now dates its first visit (2 Jan 2027, the browser test
+    // run's finding 22: trips and flights set "First went")
+    expect(recap.newCountries).toEqual(['FR', 'IT', 'JP']);
     expect(recap.photos).toBe(4);
     expect(recap.topCountries[0]).toEqual({ countryCode: 'JP', photos: 2 });
     expect(recap.trips.map((t) => t.title)).toEqual(['Rome']);
     // Each trip's countries and the day each place was first reached (22 Dec 2026, the year cover
     // share cards): a photo, a trip's first stop, a moment
     expect(recap.trips[0].countryCodes).toEqual(['IT']);
+    // France's first day is the Rome–Paris flight's landing, 5 Mar 2025, before its May photo
+    // (2 Jan 2027, the browser test run's finding 22: flights set "First went")
     expect(recap.firstReached).toEqual([
-      { countryCode: 'FR', on: '2025-05-02' },
+      { countryCode: 'FR', on: '2025-03-05' },
       { countryCode: 'GR', on: '2025-07-01' },
       { countryCode: 'IT', on: '2025-03-01' },
       { countryCode: 'JP', on: '2025-10-01' },

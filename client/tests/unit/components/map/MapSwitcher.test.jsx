@@ -181,6 +181,39 @@ describe('NewMapForm', () => {
     await waitFor(() => expect(onCreate).toHaveBeenCalledWith({ name: 'Fourth', groupType: 'COUPLE', travellers: [{ name: 'Charlie' }] }));
   });
 
+  // 2 Jan 2027, finding 35 at phone width: the priced button pushed the form off the screen; the
+  // user's yes: on its own line above Cancel, full width, the lettering the same size
+  it('puts the priced button on its own line above Cancel, its words breaking on a narrow screen', () => {
+    const { container, unmount } = render(<NewMapForm firstTraveller='Charlie' price='£29.00 a year' onCreate={() => {}} onCancel={() => {}} />);
+    const row = container.querySelector('[data-new-map-buttons]');
+    expect(row.getAttribute('data-new-map-buttons')).toBe('stacked');
+    // One column at every width: the pair never fits side by side in the panel
+    expect(row.className.split(' ')).toEqual(['grid', 'gap-2']);
+    const [cancel, create] = row.querySelectorAll('button');
+    expect(cancel.textContent).toBe('Cancel');
+    // First when stacked, whatever the order in the page
+    expect(create.className.split(' ')).toContain('row-start-1');
+    expect(create.className).not.toContain('row-start-auto');
+    // One size of lettering for both (Button's usual size)
+    expect(create.className).toContain('[--btn-size:1.125rem]');
+    expect(cancel.className).toContain('[--btn-size:1.125rem]');
+    // A break after "Create new map" below 450px wide, the same words either way
+    expect(create.querySelector('br').getAttribute('class')).toBe('min-[450px]:hidden');
+    expect(create.textContent).toBe('Create new map for £29.00 a year');
+    unmount();
+
+    // Without a price: side by side from 329px wide, Cancel then "Create map", as before;
+    // stacked the same way below it
+    const plain = render(<NewMapForm firstTraveller='Charlie' onCreate={() => {}} onCancel={() => {}} />);
+    const plainRow = plain.container.querySelector('[data-new-map-buttons]');
+    expect(plainRow.getAttribute('data-new-map-buttons')).toBe('row');
+    expect(plainRow.className.split(' ')).toEqual(['grid', 'gap-2', 'min-[329px]:grid-row', 'min-[329px]:justify-end']);
+    const plainCreate = plainRow.querySelectorAll('button')[1];
+    expect(plainCreate.textContent).toBe('Create map');
+    expect(plainCreate.className).toContain('row-start-1 min-[329px]:row-start-auto');
+    expect(plainCreate.querySelector('br')).toBeNull();
+  });
+
   it('calls you "Me" without a name, and says why a map wasn’t made', async () => {
     const onCreate = vi.fn().mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Too many maps today.' }));
     const onCancel = vi.fn();

@@ -53,15 +53,14 @@ describe('people with access to a map', () => {
     expect((await stranger.agent.put(`/api/maps/${map.id}/visits/FR`).send({ status: 'VISITED' })).status).toBe(404);
   });
 
-  it('changes roles: an editor can edit content but not manage sharing', async () => {
+  // An editor manages sharing too since 2 Jan 2027, within their own role (editorSharing.test.js)
+  it('changes roles: an editor can edit content and see the sharing, but not delete the map', async () => {
     const promoted = await owner.agent.patch(`/api/maps/${map.id}/members/${friend.user.id}`).send({ role: 'EDITOR' });
     expect(promoted.status).toBe(200);
     expect(data(promoted).member.role).toBe('EDITOR');
 
     expect((await friend.agent.put(`/api/maps/${map.id}/visits/FR`).send({ status: 'VISITED' })).status).toBe(200);
-    expect((await friend.agent.get(`/api/maps/${map.id}/sharing`)).status).toBe(403);
-    expect((await friend.agent.post(`/api/maps/${map.id}/members`).send({ email: stranger.email, role: 'VIEWER' })).status).toBe(403);
-    expect((await friend.agent.patch(`/api/maps/${map.id}/sharing`).send({ linkAccess: 'ANYONE_WITH_LINK' })).status).toBe(403);
+    expect((await friend.agent.get(`/api/maps/${map.id}/sharing`)).status).toBe(200);
     expect((await friend.agent.delete(`/api/maps/${map.id}`)).status).toBe(403);
     expect((await stranger.agent.get(`/api/maps/${map.id}/sharing`)).status).toBe(404);
 
@@ -77,10 +76,10 @@ describe('people with access to a map', () => {
     expect(sharing.members).toEqual([expect.objectContaining({ userId: friend.user.id, role: 'EDITOR' })]);
   });
 
-  it('lets a member leave, but not remove someone else', async () => {
+  it('lets a viewer leave, but not remove someone else', async () => {
     const third = await signUp('Third', { verified: true });
     await owner.agent.post(`/api/maps/${map.id}/members`).send({ email: third.email, role: 'VIEWER' });
-    expect((await friend.agent.delete(`/api/maps/${map.id}/members/${third.user.id}`)).status).toBe(403);
+    expect((await third.agent.delete(`/api/maps/${map.id}/members/${friend.user.id}`)).status).toBe(403);
 
     expect((await third.agent.delete(`/api/maps/${map.id}/members/${third.user.id}`)).status).toBe(200);
     expect((await third.agent.get(`/api/maps/${map.id}`)).status).toBe(404);
@@ -337,7 +336,11 @@ describe('share links', () => {
     expect((await anon().get(`/api/shared/${code}`)).status).toBe(404);
     expect((await anon().get(`/api/shared/${code}/photos/${visiblePhoto.id}`)).status).toBe(404);
     expect((await anon().get(`/api/shared/${newCode}`)).status).toBe(200);
-    expect((await editor.agent.post(`/api/maps/${map.id}/sharing/reset-link`)).status).toBe(403);
+    // Its editors make a new link too (2 Jan 2027, the user: "give editors sharing too")
+    const again = await editor.agent.post(`/api/maps/${map.id}/sharing/reset-link`);
+    expect(again.status).toBe(200);
+    expect(data(again).shareCode).not.toBe(newCode);
+    expect((await anon().get(`/api/shared/${newCode}`)).status).toBe(404);
   });
 });
 

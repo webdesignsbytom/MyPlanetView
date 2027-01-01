@@ -344,6 +344,8 @@ export const EVENT_MESSAGES = {
   coOwnerNeedsTraveller: `Choose which of the map's travellers a co-owner is.`,
   coOwnerTravellerTaken: `That traveller already has a login, or is invited as a co-owner.`,
   onlyOwnerChangesCoOwner: `Only the map's owner can take away a co-owner's role.`,
+  // An editor manages sharing too, within their own role (2 Jan 2027, utils/access.js canManageSharing)
+  editorSharesWithinRole: `An editor can add, change and remove viewers and editors only.`,
   invalidLinkAccess: `General access must be RESTRICTED or ANYONE_WITH_LINK.`,
   invalidEmail: `Enter a valid email address.`,
   cannotShareWithOwner: `The owner already has access.`,
