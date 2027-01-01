@@ -37,6 +37,7 @@ const JUNK = [{}, [], { nope: 1, alsoNope: 'x' }];
 const TEXT_FIELDS = {
   'PATCH /api/maps/:mapId': { fields: ['name'] },
   'PATCH /api/maps/:mapId/travellers/:travellerId': { fields: ['name', 'lastName'] },
+  'PATCH /api/maps/:mapId/pets/:petId': { fields: ['name', 'breed'] },
   'PUT /api/maps/:mapId/visits/:countryCode': { fields: ['notes'], base: { status: 'VISITED' } },
   'PATCH /api/trips/:tripId': { fields: ['title', 'description'] },
   'PATCH /api/trips/:tripId/stops/:stopId': { fields: ['placeName', 'notes'] },
@@ -80,6 +81,7 @@ describe('every change route', () => {
     real.photoId = photos[0];
     // A solo map has its one traveller already
     real.travellerId = (await prisma.traveller.findFirst({ where: { mapId: map.id } }))?.id;
+    real.petId = idOf(await agent.post(`/api/maps/${map.id}/pets`).send({ name: 'Rex', animal: 'DOG' }));
     real.itemId = idOf(await agent.post(`/api/maps/${map.id}/bucket-list`).send({ title: 'See the pyramids' }));
     await agent.post(`/api/trips/${real.tripId}/stops`).send({ countryCode: 'PT' });
     real.stopId = (await prisma.tripStop.findFirst({ where: { tripId: real.tripId } }))?.id;
@@ -133,6 +135,7 @@ describe('every change route', () => {
       tripId: real.tripId,
       photoId: real.photoId,
       travellerId: real.travellerId,
+      petId: real.petId,
       itemId: real.itemId,
       stopId: real.stopId,
       pinId: real.pinId,

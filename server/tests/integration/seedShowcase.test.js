@@ -61,6 +61,11 @@ async function signIn(email) {
   return agent;
 }
 
+// The showcase's own challenges or Vs groups with these titles: other seeds use some of the same
+// titles (the Economy traveller's "The travel crew" and "Most countries in 2026"), and their tests
+// leave those rows in the database before this file runs
+const showcaseMade = (specs) => ({ title: { in: specs.map((s) => s.title) }, createdBy: { email: { in: SHOWCASE_EMAILS } } });
+
 describe('the showcase account', () => {
   let folder;
   let result;
@@ -265,7 +270,7 @@ describe('the showcase account', () => {
   });
 
   it('puts the crew in a Vs group, and Chloe head to head with Hannah', async () => {
-    const groups = await prisma.vsGroup.findMany({ where: { title: { in: SHOWCASE_VS_GROUPS.map((g) => g.title) } }, select: { id: true, title: true } });
+    const groups = await prisma.vsGroup.findMany({ where: showcaseMade(SHOWCASE_VS_GROUPS), select: { id: true, title: true } });
     expect(groups).toHaveLength(SHOWCASE_VS_GROUPS.length);
     for (const spec of SHOWCASE_VS_GROUPS) {
       const { group } = data(await hannah.get(`/api/vs/${groups.find((g) => g.title === spec.title).id}`));
@@ -331,10 +336,13 @@ describe('the showcase account', () => {
       await prisma.mediaItem.findMany({ where: { owner: { email: { in: SHOWCASE_EMAILS } } }, select: { key: true }, take: 20 })
     ).map((m) => m.key);
     expect(keys.length).toBeGreaterThan(0);
+    // Its challenges by id: once their makers are gone, a challenge left behind has no maker to find it by
+    const challengeIds = (await prisma.friendChallenge.findMany({ where: showcaseMade(SHOWCASE_CHALLENGES), select: { id: true } })).map((c) => c.id);
+    expect(challengeIds).toHaveLength(SHOWCASE_CHALLENGES.length);
     expect(await removeShowcase()).toBe(FRIENDS.length + 1);
     expect(await prisma.user.count({ where: { email: { in: SHOWCASE_EMAILS } } })).toBe(0);
     expect(await prisma.travelMap.count({ where: { id: { in: Object.values(result.mapIds) } } })).toBe(0);
-    expect(await prisma.friendChallenge.count({ where: { title: { in: SHOWCASE_CHALLENGES.map((c) => c.title) } } })).toBe(0);
+    expect(await prisma.friendChallenge.count({ where: { id: { in: challengeIds } } })).toBe(0);
     expect(keys.filter(inBucket)).toEqual([]);
   });
 
@@ -440,9 +448,10 @@ describe('the showcase on the live site', () => {
     const { code } = await prisma.promoCode.findFirstOrThrow({ where: { owner: { email: HANNAH.email } }, select: { code: true } });
     expect(code).not.toBe(referralCodeFor(HANNAH.name, Buffer.from([7, 19, 3, 26])));
     const written = new Set([...SHOWCASE_CHALLENGES, ...SHOWCASE_VS_GROUPS].map((spec) => normaliseShareCode(spec.code)));
-    const challenges = await prisma.friendChallenge.findMany({ where: { title: { in: SHOWCASE_CHALLENGES.map((c) => c.title) } }, select: { joinCode: true } });
-    const groups = await prisma.vsGroup.findMany({ where: { title: { in: SHOWCASE_VS_GROUPS.map((g) => g.title) } }, select: { joinCode: true } });
+    const challenges = await prisma.friendChallenge.findMany({ where: showcaseMade(SHOWCASE_CHALLENGES), select: { joinCode: true } });
+    const groups = await prisma.vsGroup.findMany({ where: showcaseMade(SHOWCASE_VS_GROUPS), select: { joinCode: true } });
     expect(challenges).toHaveLength(SHOWCASE_CHALLENGES.length);
+    expect(groups).toHaveLength(SHOWCASE_VS_GROUPS.length);
     expect([...challenges, ...groups].filter((row) => written.has(row.joinCode))).toEqual([]);
   });
 

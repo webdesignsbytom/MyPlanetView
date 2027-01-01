@@ -8,7 +8,7 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
 
 - Start the client (`npm run dev`, localhost:5173), the server (`npm run dev`, localhost:4000) and the local S3 (`start-s3.ps1`).
 - Once job 1 is in, reseed from `server/`: `npx prisma db seed`, then `npm run seed:showcase` for the demo map. The seed wipes every table, so only do it when no other session is using the local database.
-- Emails aren't sent locally. The server prints them in its terminal. Jobs marked **(email link)** need you to paste the link from there.
+- Emails aren't sent locally. The server prints them in its terminal. The parts marked **(email link)** are left out of this run (the user, 1 Jan 2027): forgot password (job 3), inviting an address with no account (23), changing the email (27) and `/unsubscribe` (28).
 - Stripe (test mode) and Mux are set up locally (the user, 1 Jan 2027). Jobs marked **(Stripe)** need Stripe's webhook listener running too. If a payment or a video fails because a key is missing, I stop that job and tell you which variable to set.
 
 ## How each job is run
@@ -35,7 +35,7 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
 2. **Dropped** (the user, 1 Jan 2027): no sign-ups through the form. The run uses the seeded, verified tester only.
 3. **Sign-in and passwords (email link).**
    - A wrong password and an unknown email: the messages are clear and give nothing away.
-   - "Forgot password": the email link resets it, and the old password stops working. The new password goes in "The run so far" (the rules don't allow `12345678` back), until the next reseed.
+   - "Forgot password": the email link resets it, and the old password stops working. Left out of this run.
    - Signing out and back in.
    - Several wrong tries: the rate-limit message reads well.
 4. **Welcome steps as the tester.** The welcome steps only follow the sign-up form, so open `/welcome/plan` and `/welcome` by their addresses.
@@ -96,13 +96,13 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
     - the guess game (`/guess/<code>`)
     - postcards (`/postcard/<code>`)
     - the scrapbook
-    - the video maker (Mux)
+    - the video maker (made in the browser; uploaded videos go through Mux, in section I)
 16. **The other pages made from a map:** `/compare`, `/show/<code>` (make photo shows until Economy's limit of 2 refuses a third, naming its limit), `/embed/<code>`, `/sent-trip/<key>`, `/import` and `/scan`.
 17. **Several maps.**
     - The map switcher.
-    - The extra map dialog: Economy is refused, and the refusal names its limit.
+    - The extra map dialog: every account has 3 maps free, Economy too; the 4th asks to pay.
     - The main map.
-    - Deleting a map: it sits in the bin, can be brought back, and can be deleted for good.
+    - Deleting a map: it sits in the bin and can be brought back. (Only the daily clean-up deletes it for good, after 30 days.)
 
 ### C. Sharing (the tester's map; Sam `user@gmail.com` and Ella `economy@gmail.com`, both on Economy, are the other side)
 
@@ -117,15 +117,15 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
     - Turn it off: the link gives "not found".
     - Make a new code: the old link stops working.
 22. **Sharing a trip on its own.** Its link shows the trip only, with no way onto the map.
-23. **Inviting an address with no account (email link):** sign up from the invite's link, and the access is there.
+23. **Inviting an address with no account (email link):** sign up from the invite's link, and the access is there. Left out of this run.
 24. **Handing a map over:** transfer it to a co-owner and back.
 25. **No way in:** as Sam, open the tester's map, trip and photo by their ids in the URL. Each gives "not found", never "not allowed".
 
 ### D. The account page
 
 26. **Profile:** the name (very long, and with emoji) and the travellers.
-27. **Changing the email (email link):** the new address needs verifying, and the old one no longer signs in.
-28. **Emails:** the settings, and `/unsubscribe` from an email's link.
+27. **Changing the email (email link):** the new address needs verifying, and the old one no longer signs in. Left out of this run.
+28. **Emails:** the settings (`/unsubscribe` from an email's link is left out of this run).
 29. **Two-step sign-in:**
     - The QR code shows.
     - Setting it up needs a code from a phone, so the rest is yours or is skipped.
@@ -215,6 +215,129 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
   - The unverified notices on the map and in the country panel.
   - "Send the link again".
   - Escape closes the map tips.
+- **The tester, job 3:** a wrong password and an unknown email both give "Invalid email or password". Signing in opens the map with the tips. The tips work with Next, the dots, the arrow keys and "Got it" (a first try failed only because Chrome's save-password box was open).
+- **Job 4:** on `/welcome/plan`, Monthly shows £4.49 and £5.99 (founding), and Yearly shows £35.99 and £47.99 a year. Set up as a couple (see finding 4).
+- **Job 5, all fine:** dragging, the mouse wheel, the zoom buttons, the arrow keys, + and −, the whole-world button, the `?` shortcuts list, and `/` to go to a country by code or name.
+- **Job 6:** the marks made so far:
+  - France visited; Japan lived there; Peru want to go.
+  - Quick fill: England, Slovenia (ticked by mistake), Italy, Spain, Kosovo and the Canary Islands.
+  - Antarctica visited.
+  - Stats add up: 8 countries, 4 continents, 6 UN members (Canaries count as Spain, Kosovo as none), 3.5%.
+- **Job 8, all fine:**
+  - A JPEG with GPS in Paris went into France; one in Rome, uploaded from France's panel, went into Italy "from its location".
+  - PNG, WebP and a JPEG with no GPS went into France ("No location in the file").
+  - HEIC was refused with the "save it as a JPEG" message, and SVG with "Only JPEG, PNG and WebP".
+  - The count went up correctly.
+  - The 50 MB limit wasn't tried: the browser tool uploads at most 10 MB.
+- **Job 9, so far:**
+  - The photo's date filled in France's "First went".
+  - The viewer's arrow keys work.
+  - The edit box suggested the Eiffel Tower 11 m away; confirming it stamped the passport.
+  - Caption (with emoji) and tags save.
+  - "Hide from viewers" shows a crossed-out eye on the tile.
+  - Moving a photo to Spain and adding the Alhambra works.
+  - Download gives the print copy (Economy).
+  - Delete asks first in the site's own box.
+  - The Unplaced panel moved a photo to Ireland, then said "Every photo has a country now" (see finding 16).
+  - Not yet tried: photo folders and setting a cover.
+- **Job 10, fine:** the passport's cover, holder page and France's page (entry stamp, Eiffel Tower stamp, "Still to stamp (47)"); Next and the arrow keys turn the pages.
+- **Job 11:** the trip "Alps & Adriatic" (Ljubljana, then Italy, reordered with the move button, 1–8 Sept 2024) saved and opened its page. A moment, "Rowing out to Bled island", was added. The timeline shows both. See findings 14 and 15.
+- **Job 12, so far:** badges, Where next (suggests Peru), One Shots (Lion ticked, "1 of 129", with the "First sighting" badge), the strings list, and feedback (sent as "An idea", reference FB-34A04F93, for job 37). No console errors.
+  - The flight log: LHR to CDG typed in (BA 304, 14 Jun 2024) and CDG to LHR from a pasted barcode text (BA 305; the barcode has no year, so it took 19 Jun 2026). Both were read correctly: 348 km each, the plane arrow, the boarding-pass cards, the airport stamps and the totals. Each made a new trip. See findings 19–21.
+  - Pins: set to "Only the landmarks in your passport", only the Eiffel Tower shows; "When zoomed in" shows every landmark's dot. A click on a pin opens the country. See finding 23.
+  - Goals: "15 countries by 31 Dec 2027" added; the map's tag reads "10 of 15". See finding 24.
+- **Job 13, all fine:**
+  - Two items were added (the northern lights in Norway, the Inca Trail in Peru).
+  - Ticking off the northern lights opened the done box (story, date, trip, people, photos, a pin, "Mark Norway as visited"), then stamped it DONE. That earned "Ten countries", "First thing done" and "Done in 2027".
+  - Editing the Inca Trail's note saved.
+  - The filters work. Moving an item up works. Delete asks first in the site's own box.
+  - "Manage list" scrolls to the list; "Photos" opens the map with the album. See findings 17 and 18.
+- **Job 14, fine so far** (the joining is left for Sam in section C):
+  - The challenge "Most countries in 2027" (countries, 1 Jan to 31 Dec 2027) started. Riley leads with 9: Italy is rightly left out (first went 2024), and Slovenia is in (see finding 22). Join link: `/challenges/join/FGHF-NS3N-9TJJ`. See finding 26.
+  - `/vs` goes on to `/travel-showdown`. The comparison "Riley vs friends" started, and every number matches the map (10 countries, 8 UN, 4 continents, 11 badges, 1 flight, 10 days away with the empty trip of finding 20). Join link: `/travel-showdown/join/C32P-2NSA-ZZHE`.
+- **Job 15** (nothing was downloaded or shared through Windows' share box):
+  - The share card (Travel statistics): Post and Story, the design arrows, 13 map colourings, an editable caption. Fine.
+  - The poster: sizes, the three tickets (Navy, Cream, Admit one), the title, and the printer's offer marked AD. See finding 27.
+  - The year recap (the map's "See your year"): 2027, 2026 and 2024, each with the right places, photos, stamps, trips and numbers; the sharing slide has 12 designs and "Your year as stories". See finding 28.
+  - The slideshow: arrows, Pause, full screen, and Escape. See finding 29.
+  - The guess game (Travel statistics, "Travel Game"): made with 4 photos; the hidden one is rightly left out. Link `/guess/QSY9-N9D2-9PKE`, to be played signed out in section F.
+  - Postcards (a country's panel): a City photo, a message "To Sam"; Landmarks and "Your photo" are locked on Economy. Link `/postcard/32RW-B6TZ-M4KN`, for section F.
+  - The scrapbook: the Kraft journal look, a page for every country and the two landmarks, "2 of 1,588 seen". Fine.
+  - The video maker (Travel statistics, "Make a video") works on the device, not through Mux, and is open on Economy: the map reveal made a 15.5-second upright video (1080 × 1920) within 10 seconds. Not saved.
+- **Job 16:**
+  - `/compare`: comparing with the demo map's code is refused with "That link doesn't work", rightly: the demo map isn't in the database after the reseed (its code gives 404; it comes from `seed:showcase`). To retry in section C with a map shared with the tester.
+  - Photo shows: "Europe highlights" (4 photos; the hidden one can't go in) is `/show/E4MQ-F36X-SSAT`, and "Two favourites" (2, in the order chosen) is `/show/HH5J-XQJS-DTGK`. At 2 of 2 the box says "Delete one, or upgrade to save more" and its Save button is off. A third sent straight to the API got 409 with `limit: photoShows`, used 2, max 2. Both shows are for section F.
+  - `/embed/<code>` needs link sharing on: in section C.
+  - `/import`: a small Polarsteps-style zip (scratch folder `polarsteps-fake.zip`: "Portugal by train", May 2023, Lisbon and Porto, one photo, one story) brought 1 trip, 1 photo and 1 story. Run again, it found the trip and photo already there, and the story wasn't added twice. See finding 32.
+  - `/scan` (from the country list's "Scan your photos"): three photos with GPS were read; the Netherlands (new, 20 Apr 2022) was added with a celebration; France and Italy were "on your map already". The Rome photo was suggested for "Alps & Adriatic", whose dates fit. All three uploaded, at about 9 seconds each. See findings 31, 33 and 34.
+  - `/sent-trip/<key>`: not found yet from the map; left for later.
+- **Job 17, fine:**
+  - "Work trips" and "Dream trips" made; the switcher shows each map's counts.
+  - A 4th map brings up "Pay for another map" (£2.99 a month or £29.00 a year, "Go to checkout"); "Not now" taken. See finding 35.
+  - Deleting "Dream trips" asks for DELETE MAP (lower case works too), goes back to the main map, and lists it under "Recently deleted, 30 days left"; Restore brings it back.
+  - "Make this my main map" (Settings, Plan) works both ways; Riley's map is the main one again.
+  - A blank map's badges read "0 of 57", so finding 13's total grows as features get used.
+- **Job 25, fine** (as Sam, before the map was shared): the API gave 404 for Riley's map, its photos, the trip, a photo, and a PATCH on that photo, each with "doesn't exist, or it hasn't been shared with you". The pages show "Lost luggage" and "Trip not found".
+- **Job 18, from Riley's side:**
+  - Ella (`economy@gmail.com`, viewer) and Sam (`user@gmail.com`, editor) were added at once, as they have accounts: "Shared with … They've been emailed."
+  - `editor2`–`editor5@example.test` became invites "until 15 Jan 2027". A sixth editor was refused: "A map can have up to 5 editors." Each cancel asks first in the site's own box; after all four, "2 people".
+  - Sam to Viewer and back to Editor saved (still Editor after closing and reopening the box). See finding 37.
+  - Removing Ella asks first ("Remove Ella Brooks?"), then "1 person". She was added back as a viewer for job 19.
+  - The invite form offers Viewer, Editor and Co-owner. A person's row offers only Viewer and Editor: becoming a co-owner needs a traveller, so it goes through the invite form (by design, in the code).
+  - "Make owner" shows under the viewer's name too: to check in job 24.
+- **Job 19, fine** (as Ella, viewer of Riley's map):
+  - "Your maps" lists it under "Shared with you": "Viewer, Riley Morgan's map · 12 countries · 8 photos" (Riley has 9; the hidden one isn't counted).
+  - The API gives her 8 photos with no hidden one, no GPS and only thumbnail and display links (no original). A single photo is the same.
+  - Refused with 403: editing or deleting a photo, renaming the map, its sharing settings, a photo upload, a video upload and a design picture upload. Downloading the map's data: 404.
+  - The screens: a country's panel has no mark, upload or delete buttons; "About this photo" shows only the country and landmark; the bucket list (panel and page), goals and badges are read-only; the share box says "You're a viewer on this map" with "Remove me from this map"; Settings shows only the map's look. See findings 38 to 40.
+  - The trip "Alps & Adriatic" says "You can view", with Travel Desk, Share and "Add to my map", and no editing. See finding 39.
+- **Job 20, fine** (as Sam, editor of Riley's map):
+  - "Your maps": "Editor, Riley Morgan's map · 12 countries · 9 photos" (the hidden one included). The API gives him the hidden flags, the originals' links and each photo's place (latitude and longitude).
+  - A country's panel has "Been there?", "First went", "Plan a trip", notes, "Add photos" and the moments' buttons. Greece set to "Want to go" saved on Riley's map, and back to "Not yet".
+  - Uploading `test.png` to Portugal took about 3 seconds: "No location in the file, so it went in Portugal", now "2 of 30". The box counts Riley's plan, and "Keep your originals" says "A map's plan is its owner's. Ask Riley Morgan, the map's owner, if they'd like to upgrade it."
+  - The photo viewer has Edit, "Download print copy" (not pressed) and Delete. The caption "Added by Sam as an editor" saved.
+  - The share box: "You're an editor on this map. Only its owner and co-owners can change who has access", plus "Remove me from this map" and the slideshows.
+  - Refused with 403: renaming or deleting the map, its sharing settings, link access, a new link, adding someone, and making himself co-owner. Downloading the map's data: 404.
+  - Back as Riley: 10 photos, with Sam's in Portugal and its caption.
+- **Job 21, so far** (Riley's map, "Anyone with the link" on):
+  - The box says "Anyone with the link can view it in their browser: no app or account needed." The link stays `/shared/RRV6-2427-M3FN`.
+  - With no cookies, the API gives the viewer role and 9 photos (the hidden one left out), with no places and no originals. The code also works as `rrv62427m3fn`.
+  - "Put it on your website" gives an iframe of `/embed/RRV6-2427-M3FN`, and says that making a new link stops it working.
+  - Signed out: the map opened in about 45 seconds, with "Make your own travel map, free" and no Share, Your maps, bucket list or Feedback; it's noindex. The album has 9 photos and no edit buttons. The passport opens at `/shared/RRV6-2427-M3FN/passport`. The embed page shows the map with "12 countries · 4 continents · Open the map · Passport" and "Made with My Planet View", its links opening a new tab.
+  - "Make a new link" asks first ("Anyone using the old one loses access, unless they were added by email"), then "A new link is ready. The old one no longer works." The old code gives 404 (its photos too); the new one, `YKR9-CWW4-72M5`, works.
+  - Back to "Restricted": the new code gives 404, "That share link doesn't exist or has been turned off.", and the embed row says "Needs 'Anyone with the link' above". The trip "Portugal by train" is still on "Anyone with the link".
+- **Job 24** (handing the map over and back):
+  - Riley, "Make Sam Carter the owner": "Their plan decides its limits from now on, and only they can share it, hand it on or delete it", with "Stay on the map as an editor" ticked. Riley became an editor; Sam the owner, with Ella still a viewer.
+  - Signing out while a page was open shows "Pass expired. You were signed out while this page was open", with "Sign in again".
+  - As Sam, "Make Riley Morgan the owner" (Sam staying as an editor): the map went back, and Sam is its editor again.
+  - Riley's maps after the round trip: a new blank "My map" as the main map, plus the three before. See finding 41. "Riley Morgan's travels" was made the main map again and "My map" (no countries, no photos) went to the bin, so Riley has 3 maps, the main one as before. See finding 42.
+  - "Make owner" is offered for a viewer and an editor alike, so the note in job 18 is by design.
+- **Section D, the account page** (as Riley): one heading, with the sections Profile, Email, Password, Two-step sign-in, Devices, Your plan, Gifts, Invite a friend, Postcards you sent, Bring your travels, Emails we send, Your data and Delete account.
+  - Job 26: the name field takes up to 80 characters. A 168-character name with emoji (set from the page, past that limit) was saved cut to 80: "Your name has been updated." A blank name is refused, "Enter a display name." See finding 43. Put back to "Riley Morgan". The travellers are in the map's settings, not here.
+  - Job 28: "Emails we send" has On this day, Welcome home and Special offers (off). Turning Welcome home off saved (the API said so) and it's back on, with no message of its own.
+  - Job 29: "Set it up" asks for the password, then shows the QR code, the key, "Save as a file", "Copy" and "Turn it on". See finding 44. Cancelled: two-step sign-in is still off.
+  - Job 30: with a second session signed in from the shell, "Sign out other devices" said "You've been signed out everywhere else." The other session was signed out and this browser stayed in.
+  - Job 31: the invite link is `/sign-up?code=` with a 9-character code, plus "Copy link" and "Share the link" (not pressed), and the counters (0 joined, 12 to earn this year). It's to be opened signed out.
+  - Job 32: Gifts ("Open it", "Give a gift"); Postcards you sent (the France postcard with Share, Open it, New link and Delete); Bring your travels (the scan and the Polarsteps import); Your plan (Economy, "242 of 250 places left" at the founding price, Try and Upgrade for Business and First Class, Compare the plans, Add an extra map).
+  - "Download my data", read through the API, not downloaded: the account, the plan, the maps you own and those shared with you, challenges, feedback, postcards and orders. Each map has its countries, trips, moments, goals, badges, who it's shared with, and its photos with a `file` link, place and "uploaded by you". See finding 45.
+- **Section E, so far:**
+  - The pricing page's "Prices in" choice: US dollars shows $3.75 to $79.99 and "Prices are in US dollars"; back to pounds.
+  - "Try First Class free" (account page) went straight to Stripe Checkout, "My Planet View sandbox" with its Sandbox badge: "Try First Class, 30 days free, then IDR 1,164,357.45 per year starting 31 January 2027" (local currency). **The card form is hidden from the browser tool** (payment pages keep card fields out of its reach), so Claude can't pay, even with Stripe's test card. Stripe's back link returned to the account page: "Checkout was cancelled, so nothing was charged."
+  - Not paid, for that reason: the trial and cancelling it, an extra map, buying a gift (`/gifts`: "Pay £63.99 for the gift"), and later the First Class upgrade (job 43).
+  - Job 37, as the tester: `/admin` goes back to the home page; the admin API refuses with 403, "This action requires an admin or developer role"; making itself admin through the role route (403) or better-auth's update-user ("role is not allowed to be set") fails, and the role stays USER.
+  - Job 37, as Alex (`tom@gmail.com`): `/admin` shows "Two-step sign-in needed. The admin pages need two-step sign-in. Set it up on your account page", and the admin API refuses with the same words (403). Setting it up needs a phone app's code and would leave the seeded account asking for one, so the admin pages are yours to do, or skipped. See finding 46. The contact message (job 35) and feedback FB-34A04F93 are waiting there.
+  - The shop: `/shop` ("Your travels, printed", with the poster, framed poster, canvas, mug and postcard), `/shop/poster` (£13.99 to £22.99, "Choose from your albums", its questions) and `/shop/orders` ("Nothing ordered yet."). No order made.
+- **Job 35, so far (signed out):** the guess game `/guess/QSY9-N9D2-9PKE` played through: Ireland right (+1,000), France for the Alhambra ("about 1,144 km from your guess", +452) and for Italy (+522), the Eiffel Tower right. "2,974 of 4,000 points", then the leaderboard name box and "Challenge your friends" (not pressed: it may open Windows' share box). "Test visitor" went on the board: "You're number 1 on the board."
+  - The postcard `/postcard/32RW-B6TZ-M4KN`: "A postcard from France, to Sam · from Riley"; the front (Greetings from France, Albi) and, turned over, the back (the message, "To: Sam", a stamp and postmark, the photo's credit). The download buttons weren't pressed.
+  - The shows `/show/E4MQ-F36X-SSAT` (4 photos) and `/show/HH5J-XQJS-DTGK` (2): both play to the end card ("Play again", "Shuffle and play", Share, "Make your own travel map, free"); noindex; the API gives no places and no originals.
+  - Home, about, FAQ, pricing, contact, the daily landmark game, the user agreements, credits, `/travel`, Europe, the Austria and Belgium guides, "Where to go in May" and the "page not found" page ("Wrong gate", noindex): each has its own title, one heading and one main box, with no console errors. The guides' titles leave out " | My Planet View" on purpose (kept short so they're never cut). Home to About took a quarter of a second.
+  - The contact form sent "Test Visitor" (`visitor@example.test`): "Thanks, your message is on its way." For job 37.
+  - The cookie banner (the browser's saved choice set aside, then put back): it comes up about 10 seconds after the page opens (a set timer), with "No thanks" and "Accept analytics". No analytics request before or after "No thanks". The local site loads no analytics even with a yes, so that side can only be checked in a build. The demo map's old code (`PZ5X-2VJZ-F2Q4`) is gone: after a full reseed, `seed:showcase` makes it with a new random code, printed in its output.
+- **Job 22, fine** ("Portugal by train", link on): its link is `/shared/EDKT-Y6KV-BPDT`. With no cookies the API gives the trip, its 1 photo and 1 moment, no map visits, and 404 for the passport. Signed out, the page shows the trip ("You can view", Travel Desk, its map, photo and slideshow) with no link onto Riley's map.
+- **Job 39, so far:** a real double click on the bucket list's "Add it" (80 ms apart) saves once, as the button is disabled by the second click; only two clicks from a script in the same instant saved twice. The three test items were deleted again, each asking first. Back and Forward through Travel and FAQ work (Back from the bucket list went on to the old Stripe page, as it was in the tab's history). Reloading `/maps/<id>/trips` opens it straight away ("All trips", 4 trips).
+- **Job 40, so far:** the skip link is the first Tab and Enter puts focus on the main box. The bucket list's delete box starts on Cancel, Tab and Shift+Tab stay inside, Escape closes it and focus goes back to its button. A mouse click leaves no ring; Tab shows a solid 3px one. The share box starts on Close and Escape closes it, but Tab leaves it (finding 47).
+- **Job 41, fine (layout only):** Chrome wouldn't shrink its maximised window, so each page was opened in a 390 by 844 frame on top of the tab (the same phone layout, with no touch). Nothing sticks out past the right edge on the map, its menu and all twelve panels (country list, where next, timeline, badges and goals, bucket list, one shots, album, stats, your maps, share, feedback, settings), the bucket list, passport, scrapbook, trips and trip pages, challenges, account, import, scan, gifts, shop, poster and compare pages. The menu, country list, album, settings and the passport book were looked at too: each fits and reads well.
+- **Test photos** are made by `make-test-photos.mjs` in the session's scratch folder (GPS written into two seed photos).
 
 ## Findings
 
@@ -222,6 +345,56 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
    - Steps: signed in as the unverified `newcomer` account, on `/map` right after setting up its map, go to `http://localhost:5173/` in the same tab.
    - Expected: the home page.
    - What happened: the tab's title changed to the home page's and React started (at 19:10:35 in its console), then the page stopped responding. Chrome couldn't close the tab. A second tab opened on `/about` froze too, as tabs on the same site share one process.
-   - There were no console errors. Not yet known whether it happens signed out, or with a verified account.
+   - There were no console errors.
+   - Retried later as the verified tester (the map, then `/` typed in): the home page loaded within 10 seconds and scrolled fine, and it did signed out too. Not seen again.
 2. **Looks off (small): one message for two password mistakes.** With matching but weak passwords, or a confirmation that doesn't match, the sign-up form says "Passwords do not match or fail requirements". It could say which of the two it is.
 3. **To check in a build: requests made twice.** The map asked for `GET /api/maps` and `GET /api/maps/<id>` twice each on load. This may just be React's development mode, which runs effects twice.
+4. **Wrong: a couple's map saved with one traveller.** On `/welcome`, with "A couple" chosen and traveller 2's first name (marked required) left empty, "Start my map" saved a COUPLE map with only traveller 1. No message was shown.
+5. **Looks off (small): the welcome page puts the whole name in "First name".** For the tester it filled "Riley Morgan" into first name and left last name empty. Its default map name, "Riley Morgan's travels", has a straight apostrophe where the site's own words use ’.
+6. **Slow: leaving the map with a full page load** (typing a new address, or reloading) kept the tab busy for about 10 seconds before the next page drew. Moving between pages inside the site is quick. Finding 1 may have been this plus Chrome's save-password box. After signing in, the map took 20 to 30 seconds to open. Signing in as Ella was worse: the tab stopped answering for about 80 seconds on the sign-in page, then the loading screen ran twice (its bar went back to half), about 110 seconds in all. Chrome itself wasn't busy, but the dev server took 5 to 10 seconds a file. Another session was editing the home page's files at the time (the console showed the dev server's reload errors for `homeData.js`), which may be the cause here: to retry in a build. Later freezes in the run (the guess game, the shows, the home page) came with the computer at 70 to 100% CPU from other work (a full test run and other projects' dev servers), with Chrome itself nearly idle; with the computer quiet, the same pages opened at once.
+7. **Wrong: the Canary Islands' celebration outline** ("You visited the Canary Islands!") shows only Lanzarote and Fuerteventura. Tenerife, Gran Canaria, La Palma, La Gomera and El Hierro are missing, though the map draws all seven.
+8. **Looks off: quick fill celebrates each place in turn.** "Tick several countries" with 6 places opened 6 celebrations one after another, and the × only moves on to the next. Ticking 30 countries would mean 30 clicks.
+9. **Looks off (small): opening the "Been there?" dropdown scrolls the country panel.** In France's and Peru's panels, the title is then cut off at the top. Antarctica's list opens upwards and doesn't jump.
+10. **Strings (small):**
+    - "Tick several countries" ties no strings, though marking places one at a time ties each to the one before (your rule of 24 Nov).
+    - The strings list shows each pair in code order, not travel order. Marking Antarctica after Kosovo lists "Antarctica to Kosovo".
+11. **To check: "Carry on" after a celebration sometimes closes the country list.** After marking Japan "Lived there" from the list, the list had closed. After the quick fill it stayed open.
+12. **To check: one landmark per photo?** After confirming a photo's suggested landmark (Eiffel Tower), the "Add a landmark" dropdown disappears, so a second landmark can't be added.
+13. **To check: the badges total keeps changing.** It went from "of 57" to "of 63" while marking countries and adding landmarks, then to "of 72" after using the bucket list. If badges are meant to appear as features get used, fine; if not, the total is wrong.
+14. **Looks off (small): the trip's new-stop form has red Cancel buttons.** Red is kept for delete, so Cancel reads as if it throws something away.
+15. **Wrong (small): the trip's title doesn't follow its stops.** It was named "Trip to Italy" from its first stop. After adding Ljubljana and moving it first, the header photo changed to Slovenia's but the title stayed "Trip to Italy".
+16. **Looks off: unplaced photos are hard to find.** The upload message points to "Unplaced photos", but the only way there is the "Unplaced (N)" button in Travel statistics. The album calls the same photos "No country yet".
+17. **To check: the bucket list's chosen buttons are gold.** "Add an experience" (chosen by default) and the chosen filter ("All", "Completed") are gold with navy lettering. Elsewhere a chosen choice is burgundy.
+18. **To check: focus is lost after moving a bucket list item.** After "Move up", keyboard focus goes back to the top of the page, so a keyboard user has to find the list again. After a delete, it moves to the list's heading, which is better.
+19. **Looks off: deleting a flight doesn't ask first.** The bin on a flight's card deletes it at once, where photos and bucket list items ask in the site's own box. The message above still says "1 flight added." after the delete.
+20. **To check: deleting a trip's only flight leaves the trip.** The flight CDG to LHR made "Trip to London". After deleting the flight, the trip is still on the timeline with nothing in it.
+21. **Looks off: a flight's trip takes the airport's whole place name.** The flight to CDG suggested "Trip to Paris (Roissy-en-France, Val-d'Oise)", and the cards say "Paris (Roissy-en-France, Val-…". "Trip to Paris" would read better. The flight to LHR gave a plain "Trip to London".
+22. **To check: trips don't set "First went".** France's "First went" stayed 15/06/2024 (from a photo) after the flight to Paris on 14/06/2024 was saved, with France on its trip. Slovenia, visited on the Sept 2024 trip, has no "First went" from it, so it counts in a challenge for 2027 from the day it was ticked.
+23. **Looks off (small): the stamped landmark's gold pin is nearly invisible on a yellow country.** On France (yellow on this map) the Eiffel Tower's gold dot can hardly be seen; the red pins of the other landmarks show clearly.
+24. **Wrong (small): the map page shifts up 12 px after adding a goal.** With Badges & Goals still open, the page's outer box (`h-dvh overflow-hidden`) had scrolled 12 px, leaving a strip of sea colour along the bottom. It goes back when the panel closes. `overflow: clip` would stop a box from being scrolled this way.
+25. **Small: flights' screen-reader text has a typed arrow.** Each flight's hidden label reads "CDG → LHR", so a screen reader says "right arrow". "CDG to LHR" (as the delete button says) would read better.
+26. **To check: a challenge's page reuses `/challenges`' photos.** The page of one challenge has the same four photos (the Mongol Rally cars, Cappadocia's balloons, the rally car, the zipline) as the challenges page. Your rule is one photo, one page.
+27. **Wrong (small): the poster's ticket lists Antarctica under "10 countries".** The ticket says 10 countries and names 11 places; Antarctica is a special place, not one of the 10.
+28. **Looks off (small): the year recap's contents skip a number.** 2026's list goes 2, 3, 4, 6, and 2024's goes 2 to 6, then 8, because the advert is a slide of its own. The advert slide itself fills only the top left of the box, with "No ads with Business" floating below.
+29. **To check: one Escape leaves full screen and closes the slideshow too.** You might expect the first Escape only to leave full screen.
+30. **To check: the first click on "Share this map" did nothing** just after coming back to the map from another page; the second opened it. After Escape closed it, focus went to the page, not back to the button. (The next time, from `/map`, the first click worked.) It happened again after signing in, and a click on the button's place on screen always worked, so it's probably the test tool's click, not the site.
+31. **Wrong: after a scan, the map doesn't show the new photos.** After `/scan` uploaded 3 photos, "Open the map" (inside the site, no reload) showed the album's old 6 photos, and the Netherlands' panel said "No photos from Netherlands yet". The server had all 9. Probably the panels' data kept for the visit (`panelCache.js`) isn't cleared when `/scan` uploads.
+32. **Looks off (small): the import's second run says "Stories: 1 of 1".** The trip and photo say "there already", but the story line reads as if it was brought again. It wasn't: there's still one "Lisbon" moment.
+33. **To check: the scan uploads photos that are already on the map.** The Paris and Rome photos, uploaded in job 8, were uploaded again by the scan. France now has the Eiffel Tower twice and Italy the Rome photo twice. "Nothing is uploaded twice" holds only between scans.
+34. **Broken?: the scan page froze for about a minute after its upload.** Once "3 photos uploaded" showed, the tab stopped answering for well over 45 seconds, twice. Then it was quiet again (no long tasks, 93 MB used, no console errors). Maybe the same as findings 1 and 6.
+35. **Looks off (small): at 3 of 3 maps, the new map form doesn't say a 4th costs money.** It opens as usual, with "A couple" chosen by default (the main map's type), and only after a name is typed and "Create map" pressed does "Pay for another map" appear. Each new map's traveller also gets the whole name "Riley Morgan" as first name (as in finding 5).
+36. **To check: the distance travelled didn't change after the imported Portugal trip.** It stayed at 365 km after "Portugal by train" (Lisbon, then Porto) came in through `/import`. It may be that only flights count.
+37. **Looks off (small): changing someone's role says nothing.** Sam to Viewer and back saved, but no message showed and nothing was read out (the box's message area only cleared "Shared with …"). Removing someone is the same: the count drops and the list closes, with no message. Adding someone does have one.
+38. **Looks off (small): a map shared with you still says "your".** On Riley's map, Ella sees "Your 2026 in travel is ready" and Riley's next goal, and the badges read "Your first country visited or lived in" and "a sticker on the suitcase once it's yours". Signed out on the shared link, the album's button says "Play my world".
+39. **Wrong: "Remove me from this trip" on a trip you see through a map.** Ella, a viewer of Riley's map, isn't on the trip herself. The trip's share box still offers "Remove me from this trip", and pressing it says "That person doesn't have access." It could be left out, or point to leaving the map.
+40. **Looks off (small): a viewer's style pick.** In Settings on someone else's map, the note "This map is shown in the style its owner chose, so the one you pick here is for your own maps" appears only after a style is picked, and pushes the styles down. It could show from the start.
+41. **Wrong: handing your main map over and back leaves it needing to be paid for.**
+    - Steps: Riley (Economy, 3 maps: the main one, "Work trips" and "Dream trips") makes Sam the owner of the main map, then Sam hands it back.
+    - What happened: when the main map went, a new blank "My map" was made as Riley's main map (the code's `ensureDefaultMap`), though Riley still had two other maps. It took one of the 3 free map slots, so when Riley's own map came back it was a 4th map with 60 days' grace: "It's yours to use in full until 2 Mar 2027. After that it needs paying for as an extra map, or making your main map, to keep taking photos."
+    - Expected: one of the maps Riley already has becomes the main map (or none is made while there are others), and getting your own map back doesn't start a grace period. Making it the main map again and deleting "My map" puts it right.
+42. **Wrong: "This map was handed to you… needs paying for" stays after it's made the main map again.** In Settings, Plan, "Make this my main map" worked ("Your main map, so it travels on your Economy plan"), but the notice that it "needs paying for" after 2 Mar 2027 stayed beside it until Settings was reopened. Later, on a fresh load, the map page's own note still says "This map was handed to you. It's yours to use in full until 2 Mar 2027. After that it needs paying for as an extra map, or making your main map". The server keeps `graceUntil` on the map after it becomes the main map (`isDefault: true`). Nothing gets locked, since the main map always counts as on the plan (`utils/mapSlots.js`), but the message is wrong.
+43. **Looks off (small): an old "done" stays beside a new error.** On the account page, after a name was saved, a blank name showed "Enter a display name." while "Your name has been updated." was still there.
+44. **Broken: the two-step sign-in QR code is cream on white.** The code is drawn `text-poster-ink` on `bg-photo-white`, but inside the navy card the ink comes out cream (`rgb(255, 237, 201)`), so the squares are barely visible. A phone may not scan it; the typed key still works.
+45. **To check (small): "Download my data" lists a map in the bin like any other.** "My map", deleted a few minutes before, is in "mapsYouOwn" with no sign that it's in the bin and goes for good in 30 days.
+46. **Looks off (small): the admin pages' "Two-step sign-in needed" page has no title.** `document.title` is empty, so the tab shows only its address.
+47. **Wrong: Tab leaves the share box.** After its last control ("Slideshows"), Tab goes out through the map page's 25 controls behind it before coming back in. 19 of the box's 38 controls are in its folded-up sections ("Put it on your website", "Slideshows"), and `useModalA11y.js` counts them, so its last one is a hidden "Delete Europe highlights" that never takes focus and Tab is never sent back to the top. Other boxes with folded-up parts may do the same.

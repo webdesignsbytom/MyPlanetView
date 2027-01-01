@@ -8,6 +8,7 @@ import { HAS_CHECKED_COUNTRY_PAGES } from '@/utils/countries/countryPages';
 // Components
 import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
 import HomeIntroduction from './HomeIntroduction';
+import HomeAudience from './HomeAudience';
 import HomeFeature, { HomeTextLink } from './HomeFeature';
 import HomeCollect from './HomeCollect';
 import HomePlans from './HomePlans';
@@ -22,7 +23,7 @@ const feature = (id) => homeFeatures.find((item) => item.id === id);
  * Everything under the home page's hero (21 Dec 2026, the user's plan: docs/business/SELLING-POINTS.md
  * "The home page"), on the site's own ground, as the other pages: the cream paper with navy cards in
  * light mode, the navy with cream cards in dark (styles/index.css atlas-page). What the site is,
- * then the photo album and sharing it privately, the free map, planning and the moments you only
+ * who it's for (just you, the two of you or your family; 1 Jan 2027), then the photo album and sharing it privately, the free map, planning and the moments you only
  * get once, collecting the world, keepsakes, the plans, members' quotes (only real ones), a few
  * questions and the way to start. Pictures of the site beside each feature. As wide as the public
  * pages' content under their tops (common/PrintsHero UNDER_HERO_WIDTH): all the page's width but
@@ -36,6 +37,7 @@ function HomeSections() {
       <div className='mx-auto grid w-full max-w-[104rem] px-4 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20'>
         <div className={`grid gap-20 sm:gap-24 lg:gap-28 ${UNDER_HERO_WIDTH}`} data-home-width=''>
           <HomeIntroduction />
+          <HomeAudience />
           <HomeFeature feature={feature('album')} />
           <HomeFeature feature={feature('share')} flip />
           <HomeFree />

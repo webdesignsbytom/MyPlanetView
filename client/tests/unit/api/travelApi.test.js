@@ -209,6 +209,16 @@ const CASES = [
     'post',
     ['/api/maps/m%201/travellers/t1/passport/photo/presign', { contentType: 'image/webp', bytes: 10 }],
   ],
+  // Pets on the passport (1 Jan 2027)
+  ['createPet', () => travelApi.createPet('m 1', body), 'post', ['/api/maps/m%201/pets', body]],
+  ['updatePet', () => travelApi.updatePet('m1', 'p 1', body), 'patch', ['/api/maps/m1/pets/p%201', body]],
+  ['deletePet', () => travelApi.deletePet('m1', 'p1'), 'delete', ['/api/maps/m1/pets/p1']],
+  [
+    'presignPetPhoto',
+    () => travelApi.presignPetPhoto('m1', 'p 1', { contentType: 'image/webp', bytes: 10 }),
+    'post',
+    ['/api/maps/m1/pets/p%201/photo/presign', { contentType: 'image/webp', bytes: 10 }],
+  ],
   ['getBadges', () => travelApi.getBadges({ mapId: 'm1' }), 'get', ['/api/maps/m1/badges']],
   ['getBadges', () => travelApi.getBadges({ shareCode: 'ABC' }), 'get', ['/api/shared/ABC/badges']],
   // What earned a badge (27 Nov 2026), one traveller's with ?traveller=

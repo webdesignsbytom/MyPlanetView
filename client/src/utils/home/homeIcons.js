@@ -19,6 +19,8 @@ import {
   ROUTE_ICON,
   SHIELD_ICON,
   TAGS_ICON,
+  USER_CIRCLE_ICON,
+  USER_PLUS_ICON,
   USERS_ICON,
 } from '@/utils/data/svgIcons';
 
@@ -41,5 +43,7 @@ export const POINT_ICONS = Object.freeze({
   route: ROUTE_ICON,
   shield: SHIELD_ICON,
   tags: TAGS_ICON,
+  user: USER_CIRCLE_ICON,
+  userPlus: USER_PLUS_ICON,
   users: USERS_ICON,
 });

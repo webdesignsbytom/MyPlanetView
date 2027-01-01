@@ -61,6 +61,34 @@ export const homeIntroduction = {
   ],
 };
 
+// Who it's for, straight after "What it is" (components/home/HomeAudience.jsx; 1 Jan 2027, the
+// user's wish: "a little section on the home page saying we do accounts for solo, couples and
+// families", then "we just need the cards and a short title"): a card for each kind of map, its
+// icon by name (utils/home/homeIcons.js)
+export const homeAudience = {
+  title: 'However you travel',
+  cards: [
+    {
+      id: 'solo',
+      icon: 'user',
+      title: 'Just you',
+      text: 'Your own map of everywhere you’ve been, with a passport to fill that’s yours alone.',
+    },
+    {
+      id: 'couple',
+      icon: 'userPlus',
+      title: 'The two of you',
+      text: 'One map for you both, each with your own login, and one passport you fill together.',
+    },
+    {
+      id: 'family',
+      icon: 'users',
+      title: 'Your family',
+      text: `Up to ${HOME_NUMBERS.familyMax} people on one map. Each adult has their own login, children don’t need an account, and everyone shares one passport.`,
+    },
+  ],
+};
+
 // The features, each a row of words beside pictures of the site (components/home/HomeFeature.jsx).
 // `points` are short lines with an icon each (`icon`, utils/data/svgIcons.js by name); `shots`
 // the pictures, the first the bigger (utils/home/homeShots.js keys), each with what it shows;

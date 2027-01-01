@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   HOME_NUMBERS,
+  homeAudience,
   homeCollect,
   homeCta,
   homeFeatures,
@@ -35,6 +36,8 @@ const allWords = [
   homeIntroduction.kicker,
   homeIntroduction.title,
   ...homeIntroduction.paragraphs,
+  homeAudience.title,
+  ...homeAudience.cards.flatMap((card) => [card.title, card.text]),
   ...rows.flatMap((row) => [row.kicker, row.title, ...row.paragraphs, ...row.points.map((point) => point.text), ...row.shots.map((shot) => shot.alt)]),
   homeFeatures.find((row) => row.id === 'plan').guidesLink,
   homeCollect.kicker,
@@ -82,6 +85,24 @@ describe('the home page’s words', () => {
     expect(FREE_MAPS).toBe(HOME_NUMBERS.freeMaps);
     expect(homeIntroduction.paragraphs[1]).toBe(
       'Make a map just for you, one for the two of you, or a family map for up to 20 people. Each adult has their own login, children don’t need an account, and everyone on the map shares one passport. You can keep three maps free, so your solo adventures and your family holidays each have a map of their own.',
+    );
+  });
+
+  // Who it's for, after "What it is" (1 Jan 2027, the user's wish: "a little section on the home
+  // page saying we do accounts for solo, couples and families")
+  it('gives a card for each kind of map, with the most a family map takes', () => {
+    const kinds = GROUP_TYPES.map((type) => type.value);
+    expect(kinds).toEqual(expect.arrayContaining(['SOLO', 'COUPLE', 'FAMILY']));
+    expect(homeAudience.title).toBe('However you travel');
+    expect(homeAudience.cards.map((card) => [card.id, card.title])).toEqual([
+      ['solo', 'Just you'],
+      ['couple', 'The two of you'],
+      ['family', 'Your family'],
+    ]);
+    for (const card of homeAudience.cards) expect(POINT_ICONS[card.icon], card.icon).toBeTruthy();
+    expect(homeAudience.cards[1].text).toContain('each with your own login');
+    expect(homeAudience.cards[2].text).toBe(
+      'Up to 20 people on one map. Each adult has their own login, children don’t need an account, and everyone shares one passport.',
     );
   });
 

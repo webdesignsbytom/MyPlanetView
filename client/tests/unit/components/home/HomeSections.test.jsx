@@ -34,6 +34,7 @@ describe('HomeSections', () => {
     open();
     expect(h2s()).toEqual([
       'A travel photo album for everyone',
+      'However you travel',
       'Your travel album, organised by your map',
       'Share it privately, with the people you choose',
       'Your map is free',
@@ -49,6 +50,24 @@ describe('HomeSections', () => {
     // user's wish, 21 Dec 2026), in the ground's gold
     const introduction = sections().querySelector('[data-home-introduction]');
     expect(introduction.querySelector('[data-home-stamp] [data-passport-office-stamp]').getAttribute('class')).toContain('text-ground-gold');
+    // Who it's for, straight after it (1 Jan 2027, the user's wish: "we just need the cards and a
+    // short title"): the title alone, no kicker, then a card for each kind of map, each one of the
+    // home page's tickets with a half circle punched half way down each side
+    const audience = sections().querySelector('[data-home-audience]');
+    expect(introduction.nextElementSibling).toBe(audience);
+    expect(audience.tagName).toBe('SECTION');
+    expect(document.getElementById(audience.getAttribute('aria-labelledby')).textContent).toBe('However you travel');
+    expect(audience.querySelector('header').children).toHaveLength(2);
+    const cards = [...audience.querySelectorAll('[data-home-audience-card]')];
+    expect(cards.map((card) => card.getAttribute('data-home-audience-card'))).toEqual(['solo', 'couple', 'family']);
+    expect(cards.map((card) => card.querySelector('h3').textContent)).toEqual(['Just you', 'The two of you', 'Your family']);
+    for (const card of cards) {
+      expect(card.className).toContain('stub-ticket');
+      expect(card.querySelectorAll('[data-ticket-notch]')).toHaveLength(2);
+      expect(card.querySelector('svg')).not.toBeNull();
+      expect(card.querySelector('[data-home-audience-words]').className).toContain('text-[calc(1em-1px)]');
+    }
+    expect(audience.querySelector('ul').className).toContain('md:grid-cols-3');
     // Every feature's points in a ticket (21 Dec 2026, the user's wishes), tilted up a little on
     // its right, a half circle punched half way down each side
     const tickets = [...sections().querySelectorAll('[data-home-points-ticket]')];

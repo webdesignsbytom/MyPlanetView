@@ -309,6 +309,9 @@ describe('AccountReferralSection', () => {
     const share = vi.fn().mockResolvedValue();
     vi.stubGlobal('navigator', { ...navigator, share });
     getReferral.mockResolvedValue({ referral: REFERRAL });
+    // The dialog's code loads on the first press: loaded here first, as on a busy machine (the full
+    // suite) loading it took longer than a find waits and the dialog never came in time
+    await import('@/components/shareCard/ShareCardDialog');
     render(<AccountReferralSection />);
     fireEvent.click(await screen.findByLabelText('Share the link'));
     const words = await screen.findByLabelText('Your message');
