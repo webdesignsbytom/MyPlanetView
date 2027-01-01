@@ -7,12 +7,13 @@ import { GIFTS_PAGE_URL } from '@/utils/constants/routes';
 // Hooks
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 // Icons
-import { FaGift } from 'react-icons/fa';
+import { FaGift, FaThumbsUp } from 'react-icons/fa';
 // Components
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
 import PageTitleCard from '@/components/common/PageTitleCard';
 import InlineAlert from '@/components/common/InlineAlert';
+import PageNote from '@/components/common/PageNote';
 import PageLoading from '@/components/common/PageLoading';
 import GiftBuyCard from '@/components/gifts/GiftBuyCard';
 import GiftListCard from '@/components/gifts/GiftListCard';
@@ -60,15 +61,11 @@ function GiftsPage() {
           subtitle='For Christmas, a wedding or a birthday: a year of Business or First Class, its code sent to you to give.'
         />
         {bought ? (
-          <p role='status' className='ticket-edge bg-paper-cream px-6 py-4 font-medium'>
+          <PageNote role='status' className='font-medium' icon={<FaThumbsUp />}>
             Thank you. Your gift is below once the payment’s through, and its code is on its way to your email.
-          </p>
+          </PageNote>
         ) : null}
-        {cancelled ? (
-          <p role='status' className='ticket-edge bg-paper-cream px-6 py-4'>
-            No payment was taken.
-          </p>
-        ) : null}
+        {cancelled ? <PageNote role='status'>No payment was taken.</PageNote> : null}
         <InlineAlert>{state.error}</InlineAlert>
         {!state.loaded ? (
           <PageLoading icon={<FaGift />} title='Loading your gifts…' />

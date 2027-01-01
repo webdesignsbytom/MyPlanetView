@@ -52,11 +52,12 @@ export function AuthProvider({ children }) {
   // Signed out (logged out, or the account deleted): the home page's code first, then the move home
   // and the signing out as one change. Signed out first, the page's own guard sent them to the
   // sign-in page before the move home, which then never came (27 Dec 2026, once the move stopped
-  // waiting 300 ms: useNavigateToPage)
-  async function leaveSignedOut() {
+  // waiting 300 ms: useNavigateToPage). `state` goes with the move: a deleted account's
+  // `{ accountDeleted: true }`, for the home page's note that says so (AccountDeletedNote)
+  async function leaveSignedOut(state) {
     await preloadPage(HOME_PAGE_URL);
     startTransition(() => {
-      navigate(HOME_PAGE_URL);
+      navigate(HOME_PAGE_URL, state ? { state } : undefined);
       clearUser();
       setLoading(false);
     });
@@ -333,7 +334,7 @@ export function AuthProvider({ children }) {
   async function deleteAccount(password) {
     try {
       await client.post(DELETE_ACCOUNT_API, { password }, true);
-      await leaveSignedOut();
+      await leaveSignedOut({ accountDeleted: true });
       return { ok: true };
     } catch (e) {
       return fail(e, 'Unable to delete your account.');

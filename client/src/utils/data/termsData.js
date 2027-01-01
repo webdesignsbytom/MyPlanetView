@@ -472,7 +472,7 @@ export const PrivacySectionsArray = [
       `Closing your account deletes your maps, trips and uploads, apart from shared maps that are handed to another editor first, and maps you share with a co-owner: those go to them, in the bin for ${MAP_BIN_DAYS} days.`,
       'Contact messages are kept while we deal with them, and security records for as long as they are needed to protect the site.',
       `A print shop order’s address, gift note and print file are deleted ${SHOP_CLAIMS_DAYS} days after it is posted, refunded or cancelled, even if you close your account before then (an order on its way is still delivered). An order never paid for is deleted after 2 days.`,
-      'Records of payments (invoices and receipts, kept in our Stripe account, and what was bought from the print shop) are kept for six years, as UK tax law requires, even after you close your account.',
+      'Records of payments (invoices and receipts, kept in our Stripe account, and what was bought from the print shop) are kept for six years, as UK tax law requires, even after you close your account. Your customer record at Stripe (your email and any saved card) is deleted when you close your account.',
       'The scrambled code of a card that started a free trial, or had a first payment refunded, is kept after you close your account, so the card has one free trial and one refund however many accounts it is used on. It shows only that, never the card or who you are.',
     ],
   },

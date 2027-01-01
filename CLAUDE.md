@@ -59,7 +59,7 @@ My Planet View (`myplanetview.me`, not live yet): a private travel photo album o
 ## Branches and CI
 
 - Work on `dev` (or a branch off it). `master` is production (Vercel deploys it) and takes changes only through a pull request whose checks pass. Commit to `dev`, never straight to `master`, and commit or push only when the user asks.
-- `.github/workflows/ci.yml` runs on every push to `dev`: the client's checks and production build, the e2e tests in three parts, and the server's lint, unit and integration tests on Postgres 17 with a migrations-against-schema diff. CI has no env files. Before the push that goes to `master`, merge `origin/master` into `dev`.
+- `.github/workflows/ci.yml` runs on every push to `dev`: the client's checks and production build, and the server's lint, unit and integration tests on Postgres 17 with a migrations-against-schema diff. CI has no env files. **CI runs no e2e tests** (since 1 Jan 2027): `master` requires only "Client checks and build" and "Server tests", and the e2e tests are checked only by the user's local `npm run test:e2e` before a merge. Before the push that goes to `master`, merge `origin/master` into `dev`.
 - Node 24 everywhere.
 
 ## Server

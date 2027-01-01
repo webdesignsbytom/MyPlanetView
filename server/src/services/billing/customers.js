@@ -18,3 +18,22 @@ export async function ensureStripeCustomer(stripe, user, existingId) {
   }
   return customer;
 }
+
+/**
+ * A deleted account's Stripe customer goes too, once its subscriptions have ended
+ * (subscriptions.js endSubscriptionOfDeletedAccount; 1 Jan 2027, the user's call on the
+ * browser test run: the customer, with the email, stayed in Stripe after the account went).
+ * Stripe keeps the invoices, receipts and payments themselves, the records the privacy policy
+ * keeps for six years; only the customer record (its email and saved cards) goes. One Stripe
+ * doesn't have (a seeded stand-in, or gone already) counts as gone. -> true when one was deleted
+ */
+export async function deleteStripeCustomer(stripe, customerId) {
+  if (!customerId) return false;
+  try {
+    await stripe.customers.del(customerId);
+    return true;
+  } catch (err) {
+    if (err?.code === 'resource_missing') return false;
+    throw err;
+  }
+}

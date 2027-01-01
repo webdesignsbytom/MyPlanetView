@@ -1,6 +1,7 @@
 import React from 'react';
 // Constants
 import { MAINTENANCE_PAGE_URL } from '@/utils/constants/routes';
+import { tryAgainAfterMaintenance } from '@/utils/navigation/tryAgain';
 // Data
 import { helmetData } from '@/utils/data/helmetData';
 import {
@@ -9,10 +10,15 @@ import {
 } from '@/utils/data/metaData';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
-import PublicPageLayout from '@/components/common/PublicPageLayout';
-import PageTitleCard from '@/components/common/PageTitleCard';
+import SitePage from '@/components/site/SitePage';
+import CabinNotice from '@/components/utils/CabinNotice';
 
-// Shown while the site is down for maintenance: one card, stamped "Closed for repairs"
+/**
+ * Shown while the site is down for maintenance, in the look of the error screen and the map's
+ * "can't be opened" screens (1 Jan 2027, the user's wish: it was a plain title card, nothing like
+ * them): "Grounded", a lit "Maintenance in progress" sign with the plane parked under it
+ * (CabinNotice, CabinSign), and "Try again". No bar, no footer: none of their pages would open.
+ */
 function MaintenancePage() {
   const pageHelmet = helmetData[MAINTENANCE_PAGE_URL];
 
@@ -27,18 +33,23 @@ function MaintenancePage() {
         canonicalPath={MAINTENANCE_PAGE_URL}
       />
 
-      <PublicPageLayout footer={false} mainProps={{ 'aria-labelledby': 'maintenance-heading', 'aria-describedby': 'maintenance-subtitle' }}>
-        <PageTitleCard
-          page='Maintenance'
-          title="We'll be back soon!"
+      <SitePage bar={false} layout='middle' mainProps={{ 'aria-labelledby': 'maintenance-heading', 'aria-describedby': 'maintenance-message' }}>
+        <CabinNotice
+          sign='maintenance'
+          kicker='Ground crew'
+          title='Grounded'
           headingId='maintenance-heading'
-          subtitle='Our site is currently undergoing scheduled maintenance.'
-          subtitleId='maintenance-subtitle'
-          stamp={['Closed', 'for', 'repairs']}
-        >
-          <p className='text-sm'>Thank you for your patience.</p>
-        </PageTitleCard>
-      </PublicPageLayout>
+          message='The site is down for maintenance for a little while.'
+          messageId='maintenance-message'
+          more='Our ground crew are working on it; your map and photos are safe. Please try again soon.'
+          cardProps={{ 'data-maintenance': '' }}
+          actions={
+            <button type='button' className='btn-atlas' onClick={() => tryAgainAfterMaintenance()}>
+              Try again
+            </button>
+          }
+        />
+      </SitePage>
     </>
   );
 }

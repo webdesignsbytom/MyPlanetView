@@ -11,6 +11,7 @@ import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
 import PageTitleCard from '@/components/common/PageTitleCard';
+import PageNote from '@/components/common/PageNote';
 import ImportPickCard from '@/components/import/ImportPickCard';
 import ImportChooseCard from '@/components/import/ImportChooseCard';
 import ImportProgressCard from '@/components/import/ImportProgressCard';
@@ -139,7 +140,7 @@ function ImportPage() {
               onStart={start}
             />
           ) : (
-            <p className='ticket-edge bg-paper-cream px-6 py-4'>{maps.loading ? 'Loading your maps…' : maps.error || 'You need a map of your own (or one you edit) to bring them to.'}</p>
+            <PageNote>{maps.loading ? 'Loading your maps…' : maps.error || 'You need a map of your own (or one you edit) to bring them to.'}</PageNote>
           )
         ) : null}
         {run ? (

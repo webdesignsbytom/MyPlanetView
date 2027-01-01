@@ -51,6 +51,13 @@ export const TERMS_AND_CONDITIONS_PAGE_URL = '/user-agreements#terms-and-conditi
 export const PRIVACY_POLICIES_PAGE_URL = '/user-agreements#privacy-policy';
 // Who took the site's photos and their licences (18 Dec 2026, the user's wish): public, browser-only
 export const CREDITS_PAGE_URL = '/credits';
+// A section of the credits (/credits/landmarks) and, for a section whose photos are by country,
+// one country's (/credits/landmarks/japan): 1 Jan 2027, the user's wish, so the credits page no
+// longer loads every photo on the site at once
+export const CREDITS_SECTION_PAGE_URL = '/credits/:section';
+export const CREDITS_PLACE_PAGE_URL = '/credits/:section/:place';
+export const creditsSectionPath = (section) => `${CREDITS_PAGE_URL}/${encodeURIComponent(section)}`;
+export const creditsPlacePath = (section, place) => `${creditsSectionPath(section)}/${encodeURIComponent(place)}`;
 
 // Maintainance
 export const MAINTENANCE_PAGE_URL = '/down-for-maintenance';

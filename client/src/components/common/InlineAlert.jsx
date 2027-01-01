@@ -6,7 +6,7 @@ function InlineAlert({ children, tone = 'danger' }) {
   return (
     <p
       role={tone === 'danger' ? 'alert' : 'status'}
-      className={`rounded-lg border px-3 py-2 text-sm ${tone === 'good' ? 'tone-good' : tone === 'info' ? 'tone-info' : 'tone-danger'}`}
+      className={`rounded-lg border px-3 py-2 text-sm ${tone === 'good' ? 'alert-good' : tone === 'info' ? 'alert-info' : 'alert-danger'}`}
     >
       {children}
     </p>

@@ -12,6 +12,7 @@ import AppPageShell from '@/components/common/AppPageShell';
 import PageTitleCard from '@/components/common/PageTitleCard';
 import PaperCard from '@/components/common/PaperCard';
 import InlineAlert from '@/components/common/InlineAlert';
+import PageNote from '@/components/common/PageNote';
 import PageLoading from '@/components/common/PageLoading';
 // Utils
 import { trackCheckoutPaid } from '@/utils/analytics/siteActions';
@@ -69,11 +70,11 @@ function ShopOrderPage() {
       <AppPageShell width='max-w-3xl' mainProps={{ 'aria-labelledby': 'shop-order-heading' }}>
         <PageTitleCard page='Print shop' title={order ? order.name : 'Your order'} headingId='shop-order-heading' subtitle={order?.reference} />
         {paid ? (
-          <p role='status' className='ticket-edge bg-paper-cream px-6 py-4 font-medium' data-shop-thanks=''>
+          <PageNote role='status' className='font-medium' data-shop-thanks=''>
             {order?.status === 'PENDING'
               ? 'Thank you. Bank payments take a few days to clear: we’ll email you once yours has.'
               : 'Thank you. A receipt is on its way to your email, and we’ll email again when it’s posted.'}
-          </p>
+          </PageNote>
         ) : null}
         <InlineAlert>{state.error}</InlineAlert>
         {!state.loaded ? (

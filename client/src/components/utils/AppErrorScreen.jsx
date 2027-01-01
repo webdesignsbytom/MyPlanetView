@@ -1,11 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 // Constants
 import { HOME_PAGE_URL } from '@/utils/constants/routes';
-import { CompanyName } from '@/utils/constants/constants';
 // Components
 import SitePage from '@/components/site/SitePage';
-import CabinSign from '@/components/utils/CabinSign';
-import GoldSwash from '@/components/common/GoldSwash';
+import CabinNotice from '@/components/utils/CabinNotice';
 
 // The screen's words, for something gone wrong and for offline
 const WORDS = {
@@ -26,9 +24,10 @@ const WORDS = {
 /**
  * What the app's error boundary shows when a page fails to draw (a bug, or a page's code that
  * didn't download): an atlas page with one card in the look of the map's "can't be opened"
- * screens (components/map/cantOpen/; 15 Dec 2026, the user's wish: it was a plain card): the
- * heading "Turbulence" and the words, a lit "Fasten seat belt" sign over a bumpy flight path
- * (CabinSign), then a way to try again and the home page. It sits outside the router and the
+ * screens (components/map/cantOpen/; 15 Dec 2026, the user's wish: it was a plain card; the card
+ * is CabinNotice, shared with the maintenance page): the heading "Turbulence" and the words, a lit
+ * "Fasten seat belt" sign over a bumpy flight path (CabinSign), then a way to try again and the
+ * home page. It sits outside the router and the
  * auth context, so it has no bar and uses plain links and nothing that needs them. Focus moves
  * to its heading.
  *
@@ -56,39 +55,27 @@ function AppErrorScreen() {
 
   return (
     <SitePage bar={false} layout='middle' mainProps={{ 'aria-labelledby': 'app-error-heading', 'aria-describedby': 'app-error-message' }}>
-      <article data-app-error={kind} className='atlas-card grid w-full max-w-2xl justify-items-center gap-5 px-5 py-8 text-center sm:px-10'>
-        <p className='grid items-center gap-3 text-2xs uppercase tracking-wider text-atlas-gold sm:grid-cols-[1.5rem_auto_1.5rem] sm:tracking-xl'>
-          <span aria-hidden='true' className='hidden h-px bg-atlas-gold sm:block' />
-          <span>
-            {CompanyName} · {words.kicker}
-          </span>
-          <span aria-hidden='true' className='hidden h-px bg-atlas-gold sm:block' />
-        </p>
-        <h1
-          id='app-error-heading'
-          ref={headingRef}
-          tabIndex={-1}
-          className='text-4xl font-bold uppercase leading-none tracking-wider text-atlas-title [text-shadow:var(--set-title-shadow)] focus:outline-none sm:text-5xl'
-        >
-          {words.title}
-        </h1>
-        <GoldSwash className='h-4 w-48 text-atlas-gold sm:w-56' />
-        <div className='grid max-w-md gap-2'>
-          <p id='app-error-message' className='text-balance'>
-            {words.message}
-          </p>
-          <p className='text-balance text-atlas-muted'>{words.more}</p>
-        </div>
-        <CabinSign kind={kind} />
-        <div className='grid gap-3 sm:grid-flow-col'>
-          <button type='button' className='btn-atlas' onClick={() => window.location.reload()}>
-            Reload the page
-          </button>
-          <a href={HOME_PAGE_URL} className='btn-paper'>
-            Back to the home page
-          </a>
-        </div>
-      </article>
+      <CabinNotice
+        sign={kind}
+        kicker={words.kicker}
+        title={words.title}
+        headingId='app-error-heading'
+        headingRef={headingRef}
+        message={words.message}
+        messageId='app-error-message'
+        more={words.more}
+        cardProps={{ 'data-app-error': kind }}
+        actions={
+          <>
+            <button type='button' className='btn-atlas' onClick={() => window.location.reload()}>
+              Reload the page
+            </button>
+            <a href={HOME_PAGE_URL} className='btn-paper'>
+              Back to the home page
+            </a>
+          </>
+        }
+      />
     </SitePage>
   );
 }

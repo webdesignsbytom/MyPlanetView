@@ -21,7 +21,7 @@ vi.mock('../src/domain/promoCodes.js', () => ({
   giveLifetimePlanInDB: db.giveLifetimePlanInDB,
 }));
 
-const { ensureStripeCustomer } = await import('../src/services/billing/customers.js');
+const { ensureStripeCustomer, deleteStripeCustomer } = await import('../src/services/billing/customers.js');
 const { usablePromoCode, recordSignUpPromoCode, giveLifetimePlan, promoTrialFor } = await import('../src/services/billing/promo.js');
 const { paymentsEnabled, stripeClient, planPriceId, extraMapPriceId, priceKind, foundingPricesSet } = await import('../src/services/billing/stripe.js');
 const { FOR_LIFE_ENDS_AT, CREATOR_TRIAL_DAYS, FRIEND_TRIAL_DAYS } = await import('../src/utils/promoCodes.js');
@@ -65,6 +65,34 @@ describe('ensureStripeCustomer', () => {
     stripe.customers.del.mockRejectedValue(new Error('Stripe is down'));
     db.claimStripeCustomer.mockResolvedValue('cus_winner');
     expect(await ensureStripeCustomer(stripe, user, null)).toBe('cus_winner');
+  });
+});
+
+// 1 Jan 2027, the browser test run's finding 56: a deleted account's Stripe customer stayed
+describe('deleteStripeCustomer', () => {
+  it('deletes the customer in Stripe', async () => {
+    const stripe = fakeStripe();
+    expect(await deleteStripeCustomer(stripe, 'cus_gone')).toBe(true);
+    expect(stripe.customers.del).toHaveBeenCalledWith('cus_gone');
+  });
+
+  it('does nothing for an account with no customer', async () => {
+    const stripe = fakeStripe();
+    expect(await deleteStripeCustomer(stripe, null)).toBe(false);
+    expect(await deleteStripeCustomer(stripe, undefined)).toBe(false);
+    expect(stripe.customers.del).not.toHaveBeenCalled();
+  });
+
+  it('counts one Stripe does not have as gone', async () => {
+    const stripe = fakeStripe();
+    stripe.customers.del.mockRejectedValue(Object.assign(new Error('No such customer'), { code: 'resource_missing' }));
+    expect(await deleteStripeCustomer(stripe, 'cus_seeded')).toBe(false);
+  });
+
+  it('throws any other failure, for the caller to log', async () => {
+    const stripe = fakeStripe();
+    stripe.customers.del.mockRejectedValue(new Error('Stripe is down'));
+    await expect(deleteStripeCustomer(stripe, 'cus_gone')).rejects.toThrow('Stripe is down');
   });
 });
 

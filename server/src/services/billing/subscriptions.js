@@ -26,6 +26,7 @@ import { closeTrialsFromStripe, recordTrialFromStripe } from './trials.js';
 import { endSubscriptionRun, recordSubscriptionRun } from './subscriptionRuns.js';
 import { syncFoundingPlaceFromStripe } from './founding.js';
 import { refuseRepeatTrial } from './trialCards.js';
+import { deleteStripeCustomer } from './customers.js';
 
 /**
  * Deleting an account ends its subscription at once, before anything is deleted (auth.js
@@ -37,7 +38,10 @@ import { refuseRepeatTrial } from './trialCards.js';
  * ended then finds no account and is ignored. Besides the one on the row, every live one Stripe
  * has for the account's customer is ended too: a Checkout paid whose news hasn't arrived yet left
  * the row without it, and so the card charged on (27 Dec 2026, an account paid for and deleted
- * before the webhook came). -> true when one was cancelled
+ * before the webhook came). Then the customer itself is deleted in Stripe (customers.js
+ * deleteStripeCustomer; its invoices and payments stay there); if Stripe can't be told, that's
+ * logged and the account still goes, as nothing of it charges any more. -> true when one was
+ * cancelled
  */
 export async function endSubscriptionOfDeletedAccount(userId) {
   const sub = await findSubscription(userId);
@@ -73,6 +77,11 @@ export async function endSubscriptionOfDeletedAccount(userId) {
     // A member leaving, for the admin's numbers (docs/history/HISTORY.md job 21): Stripe's notice
     // that it ended finds no account to write it on
     await endSubscriptionRun(id);
+  }
+  try {
+    await deleteStripeCustomer(stripe, sub?.stripeCustomerId);
+  } catch (err) {
+    console.error('[billing] Stripe customer not deleted for a deleted account:', sub.stripeCustomerId, err.message);
   }
   return cancelled;
 }

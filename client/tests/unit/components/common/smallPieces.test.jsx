@@ -86,10 +86,10 @@ describe('InlineAlert', () => {
     );
     const error = screen.getByText('It broke.');
     expect(error.getAttribute('role')).toBe('alert');
-    expect(error.className).toContain('tone-danger');
+    expect(error.className).toContain('alert-danger');
     expect(screen.getByText('Done.').getAttribute('role')).toBe('status');
-    expect(screen.getByText('Done.').className).toContain('tone-good');
-    expect(screen.getByText('Note.').className).toContain('tone-info');
+    expect(screen.getByText('Done.').className).toContain('alert-good');
+    expect(screen.getByText('Note.').className).toContain('alert-info');
   });
 });
 

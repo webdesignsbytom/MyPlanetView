@@ -76,6 +76,8 @@ import {
   SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
   CREDITS_PAGE_URL,
+  CREDITS_PLACE_PAGE_URL,
+  CREDITS_SECTION_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
   PASSPORT_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
@@ -323,6 +325,17 @@ export const helmetData = {
   [CREDITS_PAGE_URL]: {
     pageName: 'Credits',
     desc: `Who took the photos on ${CompanyName}, the licences they share them under, and where the words about each landmark come from.`,
+    indexing: 'noindex,follow',
+  },
+  // A section of the credits, and one country's photos in it: each page names its own title
+  [CREDITS_SECTION_PAGE_URL]: {
+    pageName: 'Credits',
+    desc: `Who took the photos on ${CompanyName}, and the licences they share them under.`,
+    indexing: 'noindex,follow',
+  },
+  [CREDITS_PLACE_PAGE_URL]: {
+    pageName: 'Credits',
+    desc: `Who took the photos on ${CompanyName}, and the licences they share them under.`,
     indexing: 'noindex,follow',
   },
   [UNSUBSCRIBE_PAGE_URL]: {

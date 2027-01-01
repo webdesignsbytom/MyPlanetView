@@ -327,6 +327,42 @@ describe('ChallengeListCard', () => {
     expect(getChallenge).toHaveBeenCalledTimes(1);
   });
 
+  // 1 Jan 2027, the user's wish: five at first, then a button to show more
+  it('shows the first five, then five more each press of “Show more challenges”, focusing the first new one', async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      ...challenge({ id: `ch-${i + 1}`, title: `Challenge ${i + 1}` }),
+      counting: true,
+      myCount: 1,
+      memberCount: 2,
+    }));
+    getMyChallenges.mockResolvedValue({ challenges: many });
+    const { container } = inPage(<ChallengeListCard />);
+    await waitFor(() => expect(container.querySelectorAll('li').length).toBe(5));
+    const more = () => screen.queryByText('Show more challenges');
+    // The site's navy button, under the list
+    expect(more().tagName).toBe('BUTTON');
+    expect(more().className).toContain('btn-paper');
+    expect(container.querySelector('ul').nextElementSibling).toBe(more());
+    fireEvent.click(more());
+    expect(container.querySelectorAll('li').length).toBe(10);
+    expect(document.activeElement.textContent).toBe('Challenge 6');
+    // Numbered on from the first five
+    expect(container.querySelectorAll('li')[5].querySelector('[data-tear-off]').textContent).toBe('No. 06');
+    fireEvent.click(more());
+    expect(container.querySelectorAll('li').length).toBe(12);
+    expect(document.activeElement.textContent).toBe('Challenge 11');
+    // All shown: no button
+    expect(more()).toBeNull();
+  });
+
+  it('has no “Show more challenges” with five or fewer', async () => {
+    const five = Array.from({ length: 5 }, (_, i) => ({ ...challenge({ id: `ch-${i + 1}` }), counting: true, myCount: 1, memberCount: 2 }));
+    getMyChallenges.mockResolvedValue({ challenges: five });
+    const { container } = inPage(<ChallengeListCard />);
+    await waitFor(() => expect(container.querySelectorAll('li').length).toBe(5));
+    expect(screen.queryByText('Show more challenges')).toBeNull();
+  });
+
   it('waits for the background load on its way instead of asking twice', async () => {
     let answer;
     getMyChallenges.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));

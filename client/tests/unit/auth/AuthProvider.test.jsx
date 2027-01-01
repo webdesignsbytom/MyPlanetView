@@ -35,9 +35,12 @@ function deferred() {
 
 let auth;
 let path;
+let routeState;
 function Probe() {
   auth = useAuth();
-  path = useLocation().pathname;
+  const location = useLocation();
+  path = location.pathname;
+  routeState = location.state;
   return <p data-testid='who'>{auth.user?.name || 'nobody'}</p>;
 }
 
@@ -582,6 +585,8 @@ describe('AuthProvider: account actions', () => {
     expect(auth.user).toBeNull();
     expect(localStorage.getItem('isLoggedIn')).toBeNull();
     await waitFor(() => expect(path).toBe('/'));
+    // For the home page's note that says so (AccountDeletedNote; the browser test run's finding 55)
+    expect(routeState).toEqual({ accountDeleted: true });
   });
 
   it('keeps the account when deleting it fails', async () => {

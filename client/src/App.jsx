@@ -88,6 +88,8 @@ import {
   SCAN_PAGE_URL,
   UNSUBSCRIBE_PAGE_URL,
   CREDITS_PAGE_URL,
+  CREDITS_PLACE_PAGE_URL,
+  CREDITS_SECTION_PAGE_URL,
   MAP_PASSPORT_PAGE_URL,
   PASSPORT_PAGE_URL,
   SHARED_PASSPORT_PAGE_URL,
@@ -180,6 +182,8 @@ import {
   ScanPage,
   UnsubscribePage,
   CreditsPage,
+  CreditsPlacePage,
+  CreditsSectionPage,
   PassportPage,
   BucketListPage,
   ScrapbookPage,
@@ -638,6 +642,8 @@ function App() {
 
             {/* Who took the site's photos, and their licences (anyone) */}
             <Route path={CREDITS_PAGE_URL} element={<CreditsPage />} />
+            <Route path={CREDITS_SECTION_PAGE_URL} element={<CreditsSectionPage />} />
+            <Route path={CREDITS_PLACE_PAGE_URL} element={<CreditsPlacePage />} />
 
             {/* Bringing your travels from Polarsteps (signed in) */}
             <Route
