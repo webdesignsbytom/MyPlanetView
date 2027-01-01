@@ -91,7 +91,7 @@ const ALBUM_CLOSED_KEY = 'mpv:albumClosed';
 // on wide screens.
 // Moments: `mapId` (editors add them; `trips` are the map's own, `travellers` its people,
 // `onAddTraveller` adds a baby born here) and `onMomentsChanged` after a change (the
-// map's marks count them). `uploader` (the map page's upload settings, for editors who may
+// map's marks count them). `canEditTicks`: the map's owner, who alone changes a bucket list tick. `uploader` (the map page's upload settings, for editors who may
 // add photos; null for none) gives a moment's form its "Upload new photos" box. `onPlay(code)` plays the country's photos as a slideshow.
 // Travel offers (docs/API.md, "Travel offers"): a card every `adEvery` photos (the map's
 // `ads.every`; null for none), and the Travel Desk for this country, on every plan.
@@ -120,6 +120,7 @@ function CountryPanel({
   // The map's visit for any place (the UK's ticket on a map that splits it asks about the nations)
   visitOf = () => null,
   canEdit,
+  canEditTicks = false,
   locked = false,
   onSetVisit,
   onVisitMarked = null,
@@ -621,6 +622,7 @@ function CountryPanel({
           bodyId={`moments-body-${code}`}
           list={moments}
           canEdit={canEdit && Boolean(mapId)}
+          canEditTicks={canEditTicks}
           travellers={travellers}
           trips={trips}
           onOpenPhoto={onOpenPhoto}

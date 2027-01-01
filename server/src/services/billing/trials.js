@@ -1,11 +1,11 @@
 // Free trials (docs/API.md "Free trials"): what an account may try, recording a trial Stripe
 // has started, and the two reminders before its first payment. The rules are pure
 // (utils/trials.js); this reads their inputs. Starting one is Stripe's (controllers/billing.js).
-import { findTrialNoticeCandidates, findTrialsForUser, claimTrialNoticeInDB, endTrialInDB, recordTrialInDB } from '../../domain/trials.js';
+import { findTrialNoticeCandidates, findTrialsForUser, claimTrialNoticeInDB, endTrialInDB, recordTrialInDB, releaseTrialNoticeInDB } from '../../domain/trials.js';
 import { trialEndedAt, trialEnding } from '../../utils/priceNumbers.js';
 import { loadUserPlan } from '../travel/plans.js';
 import { hasPaidRunInDB } from '../../domain/subscriptionRuns.js';
-import { hasPaidForPlan, runningTrial, trialChoices, trialDaysLeft, trialNoticeDue, trialNoticeWords, trialOfSubscription } from '../../utils/trials.js';
+import { TRIAL_NOTICE_BUDGET_MS, hasPaidForPlan, runningTrial, trialChoices, trialDaysLeft, trialNoticeDue, trialNoticeWords, trialOfSubscription } from '../../utils/trials.js';
 import { isQuotaError } from '../../utils/onThisDay.js';
 import { placeIsLive } from '../../utils/foundingPlaces.js';
 import { currencyOf, planOf } from '../../utils/constants/plans.js';
@@ -73,7 +73,7 @@ export async function closeTrialsFromStripe(userId, state, { deleted = false, no
  * billed in).
  */
 export function trialNoticeEmail({ plan, endsAt, kind, name, interval = 'MONTH', founding = false, currency = 'GBP', percentOff = null }, now = new Date()) {
-  const words = trialNoticeWords({ plan, endsAt, kind, interval, founding, currency, percentOff });
+  const words = trialNoticeWords({ plan, endsAt, kind, interval, founding, currency, percentOff, daysLeft: trialDaysLeft(endsAt, now) });
   return {
     subject: words.subject,
     context: {
@@ -96,20 +96,26 @@ export function trialNoticeEmail({ plan, endsAt, kind, name, interval = 'MONTH',
 
 /**
  * Send today's reminders: 7 days and 1 day before a trial's first payment, each claimed before
- * it's sent. Only while the trial still runs: the subscription in its trial on that plan, not
- * cancelled (nothing will be charged then).
- * -> `{ trials, sent, skipped, quotaReached }`: it stops at `maxEmails`, or once Resend says the
- * account's quota is used up
+ * it's sent and given back if it doesn't go, so the next day's run sends it. Only while the trial
+ * still runs: the subscription in its trial on that plan, not cancelled (nothing will be charged
+ * then). Soonest-ending first.
+ * -> `{ trials, sent, skipped, complete, quotaReached }`: it stops at `maxEmails`, at its time
+ * budget (`complete` false: the rest go the next day), or once Resend says the account's quota is
+ * used up
  */
-export async function sendTrialNotices({ now = new Date(), maxEmails = Infinity } = {}) {
+export async function sendTrialNotices({ now = new Date(), maxEmails = Infinity, budgetMs = TRIAL_NOTICE_BUDGET_MS } = {}) {
+  const startedAt = Date.now();
   const rows = await findTrialNoticeCandidates(now);
-  const totals = { trials: rows.length, sent: 0, skipped: 0, quotaReached: false };
+  const totals = { trials: rows.length, sent: 0, skipped: 0, complete: true, quotaReached: false };
   // The special offers their subscriptions took (HISTORY.md job 22), read once for them all: each
   // reminder names the offer's price, as its first payment is charged at it (31 Dec 2026, the bug hunt)
   const taken = rows.length ? await findTakenDealOffers([...new Set(rows.map((row) => row.userId))]) : [];
   const offerOf = (userId, subscriptionRef) => taken.find((offer) => offer.userId === userId && offer.subscriptionRef === subscriptionRef)?.percentOff ?? null;
   for (const trial of rows) {
-    if (totals.sent >= maxEmails) break;
+    if (totals.sent >= maxEmails || Date.now() - startedAt > budgetMs) {
+      totals.complete = false;
+      break;
+    }
     const kind = trialNoticeDue(trial, now);
     if (!kind) continue;
     const sub = trial.user?.subscription;
@@ -136,10 +142,16 @@ export async function sendTrialNotices({ now = new Date(), maxEmails = Infinity 
     );
     const report = {};
     const sent = await sendBillingEmail(trial.user.email, email.subject, 'trialEndingEmail', email.context, { report });
-    if (sent) totals.sent += 1;
-    else totals.skipped += 1;
-    if (!sent && isQuotaError(report.error)) {
+    if (sent) {
+      totals.sent += 1;
+      continue;
+    }
+    // Not sent: the claim goes back, so the next day's run sends it (1 Jan 2027, the bug hunt)
+    totals.skipped += 1;
+    await releaseTrialNoticeInDB(trial.id, kind, now);
+    if (isQuotaError(report.error)) {
       totals.quotaReached = true;
+      totals.complete = false;
       break;
     }
   }

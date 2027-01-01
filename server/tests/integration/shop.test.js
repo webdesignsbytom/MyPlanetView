@@ -59,9 +59,9 @@ Object.assign(process.env, {
 const { default: Stripe } = await import('stripe');
 const { default: app } = await import('../../src/server.js');
 const { anon, cleanUp, data, prisma, sentEmails, signUp } = await import('./helpers.js');
-const { displayPricePence, itemPricePence, postagePence } = await import('../../src/utils/shop.js');
+const { SHOP_SEND_TRIES, displayPricePence, itemPricePence, postagePence, shopReference } = await import('../../src/utils/shop.js');
 const { FALLBACK_RATES, itemPriceIn, postageIn } = await import('../../src/utils/shopCurrency.js');
-const { deleteOldShopDraftsInDB, forgetFinishedShopOrdersInDB } = await import('../../src/domain/shop.js');
+const { createShopOrderInDB, deleteOldShopDraftsInDB, forgetFinishedShopOrdersInDB } = await import('../../src/domain/shop.js');
 const { findOrphanUploads } = await import('../../src/domain/mediaGeneric.js');
 const { resendPaidShopOrders } = await import('../../src/services/shop/orders.js');
 
@@ -117,6 +117,12 @@ async function startCheckout(buyer, extra = {}) {
   const session = fake.sessions.at(-1);
   return { order: await prisma.shopOrder.findUnique({ where: { id: data(res).orderId } }), session, reply: data(res) };
 }
+
+/** The admins' alert emails about one order */
+const alertsAbout = (orderId) => sentEmails().filter((e) => e.kind === 'alert' && e.template === 'shopAlertEmail' && e.context.reference === shopReference(orderId));
+
+/** Stripe says the whole payment was refunded (its dashboard, or our refund's notice) */
+const stripeRefunded = (order) => sendStripeEvent('charge.refunded', { object: 'charge', refunded: true, payment_intent: order.stripePaymentIntentId });
 
 /** Stripe says the Checkout was paid. -> the order's row afterwards */
 async function pay(buyer, session) {
@@ -453,11 +459,159 @@ describe('the print shop', () => {
     expect(data(res)).toMatchObject({ printfulStopped: false, printfulNote: 'This order can not be cancelled', order: { status: 'REFUNDED' } });
   });
 
-  it('marks an order refunded from Stripe’s dashboard', async () => {
+  it('marks an order refunded from Stripe’s dashboard, and stops it at Printful', async () => {
     const { session } = await startCheckout(buyer);
     const sent = await pay(buyer, session);
-    await sendStripeEvent('charge.refunded', { object: 'charge', refunded: true, payment_intent: sent.stripePaymentIntentId });
+    await stripeRefunded(sent);
     expect((await prisma.shopOrder.findUnique({ where: { id: sent.id } })).status).toBe('REFUNDED');
+    // 1 Jan 2027, the bug hunt: it went on being printed and posted, and charged to the store
+    expect(printful().orders.get(sent.id).status).toBe('canceled');
+  });
+
+  // 1 Jan 2027, the bug hunt
+  describe('refunds Printful may still print', () => {
+    /** A paid order whose send to Printful failed, so marked not sent. -> its row */
+    async function notSent() {
+      printful().failCreate = 'The operation was aborted due to timeout';
+      const { session } = await startCheckout(buyer);
+      const stuck = await pay(buyer, session);
+      printful().failCreate = null;
+      expect(stuck).toMatchObject({ status: 'PAID', printfulOrderId: null });
+      return stuck;
+    }
+
+    it('tells the admins when a refund in Stripe’s dashboard comes too late to stop the print', async () => {
+      const { session } = await startCheckout(buyer);
+      const printing = await pay(buyer, session);
+      printful().inProduction = true;
+      sentEmails().length = 0;
+      expect((await stripeRefunded(printing)).status).toBe(200);
+      expect((await prisma.shopOrder.findUnique({ where: { id: printing.id } })).status).toBe('REFUNDED');
+      expect(alertsAbout(printing.id).map((e) => [e.to, e.context.heading])).toContainEqual([admin.email, 'A refunded order couldn’t be stopped at Printful']);
+      expect(alertsAbout(printing.id)[0].context.lines[0]).toBe('Printful said: This order can not be cancelled');
+    });
+
+    it('stops an order Printful made on a try that timed out, though it shows as not sent', async () => {
+      const stuck = await notSent();
+      // Printful made it all the same, after the wait ran out
+      printful().orders.set(stuck.id, { id: '424242', status: 'pending', confirmed: true });
+      const res = await admin.agent.post(`/api/users/admin/shop-orders/${stuck.id}/refund`);
+      expect(res.status).toBe(200);
+      expect(data(res)).toMatchObject({ printfulStopped: true, order: { status: 'REFUNDED' } });
+      expect(printful().orders.get(stuck.id).status).toBe('canceled');
+    });
+
+    it('won’t refund an order while it’s being sent to Printful', async () => {
+      const stuck = await notSent();
+      await prisma.shopOrder.update({ where: { id: stuck.id }, data: { sendLockedUntil: new Date(Date.now() + 60_000) } });
+      const refunds = fake.refunds.length;
+      const res = await admin.agent.post(`/api/users/admin/shop-orders/${stuck.id}/refund`);
+      expect(res.status).toBe(409);
+      expect(res.body.message).toBe('That order is being sent to the printer right now. Please try again in a minute.');
+      expect(fake.refunds).toHaveLength(refunds);
+      await prisma.shopOrder.update({ where: { id: stuck.id }, data: { sendLockedUntil: null } });
+    });
+
+    it('stops an order Printful made while it was being refunded', async () => {
+      const stuck = await notSent();
+      // Refunded in Stripe's dashboard in the moment Printful was making it
+      printful().onCreate = () => prisma.shopOrder.update({ where: { id: stuck.id }, data: { status: 'REFUNDED', refundedAt: new Date() } });
+      const res = await admin.agent.post(`/api/users/admin/shop-orders/${stuck.id}/send`);
+      printful().onCreate = null;
+      expect(data(res)).toMatchObject({ sent: false });
+      expect(printful().orders.get(stuck.id).status).toBe('canceled');
+      expect(await prisma.shopOrder.findUnique({ where: { id: stuck.id } })).toMatchObject({ status: 'REFUNDED', printfulOrderId: null });
+    });
+  });
+
+  // 1 Jan 2027, the user's choice: the admins only
+  it('tells the admins when a parcel comes back to Printful, the order kept as it was', async () => {
+    const { session } = await startCheckout(buyer);
+    const sent = await pay(buyer, session);
+    const order = { id: Number(sent.printfulOrderId), external_id: sent.id, status: 'fulfilled' };
+    await sendPrintfulEvent({ type: 'package_shipped', data: { order, shipment: { tracking_number: 'RN2GB', tracking_url: 'https://track.test/RN2GB', carrier: 'Royal Mail' } } });
+    sentEmails().length = 0;
+    const res = await sendPrintfulEvent({ type: 'package_returned', data: { order, reason: 'Address not known' } });
+    expect(data(res)).toEqual({ received: true, applied: true });
+    expect(await prisma.shopOrder.findUnique({ where: { id: sent.id } })).toMatchObject({ status: 'SHIPPED', printfulStatus: 'returned', lastError: 'Address not known', trackingNumber: 'RN2GB' });
+    const [alert] = alertsAbout(sent.id);
+    expect(alert).toMatchObject({ to: admin.email, context: { heading: 'A parcel came back to Printful' } });
+    expect(alert.context.lines[0]).toBe('Printful said: Address not known');
+    expect(sentEmails().some((e) => e.template === 'shopOrderEmail')).toBe(false);
+    // Never for an order that isn't with Printful
+    expect(data(await sendPrintfulEvent({ type: 'package_returned', data: { order: { ...order, id: 1 } } })).applied).toBe(false);
+  });
+
+  // 1 Jan 2027, the bug hunt: a page left open for hours kept sending the same old picture
+  it('asks for a print file too old or gone to be made again, and refuses one already paid for', async () => {
+    const old = await uploadPrintFile(buyer.agent);
+    await prisma.mediaItem.update({ where: { key: old }, data: { createdAt: new Date(Date.now() - 7 * 60 * 60 * 1000) } });
+    const tooOld = await buyer.agent.post('/api/shop/quote').send(orderBody(old));
+    expect(tooOld.status).toBe(400);
+    expect(tooOld.body).toMatchObject({ field: 'printFileKey', message: 'That picture was made a while ago. Please make it again.' });
+
+    const gone = await uploadPrintFile(buyer.agent, { put: false });
+    const missing = await buyer.agent.post('/api/shop/checkout').send(orderBody(gone));
+    expect(missing.status).toBe(400);
+    expect(missing.body).toMatchObject({ field: 'printFileKey', message: 'That picture upload isn\'t valid. Please make it again.' });
+
+    // Paid for (the page come back to after paying): never made again and ordered twice
+    const { session } = await startCheckout(buyer);
+    const paid = await pay(buyer, session);
+    const { key } = await prisma.mediaItem.findUnique({ where: { id: paid.printFileId } });
+    const again = await buyer.agent.post('/api/shop/checkout').send(orderBody(key));
+    expect(again.status).toBe(409);
+    expect(again.body.message).toBe("This print is paid for already. You'll find it under Your orders.");
+    expect(again.body.field).toBeUndefined();
+  });
+
+  // 1 Jan 2027, the bug hunt: Pay pressed in two tabs at once opened two pages, one with nothing to print
+  describe('the same picture’s Checkout started twice at once', () => {
+    const BUSY = "This print's payment page is being opened somewhere else, in another tab or window. Please finish it there, or try again in a minute.";
+
+    it('waits for a Checkout still opening, then takes the picture from one that never did', async () => {
+      const { order: first } = await startCheckout(buyer);
+      const { key } = await prisma.mediaItem.findUnique({ where: { id: first.printFileId } });
+      // Its Checkout not made yet
+      await prisma.shopOrder.update({ where: { id: first.id }, data: { stripeSessionId: null } });
+      const made = fake.sessions.length;
+      const busy = await buyer.agent.post('/api/shop/checkout').send(orderBody(key));
+      expect(busy.status).toBe(409);
+      expect(busy.body.message).toBe(BUSY);
+      expect(fake.sessions).toHaveLength(made);
+      expect(await prisma.shopOrder.findUnique({ where: { id: first.id } })).toMatchObject({ printFileId: first.printFileId });
+
+      // A few minutes on, it never opened: the picture is the new one's
+      await prisma.shopOrder.update({ where: { id: first.id }, data: { createdAt: new Date(Date.now() - 3 * 60 * 1000) } });
+      const taken = await buyer.agent.post('/api/shop/checkout').send(orderBody(key));
+      expect(taken.status).toBe(200);
+      orderIds.push(data(taken).orderId);
+      expect(await prisma.shopOrder.findUnique({ where: { id: first.id } })).toMatchObject({ printFileId: null });
+    });
+
+    it('never takes the picture from a Checkout other than the one just closed', async () => {
+      const { order: first, session } = await startCheckout(buyer);
+      const file = { mediaId: first.printFileId, bytes: FILE.bytes, contentType: FILE.contentType };
+      const order = { productKey: 'poster', variantId: 8948, quantity: 1, layout: null, recipient: ADDRESS, giftNote: null, currency: 'gbp', unitPence: UNIT, itemsPence: UNIT, postagePence: POSTAGE, totalPence: UNIT + POSTAGE, costPence: 1620 };
+      expect(await createShopOrderInDB({ userId: buyer.user.id, order, file, checkedSessionId: 'cs_another' })).toEqual({ refused: 'busy' });
+      const moved = await createShopOrderInDB({ userId: buyer.user.id, order, file, checkedSessionId: session.id });
+      orderIds.push(moved.order.id);
+      expect(moved.order.printFileId).toBe(first.printFileId);
+    });
+
+    it('opens one page only that has the picture, whichever comes first', async () => {
+      const key = await uploadPrintFile(buyer.agent);
+      const replies = await Promise.all([1, 2].map(() => buyer.agent.post('/api/shop/checkout').send(orderBody(key))));
+      const opened = replies.filter((r) => r.status === 200);
+      expect(opened.length).toBeGreaterThanOrEqual(1);
+      for (const r of replies.filter((reply) => reply.status !== 200)) expect(r.body.message).toBe(BUSY);
+      for (const r of opened) {
+        orderIds.push(data(r).orderId);
+        const row = await prisma.shopOrder.findUnique({ where: { id: data(r).orderId } });
+        // Each page still open has its picture; one without was closed
+        if (!fake.expired.includes(row.stripeSessionId)) expect(row.printFileId).toBeTruthy();
+      }
+    });
   });
 
   it('is in "Your data", without the picture', async () => {
@@ -476,8 +630,48 @@ describe('the print shop', () => {
       expect(stuck.status).toBe('PAID');
       printful().failCreate = null;
       await prisma.shopOrder.update({ where: { id: stuck.id }, data: { paidAt: new Date(Date.now() - 20 * 60 * 1000) } });
-      expect(await resendPaidShopOrders()).toBeGreaterThanOrEqual(1);
+      expect((await resendPaidShopOrders()).count).toBeGreaterThanOrEqual(1);
       expect((await prisma.shopOrder.findUnique({ where: { id: stuck.id } })).status).toBe('SENT');
+    });
+
+    // 1 Jan 2027, the user's choice: nobody left paid for and waiting
+    it('refunds a paid order after the last try once Printful surely won’t print it, telling the buyer and the admins', async () => {
+      printful().failCreate = 'The file can’t be printed';
+      const { session } = await startCheckout(buyer);
+      const stuck = await pay(buyer, session);
+      await prisma.shopOrder.update({ where: { id: stuck.id }, data: { paidAt: new Date(Date.now() - 20 * 60 * 1000), sendAttempts: SHOP_SEND_TRIES - 1 } });
+      sentEmails().length = 0;
+      await resendPaidShopOrders();
+      printful().failCreate = null;
+      expect(await prisma.shopOrder.findUnique({ where: { id: stuck.id } })).toMatchObject({ status: 'REFUNDED', sendAttempts: SHOP_SEND_TRIES });
+      expect(fake.refunds.at(-1)).toEqual({ params: { payment_intent: stuck.stripePaymentIntentId }, options: { idempotencyKey: `shop-refund-${stuck.id}` } });
+      expect(alertsAbout(stuck.id).map((e) => e.context.heading)).toEqual(['A paid order was refunded as Printful couldn’t take it']);
+      await vi.waitFor(() => expect(sentEmails().some((e) => e.template === 'shopOrderEmail' && e.to === buyer.email)).toBe(true));
+      const email = sentEmails().find((e) => e.template === 'shopOrderEmail' && e.to === buyer.email);
+      expect(email.context).toMatchObject({ heading: 'We couldn’t get your order printed', claimsDays: null, addressLines: [] });
+      expect(email.context.intro).toContain('we’ve refunded');
+      expect(email.context.shopUrl).toMatch(/\/shop$/);
+    });
+
+    it('leaves it to the admins, unrefunded, when Printful can’t say it won’t print it', async () => {
+      printful().failCreate = 'Printful is down';
+      const { session } = await startCheckout(buyer);
+      const stuck = await pay(buyer, session);
+      await prisma.shopOrder.update({ where: { id: stuck.id }, data: { paidAt: new Date(Date.now() - 20 * 60 * 1000), sendAttempts: SHOP_SEND_TRIES - 1 } });
+      printful().failFind = 'Printful is down';
+      const refunds = fake.refunds.length;
+      sentEmails().length = 0;
+      await resendPaidShopOrders();
+      printful().failFind = null;
+      printful().failCreate = null;
+      expect(await prisma.shopOrder.findUnique({ where: { id: stuck.id } })).toMatchObject({ status: 'PAID', sendAttempts: SHOP_SEND_TRIES });
+      expect(fake.refunds).toHaveLength(refunds);
+      const [alert] = alertsAbout(stuck.id);
+      expect(alert.context.heading).toBe('A paid order couldn’t be sent to Printful');
+      expect(alert.context.lines[1]).toContain('wasn’t refunded automatically');
+      // The daily retry is done with it: an admin sends or refunds it
+      await resendPaidShopOrders();
+      expect((await prisma.shopOrder.findUnique({ where: { id: stuck.id } })).sendAttempts).toBe(SHOP_SEND_TRIES);
     });
 
     it('never deletes an order’s print file as unused, and drops drafts never paid', async () => {
@@ -500,6 +694,21 @@ describe('the print shop', () => {
       await prisma.shopOrder.update({ where: { id: sent.id }, data: { status: 'SHIPPED', endedAt: new Date(Date.now() - 61 * 24 * 60 * 60 * 1000) } });
       expect(await forgetFinishedShopOrdersInDB({ olderThanDays: 60 })).toBeGreaterThanOrEqual(1);
       expect(await prisma.shopOrder.findUnique({ where: { id: sent.id } })).toMatchObject({ recipient: null, giftNote: null, printFileId: null, totalPence: UNIT + POSTAGE });
+    });
+
+    // 1 Jan 2027, the bug hunt: the admin overview always showed 0 for it
+    it('counts the orders it sent in the run’s totals, which the admin overview shows', async () => {
+      printful().failCreate = 'Printful is down';
+      const { session } = await startCheckout(buyer);
+      const stuck = await pay(buyer, session);
+      printful().failCreate = null;
+      await prisma.shopOrder.update({ where: { id: stuck.id }, data: { paidAt: new Date(Date.now() - 20 * 60 * 1000) } });
+      process.env.CRON_SECRET = 'shop-cleanup-cron-secret';
+      const res = await anon().get('/api/media-services/cron/cleanup-orphans').set('Authorization', 'Bearer shop-cleanup-cron-secret');
+      expect(res.status).toBe(200);
+      expect((await prisma.shopOrder.findUnique({ where: { id: stuck.id } })).status).toBe('SENT');
+      const run = await prisma.appEvent.findFirst({ where: { domain: 'cron', action: 'cron:cleanup' }, orderBy: { createdAt: 'desc' } });
+      expect(run.metadata.summary.shopOrdersResent).toBeGreaterThanOrEqual(1);
     });
   });
 });

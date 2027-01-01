@@ -16,6 +16,11 @@ export const TRIAL_DAYS = 30;
 // The reminders before a trial's first payment (the daily emails run)
 export const TRIAL_NOTICE_DAYS = Object.freeze({ week: 7, day: 1 });
 
+// The daily emails run's time for the trials' reminders, soonest-ending first; what's left goes the
+// next day (1 Jan 2027, the bug hunt: with none, a slow Resend ran the whole run past Vercel's 60
+// seconds, and nothing after them went or was recorded)
+export const TRIAL_NOTICE_BUDGET_MS = 15_000;
+
 const time = (value) => (value instanceof Date ? value.getTime() : new Date(value).getTime());
 
 /** When a trial started at `now` ends: 30 days on, to the second. */
@@ -111,11 +116,13 @@ const dayWords = (date) => formatDay(date, { weekday: 'long', month: 'long', yea
  * on the founding members' price (`founding`) says so: "…is £7.99 a month, your founding
  * member's price for as long as you keep paying, paid with the card you gave."; one with a special
  * offer's coupon (`percentOff`) gives that price: "…is £5.99 a month, 25% off for as long as you
- * keep paying…" (31 Dec 2026, the bug hunt: it gave the usual price).
+ * keep paying…" (31 Dec 2026, the bug hunt: it gave the usual price). The week's reminder says
+ * the days there are (`daysLeft`): one that failed to send goes again the next day, "in 6 days"
+ * (1 Jan 2027, the bug hunt).
  */
-export function trialNoticeWords({ plan, endsAt, kind, interval = 'MONTH', founding = false, currency = 'GBP', percentOff = null }) {
+export function trialNoticeWords({ plan, endsAt, kind, interval = 'MONTH', founding = false, currency = 'GBP', percentOff = null, daysLeft = TRIAL_NOTICE_DAYS.week }) {
   const name = planOf(plan).name;
-  const when = kind === 'day' ? 'tomorrow' : `in ${TRIAL_NOTICE_DAYS.week} days`;
+  const when = kind === 'day' ? 'tomorrow' : `in ${daysLeft} days`;
   const price = trialPriceText(plan, interval, founding, currency, percentOff);
   const offer = !founding && percentOff > 0 && price;
   const kept = founding ? ', your founding member’s price for as long as you keep paying' : offer ? `, ${percentOff}% off for as long as you keep paying` : '';

@@ -44,6 +44,7 @@ const ORDER_SELECT = {
 
 const WITH_FILE_AND_BUYER = {
   ...ORDER_SELECT,
+  sendLockedUntil: true,
   printFile: { select: { key: true } },
   user: { select: { id: true, name: true, email: true, isActive: true } },
 };
@@ -55,34 +56,58 @@ export const findShopPrintUpload = (key) =>
     select: { id: true, key: true, resource: true, ownerId: true, createdAt: true, usedAsShopPrintFile: { select: { id: true, status: true } } },
   });
 
+// A draft whose Checkout isn't made yet holds its print file this long: another Checkout for
+// the same picture waits, rather than take it from under one about to open
+const DRAFT_OPENING_MS = 2 * MINUTE_MS;
+
 /**
  * A new order waiting on its payment, its print file marked saved on its MediaItem in the same
  * transaction. A file another order has (a draft's, from a Checkout started again) is moved
- * to this one, so only the newest Checkout keeps it.
+ * to this one, so only the newest Checkout keeps it, but only from the draft whose Checkout
+ * the caller has just closed (`checkedSessionId`), or one whose Checkout never opened. The
+ * same picture's Pay pressed in two tabs at once opened two pages, one with nothing to print
+ * (1 Jan 2027, the bug hunt). -> `{ order }`, or `{ refused: 'paid' }` (another order paid for
+ * it) or `{ refused: 'busy' }` (another Checkout for it is opening, or open)
  */
-export const createShopOrderInDB = ({ userId, order, file }) =>
-  prisma.$transaction(async (tx) => {
-    await tx.mediaItem.update({ where: { id: file.mediaId }, data: { bytes: file.bytes, contentType: file.contentType } });
-    await tx.shopOrder.updateMany({ where: { printFileId: file.mediaId, status: 'DRAFT' }, data: { printFileId: null } });
-    return tx.shopOrder.create({
-      data: {
-        userId,
-        productKey: order.productKey,
-        variantId: order.variantId,
-        quantity: order.quantity,
-        layout: order.layout,
-        printFileId: file.mediaId,
-        recipient: order.recipient,
-        giftNote: order.giftNote,
-        currency: order.currency,
-        unitPence: order.unitPence,
-        itemsPence: order.itemsPence,
-        postagePence: order.postagePence,
-        totalPence: order.totalPence,
-        costPence: order.costPence,
-      },
-      select: ORDER_SELECT,
+export async function createShopOrderInDB({ userId, order, file, checkedSessionId = null, now = new Date() }) {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const holder = await tx.shopOrder.findUnique({ where: { printFileId: file.mediaId }, select: { status: true, stripeSessionId: true, createdAt: true } });
+      if (holder && holder.status !== 'DRAFT') return { refused: 'paid' };
+      if (holder) {
+        const opening = holder.stripeSessionId ? holder.stripeSessionId !== checkedSessionId : now - holder.createdAt < DRAFT_OPENING_MS;
+        if (opening) return { refused: 'busy' };
+      }
+      await tx.mediaItem.update({ where: { id: file.mediaId }, data: { bytes: file.bytes, contentType: file.contentType } });
+      if (holder) await tx.shopOrder.updateMany({ where: { printFileId: file.mediaId, status: 'DRAFT' }, data: { printFileId: null } });
+      return { order: await createDraft(tx, { userId, order, file }) };
     });
+  } catch (err) {
+    // Two at once, neither seeing the other's draft yet: the print file is one order's
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') return { refused: 'busy' };
+    throw err;
+  }
+}
+
+const createDraft = (tx, { userId, order, file }) =>
+  tx.shopOrder.create({
+    data: {
+      userId,
+      productKey: order.productKey,
+      variantId: order.variantId,
+      quantity: order.quantity,
+      layout: order.layout,
+      printFileId: file.mediaId,
+      recipient: order.recipient,
+      giftNote: order.giftNote,
+      currency: order.currency,
+      unitPence: order.unitPence,
+      itemsPence: order.itemsPence,
+      postagePence: order.postagePence,
+      totalPence: order.totalPence,
+      costPence: order.costPence,
+    },
+    select: ORDER_SELECT,
   });
 
 /**
@@ -157,9 +182,19 @@ export const markShopOrderSentInDB = ({ orderId, printfulOrderId, printfulStatus
 export const noteShopSendFailedInDB = ({ orderId, error }) =>
   prisma.shopOrder.updateMany({ where: { id: orderId, status: 'PAID' }, data: { lastError: error, sendLockedUntil: null } });
 
-/** Printful's news about an order: posted (with its tracking), failed, cancelled or held. */
+/**
+ * Printful's news about an order: posted (with its tracking), failed, cancelled, held, or its
+ * parcel come back (kept as it was, Printful's word and reason for the admins' page).
+ */
 export async function applyPrintfulNewsInDB({ orderId, printfulOrderId, change, now = new Date() }) {
   const where = { id: orderId, ...(printfulOrderId ? { printfulOrderId } : {}) };
+  if (change.status === 'RETURNED') {
+    const { count } = await prisma.shopOrder.updateMany({
+      where: { ...where, status: { in: ['SENT', 'SHIPPED'] } },
+      data: { printfulStatus: change.printfulStatus, lastError: change.reason },
+    });
+    return count;
+  }
   if (change.status === 'SHIPPED') {
     const { count } = await prisma.shopOrder.updateMany({
       where: { ...where, status: { in: ['SENT', 'SHIPPED'] } },

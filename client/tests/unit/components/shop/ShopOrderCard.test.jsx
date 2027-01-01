@@ -109,6 +109,60 @@ describe('ShopOrderCard', () => {
     expect(await screen.findByText(/Printful can't ship/)).toBeTruthy();
   });
 
+  // 1 Jan 2027, the bug hunt: a page left open for hours kept sending the same old picture
+  describe('a picture the server says to make again', () => {
+    const tooOld = () =>
+      Object.assign(new Error('x'), { friendlyMessage: 'That picture was made a while ago. Please make it again.', response: { status: 400, data: { field: 'printFileKey' } } });
+
+    beforeEach(() => {
+      let made = 0;
+      prepare.mockImplementation(async (onStage, { fresh = false } = {}) => {
+        onStage('making');
+        made += 1;
+        return fresh ? `myplanetview/shop/u/print-fresh-${made}.jpg` : 'myplanetview/shop/u/print-1.jpg';
+      });
+    });
+
+    it('makes and uploads it again by itself, once, for the price', async () => {
+      quoteShopOrder.mockRejectedValueOnce(tooOld());
+      show();
+      fillGran();
+      fireEvent.click(screen.getByText('See the price'));
+      await waitFor(() => expect(document.querySelector('[data-shop-quote]')).toBeTruthy());
+      expect(prepare).toHaveBeenCalledTimes(2);
+      expect(prepare.mock.calls[1][1]).toEqual({ fresh: true });
+      expect(quoteShopOrder.mock.calls.map(([body]) => body.printFileKey)).toEqual(['myplanetview/shop/u/print-1.jpg', 'myplanetview/shop/u/print-fresh-2.jpg']);
+      expect(screen.queryByText(/made a while ago/)).toBeNull();
+
+      // Paying takes the new one
+      fireEvent.click(screen.getByText('Pay £45.15'));
+      await waitFor(() => expect(goToUrl).toHaveBeenCalled());
+      expect(startShopCheckout).toHaveBeenCalledWith(expect.objectContaining({ printFileKey: 'myplanetview/shop/u/print-fresh-2.jpg' }));
+    });
+
+    it('makes it again when paying too', async () => {
+      show();
+      fillGran();
+      fireEvent.click(screen.getByText('See the price'));
+      await waitFor(() => expect(document.querySelector('[data-shop-quote]')).toBeTruthy());
+
+      startShopCheckout.mockRejectedValueOnce(tooOld());
+      fireEvent.click(screen.getByText('Pay £45.15'));
+      await waitFor(() => expect(goToUrl).toHaveBeenCalledWith('https://checkout.stripe.test/c'));
+      expect(startShopCheckout.mock.calls.map(([body]) => body.printFileKey)).toEqual(['myplanetview/shop/u/print-1.jpg', 'myplanetview/shop/u/print-fresh-2.jpg']);
+    });
+
+    it('says so when it’s refused again after one more go, never trying in a loop', async () => {
+      quoteShopOrder.mockRejectedValueOnce(tooOld()).mockRejectedValueOnce(tooOld());
+      show();
+      fillGran();
+      fireEvent.click(screen.getByText('See the price'));
+      expect(await screen.findByText('That picture was made a while ago. Please make it again.')).toBeTruthy();
+      expect(prepare).toHaveBeenCalledTimes(2);
+      expect(quoteShopOrder).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it('can’t be priced while the crop would print blurry', () => {
     show({ problem: 'Zoomed in this far, your photo would print blurry.' });
     expect(screen.getByText('See the price').closest('button').disabled).toBe(true);

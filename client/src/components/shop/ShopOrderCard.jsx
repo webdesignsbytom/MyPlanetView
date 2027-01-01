@@ -29,8 +29,9 @@ const cleanQuantity = (value) => clamp(Math.round(Number(value)) || 1, 1, SHOP_Q
 
 /**
  * Who it goes to, how many, a gift note, then the printer's own price for that order to that
- * address (docs/API.md "The print shop") and Stripe's payment page. `preparePrintFile(onStage)`
- * makes and uploads the print file (once for each photo, size and crop) and answers its key;
+ * address (docs/API.md "The print shop") and Stripe's payment page. `preparePrintFile(onStage,
+ * { fresh })` makes and uploads the print file (once for each photo, size and crop, and again
+ * when the server says the one sent is too old or gone) and answers its key;
  * `order` is the rest of what's ordered; `printSignature` changes whenever the print does, so a
  * price already asked for is asked again.
  */
@@ -69,6 +70,20 @@ function ShopOrderCard({ order, printSignature, preparePrintFile, problem }) {
     },
   });
 
+  // The server's word that the print file must be made again (a page left open for hours)
+  const makeAgain = (err) => err?.response?.data?.field === 'printFileKey';
+
+  // `send(key)` with the print file, made and uploaded again once if the server asks
+  const withPrintFile = async (key, send) => {
+    try {
+      return { key, answer: await send(key) };
+    } catch (err) {
+      if (!makeAgain(err)) throw err;
+      const fresh = await preparePrintFile(setStage, { fresh: true });
+      return { key: fresh, answer: await send(fresh) };
+    }
+  };
+
   const refused = (err) => {
     const field = err.response?.data?.field;
     if (field && FIELD_WORDS[field]) setFieldErrors({ [field]: FIELD_WORDS[field] });
@@ -82,9 +97,11 @@ function ShopOrderCard({ order, printSignature, preparePrintFile, problem }) {
     setFieldErrors(problems);
     if (Object.keys(problems).length) return;
     try {
-      const key = await preparePrintFile(setStage);
-      setStage('pricing');
-      const answer = await quoteShopOrder(body(key));
+      const made = await preparePrintFile(setStage);
+      const { key, answer } = await withPrintFile(made, (printFileKey) => {
+        setStage('pricing');
+        return quoteShopOrder(body(printFileKey));
+      });
       setQuote({ ...answer.quote, printFileKey: key });
     } catch (err) {
       refused(err);
@@ -98,7 +115,10 @@ function ShopOrderCard({ order, printSignature, preparePrintFile, problem }) {
     setError('');
     setStage('paying');
     try {
-      const answer = await startShopCheckout({ ...body(quote.printFileKey), giftNote: isGift && giftNote.trim() ? giftNote : undefined });
+      const { answer } = await withPrintFile(quote.printFileKey, (printFileKey) => {
+        setStage('paying');
+        return startShopCheckout({ ...body(printFileKey), giftNote: isGift && giftNote.trim() ? giftNote : undefined });
+      });
       trackCheckoutStarted({ item: 'print', pence: answer.quote?.totalPence ?? quote.totalPence, currency: answer.quote?.currency ?? quote.currency });
       goToUrl(answer.url);
     } catch (err) {

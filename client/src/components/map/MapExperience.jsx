@@ -1598,11 +1598,12 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           />
         );
       case 'bucket':
-        // The map's bucket list (docs/API.md "Bucket list"; 10 Dec 2026): never through a share link
+        // The map's bucket list (docs/API.md "Bucket list"; 10 Dec 2026): never through a share
+        // link. Its owner alone changes it (1 Jan 2027, the user's decision): everyone else reads it
         return shareCode ? null : (
           <BucketListPanel
             mapId={map.id}
-            canEdit={canEdit}
+            canEdit={canEdit && isOwner}
             locked={locked}
             travellers={map.travellers}
             trips={ownTrips}
@@ -1669,6 +1670,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             visit={visitFor(ui.selectedCode)}
             visitOf={visitFor}
             canEdit={canChange}
+            canEditTicks={isOwner}
             locked={locked}
             onSetVisit={setVisit}
             onVisitMarked={visitMarked}

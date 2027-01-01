@@ -1,12 +1,13 @@
 // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish: for solo, couple and
 // family maps alike): the map's own list of things to do, in its own words, with a place or none.
-// Everyone on the map reads it; the owner and editors write, change, reorder and delete items
-// (a verified email for each). An item is ticked off by a moment (POST /maps/:mapId/moments with
-// `bucketItemId`), and the tick taken off by deleting it.
+// Everyone on the map reads it; only the map's owner writes, changes, reorders and deletes items
+// (a verified email for each), and ticks them off (1 Jan 2027, the user's decision: not its
+// co-owners or editors, nor anyone added to one of its trips). An item is ticked off by a moment
+// (POST /maps/:mapId/moments with `bucketItemId`), and the tick taken off by deleting it.
 import { DOMAINS, EVENT_MESSAGES, sendDataResponse } from '../utils/responses/responses.js';
 import { logEvent } from '../utils/events/logEvent.js';
 import { createMapEvent } from '../event/travelUtils.js';
-import { canEdit, canSeeMoment, canView } from '../utils/access.js';
+import { canSeeMoment, canView, isOwner } from '../utils/access.js';
 import { isUuid } from '../utils/travelValidation.js';
 import { landmarkPlace, placeOnMap } from '../utils/ukNations.js';
 import { bucketProgress, parseBucketItemInput, parseBucketOrder } from '../utils/bucketList.js';
@@ -22,7 +23,7 @@ import {
 import { findLandmarkById } from '../domain/places.js';
 import { signPhotoUrl } from '../services/s3/mediaService.js';
 import { isKnownCountry } from './helpers/countries.js';
-import { badRequest, conflict, denyUnless, handler, loadMap, notFound } from './helpers/travel.js';
+import { badRequest, conflict, denyUnless, forbidden, handler, loadMap, notFound } from './helpers/travel.js';
 import { momentView } from './helpers/views.js';
 import { namesAnyField } from '../utils/changeBody.js';
 
@@ -91,14 +92,21 @@ async function placeOf(value, { splitUk, current = null }) {
   return { data };
 }
 
-// The map, for an editor, or the answer already sent
+// The map, for its owner, or the answer already sent: a 404 for no role, a 403 for anyone else on it
 async function loadForChange(req, res) {
   const { map, role } = await loadMap(req, req.params.mapId);
-  if (denyUnless(req, res, D, role, canEdit, EVENT_MESSAGES.mapNotFound)) return {};
+  if (!canView(role)) {
+    notFound(req, res, D, EVENT_MESSAGES.mapNotFound);
+    return {};
+  }
+  if (!isOwner(role)) {
+    forbidden(req, res, D, EVENT_MESSAGES.bucketListOwnerOnly);
+    return {};
+  }
   return { map, role };
 }
 
-// The map's item named in the path, for an editor, or the answer already sent
+// The map's item named in the path, for its owner, or the answer already sent
 async function loadItemForChange(req, res) {
   const { map, role } = await loadForChange(req, res);
   if (!map) return {};
@@ -118,7 +126,7 @@ export const getBucketListHandler = handler(D, 'Get bucket list', async (req, re
   return sendDataResponse(res, 200, {
     // The map it's on, for the list's own page: its name, how it places things, and whether
     // the caller writes the list
-    map: { id: map.id, name: map.name, splitUk: Boolean(map.splitUk), canEdit: canEdit(role) },
+    map: { id: map.id, name: map.name, splitUk: Boolean(map.splitUk), canEdit: isOwner(role) },
     items: await Promise.all(items.map((item) => bucketItemView(item, { role }))),
     progress: bucketProgress(items),
   });

@@ -40,6 +40,15 @@ export async function claimTripShareInDB(tripIds, now) {
   return count;
 }
 
+/**
+ * Give back an account's trips whose email didn't go (Resend down, or its quota used up), so the
+ * next day's run sends it while the trips are still in its window (1 Jan 2027, the bug hunt).
+ * Only this run's claim (`now`).
+ */
+export async function releaseTripShareInDB(tripIds, now) {
+  await prisma.trip.updateMany({ where: { id: { in: tripIds }, shareReminderSentAt: now }, data: { shareReminderSentAt: null } });
+}
+
 /** The unsubscribe link: off, if the account is there. -> whether it was */
 export async function turnOffTripShareInDB(userId) {
   try {

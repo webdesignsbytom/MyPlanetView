@@ -22,10 +22,11 @@ vi.mock('@/hooks/useGalleryOffers', () => ({ default: () => null }));
 vi.mock('@/hooks/usePlannedTripPlace', () => ({ default: () => null }));
 // The ticket's big parts have tests of their own: stand-ins that say what they got
 vi.mock('@/components/moments/MomentList', () => ({
-  default: ({ canEdit, emptyText, header, collapsed, bodyId, form, plainPhotos }) => (
+  default: ({ canEdit, canEditTicks, emptyText, header, collapsed, bodyId, form, plainPhotos }) => (
     <div
       data-moment-list
       data-can-edit={String(canEdit)}
+      data-can-edit-ticks={String(canEditTicks)}
       data-empty={emptyText}
       data-collapsed={String(collapsed)}
       data-body-id={bodyId}
@@ -303,6 +304,13 @@ describe('CountryPanel', () => {
     expect(momentList.getAttribute('data-can-edit')).toBe('true');
     moments = list([{ id: 'm1' }]);
     expect(open().ticket.querySelector('[data-moment-list]')).not.toBeNull();
+  });
+
+  // 1 Jan 2027, the user's decision: a bucket list tick is the map owner's alone to change
+  it('lets its moments change a bucket list tick only for the map’s owner', () => {
+    const ticks = (props) => open({ visit: { status: 'VISITED' }, canEdit: true, mapId: 'map-1', ...props }).ticket.querySelector('[data-moment-list]').getAttribute('data-can-edit-ticks');
+    expect(ticks({})).toBe('false');
+    expect(ticks({ canEditTicks: true })).toBe('true');
   });
 
   // 15 Dec 2026, the user's wishes: twice the room above the moments, then "the gap between these

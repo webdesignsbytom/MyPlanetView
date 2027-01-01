@@ -89,8 +89,14 @@ vi.mock('../../src/services/s3/s3private.js', async (importOriginal) => {
 vi.mock('../../src/services/email/emailHandler.js', () => {
   // `options` carries an email's headers (List-Unsubscribe on "On this day"). Memory emails
   // stand in for Resend's quota too: with `globalThis.__memoryQuotaLeft` a number, that many
-  // more go, then each answers daily_quota_exceeded through its `report`, as Resend would.
+  // more go, then each answers daily_quota_exceeded through its `report`, as Resend would. And for
+  // Resend being down: every email to an address in the Set `globalThis.__failEmailsTo` fails
+  // (application_error through its `report`), whatever its kind.
   const record = (kind) => async (to, subject, template, context, options) => {
+    if (globalThis.__failEmailsTo?.has(to)) {
+      if (options?.report) options.report.error = 'application_error';
+      return false;
+    }
     if (kind === 'memory' && typeof globalThis.__memoryQuotaLeft === 'number') {
       if (globalThis.__memoryQuotaLeft <= 0) {
         if (options?.report) options.report.error = 'daily_quota_exceeded';
@@ -178,12 +184,13 @@ vi.mock('../../src/services/stream/streamApi.js', () => {
 // holds its orders by our id (`external_id`), every call made (`calls`), and switches a test
 // flips: `refuseAddress` (a quote's 400 with Printful's words), `keepDraft` (an order left a
 // draft, as when the wallet can't pay), `failCreate` (the order call fails), `inProduction`
-// (cancelling refused). `__fakePrintfulReset()` empties it.
+// (cancelling refused), `failFind` (Printful can't be asked about an order), `onCreate` (run
+// while an order is being made, before it's answered). `__fakePrintfulReset()` empties it.
 vi.hoisted(() => {
   globalThis.__fakePrintfulReset = () => {
     // Printful's order ids never repeat, as the real ones don't (ours are unique)
     const next = globalThis.__fakePrintful?.next ?? 5000 + Math.floor(Math.random() * 1e6) * 100;
-    globalThis.__fakePrintful = { orders: new Map(), calls: [], next, refuseAddress: null, keepDraft: false, failCreate: null, inProduction: false };
+    globalThis.__fakePrintful = { orders: new Map(), calls: [], next, refuseAddress: null, keepDraft: false, failCreate: null, inProduction: false, failFind: null, onCreate: null };
   };
   if (!globalThis.__fakePrintful) globalThis.__fakePrintfulReset();
 });
@@ -219,6 +226,7 @@ vi.mock('../../src/services/shop/printfulApi.js', () => {
     },
     findOrder: async (externalId) => {
       call('findOrder', { externalId });
+      if (pf().failFind) throw new PrintfulError(pf().failFind, 503);
       const order = pf().orders.get(externalId);
       return order ? { id: order.id, status: order.status } : null;
     },
@@ -228,6 +236,7 @@ vi.mock('../../src/services/shop/printfulApi.js', () => {
       if (pf().orders.has(body.external_id)) throw new PrintfulError('External ID already exists', 400);
       const order = { id: String(pf().next++), status: !confirm || pf().keepDraft ? 'draft' : 'pending', confirmed: confirm, body };
       pf().orders.set(body.external_id, order);
+      if (pf().onCreate) await pf().onCreate(body);
       if (confirm && order.status === 'draft') throw new PrintfulError(`Printful kept order ${order.id} as a draft`, 402);
       return { id: order.id, status: order.status };
     },

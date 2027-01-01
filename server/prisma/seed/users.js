@@ -21,6 +21,10 @@ export const seedAccounts = [
   // The Economy traveller (29 Dec 2026, the user's wish): a free map filled to the plan's limits,
   // 15 countries of 30 photos each (economyTraveller.js). After Sam, so the first FREE is still Sam
   { role: 'USER', email: 'economy@gmail.com', password: '12345678', name: 'Ella Brooks', plan: 'FREE' },
+  // The tester (1 Jan 2027, the user's wish): a blank Economy account for the browser test run
+  // (docs/launch/LOCAL-BROWSER-TESTS.md). Verified like the others, but no other seed file names
+  // it, so it has no map and its first sign-in starts at the welcome steps. Last, after the others.
+  { role: 'USER', email: 'tester@gmail.com', password: '12345678', name: 'Riley Morgan', plan: 'FREE' },
 ];
 
 /** The seeded account on a plan (the first one, for FREE: the demo couple's USER). */

@@ -112,10 +112,10 @@ function ThingWords({ title, line, icon, done = false }) {
 /**
  * The map's bucket list (10 Dec 2026, the user's wish; docs/API.md "Bucket list"), a map panel:
  * how far it is and its next badge, the things still to do in the list's order, each ticked off
- * here by the map's editors (`canEdit`; BucketTickDialog, its own form: the story, when, the
+ * here by the map's owner alone (`canEdit`; 1 Jan 2027, the user's decision; BucketTickDialog, its own form: the story, when, the
  * trip, who, photos, where and a pin on the exact spot), then the things done, each opening its card
  * (BucketDoneDialog: its photos, "Share a picture", change it, take it off). Each has small round
- * buttons on its right for the editors (15 Dec 2026, the user's wish: "a tick and bin icons on
+ * buttons on its right for the owner (15 Dec 2026, the user's wish: "a tick and bin icons on
  * them to complete or delete. deleting should have a are you sure modal pop up over the top"): a
  * thing to do its tick and its bin, a thing done its bin, which asks first (ConfirmModal, in the
  * middle of the screen) and deletes it from the list (a done one's tick with it, its photos

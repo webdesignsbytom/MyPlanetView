@@ -18,6 +18,25 @@ export const CRON_STALE_MS = 26 * HOUR_MS;
 /** The audit log's action for a job's run ("cron:emails"). */
 export const cronAction = (job) => `cron:${job}`;
 
+/** The cron_cursor key that notes when a job last ran ("ran:emails"; domain/cronCursors.js). */
+export const cronRanKey = (job) => `ran:${job}`;
+
+/**
+ * GET /health/daily-jobs, for a second uptime monitor (1 Jan 2027, the bug hunt: a job that
+ * didn't run at all told nobody; a missing CRON_SECRET stops both). `ranAt`: `{ [job]: Date }`,
+ * each job's last recorded run. -> `{ ok, jobs: { cleanup: 'ok' | 'late', emails: … } }`: `ok`
+ * false when either hasn't run in CRON_STALE_MS, or never has. No times, as it's public.
+ */
+export function dailyJobsHealth(ranAt = {}, now = new Date()) {
+  const jobs = Object.fromEntries(
+    CRON_JOB_IDS.map((job) => {
+      const at = ranAt[job] ? new Date(ranAt[job]).getTime() : NaN;
+      return [job, Number.isFinite(at) && now.getTime() - at <= CRON_STALE_MS ? 'ok' : 'late'];
+    })
+  );
+  return { ok: Object.values(jobs).every((state) => state === 'ok'), jobs };
+}
+
 // The clean-up's purges (controllers/mediaGeneric.js), in words
 const PURGE_LABELS = Object.freeze({
   expiredRateLimits: 'Finished rate-limit windows',
@@ -58,7 +77,7 @@ export function cleanupProblems(purged, { uploadsFailed = false } = {}) {
  * failed; left out, not counted), "Welcome home" (`tripShare`, null when it failed) and "On this
  * day" (`onThisDay`, null when it failed). Resend's quota reached is a problem: sign-up and
  * password emails fail until it resets. Not everyone sent theirs (the day's limit or the time
- * ran out) is a warning.
+ * ran out, trial reminders included since they have a time limit: 1 Jan 2027) is a warning.
  */
 export function emailRunProblems({ trials, tripShare, deals, onThisDay }) {
   const problems = [];
@@ -71,7 +90,7 @@ export function emailRunProblems({ trials, tripShare, deals, onThisDay }) {
   if (!onThisDay) problems.push('“On this day” emails failed');
   if (trials?.quotaReached || tripShare?.quotaReached || deals?.quotaReached || onThisDay?.quotaReached) {
     problems.push('Resend’s sending quota was reached: sign-up and password emails may fail until it resets');
-  } else if ((tripShare && !tripShare.complete) || (onThisDay && !onThisDay.complete)) {
+  } else if (trials?.complete === false || (tripShare && !tripShare.complete) || (onThisDay && !onThisDay.complete)) {
     warnings.push('Not everyone was sent theirs today: the day’s limit (MEMORY_EMAILS_PER_DAY) or the time ran out');
   }
   return { problems, warnings };

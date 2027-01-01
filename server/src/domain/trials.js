@@ -87,3 +87,13 @@ export async function claimTrialNoticeInDB(trialId, kind, now = new Date()) {
   const { count } = await prisma.planTrial.updateMany({ where, data: kind === 'day' ? { dayNoticeAt: now } : { weekNoticeAt: now } });
   return count === 1;
 }
+
+/**
+ * Give back a claim whose email didn't go (Resend down, or its quota used up), so the next day's
+ * run sends it (1 Jan 2027, the bug hunt: it stayed claimed, and the trial could end and charge
+ * the card with no reminder). Only this run's claim (`now`), never another's.
+ */
+export async function releaseTrialNoticeInDB(trialId, kind, now) {
+  const field = kind === 'day' ? 'dayNoticeAt' : 'weekNoticeAt';
+  await prisma.planTrial.updateMany({ where: { id: trialId, [field]: now }, data: { [field]: null } });
+}

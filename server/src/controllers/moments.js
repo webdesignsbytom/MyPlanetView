@@ -5,7 +5,7 @@ import { DOMAINS, EVENT_MESSAGES, sendDataResponse } from '../utils/responses/re
 import { logEvent } from '../utils/events/logEvent.js';
 import { createMomentEvent } from '../event/travelUtils.js';
 import { clampInt, sanitizeText } from '../utils/sanitize.js';
-import { canEdit, canSeeMoment, canView, momentPhotoScope } from '../utils/access.js';
+import { canEdit, canSeeMoment, canView, isOwner, momentPhotoScope } from '../utils/access.js';
 import { isSubsetOf, isUuid } from '../utils/travelValidation.js';
 import { BUCKET_MOMENT_KIND, isMomentKind } from '../utils/constants/momentKinds.js';
 import {
@@ -277,8 +277,9 @@ export const createMomentHandler = handler(D, 'Create moment', async (req, res) 
   const { map, mapRole, role } = await loadMomentTarget(req, req.params.mapId, tripId);
   if (denyUnless(req, res, D, role, canEdit, EVENT_MESSAGES.mapNotFound)) return undefined;
   if (bucketItemId) {
-    // The list is the map's: ticking it needs an editor of the map (a trip-only editor can't)
-    if (!canEdit(mapRole)) return forbidden(req, res, D);
+    // The list is its owner's: only they tick it off (1 Jan 2027, the user's decision), not the
+    // map's co-owners or editors, nor anyone added to one of its trips
+    if (!isOwner(mapRole)) return forbidden(req, res, D, EVENT_MESSAGES.bucketListOwnerOnly);
     const item = await findBucketItemForTick(bucketItemId);
     if (!item || item.mapId !== map.id) return notFound(req, res, D, EVENT_MESSAGES.bucketItemNotFound);
     if (item.moment) return conflict(req, res, D, EVENT_MESSAGES.bucketItemDone);
@@ -322,6 +323,8 @@ export const updateMomentHandler = handler(D, 'Update moment', async (req, res) 
   const { moment, mapRole, role } = await loadMoment(req, req.params.momentId);
   if (!canSeeMoment(role, moment)) return notFound(req, res, D, EVENT_MESSAGES.momentNotFound);
   if (!canEdit(role)) return forbidden(req, res, D);
+  // A bucket list tick is the list owner's to change, as the list is
+  if (moment.bucketItemId && !isOwner(mapRole)) return forbidden(req, res, D, EVENT_MESSAGES.bucketListOwnerOnly);
   if (!namesAnyField(req.body, MOMENT_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
   const body = req.body || {};
 
@@ -374,9 +377,11 @@ export const updateMomentHandler = handler(D, 'Update moment', async (req, res) 
 });
 
 export const deleteMomentHandler = handler(D, 'Delete moment', async (req, res) => {
-  const { moment, role } = await loadMoment(req, req.params.momentId);
+  const { moment, mapRole, role } = await loadMoment(req, req.params.momentId);
   if (!canSeeMoment(role, moment)) return notFound(req, res, D, EVENT_MESSAGES.momentNotFound);
   if (!canEdit(role)) return forbidden(req, res, D);
+  // Deleting a tick unticks its item: only the list's owner does that
+  if (moment.bucketItemId && !isOwner(mapRole)) return forbidden(req, res, D, EVENT_MESSAGES.bucketListOwnerOnly);
   await deleteMomentInDB(moment.id);
   logEvent(createMomentEvent({ user: req.user, action: 'Delete Success', id: moment.id, detail: `map=${moment.mapId}` }));
   return sendDataResponse(res, 200, { message: 'Moment deleted.' });

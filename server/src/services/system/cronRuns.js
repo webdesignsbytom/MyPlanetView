@@ -5,8 +5,9 @@
 // job's own reply goes out whatever happens here.
 import { createAppEvent } from '../../event/events.js';
 import { DOMAINS } from '../../utils/responses/responses.js';
-import { CRON_JOBS, cronAction, cronRunLevel, cronRunMessage } from '../../utils/cronRuns.js';
+import { CRON_JOBS, cronAction, cronRanKey, cronRunLevel, cronRunMessage } from '../../utils/cronRuns.js';
 import { findAlertRecipients } from '../../domain/admin.js';
+import { saveCronCursor } from '../../domain/cronCursors.js';
 import { sendAlertEmail } from '../email/emailHandler.js';
 import { FRONTEND_ORIGINS } from '../../utils/config.js';
 import { BusinessName, FrontendUrl, LogoUrl } from '../../utils/constants/siteConstants.js';
@@ -61,6 +62,8 @@ async function alertAdmins(job, { problems, summary, startedAt, databaseDown }) 
  * (utils/cronRuns.js), `summary` its totals (numbers and flags), `startedAt` when it began (ms).
  * `databaseDown`: the run found the database unreachable, so the run goes to Vercel's log
  * alone and the alert to the contact address, with no wait on a database that won't answer.
+ * Notes the run's time in cron_cursor too, which GET /health/daily-jobs reads (a run cut off
+ * before it gets here, or never started, leaves none, so the uptime monitor notices).
  */
 export async function recordCronRun({ job, startedAt, problems = [], warnings = [], summary = {}, databaseDown = false }) {
   const outcome = { problems, warnings };
@@ -78,6 +81,11 @@ export async function recordCronRun({ job, startedAt, problems = [], warnings = 
       });
     } catch (err) {
       console.error(`[cron:${job}] run not recorded:`, err);
+    }
+    try {
+      await saveCronCursor(cronRanKey(job), new Date().toISOString());
+    } catch (err) {
+      console.error(`[cron:${job}] run's time not noted:`, err);
     }
   }
   if (!problems.length) return;

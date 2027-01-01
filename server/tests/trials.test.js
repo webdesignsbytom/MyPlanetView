@@ -146,6 +146,9 @@ describe('the reminders before a trial ends', () => {
     expect(trialNoticeWords({ plan: 'REGULAR', endsAt: NOW, kind: 'day', interval: 'YEAR' }).charge).toContain('Business is £47.99 a year');
     expect(trialNoticeWords({ plan: 'REGULAR', endsAt: NOW, kind: 'day' }).subject).toBe('Your Business trial ends tomorrow');
     expect(trialPriceText('PREMIUM', 'YEAR')).toBe('£63.99 a year');
+    // One that failed to send goes the next day, with the days there are then (1 Jan 2027)
+    expect(trialNoticeWords({ plan: 'PREMIUM', endsAt: NOW, kind: 'week', daysLeft: 6 }).subject).toBe('Your First Class trial ends in 6 days');
+    expect(trialNoticeWords({ plan: 'PREMIUM', endsAt: NOW, kind: 'day', daysLeft: 1 }).subject).toBe('Your First Class trial ends tomorrow');
   });
 
   it("names the founding members' price when the trial ends in it", () => {

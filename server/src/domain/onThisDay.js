@@ -77,6 +77,15 @@ export async function claimOnThisDayInDB(userId, { now, sentBefore }) {
   }
 }
 
+/**
+ * Give back the week's claim when its email didn't go (Resend down, or its quota used up), so the
+ * next day's run sends one (1 Jan 2027, the bug hunt: it waited a week). Null, as the week's gap
+ * had passed when it was claimed; only this run's claim (`now`).
+ */
+export async function releaseOnThisDayInDB(userId, now) {
+  await prisma.profile.updateMany({ where: { userId, lastOnThisDayAt: now }, data: { lastOnThisDayAt: null } });
+}
+
 /** A photo's DISPLAY file, for the email's picture (null when the photo or file has gone, the
  * photo has been hidden since, or its map is in the bin). */
 export const findMemoryPhotoKey = async (photoId) =>

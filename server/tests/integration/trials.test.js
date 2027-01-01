@@ -82,6 +82,7 @@ Object.assign(process.env, {
 const { default: Stripe } = await import('stripe');
 const { default: app } = await import('../../src/server.js');
 const { anon, cleanUp, data, defaultMapOf, givePlan, prisma, sentEmails, signUp } = await import('./helpers.js');
+const { sendTrialNotices } = await import('../../src/services/billing/trials.js');
 
 const RUN = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const DAY = 24 * 60 * 60 * 1000;
@@ -421,6 +422,54 @@ describe('the reminders before the first payment', () => {
     expect(trialEmailsTo(paying.user.email)).toHaveLength(0);
     // The paying member has no trial to show either
     expect(data(await paying.agent.get('/api/billing/trial')).trial).toBeNull();
+  });
+
+  const noticesOf = (userId, plan) => prisma.planTrial.findUnique({ where: { userId_plan: { userId, plan } }, select: { weekNoticeAt: true, dayNoticeAt: true } });
+
+  // 1 Jan 2027, the bug hunt: a reminder that didn't go (Resend down) stayed claimed, so the
+  // trial could end and charge the card with none
+  it('one that doesn’t go is sent by the next day’s run, saying the days there are then', async () => {
+    process.env.CRON_SECRET = CRON;
+    const { user } = await inTrial('Trial outage', 'REGULAR', 6.9);
+    globalThis.__failEmailsTo = new Set([user.email]);
+    try {
+      expect((await runEmails()).status).toBe(200);
+    } finally {
+      delete globalThis.__failEmailsTo;
+    }
+    expect(trialEmailsTo(user.email)).toHaveLength(0);
+    expect(await noticesOf(user.id, 'REGULAR')).toEqual({ weekNoticeAt: null, dayNoticeAt: null });
+
+    await moveTo(user.id, 'REGULAR', 5.9);
+    await runEmails();
+    expect(trialEmailsTo(user.email).map((e) => e.subject)).toEqual(['Your Business trial ends in 6 days']);
+    expect((await noticesOf(user.id, 'REGULAR')).weekNoticeAt).not.toBeNull();
+
+    // The day's one too
+    await moveTo(user.id, 'REGULAR', 0.9);
+    globalThis.__failEmailsTo = new Set([user.email]);
+    try {
+      await runEmails();
+    } finally {
+      delete globalThis.__failEmailsTo;
+    }
+    expect((await noticesOf(user.id, 'REGULAR')).dayNoticeAt).toBeNull();
+    await runEmails();
+    expect(trialEmailsTo(user.email).map((e) => e.subject)).toEqual(['Your Business trial ends in 6 days', 'Your Business trial ends tomorrow']);
+  });
+
+  // 1 Jan 2027, the bug hunt: with no time limit, a slow Resend ran the whole daily run past
+  // Vercel's 60 seconds
+  it('stop at their time limit, the rest left unclaimed for the next run', async () => {
+    const { user } = await inTrial('Trial out of time', 'REGULAR', 0.5);
+    const short = await sendTrialNotices({ budgetMs: -1 });
+    expect(short).toMatchObject({ sent: 0, complete: false });
+    expect(trialEmailsTo(user.email)).toHaveLength(0);
+    expect(await noticesOf(user.id, 'REGULAR')).toEqual({ weekNoticeAt: null, dayNoticeAt: null });
+
+    const next = await sendTrialNotices();
+    expect(next.complete).toBe(true);
+    expect(trialEmailsTo(user.email).map((e) => e.subject)).toEqual(['Your Business trial ends tomorrow']);
   });
 });
 

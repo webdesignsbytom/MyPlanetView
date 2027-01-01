@@ -18,7 +18,7 @@ import {
   pickMemory,
   unsubscribeToken,
 } from '../../utils/onThisDay.js';
-import { claimOnThisDayInDB, findOnThisDayCandidates, findOnThisDayMomentCandidates } from '../../domain/onThisDay.js';
+import { claimOnThisDayInDB, findOnThisDayCandidates, findOnThisDayMomentCandidates, releaseOnThisDayInDB } from '../../domain/onThisDay.js';
 import { sendMemoryEmail } from '../email/emailHandler.js';
 import { FRONTEND_ORIGINS } from '../../utils/config.js';
 import { BusinessName, BusinessSiteUrl, BusinessUrl, FrontendUrl, LogoUrl } from '../../utils/constants/siteConstants.js';
@@ -111,9 +111,14 @@ export async function sendOnThisDayEmails({ now = new Date(), budgetMs = ON_THIS
     const email = onThisDayEmail(memory, now);
     const report = {};
     const sent = await sendMemoryEmail(memory.email, email.subject, 'onThisDayEmail', email.context, { headers: email.headers, report });
-    if (sent) totals.sent += 1;
-    else totals.skipped += 1;
-    if (!sent && isQuotaError(report.error)) {
+    if (sent) {
+      totals.sent += 1;
+      continue;
+    }
+    // Not sent: the claim goes back, so tomorrow's run sends one (1 Jan 2027, the bug hunt)
+    totals.skipped += 1;
+    await releaseOnThisDayInDB(userId, now);
+    if (isQuotaError(report.error)) {
       totals.quotaReached = true;
       totals.complete = false;
       break;

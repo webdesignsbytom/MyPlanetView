@@ -32,7 +32,7 @@ const hasOwnPhoto = (traveller) => ['MAP', 'UPLOAD'].includes(traveller?.photo?.
  * can update photo and signature in the travellers details sections from then on": the passport
  * itself offers each only until it's there). Each as the passport shows it, the signature on a
  * strip of the passport's paper, and a button opening the passport's own dialog. `locked`: an
- * unverified address, as the rest of the card.
+ * unverified address: both wait for the email link, as the server does (the details don't).
  */
 function DetailsPassport({ traveller, onEditPhoto, onEditSignature, locked }) {
   const hasPhoto = hasOwnPhoto(traveller);
@@ -80,7 +80,9 @@ function DetailsPassport({ traveller, onEditPhoto, onEditSignature, locked }) {
  * are added and taken off in Settings. `travellers` are the passport's (every traveller on the
  * map); `onSaved(saved, { birthplaceChanged })` hands the saved ones back, so the book shows them
  * (a new birthplace can bring a page, so the page reads the passport again). `locked`: an
- * unverified address, told why it can't save yet. The fields fold away behind "Edit details"
+ * unverified address: the details save all the same (1 Jan 2027, the bug hunt: as in Settings,
+ * setting up a map needs no email link), but the passport photos and signatures wait for it,
+ * with a note saying why. The fields fold away behind "Edit details"
  * (27 Nov 2026, the user's wish: the form was a big block under the book); closed, they're
  * kept, so what was typed is still there when it opens again. `onEditPhoto(traveller)` and
  * `onEditSignature(traveller)`: each traveller's passport photo and signature there too, opening
@@ -147,7 +149,7 @@ function PassportDetailsCard({ mapId, travellers, locked = false, onSaved, onEdi
           </Button>
         </div>
         <form id={fieldsId} hidden={!open} onSubmit={save} noValidate className='grid gap-4' aria-labelledby={headingId} data-passport-details=''>
-          {locked ? <VerifyFirstNote action='change these details' /> : null}
+          {locked && (onEditPhoto || onEditSignature) ? <VerifyFirstNote action='add or change passport photos and signatures' /> : null}
           <div className='grid gap-4'>
             {form.map((traveller, i) => (
               <TravellerFieldset
@@ -170,7 +172,7 @@ function PassportDetailsCard({ mapId, travellers, locked = false, onSaved, onEdi
           </div>
           <InlineAlert>{error}</InlineAlert>
           {saved ? <SavedStamp /> : null}
-          <Button type='submit' busy={busy} disabled={locked}>
+          <Button type='submit' busy={busy}>
             Save details
           </Button>
         </form>

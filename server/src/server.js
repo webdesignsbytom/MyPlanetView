@@ -58,6 +58,8 @@ import { BODY_LIMIT, LARGE_BODY_LIMIT, takesLargeBody } from './utils/bodyLimits
 import { createAppEvent } from './event/events.js';
 import { globalRateLimiter } from './middleware/rateLimit.js';
 import { originCheck } from './middleware/originCheck.js';
+import { findCronCursorTimes } from './domain/cronCursors.js';
+import { CRON_JOB_IDS, cronRanKey, dailyJobsHealth } from './utils/cronRuns.js';
 
 const app = express();
 
@@ -216,12 +218,12 @@ app.get('/', (_req, res) => {
 // Error details go to the logs only, never to the public response.
 const HEALTH_DB_TIMEOUT_MS = 5000;
 
-app.get('/health', async (_req, res) => {
-  res.set('Cache-Control', 'no-store');
+/** `query()`'s answer, or an error once HEALTH_DB_TIMEOUT_MS has passed. */
+async function withinHealthTimeout(query) {
   let timer;
   try {
-    await Promise.race([
-      prisma.$queryRaw`SELECT 1`,
+    return await Promise.race([
+      query(),
       new Promise((_resolve, reject) => {
         timer = setTimeout(
           () => reject(new Error(`timed out after ${HEALTH_DB_TIMEOUT_MS} ms`)),
@@ -229,14 +231,38 @@ app.get('/health', async (_req, res) => {
         );
       }),
     ]);
-    res.json({ ok: true, db: 'ok' });
-  } catch (error) {
-    // Prisma's messages span several lines; squash to one for the logs.
-    const reason = String(error.message).replace(/\s+/g, ' ').trim();
-    console.error('[HEALTH] database check failed:', reason);
-    res.status(503).json({ ok: false, db: 'unreachable' });
   } finally {
     clearTimeout(timer);
+  }
+}
+
+// Prisma's messages span several lines; squash to one for the logs.
+const oneLine = (error) => String(error?.message ?? error).replace(/\s+/g, ' ').trim();
+
+app.get('/health', async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    await withinHealthTimeout(() => prisma.$queryRaw`SELECT 1`);
+    res.json({ ok: true, db: 'ok' });
+  } catch (error) {
+    console.error('[HEALTH] database check failed:', oneLine(error));
+    res.status(503).json({ ok: false, db: 'unreachable' });
+  }
+});
+
+// A second uptime monitor calls this (1 Jan 2027, the bug hunt): it fails (503) when either
+// daily job hasn't run in 26 hours, as a cron that never starts, is refused (CRON_SECRET missing
+// or wrong on Vercel) or is cut off at 60 seconds tells nobody otherwise. Each run notes its time
+// (services/system/cronRuns.js); this reads the two notes by their keys. Says only ok or late.
+app.get('/health/daily-jobs', async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const times = await withinHealthTimeout(() => findCronCursorTimes(CRON_JOB_IDS.map(cronRanKey)));
+    const health = dailyJobsHealth(Object.fromEntries(CRON_JOB_IDS.map((job) => [job, times[cronRanKey(job)]])));
+    res.status(health.ok ? 200 : 503).json(health);
+  } catch (error) {
+    console.error('[HEALTH] daily jobs check failed:', oneLine(error));
+    res.status(503).json({ ok: false, db: 'unreachable' });
   }
 });
 

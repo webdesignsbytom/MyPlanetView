@@ -102,8 +102,8 @@ async function withMapCounts(maps, includeHidden) {
     countPhotosPer('mapId', ids, includeHidden),
     countPerParent('trip', 'mapId', ids),
     // Group trips added to these maps count too (their photos don't: they stay on the
-    // organiser's map)
-    countPerParent('tripMap', 'mapId', ids),
+    // organiser's map), but not one whose own map is in the bin: it's off these maps too
+    countPerParent('tripMap', 'mapId', ids, { trip: { map: LIVE_MAP } }),
   ]);
   return maps.map((m) => ({
     ...m,
@@ -592,7 +592,8 @@ export const findOwnedMapsWithMembers = (userId, { binned = false } = {}) =>
 /**
  * Make `toUserId` a map's owner, in one transaction: their member row goes, the map
  * stops being anyone's default (the new owner has their own), `graceUntil` is set (or
- * cleared), and with `keepOldOwnerAsEditor` the old owner becomes an EDITOR member.
+ * cleared), the old owner's choice to keep it on their plan (`upgradedAt`) goes, and with
+ * `keepOldOwnerAsEditor` the old owner becomes an EDITOR member.
  * -> `{ fromUserId, wasDefault }`, or null when the map doesn't exist
  */
 export const transferMapInDB = ({ mapId, toUserId, keepOldOwnerAsEditor = false, graceUntil = null }) =>
@@ -601,10 +602,13 @@ export const transferMapInDB = ({ mapId, toUserId, keepOldOwnerAsEditor = false,
     if (!map) return null;
     const before = await tx.mapMember.findUnique({ where: { mapId_userId: { mapId, userId: toUserId } }, select: { role: true } });
     await tx.mapMember.deleteMany({ where: { mapId, userId: toUserId } });
-    // isDefault and defaultForOwnerId change together (the travel_map_default_owner CHECK)
+    // isDefault and defaultForOwnerId change together (the travel_map_default_owner CHECK).
+    // The old owner's "on my plan" choice isn't the new owner's: kept, the map would jump
+    // ahead of the new owner's own maps once its grace is over (utils/mapSlots.js; the bug
+    // hunt, 1 Jan 2027)
     await tx.travelMap.update({
       where: { id: mapId },
-      data: { ownerId: toUserId, isDefault: false, defaultForOwnerId: null, graceUntil },
+      data: { ownerId: toUserId, isDefault: false, defaultForOwnerId: null, graceUntil, ...(map.ownerId !== toUserId ? { upgradedAt: null } : {}) },
     });
     if (keepOldOwnerAsEditor && map.ownerId !== toUserId) {
       // Handed to a co-owner, the two swap places when the old owner is one of the travellers

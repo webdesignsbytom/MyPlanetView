@@ -211,4 +211,24 @@ describe('"Welcome home" emails', () => {
     const file = data(await traveller.agent.get('/api/users/export'));
     expect(file.account.emails).toMatchObject({ onThisDay: true, tripShare: false, offers: false });
   });
+
+  // 1 Jan 2027, the bug hunt: an email that didn't go (Resend down) kept its trips claimed, so it
+  // never came
+  it('one that doesn’t go is sent by the next day’s run', async () => {
+    const away = await signUp('WelcomeOutage');
+    const awayMap = await defaultMapOf(away.agent);
+    const lisbon = await tripOn(away, awayMap.id, { title: 'Lisbon', startDate: '2032-03-05', endDate: '2032-03-09' });
+    globalThis.__failEmailsTo = new Set([away.email]);
+    try {
+      await sendTripShareEmails({ now: new Date('2032-03-10T08:00:00Z') });
+    } finally {
+      delete globalThis.__failEmailsTo;
+    }
+    expect(welcomesTo(away.email)).toHaveLength(0);
+    expect(await sentAt(lisbon.id)).toBeNull();
+
+    await sendTripShareEmails({ now: new Date('2032-03-11T08:00:00Z') });
+    expect(welcomesTo(away.email).map((e) => e.subject)).toEqual(['Welcome home from Lisbon']);
+    expect(await sentAt(lisbon.id)).not.toBeNull();
+  });
 });

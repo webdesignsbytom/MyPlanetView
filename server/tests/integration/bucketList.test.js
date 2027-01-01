@@ -1,6 +1,6 @@
 // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish): a map's own list
-// of things to do, written and reordered by its editors, read by everyone on the map, each
-// ticked off by a moment of the kind BUCKET_LIST, with its badges.
+// of things to do, written, reordered and ticked off by its owner alone (1 Jan 2027), read by
+// everyone on the map, each ticked off by a moment of the kind BUCKET_LIST, with its badges.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { anon, cleanUp, data, defaultMapOf, prisma, signUp, uploadPhoto } from './helpers.js';
 
@@ -62,7 +62,7 @@ describe('the bucket list', () => {
     expect((await add(owner, { title: 'Somewhere', landmarkId: '00000000-0000-4000-8000-000000000000' })).status).toBe(400);
   });
 
-  it('shows the list to everyone on the map; only editors write; no one else sees it', async () => {
+  it('shows the list to everyone on the map; only its owner writes; no one else sees it', async () => {
     expect((await listOf(viewer)).items).toHaveLength(3);
     expect((await listOf(viewer)).map.canEdit).toBe(false);
     expect((await add(viewer, { title: 'Mine' })).status).toBe(403);
@@ -128,7 +128,7 @@ describe('the bucket list', () => {
     expect(data(await anon().get(`/api/shared/${shareCode}/photos/${photo.id}`)).photo.bucketItems).toEqual([{ id: dolphins.id, title: 'Swim with dolphins' }]);
   });
 
-  it('ticks a thing off once, and only for the map’s editors', async () => {
+  it('ticks a thing off once, and only for the map’s owner', async () => {
     const dolphins = (await listOf(owner)).items.find((i) => i.title === 'Swim with dolphins');
     expect((await tick(owner, dolphins.id)).status).toBe(409);
     const lights = (await listOf(owner)).items.find((i) => i.title === 'See the Northern Lights');
@@ -221,5 +221,71 @@ describe('the bucket list', () => {
     const exported = data(await owner.agent.get(`/api/users/export/maps/${map.id}`)).map;
     expect(exported.bucketList.map((b) => b.title)).toContain('Swim with wild dolphins');
     expect(exported.bucketList.every((b) => b.done === Boolean(b.momentId))).toBe(true);
+  });
+});
+
+// 1 Jan 2027, the user's decision: the list is its owner's alone. The map's co-owners and editors
+// read it without changing it, and someone added to one of its trips can't untick a thing by
+// deleting a tick put on that trip (the bug hunt: they could).
+describe('only the map’s owner changes the bucket list', () => {
+  let owner;
+  let coOwner;
+  let editor;
+  let tripEditor;
+  let map;
+  let trip;
+  let item;
+  let ticked;
+  const url = (rest = '') => `/api/maps/${map.id}/bucket-list${rest}`;
+  const tickOnTrip = (who, itemId) =>
+    who.agent.post(`/api/maps/${map.id}/moments`).send({ bucketItemId: itemId, tripId: trip.id, countryCode: 'EG', happenedOn: '2021-03-02' });
+
+  beforeAll(async () => {
+    [owner, coOwner, editor, tripEditor] = await Promise.all([signUp('ListOwner'), signUp('ListCoOwner'), signUp('ListEditor'), signUp('ListTripEditor')]);
+    map = data(await owner.agent.post('/api/maps').send({ name: 'Our list', groupType: 'COUPLE', travellers: [{ name: 'Me' }, { name: 'Partner' }] })).map;
+    const partner = data(await owner.agent.get(`/api/maps/${map.id}`)).map.travellers.find((t) => t.name === 'Partner');
+    expect((await owner.agent.post(`/api/maps/${map.id}/members`).send({ email: coOwner.email, role: 'CO_OWNER', travellerId: partner.id })).status).toBe(201);
+    expect((await owner.agent.post(`/api/maps/${map.id}/members`).send({ email: editor.email, role: 'EDITOR' })).status).toBe(201);
+    trip = data(await owner.agent.post(`/api/maps/${map.id}/trips`).send({ title: 'Cairo', startDate: '2021-03-01', endDate: '2021-03-05' })).trip;
+    expect((await owner.agent.post(`/api/trips/${trip.id}/members`).send({ email: tripEditor.email, role: 'EDITOR' })).status).toBe(201);
+    item = data(await owner.agent.post(url()).send({ title: 'See the pyramids', countryCode: 'EG' })).item;
+    const nile = data(await owner.agent.post(url()).send({ title: 'Sail the Nile', countryCode: 'EG' })).item;
+    // The owner ticks one off, on the trip
+    const res = await tickOnTrip(owner, nile.id);
+    expect(res.status).toBe(201);
+    ticked = { itemId: nile.id, momentId: data(res).moment.id };
+  });
+
+  it('lets the co-owner and an editor read it, never write it', async () => {
+    expect(data(await owner.agent.get(url())).map.canEdit).toBe(true);
+    for (const who of [coOwner, editor]) {
+      const list = data(await who.agent.get(url()));
+      expect(list.map.canEdit).toBe(false);
+      expect(list.items).toHaveLength(2);
+      const added = await who.agent.post(url()).send({ title: 'Mine' });
+      expect(added.status).toBe(403);
+      expect(added.body.message).toBe("Only the map's owner can change its bucket list.");
+      expect((await who.agent.patch(url(`/${item.id}`)).send({ title: 'Changed' })).status).toBe(403);
+      expect((await who.agent.put(url('/order')).send({ itemIds: [ticked.itemId, item.id] })).status).toBe(403);
+      expect((await who.agent.delete(url(`/${item.id}`))).status).toBe(403);
+    }
+    expect(data(await owner.agent.get(url())).items.map((i) => i.title)).toEqual(['See the pyramids', 'Sail the Nile']);
+  });
+
+  it('lets no one else tick a thing off, change a tick or take one off, a trip-only editor included', async () => {
+    for (const who of [coOwner, editor, tripEditor]) {
+      expect((await tickOnTrip(who, item.id)).status).toBe(403);
+      expect((await who.agent.patch(`/api/moments/${ticked.momentId}`).send({ hidden: true })).status).toBe(403);
+      expect((await who.agent.delete(`/api/moments/${ticked.momentId}`)).status).toBe(403);
+    }
+    const { items } = data(await owner.agent.get(url()));
+    expect(items.map((i) => [i.title, i.done])).toEqual([['See the pyramids', false], ['Sail the Nile', true]]);
+    // Their own moments on the trip stay theirs to change
+    const own = await tripEditor.agent.post(`/api/maps/${map.id}/moments`).send({ kind: 'SAW_OR_DID', title: 'A felucca ride', tripId: trip.id, countryCode: 'EG' });
+    expect(own.status).toBe(201);
+    expect((await tripEditor.agent.delete(`/api/moments/${data(own).moment.id}`)).status).toBe(200);
+    // The owner takes the tick off
+    expect((await owner.agent.delete(`/api/moments/${ticked.momentId}`)).status).toBe(200);
+    expect(data(await owner.agent.get(url())).items.every((i) => !i.done)).toBe(true);
   });
 });

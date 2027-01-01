@@ -83,4 +83,20 @@ describe('counts in map and trip lists', () => {
     expect(asEditor.role).toBe('EDITOR');
     expect(asEditor.trips.find((t) => t.id === trip.id)).toMatchObject({ photoCount: 2 });
   });
+
+  // The bug hunt (1 Jan 2027): "Your maps" still counted a group trip whose own map was in the
+  // bin, though the map itself no longer showed it
+  it('leaves out a group trip added to the map once its own map is in the bin', async () => {
+    const friend = await signUp('CountFriend', { verified: true });
+    const theirs = data(await friend.agent.post('/api/maps').send({ name: 'Friend map', groupType: 'SOLO', travellers: [{ name: 'Me' }] })).map;
+    const group = data(await friend.agent.post(`/api/maps/${theirs.id}/trips`).send({ startDate: '2020-05-01', endDate: '2020-05-03', title: 'Group trip' })).trip;
+    expect((await friend.agent.post(`/api/trips/${group.id}/members`).send({ email: owner.email, role: 'VIEWER' })).status).toBe(201);
+    expect((await owner.agent.post(`/api/trips/${group.id}/maps`).send({ mapId: map.id })).status).toBe(201);
+    expect((await listedMap(owner)).counts.trips).toBe(2);
+
+    expect((await friend.agent.delete(`/api/maps/${theirs.id}`)).status).toBe(200);
+    expect((await listedMap(owner)).counts.trips).toBe(1);
+    // As the map's own stats count them
+    expect(data(await owner.agent.get(`/api/maps/${map.id}/stats`)).stats.trips).toBe(1);
+  });
 });

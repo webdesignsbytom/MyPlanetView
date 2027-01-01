@@ -33,6 +33,8 @@ const PUBLIC = new Set([
   // Is it up
   'GET /',
   'GET /health',
+  // The second uptime monitor's: whether the daily jobs have run (ok or late, no times)
+  'GET /health/daily-jobs',
   'GET /api/media-services/ping',
   // The contact form, open to visitors, with its image
   'POST /api/contact/create-new-contact-form',

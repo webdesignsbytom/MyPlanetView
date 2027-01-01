@@ -2573,9 +2573,11 @@ model StripeEvent {
   @@map("stripe_event")
 }
 
-// Where a daily job working through a long outside list stopped, so its next run carries on
-// from there: the Mux clean-up's place in Mux's list of videos (job `stream-orphans`,
-// services/stream/videos.js; 1 Jan 2027). `cursor` null: from the top.
+// The daily jobs' notes that must outlast the audit log's 90 days (1 Jan 2027): where a job
+// working through a long outside list stopped, so its next run carries on from there (the Mux
+// clean-up's place in Mux's list of videos, job `stream-orphans`, services/stream/videos.js;
+// `cursor` null: from the top); the year a yearly reminder was last emailed (`reminder:<key>`);
+// and each daily job's last run (`ran:<job>`, its `updatedAt`, for GET /health/daily-jobs).
 model CronCursor {
   job       String   @id
   cursor    String?

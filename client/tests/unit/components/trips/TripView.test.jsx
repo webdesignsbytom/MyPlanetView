@@ -209,6 +209,15 @@ describe('TripMoments', () => {
     expect(typeof props.form.onAddTraveller).toBe('function');
   });
 
+  // 1 Jan 2027, the user's decision: a bucket list tick is the map owner's alone to change
+  it('lets its moments change a bucket list tick only for the map’s owner', () => {
+    for (const [role, owns] of [['OWNER', true], ['CO_OWNER', false], ['EDITOR', false]]) {
+      const { unmount } = render(<TripMoments trip={{ ...TRIP, role }} canEdit onTripChange={() => {}} />);
+      expect(MomentList.mock.lastCall[0].canEditTicks).toBe(owns);
+      unmount();
+    }
+  });
+
   it('shows a share link’s moments, read only', () => {
     render(<TripMoments trip={TRIP} canEdit shareCode='ABCD' onTripChange={() => {}} />);
     expect(useMomentPage).toHaveBeenCalledWith({ shareCode: 'ABCD' });

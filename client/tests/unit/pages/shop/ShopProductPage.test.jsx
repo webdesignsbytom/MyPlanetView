@@ -188,6 +188,34 @@ describe('ShopProductPage', () => {
     expect(presignShopPrintFile).toHaveBeenCalledTimes(1);
   });
 
+  // 1 Jan 2027, the bug hunt: left open for hours, the page kept sending the same old picture
+  it('makes and uploads the print file again when the server says it’s too old, then keeps the new one', async () => {
+    withPhoto(photoOf(6000, 9000));
+    presignShopPrintFile
+      .mockResolvedValueOnce({ key: 'myplanetview/shop/user-1/print-old.jpg', upload: { url: 'https://bucket.test/put' } })
+      .mockResolvedValueOnce({ key: 'myplanetview/shop/user-1/print-new.jpg', upload: { url: 'https://bucket.test/put' } });
+    quoteShopOrder
+      .mockRejectedValueOnce(Object.assign(new Error('x'), { friendlyMessage: 'That picture was made a while ago. Please make it again.', response: { status: 400, data: { field: 'printFileKey' } } }))
+      .mockResolvedValue({ quote: { unitPence: 1999, itemsPence: 1999, postagePence: 517, totalPence: 2516, currency: 'gbp' } });
+    open();
+    await waitFor(() => expect(document.querySelector('[data-shop-order]')).toBeTruthy());
+    type('[autocomplete="shipping name"]', 'Gran');
+    type('[autocomplete="shipping address-line1"]', '12 Harbour Row');
+    type('[autocomplete="shipping address-level2"]', 'Whitby');
+    fireEvent.change(screen.getByLabelText(/^Country/), { target: { value: 'GB' } });
+    fireEvent.click(screen.getByText('See the price'));
+    await waitFor(() => expect(document.querySelector('[data-shop-total]')).toBeTruthy());
+    expect(makePrintFile).toHaveBeenCalledTimes(2);
+    expect(quoteShopOrder.mock.calls.map(([body]) => body.printFileKey)).toEqual(['myplanetview/shop/user-1/print-old.jpg', 'myplanetview/shop/user-1/print-new.jpg']);
+
+    // Priced again: the new one, not made a third time
+    type('[autocomplete="shipping address-level2"]', 'Scarborough');
+    fireEvent.click(screen.getByText('See the price'));
+    await waitFor(() => expect(quoteShopOrder).toHaveBeenCalledTimes(3));
+    expect(quoteShopOrder.mock.calls[2][0].printFileKey).toBe('myplanetview/shop/user-1/print-new.jpg');
+    expect(makePrintFile).toHaveBeenCalledTimes(2);
+  });
+
   it('says no payment was taken, back from a cancelled Checkout', async () => {
     open('poster', { at: '/shop/poster?cancelled=1' });
     expect(await screen.findByText(/No payment was taken/)).toBeTruthy();

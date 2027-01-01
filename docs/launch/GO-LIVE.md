@@ -34,50 +34,51 @@ In order, one task a line; a task with several steps links to the doc that has t
 12. Resend's webhook (mailboxes, Resend account, domain and `EMAIL_FROM` done 26 Dec 2026): once the webhook code is live on Vercel, add a webhook in Resend to `https://api.myplanetview.me/api/emails/resend-webhook` with the `email.bounced` and `email.complained` events, and its signing secret as `RESEND_WEBHOOK_SECRET` in Vercel and the live env file (docs/API.md "Bounces").
 13. Stripe, live: a new Stripe account for the company (the user, 26 Dec 2026), then its products and prices (founding and other currencies included), the webhook and its events (to `https://api.myplanetview.me/api/billing/webhook`; its signing secret as `STRIPE_WEBHOOK_SECRET` in Vercel and the live env file, then redeploy: until then the live API turns Stripe's messages away as "Invalid webhook signature"), the customer portal (with cancelling turned on: the account page's Economy ticket opens Stripe's cancel page), renewal reminders, failed payments ending in a cancel (LAUNCH-CHECKLIST section 3).
 14. Mux (videos): both environments are made and the dev one's token and signing key are set (25 Dec 2026). Left: the production environment's access token and signing key, in the live env file and Vercel; then, once the Mux code is live on Vercel, the production webhook (Settings, Webhooks, to `<live API>/api/videos/stream-webhook`) and its signing secret as `MUX_WEBHOOK_SECRET`; a card on the Mux account before launch (LAUNCH-CHECKLIST section 3).
-15. Billing alerts on Vercel, Cloudflare (R2), Mux and Resend, so a spike in use, or abuse, doesn't surprise you on the bill.
+15. Printful's webhook (the print shop; not set up yet, as the shop was only tried locally): once the shop's code is live on Vercel, with `PRINTFUL_API_KEY`, `PRINTFUL_STORE_ID` and `PRINTFUL_WEBHOOK_TOKEN` (a random string of your own) in Vercel and the live env file, run `DOTENV_CONFIG_PATH=.env.production npm run shop:webhook -- https://api.myplanetview.me` in `server/`, then `DOTENV_CONFIG_PATH=.env.production npm run shop:webhook -- --status` to see what Printful has. It tells the site when an order is posted, fails, is cancelled, is put on hold or its parcel comes back. Without it, buyers never get the "on its way" email, orders stay "with the printer" for good, and the admins hear nothing about failed, held or returned ones (docs/API.md "The print shop").
+16. Billing alerts on Vercel, Cloudflare (R2), Mux and Resend, so a spike in use, or abuse, doesn't surprise you on the bill.
 
 ### Filling production
-16. Update the database, load the countries and landmarks, then add your account and the special accounts (LAUNCH-CHECKLIST section 3).
-17. Upload the posters and photos to the public bucket (`npm run media:upload`; LAUNCH-CHECKLIST section 2). Both buckets' CORS is done (26 Dec 2026).
-18. Check your own admin account is verified and active, so the daily jobs' failure emails reach you. Then set up two-step sign-in on it (the account page, "Two-step sign-in") and keep its backup codes somewhere other than your phone: the admin pages need it (31 Dec 2026). Every other staff account does the same before it opens the admin pages.
+17. Update the database, load the countries and landmarks, then add your account and the special accounts (LAUNCH-CHECKLIST section 3).
+18. Upload the posters and photos to the public bucket (`npm run media:upload`; LAUNCH-CHECKLIST section 2). Both buckets' CORS is done (26 Dec 2026).
+19. Check your own admin account is verified and active, so the daily jobs' failure emails reach you. Then set up two-step sign-in on it (the account page, "Two-step sign-in") and keep its backup codes somewhere other than your phone: the admin pages need it (31 Dec 2026). Every other staff account does the same before it opens the admin pages.
 
 ### Build and host
-19. Build the site and upload all of `client/dist/`, `.htaccess` included (LAUNCH-CHECKLIST section 4).
-20. Check every subdomain opens over https.
-21. Run `npm run check:seo -- --live https://myplanetview.me` until it passes.
-22. Uptime alerts: a free monitor (UptimeRobot or similar) on `https://myplanetview.me` and `https://api.myplanetview.me/health` (it checks the database too), emailing you when either goes down.
+20. Build the site and upload all of `client/dist/`, `.htaccess` included (LAUNCH-CHECKLIST section 4).
+21. Check every subdomain opens over https.
+22. Run `npm run check:seo -- --live https://myplanetview.me` until it passes.
+23. Uptime alerts: a free monitor (UptimeRobot or similar) on `https://myplanetview.me` and `https://api.myplanetview.me/health` (it checks the database too), emailing you when either goes down. Then, the day after going live, once the 04:00 clean-up and the 08:00 emails have each run once, add one more on `https://api.myplanetview.me/health/daily-jobs`: it fails when either daily job hasn't run for 26 hours, for example if Vercel's cron stops or `CRON_SECRET` is missing or wrong on Vercel, which otherwise tells nobody (docs/API.md "Health checks"). Added sooner, it shows as down until both jobs have run.
 
 ### Try it for real
-23. Try everything on real phones and computers, signed out, as a new account and in portrait (LAUNCH-CHECKLIST section 5).
-24. Check one of each email arrives: verification, password reset, share invite and contact form.
-25. Upload one video by hand and tell Claude which upload address it used; then one from an iPhone and one from an Android phone.
-26. Bring in a real Polarsteps download on `/import`.
-27. R2 for real: an upload of the wrong size is refused, deleting many files at once works, and copying travels to another map works.
-28. Run Lighthouse on mobile on each public page.
+24. Try everything on real phones and computers, signed out, as a new account and in portrait (LAUNCH-CHECKLIST section 5).
+25. Check one of each email arrives: verification, password reset, share invite and contact form.
+26. Upload one video by hand and tell Claude which upload address it used; then one from an iPhone and one from an Android phone.
+27. Bring in a real Polarsteps download on `/import`.
+28. R2 for real: an upload of the wrong size is refused, deleting many files at once works, and copying travels to another map works.
+29. Run Lighthouse on mobile on each public page.
 
 ### Payments live
-29. Swap in Stripe's live keys and do one full round live: pay, add an extra map, switch to yearly, cancel, and "Cancel and refund" on the account page (the money back, Economy at once). In test mode first, a friend's trial running out into a paid month, so the inviter's month of credit goes through Stripe's customer balance (14 days later, from the daily clean-up).
+30. Swap in Stripe's live keys and do one full round live: pay, add an extra map, switch to yearly, cancel, and "Cancel and refund" on the account page (the money back, Economy at once). In test mode first, a friend's trial running out into a paid month, so the inviter's month of credit goes through Stripe's customer balance (14 days later, from the daily clean-up).
     - Before that round, in the live Stripe account (28 Dec 2026, the user's wishes): **Settings → Branding**: icon `client/public/brand/logo.png` (leave the wide Logo empty, or it replaces the stamp and name), brand colour `#04295b` (the site's navy: the payment page's left side), accent colour `#742015` (the main buttons' burgundy: Stripe's Pay button), and a serif font if one's offered. And **Settings → Billing → Customer portal**: turn off pausing a subscription (the site counts a paused plan as Economy anyway). And **Settings → Customer emails**: turn on "Refunds", so someone who presses "Cancel and refund" gets Stripe's receipt for it.
 
 ### Measurement
-30. GA4, after launch (the rest was set up 26 Dec 2026; LAUNCH-CHECKLIST section 6):
+31. GA4, after launch (the rest was set up 26 Dec 2026; LAUNCH-CHECKLIST section 6):
    - Do the Realtime check, then set the Internal Traffic filter to Active.
    - Mark `sign_up`, `start_trial` and `purchase` as key events once each has happened.
    - Link Search Console under Product links (it's verified).
-31. Once the site is uploaded, submit `https://myplanetview.me/sitemap.xml` in Google Search Console and Bing Webmaster Tools. Both are verified (26 Dec 2026) by DNS records in Cloudflare: Google's TXT on the root and Bing's CNAME `d4c850b7…` to `verify.bing.com`. Keep both records. The day's other checks (crawlers let in, the live pages' SEO check) are in [seo/NEXT-STEPS.md](../seo/NEXT-STEPS.md) section 2, and the first weeks' in section 3.
-32. Once live, send every page to IndexNow once: `npm run indexnow -- --all`.
-33. Record a launch-day baseline: indexed pages, Lighthouse scores, brand searches. If the launch falls inside Google's January 2027 core update, take it once the update ends.
+32. Once the site is uploaded, submit `https://myplanetview.me/sitemap.xml` in Google Search Console and Bing Webmaster Tools. Both are verified (26 Dec 2026) by DNS records in Cloudflare: Google's TXT on the root and Bing's CNAME `d4c850b7…` to `verify.bing.com`. Keep both records. The day's other checks (crawlers let in, the live pages' SEO check) are in [seo/NEXT-STEPS.md](../seo/NEXT-STEPS.md) section 2, and the first weeks' in section 3.
+33. Once live, send every page to IndexNow once: `npm run indexnow -- --all`.
+34. Record a launch-day baseline: indexed pages, Lighthouse scores, brand searches. If the launch falls inside Google's January 2027 core update, take it once the update ends.
 
 ### Promo material, around launch (going live about 28 Dec 2026)
-34. Make the promo material: see [launch/PROMO-MATERIAL.md](PROMO-MATERIAL.md). In the same session, take the pictures of the site that the site itself shows (the founding members' card's is a stand-in until then): see [design/SITE-PICTURES.md](../design/SITE-PICTURES.md).
-35. Make the first 30 videos: see [launch/LAUNCH-VIDEOS.md](LAUNCH-VIDEOS.md).
-36. Submit to BetaList as soon as the words and a screenshot are ready: its free queue takes weeks, so the listing comes after launch.
-37. Contact creator wave 1 in the first week after launch (PROMO-MATERIAL section 8), and link each creator's own account on their code (the admin's promo codes page, "Creator's account").
-38. Once the site is live on its domain, apply to the affiliate partners and import their offers: see [adverts/ADS-AND-AFFILIATES.md](../adverts/ADS-AND-AFFILIATES.md). Affiliates fill the gallery's ad space until an advertiser books it (decided 19 Dec 2026). Card views are counted and shown on the admin's Ad Analytics page.
-39. When the beta group's first quotes go into `MEMBER_QUOTES` (`client/src/utils/data/membersSayData.js`), add a line under "What members say" saying they're friends and family who tested the site on free accounts, or a card's "First Class member" reads as someone who pays.
+35. Make the promo material: see [launch/PROMO-MATERIAL.md](PROMO-MATERIAL.md). In the same session, take the pictures of the site that the site itself shows (the founding members' card's is a stand-in until then): see [design/SITE-PICTURES.md](../design/SITE-PICTURES.md).
+36. Make the first 30 videos: see [launch/LAUNCH-VIDEOS.md](LAUNCH-VIDEOS.md).
+37. Submit to BetaList as soon as the words and a screenshot are ready: its free queue takes weeks, so the listing comes after launch.
+38. Contact creator wave 1 in the first week after launch (PROMO-MATERIAL section 8), and link each creator's own account on their code (the admin's promo codes page, "Creator's account").
+39. Once the site is live on its domain, apply to the affiliate partners and import their offers: see [adverts/ADS-AND-AFFILIATES.md](../adverts/ADS-AND-AFFILIATES.md). Affiliates fill the gallery's ad space until an advertiser books it (decided 19 Dec 2026). Card views are counted and shown on the admin's Ad Analytics page.
+40. When the beta group's first quotes go into `MEMBER_QUOTES` (`client/src/utils/data/membersSayData.js`), add a line under "What members say" saying they're friends and family who tested the site on free accounts, or a card's "First Class member" reads as someone who pays.
 
 ### Launch week
-40. Post on Product Hunt, Hacker News (Show HN), r/SideProject, Indie Hackers and AlternativeTo, and the daily landmark game on r/InternetIsBeautiful (section 4 below).
+41. Post on Product Hunt, Hacker News (Show HN), r/SideProject, Indie Hackers and AlternativeTo, and the daily landmark game on r/InternetIsBeautiful (section 4 below).
 
 ### After launch, every week, month or year
 - **Every Friday:** the admin overview's sign-ups by source; make more of what works (section 5 below).

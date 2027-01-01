@@ -18,7 +18,7 @@ import { rowDay, rowPictures, rowPlace } from '@/utils/bucketList/bucketRows';
  * `onTick`, since 20 Dec 2026), its picture (rowPictures: the tick's photo,
  * then its place's poster, the next tried when one won't load, else a globe), its name, where
  * it is and the day it was done, and its note, then once done a gold Done stamp before the
- * buttons (DoneStamp, data-bucket-stamp). Its buttons for the map's editors (`editable`):
+ * buttons (DoneStamp, data-bucket-stamp). Its buttons for the map's owner (`editable`):
  * move up and down (`onMove(-1|1)`, only while the whole list shows: `canMove`, `first`, `last`)
  * and Edit (`onEdit`), the site's raised quiet buttons, and the site's red delete button
  * (`onDelete`, which asks first). Colours in styles/bucketList.css (.bucket-row and its parts).

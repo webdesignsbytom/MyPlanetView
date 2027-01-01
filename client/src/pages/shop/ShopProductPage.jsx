@@ -113,8 +113,10 @@ function ShopProductPage() {
 
   const printSignature = JSON.stringify([picture?.id ?? null, choice?.variantId, choice?.orientation, choice?.layout, choice?.crop]);
 
+  // `fresh`: the one sent is too old or gone (the server's `field: 'printFileKey'`), so made again
   const preparePrintFile = useCallback(
-    async (onStage) => {
+    async (onStage, { fresh = false } = {}) => {
+      if (fresh) uploaded.current.delete(printSignature);
       if (uploaded.current.has(printSignature)) return uploaded.current.get(printSignature);
       onStage('making');
       const file = await makePrintFile(picture.full, product, printFile, choice);

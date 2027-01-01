@@ -14,7 +14,7 @@ import {
   tripShareWindow,
   tripShareWords,
 } from '../../utils/tripShare.js';
-import { claimTripShareInDB, findTripShareCandidates } from '../../domain/tripShare.js';
+import { claimTripShareInDB, findTripShareCandidates, releaseTripShareInDB } from '../../domain/tripShare.js';
 import { sendMemoryEmail } from '../email/emailHandler.js';
 import { FRONTEND_ORIGINS } from '../../utils/config.js';
 import { BusinessName, BusinessSiteUrl, BusinessUrl, FrontendUrl, LogoUrl } from '../../utils/constants/siteConstants.js';
@@ -81,9 +81,14 @@ export async function sendTripShareEmails({ now = new Date(), budgetMs = TRIP_SH
     const email = tripShareEmail(trip, now);
     const report = {};
     const sent = await sendMemoryEmail(trip.email, email.subject, 'tripShareEmail', email.context, { headers: email.headers, report });
-    if (sent) totals.sent += 1;
-    else totals.skipped += 1;
-    if (!sent && isQuotaError(report.error)) {
+    if (sent) {
+      totals.sent += 1;
+      continue;
+    }
+    // Not sent: the trips go back, so tomorrow's run sends it (1 Jan 2027, the bug hunt)
+    totals.skipped += 1;
+    await releaseTripShareInDB(trips.map((one) => one.tripId), now);
+    if (isQuotaError(report.error)) {
       totals.quotaReached = true;
       totals.complete = false;
       break;

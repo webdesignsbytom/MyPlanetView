@@ -124,6 +124,9 @@ const visit = (at, auth = authValue()) =>
     </AuthContext.Provider>,
   );
 
+// Staff signed in with two-step sign-in, as the admin pages need (31 Dec 2026, SEC-3)
+const staff = (role) => signedIn({ role, twoFactorEnabled: true, twoFactorVerified: true });
+
 const shown = () => {
   const page = document.querySelector('[data-page]');
   return page ? { page: page.getAttribute('data-page'), from: page.getAttribute('data-from') } : null;
@@ -257,11 +260,21 @@ describe('App: the route table', () => {
   });
 
   it.each(ADMIN)('%s opens %s for an admin and a developer', (at, page) => {
-    const admin = visit(at, signedIn({ role: 'ADMIN' }));
+    const admin = visit(at, staff('ADMIN'));
     expect(shown().page).toBe(page);
     admin.unmount();
-    visit(at, signedIn({ role: 'DEVELOPER' }));
+    visit(at, staff('DEVELOPER'));
     expect(shown().page).toBe(page);
+  });
+
+  // 31 Dec 2026 (SEC-3): staff without two-step sign-in, or whose code didn't open this session,
+  // are asked for it instead
+  it.each(ADMIN)('%s is kept from staff not signed in with two-step sign-in', (at) => {
+    const none = visit(at, signedIn({ role: 'ADMIN' }));
+    expect(shown()).toBeNull();
+    none.unmount();
+    visit(at, signedIn({ role: 'DEVELOPER', twoFactorEnabled: true, twoFactorVerified: false }));
+    expect(shown()).toBeNull();
   });
 
   it.each(ADMIN)('%s sends an ordinary user home and a signed-out one to sign in', (at) => {
@@ -288,10 +301,10 @@ describe('App: the route table', () => {
   });
 
   it('opens the events page for developers only', () => {
-    const developer = visit('/admin/events', signedIn({ role: 'DEVELOPER' }));
+    const developer = visit('/admin/events', staff('DEVELOPER'));
     expect(shown().page).toBe('AdminEventsPage');
     developer.unmount();
-    const admin = visit('/admin/events', signedIn({ role: 'ADMIN' }));
+    const admin = visit('/admin/events', staff('ADMIN'));
     expect(shown().page).toBe('HomePage');
     admin.unmount();
     visit('/admin/events');

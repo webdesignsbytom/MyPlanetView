@@ -162,7 +162,7 @@ vi.mock('@/components/map/lazyMapPanels', () => {
     'BadgesGoalsPanel', 'CelebrationDialog', 'OneShotsPanel', 'CountryListPanel', 'CountryMapView', 'CountryPanel', 'ExtraMapDialog', 'ShareCardDialog', 'MapPosterDialog',
     'QuickFillDialog', 'YearRecapDialog', 'MapSwitcher', 'MapTipsDialog', 'PhotoUploadPanel', 'PhotoViewer', 'SettingsPanel',
     'ShareDialog', 'Slideshow', 'StatsPanel', 'TimelinePanel', 'TripsPanel', 'WhereNextPanel', 'UnplacedPhotosPanel', 'MapPhotosPanel', 'PinPanel', 'StringsPanel',
-    'FeedbackPanel', 'ChristmasInviteDialog', 'ShortcutsDialog', 'GoToCountryDialog', 'WelcomeDialog',
+    'FeedbackPanel', 'ChristmasInviteDialog', 'ShortcutsDialog', 'GoToCountryDialog', 'WelcomeDialog', 'BucketListPanel',
   ];
   return { ...Object.fromEntries(names.map((name) => [name, stub(name)])), preloadTool: vi.fn(), preloadWhenIdle: vi.fn(() => () => {}) };
 });
@@ -717,6 +717,22 @@ describe('MapExperience', () => {
       for (const [tool, name] of [['countries', 'CountryListPanel'], ['next', 'WhereNextPanel']]) {
         toggle(tool);
         await waitFor(() => expect(panelProps[name]?.passportHref).toBe('/shared/ABCD-EFGH-JKMN/passport'));
+      }
+    });
+
+    // 1 Jan 2027, the user's decision: the bucket list, and its ticks among a country's moments,
+    // are changed by the map's owner alone; its co-owners and editors read them
+    it('lets only the map’s owner change the bucket list and its ticks', async () => {
+      const toggle = (tool) => act(() => toolbar.props.onToggle(tool));
+      for (const [role, owns] of [['OWNER', true], ['CO_OWNER', false], ['EDITOR', false]]) {
+        const page = open({ role });
+        toggle('bucket');
+        await waitFor(() => expect(panelProps.BucketListPanel).toBeTruthy());
+        expect(panelProps.BucketListPanel.canEdit).toBe(owns);
+        page.click('pick France');
+        expect(panelProps.CountryPanel.canEditTicks).toBe(owns);
+        page.unmount();
+        for (const key of Object.keys(panelProps)) delete panelProps[key];
       }
     });
 
