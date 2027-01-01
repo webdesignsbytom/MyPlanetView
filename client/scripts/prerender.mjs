@@ -18,6 +18,7 @@ import { publishedCountryContent, publishedCountryRoutes } from './country-pages
 import { countryGuideMoves } from '../src/utils/countries/countryRoutes.js';
 import { publishedMonthRoutes } from './month-pages.mjs';
 import { apiFailureProblem, apiProblemsNote, apiStatusProblem } from './lib/prerenderApiProblems.mjs';
+import { apiAnswers } from './lib/prerenderApiAnswers.mjs';
 import { appShellSheets } from './lib/siteSheets.mjs';
 // Link previews: the chat apps' bots on a share link get its own title and picture
 import { htaccessPreviewRules, linkPreviewApiOrigin } from '../src/utils/seo/linkPreviewBots.js';
@@ -172,11 +173,17 @@ async function run() {
         'access-control-allow-headers': 'content-type, authorization',
         'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
       };
+      // One call per address for the whole build, or the burst sets off Vercel's firewall (scripts/lib/prerenderApiAnswers.mjs)
+      const answer = apiAnswers();
       await context.route((url) => url.origin === apiOrigin, async (route) => {
-        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+        const request = route.request();
+        if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
         try {
-          const response = await route.fetch();
-          return route.fulfill({ response, headers: { ...response.headers(), ...cors } });
+          const { status, headers, body } = await answer(request.method(), request.url(), async () => {
+            const response = await route.fetch();
+            return { status: response.status(), headers: response.headers(), body: await response.body() };
+          });
+          return route.fulfill({ status, headers: { ...headers, ...cors }, body });
         } catch (err) {
           fetchErrors.set(route.request(), err?.message);
           return route.abort();
