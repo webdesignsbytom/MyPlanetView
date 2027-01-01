@@ -8,6 +8,7 @@ import { readPhotoMeta } from './readPhotoMeta';
 import { ORIGINAL_TYPES, PRINT_MAX_BYTES, isHeic, makePhotoCopies } from './makePhotoCopies';
 import { putFiles } from './putFile';
 import { takenDay } from './takenDay';
+import { hashFile } from './duplicatePhotos';
 import { MB } from '@/utils/functions/sizes';
 
 // The server's caps (server mediaConstants.js PHOTO_MAX_BYTES)
@@ -29,10 +30,13 @@ export const LOCKED_MAP = "This map isn't paid for, so it can't take new photos.
  * before anything uploads (409). `uploadRules` is `{ keepsOriginals, locked }`; without
  * it, the original is kept. An import (utils/import/) gives `importedFrom`, the photo's key
  * (one photo per key on a map), and `fallbackTakenAt`, the date when the file has none.
+ * `contentHash`: the file's SHA-256 where the uploader has worked it out already (its check for
+ * photos on the map, utils/photos/duplicatePhotos.js; null when it couldn't), else it's worked out
+ * here; it's kept with the photo, so the same file chosen again is noticed (2 Jan 2027, finding 33).
  * Resolves { photo, hadLocation, thumb } (`thumb` the 400 px copy's blob); rejects with a
  * message people can read.
  */
-export async function uploadPhoto({ mapId, tripId, file, countryCode, uploadRules = null, importedFrom, fallbackTakenAt, onStage, onProgress }) {
+export async function uploadPhoto({ mapId, tripId, file, countryCode, uploadRules = null, importedFrom, fallbackTakenAt, contentHash, onStage, onProgress }) {
   if (uploadRules?.locked) throw new Error(LOCKED_MAP);
   if (isHeic(file)) {
     throw new Error('This is a HEIC photo, which can’t be added. Save it as a JPEG first, or add it from your iPhone, which sends a JPEG.');
@@ -47,6 +51,7 @@ export async function uploadPhoto({ mapId, tripId, file, countryCode, uploadRule
   onStage?.('reading');
   const meta = await readPhotoMeta(file);
   const hadLocation = meta.latitude != null && meta.longitude != null;
+  const hash = contentHash === undefined ? await hashFile(file) : contentHash;
 
   onStage?.('resizing');
   const copies = await makePhotoCopies(file, { print: !keepsOriginal });
@@ -83,6 +88,7 @@ export async function uploadPhoto({ mapId, tripId, file, countryCode, uploadRule
     // The day as the camera wrote it, for its country's first visit (the server's utils/photoDay.js)
     takenOn: takenDay(meta.takenAt) || undefined,
     importedFrom,
+    contentHash: hash || undefined,
     latitude: hadLocation ? meta.latitude : undefined,
     longitude: hadLocation ? meta.longitude : undefined,
     countryCode: countryCode || undefined,

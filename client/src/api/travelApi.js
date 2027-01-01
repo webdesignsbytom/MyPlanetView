@@ -228,6 +228,9 @@ export const getPhoto = (photoId, { shareCode } = {}) =>
   shareCode
     ? data(client.get(`${SHARED_API}/${enc(shareCode)}/photos/${enc(photoId)}`))
     : data(client.get(`${PHOTOS_API}/${enc(photoId)}`));
+// Which of the chosen files are on the map already ({ hashes, tripId? } -> { hashes }; docs/API.md
+// "Uploading"; 2 Jan 2027, finding 33: utils/photos/duplicatePhotos.js)
+export const checkPhotoDuplicates = (mapId, body) => data(client.post(`${MAPS_API}/${enc(mapId)}/photos/duplicates`, body));
 export const presignPhoto = (mapId, body) => data(client.post(`${MAPS_API}/${enc(mapId)}/photos/presign`, body));
 export const createPhoto = (mapId, body) => data(client.post(`${MAPS_API}/${enc(mapId)}/photos`, body));
 // Videos (First Class; docs/API.md "Videos"): start an upload to Mux

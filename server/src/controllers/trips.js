@@ -431,7 +431,7 @@ export const deleteStopHandler = handler(D, 'Delete stop', async (req, res) => {
   if (denyUnless(req, res, D, role, canEdit, EVENT_MESSAGES.tripNotFound)) return undefined;
   const current = isUuid(req.params.stopId) ? await findStop(trip.id, req.params.stopId) : null;
   if (!current) return notFound(req, res, D, EVENT_MESSAGES.stopNotFound);
-  await deleteStopInDB(current.id);
+  await deleteStopInDB(trip.id, current.id);
   logEvent(createTripEvent({ user: req.user, action: 'Stop Delete Success', id: trip.id, detail: `stop=${current.id}` }));
   return sendDataResponse(res, 200, { trip: await tripView(trip.id, role, mapRole, mine(req)) });
 });

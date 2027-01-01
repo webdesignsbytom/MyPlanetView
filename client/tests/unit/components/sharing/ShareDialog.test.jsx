@@ -203,6 +203,95 @@ describe('ShareDialog', () => {
     await waitFor(() => expect(cancelInvite).toHaveBeenCalledWith('maps', 'm1', 'i1'));
   });
 
+  // 2 Jan 2027, the browser test run's finding 37: a role changed or someone removed said nothing,
+  // on screen or read out, where adding someone does
+  describe('says what changed, as adding someone does, keeping the focus in the list', () => {
+    const accessList = () => document.querySelector('ul[aria-label="People with access"]');
+    const openAccess = () => {
+      if (row('access').getAttribute('data-open') !== 'true') fireEvent.click(toggleOf('access'));
+    };
+
+    it('a role changed: "Jo is now a viewer.", read out, the focus back on her dropdown', async () => {
+      updateMember.mockResolvedValue({});
+      open();
+      await loaded();
+      openAccess();
+      getSharing.mockResolvedValue({ ...SHARING, members: [{ ...SHARING.members[0], role: 'VIEWER' }, SHARING.members[1]] });
+      const select = screen.getByLabelText('Role for Jo');
+      select.focus();
+      fireEvent.change(select, { target: { value: 'VIEWER' } });
+      // A browser drops the focus from the dropdown locked while it saves
+      select.blur();
+      const notice = await screen.findByText('Jo is now a viewer.');
+      expect(notice.getAttribute('role')).toBe('status');
+      expect(notice.closest('[data-share-top]')).toBeTruthy();
+      await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Role for Jo')));
+      expect(screen.getByLabelText('Role for Jo').value).toBe('VIEWER');
+    });
+
+    it('a trip’s: "Jo is now an editor."', async () => {
+      updateMember.mockResolvedValue({});
+      getSharing.mockResolvedValue({ ...SHARING, members: [{ ...SHARING.members[0], role: 'VIEWER' }], invites: [] });
+      open({ resource: 'trips', id: 't1', name: 'Rome' });
+      await loaded();
+      fireEvent.change(screen.getByLabelText('Role for Jo'), { target: { value: 'EDITOR' } });
+      expect(await screen.findByText('Jo is now an editor.')).toBeTruthy();
+      expect(updateMember).toHaveBeenCalledWith('trips', 't1', 'u2', 'EDITOR');
+    });
+
+    it('someone removed: "Jo no longer has access to this map.", the focus on the next person', async () => {
+      removeMember.mockResolvedValue({});
+      open();
+      await loaded();
+      openAccess();
+      getSharing.mockResolvedValue({ ...SHARING, members: [SHARING.members[1]] });
+      fireEvent.click(screen.getByLabelText('Remove Jo'));
+      fireEvent.click(within(topDialog()).getByText('Remove'));
+      const notice = await screen.findByText('Jo no longer has access to this map.');
+      expect(notice.getAttribute('role')).toBe('status');
+      await waitFor(() => expect(screen.queryByText('Remove Jo?')).toBeNull());
+      await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Role for Alex')));
+    });
+
+    it('the last invite cancelled: says so, the focus on the person before it', async () => {
+      cancelInvite.mockResolvedValue({});
+      open();
+      await loaded();
+      openAccess();
+      getSharing.mockResolvedValue({ ...SHARING, invites: [] });
+      fireEvent.click(screen.getByLabelText('Cancel the invite to new@example.com'));
+      fireEvent.click(within(topDialog()).getByText('Cancel the invite', { selector: 'button, button *' }));
+      expect(await screen.findByText('The invite to new@example.com is cancelled.')).toBeTruthy();
+      await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Role for Alex')));
+    });
+
+    it('a trip’s last person removed: "… to this trip.", the focus on the list', async () => {
+      const TRIP = { ...SHARING, members: [SHARING.members[0]], invites: [] };
+      getSharing.mockResolvedValue(TRIP);
+      removeMember.mockResolvedValue({});
+      open({ resource: 'trips', id: 't1', name: 'Rome' });
+      await loaded();
+      openAccess();
+      getSharing.mockResolvedValue({ ...TRIP, members: [] });
+      fireEvent.click(screen.getByLabelText('Remove Jo'));
+      fireEvent.click(within(topDialog()).getByText('Remove'));
+      expect(await screen.findByText('Jo no longer has access to this trip.')).toBeTruthy();
+      await waitFor(() => expect(document.activeElement).toBe(accessList()));
+    });
+
+    it('a refused removal says why in its own box, which stays, and nothing in the list moves', async () => {
+      removeMember.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'That didn’t work.' }));
+      open();
+      await loaded();
+      openAccess();
+      fireEvent.click(screen.getByLabelText('Remove Jo'));
+      fireEvent.click(within(topDialog()).getByText('Remove'));
+      expect(await within(topDialog()).findByText('That didn’t work.')).toBeTruthy();
+      expect(screen.getByText('Remove Jo?')).toBeTruthy();
+      expect(screen.queryByText('Jo no longer has access to this map.')).toBeNull();
+    });
+  });
+
   it('makes a member the owner, forgetting the map lists', async () => {
     const map = { id: 'm1', name: 'Our map' };
     transferMap.mockResolvedValue({ map });

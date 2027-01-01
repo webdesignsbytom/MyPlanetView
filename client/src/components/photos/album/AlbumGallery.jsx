@@ -57,7 +57,8 @@ const ROW_COLUMNS_FROM = 760;
  * other galleries", docs/adverts/PLACEMENTS.md): an advert after every `every` photos, counted
  * along the whole gallery, under its headings too, our own filling the album's box
  * (useHouseSlotBox 'album': none on a phone on its side; as a list, 'list': one list item, a slim
- * advert); never while choosing photos.
+ * advert); never while choosing photos. `onOpen(photo)`: a photo pressed opens there, not in the
+ * album's viewer (the unplaced photos' section, 2 Jan 2027).
  */
 function AlbumGallery({
   filters,
@@ -82,6 +83,7 @@ function AlbumGallery({
   headingRef = null,
   tripName = null,
   adverts = null,
+  onOpen = null,
 }) {
   const [sort, setSort] = useState(() => keptAlbumSort(sortKind));
   const [layout, setLayout] = useState(keptAlbumLayout);
@@ -121,10 +123,11 @@ function AlbumGallery({
     setChooseNote(null);
   };
 
-  // The photo showing in the viewer, by id (its place moves if the list reloads)
+  // The photo showing in the viewer, by id (its place moves if the list reloads); `onOpen` opens it
+  // elsewhere instead (the unplaced photos, in the map's photo viewer, where Edit gives a country)
   const [viewingId, setViewingId] = useState(null);
   const viewing = viewingId ? photos.photos.findIndex((photo) => photo.id === viewingId) : -1;
-  const press = pick ? pick.toggle : selecting ? toggle : (photo) => setViewingId(photo.id);
+  const press = pick ? pick.toggle : selecting ? toggle : onOpen ?? ((photo) => setViewingId(photo.id));
   const choosing = Boolean(pick) || selecting;
 
   // Our adverts among the photos: the box our own fills is measured from the first list of photos

@@ -102,6 +102,14 @@ export const PHOTO_PRESIGN_RATE_LIMIT = {
   max: 120,
 };
 
+// The uploaders' check for photos already on a map (2 Jan 2027, the browser test run's finding 33),
+// per user: one request a pick of photos, or one for each 500 of a scan's, so as roomy as the presigns
+export const PHOTO_DUPLICATES_RATE_LIMIT = {
+  name: 'photo-duplicates',
+  windowMs: 15 * MINUTE_MS,
+  max: 120,
+};
+
 export const MEMBER_INVITE_RATE_LIMIT = {
   name: 'member-invite',
   windowMs: 60 * MINUTE_MS,

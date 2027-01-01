@@ -332,6 +332,9 @@ export const EVENT_MESSAGES = {
   photoUploadExpired: `This upload took too long to finish. Please try again.`,
   photoGalleryInvalid: `Say which gallery to rearrange: "country", or "trip" for a photo on a trip.`,
   photoMoveTargetGone: `The photo it was dropped next to has moved or gone. Reload and try again.`,
+  // The uploaders' check for photos already on the map (utils/contentHash.js; 2 Jan 2027, finding 33)
+  photoDuplicatesInvalid: `Those photos couldn't be checked. Please try again.`,
+  photoDuplicatesTooMany: `Check at most 500 photos at a time.`,
   // Sharing
   invalidShareRole: `Role must be VIEWER or EDITOR.`,
   invalidMapShareRole: `Role must be VIEWER, EDITOR or CO_OWNER.`,
@@ -427,6 +430,9 @@ export const EVENT_MESSAGES = {
   refundBusy: `Your refund is already on its way. Refresh the page in a moment.`,
   refundNothing: `We couldn't find a card payment to refund. Please contact us.`,
   giftCovered: `You already have that plan or a better one, so keep this gift for someone else.`,
+  // A gift redeemed during a free trial ends the trial first (2 Jan 2027, the browser test run's finding 54)
+  giftEndsTrial: `Using this gift ends your free trial now, so you won't be charged for it.`,
+  giftTrialNotEnded: `We couldn't end your free trial just now, so the gift hasn't been used. Please try again in a moment.`,
   // Year in travel (docs/API.md "Year in travel")
   invalidRecapYear: `Choose a year from 1900 to next year.`,
   invalidRecapRange: `Choose two days, the first before the second, no more than a year apart.`,  // Map designs (docs/API.md "Map designs")

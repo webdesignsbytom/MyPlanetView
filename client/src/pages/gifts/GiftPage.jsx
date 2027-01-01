@@ -17,8 +17,9 @@ import TravelTicket from '@/components/auth/TravelTicket';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import PanelEmptyState from '@/components/map/PanelEmptyState';
+import ConfirmModal from '@/components/modals/ConfirmModal';
 // Utils
-import { giftTitle } from '@/utils/gifts/giftWords';
+import { giftTitle, giftTrialQuestion } from '@/utils/gifts/giftWords';
 import { formatDay } from '@/utils/functions/dates';
 import { trackGiftRedeemed } from '@/utils/analytics/siteActions';
 
@@ -45,16 +46,22 @@ function GiftPage() {
     };
   }, [code]);
 
-  const redeem = async () => {
+  // A free trial running: the server asks first (a 409 with the trial), and the site's confirm box
+  // says what ending it means before the gift is used (2 Jan 2027, the browser test run's finding
+  // 54; the user: "let them use a gift")
+  const [trialQuestion, setTrialQuestion] = useState(null);
+  const redeem = async ({ endTrial = false } = {}) => {
     setBusy(true);
     setRedeemError('');
     try {
-      const answer = await redeemGift(code);
+      const answer = await redeemGift(code, { endTrial });
       setGrant(answer.grant);
       // Sent from the next page: this one has the gift's code in its address
       trackGiftRedeemed(answer.grant?.plan);
     } catch (err) {
-      setRedeemError(err.friendlyMessage || 'The gift couldn’t be redeemed. Please try again.');
+      const trial = err.response?.status === 409 ? err.response.data?.trial : null;
+      if (trial && !endTrial && state.gift) setTrialQuestion(giftTrialQuestion({ trial, gift: state.gift }));
+      else setRedeemError(err.friendlyMessage || 'The gift couldn’t be redeemed. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -140,7 +147,7 @@ function GiftPage() {
                 ) : (
                   <div className='grid gap-3'>
                     <InlineAlert>{redeemError}</InlineAlert>
-                    <Button busy={busy} onClick={redeem}>
+                    <Button busy={busy} onClick={() => redeem()}>
                       Redeem the gift
                     </Button>
                   </div>
@@ -149,6 +156,17 @@ function GiftPage() {
             ) : null}
           </div>
         </TravelTicket>
+        {trialQuestion ? (
+          <ConfirmModal
+            portal
+            header={trialQuestion.header}
+            message={trialQuestion.message}
+            confirmLabel={trialQuestion.confirmLabel}
+            cancelLabel={trialQuestion.cancelLabel}
+            onConfirm={() => redeem({ endTrial: true })}
+            onClose={() => setTrialQuestion(null)}
+          />
+        ) : null}
       </AppPageShell>
     </>
   );

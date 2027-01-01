@@ -72,6 +72,23 @@ describe('a direct upload', () => {
     expect(err.status).toBeUndefined();
   });
 
+  // 2 Jan 2027, the browser test run's finding 49: Mux's reason was thrown away, so no one could
+  // tell its account was full
+  it('keeps Mux’s own reason, its error’s type and words, without an id in them', async () => {
+    fetchMock.mockResolvedValueOnce(
+      answer(400, { error: { type: 'invalid_parameters', messages: ['Free plan limit reached for environment a4nOgmxGWg6gULfcBbAa00gXyfcwPnAF.'] } })
+    );
+    expect(await start().catch((e) => e)).toMatchObject({ muxStatus: 400, muxReason: 'invalid_parameters: Free plan limit reached for environment [id].' });
+    fetchMock.mockResolvedValueOnce(answer(500, null));
+    expect(await getUpload('up-1').catch((e) => e)).toMatchObject({ muxStatus: 500, muxReason: null });
+  });
+
+  it('fails with no status when Mux doesn’t answer at all, saying why', async () => {
+    fetchMock.mockRejectedValueOnce(Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } }));
+    const err = await start().catch((e) => e);
+    expect(err).toMatchObject({ name: 'StreamApiError', muxStatus: null, muxReason: 'fetch failed (ECONNREFUSED)', message: 'Mux POST /video/v1/uploads got no answer' });
+  });
+
   it('reads an upload, null when Mux has none', async () => {
     fetchMock.mockResolvedValueOnce(ok({ id: 'up 1', status: 'asset_created', asset_id: 'as-1' }));
     expect(await getUpload('up 1')).toMatchObject({ asset_id: 'as-1' });

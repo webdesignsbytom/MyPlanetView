@@ -5,6 +5,8 @@ import TextInput from '@/components/ui/TextInput';
 import GroupTypePicker from '@/components/onboarding/GroupTypePicker';
 import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
+// Utils
+import { splitFullName } from '@/utils/map/travellerNames';
 
 // Another map, e.g. a couple's shared one beside each person's own. Travellers can be
 // added in its settings afterwards; `firstTraveller` (you) starts it off.
@@ -20,7 +22,10 @@ function NewMapForm({ firstTraveller, onCreate, onCancel }) {
     setBusy(true);
     setError(null);
     try {
-      await onCreate({ name: name.trim(), groupType, travellers: [{ name: firstTraveller || 'Me' }] });
+      // The account's name as a first and a last name, as the welcome page's (2 Jan 2027, the
+      // browser test run's finding 5)
+      const { firstName, lastName } = splitFullName(firstTraveller);
+      await onCreate({ name: name.trim(), groupType, travellers: [{ name: firstName || 'Me', ...(lastName ? { lastName } : {}) }] });
     } catch (err) {
       setError(err.friendlyMessage || 'The map could not be created.');
     } finally {

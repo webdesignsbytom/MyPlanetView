@@ -38,4 +38,11 @@ describe('giftsApi', () => {
     await expect(redeemGift('ABCD-EFGH-IJKL')).resolves.toEqual({ grant: { plan: 'REGULAR' } });
     expect(client.post).toHaveBeenCalledWith('/api/gifts/redeem', { code: 'ABCD-EFGH-IJKL' });
   });
+
+  // 2 Jan 2027, the browser test run's finding 54: yes to ending a free trial that's running
+  it('redeems a code ending a free trial, once asked', async () => {
+    client.answerWith({ grant: { plan: 'REGULAR' } });
+    await redeemGift('ABCD-EFGH-IJKL', { endTrial: true });
+    expect(client.post).toHaveBeenCalledWith('/api/gifts/redeem', { code: 'ABCD-EFGH-IJKL', endTrial: true });
+  });
 });

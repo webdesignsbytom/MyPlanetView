@@ -48,6 +48,18 @@ describe('countries', () => {
     expect(keys(challengeItems({ measure: 'NEW_COUNTRIES' }, rows, { window: YEAR }))).toEqual(['ES', 'JP', 'PT']);
   });
 
+  // 2 Jan 2027, the browser test run's finding 22: Slovenia, ticked in 2027, was on a trip in 2024
+  it('never counts the day a country was ticked when a trip or a photo dates it', () => {
+    const slovenia = {
+      ...rows,
+      visits: [...rows.visits, { countryCode: 'SI', status: 'VISITED', source: 'MANUAL', firstVisitedOn: null, createdAt: day('2027-02-01') }],
+      stops: [...rows.stops, { countryCode: 'SI', arriveOn: null, tripStartDate: day('2024-09-10'), tripEndDate: day('2024-09-20') }],
+    };
+    expect(keys(challengeItems({ measure: 'COUNTRIES' }, slovenia, { window: YEAR }))).not.toContain('SI');
+    expect(keys(challengeItems({ measure: 'NEW_COUNTRIES' }, slovenia, { window: YEAR }))).not.toContain('SI');
+    expect(challengeItems({ measure: 'COUNTRIES' }, slovenia, { window: null }).find((i) => i.key === 'SI')).toMatchObject({ at: day('2024-09-10') });
+  });
+
   it('counts every country all time, as the statistics do', () => {
     expect(keys(challengeItems({ measure: 'COUNTRIES' }, rows, { window: null }))).toEqual(['ES', 'FR', 'IT', 'JP', 'PT']);
   });

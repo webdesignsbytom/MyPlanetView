@@ -271,6 +271,8 @@ export const findPhotoToCopy = (id, mapId) =>
       longitude: true,
       width: true,
       height: true,
+      // The copy keeps its file's hash, so the same file uploaded to the family map is noticed (finding 33)
+      contentHash: true,
       variants: { select: { size: true, width: true, height: true, media: { select: { key: true, contentType: true, bytes: true } } } },
       landmarks: { select: { landmarkId: true, source: true, distanceM: true, confirmed: true, confirmedAt: true } },
     },

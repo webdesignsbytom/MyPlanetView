@@ -38,6 +38,8 @@ import { countryNameOf, parseOptionalCountry } from './helpers/countries.js';
 import { placeOnMap } from '../utils/ukNations.js';
 import { badRequest, conflict, denyUnless, forbidden, handler, loadUploadTarget, notFound, reply } from './helpers/travel.js';
 import { ServiceErrorEvent } from '../event/errorUtils.js';
+import { reportMuxRefusal } from '../services/system/muxAlerts.js';
+import { runAfterResponse } from '../utils/background.js';
 import { photoDetailView } from './helpers/views.js';
 import { HOUR_MS } from '../utils/time.js';
 import { signingSecret } from '../utils/signingSecret.js';
@@ -106,13 +108,18 @@ async function finishedUpload(uploadId) {
 
 /**
  * `ask()`'s answer from Mux; when Mux fails, a 502 with the plain `unavailable` message (Mux's own
- * words, its API path and status, kept for the log alone; finding 50) and null.
+ * words, its API path, status and reason, kept for the log alone; finding 50) and null. Mux's own
+ * refusal is reported after the reply too: the audit log, and a warning to the admins at most once
+ * in 6 hours (2 Jan 2027, the browser test run's finding 49: Mux's account was full and nothing
+ * told an admin).
  */
 async function fromMux(req, res, label, ask) {
   try {
     return await ask();
   } catch (err) {
-    reply(res, new ServiceErrorEvent(req.user, D, VIDEO_UPLOAD_MESSAGES.unavailable, `${label} failed: ${err?.message}`));
+    const why = err?.muxReason ? `: ${err.muxReason}` : '';
+    reply(res, new ServiceErrorEvent(req.user, D, VIDEO_UPLOAD_MESSAGES.unavailable, `${label} failed: ${err?.message}${why}`));
+    runAfterResponse(reportMuxRefusal(label, err));
     return null;
   }
 }

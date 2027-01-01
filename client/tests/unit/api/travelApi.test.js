@@ -155,6 +155,7 @@ const CASES = [
   ['getTripSeen', () => travelApi.getTripSeen({ shareCode: 'ABC' }), 'get', ['/api/shared/ABC/seen']],
   ['getPhoto', () => travelApi.getPhoto('p1'), 'get', ['/api/photos/p1']],
   ['getPhoto', () => travelApi.getPhoto('p1', { shareCode: 'ABC' }), 'get', ['/api/shared/ABC/photos/p1']],
+  ['checkPhotoDuplicates', () => travelApi.checkPhotoDuplicates('m1', body), 'post', ['/api/maps/m1/photos/duplicates', body]],
   ['presignPhoto', () => travelApi.presignPhoto('m1', body), 'post', ['/api/maps/m1/photos/presign', body]],
   ['createPhoto', () => travelApi.createPhoto('m1', body), 'post', ['/api/maps/m1/photos', body]],
   ['startVideoUpload', () => travelApi.startVideoUpload('m1', body), 'post', ['/api/maps/m1/videos/upload', body]],

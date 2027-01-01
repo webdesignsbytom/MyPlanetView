@@ -85,7 +85,7 @@ describe('GiftPage', () => {
     open();
     fireEvent.click(await screen.findByText('Redeem the gift'));
     expect(await screen.findByText(new RegExp(`It’s yours: ${PLANS.PREMIUM.name} until .*2027`))).toBeTruthy();
-    expect(redeemGift).toHaveBeenCalledWith(CODE);
+    expect(redeemGift).toHaveBeenCalledWith(CODE, { endTrial: false });
     // Counted once, with the plan alone: never the code
     expect(trackGiftRedeemed).toHaveBeenCalledTimes(1);
     expect(trackGiftRedeemed).toHaveBeenCalledWith('PREMIUM');
@@ -100,6 +100,45 @@ describe('GiftPage', () => {
     fireEvent.click(await screen.findByText('Redeem the gift'));
     expect(await screen.findByText('You already pay for First Class.')).toBeTruthy();
     expect(trackGiftRedeemed).not.toHaveBeenCalled();
+  });
+
+  // 2 Jan 2027, the browser test run's finding 54 (the user: "let them use a gift")
+  describe('during a free trial', () => {
+    const trialAsked = () =>
+      Object.assign(new Error('x'), {
+        friendlyMessage: 'Using this gift ends your free trial now, so you won’t be charged for it.',
+        response: { status: 409, data: { trial: { plan: 'PREMIUM', planName: PLANS.PREMIUM.name, endsAt: '2027-01-31T00:00:00Z' } } },
+      });
+
+    it('asks in the confirm box, saying a lower plan plainly, then redeems it ending the trial', async () => {
+      getGift.mockResolvedValue({ gift: gift({ plan: 'REGULAR', planName: PLANS.REGULAR.name }) });
+      redeemGift.mockRejectedValueOnce(trialAsked()).mockResolvedValueOnce({ grant: { plan: 'REGULAR', planName: PLANS.REGULAR.name, endsAt: '2028-01-02T00:00:00Z' } });
+      open();
+      fireEvent.click(await screen.findByText('Redeem the gift'));
+      const dialog = await screen.findByRole('dialog');
+      expect(dialog.textContent).toContain('End your free trial?');
+      expect(dialog.textContent).toContain(
+        `Using this gift ends your ${PLANS.PREMIUM.name} free trial now, so you won’t be charged for it. You’ll have ${PLANS.REGULAR.name} for 12 months instead of ${PLANS.PREMIUM.name}.`,
+      );
+      // The server's words aren't shown under the button as well
+      expect(screen.queryByText('Using this gift ends your free trial now, so you won’t be charged for it.')).toBeNull();
+      fireEvent.click(screen.getByText('Use the gift'));
+      expect(await screen.findByText(new RegExp(`It’s yours: ${PLANS.REGULAR.name} until`))).toBeTruthy();
+      expect(redeemGift).toHaveBeenLastCalledWith(CODE, { endTrial: true });
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('keeps the trial and the gift when the person says no', async () => {
+      getGift.mockResolvedValue({ gift: gift() });
+      redeemGift.mockRejectedValueOnce(trialAsked());
+      open();
+      fireEvent.click(await screen.findByText('Redeem the gift'));
+      fireEvent.click(await screen.findByText('Keep my trial'));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(redeemGift).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('Redeem the gift')).toBeTruthy();
+      expect(trackGiftRedeemed).not.toHaveBeenCalled();
+    });
   });
 
   it('a redeemed or refunded gift can’t be redeemed', async () => {

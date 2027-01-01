@@ -45,8 +45,12 @@ function countryItems(measure, rows, window) {
   const firstPhotoInDates = rows.firstPhotoInWindow ?? new Map();
   return codes.flatMap((code) => {
     const visit = visitOf.get(code);
-    // Marked by hand with no "First went" day: the day it was marked is all it has
-    const marked = visit && visit.source === 'MANUAL' && !visit.firstVisitedOn ? visit.createdAt : null;
+    // Marked by hand with no "First went" day: the day it was marked, only when that's all it has.
+    // A photo or a completed trip's stop dates it better (2 Jan 2027, the browser test run's
+    // finding 22: Slovenia, ticked in 2027 and on a trip in September 2024, counted in a 2027
+    // challenge from the day it was ticked)
+    const dated = firstPhoto.has(code) || stopsOf.has(code);
+    const marked = visit && visit.source === 'MANUAL' && !visit.firstVisitedOn && !dated ? visit.createdAt : null;
     const days = [firstPhoto.get(code), ...(stopsOf.get(code) ?? []), visit?.firstVisitedOn, marked];
     const ref = { kind: 'country', code };
     if (!window) return [{ key: code, at: earliest(days), amount: 1, proved: firstPhoto.has(code), ref }];

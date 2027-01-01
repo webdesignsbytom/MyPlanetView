@@ -123,7 +123,7 @@ const NOTCH = 'stub-ticket-notch absolute left-[calc(var(--stub)-1px-0.625rem)] 
  * behind a punched perforation, its flight ("JL 44", else "Flown") and the day; then the two
  * airports' codes large, each with its city under it, a plane on a dashed line between them with
  * the distance under it (not on a phone, where the room is the codes'); then, for an editor, the
- * red bin (`onDelete`). For the eye only: in words, it's said as a line ("LHR → FCO · BA 548") and
+ * red bin (`onDelete`). For the eye only: in words, it's said as a line ("LHR to FCO · BA 548") and
  * the day, the cities and the distance under it.
  */
 function FlightPass({ flight, from, to, unit, onDelete = null }) {
@@ -157,9 +157,11 @@ function FlightPass({ flight, from, to, unit, onDelete = null }) {
           <span className='truncate text-2xs text-atlas-muted'>{toCity}</span>
         </span>
       </span>
+      {/* "to", never a typed arrow: a screen reader said "LHR right arrow FCO" (2 Jan 2027, the
+          browser test run's finding 25); the delete button says "to" too */}
       <span className='sr-only'>
         <span>
-          {flight.from} → {flight.to}
+          {flight.from} to {flight.to}
           {code ? ` · ${code}` : ''}
         </span>{' '}
         <span>
@@ -270,6 +272,9 @@ function FlightLogDialog({ mapId, trips = [], visitsByCode = {}, splitUk = false
       await deleteFlight(flight.id);
       setNote(`The flight ${flight.from} to ${flight.to} was deleted.`);
       await reload();
+      // The map read again, as after an add: a flight dates "First went" where it landed, so its
+      // going can move that day (2 Jan 2027, the browser test run's finding 22)
+      onChanged?.();
       flightsHeading.current?.focus();
     } catch (err) {
       setError(err?.friendlyMessage || 'That flight couldn’t be deleted.');

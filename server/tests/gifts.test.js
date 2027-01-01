@@ -1,6 +1,6 @@
 // Gifts of a year of a plan: the rules (src/utils/gifts.js), pure.
 import { describe, expect, it } from 'vitest';
-import { giftOffers, giftStatus, giftWindow, lifetimeCoversGift, parseGiftOrder, subscriptionCoversGift } from '../src/utils/gifts.js';
+import { giftEndsTrial, giftOffers, giftStatus, giftWindow, lifetimeCoversGift, parseGiftOrder, subscriptionCoversGift } from '../src/utils/gifts.js';
 import { FOR_LIFE_ENDS_AT } from '../src/utils/promoCodes.js';
 
 const NOW = new Date('2026-12-20T10:00:00Z');
@@ -53,16 +53,35 @@ describe('giftStatus', () => {
 describe('who a gift is no use to', () => {
   it('someone paying for that plan or better', () => {
     expect(subscriptionCoversGift({ plan: 'PREMIUM', status: 'active' }, 'REGULAR')).toBe(true);
-    expect(subscriptionCoversGift({ plan: 'REGULAR', status: 'trialing' }, 'REGULAR')).toBe(true);
+    expect(subscriptionCoversGift({ plan: 'PREMIUM', status: 'past_due' }, 'PREMIUM')).toBe(true);
     expect(subscriptionCoversGift({ plan: 'REGULAR', status: 'active' }, 'PREMIUM')).toBe(false);
     expect(subscriptionCoversGift({ plan: 'PREMIUM', status: 'canceled' }, 'PREMIUM')).toBe(false);
     expect(subscriptionCoversGift(null, 'PREMIUM')).toBe(false);
+  });
+  // 2 Jan 2027, the browser test run's finding 54: a free trial isn't paying, so it never refuses
+  it('never someone on a free trial, whatever its plan', () => {
+    expect(subscriptionCoversGift({ plan: 'REGULAR', status: 'trialing' }, 'REGULAR')).toBe(false);
+    expect(subscriptionCoversGift({ plan: 'PREMIUM', status: 'trialing' }, 'REGULAR')).toBe(false);
   });
   it('someone with that plan or better for life', () => {
     const life = { plan: 'PREMIUM', startsAt: new Date('2026-01-01'), endsAt: FOR_LIFE_ENDS_AT };
     expect(lifetimeCoversGift([life], 'REGULAR', NOW)).toBe(true);
     expect(lifetimeCoversGift([{ ...life, plan: 'REGULAR' }], 'PREMIUM', NOW)).toBe(false);
     expect(lifetimeCoversGift([{ ...life, endsAt: new Date('2027-06-01') }], 'PREMIUM', NOW)).toBe(false);
+  });
+});
+
+describe('giftEndsTrial', () => {
+  it('is the paid plan a subscription is trying, with when its first payment was due', () => {
+    const endsAt = new Date('2027-01-31T00:00:00Z');
+    expect(giftEndsTrial({ plan: 'PREMIUM', status: 'trialing', currentPeriodEnd: endsAt })).toEqual({ plan: 'PREMIUM', planName: 'First Class', endsAt });
+    expect(giftEndsTrial({ plan: 'REGULAR', status: 'trialing' })).toEqual({ plan: 'REGULAR', planName: 'Business', endsAt: null });
+  });
+  it('is nothing for a subscription paid for, ended, on extra maps alone, or none', () => {
+    expect(giftEndsTrial({ plan: 'PREMIUM', status: 'active' })).toBeNull();
+    expect(giftEndsTrial({ plan: 'PREMIUM', status: 'canceled' })).toBeNull();
+    expect(giftEndsTrial({ plan: 'FREE', status: 'trialing' })).toBeNull();
+    expect(giftEndsTrial(null)).toBeNull();
   });
 });
 

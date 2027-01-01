@@ -361,7 +361,7 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
 
 **Wrong:** 4 (a couple's map with one traveller), 7 (Canary Islands outline), 15 (trip title doesn't follow its stops), 24 (map page shifts up 12 px), 27 (Antarctica counted as a country on the poster), 31 (the map doesn't show photos from a scan), 39 ("Remove me from this trip" for a map viewer), 41 (handing the main map over and back), 42 (the "needs paying for" note stays), 47 (Tab leaves the share box).
 
-**Looks off:** 2, 5, 9, 10, 14, 16, 19, 21, 23, 25, 28, 32, 35, 37, 38, 40, 43, 46, 50.
+**Looks off:** 2, 5, 9, 10, 16, 19, 21, 23, 25, 28, 32, 35, 37, 38, 40, 43, 46, 50.
 
 **To check (may be by design):** 3, 11, 12, 13, 18, 20, 22, 26, 29, 33, 36, 45, 48, 49, 54.
 
@@ -400,7 +400,6 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
 11. **Fixed (your call): "Carry on" after a celebration sometimes closed the country list.** After marking Japan "Lived there" from the list, the list had closed. After the quick fill it stayed open. Couldn't be made to happen again in tests; the likeliest cause is fixed: after choosing a status in a row, its dropdown stayed open under the celebration, where a click or Escape closed the list. Now the row turns back into its stamp straight away, and "Carry on" returns focus to it.
 12. **To check: one landmark per photo?** After confirming a photo's suggested landmark (Eiffel Tower), the "Add a landmark" dropdown disappears, so a second landmark can't be added.
 13. **To check: the badges total keeps changing.** It went from "of 57" to "of 63" while marking countries and adding landmarks, then to "of 72" after using the bucket list. If badges are meant to appear as features get used, fine; if not, the total is wrong.
-14. **Looks off (small): the trip's new-stop form has red Cancel buttons.** Red is kept for delete, so Cancel reads as if it throws something away.
 15. **Left as it is (your call): the trip's title doesn't follow its stops.** It was named "Trip to Italy" from its first stop. After adding Ljubljana and moving it first, the header photo changed to Slovenia's but the title stayed "Trip to Italy". A trip's name is made from its first stop once, then it's the trip's own.
 16. **Looks off: unplaced photos are hard to find.** The upload message points to "Unplaced photos", but the only way there is the "Unplaced (N)" button in Travel statistics. The album calls the same photos "No country yet".
 18. **To check: focus is lost after moving a bucket list item.** After "Move up", keyboard focus goes back to the top of the page, so a keyboard user has to find the list again. After a delete, it moves to the list's heading, which is better.

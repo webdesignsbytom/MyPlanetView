@@ -163,6 +163,8 @@ async function copyOnePhoto(sourceId, ctx, trips) {
         width: source.width,
         height: source.height,
         copiedFromId: source.id,
+        // The same files, so the same hash (2 Jan 2027, finding 33: the uploader asks before adding it again)
+        contentHash: source.contentHash ?? null,
       },
       variants: source.variants.map((v, i) => ({
         mediaId: mediaIds.at(i),

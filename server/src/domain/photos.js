@@ -346,6 +346,21 @@ export const findPhotoDetail = (photoId) =>
 export const findPhotoById = (photoId) =>
   prisma.photo.findUnique({ where: { id: photoId }, select: { id: true } });
 
+/**
+ * Which of `hashes` (utils/contentHash.js) are on a live map's photos, or only on one trip's with
+ * `tripId` (a trip-only editor's check). The index on (mapId, contentHash) serves it; a deleted
+ * photo's row is gone, and a map in the bin has none (2 Jan 2027, finding 33). -> the hashes found,
+ * each once
+ */
+export async function findPhotoHashesOnMap({ mapId, tripId = null, hashes }) {
+  if (!hashes.length) return [];
+  const rows = await prisma.photo.findMany({
+    where: { mapId, ...(tripId ? { tripId } : {}), contentHash: { in: hashes }, map: LIVE_MAP },
+    select: { contentHash: true },
+  });
+  return [...new Set(rows.map((row) => row.contentHash))];
+}
+
 /** The MediaItem rows for an upload's keys (to check owner, resource and age). */
 export const findMediaItemsByKeys = (keys) =>
   prisma.mediaItem.findMany({

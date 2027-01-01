@@ -2,10 +2,11 @@
 // here (scanPhotos, tested on its own), step 2 colours the countries in with their first
 // visits, step 3 uploads the chosen countries' photos under the plan, with the upgrade dialog.
 import React from 'react';
+import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import ScanPage from '@/pages/scan/ScanPage';
-import { createStop, createTrip, getMap, getMapSettings, getMapTrips, getMyMaps, quickFillVisits } from '@/api/travelApi';
+import { checkPhotoDuplicates, createStop, createTrip, getMap, getMapSettings, getMapTrips, getMyMaps, quickFillVisits } from '@/api/travelApi';
 import { getScannedPhotos } from '@/api/importsApi';
 import { scanPhotos } from '@/utils/scan/photoScan';
 import { runScanUpload } from '@/utils/scan/runScanUpload';
@@ -26,6 +27,8 @@ vi.mock('@/api/travelApi', () => ({
   createStop: vi.fn(),
   getMapSettings: vi.fn(),
   putMapSettings: vi.fn(),
+  // The check for photos already on the map (finding 33): none, unless a test says
+  checkPhotoDuplicates: vi.fn(),
 }));
 // The celebration as a stand-in (its own tests: CelebrationDialog.test.jsx), ready at once
 vi.mock('@/components/map/lazyMapPanels', () => {
@@ -102,6 +105,7 @@ beforeEach(() => {
   getScannedPhotos.mockResolvedValue({ photos: ['fr-1'] });
   scanPhotos.mockResolvedValue(RESULT);
   fillOk({ added: 1, dated: 2 });
+  checkPhotoDuplicates.mockResolvedValue({ hashes: [] });
 });
 
 describe('ScanPage', () => {
@@ -246,6 +250,60 @@ describe('ScanPage', () => {
     expect(upgrade.fromError).toHaveBeenCalledWith(limitError, { isOwner: true });
     // fromError didn't open it here, so the left-out country's own numbers do
     expect(upgrade.open).toHaveBeenCalledWith('photosPerCountry', { used: 29, max: 30, place: 'FR', isOwner: true });
+  });
+
+  // 2 Jan 2027, the browser test run's finding 33: the scan uploaded again the Paris and Rome photos
+  // the map's uploader had added (the scan's keys know only its own uploads)
+  describe('photos already on the map by their files', () => {
+    const sha = (text) => createHash('sha256').update(text).digest('hex');
+    const own = (p, text) => ({ ...p, file: new File([text], `${p.key}.jpg`, { type: 'image/jpeg' }) });
+    const upload = async () => {
+      open();
+      pickFolder();
+      await colourIn();
+      await waitFor(() => expect(document.querySelectorAll('[data-scan-upload]').length).toBe(2));
+      fireEvent.click(screen.getByText('Upload 2 photos'));
+    };
+
+    beforeEach(() => {
+      // Italy's and France's photos to send, each its own file; France's on the map already
+      const [fr1, fr2, fr3, it1] = FOUND;
+      scanPhotos.mockResolvedValue({ ...RESULT, found: [fr1, own(fr2, 'eiffel'), fr3, own(it1, 'colosseum')] });
+      checkPhotoDuplicates.mockImplementation(async (mapId, { hashes }) => ({ hashes: hashes.filter((h) => h === sha('eiffel')) }));
+      runScanUpload.mockResolvedValue({ stage: 'done', sent: 1, total: 2, already: 1, full: 0, failed: 0, failures: [] });
+    });
+
+    it('checks the photos to send against the map, then asks once; "Skip it" skips them', async () => {
+      await upload();
+      expect(await screen.findByText('1 of these 2 photos is already on this map. Add it again?')).toBeTruthy();
+      expect(checkPhotoDuplicates).toHaveBeenCalledTimes(1);
+      const [mapId, body] = checkPhotoDuplicates.mock.calls[0];
+      expect(mapId).toBe('m-1');
+      expect(body.hashes.sort()).toEqual([sha('eiffel'), sha('colosseum')].sort());
+      expect(runScanUpload).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByText('Skip it'));
+      await waitFor(() => expect(runScanUpload).toHaveBeenCalledTimes(1));
+      const [{ skip, hashOf, plan }] = runScanUpload.mock.calls[0];
+      expect([...skip]).toEqual(['fr-2']);
+      expect(Object.fromEntries(hashOf)).toEqual({ 'it-1': sha('colosseum'), 'fr-2': sha('eiffel') });
+      // The plan stays whole: the skipped one counts as on the map already
+      expect(plan.flatMap((row) => row.send.map((p) => p.key))).toEqual(['it-1', 'fr-2']);
+    });
+
+    it('"Add it anyway" skips nothing', async () => {
+      await upload();
+      fireEvent.click(await screen.findByText('Add it anyway'));
+      await waitFor(() => expect(runScanUpload).toHaveBeenCalledTimes(1));
+      expect(runScanUpload.mock.calls[0][0].skip).toBeNull();
+    });
+
+    it('asks nothing when the check fails: everything goes, as before', async () => {
+      checkPhotoDuplicates.mockRejectedValue(new Error('offline'));
+      await upload();
+      await waitFor(() => expect(runScanUpload).toHaveBeenCalledTimes(1));
+      expect(screen.queryByText('Add it anyway')).toBeNull();
+      expect(runScanUpload.mock.calls[0][0].skip).toBeNull();
+    });
   });
 
   // 1 Jan 2027, the browser test run's finding 31: after a scan uploaded 3 photos, "Open the map"

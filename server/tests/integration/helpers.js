@@ -138,6 +138,8 @@ export async function uploadPhoto(
     durationS,
     // An import's key for the photo (docs/API.md "Importing from Polarsteps")
     importedFrom,
+    // The file's SHA-256, as the browser works it out (utils/contentHash.js; finding 33)
+    contentHash,
   } = {}
 ) {
   const fileFor = (size) => (kind === 'VIDEO' && size === 'ORIGINAL' ? VIDEO_FILE : FILES[size]);
@@ -170,6 +172,7 @@ export async function uploadPhoto(
     kind,
     durationS,
     importedFrom,
+    contentHash,
     width: 4000,
     height: 3000,
     variants: uploads.map((u) => ({ size: u.size, key: u.key, width: fileFor(u.size).width, height: fileFor(u.size).height })),

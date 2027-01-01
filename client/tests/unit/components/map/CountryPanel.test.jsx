@@ -147,6 +147,29 @@ describe('CountryPanel', () => {
     await waitFor(() => expect(onSetVisit).toHaveBeenLastCalledWith('FR', null, undefined));
   });
 
+  // 2 Jan 2027, the browser test run's finding 9: opening "Been there?" scrolled the ticket, cutting
+  // its title off at the top (jsdom lays nothing out, so the ticket gets a scroll of its own here)
+  it.each([
+    ['in the stub on wide screens', true],
+    ['at the head of the content on phones', false],
+  ])('keeps the ticket where it is while "Been there?" opens, %s', async (_where, wide) => {
+    if (!wide) stubMatchMedia(() => false);
+    const { ticket, onSetVisit } = open({ canEdit: true });
+    const select = ticket.querySelector('[data-status-controls] select');
+    let top = 0;
+    Object.defineProperty(ticket, 'scrollTop', { configurable: true, get: () => top, set: (value) => { top = value; } });
+    fireEvent.pointerDown(select);
+    top = 30;
+    fireEvent.scroll(ticket);
+    expect(ticket.scrollTop).toBe(0);
+    // A choice made, the ticket scrolls as ever
+    fireEvent.change(select, { target: { value: 'VISITED' } });
+    await waitFor(() => expect(onSetVisit).toHaveBeenCalledWith('FR', 'VISITED', undefined));
+    top = 30;
+    fireEvent.scroll(ticket);
+    expect(ticket.scrollTop).toBe(30);
+  });
+
   // 14 Dec 2026, the user's wish: "Dont auto add date when visted after saying you have been to
   // a country. Or lived in". Sending none keeps a date the place has (the server's PUT)
   it('sends no date with a status: a date the country has stays, and none is added', async () => {

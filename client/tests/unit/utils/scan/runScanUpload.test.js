@@ -90,3 +90,24 @@ describe('runScanUpload: each photo on its trip', () => {
     ]);
   });
 });
+
+// 2 Jan 2027, the browser test run's finding 33: photos on the map already by their files
+describe('runScanUpload: photos on the map already', () => {
+  it('skips the ones the person chose to skip, counting them as on the map already', async () => {
+    const upload = vi.fn().mockResolvedValue({});
+    const onProgress = vi.fn();
+    const done = await runScanUpload({ mapId: 'm1', plan: [row('FR', ['a', 'b']), row('IT', ['c'])], skip: new Set(['a', 'c']), upload, onProgress });
+    expect(upload.mock.calls.map(([args]) => args.importedFrom)).toEqual(['b']);
+    expect(done).toMatchObject({ sent: 1, already: 2, total: 3, failed: 0 });
+    expect(onProgress).toHaveBeenCalledWith(expect.objectContaining({ already: 1, sent: 0 }));
+  });
+
+  it('sends each photo’s hash with it (null where there’s none), and lets the upload work it out without the page’s', async () => {
+    const upload = vi.fn().mockResolvedValue({});
+    await runScanUpload({ mapId: 'm1', plan: [row('FR', ['a', 'b'])], hashOf: new Map([['a', 'ab'.repeat(32)]]), upload });
+    expect(upload.mock.calls.map(([args]) => args.contentHash)).toEqual(['ab'.repeat(32), null]);
+    upload.mockClear();
+    await runScanUpload({ mapId: 'm1', plan: [row('FR', ['a'])], upload });
+    expect(upload.mock.calls[0][0].contentHash).toBeUndefined();
+  });
+});

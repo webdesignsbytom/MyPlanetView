@@ -91,11 +91,39 @@ describe('WelcomePage', { timeout: 20000 }, () => {
     expect(createMap).toHaveBeenCalledWith({
       name: 'Sam’s world',
       groupType: 'SOLO',
-      travellers: [{ name: 'Sam', birthCountryCode: null, favouriteCountryCode: null }],
+      travellers: [{ name: 'Sam', lastName: null, birthCountryCode: null, favouriteCountryCode: null }],
     });
     // A new map splits the UK unless they turned it off
     expect(updateMap).toHaveBeenCalledWith('new', { splitUk: false });
     expect(trackMapSetUp).toHaveBeenCalledTimes(1);
+  });
+
+  // 2 Jan 2027, the browser test run's finding 5: "Riley Morgan" went all in "First name"
+  it('with no map yet, splits your name into a first and a last name, and names the map with ’', async () => {
+    getMyMaps.mockResolvedValue({ maps: [] });
+    createMap.mockResolvedValue({ map: { id: 'new' } });
+    open({ name: '  Riley  Anne Morgan ' });
+    await waitFor(() => expect(document.getElementById('traveller-0-name')?.value).toBe('Riley'));
+    expect(document.getElementById('traveller-0-lastname').value).toBe('Anne Morgan');
+    // Both stay editable
+    fireEvent.change(document.getElementById('traveller-0-lastname'), { target: { value: 'Morgan' } });
+    fireEvent.click(screen.getByText('Start my map'));
+    await waitFor(() => expect(createMap).toHaveBeenCalled());
+    expect(createMap.mock.calls[0][0]).toMatchObject({ name: 'Riley’s travels', travellers: [{ name: 'Riley', lastName: 'Morgan' }] });
+  });
+
+  // 2 Jan 2027, the browser test run's finding 4: "A couple" saved with only traveller 1
+  it('won’t start a couple’s map with the second first name empty: says so there and focuses it', async () => {
+    getMyMaps.mockResolvedValue({ maps: [{ id: 'map-1', role: 'OWNER', isDefault: true }] });
+    getMap.mockResolvedValue({ map: DEFAULT });
+    open();
+    await waitFor(() => expect(document.getElementById('traveller-0-name')?.value).toBe('Charlie'));
+    fireEvent.click(document.querySelector('input[name="groupType"][value="COUPLE"]'));
+    fireEvent.click(screen.getByText('Start my map'));
+    expect(await screen.findByText('Add traveller 2’s first name.')).toBeTruthy();
+    expect(document.activeElement).toBe(document.getElementById('traveller-1-name'));
+    expect(saveMapSetup).not.toHaveBeenCalled();
+    expect(elsewhere()).toBeFalsy();
   });
 
   it('tells an unverified user what waits for the link', async () => {

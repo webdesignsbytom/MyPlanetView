@@ -123,7 +123,8 @@ vi.mock('../../src/services/email/emailHandler.js', () => {
 // (assets) by id, as Mux describes them; a test "finishes the upload" with
 // `__fakeMuxUploaded(uploadId)` (-> the new video's id) and "finishes converting" with
 // `__fakeMuxReady(assetId)`. `__fakeMux.refusing`, a status, makes Mux refuse every upload and
-// every read of one, as the real client throws (StreamApiError, its `muxStatus`), until cleared.
+// every read of one, as the real client throws (StreamApiError, its `muxStatus`), until cleared;
+// `__fakeMux.refusingReason` is the reason it gives (its `muxReason`).
 vi.hoisted(() => {
   globalThis.__fakeMux ??= { uploads: new Map(), assets: new Map() };
   const newId = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
@@ -162,6 +163,8 @@ vi.mock('../../src/services/stream/streamApi.js', () => {
     const err = new Error(`Mux ${call} failed (${status})`);
     err.name = 'StreamApiError';
     err.muxStatus = status;
+    // Mux's own reason, as the real client keeps it (`__fakeMux.refusingReason`; finding 49)
+    err.muxReason = mux().refusingReason ?? null;
     throw err;
   };
   return {

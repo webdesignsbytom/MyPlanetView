@@ -130,6 +130,13 @@
       translate: 0 0;
     }
 
+    /* The country ticket's "Been there?" (CountryPanel) opens on the side with the more room:
+       upwards when there's little below, as Antarctica's did (2 Jan 2027, the browser test run's
+       finding 9). Its look is every dropdown's */
+    [data-status-controls] .app-select::picker(select) {
+      position-try-order: most-block-size;
+    }
+
     @starting-style {
       .app-select:open::picker(select) {
         opacity: 0;

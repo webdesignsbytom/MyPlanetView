@@ -11,10 +11,11 @@ import { FRONTEND_ORIGINS } from '../utils/config.js';
 import { BusinessName, BusinessSiteUrl, BusinessUrl, FrontendUrl, LogoUrl } from '../utils/constants/siteConstants.js';
 import { planOf } from '../utils/constants/plans.js';
 import { formatShareCode, normaliseShareCode } from '../utils/shareCodes.js';
-import { GIFT_MONTHS, giftOffers, giftPricePence, giftStatus, parseGiftOrder } from '../utils/gifts.js';
+import { GIFT_MONTHS, giftEndsTrial, giftOffers, giftPricePence, giftStatus, parseGiftOrder } from '../utils/gifts.js';
 import { checkoutPayment } from '../utils/checkoutPayments.js';
 import { accountCurrency, currencyAsked } from '../services/billing/currency.js';
 import {
+  checkGiftRedeemableInDB,
   createGiftInDB,
   deleteUnpaidGiftInDB,
   findGiftByCode,
@@ -31,6 +32,7 @@ import { paymentsEnabled, stripeClient } from '../services/billing/stripe.js';
 import { ensureStripeCustomer } from '../services/billing/customers.js';
 import { sendUserEmail } from '../services/email/emailHandler.js';
 import { syncExtraMapsPrice } from '../services/billing/extraMapsPrice.js';
+import { endTrialForGift } from '../services/billing/subscriptions.js';
 import { badRequest, conflict, handler, notFound, reply } from './helpers/travel.js';
 
 const D = DOMAINS.billing;
@@ -139,10 +141,41 @@ const REDEEM_ERRORS = {
   covered: (req, res) => conflict(req, res, D, EVENT_MESSAGES.giftCovered),
 };
 
-// POST /api/gifts/redeem (signed in, verified): `{ code }` -> `{ grant: { plan, startsAt, endsAt } }`
+/**
+ * A free trial running when a gift is redeemed (2 Jan 2027, the browser test run's finding 54; the
+ * user: "let them use a gift"): it's ended with Stripe first, so the card is never charged when it
+ * would have ended, but only for a gift the account can use, and only once the person has said yes
+ * (`endTrial: true`; until then a 409 with the trial, for the gift page's question). If Stripe
+ * can't be told, the gift isn't redeemed (a 502: try again). -> true when it replied
+ */
+async function endTrialFirst(req, res, code, trial) {
+  const check = await checkGiftRedeemableInDB({ code, userId: req.user.id });
+  if (check.error) {
+    REDEEM_ERRORS[check.error](req, res);
+    return true;
+  }
+  if (req.body?.endTrial !== true) {
+    conflict(req, res, D, EVENT_MESSAGES.giftEndsTrial, { trial });
+    return true;
+  }
+  try {
+    await endTrialForGift(req.user.id);
+  } catch (err) {
+    console.error('[billing] a free trial could not be ended for a gift:', err?.message);
+    reply(res, new OtherErrorEvent(req.user, D, 502, EVENT_MESSAGES.giftTrialNotEnded, 'gift-trial-not-ended'));
+    return true;
+  }
+  logEvent(createBillingEvent({ user: req.user, action: 'Trial Ended For Gift', detail: `trialPlan=${trial.plan} giftPlan=${check.gift.plan} gift=${check.gift.id}` }));
+  return false;
+}
+
+// POST /api/gifts/redeem (signed in, verified): `{ code, endTrial? }` -> `{ grant: { plan, startsAt, endsAt } }`
+// (`endTrial`: yes to ending a free trial that's running: endTrialFirst)
 export const redeemGiftHandler = handler(D, 'Redeem gift', async (req, res) => {
   const code = normaliseShareCode(req.body?.code);
   if (!code) return REDEEM_ERRORS.notFound(req, res);
+  const trial = giftEndsTrial(await findSubscription(req.user.id));
+  if (trial && (await endTrialFirst(req, res, code, trial))) return undefined;
   const result = await redeemGiftInDB({ code, userId: req.user.id });
   if (result.error) return REDEEM_ERRORS[result.error](req, res);
   logEvent(createBillingEvent({ user: req.user, action: 'Gift Redeemed', detail: `plan=${result.grant.plan} grant=${result.grant.id}` }));

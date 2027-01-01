@@ -51,7 +51,13 @@ describe('travel copies', () => {
 
     colosseumId = data(await mum.agent.get('/api/landmarks?country=IT')).landmarks.find((l) => l.name === 'Colosseum').id;
     const atColosseum = data(
-      await uploadPhoto(mum.agent, familyMap.id, { tripId: italy.id, ...COLOSSEUM, caption: 'Mia at the Colosseum', takenAt: '2015-07-03T10:00:00.000Z' })
+      await uploadPhoto(mum.agent, familyMap.id, {
+        tripId: italy.id,
+        ...COLOSSEUM,
+        caption: 'Mia at the Colosseum',
+        takenAt: '2015-07-03T10:00:00.000Z',
+        contentHash: 'c0'.repeat(32),
+      })
     ).photo;
     expect((await mum.agent.patch(`/api/photos/${atColosseum.id}/landmarks/${colosseumId}`).send({ confirmed: true })).status).toBe(200);
     const gelatoPhoto = data(await uploadPhoto(mum.agent, familyMap.id, { tripId: italy.id, countryCode: 'IT', takenAt: '2015-07-05T15:00:00.000Z' })).photo;
@@ -169,6 +175,8 @@ describe('travel copies', () => {
     }
     const colosseumCopy = copies.find((p) => p.copiedFromId === italyPhotos[0].id);
     expect(colosseumCopy.caption).toBe('Mia at the Colosseum');
+    // Its file's hash comes too, so the same file uploaded to Mia's map is noticed (finding 33)
+    expect(colosseumCopy.contentHash).toBe('c0'.repeat(32));
     // Its matches as they were: the confirmed Colosseum (a passport stamp) and any suggestion
     const originalMatches = await prisma.photoLandmark.count({ where: { photoId: italyPhotos[0].id } });
     expect(colosseumCopy.landmarks).toHaveLength(originalMatches);

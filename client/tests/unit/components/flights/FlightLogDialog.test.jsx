@@ -47,14 +47,14 @@ describe('FlightLogDialog', () => {
     getMapFlights.mockRejectedValue(new Error('offline'));
     render(<FlightLogDialog mapId='m1' canEdit canAdd onClose={vi.fn()} />);
     expect(screen.queryByText('Loading your flights…')).toBeNull();
-    expect(screen.getByText('LHR → FCO · BA 548')).toBeTruthy();
+    expect(screen.getByText('LHR to FCO · BA 548')).toBeTruthy();
     expect(document.querySelectorAll('[data-airport-stamps] li')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Add flights' }).disabled).toBe(false);
     await waitFor(() => expect(getMapFlights).toHaveBeenCalledTimes(2));
     // Asking again quietly failed: the kept log stays, and nothing is said
     await Promise.resolve();
     expect(screen.queryByText('Your flight log couldn’t be loaded.')).toBeNull();
-    expect(screen.getByText('LHR → FCO · BA 548')).toBeTruthy();
+    expect(screen.getByText('LHR to FCO · BA 548')).toBeTruthy();
   });
 
   it('says why the log couldn’t be loaded when none was kept', async () => {
@@ -75,13 +75,13 @@ describe('FlightLogDialog', () => {
     expect(loading.textContent).toContain('Loading your flights…');
     expect(loading.querySelector('svg')).toBeTruthy();
     answer(LOG);
-    expect(await screen.findByText('LHR → FCO · BA 548')).toBeTruthy();
+    expect(await screen.findByText('LHR to FCO · BA 548')).toBeTruthy();
     expect(document.querySelector('[data-panel-busy]')).toBeNull();
   });
 
   it('shows the log’s numbers, the airports as stamps, and each flight', async () => {
     render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
-    expect(await screen.findByText('LHR → FCO · BA 548')).toBeTruthy();
+    expect(await screen.findByText('LHR to FCO · BA 548')).toBeTruthy();
     expect(document.querySelectorAll('[data-airport-stamps] li')).toHaveLength(2);
     expect(screen.getByText(/2 Jul 2025 · London to Rome/)).toBeTruthy();
     // A viewer can't add or delete
@@ -95,7 +95,7 @@ describe('FlightLogDialog', () => {
   it('folds the airports and the flights taken away, and remembers it for the visit', async () => {
     sessionStorage.clear();
     const { unmount } = render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
-    await screen.findByText('LHR → FCO · BA 548');
+    await screen.findByText('LHR to FCO · BA 548');
     const airports = screen.getByRole('button', { name: 'Airports collected' });
     const flights = screen.getByRole('button', { name: 'Flights taken' });
     expect(airports.getAttribute('aria-expanded')).toBe('true');
@@ -117,7 +117,7 @@ describe('FlightLogDialog', () => {
     unmount();
 
     render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
-    await screen.findByText('LHR → FCO · BA 548');
+    await screen.findByText('LHR to FCO · BA 548');
     const again = screen.getByRole('button', { name: 'Flights taken' });
     expect(again.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(again);
@@ -152,7 +152,7 @@ describe('FlightLogDialog', () => {
   // 22 Dec 2026, the user's pick from the design lab: the numbers, then the flights, then the airports
   it('puts the flights taken between the numbers and the airports collected', async () => {
     render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
-    await screen.findByText('LHR → FCO · BA 548');
+    await screen.findByText('LHR to FCO · BA 548');
     const order = [
       document.querySelector('[data-flight-totals]'),
       document.querySelector('[data-flight-section="flights"]'),
@@ -165,7 +165,7 @@ describe('FlightLogDialog', () => {
   // 22 Dec 2026, the user's pick from the design lab ("the flights taken section from number 3")
   it('draws each flight as a boarding pass, and says it in words', async () => {
     render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
-    await screen.findByText('LHR → FCO · BA 548');
+    await screen.findByText('LHR to FCO · BA 548');
     const pass = document.querySelector('[data-flight="LHR-FCO"]');
     expect(pass.tagName).toBe('LI');
     expect(pass.className).toContain('rounded-xl');
@@ -180,14 +180,16 @@ describe('FlightLogDialog', () => {
     expect(route.getAttribute('aria-hidden')).toBe('true');
     expect(route.textContent).toBe('LHRLondon1,444 kmFCORome');
     expect(route.querySelector('svg')).toBeTruthy();
-    // In words, for screen readers
-    expect(pass.querySelector('.sr-only').textContent).toBe('LHR → FCO · BA 548 2 Jul 2025 · London to Rome · 1,444 km');
+    // In words, for screen readers: "to", never a typed arrow read out as "right arrow" (2 Jan
+    // 2027, the browser test run's finding 25)
+    expect(pass.querySelector('.sr-only').textContent).toBe('LHR to FCO · BA 548 2 Jul 2025 · London to Rome · 1,444 km');
+    expect(pass.querySelector('.sr-only').textContent).not.toMatch(/[→>]/);
   });
 
   it('says “Flown” on the stub of a flight with no airline or number', async () => {
     getMapFlights.mockResolvedValue({ ...LOG, flights: [{ ...LOG.flights[0], carrier: null, flightNumber: null }] });
     render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
-    expect(await screen.findByText('LHR → FCO')).toBeTruthy();
+    expect(await screen.findByText('LHR to FCO')).toBeTruthy();
     const stub = document.querySelector('[data-flight-stub]');
     expect([...stub.children].map((part) => part.textContent)).toEqual(['Flown', '2 Jul 2025']);
   });
@@ -202,7 +204,7 @@ describe('FlightLogDialog', () => {
 
   it('draws each airport as a stamp with its city and first day flown, and says so in words', async () => {
     render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
-    await screen.findByText('LHR → FCO · BA 548');
+    await screen.findByText('LHR to FCO · BA 548');
     const items = [...document.querySelectorAll('[data-airport-stamps] li')];
     const rome = items.find((li) => li.textContent.includes('Rome Fiumicino'));
     expect(rome.querySelector('svg[data-airport-stamp]').getAttribute('aria-hidden')).toBe('true');
@@ -214,7 +216,7 @@ describe('FlightLogDialog', () => {
   // numbers as ticket stubs, a dashed line inside a fine gold edge (the statistics' tiles until then)
   it('shows its numbers as four ticket stubs', async () => {
     render(<FlightLogDialog mapId='m1' onClose={vi.fn()} />);
-    await screen.findByText('LHR → FCO · BA 548');
+    await screen.findByText('LHR to FCO · BA 548');
     const totals = document.querySelector('[data-flight-totals]');
     expect(totals.tagName).toBe('DL');
     expect(totals.className).toContain('sm:grid-cols-4');
@@ -281,7 +283,7 @@ describe('FlightLogDialog', () => {
 
   it('gives each flight a red bin to delete it, named for the flight', async () => {
     render(<FlightLogDialog mapId='m1' canEdit canAdd onClose={vi.fn()} />);
-    await screen.findByText('LHR → FCO · BA 548');
+    await screen.findByText('LHR to FCO · BA 548');
     const bin = document.querySelector('[data-flight-delete]');
     expect(bin.getAttribute('aria-label')).toBe('Delete the flight LHR to FCO, 2 Jul 2025');
     expect(bin.textContent).toBe('');
@@ -369,7 +371,7 @@ describe('FlightLogDialog', () => {
   // and bucket list things ask in the site's own box
   it('asks in the site’s confirm box, in the middle of the screen, before a flight is deleted, and Cancel keeps it', async () => {
     render(<FlightLogDialog mapId='m1' canEdit canAdd onClose={vi.fn()} />);
-    await screen.findByText('LHR → FCO · BA 548');
+    await screen.findByText('LHR to FCO · BA 548');
     fireEvent.click(screen.getByLabelText('Delete the flight LHR to FCO, 2 Jul 2025'));
     const confirm = screen.getByText('Delete this flight?').closest('[role="dialog"]');
     expect(confirm.textContent).toContain('The flight LHR to FCO on 2 Jul 2025 will be deleted from your flight log. It can’t be brought back.');
@@ -380,7 +382,7 @@ describe('FlightLogDialog', () => {
     fireEvent.click(screen.getByText('Cancel'));
     expect(screen.queryByText('Delete this flight?')).toBeNull();
     expect(deleteFlight).not.toHaveBeenCalled();
-    expect(screen.getByText('LHR → FCO · BA 548')).toBeTruthy();
+    expect(screen.getByText('LHR to FCO · BA 548')).toBeTruthy();
   });
 
   it('once asked, deletes the flight, saying so in place of the last add’s line, and puts the focus on “Flights taken”', async () => {
@@ -406,6 +408,19 @@ describe('FlightLogDialog', () => {
     expect(document.activeElement.textContent).toBe('Flights taken');
   });
 
+  // 2 Jan 2027, the browser test run's finding 22: a flight dates "First went", so its going can move it
+  it('reads the map again once a flight is deleted, as after an add', async () => {
+    deleteFlight.mockResolvedValue({ deleted: true });
+    const onChanged = vi.fn();
+    render(<FlightLogDialog mapId='m1' canEdit canAdd onChanged={onChanged} onClose={vi.fn()} />);
+    await screen.findByText('LHR to FCO · BA 548');
+    getMapFlights.mockResolvedValue({ flights: [], totals: { flights: 0, distanceKm: 0, airports: [], airlines: 0, longest: null } });
+    fireEvent.click(screen.getByLabelText('Delete the flight LHR to FCO, 2 Jul 2025'));
+    fireEvent.click(screen.getByText('Delete'));
+    await waitFor(() => expect(onChanged).toHaveBeenCalledTimes(1));
+    expect(deleteFlight).toHaveBeenCalledWith('f1');
+  });
+
   it('says why a delete failed, with no line left from the last add', async () => {
     createTrip.mockResolvedValue({ trip: { id: 'trip-new' } });
     createStop.mockResolvedValue({});
@@ -423,7 +438,7 @@ describe('FlightLogDialog', () => {
     fireEvent.click(screen.getByText('Delete'));
     expect((await screen.findByText('That flight wasn’t found.')).className).toContain('alert-danger');
     expect(screen.queryByText(/1 flight added/)).toBeNull();
-    expect(screen.getByText('LHR → FCO · BA 548')).toBeTruthy();
+    expect(screen.getByText('LHR to FCO · BA 548')).toBeTruthy();
   });
 
   // 2 Jan 2027, the browser test run's finding 21: a flight to CDG suggested "Trip to Paris

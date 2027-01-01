@@ -142,15 +142,16 @@ export function addedMonthHeading(photo) {
 
 /**
  * Where a photo was taken, on its tile and in the list: its landmark and country ("Petra,
- * Jordan"), else its country, else "No country yet". In a country's own gallery (`country`
- * false) only the landmark, else null: the gallery says the country.
+ * Jordan"), else its country, else "Unplaced" (one of the unplaced photos: "No country yet" until
+ * 2 Jan 2027, the browser test run's finding 16). In a country's own gallery (`country` false)
+ * only the landmark, else null: the gallery says the country.
  */
 export function photoPlace(photo, { country = true } = {}) {
   const landmark = photo?.landmarks?.find((l) => l.confirmed)?.name ?? null;
   if (!country) return landmark;
   const place = photo?.countryCode ? countryName(photo.countryCode) : null;
   if (landmark && place) return `${landmark}, ${place}`;
-  return landmark ?? place ?? 'No country yet';
+  return landmark ?? place ?? 'Unplaced';
 }
 
 /** A photo's own name in the list: its caption (a capital first letter), else where it was taken, else "Photo" (or "Video"). */

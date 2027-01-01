@@ -9,9 +9,10 @@ import AlbumGallery from './AlbumGallery';
 import AlbumDateView from './AlbumDateView';
 import AlbumFolderView from './AlbumFolderView';
 import AlbumTagView from './AlbumTagView';
+import AlbumUnplacedView from './AlbumUnplacedView';
 // Utils
 import { MAP_PHOTOS } from '@/utils/map/mapPhotoLists';
-import { keepAlbumView, keptAlbumView } from '@/utils/photos/photoFolders';
+import { ALBUM_VIEW_IDS, UNPLACED_VIEW, albumViewChoices, keepAlbumView, keptAlbumView } from '@/utils/photos/photoFolders';
 import { addedHeading, addedMonthHeading, photoPlace } from '@/utils/photos/albumLayout';
 import { chooseFilter, dropFilter, photoCountWords } from '@/utils/photos/photoSearch';
 
@@ -32,7 +33,10 @@ const addedHeadings = (sort, now) => (sort === 'addedOldest' ? addedMonthHeading
  * (`showMapId`) or tags them (`canTag`), where given; `editor` (an editor of the map) words the
  * folders' empty pages for one. `photosVersion` going up fetches the lists again. `adverts`
  * (`{ every, slotKey, mapId }`, the map's): our adverts among every gallery's photos; none in the
- * album opened to choose photos.
+ * album opened to choose photos. `onPlacePhoto(photo)` (the map's editors': its photo viewer, where
+ * Edit gives a country) adds the "Unplaced photos" section while there are some (2 Jan 2027, the
+ * browser test run's finding 16; the user: "add a section on the album for unplaced"): last in the
+ * dropdown with their count; without it, or once every photo has a country, the first view shows.
  */
 function PhotoAlbumViews({
   photoSource,
@@ -46,9 +50,10 @@ function PhotoAlbumViews({
   showMapId = null,
   canTag = false,
   adverts = null,
+  onPlacePhoto = null,
   children,
 }) {
-  const [view, setView] = useState(keptAlbumView);
+  const [chosenView, setView] = useState(keptAlbumView);
   const chooseView = (next) => {
     setView(next);
     keepAlbumView(next);
@@ -73,6 +78,11 @@ function PhotoAlbumViews({
   };
 
   const total = groups.groups?.total ?? null;
+  // The unplaced photos' count once the folders are here (null until then, so the section opened
+  // from the upload's note stays while they come)
+  const unplacedCount = groups.groups ? (groups.groups.unplaced?.count ?? 0) : null;
+  const unplacedGone = !onPlacePhoto || unplacedCount === 0;
+  const view = chosenView === UNPLACED_VIEW && unplacedGone ? ALBUM_VIEW_IDS[0] : chosenView;
   const tripsById = useMemo(() => new Map(trips.map((trip) => [trip.id, trip])), [trips]);
   const tripName = useCallback((id) => tripsById.get(id)?.title || null, [tripsById]);
   // What every gallery gets: playing chosen photos, a slideshow of them, tagging them
@@ -88,11 +98,13 @@ function PhotoAlbumViews({
     adverts,
   };
 
-  const viewPicker = <AlbumViewSelect value={view} onChange={chooseView} />;
+  const viewPicker = <AlbumViewSelect value={view} onChange={chooseView} views={onPlacePhoto ? albumViewChoices(unplacedCount, view) : null} />;
   const search = <AlbumSearchBox source={photoSource} onChoose={searchFor} placeholder={searchPlaceholder} />;
 
   let body;
-  if (view === 'taken') {
+  if (view === UNPLACED_VIEW) {
+    body = <AlbumUnplacedView key={UNPLACED_VIEW} source={photoSource} count={unplacedCount} version={version} onPlace={onPlacePhoto} gallery={gallery} />;
+  } else if (view === 'taken') {
     body = <AlbumDateView key='taken' groups={groups.groups} loading={groups.loading} error={groups.error} source={photoSource} version={version} onPhone={onPhone} total={total} gallery={gallery} />;
   } else if (view === 'country' || view === 'trip') {
     body = (

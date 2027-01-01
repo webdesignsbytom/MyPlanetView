@@ -112,7 +112,8 @@ describe('a photo’s words', () => {
     expect(photoPlace(petra)).toBe('Petra, Jordan');
     // A suggestion isn't said
     expect(photoPlace({ countryCode: 'JO', landmarks: [{ name: 'Petra', confirmed: false }] })).toBe('Jordan');
-    expect(photoPlace({ countryCode: null })).toBe('No country yet');
+    // One of the unplaced photos (2 Jan 2027, the browser test run's finding 16: one name for them)
+    expect(photoPlace({ countryCode: null })).toBe('Unplaced');
     // In a country's own gallery, only the landmark
     expect(photoPlace(petra, { country: false })).toBe('Petra');
     expect(photoPlace({ countryCode: 'JO' }, { country: false })).toBeNull();

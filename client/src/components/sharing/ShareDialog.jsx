@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 // Api
 import {
   addMember,
@@ -95,7 +95,8 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
   const [notice, setNotice] = useState(null);
   // The member being made the owner (the confirmation is open)
   const [newOwner, setNewOwner] = useState(null);
-  // A bin pressed: { member } or { invite }, asked about first (RemoveAccessDialog)
+  // A bin pressed: { member } or { invite }, asked about first (RemoveAccessDialog), with `row`, its
+  // place in "People with access" (the owner's row first)
   const [removing, setRemoving] = useState(null);
   // The one row open (ShareFoldRow), or null
   const [openRow, setOpenRow] = useState(keptOpenRow);
@@ -175,6 +176,23 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
       setBusy(false);
     }
   };
+
+  // Where focus goes once a change to someone's access is saved and the list drawn again (2 Jan
+  // 2027, the browser test run's finding 37): `{ person }`, back to that person's role dropdown
+  // (locked while saving, which dropped the focus to the top of the page); `{ row }`, after someone
+  // was removed, the row now in their place (the next person), else the last one, else the list
+  const accessListRef = useRef(null);
+  const focusAfterRef = useRef(null);
+  useEffect(() => {
+    const after = focusAfterRef.current;
+    const list = accessListRef.current;
+    if (!after || busy || removing) return;
+    focusAfterRef.current = null;
+    if (!list) return;
+    const rows = [...list.children];
+    const row = after.person ? rows.find((li) => li.getAttribute('data-access-person') === after.person) : rows[Math.min(after.row, rows.length - 1)];
+    (row?.querySelector('select:not(:disabled)') || row?.querySelector('button:not(:disabled)') || list).focus();
+  }, [busy, removing, sharing]);
 
   const leave = async () => {
     setBusy(true);
@@ -317,7 +335,12 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
               {row(
                 'access',
                 <>
-                  <ul className='grid divide-y divide-dashed divide-atlas-gold-muted/50' aria-label='People with access'>
+                  <ul
+                    ref={accessListRef}
+                    tabIndex={-1}
+                    className='grid divide-y divide-dashed divide-atlas-gold-muted/50 focus:outline-none'
+                    aria-label='People with access'
+                  >
                     {/* "Owner" sits in the role column, where the members' dropdowns are */}
                     <li className={ACCESS_ROW_CLASS} data-access-owner=''>
                       <PersonDisc person={owner} />
@@ -331,20 +354,33 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
                       </span>
                       <span className='px-3 text-sm text-atlas-muted sm:col-span-2'>Owner</span>
                     </li>
-                    {sharing.members.map((member) => (
+                    {sharing.members.map((member, index) => (
                       <ShareMemberRow
                         key={member.userId}
                         member={member}
                         busy={busy || mustVerifyEmail}
                         isYou={member.userId === currentUserId}
                         locked={!isOwner && member.role === 'CO_OWNER' && member.userId !== currentUserId}
-                        onChangeRole={(next) => run(() => updateMember(resource, id, member.userId, next)).catch(() => {})}
-                        onRemove={() => setRemoving({ member })}
+                        // Said, as adding someone is (2 Jan 2027, the browser test run's finding 37:
+                        // a role changed with no word on screen or read out)
+                        onChangeRole={(next) => {
+                          focusAfterRef.current = { person: member.userId };
+                          run(
+                            () => updateMember(resource, id, member.userId, next),
+                            `${member.name || member.email} is now ${ROLE_WITH_ARTICLE[next] || 'a viewer'}.`,
+                          ).catch(() => {});
+                        }}
+                        onRemove={() => setRemoving({ member, row: index + 1 })}
                         onMakeOwner={canTransfer ? () => setNewOwner(member) : undefined}
                       />
                     ))}
-                    {sharing.invites.map((invite) => (
-                      <ShareInviteRow key={invite.id} invite={invite} busy={busy || mustVerifyEmail} onCancel={() => setRemoving({ invite })} />
+                    {sharing.invites.map((invite, index) => (
+                      <ShareInviteRow
+                        key={invite.id}
+                        invite={invite}
+                        busy={busy || mustVerifyEmail}
+                        onCancel={() => setRemoving({ invite, row: sharing.members.length + index + 1 })}
+                      />
                     ))}
                   </ul>
                   {sharing.shareCode ? (
@@ -387,9 +423,15 @@ function ShareDialog({ resource, id, name, role, travellers = null, picture = nu
               onLeft?.();
               return;
             }
-            await run(() =>
-              removing.member ? removeMember(resource, id, removing.member.userId) : cancelInvite(resource, id, removing.invite.id),
+            // Said, as adding someone is, and the focus on the next person, not lost (2 Jan 2027, the
+            // browser test run's finding 37: the count dropped and the box closed, with no word)
+            await run(
+              () => (removing.member ? removeMember(resource, id, removing.member.userId) : cancelInvite(resource, id, removing.invite.id)),
+              removing.member
+                ? `${removing.member.name || removing.member.email} no longer has access to this ${kind}.`
+                : `The invite to ${removing.invite.email} is cancelled.`,
             );
+            focusAfterRef.current = { row: removing.row };
             setRemoving(null);
           }}
           onClose={() => setRemoving(null)}

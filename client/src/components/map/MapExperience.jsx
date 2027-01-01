@@ -104,6 +104,7 @@ import { firstVisitOfTick } from '@/utils/map/firstVisit';
 import { hasString, previousPlannedPlace, previousVisitedPlace, stringKindOf } from '@/utils/map/mapStrings';
 import { distanceUnitFor } from '@/utils/map/distanceUnits';
 import { MAP_PHOTOS, UNPLACED_PHOTOS } from '@/utils/map/mapPhotoLists';
+import { UNPLACED_VIEW, keepAlbumView } from '@/utils/photos/photoFolders';
 import { forgetMapLists, myMaps, sharedTrips as sharedTripList } from '@/utils/map/mapListCache';
 import { forgetLastMap } from '@/utils/map/lastMap';
 import { inTransferGrace } from '@/utils/map/mapGrace';
@@ -1102,6 +1103,12 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   const unplacedCount = unplaced.photos.length;
   const unplacedMore = Boolean(unplaced.nextCursor);
   const showUnplaced = useCallback(() => dispatch({ type: 'toggle', panel: 'unplaced' }), []);
+  // The album opened on its "Unplaced photos", kept as its view for the visit as any view chosen
+  // there is (2 Jan 2027, the browser test run's finding 16: the upload's note names them)
+  const showUnplacedInAlbum = useCallback(() => {
+    keepAlbumView(UNPLACED_VIEW);
+    dispatch({ type: 'open', panel: 'photos' });
+  }, []);
 
   // An upload, edit or delete: the photo lists, and the map itself, as a photo can add a
   // PHOTO visit (or turn a "want to go" country visited) and changes the stats
@@ -1659,6 +1666,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             trips={ownTrips}
             // Our adverts among its photos, as in the country galleries (docs/adverts/PLACEMENTS.md)
             adverts={adEvery ? { every: adEvery, slotKey: `map:${map.id}:album`, mapId: map.id } : null}
+            // Its "Unplaced photos" for the editors, a photo opening where Edit gives it a country,
+            // as the Unplaced photos panel's (2 Jan 2027, the browser test run's finding 16)
+            onPlacePhoto={canEdit ? openUnplacedPhoto : null}
             onClose={close}
           />
         );
@@ -1731,6 +1741,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             isOwner={isOwner}
             onUploaded={photosChanged}
             onBatchDone={uploadBatchDone}
+            onShowUnplaced={showUnplacedInAlbum}
             onClose={close}
           />
         ) : null;

@@ -125,14 +125,15 @@ describe('MapSetupForm', { timeout: 20000 }, () => {
   it('suggests the map’s name from the travellers until it is typed over', () => {
     setUp();
     type('traveller-0-name', 'Sam');
-    expect(byId('map-name').value).toBe('Sam\'s travels');
+    // The site's own ’, never a straight ' (2 Jan 2027, the browser test run's finding 5)
+    expect(byId('map-name').value).toBe('Sam’s travels');
     fireEvent.click(radio('COUPLE'));
     // A couple has two travellers
     expect(travellerNames()).toEqual(['Sam', '']);
     type('traveller-1-name', 'Alex');
-    expect(byId('map-name').value).toBe('Sam & Alex\'s travels');
+    expect(byId('map-name').value).toBe('Sam & Alex’s travels');
     fireEvent.click(radio('FAMILY'));
-    expect(byId('map-name').value).toBe('Sam\'s family travels');
+    expect(byId('map-name').value).toBe('Sam’s family travels');
     type('map-name', 'The Carters');
     type('traveller-1-name', 'Jo');
     expect(byId('map-name').value).toBe('The Carters');
@@ -150,15 +151,56 @@ describe('MapSetupForm', { timeout: 20000 }, () => {
     expect(screen.queryByText('Remove this traveller')).toBeNull();
   });
 
-  it('checks the name and travellers before saving', async () => {
+  it('checks the travellers and the name before saving', async () => {
     const onSubmit = setUp();
     type('map-name', '  ');
     fireEvent.click(screen.getByText('Save'));
-    expect(await screen.findByText('Give the map a name.')).toBeTruthy();
-    type('map-name', 'Mine');
+    // The traveller's first name, at its field, comes first, as it's first on the form
+    expect(await screen.findByText('Add traveller 1’s first name.')).toBeTruthy();
+    expect(document.activeElement).toBe(byId('traveller-0-name'));
+    type('traveller-0-name', 'Sam');
     fireEvent.click(screen.getByText('Save'));
-    expect(await screen.findByText('Add at least one traveller’s name.')).toBeTruthy();
+    expect(await screen.findByText('Give the map a name.')).toBeTruthy();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  // 2 Jan 2027, the browser test run's finding 4: "A couple" saved with only traveller 1
+  it('won’t save a couple’s map with its second first name empty: says so at the field, and focuses it', async () => {
+    const onSubmit = setUp();
+    type('traveller-0-name', 'Riley');
+    fireEvent.click(radio('COUPLE'));
+    // Not wrong before a save is tried
+    expect(screen.queryByText('Add traveller 2’s first name.')).toBeNull();
+    fireEvent.click(screen.getByText('Save'));
+    const message = await screen.findByText('Add traveller 2’s first name.');
+    expect(message.id).toBe('traveller-1-name-error');
+    const field = byId('traveller-1-name');
+    expect(document.activeElement).toBe(field);
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(field.getAttribute('aria-describedby')).toContain('traveller-1-name-error');
+    // Traveller 1 is fine
+    expect(byId('traveller-0-name').getAttribute('aria-invalid')).toBe('false');
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    // Filled in, the message goes and the map saves with both
+    type('traveller-1-name', 'Sam');
+    expect(screen.queryByText('Add traveller 2’s first name.')).toBeNull();
+    fireEvent.click(screen.getByText('Save'));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ groupType: 'COUPLE', travellers: [{ name: 'Riley' }, { name: 'Sam' }] });
+  });
+
+  it('asks for the name of a family’s traveller added and left empty, which can be removed instead', async () => {
+    const onSubmit = setUp({ initial: { name: 'Ours', groupType: 'FAMILY', travellers: [{ id: 't1', name: 'Mum' }, { id: 't2', name: 'Dad' }] } });
+    fireEvent.click(screen.getByText('Add another traveller'));
+    fireEvent.click(screen.getByText('Save'));
+    expect(await screen.findByText('Add traveller 3’s first name.')).toBeTruthy();
+    expect(document.activeElement).toBe(byId('traveller-2-name'));
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getAllByText('Remove this traveller')[0]);
+    fireEvent.click(screen.getByText('Save'));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0].travellers.map((t) => t.name)).toEqual(['Mum', 'Dad']);
   });
 
   it('won’t make a couple’s map of three people', async () => {
@@ -180,7 +222,7 @@ describe('MapSetupForm', { timeout: 20000 }, () => {
     fireEvent.click(screen.getByText('Save map'));
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0]).toEqual({
-      name: 'Sam\'s travels',
+      name: 'Sam’s travels',
       groupType: 'SOLO',
       splitUk: false,
       travellers: [{ id: undefined, name: 'Sam', lastName: '', nationalityCode: '', birthCountryCode: 'GB', favouriteCountryCode: '', birthDate: '' }],

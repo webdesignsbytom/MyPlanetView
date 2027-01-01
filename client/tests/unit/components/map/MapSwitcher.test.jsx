@@ -157,6 +157,16 @@ describe('NewMapForm', () => {
     await waitFor(() => expect(onCreate).toHaveBeenCalledWith({ name: 'Our trips', groupType: 'COUPLE', travellers: [{ name: 'Charlie' }] }));
   });
 
+  // 2 Jan 2027, the browser test run's finding 5 (and 35): the whole name went in the first name
+  it('splits your name into the traveller’s first and last names', async () => {
+    const onCreate = vi.fn().mockResolvedValue();
+    render(<NewMapForm firstTraveller='  Riley  Anne Morgan ' onCreate={onCreate} onCancel={() => {}} />);
+    fireEvent.change(screen.getByLabelText(/Map name/), { target: { value: 'Ours' } });
+    fireEvent.click(screen.getByText('Create map'));
+    await waitFor(() => expect(onCreate).toHaveBeenCalled());
+    expect(onCreate.mock.calls[0][0].travellers).toEqual([{ name: 'Riley', lastName: 'Anne Morgan' }]);
+  });
+
   it('calls you "Me" without a name, and says why a map wasn’t made', async () => {
     const onCreate = vi.fn().mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Too many maps today.' }));
     const onCancel = vi.fn();

@@ -8,6 +8,7 @@ import { findMapPortraitPictureKeys } from '../../domain/passport.js';
 import { deleteStoredObjects } from '../s3/mediaService.js';
 import { deleteStreamVideosQuietly } from '../stream/videos.js';
 import { graceForNewOwner } from './plans.js';
+import { splitFullName } from '../../utils/travellerNames.js';
 
 export const DEFAULT_MAP_NAME = 'My map';
 
@@ -35,6 +36,10 @@ export async function ensureDefaultMap(user) {
   if (existing) return existing;
   const promoted = await promoteDefaultMapInDB(user.id);
   if (promoted) return promoted;
+  // Its traveller is the account's person: the name's first word their first name, the rest their
+  // last name (2 Jan 2027, the browser test run's finding 5: /welcome showed "Riley Morgan" as a
+  // first name)
+  const { firstName, lastName } = splitFullName(user.name);
   try {
     return await createMapInDB({
       ownerId: user.id,
@@ -42,7 +47,7 @@ export async function ensureDefaultMap(user) {
       groupType: 'SOLO',
       isDefault: true,
       shareCode: await newUniqueShareCode(),
-      travellers: [{ name: user.name || 'Me', userId: user.id }],
+      travellers: [{ name: firstName || 'Me', lastName: lastName || null, userId: user.id }],
     });
   } catch (err) {
     if (err?.code === 'P2002') {

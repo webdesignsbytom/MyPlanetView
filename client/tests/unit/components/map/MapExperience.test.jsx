@@ -19,6 +19,7 @@ import { SEASON_STYLES } from '@/utils/map/mapStyles';
 import { loadRangeRecap, loadYearRecap } from '@/utils/recap/recap';
 import { LOOK_BACK_SHOWN_KEY } from '@/utils/recap/lookBacks';
 import { forget, remember } from '@/utils/data/panelCache';
+import { ALBUM_VIEW_KEY, UNPLACED_VIEW } from '@/utils/photos/photoFolders';
 import { withProviders } from './helpers';
 
 // Everything round the map page's state is a stand-in, so what's tested is what MapExperience
@@ -1293,6 +1294,25 @@ describe('MapExperience', () => {
       await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'KE', status: 'VISITED', firstVisitedOn: '2019-05-04' }));
       act(() => panelProps.CelebrationDialog.onClose());
       await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'PE', status: 'VISITED', firstVisitedOn: null }));
+    });
+
+    // 2 Jan 2027, the browser test run's finding 16 (the user: "add a section on the album for
+    // unplaced"): the upload's note names them, and leads there
+    it('opens the album on its Unplaced photos from the upload’s note, a photo there opening in the photo viewer', async () => {
+      const view = await withMarks();
+      view.click('tool photos');
+      expect(typeof panelProps.MapPhotosPanel.onPlacePhoto).toBe('function');
+      act(() => panelProps.MapPhotosPanel.onAddPhotos());
+      expect(view.panel('PhotoUploadPanel')).not.toBeNull();
+      act(() => panelProps.PhotoUploadPanel.onShowUnplaced());
+      expect(view.panel('PhotoUploadPanel')).toBeNull();
+      expect(view.panel('MapPhotosPanel')).not.toBeNull();
+      expect(sessionStorage.getItem(ALBUM_VIEW_KEY)).toBe(UNPLACED_VIEW);
+      act(() => panelProps.MapPhotosPanel.onPlacePhoto({ id: 'p-unplaced', countryCode: null }));
+      await waitFor(() => expect(view.panel('PhotoViewer')).not.toBeNull());
+      expect(panelProps.PhotoViewer.photoId).toBe('p-unplaced');
+      // The album stays under it
+      expect(view.panel('MapPhotosPanel')).not.toBeNull();
     });
 
     it('celebrates a place completed by a photo’s confirmed landmark too, and none with some still to go', async () => {

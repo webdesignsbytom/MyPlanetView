@@ -20,6 +20,7 @@ import PanelEmptyState from '@/components/map/PanelEmptyState';
 import AppLink from '@/components/common/AppLink';
 // Utils
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
+import { splitFullName } from '@/utils/map/travellerNames';
 import { trackCheckoutPaid, trackMapSetUp, trackTrialReturned } from '@/utils/analytics/siteActions';
 import { TRIAL_REFUSED_TEXT } from '@/utils/plans/trials';
 
@@ -72,6 +73,7 @@ function WelcomePage() {
     };
   }, [billingReturn]);
   const [map, setMap] = useState(undefined); // undefined: loading; null: no map yet
+  const accountNames = splitFullName(user?.name);
   const [error, setError] = useState(null);
   const [thenScan, setThenScan] = useState(false);
 
@@ -103,6 +105,7 @@ function WelcomePage() {
           .filter((t) => t.name.trim())
           .map((t) => ({
             name: t.name.trim(),
+            lastName: (t.lastName || '').trim() || null,
             birthCountryCode: t.birthCountryCode || null,
             favouriteCountryCode: t.favouriteCountryCode || null,
           })),
@@ -166,7 +169,9 @@ function WelcomePage() {
                     name: '',
                     groupType: 'SOLO',
                     splitUk: true,
-                    travellers: [{ name: user?.name || '', birthCountryCode: '', favouriteCountryCode: '' }],
+                    // The account's name as a first and a last name, as the server names the
+                    // default map's traveller (2 Jan 2027, the browser test run's finding 5)
+                    travellers: [{ name: accountNames.firstName, lastName: accountNames.lastName, birthCountryCode: '', favouriteCountryCode: '' }],
                   }
                 }
                 submitLabel='Start my map'
