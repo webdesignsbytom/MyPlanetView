@@ -991,6 +991,12 @@ model TripStop {
   landmarkId  String?
   landmark    Landmark? @relation(fields: [landmarkId], references: [id], onDelete: SetNull)
   placeName   String? // a town or place that isn't a seeded landmark
+  // Where it was exactly, when known (2 Jan 2027, the user: "yes keep the exact spot for imported
+  // stops"): a Polarsteps step's position. Both or neither, in range (CHECK trip_stop_position).
+  // It places the stop before its landmark or town (utils/tripDistance.js); GPS, so never sent
+  // below editor (docs/API.md "Access")
+  latitude    Float?
+  longitude   Float?
 
   arriveOn DateTime? @db.Date
   leaveOn  DateTime? @db.Date
@@ -1093,6 +1099,11 @@ model Photo {
   // Brought in from another app (docs/API.md "Importing from Polarsteps"): "polarsteps:…", unique
   // per map, so an import run again adds nothing twice
   importedFrom String?
+  // The SHA-256 of the file as it was chosen (64 lower-case hex), worked out in the browser before
+  // any copy is made, so the same file uploaded again is noticed and the uploader asks first (2 Jan
+  // 2027, the browser test run's finding 33). Not unique: "Add them anyway" keeps a second copy.
+  // Null for photos from before it, videos, and where the browser can't work it out
+  contentHash String? @db.Char(64)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1109,6 +1120,8 @@ model Photo {
   // The worldwide slideshow, in the order the photos were taken
   @@index([mapId, shotAt, id])
   @@index([uploaderId])
+  // The uploaders' check for files already on the map (POST /maps/:mapId/photos/duplicates)
+  @@index([mapId, contentHash])
   @@map("photo")
 }
 
@@ -2445,6 +2458,10 @@ model LandmarkVisit {
   createdById String?
   createdBy   User?   @relation(fields: [createdById], references: [id], onDelete: SetNull)
   createdAt   DateTime @default(now())
+  // The day they were there, not the day it was ticked (2 Jan 2027, the user: landmarks ticked
+  // "been here" get a date so the year in travel counts them): filled as it's ticked from what
+  // the map already knows (utils/landmarkVisitDay.js), else none; editors may set or clear it
+  beenOn      DateTime? @db.Date
 
   @@id([mapId, landmarkId])
   // Foreign keys: a landmark removed by hand, a user deleted (SET NULL)

@@ -11,7 +11,7 @@ import { FaSuitcaseRolling } from 'react-icons/fa';
 // Utils
 import { formatDay } from '@/utils/functions/dates';
 import { copyContents, copyPlaceName, copyStatusText } from '@/utils/travelCopies/travelCopyWords';
-import { fetchTravelCopy, keptTravelCopy, loadTravelCopy, rememberTravelCopy } from '@/utils/travelCopies/travelCopyCache';
+import { fetchTravelCopy, forgetCopiedOnto, keptTravelCopy, loadTravelCopy, rememberTravelCopy } from '@/utils/travelCopies/travelCopyCache';
 
 const HEADING = 'font-travel text-base uppercase tracking-wide text-poster-brown';
 const IDLE_WAIT_MS = 2000;
@@ -55,6 +55,9 @@ function TravelCopyReviewDialog({ requestId, onClose, onChanged }) {
     while (alive.current && current.status === 'APPROVED') {
       const before = current.progress.done;
       current = (await continueTravelCopy(current.id)).request;
+      // What it copied shows on the map it copies onto (1 Jan 2027, the browser test run's finding
+      // 31), the dialog open or not
+      forgetCopiedOnto(current);
       if (!alive.current) return;
       update(current);
       if (current.status === 'APPROVED' && current.progress.done === before) {

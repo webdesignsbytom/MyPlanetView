@@ -54,6 +54,7 @@ import { countryMapCodeFor, countryMapInfo } from '@/utils/map/countryMapGeo';
 import { getSubdivisions } from '@/api/travelApi';
 import { NOTES_MAX } from '@/utils/map/visitNotes';
 import { closedForVisit, rememberFold } from '@/utils/layout/foldForVisit';
+import { holdScrollOnOpen } from '@/utils/layout/holdScrollWhileOpen';
 import { STAMP_INK, STAMP_PILL } from '@/utils/layout/stampLook';
 import { countryOf } from '@/utils/map/ukNations';
 import { tripPath } from '@/utils/constants/routes';
@@ -352,6 +353,10 @@ function CountryPanel({
       className={`grid w-full items-start gap-3 [&_.app-select]:py-1 [&_input]:py-1 ${controlsInStub || !asksDate ? '' : 'grid-cols-2'}`}
       aria-busy={saving ? 'true' : undefined}
       data-status-controls=''
+      // Opening "Been there?" never moves the ticket (2 Jan 2027, the browser test run's finding 9:
+      // the browser scrolled the ticket to show the open list's option, cutting its title off)
+      onPointerDownCapture={holdScrollOnOpen}
+      onKeyDownCapture={holdScrollOnOpen}
     >
       <FormField id={`visit-${code}`} label='Been there?' className='grid gap-y-1'>
         <VisitStatusSelect

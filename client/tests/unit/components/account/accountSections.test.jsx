@@ -218,6 +218,50 @@ describe('AccountProfileSection', () => {
     expect(screen.getByText('Too long.')).toBeTruthy();
   });
 
+  // 2 Jan 2027, the browser test run's finding 43: "Your name has been updated." stayed beside a
+  // blank name's "Enter a display name."
+  describe('drops what the last try came to once there’s something newer', () => {
+    const saved = async () => {
+      const auth = open({ name: 'Sam', email: 's@example.com', emailVerified: true, image: 'a.png' });
+      await act(async () => fireEvent.click(screen.getByText('Save name')));
+      expect(screen.getByText('Your name has been updated.')).toBeTruthy();
+      return auth;
+    };
+    const ticket = () => document.querySelector('[data-account-alert]');
+
+    it('a blank name’s error', async () => {
+      await saved();
+      fireEvent.change(document.getElementById('displayName'), { target: { value: ' ' } });
+      await act(async () => fireEvent.click(screen.getByText('Save name')));
+      expect(document.getElementById('displayName-error').textContent).toBe('Enter a display name.');
+      expect(ticket()).toBeNull();
+    });
+
+    it('an edit to the name', async () => {
+      await saved();
+      fireEvent.change(document.getElementById('displayName'), { target: { value: 'Sam C' } });
+      expect(ticket()).toBeNull();
+    });
+
+    it('an avatar refused, removed or while it uploads', async () => {
+      let finish;
+      const auth = await saved();
+      const file = document.getElementById('avatar-file');
+      await act(async () => fireEvent.change(file, { target: { files: [new File(['x'], 'a.svg', { type: 'image/svg+xml' })] } }));
+      expect(ticket().textContent).toContain('Choose a PNG, JPEG, WebP or GIF image.');
+      expect(screen.queryByText('Your name has been updated.')).toBeNull();
+      auth.updateAvatar.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+      await act(async () => fireEvent.change(file, { target: { files: [new File(['x'], 'me.png', { type: 'image/png' })] } }));
+      // Nothing old while the new picture goes up
+      expect(ticket()).toBeNull();
+      await act(async () => finish({ ok: true }));
+      expect(ticket().textContent).toContain('Your avatar has been updated.');
+      await act(async () => fireEvent.click(screen.getByText('Remove')));
+      expect(ticket().textContent).toContain('Your avatar has been removed.');
+      expect(screen.queryByText('Your avatar has been updated.')).toBeNull();
+    });
+  });
+
   // 21 Dec 2026, the user's wish: "why have you put it on a new row when we have all this space on
   // the right to put it"
   it('says what the last try came to under the name’s button, beside the photo, not on a row of its own', async () => {

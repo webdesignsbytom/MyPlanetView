@@ -196,6 +196,56 @@ describe('BucketListPage', () => {
     expect(await screen.findByText(`${LIGHTS.title} moved up.`)).toBeTruthy();
   });
 
+  // 2 Jan 2027, the browser test run's finding 18: after a move, focus went back to the top of
+  // the page (the arrow was disabled while the move saved). It stays on the same arrow of the
+  // thing moved, in its new place, or its other arrow once that one is disabled at an end
+  describe('keeping focus on the thing moved', () => {
+    const arrow = (id, way) => document.querySelector(`[data-bucket-row="${id}"] [data-bucket-move="${way}"]`);
+    const press = (id, way) => {
+      arrow(id, way).focus();
+      fireEvent.click(arrow(id, way));
+    };
+
+    it('stays on the same arrow while the move saves and after, a second press meanwhile ignored', async () => {
+      getBucketList.mockResolvedValue(reply([KISS, DOLPHINS, LIGHTS, item('b4', 'Climb Kilimanjaro')]));
+      open();
+      await waitFor(() => expect(rows()).toEqual(['b1', 'b2', 'b3', 'b4']));
+      let save;
+      reorderBucketList.mockReturnValue(
+        new Promise((resolve) => {
+          save = resolve;
+        }),
+      );
+      press('b3', 'up');
+      expect(rows()).toEqual(['b1', 'b3', 'b2', 'b4']);
+      expect(document.activeElement).toBe(arrow('b3', 'up'));
+      expect(arrow('b3', 'up').disabled).toBe(false);
+      fireEvent.click(arrow('b3', 'up'));
+      expect(reorderBucketList).toHaveBeenCalledTimes(1);
+      save({});
+      expect(await screen.findByText(`${LIGHTS.title} moved up.`)).toBeTruthy();
+      expect(document.activeElement).toBe(arrow('b3', 'up'));
+      reorderBucketList.mockResolvedValue({});
+      press('b3', 'down');
+      await waitFor(() => expect(rows()).toEqual(['b1', 'b2', 'b3', 'b4']));
+      expect(document.activeElement).toBe(arrow('b3', 'down'));
+    });
+
+    it('goes to the other arrow once the thing reaches the top or the bottom', async () => {
+      reorderBucketList.mockResolvedValue({});
+      open();
+      await waitFor(() => expect(rows()).toEqual(['b1', 'b2', 'b3']));
+      press('b2', 'up');
+      await waitFor(() => expect(rows()).toEqual(['b2', 'b1', 'b3']));
+      expect(arrow('b2', 'up').disabled).toBe(true);
+      expect(document.activeElement).toBe(arrow('b2', 'down'));
+      press('b1', 'down');
+      await waitFor(() => expect(rows()).toEqual(['b2', 'b3', 'b1']));
+      expect(arrow('b1', 'down').disabled).toBe(true);
+      expect(document.activeElement).toBe(arrow('b1', 'up'));
+    });
+  });
+
   it('changes a thing in place', async () => {
     open();
     fireEvent.click(await screen.findByRole('button', { name: `Edit ${DOLPHINS.title}` }));

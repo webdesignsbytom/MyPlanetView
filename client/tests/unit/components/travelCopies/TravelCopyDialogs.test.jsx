@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import TravelCopyDialog from '@/components/travelCopies/TravelCopyDialog';
 import TravelCopyReviewDialog from '@/components/travelCopies/TravelCopyReviewDialog';
 import { getMyMaps } from '@/api/travelApi';
-import { clearPanelCache } from '@/utils/data/panelCache';
+import { clearPanelCache, recall, remember } from '@/utils/data/panelCache';
 import { fetchTravelCopy, keptTravelCopy } from '@/utils/travelCopies/travelCopyCache';
 import {
   approveTravelCopy,
@@ -232,6 +232,25 @@ describe('TravelCopyReviewDialog', () => {
     expect(continueTravelCopy).toHaveBeenCalledWith('r1');
     expect(onChanged).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'DONE' }));
     expect(screen.getByText('Close')).toBeTruthy();
+  });
+
+  // 1 Jan 2027, the browser test run's finding 31: photos added away from a map's page didn't show
+  // on it, from what it had kept of the map
+  it('once it copies, drops what the map page kept of the map it copies onto, and only that map', async () => {
+    const album = (mapId) => `photos:${JSON.stringify([mapId, null, null, null, false, 30, true])}`;
+    const mapped = { ...REQUEST, fromMap: { id: 'map-from', name: 'The Morgans' }, toMap: { id: 'map-to', name: 'Charlie’s map' } };
+    getTravelCopy.mockResolvedValue({ request: mapped });
+    approveTravelCopy.mockResolvedValue({ request: { ...mapped, status: 'APPROVED', progress: { done: 1, copied: 1, skipped: 0 } } });
+    continueTravelCopy.mockResolvedValue({ request: { ...mapped, status: 'DONE', progress: { done: 3, copied: 3, skipped: 0 } } });
+    remember(album('map-to'), { photos: [], nextCursor: null, total: 0 });
+    remember('photo-groups:map:map-to', { total: 0 });
+    remember(album('map-from'), { photos: [], nextCursor: null, total: 3 });
+    render(<TravelCopyReviewDialog requestId='r1' onClose={() => {}} />);
+    fireEvent.click(await screen.findByText('Approve and copy'));
+    expect(await screen.findByText('Copied 3 photos')).toBeTruthy();
+    expect(recall(album('map-to'))).toBeNull();
+    expect(recall('photo-groups:map:map-to')).toBeNull();
+    expect(recall(album('map-from'))).toEqual({ photos: [], nextCursor: null, total: 3 });
   });
 
   it('declines', async () => {

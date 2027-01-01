@@ -38,6 +38,23 @@ export function recall(key, showForMs = SHOW_FOR_MS) {
 /** A fetch for `key` already on its way (a prefetch), to wait for instead of asking twice. */
 export const inFlight = (key) => entries.get(key)?.promise || null;
 
+// How long the server's answer counts as just given: a list or panel opening this soon after it
+// arrived shows it and doesn't ask again (2 Jan 2027, the browser test run's finding 3, "we don't
+// want to double call apis": the map page's preload of the unplaced photos, and the challenges
+// fetched once signed in, were each asked for again a moment later as the map's own hooks
+// mounted and checked quietly for changes, which a second-old answer can't have missed)
+export const JUST_ANSWERED_MS = 10 * 1000;
+
+/**
+ * Whether what's kept under `key` is the server's answer from the last `withinMs` (10 seconds),
+ * unchanged here since (`remember` counts as a change) and with no fresh fetch on its way. For a
+ * quiet check as something opens, never after a change of our own (that asks again whatever).
+ */
+export function justAnswered(key, withinMs = JUST_ANSWERED_MS) {
+  const entry = entries.get(key);
+  return Boolean(entry && 'value' in entry && !entry.promise && entry.answeredAt && Date.now() - entry.answeredAt < withinMs);
+}
+
 /**
  * Fetch `key` now and keep the answer, unless a fresh copy is here or one is on its way.
  * `toValue` turns the reply into what's kept (a list's first page into its list shape).
@@ -121,7 +138,9 @@ function track(key, promise, toValue) {
   promise.then(
     (reply) => {
       if (entries.get(key)?.promise !== promise) return;
-      entries.set(key, { value: toValue(reply), at: Date.now() });
+      const now = Date.now();
+      // `answeredAt`: when the server said it (justAnswered); `remember` leaves it out
+      entries.set(key, { value: toValue(reply), at: now, answeredAt: now });
     },
     () => {
       // A failure is reported by the panel, when it asks for itself
@@ -147,6 +166,38 @@ export function rememberIfMissing(key, value) {
 /** Drop what's kept under `key`, and any fetch on its way there (its answer isn't kept). */
 export function forget(key) {
   entries.delete(key);
+}
+
+// Whether `key` names `id` whole: each key holds its ids between quotes, colons or its ends
+// (`photos:["<map>",…]`, `photo-groups:map:<map>`, `pin:map:<map>:<pin>`), and an id is a UUID,
+// so one id never matches inside a longer one
+const namesId = (key, id) => {
+  let at = key.indexOf(id);
+  while (at !== -1) {
+    const before = at === 0 ? '' : key[at - 1];
+    const after = key[at + id.length] ?? '';
+    if (!/[\w-]/.test(before) && !/[\w-]/.test(after)) return true;
+    at = key.indexOf(id, at + 1);
+  }
+  return false;
+};
+
+/**
+ * Drop everything kept about one map, and any fetch on its way there: every key that names
+ * `mapId` or one of `tripIds` (its album, country tickets, folders, tags, timeline, trips, pins,
+ * badges' stories, slideshows; a trip page's own lists). For a page that changes a map away
+ * from the map page (1 Jan 2027, the browser test run's finding 31: after /scan uploaded 3
+ * photos, "Open the map" showed the album's old 6 and the Netherlands' ticket "No photos from
+ * Netherlands yet": the copies kept from before the scan were within their 20 minutes, so the
+ * map's loading screen didn't ask again and the panels opened with them). With them gone, the map
+ * page fetches them afresh behind its loading screen; other maps keep theirs.
+ */
+export function forgetMap(mapId, tripIds = []) {
+  const ids = [mapId, ...tripIds].filter(Boolean).map(String);
+  if (!ids.length) return;
+  for (const key of [...entries.keys()]) {
+    if (ids.some((id) => namesId(key, id))) entries.delete(key);
+  }
 }
 
 /** Everything goes (signing in or out). */

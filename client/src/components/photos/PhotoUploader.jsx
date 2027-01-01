@@ -6,10 +6,14 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import PhotoUploadItem from './PhotoUploadItem';
 import PhotoUploadPreview from './PhotoUploadPreview';
 import UploadTripReview from './UploadTripReview';
+import DuplicatePhotosAsk from './DuplicatePhotosAsk';
+import PanelEmptyState from '@/components/map/PanelEmptyState';
 import LockedMapNote from '@/components/plans/LockedMapNote';
 import Button from '@/components/common/Button';
+import InlineAlert from '@/components/common/InlineAlert';
 // Hooks
 import useUpgradeDialog from '@/hooks/useUpgradeDialog';
+import useDuplicateAsk from '@/hooks/useDuplicateAsk';
 // Utils
 import { countryName, countryOptionsFor } from '@/utils/map/countries';
 import useSplitUk from '@/hooks/useSplitUk';
@@ -23,10 +27,14 @@ import { photoTripChoices } from '@/utils/photos/photoTripChoices';
 import { todayDay } from '@/utils/trips/photoTrips';
 import { trackPhotosUploaded } from '@/utils/analytics/siteActions';
 import { isPending } from '@/utils/photos/uploadStages';
+import { uploadFailureMessage } from '@/utils/photos/uploadFailure';
+import { setAsideDuplicates } from '@/utils/photos/duplicatePhotos';
 import { pluralWord } from '@/utils/functions/plural';
 import { MB } from '@/utils/functions/sizes';
 
 const AT_ONCE = 2;
+// How long the check for photos already on the map runs before its loader shows (finding 33)
+const CHECKING_SHOWN_AFTER_MS = 300;
 const number = (n) => Number(n).toLocaleString('en-GB');
 const PHOTO_ACCEPT = 'image/jpeg,image/png,image/webp';
 // MP4 and MOV, by type and by name (some systems give a .mov no type)
@@ -92,6 +100,14 @@ function placeNote(photo, { video, hadLocation, chosen }) {
 // many more fit (those on their way counted against it; a pick of more takes the first that fit
 // and says so, none left turns the drop box off), and `previews` shows each one as a small
 // preview, in the order chosen, in place of the list of names.
+// Photos already on the map (2 Jan 2027, the browser test run's finding 33; the user: "segregate
+// them on upload and say are you sure you want to add these duplicates?"): the chosen photos are
+// hashed and checked first (utils/photos/duplicatePhotos.js), the stamp loader showing when that
+// takes a moment;
+// any on the map are set aside and asked about once in the site's confirm box, "Add them anyway" or
+// "Skip them", and the rest go as before. Each photo's hash goes with its upload and is kept.
+// `onShowUnplaced` (the map page's upload panel; 2 Jan 2027, the browser test run's finding 16):
+// "Unplaced photos" in a photo's note opens the album's section of them.
 function PhotoUploader({
   mapId,
   tripId,
@@ -108,6 +124,7 @@ function PhotoUploader({
   photosOnly = false,
   maxFiles = null,
   previews = false,
+  onShowUnplaced = null,
 }) {
   const inputId = useId();
   const inputRef = useRef(null);
@@ -119,6 +136,11 @@ function PhotoUploader({
   // The photos chosen, waiting while their dates are read (`reading`), or for the trips'
   // boxes to be ticked: `{ files, groups: [{ trip, files, checked }] }`
   const [review, setReview] = useState(null);
+  // The chosen photos being checked against the map (the drop zone waits meanwhile), each one's
+  // hash kept for its upload, and the one question about those already on it
+  const [checking, setChecking] = useState(false);
+  const hashes = useRef(new WeakMap());
+  const duplicates = useDuplicateAsk();
   const datedTrips = useMemo(() => (tripId ? [] : (trips || []).filter((trip) => !trip.linked && trip.startDate)), [trips, tripId]);
   // The map's places: the UK's nations instead of it on a map that splits it
   const splitUk = useSplitUk();
@@ -174,6 +196,30 @@ function PhotoUploader({
   // server's refusals: a plan gone down leaves more)
   const openCountryFull = () => upgrade.open('photosPerCountry', { used: Math.min(count, cap), max: cap, place: country || null, isOwner });
 
+  // The files to send once those on the map already are dealt with: all of them for "Add them
+  // anyway" (or none found), else the others
+  const withoutRepeats = async (files) => {
+    // The stamp loader only once the check takes a moment (a big pick): a few photos take a blink,
+    // and a loader flashing up for each would only distract
+    const slow = setTimeout(() => setChecking(true), CHECKING_SHOWN_AFTER_MS);
+    let found;
+    try {
+      found = await setAsideDuplicates({ mapId, tripId, files });
+    } catch {
+      found = null;
+    } finally {
+      clearTimeout(slow);
+      setChecking(false);
+    }
+    if (!found) return files;
+    for (const [file, hash] of found.hashOf) hashes.current.set(file, hash);
+    if (!found.duplicates.length) return files;
+    const addAnyway = await duplicates.ask(found.duplicates.length, files.length);
+    if (addAnyway) return files;
+    const repeats = new Set(found.duplicates);
+    return files.filter((file) => !repeats.has(file));
+  };
+
   const start = async (fileList) => {
     let files = Array.from(fileList || []);
     // No videos here: any dropped with the photos are left out
@@ -201,6 +247,9 @@ function PhotoUploader({
       files = files.filter((file) => !isVideoFile(file));
       if (!files.length) return;
     }
+    // Photos already on this map: set aside, and asked about once (the rest go either way)
+    files = await withoutRepeats(files);
+    if (!files.length) return;
     // Photos taken during one of the map's trips: their trips' boxes, ticked, before anything
     // is sent (none: they go at once)
     if (datedTrips.length) {
@@ -280,7 +329,16 @@ function PhotoUploader({
               onStage,
               onProgress,
             })
-          : await uploadPhoto({ mapId, tripId: item.tripId, file: item.file, countryCode: country, uploadRules, onStage, onProgress });
+          : await uploadPhoto({
+              mapId,
+              tripId: item.tripId,
+              file: item.file,
+              countryCode: country,
+              uploadRules,
+              contentHash: hashes.current.get(item.file),
+              onStage,
+              onProgress,
+            });
         update(item.id, {
           stage: 'done',
           note: placedNote(photo, { video: item.video, hadLocation, chosen: country, tripTitle: item.tripTitle }),
@@ -293,7 +351,8 @@ function PhotoUploader({
         onUploaded?.(photo);
       } catch (err) {
         if (err?.planLimit && !limitError) limitError = err;
-        update(item.id, { stage: 'failed', error: err.friendlyMessage || err.message || 'Something went wrong.', file: null });
+        // The server's or the site's own words, never a service's or the browser's (finding 50)
+        update(item.id, { stage: 'failed', error: uploadFailureMessage(err, { video: item.video }), file: null });
       }
     });
     if (saved) {
@@ -373,8 +432,14 @@ function PhotoUploader({
           onCancel={() => setReview(null)}
         />
       ) : null}
+      {checking ? (
+        <div className='grid' data-upload-checking=''>
+          <PanelEmptyState busy shape='row' icon={<FaImages />} title='Checking for photos already on this map…' />
+        </div>
+      ) : null}
+      <DuplicatePhotosAsk asking={duplicates.asking} />
       <label
-        hidden={Boolean(review)}
+        hidden={Boolean(review) || checking || Boolean(duplicates.asking)}
         htmlFor={inputId}
         aria-disabled={full || noRoom ? 'true' : undefined}
         // Full: pressing it says what gives more room instead of opening the file picker
@@ -423,7 +488,7 @@ function PhotoUploader({
         accept={videoRules ? `${PHOTO_ACCEPT},${VIDEO_ACCEPT}` : PHOTO_ACCEPT}
         // One at a time when only one more fits
         multiple={room === null || room > 1}
-        disabled={full || noRoom || Boolean(review)}
+        disabled={full || noRoom || Boolean(review) || checking || Boolean(duplicates.asking)}
         className='sr-only'
         onChange={(e) => {
           start(e.target.files);
@@ -487,16 +552,22 @@ function PhotoUploader({
               <PhotoUploadPreview key={item.id} item={item} />
             ))}
           </ul>
-          {items
-            .filter((item) => item.error)
-            .map((item) => (
-              <p key={item.id} className='text-xs text-status-critical'>{`${item.name}: ${item.error}`}</p>
-            ))}
+          {/* Each in the site's error box (2 Jan 2027, the browser test run's finding 50: "a custom
+              error container and message"; a line of red words until then) */}
+          {items.some((item) => item.error) ? (
+            <div className='grid gap-2' data-upload-errors=''>
+              {items
+                .filter((item) => item.error)
+                .map((item) => (
+                  <InlineAlert key={item.id}>{`${item.name}: ${item.error}`}</InlineAlert>
+                ))}
+            </div>
+          ) : null}
         </>
       ) : items.length ? (
         <ul className='grid gap-3' aria-live='polite' aria-busy={busy ? 'true' : 'false'}>
           {items.map((item) => (
-            <PhotoUploadItem key={item.id} item={item} />
+            <PhotoUploadItem key={item.id} item={item} onShowUnplaced={onShowUnplaced} />
           ))}
         </ul>
       ) : null}

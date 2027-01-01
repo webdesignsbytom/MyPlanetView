@@ -24,9 +24,14 @@ vi.mock('@/api/travelApi', () => ({
 vi.mock('@/api/photoShowsApi', () => ({ getMapPhotoShows: vi.fn() }));
 vi.mock('@/auth/AuthContext', () => ({ useAuth: vi.fn() }));
 vi.mock('@/utils/map/mapListCache', () => ({ forgetMapLists: vi.fn() }));
-// A map's slideshows are their own test's (MapShowsSection.test.jsx): here, where they show
+// A map's slideshows are their own test's (MapShowsSection.test.jsx): here, where they show, with
+// a control of their own as the real list's, the dialog's last (the Tab test's, finding 47)
 vi.mock('@/components/shows/MapShowsSection', () => ({
-  default: ({ mapId, locked }) => <section data-test-shows={mapId} data-locked={String(locked)} />,
+  default: ({ mapId, locked }) => (
+    <section data-test-shows={mapId} data-locked={String(locked)}>
+      <button type='button'>Delete Europe highlights</button>
+    </section>
+  ),
 }));
 
 const SHARING = {
@@ -198,6 +203,95 @@ describe('ShareDialog', () => {
     await waitFor(() => expect(cancelInvite).toHaveBeenCalledWith('maps', 'm1', 'i1'));
   });
 
+  // 2 Jan 2027, the browser test run's finding 37: a role changed or someone removed said nothing,
+  // on screen or read out, where adding someone does
+  describe('says what changed, as adding someone does, keeping the focus in the list', () => {
+    const accessList = () => document.querySelector('ul[aria-label="People with access"]');
+    const openAccess = () => {
+      if (row('access').getAttribute('data-open') !== 'true') fireEvent.click(toggleOf('access'));
+    };
+
+    it('a role changed: "Jo is now a viewer.", read out, the focus back on her dropdown', async () => {
+      updateMember.mockResolvedValue({});
+      open();
+      await loaded();
+      openAccess();
+      getSharing.mockResolvedValue({ ...SHARING, members: [{ ...SHARING.members[0], role: 'VIEWER' }, SHARING.members[1]] });
+      const select = screen.getByLabelText('Role for Jo');
+      select.focus();
+      fireEvent.change(select, { target: { value: 'VIEWER' } });
+      // A browser drops the focus from the dropdown locked while it saves
+      select.blur();
+      const notice = await screen.findByText('Jo is now a viewer.');
+      expect(notice.getAttribute('role')).toBe('status');
+      expect(notice.closest('[data-share-top]')).toBeTruthy();
+      await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Role for Jo')));
+      expect(screen.getByLabelText('Role for Jo').value).toBe('VIEWER');
+    });
+
+    it('a trip’s: "Jo is now an editor."', async () => {
+      updateMember.mockResolvedValue({});
+      getSharing.mockResolvedValue({ ...SHARING, members: [{ ...SHARING.members[0], role: 'VIEWER' }], invites: [] });
+      open({ resource: 'trips', id: 't1', name: 'Rome' });
+      await loaded();
+      fireEvent.change(screen.getByLabelText('Role for Jo'), { target: { value: 'EDITOR' } });
+      expect(await screen.findByText('Jo is now an editor.')).toBeTruthy();
+      expect(updateMember).toHaveBeenCalledWith('trips', 't1', 'u2', 'EDITOR');
+    });
+
+    it('someone removed: "Jo no longer has access to this map.", the focus on the next person', async () => {
+      removeMember.mockResolvedValue({});
+      open();
+      await loaded();
+      openAccess();
+      getSharing.mockResolvedValue({ ...SHARING, members: [SHARING.members[1]] });
+      fireEvent.click(screen.getByLabelText('Remove Jo'));
+      fireEvent.click(within(topDialog()).getByText('Remove'));
+      const notice = await screen.findByText('Jo no longer has access to this map.');
+      expect(notice.getAttribute('role')).toBe('status');
+      await waitFor(() => expect(screen.queryByText('Remove Jo?')).toBeNull());
+      await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Role for Alex')));
+    });
+
+    it('the last invite cancelled: says so, the focus on the person before it', async () => {
+      cancelInvite.mockResolvedValue({});
+      open();
+      await loaded();
+      openAccess();
+      getSharing.mockResolvedValue({ ...SHARING, invites: [] });
+      fireEvent.click(screen.getByLabelText('Cancel the invite to new@example.com'));
+      fireEvent.click(within(topDialog()).getByText('Cancel the invite', { selector: 'button, button *' }));
+      expect(await screen.findByText('The invite to new@example.com is cancelled.')).toBeTruthy();
+      await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Role for Alex')));
+    });
+
+    it('a trip’s last person removed: "… to this trip.", the focus on the list', async () => {
+      const TRIP = { ...SHARING, members: [SHARING.members[0]], invites: [] };
+      getSharing.mockResolvedValue(TRIP);
+      removeMember.mockResolvedValue({});
+      open({ resource: 'trips', id: 't1', name: 'Rome' });
+      await loaded();
+      openAccess();
+      getSharing.mockResolvedValue({ ...TRIP, members: [] });
+      fireEvent.click(screen.getByLabelText('Remove Jo'));
+      fireEvent.click(within(topDialog()).getByText('Remove'));
+      expect(await screen.findByText('Jo no longer has access to this trip.')).toBeTruthy();
+      await waitFor(() => expect(document.activeElement).toBe(accessList()));
+    });
+
+    it('a refused removal says why in its own box, which stays, and nothing in the list moves', async () => {
+      removeMember.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'That didn’t work.' }));
+      open();
+      await loaded();
+      openAccess();
+      fireEvent.click(screen.getByLabelText('Remove Jo'));
+      fireEvent.click(within(topDialog()).getByText('Remove'));
+      expect(await within(topDialog()).findByText('That didn’t work.')).toBeTruthy();
+      expect(screen.getByText('Remove Jo?')).toBeTruthy();
+      expect(screen.queryByText('Jo no longer has access to this map.')).toBeNull();
+    });
+  });
+
   it('makes a member the owner, forgetting the map lists', async () => {
     const map = { id: 'm1', name: 'Our map' };
     transferMap.mockResolvedValue({ map });
@@ -267,20 +361,149 @@ describe('ShareDialog', () => {
     });
   });
 
-  it('tells an editor their role, letting them leave, loading only the slideshows', async () => {
+  it('tells a viewer their role and who manages it, letting them leave, loading nothing', async () => {
     removeMember.mockResolvedValue({});
-    const { onLeft } = open({ role: 'EDITOR', currentUserId: 'u2' });
-    expect(await screen.findByText(/You’re an editor on this map\. Only its owner and co-owners can change who has access\./)).toBeTruthy();
+    const { onLeft } = open({ role: 'VIEWER', currentUserId: 'u5' });
+    expect(screen.getByText(/You’re a viewer on this map\. Only its owner, co-owners and editors can change who has access\./)).toBeTruthy();
     expect(getSharing).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Remove me from this map'));
     await waitFor(() => expect(onLeft).toHaveBeenCalled());
-    expect(removeMember).toHaveBeenCalledWith('maps', 'm1', 'u2');
+    expect(removeMember).toHaveBeenCalledWith('maps', 'm1', 'u5');
   });
 
-  it('tells a trip’s viewer only its owner manages it', () => {
+  it('tells a trip’s viewer the people who own or edit its map manage it', () => {
     open({ resource: 'trips', role: 'VIEWER', currentUserId: 'u5' });
-    expect(screen.getByText(/You’re a viewer on this trip\. Only its owner can change who has access\./)).toBeTruthy();
+    expect(screen.getByText(/You’re a viewer on this trip\. Only the people who own or edit its map can change who has access\./)).toBeTruthy();
     expect(screen.getByText('Remove me from this trip')).toBeTruthy();
+  });
+
+  // 2 Jan 2027, the user: "editors and owners should have pretty much the same powers … give editors
+  // sharing too", within their own role
+  describe('an editor', () => {
+    const EDITORS_VIEW = {
+      ...SHARING,
+      members: [...SHARING.members, { userId: 'u4', name: 'Sam', email: 'sam@example.com', role: 'VIEWER' }],
+      invites: [...SHARING.invites, { id: 'i2', email: 'mia@example.com', role: 'CO_OWNER', travellerId: 'tr3', travellerName: 'Mia', expiresAt: '2026-12-01' }],
+    };
+    const optionsOf = (select) => [...select.querySelectorAll('option')].map((o) => o.textContent);
+    const personRow = (userId) => document.querySelector(`[data-access-person="${userId}"]`);
+    beforeEach(() => {
+      useAuth.mockReturnValue({ user: { id: 'u2', emailVerified: true } });
+      getSharing.mockResolvedValue(EDITORS_VIEW);
+    });
+
+    it('gets the sharing controls: the link, its access, inviting people and the people with access', async () => {
+      open({ role: 'EDITOR', currentUserId: 'u2' });
+      await loaded();
+      expect(getSharing).toHaveBeenCalledWith('maps', 'm1');
+      expect(rowIds()).toEqual(['invite', 'access', 'embed', 'slideshows']);
+      expect(generalAccess().disabled).toBe(false);
+      expect(screen.getByText('Make a new link')).toBeTruthy();
+      expect(document.querySelector('[data-share-pass] [data-share-role]')).toBeNull();
+    });
+
+    it('offers only Viewer and Editor, when inviting and on a viewer’s or editor’s row', async () => {
+      open({ role: 'EDITOR', currentUserId: 'u2' });
+      await loaded();
+      expect(optionsOf(screen.getByLabelText('Role'))).toEqual(['Viewer', 'Editor']);
+      expect(row('invite').textContent).toContain('By email, as a viewer or editor');
+      expect(screen.queryByLabelText('Which traveller is this?')).toBeNull();
+      expect(optionsOf(screen.getByLabelText('Role for Sam'))).toEqual(['Viewer', 'Editor']);
+      expect(screen.getByLabelText('Role for Sam').disabled).toBe(false);
+      expect(screen.getByLabelText('Remove Sam')).toBeTruthy();
+      // The viewer's invite can be cancelled
+      expect(screen.getByLabelText('Cancel the invite to new@example.com')).toBeTruthy();
+    });
+
+    it('shows no controls on a co-owner’s row, the owner’s, or a co-owner’s invite', async () => {
+      open({ role: 'EDITOR', currentUserId: 'u2' });
+      await loaded();
+      // The co-owner's role in words, with no dropdown or bin
+      expect(screen.queryByLabelText('Role for Alex')).toBeNull();
+      expect(screen.queryByLabelText('Remove Alex')).toBeNull();
+      expect(personRow('u3').querySelector('[data-member-role-words]').textContent).toBe('Co-owner');
+      expect(personRow('u3').querySelector('select, button')).toBeNull();
+      // The owner's row: "Owner", nothing to press
+      const ownerRow = document.querySelector('[data-access-owner]');
+      expect(ownerRow.textContent).toContain('Owner');
+      expect(ownerRow.querySelector('select, button')).toBeNull();
+      // A co-owner's invite: no bin; and no one made the owner
+      expect(screen.queryByLabelText('Cancel the invite to mia@example.com')).toBeNull();
+      expect(screen.getByText(/Invited as co-owner \(Mia\)/)).toBeTruthy();
+      expect(screen.queryByText('Make owner')).toBeNull();
+    });
+
+    it('changes a viewer to an editor, saying so', async () => {
+      updateMember.mockResolvedValue({});
+      open({ role: 'EDITOR', currentUserId: 'u2' });
+      await loaded();
+      fireEvent.change(screen.getByLabelText('Role for Sam'), { target: { value: 'EDITOR' } });
+      await waitFor(() => expect(updateMember).toHaveBeenCalledWith('maps', 'm1', 'u4', 'EDITOR'));
+      expect(await screen.findByText('Sam is now an editor.')).toBeTruthy();
+    });
+
+    it('leaves from their own row, as a co-owner does', async () => {
+      removeMember.mockResolvedValue({});
+      const { onLeft } = open({ role: 'EDITOR', currentUserId: 'u2' });
+      await loaded();
+      expect(screen.getByLabelText('Role for Jo').disabled).toBe(true);
+      fireEvent.click(screen.getByLabelText('Leave this map'));
+      fireEvent.click(screen.getByText('Leave'));
+      await waitFor(() => expect(onLeft).toHaveBeenCalled());
+      expect(removeMember).toHaveBeenCalledWith('maps', 'm1', 'u2');
+    });
+
+    it('on a trip: manages it when its reply says so, never by the role alone', async () => {
+      const { unmount } = render(
+        <ShareDialog resource='trips' id='t1' name='Rome' role='EDITOR' manages currentUserId='u2' onClose={() => {}} />,
+        { wrapper: MemoryRouter },
+      );
+      await loaded();
+      expect(getSharing).toHaveBeenCalledWith('trips', 't1');
+      expect(optionsOf(screen.getByLabelText('Role'))).toEqual(['Viewer', 'Editor']);
+      unmount();
+      getSharing.mockClear();
+      // Someone on the trip alone, an editor of it
+      render(<ShareDialog resource='trips' id='t1' name='Rome' role='EDITOR' manages={false} currentUserId='u2' onClose={() => {}} />, { wrapper: MemoryRouter });
+      expect(screen.getByText(/You’re an editor on this trip\. Only the people who own or edit its map can change who has access\./)).toBeTruthy();
+      expect(getSharing).not.toHaveBeenCalled();
+    });
+  });
+
+  // 1 Jan 2027, the browser test run's finding 39: Ella, a viewer of Riley's map who isn't on the
+  // trip herself, was offered "Remove me from this trip", which answered "That person doesn't have access"
+  describe('a trip seen only through its map', () => {
+    it('offers no leaving, only the way to leave the map', () => {
+      open({ resource: 'trips', id: 't1', role: 'VIEWER', currentUserId: 'u5', canLeave: false, throughMap: 'Riley’s travels' });
+      expect(screen.getByText(/You’re a viewer on this trip\./)).toBeTruthy();
+      expect(screen.queryByText('Remove me from this trip')).toBeNull();
+      const note = document.querySelector('[data-share-through-map]');
+      expect(note.textContent).toBe('You see this trip through its map, “Riley’s travels”. To leave, press “Share this map” on the map and choose “Remove me from this map”.');
+      expect(removeMember).not.toHaveBeenCalled();
+    });
+
+    it('with no map to name, shows nothing about leaving', () => {
+      open({ resource: 'trips', id: 't1', role: 'EDITOR', currentUserId: 'u5', canLeave: false });
+      expect(screen.getByText(/You’re an editor on this trip\./)).toBeTruthy();
+      expect(screen.queryByText('Remove me from this trip')).toBeNull();
+      expect(document.querySelector('[data-share-through-map]')).toBeNull();
+    });
+
+    it('unverified: no "leaving needs a verified email" either, as there is nothing to leave here', () => {
+      useAuth.mockReturnValue({ user: { id: 'u5', emailVerified: false } });
+      open({ resource: 'trips', id: 't1', role: 'VIEWER', currentUserId: 'u5', canLeave: false, throughMap: 'Riley’s travels' });
+      expect(screen.queryByText(/Leaving it needs a verified email address/)).toBeNull();
+      expect(document.querySelector('[data-share-through-map]')).toBeTruthy();
+    });
+
+    it('on the trip itself: leaves it', async () => {
+      removeMember.mockResolvedValue({});
+      const { onLeft } = open({ resource: 'trips', id: 't1', role: 'VIEWER', currentUserId: 'u5', canLeave: true, throughMap: 'Riley’s travels' });
+      expect(document.querySelector('[data-share-through-map]')).toBeNull();
+      fireEvent.click(screen.getByText('Remove me from this trip'));
+      await waitFor(() => expect(onLeft).toHaveBeenCalled());
+      expect(removeMember).toHaveBeenCalledWith('trips', 't1', 'u5');
+    });
   });
 
   // No "Done" button (14 Dec 2026, the user's wish): the close stamp closes it
@@ -427,19 +650,61 @@ describe('ShareDialog: the layout', () => {
     expect(screen.getByLabelText('Email address').value).toBe('sam@exa');
   });
 
-  it('shows someone who can’t manage it the picture, their role and the slideshows, with no link', async () => {
-    open({ role: 'EDITOR', currentUserId: 'u2', picture: { codes: ['FR'] } });
-    await waitFor(() => expect(row('slideshows')).toBeTruthy());
+  // The browser test run's finding 47 (1 Jan 2027): Tab from "Slideshows" went out through the
+  // map page behind, as the trap counted the controls in the folded-up rows
+  it('keeps Tab inside: from the last row round to the top, never into what the folded rows hold', async () => {
+    open();
+    await loaded();
+    const dialog = document.querySelector('[role="dialog"]');
+    // The folded rows hold controls Tab can't reach, the folded slideshows' last of all
+    expect(dialog.querySelectorAll('[data-share-row-body][hidden] button').length).toBeGreaterThan(0);
+    const all = [...dialog.querySelectorAll('button')];
+    expect(all.at(-1).textContent).toBe('Delete Europe highlights');
+    expect(all.at(-1).closest('[hidden]')).toBeTruthy();
+    const reachable = () =>
+      [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(
+        (el) => !el.closest('[hidden], [aria-hidden="true"]'),
+      );
+    const tab = (shiftKey = false) => fireEvent.keyDown(document.activeElement, { key: 'Tab', shiftKey });
+    expect(reachable().at(-1)).toBe(toggleOf('slideshows'));
+    // Opened on its first control (the loading stamp's dialog hands over once the page settles)
+    await waitFor(() => expect(document.activeElement).toBe(reachable()[0]));
+    toggleOf('slideshows').focus();
+    expect(tab()).toBe(false);
+    expect(document.activeElement).toBe(reachable()[0]);
+    expect(tab(true)).toBe(false);
+    expect(document.activeElement).toBe(toggleOf('slideshows'));
+    // With "Invite people" open, its fields are in and the last row still ends it
+    fireEvent.click(toggleOf('invite'));
+    expect(reachable()).toContain(screen.getByLabelText('Email address'));
+    expect(reachable().at(-1)).toBe(toggleOf('slideshows'));
+    toggleOf('slideshows').focus();
+    tab();
+    expect(document.activeElement).toBe(reachable()[0]);
+    // With the slideshows open, their last control ends it
+    fireEvent.click(toggleOf('slideshows'));
+    const last = screen.getByText('Delete Europe highlights');
+    expect(reachable().at(-1)).toBe(last);
+    last.focus();
+    expect(tab()).toBe(false);
+    expect(document.activeElement).toBe(reachable()[0]);
+    tab(true);
+    expect(document.activeElement).toBe(last);
+  });
+
+  // A map's editors manage it since 2 Jan 2027: a viewer is the one who can't
+  it('shows someone who can’t manage it the picture and their role, with no link', async () => {
+    open({ role: 'VIEWER', currentUserId: 'u5', picture: { codes: ['FR'] } });
     // Their role a fact on the boarding pass, and why they can't change it inside it
-    expect(document.querySelector('[data-share-fact="role"] dd').textContent).toBe('Editor');
+    expect(document.querySelector('[data-share-fact="role"] dd').textContent).toBe('Viewer');
     expect(document.querySelector('[data-share-fact="people"]')).toBeNull();
     expect(document.querySelector('[data-share-pass] [data-share-role]').textContent).toBe(
-      'You’re an editor on this map. Only its owner and co-owners can change who has access.',
+      'You’re a viewer on this map. Only its owner, co-owners and editors can change who has access.',
     );
     expect(document.querySelector('[data-share-picture]').getAttribute('data-lit')).toBe('1');
     expect(document.querySelector('[data-share-link-feature]')).toBeNull();
     expect(generalAccess()).toBeNull();
-    expect(rowIds()).toEqual(['slideshows']);
+    expect(rowIds()).toEqual([]);
   });
 
   it('in the atlas look, its title is big and as written, not in capitals', async () => {
@@ -577,12 +842,13 @@ describe('ShareDialog: the map’s slideshows', () => {
     expect(shows().getAttribute('data-locked')).toBe('false');
   });
 
-  it('lists them for an editor, who can’t change who has access', async () => {
+  it('lists them for an editor, locked until the email is verified, beside the sharing settings', async () => {
     useAuth.mockReturnValue({ user: { id: 'u2', emailVerified: false } });
     open({ role: 'EDITOR', currentUserId: 'u2' });
     await waitFor(() => expect(shows()).toBeTruthy());
     expect(shows().getAttribute('data-locked')).toBe('true');
-    expect(getSharing).not.toHaveBeenCalled();
+    // An editor manages sharing too since 2 Jan 2027
+    expect(getSharing).toHaveBeenCalledWith('maps', 'm1');
   });
 
   it('not for a viewer, nor on a trip', async () => {

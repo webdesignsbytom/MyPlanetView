@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 // Icons
 import { FaChevronDown, FaPlane, FaPlus, FaTrashAlt } from 'react-icons/fa';
@@ -9,6 +9,7 @@ import { createStop, createTrip } from '@/api/travelApi';
 // Components
 import Modal from '@/components/common/Modal';
 import InlineAlert from '@/components/common/InlineAlert';
+import ConfirmModal from '@/components/modals/ConfirmModal';
 import MapIconButton from '@/components/map/MapIconButton';
 import PanelEmptyState from '@/components/map/PanelEmptyState';
 import FlightAddForm from './FlightAddForm';
@@ -46,9 +47,10 @@ const closedForVisit = () => {
  * user's wish: "put the add button next to the text on the left"), the arrow still at the far
  * right: the heading's button spans the whole row as a subgrid (name, the extra's room, the rest,
  * the arrow), and the extra sits over it in its own column, so the row still folds wherever else
- * it's pressed. `rowProps` go on that row.
+ * it's pressed. `rowProps` go on that row. `buttonRef` is the heading's button, where the focus
+ * goes once a flight is deleted (its bin goes with it).
  */
-function FoldSection({ id, title, open, onToggle, extra = null, rowProps = {}, gap = 'gap-2', children }) {
+function FoldSection({ id, title, open, onToggle, extra = null, rowProps = {}, gap = 'gap-2', buttonRef = null, children }) {
   const headingId = useId();
   const bodyId = `${headingId}-body`;
   return (
@@ -56,6 +58,7 @@ function FoldSection({ id, title, open, onToggle, extra = null, rowProps = {}, g
       <div className={`grid items-center gap-2 border-b-2 border-dashed border-poster-brown/40 ${extra ? 'grid-cols-[auto_auto_minmax(0,1fr)_auto]' : ''}`} {...rowProps}>
         <h3 id={headingId} className={`grid font-travel text-lg uppercase tracking-wide text-colour9 ${extra ? 'col-span-full row-start-1 grid-cols-subgrid' : ''}`}>
           <button
+            ref={buttonRef}
             type='button'
             aria-expanded={open}
             aria-controls={bodyId}
@@ -120,7 +123,7 @@ const NOTCH = 'stub-ticket-notch absolute left-[calc(var(--stub)-1px-0.625rem)] 
  * behind a punched perforation, its flight ("JL 44", else "Flown") and the day; then the two
  * airports' codes large, each with its city under it, a plane on a dashed line between them with
  * the distance under it (not on a phone, where the room is the codes'); then, for an editor, the
- * red bin (`onDelete`). For the eye only: in words, it's said as a line ("LHR → FCO · BA 548") and
+ * red bin (`onDelete`). For the eye only: in words, it's said as a line ("LHR to FCO · BA 548") and
  * the day, the cities and the distance under it.
  */
 function FlightPass({ flight, from, to, unit, onDelete = null }) {
@@ -154,9 +157,11 @@ function FlightPass({ flight, from, to, unit, onDelete = null }) {
           <span className='truncate text-2xs text-atlas-muted'>{toCity}</span>
         </span>
       </span>
+      {/* "to", never a typed arrow: a screen reader said "LHR right arrow FCO" (2 Jan 2027, the
+          browser test run's finding 25); the delete button says "to" too */}
       <span className='sr-only'>
         <span>
-          {flight.from} → {flight.to}
+          {flight.from} to {flight.to}
           {code ? ` · ${code}` : ''}
         </span>{' '}
         <span>
@@ -197,6 +202,11 @@ function FlightLogDialog({ mapId, trips = [], visitsByCode = {}, splitUk = false
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
+  // The flight whose bin was pressed, asked about first in the site's confirm box, as a photo's
+  // and a bucket list thing's are (2 Jan 2027, the browser test run's finding 19: the bin deleted
+  // it at once); and where the focus goes once it's gone, "Flights taken"'s heading
+  const [deleting, setDeleting] = useState(null);
+  const flightsHeading = useRef(null);
   const [closed, setClosed] = useState(closedForVisit);
   const flightsOpen = !closed.includes('flights');
   const toggle = (section) => {
@@ -255,9 +265,17 @@ function FlightLogDialog({ mapId, trips = [], visitsByCode = {}, splitUk = false
   };
   const remove = async (flight) => {
     setError('');
+    // The last add's "1 flight added." no longer says how the log is (finding 19): the delete's
+    // own line takes its place
+    setNote('');
     try {
       await deleteFlight(flight.id);
+      setNote(`The flight ${flight.from} to ${flight.to} was deleted.`);
       await reload();
+      // The map read again, as after an add: a flight dates "First went" where it landed, so its
+      // going can move that day (2 Jan 2027, the browser test run's finding 22)
+      onChanged?.();
+      flightsHeading.current?.focus();
     } catch (err) {
       setError(err?.friendlyMessage || 'That flight couldn’t be deleted.');
     }
@@ -291,6 +309,7 @@ function FlightLogDialog({ mapId, trips = [], visitsByCode = {}, splitUk = false
           open={flightsOpen}
           onToggle={() => toggle('flights')}
           rowProps={{ 'data-flight-add': '' }}
+          buttonRef={flightsHeading}
           extra={
             canEdit && canAdd ? (
               adding ? (
@@ -335,7 +354,7 @@ function FlightLogDialog({ mapId, trips = [], visitsByCode = {}, splitUk = false
                   from={airportOf(flight.from)}
                   to={airportOf(flight.to)}
                   unit={unit}
-                  onDelete={canEdit && canAdd ? () => remove(flight) : null}
+                  onDelete={canEdit && canAdd ? () => setDeleting(flight) : null}
                 />
               ))}
             </ol>
@@ -362,6 +381,18 @@ function FlightLogDialog({ mapId, trips = [], visitsByCode = {}, splitUk = false
           </FoldSection>
         ) : null}
       </div>
+      {/* In the middle of the screen over the log, as the bucket list's (finding 19) */}
+      {deleting ? (
+        <ConfirmModal
+          portal
+          danger
+          header='Delete this flight?'
+          message={`The flight ${deleting.from} to ${deleting.to} on ${formatDay(deleting.flownOn)} will be deleted from your flight log. It can’t be brought back.`}
+          confirmLabel='Delete'
+          onConfirm={() => remove(deleting)}
+          onClose={() => setDeleting(null)}
+        />
+      ) : null}
     </Modal>,
     document.body,
   );

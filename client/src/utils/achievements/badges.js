@@ -6,6 +6,7 @@ import { INHABITED_CONTINENTS, REGIONS } from '@/utils/constants/regions';
 import { CONTINENT_LABELS } from '@/utils/map/countries';
 import { listNames } from './goals';
 import { collectionWords } from './collections';
+import { yoursOr } from '@/utils/map/mapOwnerWords';
 
 // The groups, in the order the suitcase shows them
 export const BADGE_GROUPS = [
@@ -129,9 +130,21 @@ function bucketYearWords(key) {
   return { name: `Done in ${year}`, short: String(year), description: `Something on the bucket list ticked off in ${year}.` };
 }
 
-/** `{ name, description, short? }` for a badge key (`short`: the number on its sticker). */
-export function badgeWords(key) {
-  return WORDS[key] || collectionWords(key) || bucketYearWords(key) || { name: key.replace(/-/g, ' '), description: '' };
+// The badges whose words speak of the map's travels as the reader's own, worded for a visitor with
+// the owner's name (2 Jan 2027, the browser test run's finding 38: "Riley’s first country visited
+// or lived in"): one sentence, a name passed in, rather than a second set of words
+const WHOSE_WORDS = {
+  'countries-1': (whose) => `${yoursOr(whose)} first country visited or lived in.`,
+};
+
+/**
+ * `{ name, description, short? }` for a badge key (`short`: the number on its sticker). `whose`
+ * (utils/map/mapOwnerWords.js mapWhose): a visitor's, worded as the owner's; null, "your".
+ */
+export function badgeWords(key, { whose = null } = {}) {
+  const words = WORDS[key] || collectionWords(key) || bucketYearWords(key) || { name: key.replace(/-/g, ' '), description: '' };
+  const worded = WHOSE_WORDS[key];
+  return worded && whose !== null && whose !== undefined ? { ...words, description: worded(whose) } : words;
 }
 
 /** The group's label ("Regions"). */

@@ -189,12 +189,22 @@ describe('map designs', () => {
     expect(designs.mono).toBeUndefined();
   });
 
-  it('only the owner (and co-owners) change it; strangers get a 404', async () => {
-    expect((await patch(editor.agent, { names: '#000000' })).status).toBe(403);
+  // Its editors change it too, as the owner and co-owners do (2 Jan 2027, the user: "editors and
+  // owners should have pretty much the same powers"); in a style the other tests leave alone
+  it('the owner, co-owners and editors change it; viewers get a 403, strangers a 404', async () => {
+    const byEditor = await editor.agent.patch(`/api/maps/${map.id}/design`).send({ style: 'engraved', names: '#000000' });
+    expect(byEditor.status).toBe(200);
+    expect(data(byEditor).design).toMatchObject({ style: 'engraved', names: '#000000' });
+    expect((await designOf(viewer.agent, 'engraved')).names).toBe('#000000');
+    expect((await editor.agent.post(`/api/maps/${map.id}/design/picture/presign`).send(PICTURE)).status).toBe(200);
+    expect((await removePicture(editor.agent, map.id, 'engraved')).status).toBe(200);
+
     expect((await patch(viewer.agent, { names: '#000000' })).status).toBe(403);
+    expect((await viewer.agent.post(`/api/maps/${map.id}/design/picture/presign`).send(PICTURE)).status).toBe(403);
+    expect((await removePicture(viewer.agent)).status).toBe(403);
     expect((await patch(stranger.agent, { names: '#000000' })).status).toBe(404);
-    expect((await editor.agent.post(`/api/maps/${map.id}/design/picture/presign`).send(PICTURE)).status).toBe(403);
-    expect((await removePicture(editor.agent)).status).toBe(403);
+    // The World map's design, the owner's, is as it was
+    expect((await designOf(owner.agent)).names).toBe('#ffffff');
   });
 
   it('puts a picture on the sea, which a new one replaces and deletes', async () => {

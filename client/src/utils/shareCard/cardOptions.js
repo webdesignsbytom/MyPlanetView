@@ -85,19 +85,22 @@ export function mapCardStats(stats) {
 
 /**
  * The card of a whole map: the places visited or lived in, coloured in (in `design`'s colours:
- * the design the map is shown in, or null).
+ * the design the map is shown in, or null). `whose` (utils/map/mapOwnerWords.js mapWhose): a
+ * visitor's card is the owner's, "Riley’s travel map" (2 Jan 2027, the browser test run's finding
+ * 38), or "Travel map" when the map has no owner's name; null, the map's own people's, "My travel map".
  */
-export function mapCardOptions(map, design = null) {
+export function mapCardOptions(map, design = null, { whose = null } = {}) {
+  const kicker = whose ? `${whose}’s travel map` : whose === '' ? 'Travel map' : 'My travel map';
   return {
     kind: 'map',
-    kicker: 'My travel map',
+    kicker,
     title: map.name,
     highlight: (map.visits || []).filter((visit) => countsAsVisited(visit.status)).map((visit) => visit.countryCode),
     stats: mapCardStats(map.stats),
     splitUk: Boolean(map.splitUk),
     colours: design?.countries ?? null,
     fileName: 'my-planet-view-map.png',
-    shareText: `My travel map: ${map.stats?.countries ?? 0} ${pluralWord(map.stats?.countries, 'country', 'countries')} so far.`,
+    shareText: `${kicker}: ${map.stats?.countries ?? 0} ${pluralWord(map.stats?.countries, 'country', 'countries')} so far.`,
   };
 }
 

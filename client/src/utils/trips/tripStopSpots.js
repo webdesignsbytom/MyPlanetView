@@ -18,12 +18,16 @@ const holdsWords = (name, words) => ` ${plainWords(name)} `.includes(` ${words} 
 const pinOf = (landmark) => (landmark && Number.isFinite(landmark.pinX) ? { x: landmark.pinX, y: landmark.pinY } : null);
 
 /**
- * A stop's spot on the map ({ x, y, exact }): its landmark's; else, from its place's name, that
- * place's capital ("Vienna") or a landmark of the place named after it ("Salzburg" in "Historic
- * Centre of the City of Salzburg"); else its country's pin (`exact` false). `landmarks`: the
- * landmarks list, or none yet. Null for a place the map doesn't know.
+ * A stop's spot on the map ({ x, y, exact }): where it was exactly, when the trip's editors are
+ * sent it (an imported step's, 2 Jan 2027, as the server's distance places it); else its
+ * landmark's; else, from its place's name, that place's capital ("Vienna") or a landmark of the
+ * place named after it ("Salzburg" in "Historic Centre of the City of Salzburg"); else its
+ * country's pin (`exact` false). `landmarks`: the landmarks list, or none yet. Null for a place
+ * the map doesn't know.
  */
 export function stopSpot(stop, landmarks = []) {
+  const spot = Number.isFinite(stop.latitude) && Number.isFinite(stop.longitude) ? projectToMap(stop.latitude, stop.longitude) : null;
+  if (spot) return { ...spot, exact: true };
   const own = stop.landmarkId ? pinOf(landmarks.find((l) => l.id === stop.landmarkId)) : null;
   if (own) return { ...own, exact: true };
   const words = plainWords(stop.placeName);

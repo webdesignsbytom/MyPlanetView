@@ -36,9 +36,9 @@ const SURTSEY = { id: 'lm-surtsey', name: 'Surtsey', slug: 'surtsey', isUnesco: 
 // One with no words of its own (86 of the 1,366 have none): its article's link alone
 const QUIET = { id: 'lm-quiet', name: 'Quiet Place', slug: 'quiet-place', isUnesco: false, wikidataId: 'Q999999' };
 
-const open = ({ landmark = WESTMINSTER, countryName = 'United Kingdom', moments = [], ticked = [], stamped = [], onToggle = vi.fn().mockResolvedValue({}) } = {}) => {
+const open = ({ landmark = WESTMINSTER, countryName = 'United Kingdom', moments = [], ticked = [], stamped = [], onToggle = vi.fn().mockResolvedValue({}), beenOn = {}, onSetBeenOn = null } = {}) => {
   const onClose = vi.fn();
-  const marks = { stamped: new Set(stamped), ticked: new Set(ticked), onToggle, onPhotoStamped: null };
+  const marks = { stamped: new Set(stamped), ticked: new Set(ticked), beenOn, onToggle, onSetBeenOn, onPhotoStamped: null };
   render(
     <LandmarkMarksContext.Provider value={marks}>
       <LandmarkDialog landmark={landmark} countryName={countryName} moments={moments} onClose={onClose} />
@@ -51,7 +51,7 @@ describe('LandmarkDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     useModelFacts.mockReturnValue(null);
-    useLandmarkFacts.mockImplementation((enabled = true) => (enabled ? LANDMARK_WORDS : null));
+    useLandmarkFacts.mockImplementation((landmark, enabled = true) => (enabled && landmark ? LANDMARK_WORDS : null));
   });
 
   it('is a dialog in the page’s body, named by the landmark, about it', () => {
@@ -76,8 +76,10 @@ describe('LandmarkDialog', () => {
     const facts = [...body.querySelectorAll('[data-landmark-fact]')].map((row) => row.getAttribute('data-landmark-fact'));
     expect(facts).toEqual(['Where', 'Dates from', 'World Heritage']);
     expect(body.querySelector('[data-landmark-fact="Where"]').textContent).toContain('United Kingdom');
-    expect(useModelFacts).toHaveBeenCalledWith(false);
-    expect(useLandmarkFacts).toHaveBeenCalledWith(true);
+    // Each asked for by what it's about, so only its country's words are fetched (2 Jan 2027):
+    // the model's words not wanted, the landmark's wanted
+    expect(useModelFacts).toHaveBeenCalledWith(expect.objectContaining({ id: 'big-ben' }), false);
+    expect(useLandmarkFacts).toHaveBeenCalledWith(expect.objectContaining({ id: 'lm-westminster' }), true);
   });
 
   it('shows a landmark with no model as its photo from Wikimedia Commons, credited, with its own words', () => {
@@ -152,6 +154,70 @@ describe('LandmarkDialog', () => {
     open({ landmark: SURTSEY, stamped: ['lm-surtsey'], onToggle: null });
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.getByText('Been here: stamped in the passport')).toBeTruthy();
+  });
+
+  // 2 Jan 2027, the user: "start adding dates to these landmarks ... so it can count them" (the
+  // year in travel): a tick's "When?", the day they were there
+  describe('a tick’s day', () => {
+    const when = (body) => body.querySelector('[data-landmark-when]');
+    const dayBox = () => screen.getByLabelText('When?');
+
+    it('shows an editor the tick’s day in its "When?", and saves a new one', () => {
+      const onSetBeenOn = vi.fn().mockResolvedValue({});
+      const { body } = open({ landmark: SURTSEY, ticked: ['lm-surtsey'], beenOn: { 'lm-surtsey': '2019-07-14' }, onSetBeenOn });
+      expect(when(body).getAttribute('data-landmark-when')).toBe('yes');
+      expect(when(body).classList.contains('invisible')).toBe(false);
+      expect(when(body).hasAttribute('inert')).toBe(false);
+      expect(dayBox().value).toBe('2019-07-14');
+      fireEvent.change(dayBox(), { target: { value: '2018-05-01' } });
+      fireEvent.blur(dayBox());
+      expect(onSetBeenOn).toHaveBeenCalledWith('lm-surtsey', '2018-05-01', '2019-07-14');
+    });
+
+    it('is empty for a tick with no day, and a day emptied on purpose clears it', () => {
+      const onSetBeenOn = vi.fn().mockResolvedValue({});
+      open({ landmark: SURTSEY, ticked: ['lm-surtsey'], beenOn: { 'lm-surtsey': '2019-07-14' }, onSetBeenOn });
+      fireEvent.change(dayBox(), { target: { value: '' } });
+      fireEvent.blur(dayBox());
+      expect(onSetBeenOn).toHaveBeenCalledWith('lm-surtsey', null, '2019-07-14');
+    });
+
+    it('starts empty when the map knew no day', () => {
+      open({ landmark: SURTSEY, ticked: ['lm-surtsey'], onSetBeenOn: vi.fn() });
+      expect(dayBox().value).toBe('');
+    });
+
+    it('keeps its room, unseen and out of reach, before the tick, so ticking never makes the card grow', () => {
+      const { body } = open({ onSetBeenOn: vi.fn() });
+      expect(when(body).getAttribute('data-landmark-when')).toBe('no');
+      expect(when(body).classList.contains('invisible')).toBe(true);
+      expect(when(body).hasAttribute('inert')).toBe(true);
+    });
+
+    it('is never open for a photo’s stamp (its photo dates it), and isn’t there without a way to save', () => {
+      const { body } = open({ landmark: SURTSEY, stamped: ['lm-surtsey'], onSetBeenOn: vi.fn() });
+      expect(when(body).getAttribute('data-landmark-when')).toBe('no');
+      expect(when(body).classList.contains('invisible')).toBe(true);
+    });
+
+    it('isn’t there for a page that can’t save one', () => {
+      const { body } = open({ landmark: SURTSEY, ticked: ['lm-surtsey'] });
+      expect(when(body)).toBeNull();
+    });
+
+    it('says when a day can’t be saved', async () => {
+      const onSetBeenOn = vi.fn().mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'No connection.' }));
+      open({ landmark: SURTSEY, ticked: ['lm-surtsey'], onSetBeenOn });
+      fireEvent.change(dayBox(), { target: { value: '2018-05-01' } });
+      fireEvent.blur(dayBox());
+      expect((await screen.findByRole('alert')).textContent).toBe('No connection.');
+    });
+
+    it('shows a viewer the day with the tick', () => {
+      open({ landmark: SURTSEY, ticked: ['lm-surtsey'], beenOn: { 'lm-surtsey': '2019-07-14' }, onToggle: null });
+      expect(screen.queryByLabelText('When?')).toBeNull();
+      expect(screen.getByText(/^Been here on .*2019: stamped in the passport$/)).toBeTruthy();
+    });
   });
 
   it('lists every moment there', () => {

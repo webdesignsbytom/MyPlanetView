@@ -1410,6 +1410,26 @@ textarea:-webkit-autofill {
   background-color: color-mix(in oklab, var(--status-good) 10%, transparent);
   border-color: color-mix(in oklab, var(--status-good) 35%, transparent);
 }
+/* InlineAlert's box (1 Jan 2027, the user on the gifts page's "No response from the server":
+   "badly designed error message can hardly see it"): the tone's ink on its wash over the card
+   colour (--colour1), not over nothing, so it's a small card of its own wherever it sits. On a
+   light-mode page's cream ground the navy set's pale alert ink was on cream; now it's on navy,
+   as in a card, and in dark mode the cream set's red is on cream. */
+@utility alert-danger {
+  color: var(--status-critical);
+  background-color: color-mix(in oklab, var(--status-critical) 12%, var(--colour1));
+  border-color: var(--status-critical);
+}
+@utility alert-info {
+  color: var(--status-minor);
+  background-color: color-mix(in oklab, var(--status-minor) 12%, var(--colour1));
+  border-color: color-mix(in oklab, var(--status-minor) 50%, var(--colour1));
+}
+@utility alert-good {
+  color: var(--status-good);
+  background-color: color-mix(in oklab, var(--status-good) 12%, var(--colour1));
+  border-color: color-mix(in oklab, var(--status-good) 50%, var(--colour1));
+}
 @utility tone-muted {
   color: var(--colour5);
   background-color: color-mix(in oklab, var(--colour5) 10%, transparent);

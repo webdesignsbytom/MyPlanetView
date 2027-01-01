@@ -44,12 +44,20 @@ describe('travel copies', () => {
         .send({ title: 'Italy, summer 2015', startDate: '2015-07-01', endDate: '2015-07-14', travellerIds: [miaT.id, dadT.id] })
     ).trip;
     expect((await mum.agent.post(`/api/trips/${italy.id}/stops`).send({ countryCode: 'IT', placeName: 'Rome', arriveOn: '2015-07-02' })).status).toBe(201);
+    // An exact spot, as an imported step has (2 Jan 2027): the copy keeps it
+    await prisma.tripStop.updateMany({ where: { tripId: italy.id }, data: { latitude: 41.8902, longitude: 12.4922 } });
     expect((await mum.agent.patch(`/api/trips/${italy.id}`).send({ status: 'COMPLETED' })).status).toBe(200);
     workTrip = data(await mum.agent.post(`/api/maps/${familyMap.id}/trips`).send({ startDate: '2019-04-10', endDate: '2019-04-12', title: 'Work trip', travellerIds: [dadT.id] })).trip;
 
     colosseumId = data(await mum.agent.get('/api/landmarks?country=IT')).landmarks.find((l) => l.name === 'Colosseum').id;
     const atColosseum = data(
-      await uploadPhoto(mum.agent, familyMap.id, { tripId: italy.id, ...COLOSSEUM, caption: 'Mia at the Colosseum', takenAt: '2015-07-03T10:00:00.000Z' })
+      await uploadPhoto(mum.agent, familyMap.id, {
+        tripId: italy.id,
+        ...COLOSSEUM,
+        caption: 'Mia at the Colosseum',
+        takenAt: '2015-07-03T10:00:00.000Z',
+        contentHash: 'c0'.repeat(32),
+      })
     ).photo;
     expect((await mum.agent.patch(`/api/photos/${atColosseum.id}/landmarks/${colosseumId}`).send({ confirmed: true })).status).toBe(200);
     const gelatoPhoto = data(await uploadPhoto(mum.agent, familyMap.id, { tripId: italy.id, countryCode: 'IT', takenAt: '2015-07-05T15:00:00.000Z' })).photo;
@@ -167,6 +175,8 @@ describe('travel copies', () => {
     }
     const colosseumCopy = copies.find((p) => p.copiedFromId === italyPhotos[0].id);
     expect(colosseumCopy.caption).toBe('Mia at the Colosseum');
+    // Its file's hash comes too, so the same file uploaded to Mia's map is noticed (finding 33)
+    expect(colosseumCopy.contentHash).toBe('c0'.repeat(32));
     // Its matches as they were: the confirmed Colosseum (a passport stamp) and any suggestion
     const originalMatches = await prisma.photoLandmark.count({ where: { photoId: italyPhotos[0].id } });
     expect(colosseumCopy.landmarks).toHaveLength(originalMatches);
@@ -177,7 +187,7 @@ describe('travel copies', () => {
     // The trip, completed, with its stop and photos; the moment, with its photo
     const trip = await prisma.trip.findFirst({ where: { mapId: miaMap.id, copiedFromId: italy.id }, include: { stops: true } });
     expect(trip).toMatchObject({ title: 'Italy, summer 2015', status: 'COMPLETED', createdById: mia.user.id });
-    expect(trip.stops).toEqual([expect.objectContaining({ countryCode: 'IT', placeName: 'Rome' })]);
+    expect(trip.stops).toEqual([expect.objectContaining({ countryCode: 'IT', placeName: 'Rome', latitude: 41.8902, longitude: 12.4922 })]);
     expect(copies.filter((p) => p.tripId === trip.id)).toHaveLength(2);
     const moment = await prisma.moment.findFirst({ where: { mapId: miaMap.id, copiedFromId: gelato.id }, include: { photos: true } });
     // The people met there come with it (15 Dec 2026)

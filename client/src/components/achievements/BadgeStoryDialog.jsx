@@ -81,8 +81,10 @@ function EarnedPicture({ story, item, oneShotPhotos }) {
  * `onShare(badge)` (9 Dec 2026, the user's wish) puts "Share a picture" beside "Carry on": the
  * badge's sticker, or the medal, as the award pop-up shares it (the map's own people, never a
  * share link or one traveller's badges; BadgesGoalsPanel closes the card as it opens).
+ * `whose` (utils/map/mapOwnerWords.js): a visitor's card is worded as the owner's, "How Riley
+ * earned it", "Riley’s tenth country" (2 Jan 2027, the browser test run's finding 38); null, "you".
  */
-function BadgeStoryDialog({ badge, where, traveller = null, onShare = null, onClose }) {
+function BadgeStoryDialog({ badge, where, traveller = null, whose = null, onShare = null, onClose }) {
   const titleId = useId();
   const textId = useId();
   const howId = useId();
@@ -96,7 +98,7 @@ function BadgeStoryDialog({ badge, where, traveller = null, onShare = null, onCl
   });
   const [wholeList, setWholeList] = useState(false);
   const collection = parseCollectionKey(badge.key);
-  const words = collection ? collectionWords(badge.key) : badgeWords(badge.key);
+  const words = collection ? collectionWords(badge.key) : badgeWords(badge.key, { whose });
 
   useEffect(() => {
     let live = true;
@@ -116,8 +118,11 @@ function BadgeStoryDialog({ badge, where, traveller = null, onShare = null, onCl
   const { story } = state;
   const oneShotPhotos = useOneShotPhotos({ enabled: story?.kind === 'oneShots' });
   const earned = story && story.earnedWith !== null ? story.items[story.earnedWith] : null;
-  const label = story ? storyLabel(story, { name: traveller?.name ?? null }) : null;
-  const listHeading = story ? storyListHeading(story) : null;
+  const label = story ? storyLabel(story, { name: traveller?.name ?? null, whose }) : null;
+  const listHeading = story ? storyListHeading(story, { whose: traveller ? null : whose }) : null;
+  // Who earned it, for a visitor: the owner, or the traveller whose badges show (finding 38)
+  const earner = whose !== null && whose !== undefined && traveller ? traveller.name : whose;
+  const howEarned = earner ? `How ${earner} earned it` : earner === '' ? 'How it was earned' : 'How you earned it';
   const shortfall = story ? storyShortfall(story) : null;
   const long = story && story.items.length > LIST_WHOLE_UP_TO && !wholeList;
   const listed = story ? (long ? story.items.slice(0, LIST_FIRST) : story.items) : [];
@@ -171,7 +176,7 @@ function BadgeStoryDialog({ badge, where, traveller = null, onShare = null, onCl
 
             <section className='grid gap-3' aria-labelledby={howId} aria-busy={state.loading}>
               <h3 id={howId} className='border-b-2 border-dashed border-poster-brown/50 pb-1 font-travel text-sm uppercase tracking-xl text-poster-brown'>
-                How you earned it
+                {howEarned}
               </h3>
               {state.loading ? (
                 <div className='grid' data-badge-story-loading=''>
@@ -199,7 +204,7 @@ function BadgeStoryDialog({ badge, where, traveller = null, onShare = null, onCl
               {/* A photo badge: the photo that reached the number */}
               {story?.kind === 'photos' && story.photo ? (
                 <div className='grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-3 rounded-lg border-2 border-poster-brown/40 bg-poster-paper/60 p-3' data-badge-earned-with=''>
-                  <p className='text-sm font-medium'>{photoHeadline(story)}</p>
+                  <p className='text-sm font-medium'>{photoHeadline(story, { whose })}</p>
                   {story.photo.thumbUrl ? (
                     <span aria-hidden='true' className='grid rotate-2 bg-photo-white p-1.5 shadow-paper' data-badge-story-print=''>
                       <img src={story.photo.thumbUrl} alt='' className='block aspect-square w-full object-cover' referrerPolicy='no-referrer' />

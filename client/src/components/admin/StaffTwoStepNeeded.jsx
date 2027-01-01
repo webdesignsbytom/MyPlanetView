@@ -2,10 +2,11 @@ import React, { useState } from 'react';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
 // Constants
-import { ACCOUNT_PAGE_URL, HOME_PAGE_URL } from '@/utils/constants/routes';
+import { ACCOUNT_PAGE_URL, ADMIN_PAGE_URL, HOME_PAGE_URL } from '@/utils/constants/routes';
 import { CompanyName } from '@/utils/constants/constants';
 import { sectionId } from '@/utils/account/accountSections';
 // Components
+import AppPageHead from '@/components/utils/AppPageHead';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
 import AppLink from '@/components/common/AppLink';
 import GoldSwash from '@/components/common/GoldSwash';
@@ -42,29 +43,35 @@ function StaffTwoStepNeeded({ gate }) {
   };
 
   return (
-    <PublicPageLayout layout='middle' mainProps={{ 'aria-labelledby': 'staff-two-step-heading' }}>
-      <article
-        data-staff-two-step={gate}
-        className='atlas-card grid w-full max-w-2xl justify-items-center gap-5 justify-self-center px-5 py-8 text-center sm:px-10'
-      >
-        <p className='text-2xs uppercase tracking-wider text-atlas-gold sm:tracking-xl'>{CompanyName} · Admin pages</p>
-        <h1 id='staff-two-step-heading' className='text-3xl font-bold leading-tight text-atlas-title sm:text-4xl'>
-          {words.heading}
-        </h1>
-        <GoldSwash className='h-4 w-48 text-atlas-gold sm:w-56' />
-        <p className='max-w-md text-balance'>{words.text}</p>
-        <nav aria-label='Ways on' className='grid w-full max-w-md gap-3 sm:grid-cols-2'>
-          {gate === 'signInAgain' ? (
-            <button type='button' className='btn-atlas' onClick={signOut} aria-busy={leaving}>
-              {leaving ? 'Signing out…' : 'Sign out'}
-            </button>
-          ) : (
-            <AppLink to={`${ACCOUNT_PAGE_URL}#${sectionId('two-step')}-heading`} label='Set up two-step sign-in' className='btn-atlas' />
-          )}
-          <AppLink to={HOME_PAGE_URL} label='Back to the home page' className='btn-paper' />
-        </nav>
-      </article>
-    </PublicPageLayout>
+    <>
+      {/* A tab title of its own, as every page has: its heading, with the admin pages' noindex
+          head (2 Jan 2027, the browser test run's finding 46: the tab showed only the address,
+          as the admin page it stands in for, which sets its own, never renders) */}
+      <AppPageHead route={ADMIN_PAGE_URL} title={words.heading} />
+      <PublicPageLayout layout='middle' mainProps={{ 'aria-labelledby': 'staff-two-step-heading' }}>
+        <article
+          data-staff-two-step={gate}
+          className='atlas-card grid w-full max-w-2xl justify-items-center gap-5 justify-self-center px-5 py-8 text-center sm:px-10'
+        >
+          <p className='text-2xs uppercase tracking-wider text-atlas-gold sm:tracking-xl'>{CompanyName} · Admin pages</p>
+          <h1 id='staff-two-step-heading' className='text-3xl font-bold leading-tight text-atlas-title sm:text-4xl'>
+            {words.heading}
+          </h1>
+          <GoldSwash className='h-4 w-48 text-atlas-gold sm:w-56' />
+          <p className='max-w-md text-balance'>{words.text}</p>
+          <nav aria-label='Ways on' className='grid w-full max-w-md gap-3 sm:grid-cols-2'>
+            {gate === 'signInAgain' ? (
+              <button type='button' className='btn-atlas' onClick={signOut} aria-busy={leaving}>
+                {leaving ? 'Signing out…' : 'Sign out'}
+              </button>
+            ) : (
+              <AppLink to={`${ACCOUNT_PAGE_URL}#${sectionId('two-step')}-heading`} label='Set up two-step sign-in' className='btn-atlas' />
+            )}
+            <AppLink to={HOME_PAGE_URL} label='Back to the home page' className='btn-paper' />
+          </nav>
+        </article>
+      </PublicPageLayout>
+    </>
   );
 }
 

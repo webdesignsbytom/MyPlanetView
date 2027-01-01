@@ -20,6 +20,7 @@ import InlineAlert from '@/components/common/InlineAlert';
 import TripLoading from '@/components/trips/TripLoading';
 // Utils
 import { forgetMapLists } from '@/utils/map/mapListCache';
+import { forgetMap } from '@/utils/data/panelCache';
 
 // One trip: anyone with a role on it (its map's people, or people added to the trip alone).
 // In the public pages' poster frame (the side nav, paper cards, the footer): nothing in
@@ -91,6 +92,9 @@ function TripPage() {
             onDelete={async () => {
               await deleteTrip(trip.id);
               forgetMapLists();
+              // Its map's trips and folders are out of date: what the map page kept of it goes
+              // (1 Jan 2027, the browser test run's finding 31)
+              forgetMap(trip.mapId, [trip.id]);
               // Back to its map, or to your own when you were added to the trip alone
               navigate(trip.canOpenMap ? mapPath(trip.mapId) : MAP_PAGE_URL, { replace: true });
             }}

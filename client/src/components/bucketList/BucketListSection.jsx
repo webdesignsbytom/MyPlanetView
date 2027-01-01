@@ -1,4 +1,4 @@
-import React, { forwardRef, useRef, useState } from 'react';
+import React, { forwardRef, useLayoutEffect, useRef, useState } from 'react';
 // Hooks
 import useBucketTickMap from '@/hooks/useBucketTickMap';
 // Components
@@ -71,6 +71,38 @@ const BucketListSection = forwardRef(function BucketListSection({ list, mapId = 
     if (await run(item.id, () => list.remove(item.id), `${item.title} deleted.`)) headingRef.current?.focus();
   };
 
+  // After "Move up" or "Move down", focus stays on the same arrow of the thing moved, in its new
+  // place (2 Jan 2027, the browser test run's finding 18: it went back to the top of the page,
+  // because the arrow was disabled while the move saved, and a focused button that is disabled
+  // loses focus). Once at the top or bottom that arrow is disabled, so focus goes to its other
+  // arrow, else to the row itself. Set by the press, done in the commit that shows the new order
+  // (the order changes at once, before the save), before the browser can let go of focus
+  const listRef = useRef(null);
+  const moveFocusRef = useRef(null);
+  useLayoutEffect(() => {
+    const wanted = moveFocusRef.current;
+    if (!wanted) return;
+    moveFocusRef.current = null;
+    const row = [...(listRef.current?.children ?? [])].find((li) => li.dataset.bucketRow === wanted.id);
+    if (!row) return;
+    const arrow = (way) => {
+      const button = row.querySelector(`[data-bucket-move="${way}"]`);
+      return button && !button.disabled ? button : null;
+    };
+    const [same, other] = wanted.step < 0 ? ['up', 'down'] : ['down', 'up'];
+    const target = arrow(same) || arrow(other);
+    if (target) target.focus();
+    else {
+      row.setAttribute('tabindex', '-1');
+      row.focus();
+    }
+  });
+  const move = (item, step) => {
+    if (busyId === item.id) return;
+    moveFocusRef.current = { id: item.id, step };
+    run(item.id, () => list.move(item.id, step), `${item.title} moved ${step < 0 ? 'up' : 'down'}.`);
+  };
+
   return (
     <section ref={ref} aria-labelledby={titleId} className={`bucket-section grid content-start gap-4 text-ground-ink ${className}`} data-bucket-section=''>
       <header className='grid items-center gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto]'>
@@ -101,7 +133,7 @@ const BucketListSection = forwardRef(function BucketListSection({ list, mapId = 
         {said}
       </p>
       {shown.length ? (
-        <ol className='grid gap-3' data-bucket-list={filter}>
+        <ol ref={listRef} className='grid gap-3' data-bucket-list={filter}>
           {shown.map((item) => {
             const at = list.items.indexOf(item);
             const editing = editingId === item.id;
@@ -131,7 +163,7 @@ const BucketListSection = forwardRef(function BucketListSection({ list, mapId = 
                     first={at === 0}
                     last={at === list.items.length - 1}
                     busy={busyId === item.id}
-                    onMove={(by) => run(item.id, () => list.move(item.id, by), `${item.title} moved ${by < 0 ? 'up' : 'down'}.`)}
+                    onMove={(by) => move(item, by)}
                     onEdit={() => setEditingId(item.id)}
                     onDelete={() => setDeleting(item)}
                     onTick={editable && mapId ? () => setTicking(item) : null}

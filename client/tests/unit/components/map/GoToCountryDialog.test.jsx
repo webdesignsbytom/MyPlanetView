@@ -99,4 +99,10 @@ describe('ShortcutsDialog', () => {
     fireEvent.click(gotIt);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  // 2 Jan 2027, the browser test run's finding 40: a visitor has no Settings to turn them off in
+  it('sends a visitor to no Settings', () => {
+    render(<ShortcutsDialog settings={false} onClose={() => {}} />);
+    expect(document.querySelector('[data-shortcuts-dialog] p').textContent).toBe('Press a key on its own while you’re not typing in a box.');
+  });
 });

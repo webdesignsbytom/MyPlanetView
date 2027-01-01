@@ -15,7 +15,7 @@ import { isScrapbookDesign } from '../utils/scrapbookDesigns.js';
 import { parseVisitedLook } from '../utils/mapDesigns.js';
 import { parseSeasonStyle, seasonStyleView } from '../utils/seasonStyles.js';
 import { parseQuickFill, quickFillPlaces } from '../utils/quickFill.js';
-import { canEdit, canManage, canView, isOwner, mapRoleFor, ROLES } from '../utils/access.js';
+import { canChangeMapFields, canEdit, canManage, canView, isOwner, mapRoleFor, ROLES } from '../utils/access.js';
 import { MAP_BIN_DAYS, binnedMapView, binPurgeAt } from '../utils/mapBin.js';
 import { runAfterResponse } from '../utils/background.js';
 import {
@@ -138,7 +138,8 @@ const summaryView = (map, role, slots = null) => ({
   // { countries, photos, trips }, from findOwnedMaps/findMemberMaps (photos per the caller's role)
   counts: map.counts,
   // `tier`: on the owner's plan, on Economy (a free map), or locked (19 Nov 2026)
-  ...(slots ? { locked: slots.lockedIds.includes(map.id), tier: slots.tiers[map.id], graceUntil: map.graceUntil ?? null } : {}),
+  // (a grace date only while the grace is what keeps it on the plan: utils/mapSlots.js graceIds)
+  ...(slots ? { locked: slots.lockedIds.includes(map.id), tier: slots.tiers[map.id], graceUntil: slots.graceIds.includes(map.id) ? map.graceUntil : null } : {}),
 });
 
 /**
@@ -242,6 +243,9 @@ export async function mapDetailView(mapId, role, { withPlan = false } = {}) {
     // ticked "been here" (docs/API.md "Collecting"), which stamp it too: both pins are marked
     stampedLandmarkIds: counts.stampedLandmarkIds,
     tickedLandmarkIds: counts.tickedLandmarkIds,
+    // The day each tick was there, where known (2 Jan 2027: `{ [landmarkId]: 'YYYY-MM-DD' }`; a
+    // date like any other, so viewers get it too)
+    tickedLandmarkDates: counts.tickedLandmarkDates,
     // The capital cities ticked "been here", in the order ticked (docs/API.md "Capital cities")
     tickedCapitalKeys,
     strings,
@@ -261,7 +265,7 @@ export const getMyMapsHandler = handler(D, 'Get my maps', async (req, res) => {
     findGrantsInForce(req.user.id, now),
   ]);
   // The sign-up hook makes the default map; it's made here only if that ever failed
-  // (or the default was handed to someone else)
+  // (or the default was handed to someone else: then one of their other maps becomes it)
   let owned = ownedMaps;
   if (!owned.some((map) => map.isDefault)) {
     await ensureDefaultMap(req.user);
@@ -326,7 +330,10 @@ const MAP_CHANGE_FIELDS = [
 
 export const updateMapHandler = handler(D, 'Update map', async (req, res) => {
   const { map, role } = await loadMap(req, req.params.mapId);
-  if (denyUnless(req, res, D, role, canManage, EVENT_MESSAGES.mapNotFound)) return undefined;
+  // Its look alone (style, seasonal style, visited look) is its editors' too; anything else the
+  // owner's or a co-owner's (2 Jan 2027, the user's wish; utils/access.js canChangeMapFields)
+  const named = MAP_CHANGE_FIELDS.filter((field) => req.body?.[field] !== undefined);
+  if (denyUnless(req, res, D, role, (r) => canChangeMapFields(r, named), EVENT_MESSAGES.mapNotFound)) return undefined;
 
   if (!namesAnyField(req.body, MAP_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
   const body = req.body;
@@ -532,7 +539,8 @@ export const transferMapHandler = handler(D, 'Transfer map', async (req, res) =>
 
   const result = await transferMap({ mapId: map.id, toUserId: userId, keepOldOwnerAsEditor: stayAsEditor });
   if (!result) return notFound(req, res, D, EVENT_MESSAGES.mapNotFound);
-  // The included map goes with it: the old owner gets a new default, as at sign-up
+  // The main map goes with it: one of the old owner's other maps becomes their main map, or a
+  // new one is made when they have none left, as at sign-up (ensureDefaultMap)
   if (result.wasDefault) await ensureDefaultMap(req.user);
   logEvent(createMapEvent({
     user: req.user,

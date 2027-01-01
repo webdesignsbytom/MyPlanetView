@@ -108,12 +108,15 @@ describe('SettingsPanel', () => {
     expect(screen.getByRole('navigation', { name: 'Settings' })).toBeTruthy();
   });
 
-  it('gives a co-owner the look and design, never the plan, and an editor the map but not its look', () => {
+  // An editor changes the map's look too since 2 Jan 2027 (the user: "editors and owners should have
+  // pretty much the same powers"): Visited places, Custom design and the map's own style
+  it('gives a co-owner and an editor the look and design, never the plan', () => {
     const { container: coOwner, unmount } = open({ isOwner: false, canManage: true, onDesignChange: vi.fn(), onVisitedLookChange: vi.fn() });
     expect(items(coOwner)).toEqual(['style', 'visited', 'design', 'overlays', 'details', 'preferences', 'thisMap', 'import']);
     unmount();
-    const { container: editor, unmount: done } = open({ isOwner: false, canManage: false, onDesignChange: vi.fn(), onVisitedLookChange: vi.fn() });
-    expect(items(editor)).toEqual(['style', 'overlays', 'details', 'preferences', 'thisMap', 'import']);
+    const { container: editor, unmount: done } = open({ isOwner: false, canManage: false, onMapStyleChange: vi.fn(), onDesignChange: vi.fn(), onVisitedLookChange: vi.fn() });
+    expect(items(editor)).toEqual(['style', 'visited', 'design', 'overlays', 'details', 'preferences', 'thisMap', 'import']);
+    expect(screen.getByText('Visible to everyone you share this map with.')).toBeTruthy();
     done();
     const { container: viewer } = open({ canEdit: false, isOwner: false });
     expect(items(viewer)).toEqual(['style', 'overlays', 'details', 'preferences']);

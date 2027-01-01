@@ -40,6 +40,7 @@ import {
   findStopIds,
   findTripDetail,
   findTripLinksOnUsersMaps,
+  findTripMember,
   findTripMapLink,
   findTripPhoto,
   findTripsForMap,
@@ -96,14 +97,16 @@ async function loadMyMaps(trip, userId) {
  * The trip as the trip routes answer it, for the signed-in `userId`: with `uploadRules`
  * (the map owner's plan: originals or print copies, photos per country, locked) for
  * anyone who can add photos to it, so a trip-only editor, who never loads the map, knows
- * them too; and which of the caller's own maps show it (`onMyMaps`, `canAddToMyMap`).
+ * them too; which of the caller's own maps show it (`onMyMaps`, `canAddToMyMap`); and whether
+ * they're on the trip itself (`canLeave`: their own TripMember row, not the map's).
  */
 const tripReply = async (detail, role, mapRole, userId) => {
-  const [uploadRules, myMaps] = await Promise.all([
+  const [uploadRules, myMaps, tripMember] = await Promise.all([
     canEdit(role) ? loadUploadRules(detail.mapId) : null,
     loadMyMaps(detail, userId),
+    userId ? findTripMember(detail.id, userId) : null,
   ]);
-  return tripDetailView(detail, role, { mapRole, uploadRules, myMaps });
+  return tripDetailView(detail, role, { mapRole, uploadRules, myMaps, tripMember });
 };
 
 // The trip routes' own answers are for the caller (tripReply); GET /shared/:code reuses
@@ -428,7 +431,7 @@ export const deleteStopHandler = handler(D, 'Delete stop', async (req, res) => {
   if (denyUnless(req, res, D, role, canEdit, EVENT_MESSAGES.tripNotFound)) return undefined;
   const current = isUuid(req.params.stopId) ? await findStop(trip.id, req.params.stopId) : null;
   if (!current) return notFound(req, res, D, EVENT_MESSAGES.stopNotFound);
-  await deleteStopInDB(current.id);
+  await deleteStopInDB(trip.id, current.id);
   logEvent(createTripEvent({ user: req.user, action: 'Stop Delete Success', id: trip.id, detail: `stop=${current.id}` }));
   return sendDataResponse(res, 200, { trip: await tripView(trip.id, role, mapRole, mine(req)) });
 });

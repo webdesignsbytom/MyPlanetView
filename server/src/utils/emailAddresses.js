@@ -45,6 +45,8 @@ export const TEMPLATE_MAILBOX = {
   cronAlertEmail: 'admin',
   shopAlertEmail: 'admin',
   reminderEmail: 'admin',
+  // Mux refusing videos (services/system/muxAlerts.js; 2 Jan 2027, the browser test run's finding 49)
+  muxAlertEmail: 'admin',
 };
 
 const FALLBACK_MAILBOX = 'support';

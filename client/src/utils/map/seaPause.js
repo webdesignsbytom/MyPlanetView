@@ -24,7 +24,6 @@ export const MENU_BAR_PANELS = new Set([
   'photos',
   'feedback',
   'settings',
-  'unplaced',
   'capitals',
   'strings',
   'trips',

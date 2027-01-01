@@ -11,14 +11,20 @@ import { FESTIVAL_PHOTOS } from '@/content/countries/festivalPhotos.generated';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
 import { HOME_HERO_PHOTOS, HOME_PAGE_PHOTOS, HOME_PLACES, HOME_ROW_PHOTOS, HOME_TITLE_PHOTOS } from '@/utils/home/destinations';
 import {
+  CREDITS_SEARCH_LIMIT,
+  CREDIT_SECTIONS,
   CROPPED_WORDS,
+  OTHER_PLACE,
   POSTCARD_WORDS,
   creditCount,
   creditCountWords,
   creditElementId,
   creditSections,
   filterCredits,
+  limitCredits,
   nameFromSlug,
+  placeTitle,
+  withCovers,
 } from '@/utils/credits/creditSections';
 
 // A few landmarks as the API lists them
@@ -93,6 +99,20 @@ describe('creditSections', () => {
     expect(groups.at(-1).title).toBe('Other landmarks');
     const titles = groups.slice(0, -1).map((group) => group.title);
     expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, 'en')));
+  });
+
+  it('gives each country its key for its own page’s address, and the landmarks and festivals pages by country', () => {
+    const groups = sectionOf(sections, 'landmarks').groups;
+    expect(groups.find((group) => group.id === 'landmarks-fr').key).toBe('france');
+    expect(groups.find((group) => group.id === 'landmarks-kh').key).toBe('cambodia');
+    expect(groups.at(-1).key).toBe(OTHER_PLACE.key);
+    // Every key is its own, and names its country back
+    for (const id of ['landmarks', 'festivals']) {
+      const keys = sectionOf(sections, id).groups.map((group) => group.key);
+      expect(new Set(keys).size).toBe(keys.length);
+      for (const group of sectionOf(sections, id).groups) expect(placeTitle(group.key)).toBe(group.title);
+    }
+    expect(CREDIT_SECTIONS.filter((section) => section.byCountry).map((section) => section.id)).toEqual(['landmarks', 'festivals']);
   });
 
   it('names every landmark from its slug when the landmark list couldn’t load', () => {
@@ -417,11 +437,69 @@ describe('filterCredits', () => {
   });
 });
 
+describe('the cards’ random photos', () => {
+  const sections = build();
+
+  it('puts one of its photos on each section and each of its groups, picked at random', () => {
+    const first = withCovers(sections, () => 0);
+    const last = withCovers(sections, () => 0.999999);
+    const landmarks = sectionOf(first, 'landmarks');
+    const france = landmarks.groups.find((group) => group.id === 'landmarks-fr');
+    expect(france.cover.id).toBe('landmark:eiffel-tower');
+    expect(landmarks.cover.id).toBe(entriesOf(landmarks)[0].id);
+    expect(sectionOf(last, 'landmarks').cover.id).toBe(entriesOf(landmarks).at(-1).id);
+    // The photos and their order are left as they were
+    expect(creditCount(first)).toBe(creditCount(sections));
+    expect(entriesOf(landmarks)).toEqual(entriesOf(sectionOf(sections, 'landmarks')));
+  });
+
+  it('picks only a photo there is a copy of to show, else none', () => {
+    const section = {
+      id: 'home',
+      groups: [
+        { id: 'a', entries: [{ id: 'globe', picture: null }] },
+        { id: 'b', entries: [{ id: 'globe-2', picture: null }, { id: 'fuji', picture: { src: '/fuji.jpg' } }] },
+      ],
+    };
+    const [covered] = withCovers([section], () => 0);
+    expect(covered.cover.id).toBe('fuji');
+    expect(covered.groups.map((group) => group.cover?.id ?? null)).toEqual([null, 'fuji']);
+  });
+});
+
+describe('limitCredits', () => {
+  const sections = build();
+
+  it('keeps the first photos, in order, up to the limit', () => {
+    const found = filterCredits(sections, 'a');
+    expect(creditCount(found)).toBeGreaterThan(CREDITS_SEARCH_LIMIT);
+    const shown = limitCredits(found);
+    expect(creditCount(shown)).toBe(CREDITS_SEARCH_LIMIT);
+    const ids = shown.flatMap((section) => entriesOf(section).map((item) => item.id));
+    expect(ids).toEqual(found.flatMap((section) => entriesOf(section).map((item) => item.id)).slice(0, CREDITS_SEARCH_LIMIT));
+    // No group or section left empty
+    expect(shown.every((section) => section.groups.length && section.groups.every((group) => group.entries.length))).toBe(true);
+  });
+
+  it('keeps everything under the limit', () => {
+    const found = filterCredits(sections, 'eiffel');
+    expect(limitCredits(found)).toEqual(found);
+  });
+});
+
 describe('the words and ids', () => {
   it('says how many photos show', () => {
     expect(creditCountWords(1753, 1753, '')).toBe('All 1,753 photos');
     expect(creditCountWords(3, 1753, 'eiffel')).toBe('3 of 1,753 photos');
     expect(creditCountWords(0, 1753, ' zzz ')).toBe('No photo matches “zzz”.');
+  });
+
+  it('names a country from its key, its slug in the country list', () => {
+    expect(placeTitle('japan')).toBe('Japan');
+    expect(placeTitle('cote-d-ivoire')).toBe("Côte d'Ivoire");
+    expect(placeTitle('united-kingdom')).toBe('United Kingdom');
+    expect(placeTitle(OTHER_PLACE.key)).toBe('Other landmarks');
+    expect(placeTitle('narnia')).toBe('');
   });
 
   it('makes an element id from a credit’s id', () => {

@@ -13,11 +13,16 @@ import SlideshowOffer from '@/components/slideshow/SlideshowOffer';
 // Hooks
 import useGalleryOffers from '@/hooks/useGalleryOffers';
 // Utils
-import { loadRangeRecap, loadYearRecap, recapCardOptions, recapSlides } from '@/utils/recap/recap';
+import { loadRangeRecap, loadYearRecap, recapCardOptions, recapSlideCount, recapSlideNumber, recapSlides } from '@/utils/recap/recap';
 import { cardMapView } from '@/utils/shareCard/cardMapView';
 import { clamp } from '@/utils/functions/numbers';
+import { yoursOr } from '@/utils/map/mapOwnerWords';
 
 const BIRTHDAY_KEY = 'birthday';
+// The box every slide draws in: on a big screen the aged paper with its gold edge. Our advert's
+// slide too (2 Jan 2027, the user's choice after the browser test run's finding 28: "do 2", the
+// travel offer's brochure looked lost on the bare stage)
+const SLIDE_BOX = 'grid md:min-h-72 lg:paper-aged lg:rounded-2xl lg:border-2 lg:border-poster-brown lg:p-6';
 // A wide screen, as Tailwind's md: (the stage keeps still there)
 const WIDE_STAGE = '(min-width: 48rem)';
 
@@ -36,9 +41,14 @@ const WIDE_STAGE = '(min-width: 48rem)';
 // `onShareLink` (null for those who can't open the map's sharing): the share slide's "Share my
 // map's link", which the map page answers by closing this and opening "Share this map".
 // `adEvery` (the map's `ads.every`; null for someone paying): our advert, a slide of its own just before
-// the share card (docs/adverts/PLACEMENTS.md; 29 Dec 2026), filling the stage
-function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null, adEvery = null, onShareLink = null, onClose }) {
+// the share card (docs/adverts/PLACEMENTS.md; 29 Dec 2026), filling the stage in the box every
+// slide draws in (2 Jan 2027)
+// `whose` (utils/map/mapOwnerWords.js): a viewer's year is the owner's, "Riley’s year in travel",
+// on its slides and its share card too (2 Jan 2027, the browser test run's finding 38); null, "Your".
+// A birthday's look back stays the reader's own: it's their own traveller's birthday.
+function YearRecapDialog({ map, design = null, whose = null, year: firstYear, lookBack = null, adEvery = null, onShareLink = null, onClose }) {
   const birthday = lookBack?.kind === 'birthday' ? lookBack : null;
+  const Whose = birthday ? 'Your' : yoursOr(whose);
   const [year, setYear] = useState(firstYear ?? lookBack?.year ?? null);
   const key = birthday ? BIRTHDAY_KEY : year;
   // Each year's answer as it arrives (`{ recap }` or `{ error }`), so a year comes back at once
@@ -56,11 +66,11 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
     const load = from ? loadRangeRecap(map.id, from, to) : loadYearRecap(map.id, year);
     load
       .then((recap) => alive && setLoaded((was) => ({ ...was, [key]: { recap } })))
-      .catch((err) => alive && setLoaded((was) => ({ ...was, [key]: { error: err?.friendlyMessage || 'Your year couldn’t be loaded.' } })));
+      .catch((err) => alive && setLoaded((was) => ({ ...was, [key]: { error: err?.friendlyMessage || `${Whose} year couldn’t be loaded.` } })));
     return () => {
       alive = false;
     };
-  }, [map.id, year, from, to, key]);
+  }, [map.id, year, from, to, key, Whose]);
 
   const answer = loaded[key];
   const recap = answer?.recap ?? null;
@@ -68,7 +78,8 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
   const age = birthday ? birthday.age - 1 : null;
   const slides = useMemo(() => recapSlides(recap, { advert: Boolean(adEvery) }), [recap, adEvery]);
   const adverts = useGalleryOffers({ every: adEvery, slotKey: `map:${map.id}:year`, placement: 'SLIDESHOW', plannedTrip: null, mapId: map.id, fill: true });
-  const card = useMemo(() => (recap ? recapCardOptions(recap, map, design, { closeUp, age }) : null), [recap, map, design, closeUp, age]);
+  const cardWhose = birthday ? null : whose;
+  const card = useMemo(() => (recap ? recapCardOptions(recap, map, design, { closeUp, age, whose: cardWhose }) : null), [recap, map, design, closeUp, age, cardWhose]);
   // A close-up only when it shows something the whole world doesn't (places near each other)
   const canCloseUp = useMemo(() => Boolean(recap) && cardMapView(recap.places).kind !== 'world', [recap]);
   const at = Math.min(index, Math.max(0, slides.length - 1));
@@ -84,7 +95,10 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
     [birthday, lookBack, year],
   );
   // The year as stories, one picture a slide (10 Dec 2026, job 7): what they're drawn from
-  const stories = useMemo(() => (recap ? { recap, map, design, occasion, closeUp: Boolean(canCloseUp && closeUp), age } : null), [recap, map, design, occasion, canCloseUp, closeUp, age]);
+  const stories = useMemo(
+    () => (recap ? { recap, map, design, occasion, closeUp: Boolean(canCloseUp && closeUp), age, whose: cardWhose } : null),
+    [recap, map, design, occasion, canCloseUp, closeUp, age, cardWhose],
+  );
   const showTitle = birthday ? `Your year at ${age}` : `${year} in travel`;
   // The slideshow's days: the recap's own (`to` not included)
   const canPlay = Boolean(recap && (recap.photos || recap.videos));
@@ -129,7 +143,7 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
 
   return createPortal(
     <>
-      <Modal title='Your year in travel' onClose={onClose} wide fill stretchBody phoneFull>
+      <Modal title={`${Whose} year in travel`} onClose={onClose} wide fill stretchBody phoneFull>
         {/* One column no wider than the dialog: the years' row scrolls inside it, never the dialog.
             On a phone (the dialog the screen's height) the stage takes the room a short slide
             leaves, so Back and Next stay at the bottom (22 Dec 2026, the user's wish) */}
@@ -165,7 +179,7 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
             data-recap-stage=''
           >
           {!answer ? (
-            <PanelEmptyState busy shape='fill' icon={<FaCalendarAlt />} title={birthday ? 'Gathering your year…' : `Gathering your ${year}…`} />
+            <PanelEmptyState busy shape='fill' icon={<FaCalendarAlt />} title={birthday ? 'Gathering your year…' : `Gathering ${yoursOr(whose, { lower: true })} ${year}…`} />
           ) : answer.error ? (
             <p role='alert' className='font-medium text-status-critical'>
               {answer.error}
@@ -184,18 +198,24 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
             // user's wish: "fill the space available"); the others sit at its top
             <section
               aria-roledescription='slide'
-              aria-label={`${at + 1} of ${slides.length}`}
-              className={
-                slides[at] === 'advert'
-                  ? 'grid min-h-0 grid-rows-[minmax(0,1fr)]'
-                  : `grid md:min-h-72 lg:paper-aged lg:rounded-2xl lg:border-2 lg:border-poster-brown lg:p-6 ${slides[at] === 'share' ? 'grid-rows-[minmax(0,1fr)]' : 'content-start'}`
-              }
+              // Read out as "3 of 7": the year's own slides alone, our advert named for what it is and
+              // never counted (2 Jan 2027, the browser test run's finding 28)
+              aria-label={slides[at] === 'advert' ? 'Advert' : `${recapSlideNumber(slides, at)} of ${recapSlideCount(slides)}`}
+              // Our advert's slide in the same box, filling the stage as the share slide does, never
+              // taller than it (min-h-0)
+              className={`${SLIDE_BOX} ${
+                slides[at] === 'advert' ? 'min-h-0 grid-rows-[minmax(0,1fr)]' : slides[at] === 'share' ? 'grid-rows-[minmax(0,1fr)]' : 'content-start'
+              }`}
               data-recap-slide-kind={slides[at]}
             >
               {slides[at] === 'advert' ? (
-                // Our advert filling the stage; it takes the focus a slide's heading would. Its size the
-                // stage's, never its content's (contain: size), so it never pushes Back and Next away
-                <div ref={headingRef} tabIndex={-1} className='grid min-h-0 outline-none [contain:size]' data-recap-advert=''>
+                // Our advert filling the slide's box; it takes the focus a slide's heading would. Its size
+                // the box's, never its content's (contain: size), so it never pushes Back and Next away.
+                // Our own card fills it; a travel offer's brochure sits in its middle with "No ads with
+                // Business" just under it, as in the slideshow, whose stage centres it (2 Jan 2027, the
+                // browser test run's finding 28: here it sat in the top left, the stretched rows leaving
+                // the link floating far below); safe, so a box shorter than it starts it at the top
+                <div ref={headingRef} tabIndex={-1} className='grid min-h-0 place-items-center-safe outline-none [contain:size]' data-recap-advert=''>
                   <SlideshowOffer card={adverts?.cardAt(0, []) ?? null} onLeave={onClose} />
                 </div>
               ) : (
@@ -206,6 +226,7 @@ function YearRecapDialog({ map, design = null, year: firstYear, lookBack = null,
                 map={map}
                 card={card}
                 occasion={occasion}
+                whose={cardWhose}
                 closeUp={canCloseUp ? closeUp : null}
                 onCloseUp={setCloseUp}
                 onPlay={canPlay ? () => setPlaying(true) : null}

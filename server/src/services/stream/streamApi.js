@@ -3,27 +3,42 @@
 // file and the one-off signing key. The integration tests replace this module with an
 // in-memory Mux (tests/integration/setup.js).
 import { streamConfig } from './streamConfig.js';
+import { cleanMuxReason, muxReasonFrom } from '../../utils/muxAlerts.js';
 
 const API = 'https://api.mux.com';
 
+// Mux's own status is `muxStatus`, never `status`: the controllers' handler() and the server's
+// last error handler pass a 4xx `status` on to the browser with its message, and so Mux's refusal
+// reached the upload box as "Mux POST /video/v1/uploads failed (400)" (2 Jan 2027, the browser test
+// run's finding 50). Its message, naming Mux and its API path, is for the server's log only.
+// `muxReason` is Mux's own reason, its error's type and words (utils/muxAlerts.js muxReasonFrom),
+// kept for the log and the admins' warning: it was thrown away, so no one could tell Mux's account
+// was full (2 Jan 2027, the browser test run's finding 49). No answer at all has no `muxStatus`.
 class StreamApiError extends Error {
-  constructor(message, status) {
+  constructor(message, muxStatus, muxReason = null) {
     super(message);
     this.name = 'StreamApiError';
-    this.status = status;
+    this.muxStatus = muxStatus;
+    this.muxReason = muxReason;
   }
 }
 
-function call(path, { method = 'GET', body } = {}) {
+async function call(path, { method = 'GET', body } = {}) {
   const { tokenId, tokenSecret } = streamConfig();
-  return fetch(`${API}${path}`, {
-    method,
-    headers: {
-      Authorization: `Basic ${Buffer.from(`${tokenId}:${tokenSecret}`).toString('base64')}`,
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  try {
+    return await fetch(`${API}${path}`, {
+      method,
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${tokenId}:${tokenSecret}`).toString('base64')}`,
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (err) {
+    // Mux never answered (its network or ours): Mux's failure too, so the admins are warned (finding 49)
+    const why = err?.cause?.code ? `${err.message} (${err.cause.code})` : err?.message;
+    throw new StreamApiError(`Mux ${method} ${path.split('?')[0]} got no answer`, null, cleanMuxReason(why));
+  }
 }
 
 /** Mux's whole answer, or null for a 404. */
@@ -31,7 +46,9 @@ async function json(path, options) {
   const res = await call(path, options);
   if (res.status === 404) return null;
   const answer = await res.json().catch(() => null);
-  if (!res.ok) throw new StreamApiError(`Mux ${options?.method ?? 'GET'} ${path.split('?')[0]} failed (${res.status})`, res.status);
+  if (!res.ok) {
+    throw new StreamApiError(`Mux ${options?.method ?? 'GET'} ${path.split('?')[0]} failed (${res.status})`, res.status, muxReasonFrom(answer));
+  }
   return answer;
 }
 
@@ -57,10 +74,11 @@ export async function createDirectUpload({ passthrough, corsOrigin, timeoutS }) 
       },
     },
   });
-  if (!upload?.id || !upload.url) throw new StreamApiError('Mux direct upload failed (no upload in the answer)', 502);
+  if (!upload?.id || !upload.url) throw new StreamApiError('Mux direct upload failed (no upload in the answer)', 502, 'its answer had no upload in it');
   const host = uploadHostOf(upload.url);
   if (!host || !UPLOAD_HOSTS.some((allowed) => allowed.test(host))) {
-    throw new StreamApiError(`Mux gave an upload host the site's CSP doesn't allow: ${host ?? 'none'}`, 502);
+    const why = `it gave an upload host the site's CSP doesn't allow: ${host ?? 'none'}`;
+    throw new StreamApiError(`Mux gave an upload host the site's CSP doesn't allow: ${host ?? 'none'}`, 502, why);
   }
   return { uploadId: upload.id, uploadUrl: upload.url };
 }

@@ -17,6 +17,7 @@ import { formatDay } from '@/utils/functions/dates';
 import { usesUsDates } from '@/utils/functions/usDates';
 import { plural, pluralCount, pluralWord } from '@/utils/functions/plural';
 import { clamp } from '@/utils/functions/numbers';
+import { yoursOr } from '@/utils/map/mapOwnerWords';
 
 /** The three tickets, as the share cards have them. */
 export const TICKET_LOOK_NAMES = Object.freeze([
@@ -529,10 +530,13 @@ export function ticketMapPictureCanvas({ look, map, wallpaper = null, width, hei
 /**
  * One of the year's stories (recapStories.js STORY_NAMES' kinds, but the year's card) on the
  * ticket: `photos` the year's best (three drawn as prints on the photos' story), `occasion` a look
- * back's (the New Year's greeting, or a birthday's and its `age`, on the cover). -> a PNG blob
+ * back's (the New Year's greeting, or a birthday's and its `age`, on the cover). `whose`
+ * (utils/map/mapOwnerWords.js): a viewer's is the owner's year, "Riley’s year in travel" (2 Jan 2027,
+ * the browser test run's finding 38). -> a PNG blob
  */
-export async function drawTicketStory(kind, look, { recap, map, photos = [], occasion = null, age = null }) {
-  const card = recapCardOptions(recap, map);
+export async function drawTicketStory(kind, look, { recap, map, photos = [], occasion = null, age = null, whose = null }) {
+  const card = recapCardOptions(recap, map, null, { whose });
+  const mine = whose === null || whose === undefined ? 'my' : yoursOr(whose, { lower: true });
   const stamped = kind === 'stamps' ? (recap.stamps?.landmarks ?? []) : [];
   const [loaded, icons] = await Promise.all([
     kind === 'photos' ? Promise.all(photos.slice(0, 3).map((p) => pictureOf(p.displayUrl))) : null,
@@ -555,8 +559,8 @@ export async function drawTicketStory(kind, look, { recap, map, photos = [], occ
     const greeting = birthday
       ? `Happy birthday${occasion.name ? `, ${occasion.name}` : ''}!`
       : occasion?.kind === 'newYear'
-        ? 'Happy New Year! Here’s my year in travel.'
-        : 'My year in travel';
+        ? `Happy New Year! Here’s ${mine} year in travel.`
+        : `${mine.charAt(0).toUpperCase()}${mine.slice(1)} year in travel`;
     const title = birthday && age ? `My year at ${age}` : String(recap.year);
     const { area, c, finish } = storyTicket(ctx, look, { kicker: map.name, title, tagline: greeting, corner: pluralCount(trips, 'trip', 'trips').toUpperCase() });
     // The world, the year's countries named under it

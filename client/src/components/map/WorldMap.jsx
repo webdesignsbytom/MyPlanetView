@@ -103,6 +103,9 @@ function WorldMap({
   stringStart = null,
   stringKind = 'VISITED',
   onRemoveString = null,
+  // Each place's turn in the order travelled (travelRanks, memoised by the page), so a string's
+  // words read as the Strings list's (2 Jan 2027, the browser test run's finding 10)
+  stringRanks,
   label = 'World map',
   panZoom = true,
   // How to move it from the keyboard, read out with it (the trip page's map has no country list)
@@ -210,6 +213,7 @@ function WorldMap({
             onRemove={onRemoveString}
             removeKind={stringKind}
             afterTap={afterTap}
+            ranks={stringRanks}
           />
         ) : null}
         {stopMarks?.length ? <StopMarkers marks={stopMarks} zoom={zoom} viewport={viewport} /> : null}

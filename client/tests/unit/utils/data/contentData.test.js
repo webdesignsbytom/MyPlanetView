@@ -260,7 +260,7 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.31.0');
+    expect(LEGAL_VERSION.version).toBe('1.32.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
   });
@@ -304,6 +304,13 @@ describe('termsData', () => {
     expect(offers).toContain('On your own map on the free plan: the shop’s prints, our plans, gifts, games, or a part of your map you haven’t opened yet');
     expect(offers).toContain('On a map someone has shared with you: our plans, deals such as paying yearly or a free trial, and what the site can do');
     expect(offers).toContain('remembered in your browser only and never sent to us');
+  });
+
+  // 1.32.0 (2 Jan 2027): a free trial doesn't stop a gift being used (finding 54, the user's decision)
+  it('says a free trial doesn’t stop a gift being used, and that using one ends the trial', () => {
+    expect(text('gifts')).toContain(
+      'It can’t be redeemed by an account that already pays for the same plan or a better one, so it stays free for someone else. A free trial doesn’t count: using a gift ends the trial straight away, so you’re never charged for it.',
+    );
   });
 
   // 1.31.0 (1 Jan 2027): a suspended account's 30 days (docs/API.md "Accounts", deactivated accounts)

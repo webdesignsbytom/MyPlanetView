@@ -19,6 +19,7 @@ import { SEASON_STYLES } from '@/utils/map/mapStyles';
 import { loadRangeRecap, loadYearRecap } from '@/utils/recap/recap';
 import { LOOK_BACK_SHOWN_KEY } from '@/utils/recap/lookBacks';
 import { forget, remember } from '@/utils/data/panelCache';
+import { ALBUM_VIEW_KEY, UNPLACED_VIEW } from '@/utils/photos/photoFolders';
 import { withProviders } from './helpers';
 
 // Everything round the map page's state is a stand-in, so what's tested is what MapExperience
@@ -90,7 +91,7 @@ vi.mock('@/hooks/useAchievements', () => ({
 }));
 vi.mock('@/utils/map/mapListCache', () => ({
   forgetMapLists: vi.fn(),
-  myMaps: { load: vi.fn(() => Promise.resolve([])) },
+  myMaps: { load: vi.fn(() => Promise.resolve([])), peek: vi.fn(() => null) },
   sharedTrips: { load: vi.fn(() => Promise.resolve([])) },
 }));
 vi.mock('@/utils/map/preloadCountryLists', () => ({
@@ -116,6 +117,7 @@ vi.mock('@/components/map/WorldMap', async () => {
   const { useOneShotsHere } = await vi.importActual('@/hooks/useOneShots');
   const WorldMap = (props) => {
     toolbar.oneShotsHere = useOneShotsHere();
+    toolbar.worldMap = props;
     return (
       <div data-world-map={props.label}>
         <button type='button' onClick={() => props.onSelectCountry('FR')}>
@@ -161,7 +163,7 @@ vi.mock('@/components/map/lazyMapPanels', () => {
   const names = [
     'BadgesGoalsPanel', 'CelebrationDialog', 'OneShotsPanel', 'CountryListPanel', 'CountryMapView', 'CountryPanel', 'ExtraMapDialog', 'ShareCardDialog', 'MapPosterDialog',
     'QuickFillDialog', 'YearRecapDialog', 'MapSwitcher', 'MapTipsDialog', 'PhotoUploadPanel', 'PhotoViewer', 'SettingsPanel',
-    'ShareDialog', 'Slideshow', 'StatsPanel', 'TimelinePanel', 'TripsPanel', 'WhereNextPanel', 'UnplacedPhotosPanel', 'MapPhotosPanel', 'PinPanel', 'StringsPanel',
+    'ShareDialog', 'Slideshow', 'StatsPanel', 'TimelinePanel', 'TripsPanel', 'WhereNextPanel', 'MapPhotosPanel', 'PinPanel', 'StringsPanel',
     'FeedbackPanel', 'ChristmasInviteDialog', 'ShortcutsDialog', 'GoToCountryDialog', 'WelcomeDialog', 'BucketListPanel',
   ];
   return { ...Object.fromEntries(names.map((name) => [name, stub(name)])), preloadTool: vi.fn(), preloadWhenIdle: vi.fn(() => () => {}) };
@@ -256,6 +258,34 @@ describe('MapExperience', () => {
       const { q } = open({ role: 'EDITOR' });
       await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
       expect(preloadReferral).not.toHaveBeenCalled();
+    });
+
+    // 2 Jan 2027, the user: "give editors sharing too": an editor's share dialog has the settings
+    it('fetches the share settings for an editor too, never for a viewer', async () => {
+      seenDialogs();
+      const editor = open({ role: 'EDITOR' });
+      await waitFor(() => expect(editor.q('[data-map-loading]')).toBeNull());
+      expect(preloadSharing).toHaveBeenCalledWith('maps', 'map-1');
+      editor.unmount();
+      preloadSharing.mockClear();
+      const viewer = open({ role: 'VIEWER' });
+      await waitFor(() => expect(viewer.q('[data-map-loading]')).toBeNull());
+      expect(preloadSharing).not.toHaveBeenCalled();
+    });
+
+    // 2 Jan 2027, the browser test run's finding 3: /map's pick of your map (or the background
+    // fetch once signed in) had just read your maps, and the map asked for them again
+    it('asks for your maps only when the page hasn’t got them already', async () => {
+      seenDialogs();
+      myMaps.peek.mockReturnValue([{ id: 'map-1', role: 'OWNER' }]);
+      try {
+        const { q } = open();
+        await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
+        expect(myMaps.peek).toHaveBeenCalledWith('user-1');
+        expect(myMaps.load).not.toHaveBeenCalled();
+      } finally {
+        myMaps.peek.mockReturnValue(null);
+      }
     });
 
     it('lifts after 20 seconds whatever is still on its way', async () => {
@@ -858,6 +888,36 @@ describe('MapExperience', () => {
       });
     });
 
+    // 2 Jan 2027, the browser test run's finding 10: the map's strings and string mode's words
+    // read in travel order, as the Strings list does, not the server's code order
+    it('hands the map its strings’ travel order, worked out once, and says a string tied that way', async () => {
+      const visits = [
+        { countryCode: 'XK', status: 'VISITED', firstVisitedOn: null, markedAt: '2027-01-02T10:00:00Z' },
+        { countryCode: 'AQ', status: 'VISITED', firstVisitedOn: null, markedAt: '2027-01-02T10:05:00Z' },
+      ];
+      const acts = { ...actions(), tieString: vi.fn().mockResolvedValue({ id: 's1', from: 'AQ', to: 'XK' }) };
+      const { container, click } = open({ actions: acts, map: { ...MAP, visits, strings: [] } });
+      const ranks = toolbar.worldMap.stringRanks;
+      expect([...ranks.entries()]).toEqual([
+        ['XK', 0],
+        ['AQ', 1],
+      ]);
+      // Memoised: the same order after a change that isn't the map's places, so the map's
+      // strings aren't drawn again for it
+      click('tool stats');
+      expect(toolbar.worldMap.stringRanks).toBe(ranks);
+      // String mode: Antarctica pressed first, then Kosovo; said as travelled
+      act(() => toolbar.props.onToggle('strings'));
+      await waitFor(() => expect(panelProps.StringsPanel).toBeTruthy());
+      act(() => panelProps.StringsPanel.onStringMode('VISITED'));
+      act(() => toolbar.worldMap.onSelectCountry('AQ'));
+      await act(async () => {
+        await toolbar.worldMap.onSelectCountry('XK');
+      });
+      expect(acts.tieString).toHaveBeenCalledWith('AQ', 'XK', 'VISITED');
+      await waitFor(() => expect(container.textContent).toContain('Tied Kosovo to Antarctica.'));
+    });
+
     it('swaps one panel for another, and the same tool again closes it', () => {
       const { panel, click } = open();
       click('tool stats');
@@ -942,11 +1002,75 @@ describe('MapExperience', () => {
       expect(panel('MapTipsDialog')).toBeNull();
     });
 
-    it('leaves sharing out of the tips through a share link', () => {
-      const { panel, click } = open({ shareCode: 'ABCD-EFGH-JKMN', role: 'VIEWER', actions: null, currentUser: null });
-      click('tool settings');
-      act(() => panelProps.SettingsPanel.onShowTips());
+    // 2 Jan 2027, the browser test run's finding 40: a visitor has no Settings, so the tips come
+    // only as the map opens, and point to neither sharing nor Settings
+    it('leaves sharing and Settings out of the tips through a share link', async () => {
+      sessionStorage.removeItem(TIPS_SHOWN_KEY);
+      const { panel } = open({ shareCode: 'ABCD-EFGH-JKMN', role: 'VIEWER', actions: null, currentUser: null });
+      await waitFor(() => expect(panel('MapTipsDialog')).not.toBeNull());
       expect(panel('MapTipsDialog').getAttribute('data-share')).toBe('false');
+      expect(panelProps.MapTipsDialog.settings).toBe(false);
+    });
+
+    // 2 Jan 2027, the browser test run's finding 40 and the user: "dont show the settings panel on
+    // a shared map then? visitors dont need it right?"; "editors are part of the map so get everything"
+    it('gives a visitor no Settings, on a map shared with them or a share link, and never opens it', async () => {
+      const { preloadWhenIdle } = await import('@/components/map/lazyMapPanels');
+      const visitors = [{ role: 'VIEWER' }, { shareCode: 'ABCD-EFGH-JKMN', role: 'VIEWER', actions: null, currentUser: null }];
+      for (const props of visitors) {
+        for (const key of Object.keys(panelProps)) delete panelProps[key];
+        const page = open(props);
+        await waitFor(() => expect(page.q('[data-map-loading]')).toBeNull());
+        expect(toolbar.props.showSettings).toBe(false);
+        expect(preloadWhenIdle.mock.calls.at(-1)[0]).not.toContain('settings');
+        // Whatever asks for it: the stand-in toolbar still has the stamp
+        page.click('tool settings');
+        expect(page.panel('SettingsPanel')).toBeNull();
+        expect(panelProps.SettingsPanel).toBeUndefined();
+        expect(toolbar.props.openPanel ?? null).toBeNull();
+        page.unmount();
+      }
+    });
+
+    // 2 Jan 2027, the user: "editors and owners should have pretty much the same powers"
+    it('gives the map’s editors Settings with the map’s look: its style, the Christmas swap and the visited look', async () => {
+      for (const role of ['EDITOR', 'CO_OWNER', 'OWNER']) {
+        for (const key of Object.keys(panelProps)) delete panelProps[key];
+        const page = open({ role, actions: { ...actions(), setChristmasSwapped: vi.fn(), setVisitedLook: vi.fn() } });
+        expect(toolbar.props.showSettings).toBe(true);
+        page.click('tool settings');
+        await waitFor(() => expect(page.panel('SettingsPanel')).not.toBeNull());
+        expect(panelProps.SettingsPanel.onMapStyleChange).toEqual(expect.any(Function));
+        expect(panelProps.SettingsPanel.onChristmasSwap).toEqual(expect.any(Function));
+        expect(panelProps.SettingsPanel.onVisitedLookChange).toEqual(expect.any(Function));
+        page.unmount();
+        for (const key of Object.keys(panelProps)) delete panelProps[key];
+      }
+    });
+
+    // 2 Jan 2027, the browser test run's finding 38: a visitor reads the owner's first name where
+    // the map's own people read "your"; with no name, "this map’s"
+    it('names the owner to a visitor, and no one to the map’s own people', async () => {
+      const named = { ...MAP, ownerName: 'Riley Morgan' };
+      const cases = [
+        [{ role: 'VIEWER', map: named }, 'Riley'],
+        [{ shareCode: 'ABCD-EFGH-JKMN', role: 'VIEWER', actions: null, currentUser: null, map: named }, 'Riley'],
+        [{ shareCode: 'ABCD-EFGH-JKMN', role: 'VIEWER', actions: null, currentUser: null, map: { ...MAP, ownerName: null } }, ''],
+        [{ role: 'EDITOR', map: named }, null],
+        [{ role: 'OWNER', map: named }, null],
+      ];
+      for (const [props, whose] of cases) {
+        for (const key of Object.keys(panelProps)) delete panelProps[key];
+        const page = open(props);
+        page.click('tool stats');
+        await waitFor(() => expect(panelProps.StatsPanel).toBeTruthy());
+        expect(panelProps.StatsPanel.whose).toBe(whose);
+        page.click('tool photos');
+        await waitFor(() => expect(panelProps.MapPhotosPanel).toBeTruthy());
+        expect(panelProps.MapPhotosPanel.whose).toBe(whose);
+        page.unmount();
+        for (const key of Object.keys(panelProps)) delete panelProps[key];
+      }
     });
 
     it('opens a country picked on the map, edge to edge on phones, hiding the key', () => {
@@ -1024,6 +1148,7 @@ describe('MapExperience', () => {
       expect(panel('ShortcutsDialog')).not.toBeNull();
       // No full screen in this browser (jsdom)
       expect(panelProps.ShortcutsDialog.hidden).toEqual(['fullscreen']);
+      expect(panelProps.ShortcutsDialog.settings).toBe(true);
       click('close ShortcutsDialog');
       expect(panel('ShortcutsDialog')).toBeNull();
       key('?');
@@ -1050,6 +1175,8 @@ describe('MapExperience', () => {
       key('g');
       key('?');
       expect(panelProps.ShortcutsDialog.hidden).toEqual(['switcher', 'fullscreen']);
+      // No Settings to turn them off in (2 Jan 2027, the browser test run's finding 40)
+      expect(panelProps.ShortcutsDialog.settings).toBe(false);
     });
 
     it('does nothing while the loading screen is up, or when the viewer turned them off', async () => {
@@ -1101,6 +1228,19 @@ describe('MapExperience', () => {
     it('names the map for screen readers and is the page’s main', () => {
       const { q } = open();
       expect(q('main#main-content h1').textContent).toBe('Our trips');
+    });
+
+    // The browser test run's finding 24 (1 Jan 2027): the page's box, hidden-overflow, had been
+    // scrolled 12 px with Badges & Goals open, showing a strip of sea along the bottom
+    it('fills the screen in a box that clips, never one that can be scrolled', () => {
+      const own = open();
+      const page = own.q('[data-map-page]').className.split(/\s+/);
+      expect(page).toEqual(expect.arrayContaining(['relative', 'flow-root', 'h-dvh', 'w-full', 'overflow-clip']));
+      expect(page.filter((name) => /^overflow-/.test(name))).toEqual(['overflow-clip']);
+      own.unmount();
+      // A share link's page the same
+      const shared = open({ map: MAP, role: 'VIEWER', actions: null, shareCode: 'ABCD-EFGH-JKMN' });
+      expect(shared.q('[data-map-page]').className).toContain('overflow-clip');
     });
 
     it('wears the map’s own style, else the viewer’s', () => {
@@ -1280,6 +1420,25 @@ describe('MapExperience', () => {
       await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'KE', status: 'VISITED', firstVisitedOn: '2019-05-04' }));
       act(() => panelProps.CelebrationDialog.onClose());
       await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'PE', status: 'VISITED', firstVisitedOn: null }));
+    });
+
+    // 2 Jan 2027, the browser test run's finding 16 (the user: "add a section on the album for
+    // unplaced"): the upload's note names them, and leads there
+    it('opens the album on its Unplaced photos from the upload’s note, a photo there opening in the photo viewer', async () => {
+      const view = await withMarks();
+      view.click('tool photos');
+      expect(typeof panelProps.MapPhotosPanel.onPlacePhoto).toBe('function');
+      act(() => panelProps.MapPhotosPanel.onAddPhotos());
+      expect(view.panel('PhotoUploadPanel')).not.toBeNull();
+      act(() => panelProps.PhotoUploadPanel.onShowUnplaced());
+      expect(view.panel('PhotoUploadPanel')).toBeNull();
+      expect(view.panel('MapPhotosPanel')).not.toBeNull();
+      expect(sessionStorage.getItem(ALBUM_VIEW_KEY)).toBe(UNPLACED_VIEW);
+      act(() => panelProps.MapPhotosPanel.onPlacePhoto({ id: 'p-unplaced', countryCode: null }));
+      await waitFor(() => expect(view.panel('PhotoViewer')).not.toBeNull());
+      expect(panelProps.PhotoViewer.photoId).toBe('p-unplaced');
+      // The album stays under it
+      expect(view.panel('MapPhotosPanel')).not.toBeNull();
     });
 
     it('celebrates a place completed by a photo’s confirmed landmark too, and none with some still to go', async () => {
@@ -1464,6 +1623,35 @@ describe('MapExperience', () => {
       expect(acts.setVisit).not.toHaveBeenCalled();
     });
 
+    // 2 Jan 2027, the browser test run's finding 11 (after "Lived there" for Japan the list had
+    // closed); the user: "fix it". Closing a celebration ("Carry on") never touches the open panel
+    it('leaves the country list open as each celebration closes, marked from a row or "Where have you been?"', async () => {
+      seenDialogs();
+      const acts = actions();
+      const { panel, click, q } = open({ actions: acts });
+      await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
+      click('tool countries');
+      await waitFor(() => expect(panelProps.CountryListPanel).toBeTruthy());
+      await act(async () => {
+        await panelProps.CountryListPanel.onChangeStatus('JP', 'LIVED');
+      });
+      await waitFor(() => expect(celebration()).toEqual({ kind: 'country', code: 'JP', status: 'LIVED', firstVisitedOn: null }));
+      act(() => panelProps.CelebrationDialog.onClose());
+      expect(panel('CelebrationDialog')).toBeNull();
+      expect(panel('CountryListPanel')).not.toBeNull();
+
+      act(() => panelProps.CountryListPanel.onQuickFill());
+      await waitFor(() => expect(panel('QuickFillDialog')).not.toBeNull());
+      await act(async () => {
+        await panelProps.QuickFillDialog.onSaved(1, [{ code: 'FR', status: 'VISITED' }]);
+      });
+      act(() => panelProps.QuickFillDialog.onClose());
+      expect(celebration()).toMatchObject({ kind: 'country', code: 'FR' });
+      act(() => panelProps.CelebrationDialog.onClose());
+      expect(panel('CelebrationDialog')).toBeNull();
+      expect(panel('CountryListPanel')).not.toBeNull();
+    });
+
     it('celebrates nothing from "Where have you been?" while the viewer has turned it off', async () => {
       seenDialogs();
       const { panel, click, q } = open({ settings: { ...SETTINGS, showCelebrations: false } });
@@ -1578,6 +1766,16 @@ describe('MapExperience', () => {
       delete panelProps.StatsPanel;
       await withMarks({ role: 'VIEWER' });
       expect(panelProps.StatsPanel.onShowUnplaced).toBeUndefined();
+    });
+
+    // 2 Jan 2027, the browser test run's finding 16 (the user: yes): "Unplaced (N)" opens the
+    // album's "Unplaced photos", not the Unplaced photos panel
+    it('opens the album on its Unplaced photos from the statistics’ button', async () => {
+      const view = await withMarks();
+      act(() => panelProps.StatsPanel.onShowUnplaced());
+      expect(view.panel('StatsPanel')).toBeNull();
+      expect(view.panel('MapPhotosPanel')).not.toBeNull();
+      expect(sessionStorage.getItem(ALBUM_VIEW_KEY)).toBe(UNPLACED_VIEW);
     });
   });
 });

@@ -19,6 +19,25 @@ export const ALBUM_VIEWS = Object.freeze([
 export const ALBUM_VIEW_IDS = ALBUM_VIEWS.map((view) => view.id);
 // The view chosen, kept for the visit
 export const ALBUM_VIEW_KEY = 'mpv:albumView';
+
+// The photos with no country, one name wherever they're shown (2 Jan 2027, the browser test run's
+// finding 16; the user: "add a section on the album for unplaced"): the album's own section, the
+// "By country" album of them, the upload's note pointing there and the statistics' button
+export const UNPLACED_TITLE = 'Unplaced photos';
+// The album's section of them: in its dropdown of views only while there are some, for the map's
+// editors (who give them a country), last
+export const UNPLACED_VIEW = 'unplaced';
+
+/**
+ * The album's dropdown of views (AlbumViewSelect): the five, then "Unplaced photos (3)" while there
+ * are some (`unplacedCount`, the photo folders' count; null while not known), or while it's the
+ * view showing (`current`), so the dropdown always has the view it shows. -> `[{ id, label }]`
+ */
+export function albumViewChoices(unplacedCount = 0, current = null) {
+  if (!(unplacedCount > 0) && current !== UNPLACED_VIEW) return ALBUM_VIEWS;
+  const label = unplacedCount > 0 ? `${UNPLACED_TITLE} (${Number(unplacedCount).toLocaleString('en-GB')})` : UNPLACED_TITLE;
+  return [...ALBUM_VIEWS, { id: UNPLACED_VIEW, label }];
+}
 // A folder key for the photos on no trip
 export const NO_TRIP = 'none';
 
@@ -104,7 +123,8 @@ export function folderLine(folder, when = folderYears(folder)) {
 const shotDates = (folder) => ({ firstShotAt: folder?.firstShotAt ?? null, lastShotAt: folder?.lastShotAt ?? null });
 
 /**
- * The album's country folders, A to Z by name, then the unplaced photos ("No country yet"):
+ * The album's country folders, A to Z by name, then the unplaced photos ("Unplaced photos"; "No
+ * country yet" until 2 Jan 2027, the browser test run's finding 16: one name for them everywhere):
  * `[{ key, kind: 'country'|'unplaced', code, title, line, count, cover }]`.
  */
 export function countryFolders(groups) {
@@ -113,7 +133,7 @@ export function countryFolders(groups) {
     .map((folder) => ({ key: folder.countryCode, kind: 'country', code: folder.countryCode, title: countryName(folder.countryCode), line: folderLine(folder), ...shotDates(folder), count: folder.count, cover: folder.cover }))
     .sort((a, b) => a.title.localeCompare(b.title));
   if (groups.unplaced) {
-    folders.push({ key: 'unplaced', kind: 'unplaced', code: null, title: 'No country yet', line: folderLine(groups.unplaced), ...shotDates(groups.unplaced), count: groups.unplaced.count, cover: groups.unplaced.cover });
+    folders.push({ key: 'unplaced', kind: 'unplaced', code: null, title: UNPLACED_TITLE, line: folderLine(groups.unplaced), ...shotDates(groups.unplaced), count: groups.unplaced.count, cover: groups.unplaced.cover });
   }
   return folders;
 }
@@ -196,11 +216,14 @@ export function folderFilters(source, folder, { country } = {}) {
   return { ...source, tripId: folder.tripId, ...(country ? { country } : {}) };
 }
 
-/** The view kept for the visit, else the first. */
+/**
+ * The view kept for the visit, else the first. The unplaced photos' section is kept too (the
+ * upload's note opens the album on it): an album without it shows its first view instead.
+ */
 export function keptAlbumView() {
   try {
     const kept = sessionStorage.getItem(ALBUM_VIEW_KEY);
-    return ALBUM_VIEW_IDS.includes(kept) ? kept : ALBUM_VIEW_IDS[0];
+    return ALBUM_VIEW_IDS.includes(kept) || kept === UNPLACED_VIEW ? kept : ALBUM_VIEW_IDS[0];
   } catch {
     return ALBUM_VIEW_IDS[0];
   }

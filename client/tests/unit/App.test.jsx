@@ -87,6 +87,8 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
     'ScrapbookPage',
     'UnsubscribePage',
     'CreditsPage',
+    'CreditsSectionPage',
+    'CreditsPlacePage',
     'PassportPage',
     'CountriesIndexPage',
     'ShopPage',
@@ -102,6 +104,8 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
   };
 });
 vi.mock('@/pages/home/HomePage', () => ({ default: () => <div data-page='HomePage' data-from='' /> }));
+// What staff without two-step sign-in are shown instead of an admin page (its own test draws it)
+vi.mock('@/components/admin/StaffTwoStepNeeded', () => ({ default: () => <div data-staff-two-step-needed /> }));
 vi.mock('@/components/utils/LoadingScreen', () => ({ default: () => <div data-loading-screen /> }));
 // The map's own loading screen (its stamps), in App's own code, never a chunk to wait for
 vi.mock('@/components/map/MapLoadingScreen', () => ({ default: () => <div data-map-loading-screen /> }));
@@ -170,6 +174,8 @@ const PUBLIC = [
   ['/gift/AAAA-BBBB-CCCC', 'GiftPage'],
   ['/unsubscribe?u=1&t=2', 'UnsubscribePage'],
   ['/credits', 'CreditsPage'],
+  ['/credits/landmarks', 'CreditsSectionPage'],
+  ['/credits/landmarks/japan', 'CreditsPlacePage'],
   ['/shop', 'ShopPage'],
   ['/shop/canvas', 'ShopProductPage'],
   ['/dev/select-lab', 'SelectLabPage'],
@@ -270,11 +276,14 @@ describe('App: the route table', () => {
   // 31 Dec 2026 (SEC-3): staff without two-step sign-in, or whose code didn't open this session,
   // are asked for it instead
   it.each(ADMIN)('%s is kept from staff not signed in with two-step sign-in', (at) => {
+    const asked = () => document.querySelector('[data-staff-two-step-needed]') !== null;
     const none = visit(at, signedIn({ role: 'ADMIN' }));
     expect(shown()).toBeNull();
+    expect(asked()).toBe(true);
     none.unmount();
     visit(at, signedIn({ role: 'DEVELOPER', twoFactorEnabled: true, twoFactorVerified: false }));
     expect(shown()).toBeNull();
+    expect(asked()).toBe(true);
   });
 
   it.each(ADMIN)('%s sends an ordinary user home and a signed-out one to sign in', (at) => {

@@ -16,16 +16,30 @@ import { count } from '@/utils/scan/scanWords';
  */
 export function ScanUploadProgress({ progress, mapId, error, stoppedEarly, isOwner, canMakeRoom, onMakeRoom, onStop, onUploadMore = null }) {
   const running = progress && progress.stage !== 'done' && !error && !stoppedEarly;
-  const handled = progress ? progress.sent + progress.already + progress.failed : 0;
+  // First the photos are checked against the map (2 Jan 2027, finding 33: photos already on it
+  // are asked about before anything goes), `checked` of `total`
+  const checking = progress?.stage === 'checking';
+  const handled = progress ? (checking ? progress.checked : progress.sent + progress.already + progress.failed) : 0;
   const share = progress?.total ? Math.round((Math.min(handled, progress.total) / progress.total) * 100) : null;
+  const saying = error
+    ? 'The upload stopped.'
+    : stoppedEarly
+      ? 'Stopped. Run it again to carry on where it stopped.'
+      : checking && running
+        ? 'Checking for photos already on the map…'
+        : running
+          ? 'Uploading…'
+          : progress
+            ? 'Done.'
+            : 'Starting…';
   return (
     <>
       <div className='grid gap-2' data-scan-stage={progress?.stage}>
         <p role='status' aria-live='polite' className='font-medium'>
-          {error ? 'The upload stopped.' : stoppedEarly ? 'Stopped. Run it again to carry on where it stopped.' : running ? 'Uploading…' : progress ? 'Done.' : 'Starting…'}
+          {saying}
         </p>
-        {share !== null ? <ProgressBar value={share} label='Photos uploaded' /> : null}
-        {progress ? (
+        {share !== null ? <ProgressBar value={share} label={checking ? 'Photos checked' : 'Photos uploaded'} /> : null}
+        {progress && !checking ? (
           <ul className='grid gap-0.5 text-sm'>
             <li data-scan-sent={progress.sent}>
               Uploaded: {progress.sent.toLocaleString('en-GB')} of {count(progress.total, 'photo')}

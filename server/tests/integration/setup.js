@@ -122,7 +122,9 @@ vi.mock('../../src/services/email/emailHandler.js', () => {
 // Mux: an in-memory environment. `__fakeMux` holds its direct uploads and its videos
 // (assets) by id, as Mux describes them; a test "finishes the upload" with
 // `__fakeMuxUploaded(uploadId)` (-> the new video's id) and "finishes converting" with
-// `__fakeMuxReady(assetId)`.
+// `__fakeMuxReady(assetId)`. `__fakeMux.refusing`, a status, makes Mux refuse every upload and
+// every read of one, as the real client throws (StreamApiError, its `muxStatus`), until cleared;
+// `__fakeMux.refusingReason` is the reason it gives (its `muxReason`).
 vi.hoisted(() => {
   globalThis.__fakeMux ??= { uploads: new Map(), assets: new Map() };
   const newId = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
@@ -155,8 +157,19 @@ vi.hoisted(() => {
 vi.mock('../../src/services/stream/streamApi.js', () => {
   const mux = () => globalThis.__fakeMux;
   const copy = (value) => (value ? structuredClone(value) : null);
+  const refuseIfSet = (call) => {
+    const status = mux().refusing;
+    if (!status) return;
+    const err = new Error(`Mux ${call} failed (${status})`);
+    err.name = 'StreamApiError';
+    err.muxStatus = status;
+    // Mux's own reason, as the real client keeps it (`__fakeMux.refusingReason`; finding 49)
+    err.muxReason = mux().refusingReason ?? null;
+    throw err;
+  };
   return {
     createDirectUpload: async ({ passthrough, corsOrigin, timeoutS }) => {
+      refuseIfSet('POST /video/v1/uploads');
       const id = `up${Math.random().toString(36).slice(2)}`;
       mux().uploads.set(id, {
         id,
@@ -167,8 +180,14 @@ vi.mock('../../src/services/stream/streamApi.js', () => {
       });
       return { uploadId: id, uploadUrl: `https://storage.googleapis.com/fake-mux-uploads/${id}` };
     },
-    getUpload: async (id) => copy(mux().uploads.get(id)),
-    getAsset: async (id) => copy(mux().assets.get(id)),
+    getUpload: async (id) => {
+      refuseIfSet(`GET /video/v1/uploads/${id}`);
+      return copy(mux().uploads.get(id));
+    },
+    getAsset: async (id) => {
+      refuseIfSet(`GET /video/v1/assets/${id}`);
+      return copy(mux().assets.get(id));
+    },
     deleteAsset: async (id) => mux().assets.delete(id) || true,
     listAssets: async ({ cursor } = {}) => {
       const all = [...mux().assets.values()].sort((a, b) => Number(b.created_at) - Number(a.created_at));

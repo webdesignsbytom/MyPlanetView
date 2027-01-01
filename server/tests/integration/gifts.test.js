@@ -4,12 +4,41 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-const fake = vi.hoisted(() => ({ sessions: [], next: 1 }));
+// `subscriptions`: the free trials a gift ends (2 Jan 2027, the browser test run's finding 54), by id
+const fake = vi.hoisted(() => ({ sessions: [], next: 1, subscriptions: new Map(), calls: [], cancelFails: false }));
 
 vi.mock('stripe', async (importOriginal) => {
   const actual = await importOriginal();
+  const missing = (id) => Object.assign(new Error(`No such subscription: '${id}'`), { code: 'resource_missing' });
   class FakeStripe {
     constructor() {
+      this.subscriptions = {
+        retrieve: async (id) => {
+          fake.calls.push({ name: 'retrieve', id });
+          if (!fake.subscriptions.has(id)) throw missing(id);
+          return fake.subscriptions.get(id);
+        },
+        cancel: async (id) => {
+          fake.calls.push({ name: 'cancel', id });
+          if (fake.cancelFails) throw Object.assign(new Error('An error occurred with our connection to Stripe.'), { type: 'StripeConnectionError' });
+          if (!fake.subscriptions.has(id)) throw missing(id);
+          const ended = { ...fake.subscriptions.get(id), status: 'canceled' };
+          fake.subscriptions.set(id, ended);
+          return ended;
+        },
+        // Items with `deleted` go; a changed one takes its new price
+        update: async (id, params) => {
+          fake.calls.push({ name: 'update', id, params });
+          const sub = fake.subscriptions.get(id);
+          let items = sub.items.data;
+          for (const change of params.items ?? []) {
+            items = change.deleted ? items.filter((item) => item.id !== change.id) : items.map((item) => (item.id === change.id ? { ...item, price: { id: change.price ?? item.price.id } } : item));
+          }
+          const updated = { ...sub, items: { data: items } };
+          fake.subscriptions.set(id, updated);
+          return updated;
+        },
+      };
       this.customers = { create: async (params) => ({ id: `cus_gift_${fake.next++}`, ...params }) };
       this.checkout = {
         sessions: {
@@ -27,7 +56,14 @@ vi.mock('stripe', async (importOriginal) => {
 });
 
 const WEBHOOK_SECRET = 'whsec_it_gifts';
-Object.assign(process.env, { STRIPE_SECRET_KEY: 'sk_test_it_gifts', STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET });
+// The plans' and extra maps' price ids (placeholders), so a trial's lines are told apart
+const PRICES = {
+  STRIPE_PRICE_REGULAR_MONTH: 'price_gift_regular_month',
+  STRIPE_PRICE_PREMIUM_MONTH: 'price_gift_premium_month',
+  STRIPE_PRICE_EXTRA_MAP_MONTH: 'price_gift_extra_month',
+  STRIPE_PRICE_PREMIUM_EXTRA_MAP_MONTH: 'price_gift_premium_extra_month',
+};
+Object.assign(process.env, PRICES, { STRIPE_SECRET_KEY: 'sk_test_it_gifts', STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET });
 
 const { default: Stripe } = await import('stripe');
 const { default: app } = await import('../../src/server.js');
@@ -283,5 +319,95 @@ describe('gifts', () => {
     expect(refused.status).toBe(409);
     // Says it was refunded, not that it was used (a page left open while it was refunded)
     expect(refused.body.message).toBe("That gift was refunded, so it can't be redeemed.");
+  });
+
+  // 2 Jan 2027, the browser test run's finding 54 (the user: "let them use a gift"): a free trial
+  // isn't paying, so its gift is used, the trial ended with Stripe first so nothing is ever charged
+  describe('during a free trial', () => {
+    /** Someone trying `plan` (nothing paid), with `extraMaps` on the same subscription. -> them, with its id */
+    async function onTrial(name, { plan = 'PREMIUM', extraMaps = 0 } = {}) {
+      const person = await signUp(name);
+      const row = await givePlan(person.user.id, { plan, status: 'trialing', extraMaps });
+      await prisma.subscription.update({ where: { userId: person.user.id }, data: { currentPeriodEnd: new Date(Date.now() + 29 * DAY) } });
+      const id = row.stripeSubscriptionId;
+      const line = (suffix, price, quantity) => ({ id: `si_${id}_${suffix}`, price: { id: price }, quantity, current_period_end: Math.floor((Date.now() + 29 * DAY) / 1000) });
+      const lines = [line('plan', PRICES[`STRIPE_PRICE_${plan}_MONTH`], 1), ...(extraMaps ? [line('extra', PRICES.STRIPE_PRICE_EXTRA_MAP_MONTH, extraMaps)] : [])];
+      fake.subscriptions.set(id, { id, object: 'subscription', customer: row.stripeCustomerId, status: 'trialing', cancel_at_period_end: false, metadata: { userId: person.user.id }, items: { data: lines } });
+      return { ...person, subscriptionId: id };
+    }
+    const stripeCalls = (id) => fake.calls.filter((call) => call.id === id).map((call) => call.name);
+
+    it('asks first, then ends the trial with Stripe and gives the gift’s plan, even a lower one', async () => {
+      const riley = await onTrial('GiftRiley');
+      const business = await buyGift(buyer, { plan: 'REGULAR' });
+
+      // Not yet: the trial, for the page's question, and nothing told to Stripe
+      const asked = await riley.agent.post('/api/gifts/redeem').send({ code: show(business.code) });
+      expect(asked.status).toBe(409);
+      expect(asked.body.message).toBe("Using this gift ends your free trial now, so you won't be charged for it.");
+      expect(asked.body.trial).toMatchObject({ plan: 'PREMIUM', planName: 'First Class' });
+      expect(asked.body.trial.endsAt).toBeTruthy();
+      expect(stripeCalls(riley.subscriptionId)).toEqual([]);
+      expect(data(await anon().get(`/api/gifts/${business.code}`)).gift.status).toBe('READY');
+
+      const res = await riley.agent.post('/api/gifts/redeem').send({ code: show(business.code), endTrial: true });
+      expect(res.status).toBe(200);
+      expect(data(res).grant).toMatchObject({ plan: 'REGULAR', planName: 'Business' });
+      expect(stripeCalls(riley.subscriptionId)).toEqual(['cancel']);
+      expect(fake.subscriptions.get(riley.subscriptionId).status).toBe('canceled');
+      expect(await prisma.subscription.findUnique({ where: { userId: riley.user.id } })).toMatchObject({ status: 'canceled', plan: 'FREE' });
+      expect(data(await riley.agent.get('/api/billing'))).toMatchObject({ plan: 'REGULAR', source: 'COMPLIMENTARY' });
+      expect(data(await anon().get(`/api/gifts/${business.code}`)).gift.status).toBe('REDEEMED');
+    });
+
+    it('never tells someone trying a plan to keep the gift for someone else', async () => {
+      const trying = await onTrial('GiftTrying', { plan: 'REGULAR' });
+      const same = await buyGift(buyer, { plan: 'REGULAR' });
+      const asked = await trying.agent.post('/api/gifts/redeem').send({ code: same.code });
+      expect(asked.status).toBe(409);
+      expect(asked.body.message).not.toMatch(/someone else/);
+      expect((await trying.agent.post('/api/gifts/redeem').send({ code: same.code, endTrial: true })).status).toBe(200);
+      expect(data(await trying.agent.get('/api/billing'))).toMatchObject({ plan: 'REGULAR', source: 'COMPLIMENTARY' });
+    });
+
+    it('keeps the gift ready, and the trial, when Stripe can’t be told', async () => {
+      const kit = await onTrial('GiftKit');
+      const gift = await buyGift(buyer, { plan: 'PREMIUM' });
+      fake.cancelFails = true;
+      try {
+        const res = await kit.agent.post('/api/gifts/redeem').send({ code: gift.code, endTrial: true });
+        expect(res.status).toBe(502);
+        expect(res.body.message).toBe("We couldn't end your free trial just now, so the gift hasn't been used. Please try again in a moment.");
+      } finally {
+        fake.cancelFails = false;
+      }
+      expect(data(await anon().get(`/api/gifts/${gift.code}`)).gift.status).toBe('READY');
+      expect(await prisma.subscription.findUnique({ where: { userId: kit.user.id } })).toMatchObject({ status: 'trialing', plan: 'PREMIUM' });
+      expect(await prisma.planGrant.count({ where: { userId: kit.user.id } })).toBe(0);
+      // Tried again, it goes through
+      expect((await kit.agent.post('/api/gifts/redeem').send({ code: gift.code, endTrial: true })).status).toBe(200);
+    });
+
+    it('never ends a trial for a gift that’s been used', async () => {
+      const sol = await onTrial('GiftSol');
+      const gift = await buyGift(buyer, { plan: 'PREMIUM' });
+      expect((await jo.agent.post('/api/gifts/redeem').send({ code: gift.code })).status).toBe(200);
+      const res = await sol.agent.post('/api/gifts/redeem').send({ code: gift.code, endTrial: true });
+      expect(res.status).toBe(409);
+      expect(res.body.message).toBe('That gift has already been used.');
+      expect(stripeCalls(sol.subscriptionId)).toEqual([]);
+      expect(await prisma.subscription.findUnique({ where: { userId: sol.user.id } })).toMatchObject({ status: 'trialing' });
+    });
+
+    it('keeps the extra maps paid for on the trial: only its plan’s line goes', async () => {
+      const ash = await onTrial('GiftAsh', { plan: 'PREMIUM', extraMaps: 2 });
+      const gift = await buyGift(buyer, { plan: 'PREMIUM' });
+      expect((await ash.agent.post('/api/gifts/redeem').send({ code: gift.code, endTrial: true })).status).toBe(200);
+      const update = fake.calls.find((call) => call.name === 'update' && call.id === ash.subscriptionId);
+      expect(update.params).toEqual({ items: [{ id: `si_${ash.subscriptionId}_plan`, deleted: true }], proration_behavior: 'none' });
+      expect(stripeCalls(ash.subscriptionId)).not.toContain('cancel');
+      expect(await prisma.subscription.findUnique({ where: { userId: ash.user.id } })).toMatchObject({ plan: 'FREE', extraMaps: 2 });
+      expect(data(await ash.agent.get('/api/billing'))).toMatchObject({ plan: 'PREMIUM', source: 'COMPLIMENTARY' });
+    });
   });
 });

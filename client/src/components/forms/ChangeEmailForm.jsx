@@ -10,10 +10,16 @@ import { AccountAlert, BUTTON_SIZE, FORM_BUTTONS } from '@/components/account/ac
 import { EMAIL_MAX_LENGTH, isValidEmail } from '@/utils/regex/regex';
 import { tidyEmail } from '@/utils/functions/email';
 
+const NO_ALERT = { message: '', variant: 'error' };
+
 // The account page's new address (its Email card, which shows the current one above it): the
 // field and its note from the start of the row, the button under them at its own size (20 Dec
-// 2026, the account page in the site's style)
-function ChangeEmailForm() {
+// 2026, the account page in the site's style).
+// The card's other part, the verification email, has its own message, and neither stays beside
+// something newer in the other (2 Jan 2027, the browser test run's finding 43): `onNewTry` is
+// called on each edit and each try here, so the card clears its own, and a change of
+// `clearMessageOn` (the card's count of verification emails asked for) clears this form's.
+function ChangeEmailForm({ onNewTry, clearMessageOn = 0 }) {
   const { user, changeEmail } = useAuth();
   // better-auth emails a verified account's current address before the new one
   const confirmsFromCurrent = Boolean(user?.emailVerified);
@@ -21,7 +27,13 @@ function ChangeEmailForm() {
   const [newEmail, setNewEmail] = useState('');
   const [fieldError, setFieldError] = useState('');
   const [inProgress, setInProgress] = useState(false);
-  const [alert, setAlert] = useState({ message: '', variant: 'error' });
+  const [alert, setAlert] = useState(NO_ALERT);
+  // Cleared while rendering when the count moves, as React's docs adjust state to a prop (no effect)
+  const [clearedFor, setClearedFor] = useState(clearMessageOn);
+  if (clearedFor !== clearMessageOn) {
+    setClearedFor(clearMessageOn);
+    setAlert(NO_ALERT);
+  }
 
   const emailRef = useRef(null);
   const alertRef = useRef(null);
@@ -37,7 +49,8 @@ function ChangeEmailForm() {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    setAlert({ message: '', variant: 'error' });
+    setAlert(NO_ALERT);
+    onNewTry?.();
 
     const email = tidyEmail(newEmail);
     const error = validate(email);
@@ -96,7 +109,8 @@ function ChangeEmailForm() {
           onChange={(e) => {
             setNewEmail(e.target.value);
             setFieldError('');
-            setAlert({ message: '', variant: 'error' });
+            setAlert(NO_ALERT);
+            onNewTry?.();
           }}
           required
           maxLength={EMAIL_MAX_LENGTH}

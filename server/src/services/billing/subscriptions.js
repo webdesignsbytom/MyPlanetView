@@ -26,6 +26,8 @@ import { closeTrialsFromStripe, recordTrialFromStripe } from './trials.js';
 import { endSubscriptionRun, recordSubscriptionRun } from './subscriptionRuns.js';
 import { syncFoundingPlaceFromStripe } from './founding.js';
 import { refuseRepeatTrial } from './trialCards.js';
+import { deleteStripeCustomer } from './customers.js';
+import { remoteLines } from './extraMapsPrice.js';
 
 /**
  * Deleting an account ends its subscription at once, before anything is deleted (auth.js
@@ -37,7 +39,10 @@ import { refuseRepeatTrial } from './trialCards.js';
  * ended then finds no account and is ignored. Besides the one on the row, every live one Stripe
  * has for the account's customer is ended too: a Checkout paid whose news hasn't arrived yet left
  * the row without it, and so the card charged on (27 Dec 2026, an account paid for and deleted
- * before the webhook came). -> true when one was cancelled
+ * before the webhook came). Then the customer itself is deleted in Stripe (customers.js
+ * deleteStripeCustomer; its invoices and payments stay there); if Stripe can't be told, that's
+ * logged and the account still goes, as nothing of it charges any more. -> true when one was
+ * cancelled
  */
 export async function endSubscriptionOfDeletedAccount(userId) {
   const sub = await findSubscription(userId);
@@ -74,7 +79,55 @@ export async function endSubscriptionOfDeletedAccount(userId) {
     // that it ended finds no account to write it on
     await endSubscriptionRun(id);
   }
+  try {
+    await deleteStripeCustomer(stripe, sub?.stripeCustomerId);
+  } catch (err) {
+    console.error('[billing] Stripe customer not deleted for a deleted account:', sub.stripeCustomerId, err.message);
+  }
   return cancelled;
+}
+
+/**
+ * A gift redeemed during a free trial (2 Jan 2027, the browser test run's finding 54; the user: "let
+ * them use a gift"): the trial's subscription ended with Stripe at once, before the gift is
+ * redeemed, so the card is never charged when the trial would have ended; the row is written as
+ * Stripe's notice of it would write it (the notice, when it comes, finds it done). Extra maps paid
+ * for on it (an Economy account's subscription moved into a trial of its own) are kept: only its
+ * plan's line goes, so they're charged as before once the trial's days are over, and nothing for the
+ * plan. It throws when Stripe can't be told, so the gift stays ready to redeem. A subscription Stripe
+ * doesn't have (a seeded stand-in) counts as ended. -> true when one was ended or changed
+ */
+export async function endTrialForGift(userId) {
+  const sub = await findSubscription(userId);
+  if (sub?.status !== 'trialing' || !sub.stripeSubscriptionId) return false;
+  if (!paymentsEnabled()) {
+    // Only where payments were never set up (development, tests): nothing to tell, nothing charges
+    console.warn('[billing] payments are off: a free trial not ended for a gift', sub.stripeSubscriptionId);
+    return false;
+  }
+  const stripe = await stripeClient();
+  const id = sub.stripeSubscriptionId;
+  if (sub.extraMaps > 0) {
+    const { planItem } = await remoteLines(stripe, id);
+    if (planItem) {
+      const updated = await stripe.subscriptions.update(id, { items: [{ id: planItem.id, deleted: true }], proration_behavior: 'none' });
+      await applyStripeSubscription(updated);
+    }
+    return true;
+  }
+  let ended = null;
+  try {
+    ended = await stripe.subscriptions.cancel(id);
+  } catch (err) {
+    if (err?.code !== 'resource_missing') {
+      // Ended already in Stripe, its notice not yet here: that's done too; anything else, try again
+      const remote = await stripe.subscriptions.retrieve(id).catch(() => null);
+      if (!remote?.id || !isEndedStatus(remote.status)) throw err;
+      ended = remote;
+    }
+  }
+  await applyStripeSubscription(ended?.id ? ended : { id, customer: sub.stripeCustomerId, status: 'canceled' }, { deleted: true });
+  return true;
 }
 
 /**

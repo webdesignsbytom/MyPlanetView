@@ -9,7 +9,8 @@ import { logEvent } from '../utils/events/logEvent.js';
 import { createPhotoEvent } from '../event/travelUtils.js';
 import { clampInt, sanitizeText } from '../utils/sanitize.js';
 import { isTextValue, namesAnyField } from '../utils/changeBody.js';
-import { canEdit, canSeePhoto, canView } from '../utils/access.js';
+import { canEdit, canSeePhoto, canView, mapRoleFor } from '../utils/access.js';
+import { parseContentHash, parseContentHashes } from '../utils/contentHash.js';
 import {
   CAPTION_MAX,
   PHOTO_SIZES,
@@ -45,6 +46,7 @@ import {
   findPhotoById,
   findPhotoDetail,
   findPhotoFileKeys,
+  findPhotoHashesOnMap,
   findPhotoIdsForList,
   countPhotosForList,
   findCountryPhotoPages,
@@ -180,6 +182,27 @@ export const presignPhotoHandler = handler(D, 'Presign photo', async (req, res) 
   return sendDataResponse(res, 200, { photoId, uploads });
 });
 
+// Before an upload (2 Jan 2027, the browser test run's finding 33: the scan uploaded photos that
+// were on the map already): which of the chosen files' hashes (utils/contentHash.js) are on the
+// map, so the uploader can set those aside and ask once. Whoever can add photos here may ask: a map
+// editor about the whole map, a trip-only editor (`tripId`) about that trip's photos alone. Only the
+// hashes sent come back, never the map's own, so a viewer (403) or a stranger (404) learns nothing.
+// Part of adding photos, so the route wants a verified email first (as the presign); it writes
+// nothing, so no event is logged for it.
+export const findPhotoDuplicatesHandler = handler(D, 'Check photo duplicates', async (req, res) => {
+  const body = req.body || {};
+  const tripId = body.tripId || null;
+  if (tripId && !isUuid(tripId)) return notFound(req, res, D, EVENT_MESSAGES.tripNotFound);
+  const { map, role } = await loadUploadTarget(req, req.params.mapId, tripId);
+  if (denyUnless(req, res, D, role, canEdit, EVENT_MESSAGES.mapNotFound)) return undefined;
+
+  const parsed = parseContentHashes(body.hashes);
+  if (parsed.error) return badRequest(req, res, D, EVENT_MESSAGES[parsed.error]);
+  const wholeMap = canEdit(mapRoleFor(map, req.user.id, map.members?.[0]));
+  const hashes = await findPhotoHashesOnMap({ mapId: map.id, tripId: wholeMap ? null : tripId, hashes: parsed.hashes });
+  return sendDataResponse(res, 200, { hashes });
+});
+
 // Upload, step 3: check what arrived in R2, then save the photo
 
 /**
@@ -294,6 +317,10 @@ export const createPhotoHandler = handler(D, 'Save photo', async (req, res) => {
   // An imported photo's source (docs/API.md "Importing from Polarsteps"): unique on the map
   const imported = parseImportKey(body.importedFrom, 'photo');
   if (!imported.ok) return badRequest(req, res, D, EVENT_MESSAGES.invalidImportKey);
+  // The file's SHA-256 from the browser, kept so the same file chosen again is noticed (2 Jan 2027,
+  // finding 33; utils/contentHash.js)
+  const contentHash = parseContentHash(body.contentHash);
+  if (!contentHash.ok) return badRequest(req, res, D, EVENT_MESSAGES.photoUploadInvalid);
 
   const checked = await checkUploadedFiles({ mapId: map.id, photoId, variants, userId: req.user.id });
   if (checked.status) {
@@ -319,6 +346,7 @@ export const createPhotoHandler = handler(D, 'Save photo', async (req, res) => {
         id: photoId,
         mapId: map.id,
         ...(imported.value ? { importedFrom: imported.value } : {}),
+        ...(contentHash.value ? { contentHash: contentHash.value } : {}),
         uploaderId: req.user.id,
         tripId,
         kind,

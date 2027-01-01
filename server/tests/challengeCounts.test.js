@@ -48,6 +48,18 @@ describe('countries', () => {
     expect(keys(challengeItems({ measure: 'NEW_COUNTRIES' }, rows, { window: YEAR }))).toEqual(['ES', 'JP', 'PT']);
   });
 
+  // 2 Jan 2027, the browser test run's finding 22: Slovenia, ticked in 2027, was on a trip in 2024
+  it('never counts the day a country was ticked when a trip or a photo dates it', () => {
+    const slovenia = {
+      ...rows,
+      visits: [...rows.visits, { countryCode: 'SI', status: 'VISITED', source: 'MANUAL', firstVisitedOn: null, createdAt: day('2027-02-01') }],
+      stops: [...rows.stops, { countryCode: 'SI', arriveOn: null, tripStartDate: day('2024-09-10'), tripEndDate: day('2024-09-20') }],
+    };
+    expect(keys(challengeItems({ measure: 'COUNTRIES' }, slovenia, { window: YEAR }))).not.toContain('SI');
+    expect(keys(challengeItems({ measure: 'NEW_COUNTRIES' }, slovenia, { window: YEAR }))).not.toContain('SI');
+    expect(challengeItems({ measure: 'COUNTRIES' }, slovenia, { window: null }).find((i) => i.key === 'SI')).toMatchObject({ at: day('2024-09-10') });
+  });
+
   it('counts every country all time, as the statistics do', () => {
     expect(keys(challengeItems({ measure: 'COUNTRIES' }, rows, { window: null }))).toEqual(['ES', 'FR', 'IT', 'JP', 'PT']);
   });
@@ -179,9 +191,59 @@ describe('distance and days away', () => {
 
   it('adds the places no trip reached all time, as the statistics do', () => {
     const items = challengeItems({ measure: 'DISTANCE' }, rows, { window: null, positions });
-    expect(items.map((i) => i.key)).toEqual(['t1', 't2', 'untripped']);
+    expect(items.map((i) => i.key)).toEqual(['t1', 't2', 'untripped:JP']);
     // Japan and back
     expect(items[2].amount).toBeGreaterThan(18_000);
+  });
+
+  // 1 Jan 2027, the browser test run's finding 36: a trip between two towns in one country
+  // (Lisbon, then Porto) counts its leg, as the statistics do
+  it('counts the leg between two towns a trip names in one country', () => {
+    const byTrain = {
+      id: 't3',
+      title: 'Portugal by train',
+      startDate: day('2027-05-01'),
+      endDate: day('2027-05-06'),
+      photos: 0,
+      stops: [
+        { position: 0, countryCode: 'PT', placeName: 'Lisbon', landmark: null },
+        { position: 1, countryCode: 'PT', placeName: 'Porto', landmark: null },
+      ],
+    };
+    const noHome = { ...rows, map: { homeCountryCode: null, ownerId: null }, trips: [byTrain] };
+    const [item] = challengeItems({ measure: 'DISTANCE' }, noHome, { window: YEAR, positions });
+    expect(item).toMatchObject({ key: 't3', ref: { kind: 'trip', tripId: 't3' } });
+    // Lisbon to Porto is about 275 km
+    expect(item.amount).toBeGreaterThan(250);
+    expect(item.amount).toBeLessThan(300);
+  });
+
+  // 2 Jan 2027, the user: "all stats should match and be correct": the statistics' one rule
+  it('counts the flights, a trip’s flown leg once, and a place first visited in the dates', () => {
+    const flying = {
+      ...rows,
+      visits: [
+        { countryCode: 'FR', status: 'VISITED' },
+        { countryCode: 'JP', status: 'VISITED', firstVisitedOn: day('2027-08-01') },
+      ],
+      trips: [rows.trips[0]],
+      flights: [
+        { id: 'f1', tripId: 't1', flownOn: day('2027-04-01'), fromAirport: 'LHR', toAirport: 'CDG', distanceKm: 348, source: 'BOARDING_PASS' },
+        { id: 'f2', tripId: null, flownOn: day('2026-12-30'), fromAirport: 'LHR', toAirport: 'JFK', distanceKm: 5540, source: 'MANUAL' },
+      ],
+    };
+    const items = challengeItems({ measure: 'DISTANCE' }, flying, { window: YEAR, positions });
+    // The flight out, backed by its boarding pass; the trip's leg home by train; Japan home and
+    // back, first visited in the dates; the flight flown before them left out
+    expect(items.map((i) => i.key)).toEqual(['t1', 'f1', 'untripped:JP']);
+    expect(items.find((i) => i.key === 'f1')).toMatchObject({ amount: 348, proved: true, ref: null });
+    const homeLeg = items.find((i) => i.key === 't1');
+    expect(homeLeg.amount).toBeGreaterThan(300);
+    expect(homeLeg.amount).toBeLessThan(400);
+    expect(homeLeg.at).toEqual(day('2027-04-03'));
+    expect(items.find((i) => i.key === 'untripped:JP').amount).toBeGreaterThan(18_000);
+    // All time, the earlier flight too
+    expect(challengeItems({ measure: 'DISTANCE' }, flying, { window: null, positions }).map((i) => i.key)).toEqual(['t1', 'f2', 'f1', 'untripped:JP']);
   });
 
   it('counts each day away once, in the dates', () => {

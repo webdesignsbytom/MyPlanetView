@@ -3,6 +3,7 @@ import {
   canDeleteTrip,
   canEdit,
   canManage,
+  canManageSharing,
   canSeeLocation,
   canSeeMomentPhoto,
   canSeePhoto,
@@ -23,7 +24,8 @@ import {
   findMapTravellers,
   findMapVisitsForStats,
 } from '../../domain/maps.js';
-import { findTickedLandmarkIds } from '../../domain/landmarkVisits.js';
+import { findTickedLandmarks } from '../../domain/landmarkVisits.js';
+import { findFlightsForDistance } from '../../domain/flights.js';
 import { continentsByCode, placePositions, worldCountryTotals } from './countries.js';
 import { spotView } from '../../utils/momentSpots.js';
 import { mapOwnTravellerIds } from '../../utils/mapPeople.js';
@@ -218,9 +220,10 @@ export async function linkedTripSummary(trip, { canOpen, role = null }) {
  * share link), both are false. `uploadRules` (services/travel/plans.js) is added when
  * given: the trip routes give it to the trip's editors only. `myMaps` (`{ links:
  * [{ mapId, name, canRemove }], canAdd }`, the trip routes only) says which of the
- * caller's own maps show the trip, and whether they have one to add it to.
+ * caller's own maps show the trip, and whether they have one to add it to. `tripMember` (the
+ * caller's own TripMember row, the trip routes only) sets `canLeave`.
  */
-export async function tripDetailView(trip, role, { mapRole = null, uploadRules = null, myMaps = null } = {}) {
+export async function tripDetailView(trip, role, { mapRole = null, uploadRules = null, myMaps = null, tripMember = null } = {}) {
   return {
     ...(uploadRules ? { uploadRules } : {}),
     id: trip.id,
@@ -230,6 +233,15 @@ export async function tripDetailView(trip, role, { mapRole = null, uploadRules =
     splitUk: Boolean(trip.map.splitUk),
     canOpenMap: canView(mapRole),
     canDelete: canDeleteTrip(mapRole),
+    // Whether the caller is on the trip itself, so can take themselves off it (1 Jan 2027, the
+    // browser test run's finding 39: a viewer of the map, not on the trip, was offered "Remove me
+    // from this trip", which could only answer "That person doesn't have access"). Their own row
+    // only: it says nothing about anyone else
+    canLeave: Boolean(tripMember),
+    // Whether the caller manages who has the trip: its map's owner, co-owners and, since 2 Jan 2027,
+    // editors (canManageSharing; the user: "give editors sharing too"), never someone on the trip
+    // alone, whose trip role can be EDITOR too, so the share box can't go by the role
+    canManageSharing: canManageSharing(mapRole),
     // Its map's owner and co-owners can send a copy to someone who was there (docs/API.md "Sending a trip")
     canSendCopy: canManage(mapRole),
     onMyMaps: myMaps?.links ?? [],
@@ -256,6 +268,9 @@ export async function tripDetailView(trip, role, { mapRole = null, uploadRules =
       landmarkId: s.landmarkId,
       landmarkName: s.landmark?.name ?? null,
       placeName: s.placeName,
+      // The exact spot is GPS, so as a photo's location: editors only (2 Jan 2027). Left out, not
+      // null, below that, so a viewer can't tell a stop has one
+      ...(canSeeLocation(role) ? { latitude: s.latitude ?? null, longitude: s.longitude ?? null } : {}),
       arriveOn: toDateOnly(s.arriveOn),
       leaveOn: toDateOnly(s.leaveOn),
       notes: s.notes,
@@ -360,20 +375,26 @@ export async function pinView(pin, { role }) {
  */
 export async function loadStatsCounts(mapId, role) {
   const includeHidden = canEdit(role);
-  const [photoCount, stampedLandmarkIds, tickedLandmarkIds, tripCount, completedTrips, continentByCode, positions, worldTotals] = await Promise.all([
+  const [photoCount, stampedLandmarkIds, ticks, tripCount, completedTrips, continentByCode, positions, worldTotals, flights] = await Promise.all([
     countMapPhotos(mapId, { includeHidden }),
     findMapStampedLandmarkIds(mapId, { includeHidden }),
-    findTickedLandmarkIds(mapId),
+    findTickedLandmarks(mapId),
     countMapTrips(mapId),
     findCompletedTripsForStats(mapId),
     continentsByCode(),
     placePositions(),
     worldCountryTotals(),
+    // The flight log's part of the distance travelled (2 Jan 2027: one rule on every page)
+    findFlightsForDistance(mapId),
   ]);
   // The ids too: the map's reply marks those landmarks' pins (mapDetailView). A tick stamps
   // the passport as a photo does (23 Nov 2026), so the stats count both, each landmark once
+  const tickedLandmarkIds = ticks.map((tick) => tick.landmarkId);
   const landmarkCount = new Set([...stampedLandmarkIds, ...tickedLandmarkIds]).size;
-  return { photoCount, landmarkCount, stampedLandmarkIds, tickedLandmarkIds, tripCount, completedTrips, continentByCode, positions, worldTotals };
+  // Each dated tick's day, 'YYYY-MM-DD' by landmark id (2 Jan 2027, the user: a tick gets the day
+  // they were there, so the year in travel counts it; the landmark card shows and sets it)
+  const tickedLandmarkDates = Object.fromEntries(ticks.filter((tick) => tick.beenOn).map((tick) => [tick.landmarkId, toDateOnly(tick.beenOn)]));
+  return { photoCount, landmarkCount, stampedLandmarkIds, tickedLandmarkIds, tickedLandmarkDates, tripCount, completedTrips, continentByCode, positions, worldTotals, flights };
 }
 
 /**

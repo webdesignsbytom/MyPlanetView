@@ -24,7 +24,9 @@ const isIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.p
 // on); the dialog stays until it's closed. `share`: the viewer can share the map (its last
 // tip says a link needs no app or account). `design`: the viewer can change the map's design (its
 // owner or a co-owner): a tip says the places been to can show as a colour (25 Nov 2026).
-function MapTipsDialog({ hideTips, onHideTips, posters, share = false, design = false, onClose }) {
+// `settings`: false for a visitor, who has no Settings (2 Jan 2027, the browser test run's finding
+// 40), so nothing here points to it.
+function MapTipsDialog({ hideTips, onHideTips, posters, share = false, design = false, settings = true, onClose }) {
   const boxId = useId();
   const noteId = useId();
   const tipId = useId();
@@ -40,7 +42,7 @@ function MapTipsDialog({ hideTips, onHideTips, posters, share = false, design = 
   const [ios] = useState(isIos);
   const [installed, setInstalled] = useState(false);
   const install = offered ? 'prompt' : ios ? 'ios' : 'menu';
-  const tips = mapTips({ phone, touch, fullscreen, standalone, posters, appName: CompanyShortName, install, share, design });
+  const tips = mapTips({ phone, touch, fullscreen, standalone, posters, appName: CompanyShortName, install, share, design, settings });
   const [index, setIndex] = useState(0);
   // The list can shorten while open (the app installed, the screen turned): stay inside it
   const at = Math.min(index, tips.length - 1);
@@ -137,7 +139,7 @@ function MapTipsDialog({ hideTips, onHideTips, posters, share = false, design = 
           ariaDescribedBy={noteId}
         />
         <p id={noteId} className='text-sm opacity-80'>
-          They won’t open with the map. Tips, among the map’s tools, still opens them, and Settings can turn them back on.
+          {settings ? 'They won’t open with the map. Tips, among the map’s tools, still opens them, and Settings can turn them back on.' : 'They won’t open with the map.'}
         </p>
       </div>
     </Modal>

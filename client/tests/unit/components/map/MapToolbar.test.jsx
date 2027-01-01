@@ -131,6 +131,16 @@ describe('MapToolbar', () => {
     fireEvent.click(row.querySelector('[aria-label="Home page"]'));
     expect(where()).toBe('/');
   });
+
+  // 2 Jan 2027, the browser test run's finding 40 (the user: "visitors dont need it"): a viewer on
+  // someone else's map, or a share link, has no Settings, on the bar or in the phone's menu
+  it('has no Settings stamp for a visitor, on the bar or in the phone’s menu', () => {
+    const { stamps, toggle, menu } = open({ showSettings: false, canFeedback: true });
+    expect(stamps()).not.toContain('Map settings');
+    expect(stamps().at(-1)).toBe('Feedback');
+    fireEvent.click(toggle());
+    expect([...menu().querySelectorAll('ul button')].map((b) => b.textContent)).not.toContain('Map settings');
+  });
 });
 
 describe('the phone’s menu', () => {

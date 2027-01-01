@@ -104,6 +104,18 @@ export class ServerErrorEvent extends ErrorEventBase {
   }
 }
 
+// A service the site relies on failed or refused (Mux, for a video's upload): a 502 whose
+// `message` is a plain sentence for the person, the service's own words (its API path, its
+// status) kept in `logMessage` for the log alone (2 Jan 2027, the browser test run's finding 50)
+export class ServiceErrorEvent extends ErrorEventBase {
+  constructor(user, domain, message, logDetail) {
+    super(user, domain, 'service-error');
+    this.code = 502;
+    this.message = message || RESPONSE_MESSAGES.ServiceErrorEvent;
+    this.logMessage = logDetail || this.message;
+  }
+}
+
 // Custom code/message/action escape hatch
 export class OtherErrorEvent extends ErrorEventBase {
   constructor(user, domain, code, message, action = 'other') {

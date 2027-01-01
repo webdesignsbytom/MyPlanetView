@@ -7,7 +7,7 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-const fake = vi.hoisted(() => ({ subscriptions: new Map(), cancelled: [] }));
+const fake = vi.hoisted(() => ({ subscriptions: new Map(), cancelled: [], deletedCustomers: [] }));
 
 vi.mock('stripe', async (importOriginal) => {
   const actual = await importOriginal();
@@ -20,6 +20,13 @@ vi.mock('stripe', async (importOriginal) => {
         cancel: async (id) => {
           fake.cancelled.push(id);
           return { id, status: 'canceled' };
+        },
+      };
+      // Then the deleted account's customer goes too (the browser test run's finding 56)
+      this.customers = {
+        del: async (id) => {
+          fake.deletedCustomers.push(id);
+          return { id, deleted: true };
         },
       };
     }
@@ -203,6 +210,7 @@ describe('a member leaving', () => {
     expect(await endSubscriptionOfDeletedAccount(user.id)).toBe(true);
     expect(fake.cancelled).toContain(sub.id);
     expect((await runOf(sub.id)).endedAt).toBeInstanceOf(Date);
+    expect(fake.deletedCustomers).toContain(sub.customer);
   });
 });
 

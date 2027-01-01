@@ -29,6 +29,9 @@ const CASES = [
   ['getMapStats', () => travelApi.getMapStats('m1'), 'get', ['/api/maps/m1/stats']],
   ['tickLandmark', () => travelApi.tickLandmark('m1', 'l1'), 'put', ['/api/maps/m1/landmarks/l1/been', {}]],
   ['untickLandmark', () => travelApi.untickLandmark('m1', 'l1'), 'delete', ['/api/maps/m1/landmarks/l1/been']],
+  // A tick's day (2 Jan 2027), set or cleared
+  ['setLandmarkBeenOn', () => travelApi.setLandmarkBeenOn('m1', 'l1', '2019-07-14'), 'patch', ['/api/maps/m1/landmarks/l1/been', { beenOn: '2019-07-14' }]],
+  ['setLandmarkBeenOn', () => travelApi.setLandmarkBeenOn('m1', 'l1', ''), 'patch', ['/api/maps/m1/landmarks/l1/been', { beenOn: null }]],
   ['tickCapital', () => travelApi.tickCapital('m1', 'Q90'), 'put', ['/api/maps/m1/capitals/Q90/been', {}]],
   ['untickCapital', () => travelApi.untickCapital('m1', 'Q90'), 'delete', ['/api/maps/m1/capitals/Q90/been']],
   ['getCapitalSuggestions', () => travelApi.getCapitalSuggestions('m1'), 'get', ['/api/maps/m1/capitals/suggestions']],
@@ -155,6 +158,7 @@ const CASES = [
   ['getTripSeen', () => travelApi.getTripSeen({ shareCode: 'ABC' }), 'get', ['/api/shared/ABC/seen']],
   ['getPhoto', () => travelApi.getPhoto('p1'), 'get', ['/api/photos/p1']],
   ['getPhoto', () => travelApi.getPhoto('p1', { shareCode: 'ABC' }), 'get', ['/api/shared/ABC/photos/p1']],
+  ['checkPhotoDuplicates', () => travelApi.checkPhotoDuplicates('m1', body), 'post', ['/api/maps/m1/photos/duplicates', body]],
   ['presignPhoto', () => travelApi.presignPhoto('m1', body), 'post', ['/api/maps/m1/photos/presign', body]],
   ['createPhoto', () => travelApi.createPhoto('m1', body), 'post', ['/api/maps/m1/photos', body]],
   ['startVideoUpload', () => travelApi.startVideoUpload('m1', body), 'post', ['/api/maps/m1/videos/upload', body]],

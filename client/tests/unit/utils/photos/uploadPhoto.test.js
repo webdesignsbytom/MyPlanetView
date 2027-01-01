@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/api/travelApi', () => ({ presignPhoto: vi.fn(), createPhoto: vi.fn() }));
@@ -13,6 +14,8 @@ import { LOCKED_MAP, PHOTO_MAX_BYTES, VIDEO_CONTENT_TYPES, VIDEO_MAX_BYTES, uplo
 import { takenDay } from '@/utils/photos/takenDay';
 
 const MB = 1024 * 1024;
+// The SHA-256 of photoFile()'s 2,000 zero bytes
+const ZEROS_2000 = createHash('sha256').update(new Uint8Array(2000)).digest('hex');
 const sized = (bytes, type = 'image/webp') => ({ size: bytes, type });
 const photoFile = (extra = {}) => Object.assign(new Blob([new Uint8Array(2000)], { type: 'image/jpeg' }), { name: 'IMG_1.jpg' }, extra);
 
@@ -93,6 +96,8 @@ describe('uploadPhoto', () => {
       takenAt: '2025-06-14T09:00:00.000Z',
       takenOn: takenDay('2025-06-14T09:00:00.000Z'),
       importedFrom: undefined,
+      // The file's own SHA-256, worked out here when the uploader didn't (finding 33)
+      contentHash: ZEROS_2000,
       latitude: 35,
       longitude: 135,
       countryCode: 'JP',
@@ -150,6 +155,22 @@ describe('uploadPhoto', () => {
   it('sends no day for a photo with no date, not even an import’s', async () => {
     await uploadPhoto({ mapId: 'm', file: photoFile(), fallbackTakenAt: '2019-03-01T12:00:00Z' });
     expect(createPhoto.mock.calls[0][1].takenOn).toBeUndefined();
+  });
+
+  // 2 Jan 2027, the browser test run's finding 33: the hash is kept with the photo
+  it('sends the hash the uploader worked out, without working it out again', async () => {
+    const file = photoFile({ arrayBuffer: vi.fn(() => Promise.reject(new Error('read again'))) });
+    await uploadPhoto({ mapId: 'm', file, contentHash: 'ab'.repeat(32) });
+    expect(file.arrayBuffer).not.toHaveBeenCalled();
+    expect(createPhoto.mock.calls[0][1].contentHash).toBe('ab'.repeat(32));
+  });
+
+  it('sends no hash where none could be worked out', async () => {
+    await uploadPhoto({ mapId: 'm', file: photoFile(), contentHash: null });
+    expect(createPhoto.mock.calls[0][1].contentHash).toBeUndefined();
+    createPhoto.mockClear();
+    await uploadPhoto({ mapId: 'm', file: photoFile({ arrayBuffer: () => Promise.reject(new Error('unreadable')) }) });
+    expect(createPhoto.mock.calls[0][1].contentHash).toBeUndefined();
   });
 
   it('prefers the file’s own date to an import’s', async () => {

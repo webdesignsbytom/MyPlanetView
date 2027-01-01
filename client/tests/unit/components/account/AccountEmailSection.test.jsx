@@ -62,4 +62,75 @@ describe('AccountEmailSection', () => {
     finish({ ok: true });
     await waitFor(() => expect(button.disabled).toBe(false));
   });
+
+  // 2 Jan 2027, the browser test run's finding 43: neither part's old message stays beside
+  // something newer in the other
+  describe('drops one part’s old message when the other has something newer', () => {
+    const SENT = 'Verification email sent to sam@example.com.';
+    const unverified = (auth = {}) =>
+      open(
+        { email: 'sam@example.com', emailVerified: false },
+        { resendVerificationEmail: vi.fn().mockResolvedValue({ ok: true }), changeEmail: vi.fn().mockResolvedValue({ ok: true }), ...auth },
+      );
+    const newEmail = () => document.getElementById('newEmail');
+    const sent = async () => {
+      fireEvent.click(screen.getByText('Resend verification email'));
+      await screen.findByText(SENT);
+    };
+    const formMessage = () => document.querySelector('form [data-account-alert]');
+
+    it('an edit in the change-email form clears "Verification email sent"', async () => {
+      unverified();
+      await sent();
+      fireEvent.change(newEmail(), { target: { value: 'n' } });
+      expect(screen.queryByText(SENT)).toBeNull();
+    });
+
+    it('the change-email form’s own error clears it too', async () => {
+      unverified();
+      fireEvent.change(newEmail(), { target: { value: 'nope' } });
+      await sent();
+      fireEvent.click(screen.getByText('Change email'));
+      await waitFor(() => expect(document.getElementById('newEmail-error').textContent).toBe('Enter a valid email address.'));
+      expect(screen.queryByText(SENT)).toBeNull();
+    });
+
+    it('and so does the form’s refusal from the server', async () => {
+      unverified({ changeEmail: vi.fn().mockResolvedValue({ ok: false, error: 'Try later.' }) });
+      fireEvent.change(newEmail(), { target: { value: 'new@example.com' } });
+      await sent();
+      fireEvent.click(screen.getByText('Change email'));
+      await waitFor(() => expect(formMessage().textContent).toContain('Try later.'));
+      expect(screen.queryByText(SENT)).toBeNull();
+    });
+
+    it('sending a new verification email clears the change-email form’s old message, keeping what’s typed', async () => {
+      unverified({ changeEmail: vi.fn().mockResolvedValue({ ok: false, error: 'Try later.' }) });
+      fireEvent.change(newEmail(), { target: { value: 'new@example.com' } });
+      fireEvent.click(screen.getByText('Change email'));
+      await waitFor(() => expect(formMessage().textContent).toContain('Try later.'));
+      await sent();
+      expect(formMessage()).toBeNull();
+      expect(screen.queryByText('Try later.')).toBeNull();
+      expect(newEmail().value).toBe('new@example.com');
+    });
+
+    it('clears a "done" in the form as well, even when the new email couldn’t be sent', async () => {
+      unverified({ resendVerificationEmail: vi.fn().mockResolvedValue({ ok: false, error: 'Too many emails. Try later.' }) });
+      fireEvent.change(newEmail(), { target: { value: 'new@example.com' } });
+      fireEvent.click(screen.getByText('Change email'));
+      await waitFor(() => expect(formMessage().textContent).toContain('your email is now new@example.com'));
+      fireEvent.click(screen.getByText('Resend verification email'));
+      await screen.findByText('Too many emails. Try later.');
+      expect(formMessage()).toBeNull();
+    });
+
+    it('otherwise each part keeps its own message', async () => {
+      unverified();
+      await sent();
+      // A click on the form's field alone isn't an edit
+      fireEvent.focus(newEmail());
+      expect(screen.getByText(SENT)).toBeTruthy();
+    });
+  });
 });

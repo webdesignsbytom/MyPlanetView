@@ -97,6 +97,16 @@ describe('ShareMemberRow', () => {
     expect(screen.queryByLabelText('Remove Jo')).toBeNull();
   });
 
+  // An editor manages sharing since 2 Jan 2027, but never a co-owner
+  it('says a co-owner’s role in words, with no dropdown or bin, for an editor', () => {
+    row({ ...JO, role: 'CO_OWNER', travellerName: 'Gigie' }, { locked: true, roleAsWords: true });
+    expect(screen.getByText('Traveller: Gigie')).toBeTruthy();
+    expect(document.querySelector('[data-member-role-words]').textContent).toBe('Co-owner');
+    expect(screen.queryByLabelText('Role for Jo')).toBeNull();
+    expect(screen.queryByLabelText('Remove Jo')).toBeNull();
+    expect(document.querySelector('li select, li button')).toBeNull();
+  });
+
   it('calls your own row “You”, whose bin means leaving', () => {
     const h = row(JO, { isYou: true });
     expect(screen.getByText('You')).toBeTruthy();
@@ -133,6 +143,17 @@ describe('ShareInviteRow', () => {
     expect(document.querySelector('[data-person-disc]').getAttribute('data-person-disc')).toBe('invite');
     fireEvent.click(screen.getByLabelText('Cancel the invite to new@example.com'));
     expect(onCancel).toHaveBeenCalled();
+  });
+
+  it('has no bin when locked: a co-owner’s invite, to an editor (2 Jan 2027)', () => {
+    render(
+      <ul>
+        <ShareInviteRow invite={{ id: 'i1', email: 'new@example.com', role: 'CO_OWNER', expiresAt: '2026-12-01' }} locked onCancel={() => {}} />
+      </ul>,
+    );
+    expect(screen.getByText(/Invited as co-owner/)).toBeTruthy();
+    expect(screen.queryByLabelText('Cancel the invite to new@example.com')).toBeNull();
+    expect(document.querySelector('[data-access-invite] button')).toBeNull();
   });
 });
 

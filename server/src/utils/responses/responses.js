@@ -132,6 +132,9 @@ export const EVENT_MESSAGES = {
   // A traveller's optional date of birth (23 Nov 2026)
   invalidBirthDate: 'Give a date of birth from 1 January 1900 up to today, or leave it empty.',
   landmarkNotFound: `That landmark doesn't exist.`,
+  // A "been here" tick's day (2 Jan 2027, the year in travel counts it)
+  landmarkNotTicked: `That landmark isn't ticked "Been here" on this map.`,
+  invalidLandmarkDay: 'Choose a day from 1 January 1900 up to today, or leave it empty.',
   // The capital cities checklist (docs/API.md "Capital cities")
   capitalNotFound: `That isn't one of the capital cities.`,
   // Strings between places (docs/API.md "Strings")
@@ -332,12 +335,17 @@ export const EVENT_MESSAGES = {
   photoUploadExpired: `This upload took too long to finish. Please try again.`,
   photoGalleryInvalid: `Say which gallery to rearrange: "country", or "trip" for a photo on a trip.`,
   photoMoveTargetGone: `The photo it was dropped next to has moved or gone. Reload and try again.`,
+  // The uploaders' check for photos already on the map (utils/contentHash.js; 2 Jan 2027, finding 33)
+  photoDuplicatesInvalid: `Those photos couldn't be checked. Please try again.`,
+  photoDuplicatesTooMany: `Check at most 500 photos at a time.`,
   // Sharing
   invalidShareRole: `Role must be VIEWER or EDITOR.`,
   invalidMapShareRole: `Role must be VIEWER, EDITOR or CO_OWNER.`,
   coOwnerNeedsTraveller: `Choose which of the map's travellers a co-owner is.`,
   coOwnerTravellerTaken: `That traveller already has a login, or is invited as a co-owner.`,
   onlyOwnerChangesCoOwner: `Only the map's owner can take away a co-owner's role.`,
+  // An editor manages sharing too, within their own role (2 Jan 2027, utils/access.js canManageSharing)
+  editorSharesWithinRole: `An editor can add, change and remove viewers and editors only.`,
   invalidLinkAccess: `General access must be RESTRICTED or ANYONE_WITH_LINK.`,
   invalidEmail: `Enter a valid email address.`,
   cannotShareWithOwner: `The owner already has access.`,
@@ -427,6 +435,9 @@ export const EVENT_MESSAGES = {
   refundBusy: `Your refund is already on its way. Refresh the page in a moment.`,
   refundNothing: `We couldn't find a card payment to refund. Please contact us.`,
   giftCovered: `You already have that plan or a better one, so keep this gift for someone else.`,
+  // A gift redeemed during a free trial ends the trial first (2 Jan 2027, the browser test run's finding 54)
+  giftEndsTrial: `Using this gift ends your free trial now, so you won't be charged for it.`,
+  giftTrialNotEnded: `We couldn't end your free trial just now, so the gift hasn't been used. Please try again in a moment.`,
   // Year in travel (docs/API.md "Year in travel")
   invalidRecapYear: `Choose a year from 1900 to next year.`,
   invalidRecapRange: `Choose two days, the first before the second, no more than a year apart.`,  // Map designs (docs/API.md "Map designs")
@@ -504,6 +515,8 @@ export const RESPONSE_MESSAGES = {
   ConflictEvent: `Request conflicts with data on server.`,
   DeactivatedUserEvent: `The target user account has been deactivated.`,
   ServerErrorEvent: `Internal Server Error.`,
+  // A service the site relies on failed (2 Jan 2027, the browser test run's finding 50)
+  ServiceErrorEvent: `That couldn't be done just now. Please try again later.`,
   NotFoundEvent: `Was not found.`,
   NoPermissionEvent: `You are not authorized to perform this action.`,
   NoValidationEvent: `Unable to verify user.`,

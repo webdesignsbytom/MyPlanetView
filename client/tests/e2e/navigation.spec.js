@@ -24,11 +24,15 @@ test.describe('Navbar', () => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto('/about');
 
-    const toggle = page.getByRole('button', { name: /toggle navigation menu/i });
+    // The site header's burger (components/site/SiteHeader.jsx): named "Menu", a cross while open
+    const toggle = page.getByRole('button', { name: 'Menu', exact: true });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toHaveAttribute('data-menu-icon', 'burger');
 
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveAttribute('data-menu-icon', 'cross');
+    await expect(page.locator('#site-nav')).toHaveAttribute('data-open', 'true');
 
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');

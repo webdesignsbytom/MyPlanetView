@@ -481,7 +481,7 @@ describe('AccountPlanSection', () => {
     getBilling.mockResolvedValue({ ...BASE, trialRefused: { at: '2026-12-26T10:00:00.000Z' } });
     open('?billing=trial');
     const note = (await screen.findByText(/This card has had a free trial already, on another account/)).closest('[role="status"]');
-    expect(note.className.split(' ')).toContain('tone-info');
+    expect(note.className.split(' ')).toContain('alert-info');
     expect(note.textContent).toMatch(/nothing was charged\. Each card has one free trial/);
     expect(screen.queryByText(/Your free trial has started/)).toBeNull();
     cleanup();

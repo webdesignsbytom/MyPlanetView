@@ -2,7 +2,7 @@
 // for all trips. That we go to if we click the button on the individual trip page").
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import MapTripsPage from '@/pages/trips/MapTripsPage';
 import { getMapTrips } from '@/api/travelApi';
 import useDefaultMap from '@/hooks/useDefaultMap';
@@ -72,6 +72,42 @@ describe('MapTripsPage', () => {
     expect(ticketIds('coming')).toEqual(['t-norway', 't-japan']);
     expect(ticketIds('past')).toEqual(['t-done']);
     expect(document.querySelector('[data-map-trip="t-japan"] a').getAttribute('href')).toBe('/trips/t-japan');
+  });
+
+  // 1 Jan 2027, the user's wish: "each trip section needs limiting at 10 items and then having a load
+  // more button"
+  it('shows each group’s first ten, then ten more each press of “Show more trips”, focusing the first new one', async () => {
+    const many = (status, n) =>
+      Array.from({ length: n }, (_, i) => ({
+        id: `${status}-${i + 1}`,
+        title: `${status} trip ${i + 1}`,
+        status,
+        startDate: `20${status === 'COMPLETED' ? 10 : 30}-01-${String(i + 1).padStart(2, '0')}`,
+        stopCount: 1,
+        photoCount: 0,
+        countryCodes: ['FR'],
+      }));
+    getMapTrips.mockResolvedValue({ trips: [...many('PLANNED', 6), ...many('COMPLETED', 23)], map: MAP });
+    open();
+    await screen.findByText('29 trips: 6 coming up, 23 past.');
+    const group = (key) => document.querySelector(`[data-trip-group="${key}"]`);
+    const more = (key) => [...group(key).querySelectorAll('button')].find((b) => b.textContent === 'Show more trips') || null;
+    // Six coming up: all of them, no button
+    expect(ticketIds('coming')).toHaveLength(6);
+    expect(more('coming')).toBeNull();
+    // Twenty-three past: the first ten, the count still all of them, the site's navy button under them
+    expect(ticketIds('past')).toHaveLength(10);
+    expect(group('past').querySelector('[data-trip-group-count]').textContent).toBe(', 23');
+    expect(more('past').className).toContain('btn-paper');
+    expect(group('past').querySelector('ul').nextElementSibling).toBe(more('past'));
+    fireEvent.click(more('past'));
+    expect(ticketIds('past')).toHaveLength(20);
+    // Newest first: the eleventh newest is the 13th of January
+    expect(document.activeElement.textContent).toBe('COMPLETED trip 13');
+    fireEvent.click(more('past'));
+    expect(ticketIds('past')).toHaveLength(23);
+    expect(document.activeElement.textContent).toBe('COMPLETED trip 3');
+    expect(more('past')).toBeNull();
   });
 
   // 21 Dec 2026, the user's wish: "add the back to map cta at the bottom"

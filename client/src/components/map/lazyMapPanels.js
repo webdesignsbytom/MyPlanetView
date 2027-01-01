@@ -42,7 +42,6 @@ export const CountryListPanel = lazyPanel(() => import('./CountryListPanel'));
 export const CountryPanel = lazyPanel(() => import('./CountryPanel'));
 export const SettingsPanel = lazyPanel(() => import('./SettingsPanel'));
 export const MapSwitcher = lazyPanel(() => import('./MapSwitcher'));
-export const UnplacedPhotosPanel = lazyPanel(() => import('./UnplacedPhotosPanel'));
 export const HoverPreview = lazyPanel(() => import('./HoverPreview'));
 export const TripsPanel = lazyPanel(() => import('@/components/trips/TripsPanel'));
 // Planning a trip, from the trips panel or a place's ticket (15 Dec 2026)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GIFT_MESSAGE_MAX, GIFT_STATUS_WORDS, GIFT_TO_NAME_MAX, giftPrice, giftTitle } from '@/utils/gifts/giftWords';
+import { GIFT_MESSAGE_MAX, GIFT_PENDING_NOTE, GIFT_STATUS_WORDS, GIFT_TO_NAME_MAX, giftPrice, giftTitle, giftTrialQuestion } from '@/utils/gifts/giftWords';
 
 describe('giftWords', () => {
   it('names a year of a plan', () => {
@@ -25,12 +25,28 @@ describe('giftWords', () => {
 
   it('words every state a gift can be in, and keeps its limits', () => {
     expect(GIFT_STATUS_WORDS).toEqual({
-      PENDING: 'Payment on its way: bank payments take a few days to clear, then its code comes by email',
+      PENDING: 'Payment on its way',
       READY: 'Ready to give',
       REDEEMED: 'Redeemed',
       REFUNDED: 'Refunded',
     });
     expect(Object.isFrozen(GIFT_STATUS_WORDS)).toBe(true);
+    expect(GIFT_PENDING_NOTE).toBe('Bank payments take a few days to clear, then its code comes by email.');
     expect([GIFT_TO_NAME_MAX, GIFT_MESSAGE_MAX]).toEqual([60, 300]);
+  });
+
+  // 2 Jan 2027, the browser test run's finding 54: the question before a gift ends a free trial
+  it('asks before a gift ends a free trial, saying plainly when the gift is the lower plan', () => {
+    const lower = giftTrialQuestion({ trial: { plan: 'PREMIUM', planName: 'First Class' }, gift: { plan: 'REGULAR', planName: 'Business', months: 12 } });
+    expect(lower).toEqual({
+      header: 'End your free trial?',
+      message: 'Using this gift ends your First Class free trial now, so you won’t be charged for it. You’ll have Business for 12 months instead of First Class.',
+      confirmLabel: 'Use the gift',
+      cancelLabel: 'Keep my trial',
+    });
+    const higher = giftTrialQuestion({ trial: { plan: 'REGULAR' }, gift: { plan: 'PREMIUM', planName: 'First Class', months: 12 } });
+    expect(higher.message).toBe('Using this gift ends your Business free trial now, so you won’t be charged for it. You’ll have First Class for 12 months.');
+    const same = giftTrialQuestion({ trial: { plan: 'PREMIUM', planName: 'First Class' }, gift: { plan: 'PREMIUM', planName: 'First Class', months: 12 } });
+    expect(same.message).not.toContain('instead');
   });
 });

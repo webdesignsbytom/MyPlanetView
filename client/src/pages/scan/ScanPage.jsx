@@ -29,13 +29,17 @@ import { CelebrationDialog } from '@/components/map/lazyMapPanels';
 import ScanTripChoices from '@/components/scan/ScanTripChoices';
 import ScanAddToTrip from '@/components/scan/ScanAddToTrip';
 import ScanUnplacedCard from '@/components/scan/ScanUnplacedCard';
+import DuplicatePhotosAsk from '@/components/photos/DuplicatePhotosAsk';
+import useDuplicateAsk from '@/hooks/useDuplicateAsk';
 // Utils
 import { earlierFirstVisits, firstVisitsOf, placeChosen, scanCountries, scanPhotos, splitByMap, unplacedFolders, uploadPlan } from '@/utils/scan/photoScan';
 import { runScanUpload } from '@/utils/scan/runScanUpload';
+import { setAsideDuplicates } from '@/utils/photos/duplicatePhotos';
 import { addSent, emptyPreview, previewUrls } from '@/utils/scan/sentPreview';
 import { savedWords, scanSummary, unplacedSummary, uploadSummary } from '@/utils/scan/scanWords';
 import { scanTripPlan, startingTripChoice, tripOfPhotos } from '@/utils/scan/scanTrips';
 import { forgetMapLists } from '@/utils/map/mapListCache';
+import { forgetMap } from '@/utils/data/panelCache';
 import { celebratesVisit } from '@/utils/map/celebrations';
 import { trackCountriesMarked, trackPhotosUploaded } from '@/utils/analytics/siteActions';
 
@@ -102,6 +106,8 @@ function ScanPage() {
   useEffect(() => () => previewUrls(previewRef.current).forEach((url) => URL.revokeObjectURL(url)), []);
   const scanStopRef = useRef(null);
   const uploadStopRef = useRef(null);
+  // The one question about photos already on the map, before the upload (finding 33)
+  const duplicates = useDuplicateAsk();
   const uploading = Boolean(run && !run.error && !run.stopped && run.progress?.stage !== 'done');
 
   // The steps (22 Dec 2026, the user's wish: one card, one step open at a time, each opening the
@@ -302,8 +308,10 @@ function ScanPage() {
       );
       setSaved({ mapId, added, dated, codes: sent.map((row) => row.code) });
       setRun(null);
-      // The switcher's counts are out of date, and the map's visits here
+      // The switcher's counts are out of date, and the map's visits here; and what the map page
+      // kept of it (its badges' stories, its countries' lists: utils/data/panelCache.js forgetMap)
       forgetMapLists();
+      forgetMap(mapId);
       await loadMapInfo(mapId);
       advanceTo('upload');
     } catch (err) {
@@ -327,6 +335,26 @@ function ScanPage() {
     // Another run on the same map adds to the preview; on another map it starts afresh
     if (previewRef.current.mapId !== mapId) resetPreview(mapId);
     try {
+      // Photos already on the map by their files, whatever put them there (2 Jan 2027, the browser
+      // test run's finding 33: the scan uploaded again the Paris and Rome photos the map's uploader
+      // had added, as the scan's keys only know its own uploads): hashed and checked first, with
+      // their progress, then asked about once; the ones skipped count as on the map already
+      const photos = chosenPlan.flatMap((row) => row.send);
+      const checking = { stage: 'checking', checked: 0, total: photos.length, sent: 0, already: 0, full: 0, failed: 0, waitingUntil: null, failures: [], limitError: null };
+      setRun((was) => ({ ...was, progress: checking }));
+      const found = await setAsideDuplicates({
+        mapId,
+        files: photos.map((photo) => photo.file),
+        signal: controller.signal,
+        onProgress: (checked) => setRun((was) => ({ ...was, progress: { ...checking, checked } })),
+      });
+      const hashOf = new Map(photos.map((photo) => [photo.key, found.hashOf.get(photo.file) ?? null]));
+      let skip = null;
+      if (found.duplicates.length && !(await duplicates.ask(found.duplicates.length, photos.length))) {
+        const repeats = new Set(found.duplicates);
+        skip = new Set(photos.filter((photo) => repeats.has(photo.file)).map((photo) => photo.key));
+      }
+      if (controller.signal.aborted) throw Object.assign(new Error('Stopped.'), { name: 'AbortError' });
       const tripOf = manualTripId
         ? new Map(chosenPlan.flatMap((row) => row.send.map((photo) => [photo.key, manualTripId])))
         : tripOfPhotos(tripPlan, tripChoice, await makeChosenTrips());
@@ -335,6 +363,8 @@ function ScanPage() {
         plan: chosenPlan,
         tripOf,
         uploadRules: map?.uploadRules ?? null,
+        skip,
+        hashOf,
         signal: controller.signal,
         onProgress: (progress) => setRun((was) => ({ ...was, progress })),
         onSent: noteSent,
@@ -351,6 +381,9 @@ function ScanPage() {
     } finally {
       if (uploadStopRef.current === controller) uploadStopRef.current = null;
       forgetMapLists();
+      // What the map page kept of the map, and its trips' pages: fetched afresh when it opens,
+      // stopped or not, so the photos sent show (1 Jan 2027, the browser test run's finding 31)
+      forgetMap(mapId, (info?.trips ?? NONE).map((trip) => trip.id));
       // Its photo counts and the scan's photos on it, for another run
       loadMapInfo(mapId);
     }
@@ -589,6 +622,7 @@ function ScanPage() {
             />
           </Suspense>
         ) : null}
+        <DuplicatePhotosAsk asking={duplicates.asking} />
       </UpgradeMapContext.Provider>
     </>
   );

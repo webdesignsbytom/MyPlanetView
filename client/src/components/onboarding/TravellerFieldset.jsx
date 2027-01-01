@@ -25,7 +25,21 @@ const NATIONALITY_CHOICES = [{ value: '', label: 'Not set' }, ...NATIONALITY_OPT
 // birthplace, the same for everyone): where they live, beside their nationality; the passport's
 // details card only, so Settings never sends it. `photo`: something first in the fieldset (the
 // passport's details card puts each traveller's passport photo there).
-function TravellerFieldset({ index, traveller, onChange, onRemove, canRemove, askBirthDate = false, askHome = false, legend = null, photo = null }) {
+// `nameError`: why the first name can't be saved, shown at the field; `nameRef`: its input, so the
+// form can focus it (2 Jan 2027, the browser test run's finding 4).
+function TravellerFieldset({
+  index,
+  traveller,
+  onChange,
+  onRemove,
+  canRemove,
+  askBirthDate = false,
+  askHome = false,
+  legend = null,
+  photo = null,
+  nameError = null,
+  nameRef = null,
+}) {
   const prefix = `traveller-${index}`;
   const set = (key) => (e) => onChange({ ...traveller, [key]: e.target.value });
   // Read once: the form is only ever drawn in the browser (Settings, never pre-rendered)
@@ -36,8 +50,8 @@ function TravellerFieldset({ index, traveller, onChange, onRemove, canRemove, as
       <legend className='px-1 font-travel text-base uppercase tracking-wide text-colour9'>{legend || `Traveller ${index + 1}`}</legend>
       {photo}
       <div className='grid gap-3 sm:grid-cols-2'>
-        <FormField id={`${prefix}-name`} label='First name' required>
-          <TextInput value={traveller.name} onChange={set('name')} maxLength={60} autoComplete='off' required />
+        <FormField id={`${prefix}-name`} label='First name' required error={nameError}>
+          <TextInput refProp={nameRef} value={traveller.name} onChange={set('name')} maxLength={60} autoComplete='off' required />
         </FormField>
         <FormField id={`${prefix}-lastname`} label='Last name (optional)'>
           <TextInput value={traveller.lastName || ''} onChange={set('lastName')} maxLength={60} autoComplete='off' />

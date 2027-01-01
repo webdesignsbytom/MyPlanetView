@@ -11,9 +11,14 @@ import {
   ROLE_LABELS,
   ROLE_WITH_ARTICLE,
   SHARE_ROLE_OPTIONS,
+  WHO_MANAGES_WORDS,
+  canCancelInviteOf,
+  canChangeMemberOf,
   canEditRole,
   canManageRole,
   coOwnerChoices,
+  managesSharing,
+  shareRoleOptionsFor,
 } from '@/utils/sharing/shareRoles';
 
 describe('shareRoles', () => {
@@ -28,6 +33,48 @@ describe('shareRoles', () => {
   it('lets the owner, co-owners and editors edit, and only the owner and co-owners manage', () => {
     expect(['OWNER', 'CO_OWNER', 'EDITOR', 'VIEWER', null].map(canEditRole)).toEqual([true, true, true, false, false]);
     expect(['OWNER', 'CO_OWNER', 'EDITOR', 'VIEWER', null].map(canManageRole)).toEqual([true, true, false, false, false]);
+  });
+});
+
+// 2 Jan 2027, the user: "editors and owners should have pretty much the same powers … give editors
+// sharing too", within their own role (the server's utils/access.js)
+describe('managing sharing', () => {
+  const ROLES = ['OWNER', 'CO_OWNER', 'EDITOR', 'VIEWER', null];
+  const labels = (options) => options.map((o) => o.label);
+
+  it('lets a map’s owner, co-owners and editors manage it, never a viewer', () => {
+    expect(ROLES.map((role) => managesSharing('maps', role))).toEqual([true, true, true, false, false]);
+  });
+
+  it('goes by a trip’s reply when it says, else its map’s owner and co-owners from the role', () => {
+    expect(managesSharing('trips', 'EDITOR', true)).toBe(true);
+    expect(managesSharing('trips', 'EDITOR', false)).toBe(false);
+    expect(managesSharing('trips', 'OWNER', false)).toBe(false);
+    expect(ROLES.map((role) => managesSharing('trips', role))).toEqual([true, true, false, false, false]);
+  });
+
+  it('offers an editor Viewer and Editor only; a map’s owner and co-owners Co-owner too', () => {
+    expect(labels(shareRoleOptionsFor('maps', 'OWNER'))).toEqual(['Viewer', 'Editor', 'Co-owner']);
+    expect(labels(shareRoleOptionsFor('maps', 'CO_OWNER'))).toEqual(['Viewer', 'Editor', 'Co-owner']);
+    expect(labels(shareRoleOptionsFor('maps', 'EDITOR'))).toEqual(['Viewer', 'Editor']);
+    expect(labels(shareRoleOptionsFor('trips', 'OWNER'))).toEqual(['Viewer', 'Editor']);
+  });
+
+  it('changes or removes only within the role, for every pairing', () => {
+    const THEIRS = ['VIEWER', 'EDITOR', 'CO_OWNER'];
+    const answers = (role) => THEIRS.map((theirs) => (canChangeMemberOf(role, theirs) ? 'y' : 'n')).join('');
+    expect(ROLES.map(answers)).toEqual(['yyy', 'yyn', 'yyn', 'nnn', 'nnn']);
+  });
+
+  it('cancels only the invites the person could have sent', () => {
+    const THEIRS = ['VIEWER', 'EDITOR', 'CO_OWNER'];
+    const answers = (role) => THEIRS.map((theirs) => (canCancelInviteOf(role, theirs) ? 'y' : 'n')).join('');
+    expect(ROLES.map(answers)).toEqual(['yyy', 'yyy', 'yyn', 'nnn', 'nnn']);
+  });
+
+  it('says who manages it, for someone who can’t', () => {
+    expect(WHO_MANAGES_WORDS.map).toBe('Only its owner, co-owners and editors can change who has access.');
+    expect(WHO_MANAGES_WORDS.trip).toBe('Only the people who own or edit its map can change who has access.');
   });
 });
 

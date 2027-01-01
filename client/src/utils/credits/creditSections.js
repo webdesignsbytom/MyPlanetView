@@ -6,7 +6,7 @@
 import { landmarkPhotoInfo } from '@/utils/map/landmarkPhotoInfo';
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
 import { festivalGuidePhoto } from '@/utils/countries/guidePhotos';
-import { countryName } from '@/utils/map/countries';
+import { COUNTRIES, COUNTRY_BY_CODE, countryName } from '@/utils/map/countries';
 import { countryPagePath } from '@/utils/countries/countryPages';
 import { HOME_PAGE_PHOTOS, HOME_PLACES } from '@/utils/home/destinations';
 import {
@@ -48,7 +48,9 @@ const LICENCE_PAGES = {
 export const CROPPED_WORDS = 'Cropped.';
 export const POSTCARD_WORDS = 'Also on postcard fronts, cropped.';
 
-// Each section's id, title and where its photos show
+// Each section's id, title and where its photos show. `byCountry`: its photos are grouped by
+// country, and each country has a page of its own (/credits/landmarks/japan), the section's page
+// a card for each (1 Jan 2027, the user's wish: the landmarks alone are more than a thousand)
 export const CREDIT_SECTIONS = Object.freeze([
   { id: 'home', title: 'The home page', where: 'The globe, and the photos its cards open.' },
   {
@@ -59,10 +61,11 @@ export const CREDIT_SECTIONS = Object.freeze([
   {
     id: 'landmarks',
     title: 'Landmarks',
+    byCountry: true,
     where:
       'On the map’s landmark cards, in the country guides, on the scrapbook page and in the daily landmark. Some are also on postcard fronts, cropped.',
   },
-  { id: 'festivals', title: 'Festivals', where: 'In the country guides’ “When to go”.' },
+  { id: 'festivals', title: 'Festivals', where: 'In the country guides’ “When to go”.', byCountry: true },
   { id: 'one-shots', title: ONE_SHOTS_NAME, where: `In ${ONE_SHOTS_NAME} on the map, until a photo of your own takes its place.` },
 ]);
 
@@ -113,7 +116,30 @@ const entry = (id, name, place, from, { picture = null, note = null, link = null
 
 const byName = (a, b) => a.name.localeCompare(b.name, 'en');
 
-// Entries grouped by country, the countries A to Z, each group's entries A to Z
+// Lower case without accents, so "eiffel" finds "Eiffel" and "chichen" "Chichén"
+const plain = (text) =>
+  String(text || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+// The group of landmarks with no country
+export const OTHER_PLACE = Object.freeze({ key: 'other', title: 'Other landmarks' });
+
+// A country's part of its credits page's address: its slug in the country list ("cote-d-ivoire")
+const placeKeyOf = (code) => COUNTRY_BY_CODE[code]?.slug || code.toLowerCase();
+
+let countriesByKey = null;
+
+/** The place an address's key names ("japan" → "Japan", "other" → "Other landmarks"), so its page is titled before the credits load; '' for none. */
+export function placeTitle(key) {
+  if (key === OTHER_PLACE.key) return OTHER_PLACE.title;
+  countriesByKey ??= new Map(COUNTRIES.map((country) => [placeKeyOf(country.code), country.name]));
+  return countriesByKey.get(key) ?? '';
+}
+
+// Entries grouped by country, the countries A to Z, each group's entries A to Z, each group with
+// its `key` in its page's address
 function byCountry(entries, prefix) {
   const groups = new Map();
   for (const item of entries) {
@@ -122,7 +148,12 @@ function byCountry(entries, prefix) {
     groups.get(key).push(item.entry);
   }
   return [...groups]
-    .map(([code, list]) => ({ id: `${prefix}-${code ? code.toLowerCase() : 'other'}`, title: code ? countryName(code) : 'Other landmarks', entries: list.sort(byName) }))
+    .map(([code, list]) => ({
+      id: `${prefix}-${code ? code.toLowerCase() : OTHER_PLACE.key}`,
+      key: code ? placeKeyOf(code) : OTHER_PLACE.key,
+      title: code ? countryName(code) : OTHER_PLACE.title,
+      entries: list.sort(byName),
+    }))
     .sort((a, b) => (a.id.endsWith('-other') ? 1 : b.id.endsWith('-other') ? -1 : a.title.localeCompare(b.title, 'en')));
 }
 
@@ -286,13 +317,6 @@ export function creditSections({ landmarkPhotos = null, landmarks = null, postca
   return CREDIT_SECTIONS.map((section) => ({ ...section, groups: groups[section.id] })).filter((section) => section.groups.length);
 }
 
-// Lower case without accents, so "eiffel" finds "Eiffel" and "chichen" "Chichén"
-const plain = (text) =>
-  String(text || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-
 /** Does this entry (in this group) match the search? Every word must be in its name, place, group, author or licence. */
 export function matchesCredit(item, words, groupTitle = '') {
   if (!words.length) return true;
@@ -322,6 +346,47 @@ export const creditElementId = (id) => `credit-${String(id).replace(/[^a-z0-9-]+
 
 /** How many photos the sections hold. */
 export const creditCount = (sections) => sections.reduce((sum, section) => sum + section.groups.reduce((n, group) => n + group.entries.length, 0), 0);
+
+// One of the entries with a photo to show, picked by `random` (0 to 1), or null
+const pickCover = (entries, random) => {
+  const shown = entries.filter((item) => item.picture?.src);
+  return shown.length ? shown[Math.min(shown.length - 1, Math.floor(random() * shown.length))] : null;
+};
+
+/**
+ * The sections with a `cover` on each, and on each of their groups: one of its photos, picked at
+ * random (1 Jan 2027, the user's wish: "a card for each country with a random photo"), for the
+ * cards that open their pages; null where none has a photo to show.
+ */
+export const withCovers = (sections, random = Math.random) =>
+  sections.map((section) => ({
+    ...section,
+    cover: pickCover(
+      section.groups.flatMap((group) => group.entries),
+      random,
+    ),
+    groups: section.groups.map((group) => ({ ...group, cover: pickCover(group.entries, random) })),
+  }));
+
+// At most this many photos show for a search, so a word that matches most of them doesn't load them all
+export const CREDITS_SEARCH_LIMIT = 60;
+
+/** The sections cut to their first `max` photos, in order; a group or section left with none left out. */
+export function limitCredits(sections, max = CREDITS_SEARCH_LIMIT) {
+  let left = max;
+  return sections
+    .map((section) => ({
+      ...section,
+      groups: section.groups
+        .map((group) => {
+          const entries = group.entries.slice(0, Math.max(0, left));
+          left -= entries.length;
+          return { ...group, entries };
+        })
+        .filter((group) => group.entries.length),
+    }))
+    .filter((section) => section.groups.length);
+}
 
 /** What the search shows, said: "All 1,753 photos", "3 of 1,753 photos", "No photo matches “x”". */
 export function creditCountWords(shown, total, query) {

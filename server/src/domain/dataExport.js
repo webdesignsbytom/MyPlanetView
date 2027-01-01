@@ -16,19 +16,21 @@ export async function findAccountForExport(userId) {
       select: { plan: true, interval: true, status: true, extraMaps: true, currentPeriodEnd: true, cancelAtPeriodEnd: true, currency: true, createdAt: true },
     }),
     prisma.planGrant.findMany({ where: { userId }, select: { plan: true, startsAt: true, endsAt: true, extraMaps: true, reason: true }, orderBy: { startsAt: 'asc' } }),
+    // Maps in the bin too, with when they were deleted, as the file marks them (2 Jan 2027, the
+    // browser test run's finding 45): they're still the account's until the clean-up deletes them
     prisma.travelMap.findMany({
       where: { ownerId: userId },
-      select: { id: true, name: true, isDefault: true, createdAt: true },
+      select: { id: true, name: true, isDefault: true, createdAt: true, deletedAt: true },
       orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
     }),
     prisma.mapMember.findMany({
       where: { userId },
-      select: { role: true, createdAt: true, map: { select: { id: true, name: true, owner: { select: { name: true } } } } },
+      select: { role: true, createdAt: true, map: { select: { id: true, name: true, deletedAt: true, owner: { select: { name: true } } } } },
       orderBy: { createdAt: 'asc' },
     }),
     prisma.tripMember.findMany({
       where: { userId },
-      select: { role: true, createdAt: true, trip: { select: { id: true, title: true, map: { select: { name: true, owner: { select: { name: true } } } } } } },
+      select: { role: true, createdAt: true, trip: { select: { id: true, title: true, map: { select: { name: true, deletedAt: true, owner: { select: { name: true } } } } } } },
       orderBy: { createdAt: 'asc' },
     }),
     prisma.photo.count({ where: uploadsElsewhere(userId) }),
@@ -105,6 +107,8 @@ export async function findMapForExport(mapId) {
         where: { id: mapId },
         select: {
           id: true, name: true, groupType: true, isDefault: true, splitUk: true, homeCountryCode: true, style: true, seasonStyle: true, seasonStyleUntil: true, christmasSwapped: true, passportColour: true, passportLettering: true, scrapbookDesign: true, visitedLook: true, visitedColour: true, visitedFinish: true, linkAccess: true, shareCode: true, graceUntil: true, createdAt: true, updatedAt: true,
+          // In the bin: the file says so, with the day it goes for good (2 Jan 2027, finding 45)
+          deletedAt: true,
           // Its own designs, one per map style (docs/API.md "Map designs"): the colours, and
           // whether each has a picture
           designs: {
@@ -112,7 +116,7 @@ export async function findMapForExport(mapId) {
             orderBy: { style: 'asc' },
           },
           // Landmarks ticked "been here" (docs/API.md "Collecting")
-          landmarkVisits: { select: { landmarkId: true, createdAt: true, landmark: { select: { name: true, countryCode: true } } }, orderBy: { createdAt: 'asc' } },
+          landmarkVisits: { select: { landmarkId: true, createdAt: true, beenOn: true, landmark: { select: { name: true, countryCode: true } } }, orderBy: { createdAt: 'asc' } },
           // Capital cities ticked "been here" (docs/API.md "Capital cities")
           capitalVisits: { select: { capitalKey: true, createdAt: true }, orderBy: [{ createdAt: 'asc' }, { capitalKey: 'asc' }] },
           // Strings tied between its places (docs/API.md "Strings")
@@ -192,7 +196,7 @@ export async function findMapForExport(mapId) {
       }),
       prisma.tripStop.findMany({
         where: onMapsTrips,
-        select: { id: true, tripId: true, position: true, countryCode: true, ...PLACE, arriveOn: true, leaveOn: true, notes: true },
+        select: { id: true, tripId: true, position: true, countryCode: true, ...PLACE, latitude: true, longitude: true, arriveOn: true, leaveOn: true, notes: true },
         orderBy: [{ tripId: 'asc' }, { position: 'asc' }],
       }),
       prisma.tripTraveller.findMany({ where: onMapsTrips, select: { tripId: true, travellerId: true } }),
@@ -308,5 +312,6 @@ export const findUploadsElsewhereForExport = (userId, { cursor, take }) =>
     where: { AND: [uploadsElsewhere(userId), afterCursor(cursor)] },
     orderBy: NEWEST_FIRST,
     take: take + 1,
-    select: { ...PHOTO_EXPORT_SELECT, map: { select: { name: true, owner: { select: { name: true } } } } },
+    // With whether the map is in its owner's bin (2 Jan 2027, finding 45): the photo goes with it
+    select: { ...PHOTO_EXPORT_SELECT, map: { select: { name: true, deletedAt: true, owner: { select: { name: true } } } } },
   });

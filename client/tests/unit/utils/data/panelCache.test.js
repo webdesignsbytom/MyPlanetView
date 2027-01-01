@@ -1,5 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FOR_THE_VISIT, ask, clearPanelCache, inFlight, prefetch, prefetchMany, recall, refetch, remember, rememberIfMissing } from '@/utils/data/panelCache';
+import {
+  FOR_THE_VISIT,
+  JUST_ANSWERED_MS,
+  ask,
+  clearPanelCache,
+  forgetMap,
+  inFlight,
+  justAnswered,
+  prefetch,
+  prefetchMany,
+  recall,
+  refetch,
+  remember,
+  rememberIfMissing,
+} from '@/utils/data/panelCache';
 
 const MINUTE = 60 * 1000;
 // A promise to settle by hand
@@ -280,6 +294,122 @@ describe('panelCache', () => {
       prefetch('loading', () => new Promise(() => {}));
       rememberIfMissing('loading', []);
       expect(recall('loading')).toBeNull();
+    });
+  });
+
+  // 2 Jan 2027, the browser test run's finding 3: a list opening a moment after it was fetched
+  // (the map page's preload) shows that answer and doesn't ask again
+  describe('justAnswered', () => {
+    it('is the server’s answer for 10 seconds after it arrives, then not', async () => {
+      await prefetch('photos:unplaced', () => Promise.resolve(['p1']));
+      expect(JUST_ANSWERED_MS).toBe(10 * 1000);
+      expect(justAnswered('photos:unplaced')).toBe(true);
+      vi.setSystemTime(Date.now() + JUST_ANSWERED_MS - 1);
+      expect(justAnswered('photos:unplaced')).toBe(true);
+      vi.setSystemTime(Date.now() + 1);
+      expect(justAnswered('photos:unplaced')).toBe(false);
+      // Still shown all the same
+      expect(recall('photos:unplaced')).toEqual(['p1']);
+    });
+
+    it('is never a list changed here, one with a fetch on its way, or nothing', async () => {
+      expect(justAnswered('nothing')).toBe(false);
+      remember('mine', ['p1']);
+      expect(justAnswered('mine')).toBe(false);
+      await prefetch('changed', () => Promise.resolve(['p1']));
+      remember('changed', ['p1', 'p2']);
+      expect(justAnswered('changed')).toBe(false);
+      await prefetch('again', () => Promise.resolve(['p1']));
+      const next = deferred();
+      const asked = refetch('again', () => next.promise);
+      expect(justAnswered('again')).toBe(false);
+      next.resolve(['p1', 'p2']);
+      await asked;
+      expect(justAnswered('again')).toBe(true);
+    });
+
+    it('is never a failed fetch’s old copy', async () => {
+      await prefetch('failing', () => Promise.resolve(['p1']));
+      vi.setSystemTime(Date.now() + JUST_ANSWERED_MS);
+      await refetch('failing', () => Promise.reject(new Error('offline')));
+      expect(recall('failing')).toEqual(['p1']);
+      expect(justAnswered('failing')).toBe(false);
+    });
+  });
+
+  // 1 Jan 2027, the browser test run's finding 31: a page that changes a map away from the map
+  // page (/scan, /import, a sent trip saved) drops that map's kept panels
+  describe('forgetMap', () => {
+    const MAP = '0b6f4c1e-1111-4a2b-9c3d-000000000001';
+    const OTHER = '0b6f4c1e-1111-4a2b-9c3d-000000000002';
+    const TRIP = '7d2e9a10-2222-4b3c-8d4e-000000000003';
+
+    it('drops every key that names the map, whatever its shape, and keeps other maps', () => {
+      const mine = [
+        `photos:${JSON.stringify([MAP, null, null, null, false, 30, true])}`,
+        `photos:${JSON.stringify([MAP, null, null, 'NL', false, 12, true])}`,
+        `moments:${JSON.stringify([MAP, null, null, 'NL', 30, 1])}`,
+        `photo-groups:map:${MAP}`,
+        `photo-tags:map:${MAP}`,
+        `mapTrips:${MAP}`,
+        `pin:map:${MAP}:pin-1`,
+        `badge-story:map:${MAP}:-:countries-10`,
+        `scrapbookPhotos:${MAP}:FR`,
+      ];
+      const theirs = [`photos:${JSON.stringify([OTHER, null, null, null, false, 30, true])}`, `photo-groups:map:${OTHER}`, 'my-challenges'];
+      for (const key of [...mine, ...theirs]) remember(key, ['kept']);
+
+      forgetMap(MAP);
+
+      for (const key of mine) expect(recall(key)).toBeNull();
+      for (const key of theirs) expect(recall(key)).toEqual(['kept']);
+    });
+
+    it('drops a trip page’s own lists by the trip ids given', () => {
+      const tripPhotos = `photos:${JSON.stringify([null, TRIP, null, null, false, 30, false])}`;
+      const otherTrip = `photos:${JSON.stringify([null, 'trip-9', null, null, false, 30, false])}`;
+      remember(tripPhotos, ['kept']);
+      remember(otherTrip, ['kept']);
+
+      forgetMap(MAP, [TRIP]);
+
+      expect(recall(tripPhotos)).toBeNull();
+      expect(recall(otherTrip)).toEqual(['kept']);
+    });
+
+    it('never matches an id inside a longer one', () => {
+      remember('photo-groups:map:abc-123', ['kept']);
+      remember('photo-groups:map:abc', ['gone']);
+      remember('photo-groups:map:xabc', ['kept']);
+
+      forgetMap('abc');
+
+      expect(recall('photo-groups:map:abc-123')).toEqual(['kept']);
+      expect(recall('photo-groups:map:abc')).toBeNull();
+      expect(recall('photo-groups:map:xabc')).toEqual(['kept']);
+    });
+
+    it('drops a fetch on its way, so its answer isn’t kept, and the next prefetch asks again', async () => {
+      const key = `photo-groups:map:${MAP}`;
+      const slow = deferred();
+      prefetch(key, () => slow.promise);
+      forgetMap(MAP);
+      expect(inFlight(key)).toBeNull();
+      slow.resolve({ total: 6 });
+      await flush();
+      expect(recall(key)).toBeNull();
+
+      const fetcher = vi.fn(() => Promise.resolve({ total: 9 }));
+      await prefetch(key, fetcher);
+      expect(fetcher).toHaveBeenCalledTimes(1);
+      expect(recall(key)).toEqual({ total: 9 });
+    });
+
+    it('does nothing with no map id', () => {
+      remember('photo-groups:map:null', ['kept']);
+      forgetMap(null);
+      forgetMap(undefined, [null, '']);
+      expect(recall('photo-groups:map:null')).toEqual(['kept']);
     });
   });
 });

@@ -16,7 +16,8 @@ const NEEDS = Object.freeze({
   ONE_SHOTS: ['oneShots'],
   BUCKET_LIST: ['bucketTicks'],
   FLIGHTS: ['flights'],
-  DISTANCE: ['visits', 'trips', 'travellers'],
+  // The flights too: the distance is every page's one rule (utils/tripDistance.js, 2 Jan 2027)
+  DISTANCE: ['visits', 'trips', 'travellers', 'flights'],
   DAYS_AWAY: ['trips'],
   OWN_RESULTS: [],
   CHECKLIST: ['oneShots'],
@@ -62,7 +63,19 @@ async function completedTrips(mapIds) {
     ids.length
       ? prisma.tripStop.findMany({
           where: { tripId: { in: ids } },
-          select: { tripId: true, position: true, countryCode: true, arriveOn: true, leaveOn: true, landmark: { select: { latitude: true, longitude: true } } },
+          // Its exact spot (2 Jan 2027), else the town it names (1 Jan 2027, finding 36), places it
+          // for the distance, as the statistics
+          select: {
+            tripId: true,
+            position: true,
+            countryCode: true,
+            latitude: true,
+            longitude: true,
+            placeName: true,
+            arriveOn: true,
+            leaveOn: true,
+            landmark: { select: { latitude: true, longitude: true } },
+          },
           orderBy: [{ tripId: 'asc' }, { position: 'asc' }],
         })
       : [],
@@ -136,7 +149,14 @@ const READS = {
   photoSquares,
   oneShots: oneShotTicks,
   bucketTicks,
-  flights: (ids) => prisma.flight.findMany({ where: { mapId: { in: ids } }, select: { id: true, mapId: true, flownOn: true, source: true } }).then(byMap),
+  flights: (ids) =>
+    prisma.flight
+      .findMany({
+        where: { mapId: { in: ids } },
+        // The trip, airports and distance: the distance travelled counts them (2 Jan 2027)
+        select: { id: true, mapId: true, tripId: true, flownOn: true, fromAirport: true, toAirport: true, distanceKm: true, source: true },
+      })
+      .then(byMap),
 };
 
 /**

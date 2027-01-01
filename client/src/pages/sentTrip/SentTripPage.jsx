@@ -11,7 +11,9 @@ import { useAuth } from '@/auth/AuthContext';
 import { FiSend } from 'react-icons/fi';
 // Utils
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
+import { forgetMap } from '@/utils/data/panelCache';
 import { copyContents, copyStatusText } from '@/utils/travelCopies/travelCopyWords';
+import { forgetCopiedOnto } from '@/utils/travelCopies/travelCopyCache';
 import { offerKeyBody } from '@/utils/trips/tripOffers';
 import { tripDatesOf } from '@/utils/trips/tripDates';
 // Components
@@ -85,7 +87,12 @@ function SentTripPage() {
     if (copy?.status !== 'APPROVED') return undefined;
     let live = true;
     continueTravelCopy(copy.id)
-      .then(({ request }) => live && request && setCopy(request))
+      .then(({ request }) => {
+        // Each run adds the trip's photos and moments to your map: what the map page kept of it
+        // goes, so they show there (1 Jan 2027, the browser test run's finding 31, as /scan)
+        forgetCopiedOnto(request);
+        if (live && request) setCopy(request);
+      })
       .catch((err) => live && setError(err.friendlyMessage || 'Copying stopped. It carries on by itself: check your map later.'));
     return () => {
       live = false;
@@ -98,6 +105,7 @@ function SentTripPage() {
     try {
       const { copy: started } = await acceptTripOffer({ ...offerKeyBody(key), mapId });
       forgetMapLists();
+      forgetMap(mapId);
       setCopy(started);
     } catch (err) {
       setError(err.friendlyMessage || 'The trip could not be saved.');

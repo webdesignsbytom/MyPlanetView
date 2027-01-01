@@ -41,6 +41,20 @@ export const withShareTargetLocked = ({ mapId, tripId }, fn) =>
 export const deleteInviteInDB = ({ inviteId, mapId, tripId }) =>
   prisma.shareInvite.deleteMany({ where: { id: inviteId, ...target({ mapId, tripId }), acceptedAt: null } });
 
+/** An invite not yet accepted, by its id on a map or trip: `{ id, role }`, or null. */
+export const findOpenInvite = ({ inviteId, mapId, tripId }) =>
+  prisma.shareInvite.findFirst({ where: { id: inviteId, ...target({ mapId, tripId }), acceptedAt: null }, select: { id: true, role: true } });
+
+/**
+ * The live invite to `email` on a map or trip (`{ role }`, or null), in `tx`: a new invite to that
+ * address replaces it, so whoever sends one must be able to cancel it (2 Jan 2027, canCancelInvite).
+ */
+export const findLiveInviteForEmail = (tx, { mapId, tripId, email }) =>
+  tx.shareInvite.findFirst({
+    where: { ...target({ mapId, tripId }), email, acceptedAt: null, expiresAt: { gt: new Date() } },
+    select: { role: true },
+  });
+
 export const findUsableInviteByHash = (tokenHash) =>
   prisma.shareInvite.findFirst({
     where: { tokenHash, acceptedAt: null, expiresAt: { gt: new Date() } },

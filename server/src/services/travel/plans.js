@@ -1,6 +1,6 @@
 // The plan in force and the map slots, loaded for an account or for a map's owner.
 // The rules are pure (utils/plans.js, utils/mapSlots.js); this reads their inputs.
-import { findMapGraceUntil, findPlanInputsForMap, findPlanInputsForUser } from '../../domain/billing.js';
+import { findPlanInputsForMap, findPlanInputsForUser } from '../../domain/billing.js';
 import { effectivePlan, extraMapsGiven, extraMapsPaid } from '../../utils/plans.js';
 import { MAP_TIERS, mapSlots } from '../../utils/mapSlots.js';
 import { TRANSFER_GRACE_DAYS, VIDEO_MAX_SECONDS, planOf } from '../../utils/constants/plans.js';
@@ -49,7 +49,10 @@ export async function loadMapPlan(mapId, now = new Date()) {
     tier,
     ownerId: inputs.ownerId,
     locked: tier === MAP_TIERS.LOCKED,
-    graceUntil: map?.graceUntil ?? null,
+    // Only while the grace is what keeps it on the plan (utils/mapSlots.js graceIds): never the
+    // main map, one with room for it anyway, or one whose slot freed up (2 Jan 2027, the browser
+    // test run's findings 41 and 42: those were told they'd need paying for)
+    graceUntil: state.slots.graceIds.includes(mapId) ? map.graceUntil : null,
     upgradedAt: map?.upgradedAt ?? null,
   };
 }
@@ -82,16 +85,21 @@ export const uploadRulesFrom = (mapPlan) =>
 export const loadUploadRules = async (mapId, now = new Date()) => uploadRulesFrom(await loadMapPlan(mapId, now));
 
 /**
- * A map moving to `toUserId`: when they have no free map slot it would be locked, so
- * it gets TRANSFER_GRACE_DAYS of grace (the date), else none (null). Once per map (17 Nov
- * 2026, the audit): a map that has had a grace period keeps the date it had, so passing a
- * map back and forth between two accounts with no free slot can't keep it unlocked for good.
+ * A map moving to a new owner, `inputs` their plan inputs (findPlanInputsForUser, read in the
+ * transfer's transaction) and `earlier` the map's grace date from an earlier transfer.
+ * Once per map (17 Nov 2026, the audit; across any chain of hand-overs and making it the main map
+ * since 2 Jan 2027): a map's grace date is its record and is never wiped, so it gets
+ * TRANSFER_GRACE_DAYS of grace only the first time it reaches an owner with no free map slot.
+ * When they have room it needs none, and none is started; a date it had stays on it (passing it
+ * through an owner with room would otherwise give it 60 fresh days the next time).
+ * -> `{ graceUntil, shownUntil }`: the date to keep on the map, and the one to tell the people
+ * handing it over (the admin's card, the log): only while the new owner needs it (2 Jan 2027, the
+ * browser test run's finding 41: a map handed back to an owner with room was said to need paying for)
  */
-export async function graceForNewOwner({ mapId, toUserId, now = new Date() }) {
-  const earlier = await findMapGraceUntil(mapId);
-  if (earlier) return earlier;
-  const inputs = await findPlanInputsForUser(toUserId, now);
+export function graceForNewOwner({ mapId, earlier = null, inputs, now = new Date() }) {
   const others = inputs.maps.filter((m) => m.id !== mapId);
   const { slots } = planStateFrom({ ...inputs, maps: others }, now);
-  return slots.canCreate ? null : new Date(now.getTime() + TRANSFER_GRACE_DAYS * DAY_MS);
+  if (slots.canCreate) return { graceUntil: earlier, shownUntil: null };
+  const graceUntil = earlier ?? new Date(now.getTime() + TRANSFER_GRACE_DAYS * DAY_MS);
+  return { graceUntil, shownUntil: graceUntil.getTime() > now.getTime() ? graceUntil : null };
 }

@@ -14,7 +14,8 @@ import { countedCountryCodes } from './ukNations.js';
 import { inWindow, proofPhotoCounts } from './challenges.js';
 import { CAPITAL_SUGGESTION_KM, capitalByKey, capitalCountKey, capitalPlace } from './capitals.js';
 import { ONE_SHOT_BY_KEY } from './constants/oneShots.js';
-import { homeOf, tripDays, tripDistanceKm, untrippedKm } from './travelStats.js';
+import { homeOf, tripDays } from './travelStats.js';
+import { travelJourneys } from './tripDistance.js';
 import { DAY_MS } from './time.js';
 import { distanceMeters } from './distance.js';
 
@@ -44,8 +45,12 @@ function countryItems(measure, rows, window) {
   const firstPhotoInDates = rows.firstPhotoInWindow ?? new Map();
   return codes.flatMap((code) => {
     const visit = visitOf.get(code);
-    // Marked by hand with no "First went" day: the day it was marked is all it has
-    const marked = visit && visit.source === 'MANUAL' && !visit.firstVisitedOn ? visit.createdAt : null;
+    // Marked by hand with no "First went" day: the day it was marked, only when that's all it has.
+    // A photo or a completed trip's stop dates it better (2 Jan 2027, the browser test run's
+    // finding 22: Slovenia, ticked in 2027 and on a trip in September 2024, counted in a 2027
+    // challenge from the day it was ticked)
+    const dated = firstPhoto.has(code) || stopsOf.has(code);
+    const marked = visit && visit.source === 'MANUAL' && !visit.firstVisitedOn && !dated ? visit.createdAt : null;
     const days = [firstPhoto.get(code), ...(stopsOf.get(code) ?? []), visit?.firstVisitedOn, marked];
     const ref = { kind: 'country', code };
     if (!window) return [{ key: code, at: earliest(days), amount: 1, proved: firstPhoto.has(code), ref }];
@@ -128,25 +133,34 @@ const flightItems = (rows, window) =>
 const tripRef = (trip) => ({ kind: 'trip', tripId: trip.id, name: trip.title });
 
 /**
- * Km travelled on completed trips, each on its last day (as the statistics: from home through
- * its stops and home again); all time, also home and back to each place no trip reached.
+ * The distance travelled, as every page counts it (utils/tripDistance.js; 2 Jan 2027, the user:
+ * "all stats should match and be correct"): each completed trip's legs that weren't flown, one
+ * item a trip on its last leg's day in the dates, backed by its photos; each flight on its day,
+ * backed by a boarding pass; and home and back to each place no trip or flight reached, on the day
+ * it was first visited (all time only when it has none).
  */
 function distanceItems(rows, window, positions) {
-  const trips = rows.trips ?? [];
-  const home = homeOf({ homeCountryCode: rows.map?.homeCountryCode ?? null, ownerId: rows.map?.ownerId ?? null, travellers: rows.travellers ?? [] });
-  const homePoint = home ? (positions.get(home) ?? null) : null;
-  const items = trips.flatMap((trip) => {
-    const at = trip.endDate ?? trip.startDate ?? null;
-    if (window && !inWindow(at, window)) return [];
-    const km = tripDistanceKm(trip, positions, homePoint);
-    return km > 0 ? [{ key: trip.id, at: at ? new Date(at) : null, amount: km, proved: trip.photos > 0, ref: tripRef(trip) }] : [];
-  });
-  if (!window) {
-    const visited = (rows.visits ?? []).filter((v) => COUNTED_VISIT_STATUSES.includes(v.status)).map((v) => v.countryCode);
-    const km = untrippedKm({ completedTrips: trips, visitedCodes: visited, positions, homeCountryCode: home });
-    if (km > 0) items.push({ key: 'untripped', at: null, amount: km, proved: false, ref: null });
+  const trips = new Map((rows.trips ?? []).map((trip) => [trip.id, trip]));
+  const flights = new Map((rows.flights ?? []).map((flight) => [flight.id, flight]));
+  const homeCountryCode = homeOf({ homeCountryCode: rows.map?.homeCountryCode ?? null, ownerId: rows.map?.ownerId ?? null, travellers: rows.travellers ?? [] });
+  const visits = (rows.visits ?? []).filter((v) => COUNTED_VISIT_STATUSES.includes(v.status));
+  const parts = travelJourneys({ trips: [...trips.values()], flights: [...flights.values()], visits, positions, homeCountryCode });
+  const items = new Map();
+  for (const part of parts) {
+    const at = part.day ? new Date(`${part.day}T00:00:00.000Z`) : null;
+    if (!part.km || (window && !inWindow(at, window))) continue;
+    if (part.kind === 'leg') {
+      const trip = trips.get(part.tripId);
+      const kept = items.get(part.tripId);
+      if (kept) {
+        kept.amount += part.km;
+        if (at && (!kept.at || at > kept.at)) kept.at = at;
+      } else items.set(part.tripId, { key: part.tripId, at, amount: part.km, proved: trip?.photos > 0, ref: trip ? tripRef(trip) : null });
+    } else if (part.kind === 'flight') {
+      items.set(part.key, { key: part.key, at, amount: part.km, proved: flights.get(part.key)?.source === 'BOARDING_PASS', ref: null });
+    } else items.set(part.key, { key: part.key, at, amount: part.km, proved: false, ref: null });
   }
-  return items;
+  return [...items.values()];
 }
 
 /** Days away on completed trips: a day each, a day two trips share once, backed by a trip's photos. */

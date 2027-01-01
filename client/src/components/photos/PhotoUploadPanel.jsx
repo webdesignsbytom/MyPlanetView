@@ -17,6 +17,8 @@ import { countryName } from '@/utils/map/countries';
 // Opened from a country (its ticket's camera), the country is that one, with no field to change
 // it (19 Dec 2026, the user's wish: the title already says where); photos whose own location is
 // elsewhere still go there. Opened from the photo album, the uploader asks.
+// `onShowUnplaced`: a photo's note's "Unplaced photos" opens the album's section of them (2 Jan
+// 2027, the browser test run's finding 16).
 function PhotoUploadPanel({
   mapId,
   trips = null,
@@ -28,6 +30,7 @@ function PhotoUploadPanel({
   isOwner = false,
   onUploaded,
   onBatchDone,
+  onShowUnplaced = null,
   onClose,
 }) {
   return (
@@ -45,6 +48,7 @@ function PhotoUploadPanel({
           isOwner={isOwner}
           onUploaded={onUploaded}
           onBatchDone={onBatchDone}
+          onShowUnplaced={onShowUnplaced}
         />
       )}
     </MapPanel>

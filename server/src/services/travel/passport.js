@@ -22,7 +22,7 @@ import {
 } from '../../domain/passport.js';
 import { findPassportPets } from '../../domain/pets.js';
 import { loadMapFacts } from './achievements.js';
-import { landmarkPlace, placeOnMap } from '../../utils/ukNations.js';
+import { countedCountryCodes, landmarkPlace, placeOnMap } from '../../utils/ukNations.js';
 import { loadMapPlan } from './plans.js';
 import { planOf } from '../../utils/constants/plans.js';
 import { earliestOf, passportPageOrder } from '../../utils/passportOrder.js';
@@ -33,7 +33,7 @@ import { homeOf, travelExtras } from '../../utils/travelStats.js';
 import { unMembersVisited } from '../../utils/unMembers.js';
 import { capitalCounts } from '../../utils/capitals.js';
 import { findCompletedTripsForStats } from '../../domain/maps.js';
-import { countMapFlights } from '../../domain/flights.js';
+import { findFlightsForDistance } from '../../domain/flights.js';
 import { placePositions } from '../../controllers/helpers/countries.js';
 
 /**
@@ -131,7 +131,7 @@ export async function travellingSinceByTraveller(mapId) {
  */
 export async function buildPassport(mapId, role) {
   const editor = canEdit(role);
-  const [map, travellers, pets, coOwnerIds, visits, covers, mapPlan, since, facts, completedTrips, positions, flights] = await Promise.all([
+  const [map, travellers, pets, coOwnerIds, visits, covers, mapPlan, since, facts, completedTrips, positions, flightRows] = await Promise.all([
     findPassportMap(mapId),
     findPassportTravellers(mapId),
     findPassportPets(mapId),
@@ -144,9 +144,11 @@ export async function buildPassport(mapId, role) {
     // The back page's travel stats (16 Dec 2026), counted as the map's statistics count them
     findCompletedTripsForStats(mapId),
     placePositions(),
-    countMapFlights(mapId),
+    // The flight log: counted, and its part of the distance (2 Jan 2027: one rule on every page)
+    findFlightsForDistance(mapId),
   ]);
   if (!map) return null;
+  const flights = flightRows.length;
 
   // The pages: every country marked visited or lived, plus any with a stamp
   const visitByCode = new Map(visits.map((v) => [v.countryCode, v]));
@@ -227,12 +229,16 @@ export async function buildPassport(mapId, role) {
     })
   );
 
-  // Regions (Bali, Tasmania) have their own visa page, but count only as their own total
+  // Regions (Bali, Tasmania) have their own visa page, but count only as their own total. The
+  // countries are counted as the map's statistics count them (2 Jan 2027, the browser test run:
+  // on a map split into the UK's nations, the UK marked before them was counted beside them, one
+  // country too many): each nation once, the UK only while none is marked (countedCountryCodes);
+  // every page stays
   const counted = [...facts.visited];
-  const countries = counted.filter((code) => !isSpecialPlace(code) && !isRegion(code));
+  const countries = countedCountryCodes(counted.filter((code) => !isSpecialPlace(code)), facts.splitUk);
   const homeCountryCode = homeOf({ homeCountryCode: map.homeCountryCode, ownerId: map.ownerId, travellers });
   // The days away and the distance, as the map's statistics count them (utils/mapStats.js)
-  const extras = travelExtras({ completedTrips, visitedCodes: counted, positions, homeCountryCode });
+  const extras = travelExtras({ completedTrips, visitedCodes: counted, positions, homeCountryCode, flights: flightRows });
   return {
     // The owner's plan picks the cover (Economy, Business, First Class), as it picks every rule
     map: {

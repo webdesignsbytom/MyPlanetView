@@ -16,12 +16,16 @@ const ALREADY = /imported already/i;
  * -> trip id; the scan's trips, utils/scan/scanTrips.js), else on none. `onProgress(progress)` after each;
  * `onSent({ code, key, thumb })` after each one uploaded (`thumb` its small copy, for the page's
  * preview of what went: 22 Dec 2026, the user's wish).
+ * Photos already on the map by their files (2 Jan 2027, the browser test run's finding 33; the
+ * page's check, utils/photos/duplicatePhotos.js): `skip` holds the scan keys of those the person
+ * chose to skip, counted as on the map already, and `hashOf` (scan key -> hash) gives each photo's
+ * hash for its upload.
  * Resolves the final progress: `{ stage: 'done', sent, total, already, full, failed,
  * failures, limitError }` (`full` counts the plan's left-outs too; `limitError` the last
  * refusal that named a plan's limit, for the upgrade dialog); rejects with an AbortError once
  * `signal` stops it.
  */
-export async function runScanUpload({ mapId, plan, tripOf = null, uploadRules = null, signal, onProgress, onSent, upload = uploadPhoto }) {
+export async function runScanUpload({ mapId, plan, tripOf = null, uploadRules = null, skip = null, hashOf = null, signal, onProgress, onSent, upload = uploadPhoto }) {
   const progress = {
     stage: 'photos',
     sent: 0,
@@ -52,6 +56,11 @@ export async function runScanUpload({ mapId, plan, tripOf = null, uploadRules = 
   outer: for (const row of plan) {
     for (const photo of row.send) {
       if (signal?.aborted) throw stopped();
+      if (skip?.has(photo.key)) {
+        progress.already += 1;
+        report();
+        continue;
+      }
       if (storageFull || fullPlaces.has(row.code)) {
         progress.full += 1;
         report();
@@ -59,7 +68,8 @@ export async function runScanUpload({ mapId, plan, tripOf = null, uploadRules = 
       }
       try {
         const tripId = tripOf?.get(photo.key) ?? null;
-        const done = await patiently(() => upload({ mapId, tripId, file: photo.file, countryCode: row.code, uploadRules, importedFrom: photo.key }));
+        const contentHash = hashOf ? (hashOf.get(photo.key) ?? null) : undefined;
+        const done = await patiently(() => upload({ mapId, tripId, file: photo.file, countryCode: row.code, uploadRules, importedFrom: photo.key, contentHash }));
         progress.sent += 1;
         onSent?.({ code: row.code, key: photo.key, thumb: done?.thumb ?? null });
       } catch (err) {

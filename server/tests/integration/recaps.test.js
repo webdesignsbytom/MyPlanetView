@@ -76,16 +76,20 @@ describe('year in travel', () => {
     expect(recap.years).toEqual(expect.arrayContaining([2025, 2024]));
     expect(recap.places).toEqual(['FR', 'GR', 'IT', 'JP', 'PE', 'PT']);
     expect(recap.countries).toBe(6);
-    // France too: its photo at the Eiffel Tower dated its first visit (22 Dec 2026)
-    expect(recap.newCountries).toEqual(['FR', 'JP']);
+    // France too: its photo at the Eiffel Tower dated its first visit (22 Dec 2026). Italy too:
+    // its completed Rome trip's stop now dates its first visit (2 Jan 2027, the browser test
+    // run's finding 22: trips and flights set "First went")
+    expect(recap.newCountries).toEqual(['FR', 'IT', 'JP']);
     expect(recap.photos).toBe(4);
     expect(recap.topCountries[0]).toEqual({ countryCode: 'JP', photos: 2 });
     expect(recap.trips.map((t) => t.title)).toEqual(['Rome']);
     // Each trip's countries and the day each place was first reached (22 Dec 2026, the year cover
     // share cards): a photo, a trip's first stop, a moment
     expect(recap.trips[0].countryCodes).toEqual(['IT']);
+    // France's first day is the Rome–Paris flight's landing, 5 Mar 2025, before its May photo
+    // (2 Jan 2027, the browser test run's finding 22: flights set "First went")
     expect(recap.firstReached).toEqual([
-      { countryCode: 'FR', on: '2025-05-02' },
+      { countryCode: 'FR', on: '2025-03-05' },
       { countryCode: 'GR', on: '2025-07-01' },
       { countryCode: 'IT', on: '2025-03-01' },
       { countryCode: 'JP', on: '2025-10-01' },
@@ -110,6 +114,9 @@ describe('year in travel', () => {
     // Rome to Milan (Malpensa), about 513 km (the trip's first stop, Italy alone, passed over: it has places there)
     expect(recap.tripDistanceKm).toBeGreaterThan(450);
     expect(recap.tripDistanceKm).toBeLessThan(540);
+    // The distance travelled, the statistics' rule kept to the year (2 Jan 2027): the flights and
+    // the leg not flown; the map has no home, so no legs from home and no places home and back
+    expect(recap.distanceKm).toBe(flown2025 + recap.tripDistanceKm);
   });
 
   it('a viewer never sees the hidden photo or moment', async () => {
@@ -127,7 +134,10 @@ describe('year in travel', () => {
   });
 
   it('another year has its own; an empty one is empty', async () => {
-    expect(data(await recapOf(owner, 2024)).recap).toMatchObject({ places: ['ES'], photos: 1, trips: [], flights: { count: 1, airports: 2, airlines: 0 }, oneShots: 1, tripDistanceKm: 0 });
+    const last = data(await recapOf(owner, 2024)).recap;
+    expect(last).toMatchObject({ places: ['ES'], photos: 1, trips: [], flights: { count: 1, airports: 2, airlines: 0 }, oneShots: 1, tripDistanceKm: 0 });
+    // Its one flight is its whole distance
+    expect(last.distanceKm).toBe(last.flights.distanceKm);
     expect(data(await recapOf(owner, 2001)).recap).toMatchObject({ places: [], photos: 0, countries: 0, flights: { count: 0, distanceKm: 0 }, oneShots: 0 });
   });
 

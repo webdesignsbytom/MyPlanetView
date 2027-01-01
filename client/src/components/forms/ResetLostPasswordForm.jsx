@@ -13,7 +13,7 @@ import FormField from '@/components/ui/FormField';
 import PasswordInput from '@/components/ui/PasswordInput';
 import FormAlert from '@/components/forms/FormAlert';
 // Regex
-import { PASSWORD_REGEX, PASSWORD_RULE } from '@/utils/regex/regex';
+import { PASSWORD_RULE, confirmPasswordProblem, passwordProblem } from '@/utils/regex/regex';
 
 function ResetLostPasswordForm() {
   const { resetPassword } = useAuth();
@@ -28,6 +28,9 @@ function ResetLostPasswordForm() {
   });
   const [inProgress, setInProgress] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
+  // The field the error is about, so it shows under that field only (2 Jan 2027, the browser test
+  // run's finding 2: the password's rule showed under its copy as well); null for the server's
+  const [errorField, setErrorField] = useState(null);
   const [successMsg, setSuccessMsg] = useState(null);
 
   const [redirectIn, setRedirectIn] = useState(5);
@@ -39,12 +42,7 @@ function ResetLostPasswordForm() {
 
   useEffect(() => {
     if (errorMsg) {
-      const msg = String(errorMsg).toLowerCase();
-
-      if (
-        (msg.includes('match') || msg.includes('confirm')) &&
-        confirmRef.current
-      ) {
+      if (errorField === 'confirmPassword' && confirmRef.current) {
         confirmRef.current.focus();
       } else if (passwordRef.current) {
         passwordRef.current.focus();
@@ -52,7 +50,7 @@ function ResetLostPasswordForm() {
         alertRef.current.focus();
       }
     }
-  }, [errorMsg]);
+  }, [errorMsg, errorField]);
 
   useEffect(() => {
     if (successMsg) {
@@ -79,29 +77,27 @@ function ResetLostPasswordForm() {
     setFormData((p) => ({ ...p, [name]: value }));
   };
 
+  // The rule the password breaks, then an empty or different copy, each in its own words
   const validate = () => {
     const { password, confirmPassword } = formData;
-
-    if (!PASSWORD_REGEX.test(password)) {
-      return PASSWORD_RULE;
-    }
-
-    if (password !== confirmPassword) {
-      return 'Passwords do not match. Please re-enter them.';
-    }
-
+    const passwordError = passwordProblem(password);
+    if (passwordError) return { field: 'password', message: passwordError };
+    const confirmError = confirmPasswordProblem(password, confirmPassword);
+    if (confirmError) return { field: 'confirmPassword', message: confirmError };
     return null;
   };
 
   const onSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg(null);
+    setErrorField(null);
     setSuccessMsg(null);
 
     const fieldError = validate();
 
     if (fieldError) {
-      setErrorMsg(fieldError);
+      setErrorField(fieldError.field);
+      setErrorMsg(fieldError.message);
       return;
     }
 
@@ -127,6 +123,9 @@ function ResetLostPasswordForm() {
     setInProgress(false);
   };
 
+  const passwordError = errorField === 'password' ? errorMsg : '';
+  const confirmError = errorField === 'confirmPassword' ? errorMsg : '';
+
   return (
     <form
       className='grid gap-y-4'
@@ -145,7 +144,7 @@ function ResetLostPasswordForm() {
         id='password'
         label='New password'
         hint={PASSWORD_RULE}
-        error={errorMsg ? String(errorMsg) : ''}
+        error={passwordError}
       >
         <PasswordInput
           refProp={passwordRef}
@@ -155,8 +154,8 @@ function ResetLostPasswordForm() {
           onChange={onChange}
           required
           autoComplete='new-password'
-          ariaInvalid={Boolean(errorMsg)}
-          ariaDescribedBy={errorMsg ? 'password-error' : 'password-hint'}
+          ariaInvalid={Boolean(passwordError)}
+          ariaDescribedBy={passwordError ? 'password-error' : 'password-hint'}
         />
       </FormField>
 
@@ -164,7 +163,7 @@ function ResetLostPasswordForm() {
         id='confirmPassword'
         label='Confirm new password'
         hint='Re-enter the same password.'
-        error={errorMsg ? String(errorMsg) : ''}
+        error={confirmError}
       >
         <PasswordInput
           refProp={confirmRef}
@@ -174,9 +173,9 @@ function ResetLostPasswordForm() {
           onChange={onChange}
           required
           autoComplete='new-password'
-          ariaInvalid={Boolean(errorMsg)}
+          ariaInvalid={Boolean(confirmError)}
           ariaDescribedBy={
-            errorMsg ? 'confirmPassword-error' : 'confirmPassword-hint'
+            confirmError ? 'confirmPassword-error' : 'confirmPassword-hint'
           }
         />
       </FormField>

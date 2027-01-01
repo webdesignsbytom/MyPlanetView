@@ -7,6 +7,8 @@ import PosterImage from '@/components/map/PosterImage';
 import EntryStamp from '@/components/passport/EntryStamp';
 // Utils
 import { postersFor } from '@/utils/map/posterData';
+import { recapSlideNumber } from '@/utils/recap/recap';
+import { yoursOr } from '@/utils/map/mapOwnerWords';
 // Styles
 import '@/styles/stubTicket.css';
 
@@ -34,7 +36,7 @@ const PhotoThumb = ({ photo }) => (
 );
 
 /** What a slide to come is called, in a few words, and its small picture, from the recap. */
-function slideRow(kind, recap) {
+function slideRow(kind, recap, whose = null) {
   const [first, second, third] = recap.highlights || [];
   if (kind === 'places') {
     const poster = recap.places.map((code) => postersFor(code)[0]).find(Boolean);
@@ -69,7 +71,7 @@ function slideRow(kind, recap) {
   if (kind === 'stats') {
     return {
       name: 'In numbers',
-      words: 'Your year at a glance',
+      words: `${yoursOr(whose)} year at a glance`,
       picture: (
         <Icon>
           <FaChartBar aria-hidden='true' />
@@ -85,7 +87,7 @@ function slideRow(kind, recap) {
     const photo = third || first;
     return { name: recap.trips.length ? 'The trips' : 'The moments', words: parts.join(' and '), picture: photo ? <PhotoThumb photo={photo} /> : <Icon><FaRoute aria-hidden='true' /></Icon> };
   }
-  return { name: 'Share your year', words: 'A picture of it to post', picture: <Icon><FaShareAlt aria-hidden='true' /></Icon> };
+  return { name: `Share ${yoursOr(whose, { lower: true })} year`, words: 'A picture of it to post', picture: <Icon><FaShareAlt aria-hidden='true' /></Icon> };
 }
 
 /**
@@ -96,20 +98,23 @@ function slideRow(kind, recap) {
  * without photos. On the right "Coming up": `slides` (recapSlides' kinds, the cover first) after
  * the cover, each with its own small picture and its number, a button to it (`onGo(index)`).
  * Under md, the list goes under the photo. The map's name has no quotes here (the user's word).
+ * `whose` (utils/map/mapOwnerWords.js): a viewer's cover is the owner's year, "Riley’s year in travel"
+ * (2 Jan 2027, the browser test run's finding 38); null, the map's own people's "Your".
  */
-function RecapCover({ recap, map, occasion = null, slides = [], onGo, onPlay = null, headingRef }) {
-  // Our advert isn't one of the year's slides to list
+function RecapCover({ recap, map, occasion = null, whose = null, slides = [], onGo, onPlay = null, headingRef }) {
+  // Our advert isn't one of the year's slides to list, nor counted in their numbers (2 Jan 2027, the
+  // browser test run's finding 28: the numbers skipped the advert's); `index` is still its place to go to
   const coming = slides
-    .map((kind, index) => ({ kind, index }))
+    .map((kind, index) => ({ kind, index, number: recapSlideNumber(slides, index) }))
     .slice(1)
-    .filter(({ kind }) => kind !== 'advert');
+    .filter(({ number }) => number !== null);
   const photo = recap.highlights?.[0] ?? null;
   const birthday = occasion?.kind === 'birthday' ? occasion : null;
   const inSlides = coming.length ? `, in ${SLIDE_WORDS[coming.length - 1] ?? count(coming.length)} ${word(coming.length, 'slide', 'slides')}` : '';
   const words = birthday
     ? `You’re ${birthday.age}! Here’s your year since your last birthday on ${map.name}${inSlides}.`
     : occasion?.kind === 'newYear'
-      ? `Here’s your ${recap.year} in travel on ${map.name}${inSlides}.`
+      ? `Here’s ${yoursOr(whose, { lower: true })} ${recap.year} in travel on ${map.name}${inSlides}.`
       : `Here’s ${recap.year} on ${map.name}${inSlides}.`;
 
   return (
@@ -117,7 +122,7 @@ function RecapCover({ recap, map, occasion = null, slides = [], onGo, onPlay = n
       <div className={`relative grid overflow-hidden rounded-sm ${photo ? 'aspect-[3/4] md:aspect-auto' : ''}`}>
         {photo ? <img src={photo.displayUrl || photo.thumbUrl} alt='' className='absolute inset-0 size-full object-cover' data-recap-cover-photo='' /> : null}
         <div className={`relative grid justify-items-center gap-3 px-4 text-center ${photo ? `content-end pb-6 pt-28 ${FADE}` : 'content-center py-6'}`}>
-          <p className={LABEL}>{occasion?.kind === 'newYear' ? 'Happy New Year!' : 'Your year in travel'}</p>
+          <p className={LABEL}>{occasion?.kind === 'newYear' ? 'Happy New Year!' : `${yoursOr(whose)} year in travel`}</p>
           <h3
             ref={headingRef}
             tabIndex={-1}
@@ -138,8 +143,8 @@ function RecapCover({ recap, map, occasion = null, slides = [], onGo, onPlay = n
         <section className='grid content-start gap-2' aria-label='Coming up'>
           <p className={LABEL}>Coming up</p>
           <ol className='grid gap-2' data-recap-coming-up=''>
-            {coming.map(({ kind, index }) => {
-              const row = slideRow(kind, recap);
+            {coming.map(({ kind, index, number }) => {
+              const row = slideRow(kind, recap, whose);
               // A slim ticket each (22 Dec 2026, the user's wish: "a tiny bit more of a ticket style"),
               // as the years' and Life's One Shots' chapters: a shade lighter pointed at, its slide's
               // number on a stub at the right behind a punched perforation
@@ -159,7 +164,7 @@ function RecapCover({ recap, map, occasion = null, slides = [], onGo, onPlay = n
                       <span className='text-xs text-atlas-muted'>{row.words}</span>
                     </span>
                     <span aria-hidden='true' className='grid place-items-center border-l-2 border-dashed border-atlas-gold-muted font-travel text-lg text-atlas-gold'>
-                      {index + 1}
+                      {number}
                     </span>
                   </button>
                   {/* The perforation's punched ends, showing the slide's navy */}

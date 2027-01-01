@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import Slideshow from '@/components/slideshow/Slideshow';
 import useSlideshowPhotos from '@/hooks/useSlideshowPhotos';
 import useSlideshowMoments from '@/hooks/useSlideshowMoments';
@@ -553,5 +553,131 @@ describe('Slideshow', () => {
       delete document.exitFullscreen;
       delete HTMLElement.prototype.requestFullscreen;
     }
+  });
+
+  // 2 Jan 2027, the browser test run's finding 29 (one Escape left full screen and closed the show
+  // too); the user: "closing the slideshow full screen should not exit the apps full screen mode"
+  describe('Escape and full screen', () => {
+    let full;
+    let exitFullscreen;
+    let requestFullscreen;
+    const dialog = () => document.querySelector('[role="dialog"]');
+    const escape = (init = {}) => fireEvent.keyDown(dialog(), { key: 'Escape', ...init });
+    const changed = () =>
+      act(() => {
+        document.dispatchEvent(new Event('fullscreenchange'));
+      });
+    // Chrome's Keyboard Lock: the page gets a short Escape press while it's full screen
+    const withKeyboardLock = () => {
+      const keyboard = { lock: vi.fn(() => Promise.resolve()), unlock: vi.fn() };
+      Object.defineProperty(navigator, 'keyboard', { value: keyboard, configurable: true });
+      return keyboard;
+    };
+    const keptYet = () => act(async () => {});
+
+    beforeEach(() => {
+      full = null;
+      exitFullscreen = vi.fn(() => Promise.resolve());
+      requestFullscreen = vi.fn(function request() {
+        full = this;
+        return Promise.resolve();
+      });
+      Object.defineProperty(document, 'fullscreenEnabled', { value: true, configurable: true });
+      Object.defineProperty(document, 'fullscreenElement', { get: () => full, configurable: true });
+      document.exitFullscreen = exitFullscreen;
+      HTMLElement.prototype.requestFullscreen = requestFullscreen;
+    });
+    afterEach(() => {
+      delete document.fullscreenEnabled;
+      delete document.fullscreenElement;
+      delete document.exitFullscreen;
+      delete HTMLElement.prototype.requestFullscreen;
+      delete navigator.keyboard;
+    });
+
+    it('keeps the page’s own full screen when it closes, by its stamp or by Escape, keeping Escape from the browser', async () => {
+      const keyboard = withKeyboardLock();
+      full = document.documentElement;
+      const first = open();
+      await keptYet();
+      expect(keyboard.lock).toHaveBeenCalledWith(['Escape']);
+      escape();
+      fireEvent.keyUp(dialog(), { key: 'Escape' });
+      expect(first.onClose).toHaveBeenCalledTimes(1);
+      first.onClose.mockClear();
+      fireEvent.click(screen.getByLabelText('Close the slideshow'));
+      expect(first.onClose).toHaveBeenCalledTimes(1);
+      cleanup();
+      expect(exitFullscreen).not.toHaveBeenCalled();
+      expect(requestFullscreen).not.toHaveBeenCalled();
+      // The key goes back to the browser with the show
+      expect(keyboard.unlock).toHaveBeenCalled();
+    });
+
+    it('over a full-screen page, the first Escape stops it filling the screen and the next closes it', async () => {
+      withKeyboardLock();
+      full = document.documentElement;
+      const { onClose } = open();
+      await keptYet();
+      fireEvent.click(screen.getByLabelText('Full screen'));
+      expect(dialog().hasAttribute('data-fills-screen')).toBe(true);
+      escape();
+      expect(dialog().hasAttribute('data-fills-screen')).toBe(false);
+      expect(onClose).not.toHaveBeenCalled();
+      // Held down (the browser's "hold Esc to leave full screen"): nothing closes
+      escape({ repeat: true });
+      expect(onClose).not.toHaveBeenCalled();
+      fireEvent.keyUp(dialog(), { key: 'Escape' });
+      escape();
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(exitFullscreen).not.toHaveBeenCalled();
+      expect(requestFullscreen).not.toHaveBeenCalled();
+    });
+
+    it('where Escape can’t be kept, a press the browser takes to leave the page’s full screen only does that', () => {
+      full = document.documentElement;
+      const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+      const { onClose } = open();
+      fireEvent.click(screen.getByLabelText('Full screen'));
+      // The browser leaves full screen on the press, telling the page before or after the change
+      escape();
+      expect(onClose).not.toHaveBeenCalled();
+      full = null;
+      changed();
+      escape();
+      expect(onClose).not.toHaveBeenCalled();
+      expect(dialog().hasAttribute('data-fills-screen')).toBe(false);
+      // A press of its own later closes it
+      now.mockReturnValue(1_002_000);
+      escape();
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(exitFullscreen).not.toHaveBeenCalled();
+    });
+
+    it('an Escape leaving the show’s own full screen leaves it open, and the show going leaves only its own full screen', () => {
+      const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+      const { onClose } = open();
+      fireEvent.click(screen.getByLabelText('Full screen'));
+      expect(requestFullscreen).toHaveBeenCalledTimes(1);
+      changed();
+      expect(screen.getByLabelText('Leave full screen')).toBeTruthy();
+      // The browser's press: the show stays, and the show doesn't leave full screen itself
+      escape();
+      expect(onClose).not.toHaveBeenCalled();
+      expect(exitFullscreen).not.toHaveBeenCalled();
+      full = null;
+      changed();
+      escape();
+      expect(onClose).not.toHaveBeenCalled();
+      now.mockReturnValue(1_002_000);
+      escape();
+      expect(onClose).toHaveBeenCalledTimes(1);
+
+      // In its own full screen again, closed: it leaves that (the page wasn't full screen)
+      fireEvent.click(screen.getByLabelText('Full screen'));
+      changed();
+      cleanup();
+      expect(exitFullscreen).toHaveBeenCalledTimes(1);
+    });
   });
 });

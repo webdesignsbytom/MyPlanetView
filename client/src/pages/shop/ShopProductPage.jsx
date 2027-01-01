@@ -18,6 +18,7 @@ import AppPageHead from '@/components/utils/AppPageHead';
 import AppPageShell from '@/components/common/AppPageShell';
 import PaperCard from '@/components/common/PaperCard';
 import InlineAlert from '@/components/common/InlineAlert';
+import PageNote from '@/components/common/PageNote';
 import PageLoading from '@/components/common/PageLoading';
 import ShopBuyCard from '@/components/shop/ShopBuyCard';
 import ShopChoices from '@/components/shop/ShopChoices';
@@ -203,9 +204,7 @@ function ShopProductPage() {
           </ol>
         </nav>
         {params.get('cancelled') === '1' ? (
-          <p role='status' className='ticket-edge bg-paper-cream px-6 py-4'>
-            No payment was taken. Choose your photo again to carry on.
-          </p>
+          <PageNote role='status'>No payment was taken. Choose your photo again to carry on.</PageNote>
         ) : null}
         <InlineAlert>{catalogueError}</InlineAlert>
         {!loaded ? (

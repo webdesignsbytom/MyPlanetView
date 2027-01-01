@@ -53,6 +53,8 @@ export const GOALS_CLOSED_KEY = 'mpv:goalsClosed';
  * and what earned it, one traveller's from their trips while their badges show.
  * `onShareBadge(badge)`: its "Share a picture" (9 Dec 2026, the user's wish), the badge's sticker
  * or the medal as a share card; like `onShareCollection`, only on the map's own badges.
+ * `whose` (utils/map/mapOwnerWords.js): a visitor's badges are worded as the owner's, "Riley’s first
+ * country visited or lived in" (2 Jan 2027, the browser test run's finding 38); null, "your".
  */
 function BadgesGoalsPanel({
   achievements,
@@ -61,6 +63,7 @@ function BadgesGoalsPanel({
   wantToGo = [],
   mapId = null,
   shareCode = null,
+  whose = null,
   perPerson = false,
   onShareCollection = null,
   onShareBadge = null,
@@ -167,6 +170,7 @@ function BadgesGoalsPanel({
       {badges ? (
         <BadgeSuitcase
           badges={shownBadges}
+          whose={whose}
           note={person ? `From the completed trips ${person.name} was on.` : null}
           onShareCollection={person ? null : onShareCollection}
           onOpenBadge={mapId || shareCode ? setOpenBadge : null}
@@ -182,6 +186,7 @@ function BadgesGoalsPanel({
                 badge={openBadge}
                 where={shareCode ? { shareCode } : { mapId }}
                 traveller={person ? { id: person.id, name: person.name } : null}
+                whose={whose}
                 // The card closes as the picture's dialog opens, which would sit under it
                 onShare={
                   onShareBadge && !person

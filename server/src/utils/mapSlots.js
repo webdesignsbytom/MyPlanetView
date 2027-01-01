@@ -39,9 +39,26 @@ const byQueue = (a, b) =>
  * `tiers` maps each id to PLAN, ECONOMY or LOCKED; `activeIds` are the ones not locked;
  * `slots` is INCLUDED_MAPS plus every extra map (the maps on the plan); `used` counts the
  * maps on the plan (grace ones too); a new map fits (`canCreate`) while fewer than
- * `slots + FREE_ECONOMY_MAPS` maps are active.
+ * `slots + FREE_ECONOMY_MAPS` maps are active. `graceIds` are the maps their grace period keeps
+ * on the plan (graceIdsFrom): the only ones whose grace date is shown.
  */
 const wholeCount = (value) => Math.max(0, Math.floor(Number(value) || 0));
+
+/**
+ * Which maps in a transfer's grace would be locked once every grace period is over: the ones to
+ * tell they'll need paying for (docs/API.md "Map limits"). A map's grace date is its record and
+ * stays on it (once per map, whoever holds it), so a map can be in grace with room for it anyway:
+ * the main map, one handed back to an owner with a free slot, or one whose slot freed up later.
+ * Those are on the plan, and saying they'll need paying for was wrong (2 Jan 2027, the browser
+ * test run's findings 41 and 42). Worked out as things will stand when the last grace ends.
+ */
+function graceIdsFrom({ maps, extraMapsPaid, extraMapsGiven, now }) {
+  const graced = maps.filter((m) => !m.isDefault && inGrace(m, now));
+  if (!graced.length) return [];
+  const lastEnd = new Date(Math.max(...graced.map((m) => time(m.graceUntil))));
+  const after = mapSlots({ maps, extraMapsPaid, extraMapsGiven, now: lastEnd });
+  return graced.filter((m) => after.tiers[m.id] === MAP_TIERS.LOCKED).map((m) => m.id);
+}
 
 export function mapSlots({ maps = [], extraMapsPaid = 0, extraMapsGiven = 0, now = new Date() } = {}) {
   const extra = wholeCount(extraMapsPaid) + wholeCount(extraMapsGiven);
@@ -69,8 +86,25 @@ export function mapSlots({ maps = [], extraMapsPaid = 0, extraMapsGiven = 0, now
     freeEconomyMaps: FREE_ECONOMY_MAPS,
     used: onPlan.size,
     canCreate: onPlan.size + onEconomy.size < slots + FREE_ECONOMY_MAPS,
+    graceIds: graceIdsFrom({ maps, extraMapsPaid, extraMapsGiven, now }),
   };
 }
 
 /** Is this map locked among its owner's maps? */
 export const isMapLocked = (mapId, slots) => slots.lockedIds.includes(mapId);
+
+/**
+ * Which of an owner's maps becomes their main map when the main one has gone to someone else
+ * and they still own others (2 Jan 2027, the browser test run's finding 41: a blank "My map" was
+ * made instead, which took one of the 3 free slots, so the map handed back later was a 4th map
+ * with a grace period). It's the first map in the plan's queue (byQueue): one the owner chose to
+ * keep on their plan, else their own maps oldest first, then maps that came by transfer. That's
+ * the map the plan gives its first slot to anyway, so the same maps stay on the plan. A map still
+ * in a transfer's grace comes last: it's on the plan already, and as the main map it would take
+ * a slot from another. `maps`: the owner's live maps, as mapSlots takes them.
+ * -> the map, or null when they own no other
+ */
+export function nextMainMap(maps = [], now = new Date()) {
+  const candidates = maps.filter((m) => !m.isDefault).sort(byQueue);
+  return candidates.find((m) => !inGrace(m, now)) ?? candidates[0] ?? null;
+}

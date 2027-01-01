@@ -1,7 +1,12 @@
 // The photo album's views and folders (src/utils/photos/photoFolders.js; docs/API.md "Photo folders").
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  ALBUM_VIEWS,
+  ALBUM_VIEW_IDS,
   ALBUM_VIEW_KEY,
+  UNPLACED_TITLE,
+  UNPLACED_VIEW,
+  albumViewChoices,
   countryFolders,
   countryTripFolders,
   folderFilters,
@@ -105,9 +110,26 @@ describe('countryFolders', () => {
     expect(countryFolders(groups).map((f) => [f.key, f.title, f.line])).toEqual([
       ['FR', 'France', '1 photo · 2019'],
       ['VN', 'Vietnam', '11 photos · 2012 to 2020'],
-      ['unplaced', 'No country yet', '1 photo'],
+      // One name for them everywhere (2 Jan 2027, the browser test run's finding 16)
+      ['unplaced', 'Unplaced photos', '1 photo'],
     ]);
     expect(countryFolders(null)).toEqual([]);
+  });
+});
+
+// 2 Jan 2027, the browser test run's finding 16 (the user: "add a section on the album for unplaced")
+describe('albumViewChoices', () => {
+  const ids = (choices) => choices.map((choice) => choice.id);
+  it('adds "Unplaced photos" with its count, last, while there are some', () => {
+    const choices = albumViewChoices(1234);
+    expect(ids(choices)).toEqual([...ALBUM_VIEW_IDS, UNPLACED_VIEW]);
+    expect(choices.at(-1)).toEqual({ id: 'unplaced', label: 'Unplaced photos (1,234)' });
+    expect(UNPLACED_TITLE).toBe('Unplaced photos');
+  });
+  it('leaves it out with none, unless it’s the view showing (its count not known yet)', () => {
+    expect(albumViewChoices(0)).toBe(ALBUM_VIEWS);
+    expect(albumViewChoices(null, 'added')).toBe(ALBUM_VIEWS);
+    expect(albumViewChoices(null, UNPLACED_VIEW).at(-1)).toEqual({ id: 'unplaced', label: 'Unplaced photos' });
   });
 });
 
@@ -173,5 +195,10 @@ describe('the view kept for the visit', () => {
     expect(keptAlbumView()).toBe('tags');
     sessionStorage.setItem(ALBUM_VIEW_KEY, 'nonsense');
     expect(keptAlbumView()).toBe('added');
+  });
+  // The upload's note opens the album on it (2 Jan 2027, the browser test run's finding 16)
+  it('keeps the unplaced photos’ section too', () => {
+    keepAlbumView(UNPLACED_VIEW);
+    expect(keptAlbumView()).toBe('unplaced');
   });
 });

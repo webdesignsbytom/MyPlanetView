@@ -67,13 +67,18 @@ export function parseImportedTrips(body) {
       const leave = parseDateOnly(stop.leaveOn ?? null);
       if (!arrive.ok || !leave.ok) return { error: 'invalidImport' };
       const [arriveOn, leaveOn] = ordered(arrive.value, leave.value);
+      // The step's spot, kept on the stop (2 Jan 2027, the user: "yes keep the exact spot for
+      // imported stops"): both or neither, as the column's CHECK wants
+      const latitude = coordinate(stop.latitude, 90);
+      const longitude = coordinate(stop.longitude, 180);
+      const spot = latitude !== null && longitude !== null;
       stops.push({
         countryCode: stop.countryCode.toUpperCase(),
         placeName: sanitizeText(stop.placeName, { maxLength: TITLE_MAX }) || null,
         arriveOn,
         leaveOn,
-        latitude: coordinate(stop.latitude, 90),
-        longitude: coordinate(stop.longitude, 180),
+        latitude: spot ? latitude : null,
+        longitude: spot ? longitude : null,
       });
     }
     trips.push({ key: key.value, title, status: raw.status, startDate, endDate, stops });

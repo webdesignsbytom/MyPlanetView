@@ -2,7 +2,9 @@ import { prisma } from '../prisma.js';
 import { canEdit, mapRoleFor, tripRoleFor } from '../utils/access.js';
 import { countPerParent, countPhotosPer } from './counts.js';
 import { LIVE_MAP, MAP_LINKS_OPEN, createMissingVisits } from './maps.js';
+import { refreshFirstVisitsInDB } from './firstVisits.js';
 import { placeOnMap } from '../utils/ukNations.js';
+import { stopDay } from '../utils/firstVisits.js';
 
 // Trips, stops, trip travellers, trip members
 
@@ -154,6 +156,9 @@ export const findTripDetail = async (tripId) => {
         landmarkId: true,
         landmark: { select: { name: true } },
         placeName: true,
+        // The exact spot (an imported step's, 2 Jan 2027): sent to editors only (tripDetailView)
+        latitude: true,
+        longitude: true,
         arriveOn: true,
         leaveOn: true,
         notes: true,
@@ -192,60 +197,106 @@ export const createTripInDB = ({ travellerIds = [], ...data }) =>
 
 const TRIP_UPDATE_SELECT = { id: true, mapId: true, status: true };
 
-/** A trip's stops' countries, each once (in `db`). */
-const stopCountries = async (db, tripId) =>
-  (await db.tripStop.findMany({ where: { tripId }, select: { countryCode: true }, distinct: ['countryCode'] })).map(
-    (s) => s.countryCode
-  );
+/** A trip's stops, with what dates them (in `db`). */
+const tripStops = (db, tripId) => db.tripStop.findMany({ where: { tripId }, select: { countryCode: true, arriveOn: true } });
+
+// Stops' `{ code, day }`s for "First went": each one's arrival, else the trip's start (utils/firstVisits.js)
+const stopDays = (trip, stops) => stops.map((stop) => ({ code: stop.countryCode, day: stopDay(stop, trip) }));
+
+// The trip's row, locked (FOR NO KEY UPDATE, which also waits for addTripToMapInDB's FOR SHARE)
+const lockTrip = async (tx, tripId) =>
+  (await tx.$queryRaw`SELECT "mapId", "status"::text AS "status", "startDate" FROM "trip" WHERE "id" = ${tripId} FOR NO KEY UPDATE`)[0] ?? null;
 
 /**
  * A completed trip's countries count as visited on its own map and on every map it was
- * added to (group trips), in `tx`. `mapId` is the trip's own map.
+ * added to (group trips), in `tx`, and their "First went" days follow its stops (markTripVisits).
+ * `mapId` is the trip's own map.
  */
-async function markVisitedOnTripMaps(tx, { tripId, mapId }, countryCodes) {
-  if (!countryCodes.length) return;
+async function markVisitedOnTripMaps(tx, { tripId, mapId }, change) {
+  if (!change.mark?.length && !change.added?.length && !change.gone?.length) return;
   const links = await tx.tripMap.findMany({ where: { tripId }, select: { mapId: true } });
-  await markTripVisits(tx, [mapId, ...links.map((l) => l.mapId)], countryCodes);
+  await markTripVisits(tx, [mapId, ...links.map((l) => l.mapId)], change);
 }
 
 /**
- * TRIP visits for `countryCodes` on each of `mapIds`, as each map keeps places: a stop in a
- * UK nation is the UK on a map that doesn't split it (utils/ukNations.js), in `tx`.
+ * On each of `mapIds`, in `tx`: TRIP visits for the countries in `mark`, as each map keeps places
+ * (a stop in a UK nation is the UK on a map that doesn't split it, utils/ukNations.js); then each
+ * visit's "First went" day follows the stops' days just given (`added`) and taken away or moved
+ * (`gone`), `[{ code, day }]` (2 Jan 2027, the browser test run's finding 22: a completed trip never
+ * dated its countries; domain/firstVisits.js).
  */
-async function markTripVisits(tx, mapIds, countryCodes) {
+async function markTripVisits(tx, mapIds, { mark = [], added = [], gone = [] }) {
   const maps = await tx.travelMap.findMany({ where: { id: { in: mapIds } }, select: { id: true, splitUk: true } });
   for (const map of maps) {
-    await createMissingVisits(map.id, [...new Set(countryCodes.map((code) => placeOnMap(code, map.splitUk)))], 'TRIP', tx);
+    if (mark.length) await createMissingVisits(map.id, [...new Set(mark.map((code) => placeOnMap(code, map.splitUk)))], 'TRIP', tx);
+    await refreshFirstVisitsInDB(tx, map, { added, gone });
   }
 }
 
+const sameDay = (a, b) => (a ? new Date(a).getTime() : null) === (b ? new Date(b).getTime() : null);
+
 /**
  * Change a trip. `markVisited` (the trip is being completed): its stops' countries
- * count as visited on its map and the maps it was added to, in the same transaction.
+ * count as visited on its map and the maps it was added to, in the same transaction. A change of
+ * status or start moves the days its stops give "First went" there (completed, its stops date
+ * their countries; no longer completed, they don't).
  */
 export const updateTripInDB = (tripId, data, { markVisited = false } = {}) => {
-  if (!markVisited) return prisma.trip.update({ where: { id: tripId }, data, select: TRIP_UPDATE_SELECT });
+  if (!markVisited && data.status === undefined && data.startDate === undefined) {
+    return prisma.trip.update({ where: { id: tripId }, data, select: TRIP_UPDATE_SELECT });
+  }
   return prisma.$transaction(async (tx) => {
-    // The update locks the trip's row, so a link being added at the same time waits for
-    // this, then sees the trip completed (addTripToMapInDB)
+    // Locked first, so a link being added at the same time waits for this, then sees the trip
+    // as it now is (addTripToMapInDB), and a stop added meanwhile is seen here or sees this
+    const before = await lockTrip(tx, tripId);
+    const stops = await tripStops(tx, tripId);
     const trip = await tx.trip.update({ where: { id: tripId }, data, select: TRIP_UPDATE_SELECT });
-    await markVisitedOnTripMaps(tx, { tripId, mapId: trip.mapId }, await stopCountries(tx, tripId));
+    const wasDone = before?.status === 'COMPLETED';
+    const isDone = trip.status === 'COMPLETED';
+    const startDate = data.startDate !== undefined ? data.startDate : before?.startDate ?? null;
+    // Still completed: only the stops dated by the trip's start move, and only when it moved
+    const moved = wasDone && isDone ? (sameDay(startDate, before.startDate) ? [] : stops.filter((stop) => !stop.arriveOn)) : stops;
+    await markVisitedOnTripMaps(tx, { tripId, mapId: trip.mapId }, {
+      mark: markVisited ? stops.map((stop) => stop.countryCode) : [],
+      added: isDone ? stopDays({ startDate }, moved) : [],
+      gone: wasDone ? stopDays(before, moved) : [],
+    });
     return trip;
   });
 };
 
 /**
- * A stop's country on a completed trip counts as visited on the trip's maps (in `tx`). The
- * trip's row is locked first (FOR NO KEY UPDATE, which also waits for addTripToMapInDB's FOR
- * SHARE): a completion or a new link at the same moment either sees this stop or is seen by
- * it, so no map misses the country (19 Nov 2026, the audit).
+ * A stop's country on a completed trip counts as visited on the trip's maps (in `tx`; `marks`,
+ * when its country is new), and its day dates "First went" there: `after` the stop as it now is,
+ * `before` as it was (a stop moved or deleted). The trip's row is locked first (FOR NO KEY UPDATE,
+ * which also waits for addTripToMapInDB's FOR SHARE): a completion or a new link at the same
+ * moment either sees this stop or is seen by it, so no map misses the country (19 Nov 2026, the
+ * audit).
  */
-async function markStopVisited(tx, tripId, countryCode) {
-  const [trip] = await tx.$queryRaw`SELECT "mapId", "status"::text AS "status" FROM "trip" WHERE "id" = ${tripId} FOR NO KEY UPDATE`;
-  if (trip?.status === 'COMPLETED') await markVisitedOnTripMaps(tx, { tripId, mapId: trip.mapId }, [countryCode]);
+async function markStopVisited(tx, tripId, { marks = false, before = null, after = null }) {
+  const trip = await lockTrip(tx, tripId);
+  if (trip?.status !== 'COMPLETED') return;
+  await markVisitedOnTripMaps(tx, { tripId, mapId: trip.mapId }, {
+    mark: marks && after ? [after.countryCode] : [],
+    added: after ? stopDays(trip, [after]) : [],
+    gone: before ? stopDays(trip, [before]) : [],
+  });
 }
 
-export const deleteTripInDB = (tripId) => prisma.trip.delete({ where: { id: tripId } });
+/**
+ * Delete a trip (its stops go with it). A completed one's stops no longer date "First went" on
+ * its maps: a visit dated by one takes the earliest day the map still has (2 Jan 2027, finding 22).
+ * One transaction.
+ */
+export const deleteTripInDB = (tripId) =>
+  prisma.$transaction(async (tx) => {
+    const trip = await lockTrip(tx, tripId);
+    const done = trip?.status === 'COMPLETED';
+    const stops = done ? await tripStops(tx, tripId) : [];
+    const links = done ? await tx.tripMap.findMany({ where: { tripId }, select: { mapId: true } }) : [];
+    await tx.trip.delete({ where: { id: tripId } });
+    if (stops.length) await markTripVisits(tx, [trip.mapId, ...links.map((l) => l.mapId)], { gone: stopDays(trip, stops) });
+  });
 
 export const setTripTravellersInDB = (tripId, travellerIds) =>
   prisma.$transaction([
@@ -278,7 +329,7 @@ export const findStopIds = async (tripId) =>
 
 /**
  * Added after the current last stop. On a completed trip its country counts as
- * visited on the map. One transaction.
+ * visited on the map, and its day dates "First went" there. One transaction.
  */
 export const createStopInDB = (data) =>
   prisma.$transaction(async (tx) => {
@@ -287,19 +338,30 @@ export const createStopInDB = (data) =>
       data: { ...data, position: (last._max.position ?? -1) + 1 },
       select: STOP_SELECT,
     });
-    await markStopVisited(tx, data.tripId, stop.countryCode);
+    await markStopVisited(tx, data.tripId, { marks: true, after: stop });
     return stop;
   });
 
-/** A changed country on a completed trip counts as visited, as for a new stop. One transaction. */
+/**
+ * A changed country on a completed trip counts as visited, as for a new stop; a changed country
+ * or arrival moves the day it gives "First went" (2 Jan 2027, finding 22). One transaction.
+ */
 export const updateStopInDB = (tripId, stopId, data) =>
   prisma.$transaction(async (tx) => {
+    const moves = data.countryCode !== undefined || data.arriveOn !== undefined;
+    const before = moves ? await tx.tripStop.findUnique({ where: { id: stopId }, select: { countryCode: true, arriveOn: true } }) : null;
     const stop = await tx.tripStop.update({ where: { id: stopId }, data, select: STOP_SELECT });
-    if (data.countryCode) await markStopVisited(tx, tripId, data.countryCode);
+    if (moves) await markStopVisited(tx, tripId, { marks: Boolean(data.countryCode), before, after: stop });
     return stop;
   });
 
-export const deleteStopInDB = (stopId) => prisma.tripStop.delete({ where: { id: stopId } });
+/** On a completed trip, the stop's day no longer dates "First went" (finding 22). One transaction. */
+export const deleteStopInDB = (tripId, stopId) =>
+  prisma.$transaction(async (tx) => {
+    const stop = await tx.tripStop.delete({ where: { id: stopId }, select: { countryCode: true, arriveOn: true } });
+    await markStopVisited(tx, tripId, { before: stop });
+    return stop;
+  });
 
 export const reorderStopsInDB = (stopIds) =>
   prisma.$transaction(
@@ -348,11 +410,15 @@ export const deleteTripMember = async (tripId, userId) => {
  */
 export const addTripToMapInDB = ({ tripId, mapId, addedById }) =>
   prisma.$transaction(async (tx) => {
-    const [trip] = await tx.$queryRaw`SELECT "status"::text AS "status" FROM "trip" WHERE "id" = ${tripId} FOR SHARE`;
+    const [trip] = await tx.$queryRaw`SELECT "status"::text AS "status", "startDate" FROM "trip" WHERE "id" = ${tripId} FOR SHARE`;
     if (!trip) return { created: false };
     const { count } = await tx.tripMap.createMany({ data: [{ tripId, mapId, addedById }], skipDuplicates: true });
     if (!count) return { created: false };
-    if (trip.status === 'COMPLETED') await markTripVisits(tx, [mapId], await stopCountries(tx, tripId));
+    if (trip.status === 'COMPLETED') {
+      // Its stops date "First went" there too (2 Jan 2027, finding 22)
+      const stops = await tripStops(tx, tripId);
+      await markTripVisits(tx, [mapId], { mark: stops.map((stop) => stop.countryCode), added: stopDays(trip, stops) });
+    }
     return { created: true };
   });
 

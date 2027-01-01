@@ -50,9 +50,10 @@ export function StickerFace({ badge, earned, index = 0, large = false, className
  * earned it, or no day when that trip had no dates ("Earned").
  * `onOpen(badge)` (27 Nov 2026, the user's wish): an earned sticker is a button opening its own
  * card, the badge and what earned it (BadgeStoryDialog).
+ * `whose`: a visitor's description names the owner (badgeWords; 2 Jan 2027, finding 38).
  */
-function BadgeSticker({ badge, index = 0, onOpen = null }) {
-  const words = badgeWords(badge.key);
+function BadgeSticker({ badge, index = 0, whose = null, onOpen = null }) {
+  const words = badgeWords(badge.key, { whose });
   const earned = Boolean(badge.earnedAt) || Boolean(badge.earned);
   const content = (
     <>

@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import TripMyMaps from '@/components/trips/TripMyMaps';
 import { addTripToMap, getTrip, removeTripFromMap } from '@/api/travelApi';
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
+import { clearPanelCache, recall, remember } from '@/utils/data/panelCache';
 
 vi.mock('@/api/travelApi', () => ({ addTripToMap: vi.fn(), getTrip: vi.fn(), removeTripFromMap: vi.fn() }));
 vi.mock('@/utils/map/mapListCache', () => ({ myMaps: { peek: vi.fn(), load: vi.fn() }, forgetMapLists: vi.fn() }));
@@ -26,6 +27,7 @@ const show = (props = {}) => {
 describe('TripMyMaps', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearPanelCache();
     myMaps.peek.mockReturnValue(null);
     myMaps.load.mockResolvedValue(MAPS);
   });
@@ -83,6 +85,30 @@ describe('TripMyMaps', () => {
     expect(onTripChange).toHaveBeenCalledWith(updated);
     // The list closes
     expect(screen.getByText('Add to my map').getAttribute('aria-expanded')).toBe('false');
+  });
+
+  // 1 Jan 2027, the browser test run's finding 31: a map's page showed what it had kept from before
+  it('adding or taking it off drops what the map page kept of that map, the others staying', async () => {
+    const album = (mapId) => `photos:${JSON.stringify([mapId, null, null, null, false, 30, true])}`;
+    remember('mapTrips:mine', []);
+    remember(album('mine'), { photos: [], nextCursor: null, total: 0 });
+    remember('mapTrips:work', []);
+    addTripToMap.mockResolvedValue({ trip: { ...TRIP, onMyMaps: [{ mapId: 'mine', name: 'Charlie & Alex', canRemove: true }] } });
+    const { unmount } = show();
+    fireEvent.click(screen.getByText('Add to my map'));
+    fireEvent.click(await screen.findByLabelText('Add to Charlie & Alex'));
+    await waitFor(() => expect(recall('mapTrips:mine')).toBeNull());
+    expect(recall(album('mine'))).toBeNull();
+    expect(recall('mapTrips:work')).toEqual([]);
+    unmount();
+
+    remember('mapTrips:mine', [{ id: 'stag' }]);
+    removeTripFromMap.mockResolvedValue({});
+    getTrip.mockResolvedValue({ trip: TRIP });
+    show({ trip: { ...TRIP, onMyMaps: [{ mapId: 'mine', name: 'Charlie & Alex', canRemove: true }] } });
+    fireEvent.click(screen.getByLabelText('Take it off Charlie & Alex'));
+    await waitFor(() => expect(recall('mapTrips:mine')).toBeNull());
+    expect(recall('mapTrips:work')).toEqual([]);
   });
 
   it('says a completed trip’s countries are marked at once', async () => {

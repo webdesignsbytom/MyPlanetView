@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 // Constants
 import { countryPagePath } from '@/utils/countries/countryPages';
 // Components
+import Button from '@/components/common/Button';
 import GuideSection from '@/components/countries/GuideSection';
 import CountryFlag from '@/components/countryMap/CountryFlag';
+import { useMonthPaging } from './monthPaging';
 // Styles
 import '@/styles/stubTicket.css';
 
@@ -18,16 +20,20 @@ const NOTCH = 'absolute size-4 rounded-full border border-atlas-gold atlas-navy'
  * with its country under it, and the region's line). A country guide's part, its heading on the
  * page's ground (`kicker`, `title`, `titleId`), then each a slim ticket: the country's flag on a
  * stub behind a dashed perforation, its name a link to its guide that covers the ticket. Two to a
- * row from md.
+ * row from md. Since 1 Jan 2027 the first 20, then "Show more countries" (or regions) shows 20
+ * more each press (monthPaging.js).
  */
 function MonthMoreList({ kicker, title, titleId, picks, kind }) {
   const regions = kind === 'regions';
+  const { shown, listRef, showMore, more } = useMonthPaging(picks.length);
+  const moreWords = regions ? 'Show more regions' : 'Show more countries';
   return (
     <GuideSection id={titleId} kicker={kicker} title={title} gap='gap-8' data-month-more={kind}>
-      <ul className='grid gap-4 md:grid-cols-2'>
-        {picks.map((pick) => (
+      <ul ref={listRef} id={`month-${kind}-list`} className='grid gap-4 md:grid-cols-2'>
+        {picks.map((pick, index) => (
           <li
             key={regions ? `${pick.code}-${pick.region}` : pick.code}
+            hidden={index >= shown}
             data-month-country={pick.code}
             className='stub-ticket stub-ticket-slim stub-ticket-link relative grid grid-cols-[4.75rem_minmax(0,1fr)] overflow-hidden'
           >
@@ -58,6 +64,11 @@ function MonthMoreList({ kicker, title, titleId, picks, kind }) {
           </li>
         ))}
       </ul>
+      {more > 0 ? (
+        <Button quiet onClick={showMore} ariaLabel={`${moreWords} (${title})`} ariaControls={`month-${kind}-list`} className='justify-self-center'>
+          {moreWords}
+        </Button>
+      ) : null}
     </GuideSection>
   );
 }

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 // A fake Stripe: records each call and keeps subscriptions in memory. Webhook signing
 // and checking stay the real SDK's.
-const fake = vi.hoisted(() => ({ calls: [], subscriptions: new Map(), invoices: new Map(), openSessions: new Map(), next: 1, cancelFails: false, retrieveFails: null }));
+const fake = vi.hoisted(() => ({ calls: [], subscriptions: new Map(), invoices: new Map(), openSessions: new Map(), next: 1, cancelFails: false, customerDeleteFails: false, retrieveFails: null }));
 
 vi.mock('stripe', async (importOriginal) => {
   const actual = await importOriginal();
@@ -37,6 +37,11 @@ vi.mock('stripe', async (importOriginal) => {
       this.key = key;
       this.customers = {
         create: record('customers.create', (params) => ({ id: `cus_fake_${fake.next++}`, ...params })),
+        // A deleted account's customer goes too (the browser test run's finding 56, 1 Jan 2027)
+        del: record('customers.del', (id) => {
+          if (fake.customerDeleteFails) throw Object.assign(new Error('An error occurred with our connection to Stripe.'), { type: 'StripeConnectionError' });
+          return { id, deleted: true };
+        }),
       };
       // Sessions stay open per customer until expired (or completed, which these tests skip)
       this.checkout = {
@@ -203,6 +208,8 @@ describe('GET /billing', () => {
       ownedMaps: 1,
       economyMapIds: [],
       lockedMapIds: [],
+      // Room for a new map without paying (2 Jan 2027, the browser test run's finding 35)
+      canCreateMap: true,
       // Prices in your currency (docs/API.md): the one the sign-up kept, not billed in yet
       currency: 'GBP',
       currencyFixed: false,
@@ -540,8 +547,13 @@ describe('changing a subscription', () => {
     expect(callsTo('subscriptions.update')[0].args[1]).toEqual({ items: [{ price: 'price_it_extra_month', quantity: 3 }], proration_behavior: 'always_invoice' });
     // Five new maps fit now: the other two free ones, three paid for
     for (let i = 0; i < 5; i++) {
+      expect(data(await s.agent.get('/api/billing')).canCreateMap).toBe(true);
       expect((await s.agent.post('/api/maps').send({ name: `Extra ${i}`, groupType: 'SOLO', travellers: [{ name: 'Me' }] })).status).toBe(201);
     }
+    // Every slot in use: the next map is paid for, which GET /billing says before it's asked for
+    // (2 Jan 2027, the browser test run's finding 35: the new map form says so on its button)
+    expect(data(await s.agent.get('/api/billing'))).toMatchObject({ ownedMaps: 6, canCreateMap: false });
+    expect((await s.agent.post('/api/maps').send({ name: 'One too many', groupType: 'SOLO', travellers: [{ name: 'Me' }] })).status).toBe(402);
 
     const fewer = await s.agent.post('/api/billing/extra-maps').send({ quantity: 1 });
     expect(data(fewer).billing).toMatchObject({ extraMapsPaid: 1, ownedMaps: 6 });
@@ -761,7 +773,7 @@ describe('deleting an account', () => {
         subscriptionObject({ id: row.stripeSubscriptionId, customer: row.stripeCustomerId, lines: [['price_it_regular_month', 1]] })
       );
     }
-    return { ...who, subscriptionId: row.stripeSubscriptionId };
+    return { ...who, subscriptionId: row.stripeSubscriptionId, customerId: row.stripeCustomerId };
   }
   const deleteOwn = (who) => who.agent.post('/api/auth/delete-user').send({ password: PASSWORD });
 
@@ -771,6 +783,9 @@ describe('deleting an account', () => {
     expect(callsTo('subscriptions.cancel').map((c) => c.args[0])).toContain(leaver.subscriptionId);
     expect(fake.subscriptions.get(leaver.subscriptionId).status).toBe('canceled');
     expect(await userRow(leaver.user.id)).toBeNull();
+
+    // Then the customer, with its email and saved cards, is deleted in Stripe (its invoices stay)
+    expect(callsTo('customers.del').map((c) => c.args[0])).toContain(leaver.customerId);
 
     // Stripe's notice that it ended finds no account, and changes nothing
     const ended = fake.subscriptions.get(leaver.subscriptionId);
@@ -786,10 +801,25 @@ describe('deleting an account', () => {
       expect(res.body.message).toMatch(/couldn't cancel your subscription/);
       expect(await userRow(leaver.user.id)).not.toBeNull();
       expect(await prisma.subscription.findUnique({ where: { userId: leaver.user.id } })).not.toBeNull();
+      // Its customer too, for the delete that works
+      expect(callsTo('customers.del').map((c) => c.args[0])).not.toContain(leaver.customerId);
     } finally {
       fake.cancelFails = false;
     }
     expect((await deleteOwn(leaver)).status).toBe(200);
+    expect(await userRow(leaver.user.id)).toBeNull();
+  });
+
+  it('still deletes the account when only the customer can’t be deleted in Stripe', async () => {
+    const leaver = await payer('Customer kept payer');
+    fake.customerDeleteFails = true;
+    try {
+      expect((await deleteOwn(leaver)).status).toBe(200);
+    } finally {
+      fake.customerDeleteFails = false;
+    }
+    // The subscription ended, so nothing charges; the account is gone
+    expect(fake.subscriptions.get(leaver.subscriptionId).status).toBe('canceled');
     expect(await userRow(leaver.user.id)).toBeNull();
   });
 
@@ -811,6 +841,7 @@ describe('deleting an account', () => {
     expect(cancelled).toContain('sub_quick_leaver');
     expect(cancelled).not.toContain('sub_quick_old');
     expect(fake.subscriptions.get('sub_quick_leaver').status).toBe('canceled');
+    expect(callsTo('customers.del').map((c) => c.args[0])).toContain('cus_quick_leaver');
     expect(await userRow(leaver.user.id)).toBeNull();
   });
 
@@ -820,6 +851,7 @@ describe('deleting an account', () => {
     const target = await payer('Removed payer');
     expect((await admin.agent.delete(`/api/users/admin/delete-user-by-id/${target.user.id}`)).status).toBe(200);
     expect(callsTo('subscriptions.cancel').map((c) => c.args[0])).toContain(target.subscriptionId);
+    expect(callsTo('customers.del').map((c) => c.args[0])).toContain(target.customerId);
     expect(await userRow(target.user.id)).toBeNull();
   });
 });

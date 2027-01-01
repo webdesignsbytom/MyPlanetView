@@ -68,10 +68,17 @@ describe('the visited look', () => {
     await expect(prisma.travelMap.update({ where: { id: map.id }, data: { visitedColour: 'purple' } })).rejects.toThrow();
   });
 
-  it('is the owner’s and co-owners’ to choose, never an editor’s or a viewer’s', async () => {
-    expect((await patch(editor, { visitedLook: 'BADGE' })).status).toBe(403);
+  // Its editors choose it too (2 Jan 2027, the user: "editors and owners should have pretty much the
+  // same powers")
+  it('is the owner’s, co-owners’ and editors’ to choose, never a viewer’s', async () => {
     expect((await patch(viewer, { visitedLook: 'BADGE' })).status).toBe(403);
     expect((await mapFor(owner)).visitedLook).toBe('BOTH');
+    const byEditor = await patch(editor, { visitedLook: 'COLOUR' });
+    expect(byEditor.status).toBe(200);
+    expect(lookOf(data(byEditor).map)).toEqual({ visitedLook: 'COLOUR', visitedColour: '#7c3aed', visitedFinish: null });
+    expect(lookOf(await mapFor(viewer))).toEqual({ visitedLook: 'COLOUR', visitedColour: '#7c3aed', visitedFinish: null });
+    // The rest of the map stays the owner's and co-owners'
+    expect((await patch(editor, { visitedLook: 'BADGE', name: 'Not theirs' })).status).toBe(403);
     expect(lookOf(data(await patch(owner, { visitedLook: 'BADGE', visitedColour: null })).map)).toEqual({
       visitedLook: 'BADGE',
       visitedColour: null,

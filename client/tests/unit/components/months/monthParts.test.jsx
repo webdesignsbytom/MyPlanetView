@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { render, within } from '@testing-library/react';
+import { fireEvent, render, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import MonthBestList from '@/components/months/MonthBestList';
 import MonthMoreList from '@/components/months/MonthMoreList';
@@ -98,6 +98,63 @@ describe('MonthMoreList', () => {
     expect(container.textContent).toContain('Dry and sunny.');
     expect(container.textContent).toContain('Long days.');
     expect(container.textContent).not.toContain('Draft');
+  });
+});
+
+// 1 Jan 2027, the user's wish: "list 20 things max in each section ... then have a show more
+// button to load the next 20"
+describe('month lists: 20 at a time', () => {
+  const many = (count, over = {}) =>
+    Array.from({ length: count }, (_, i) => pick({ code: `C${i}`, slug: `place-${i}`, name: `Place ${i}`, region: `Region ${i}`, text: 'Fine.', ...over }));
+  const shownNames = (container) => [...container.querySelectorAll('li[data-month-country]:not([hidden]) h3 a')].map((a) => a.textContent);
+
+  it('shows the first 20 countries at their best, keeps the rest in the page, and shows 20 more a press', () => {
+    const { container } = inRouter(<MonthBestList label='May' picks={many(45)} />);
+    const tickets = container.querySelectorAll('li[data-month-country]');
+    // Every ticket stays in the page for its guide's link; those past 20 are only hidden
+    expect(tickets).toHaveLength(45);
+    expect(shownNames(container)).toHaveLength(20);
+    expect(tickets[20].hidden).toBe(true);
+    expect(tickets[44].querySelector('h3 a').getAttribute('href')).toBeTruthy();
+    const button = within(container).getByText('Show more countries');
+    expect(button.getAttribute('aria-label')).toBe('Show more countries at their best in May');
+    expect(button.getAttribute('aria-controls')).toBe('month-best-list');
+    fireEvent.click(button);
+    expect(shownNames(container)).toHaveLength(40);
+    // The keyboard's focus goes to the first new one
+    expect(document.activeElement.textContent).toBe('Place 20');
+    fireEvent.click(within(container).getByText('Show more countries'));
+    expect(shownNames(container)).toHaveLength(45);
+    expect(document.activeElement.textContent).toBe('Place 40');
+    expect(within(container).queryByText('Show more countries')).toBeNull();
+  });
+
+  it('has no button when there are 20 or fewer', () => {
+    const { container } = inRouter(
+      <MonthMoreList kicker='Worth the trip too' title='Also good in May' titleId='month-good-heading' kind='good' picks={many(20)} />,
+    );
+    expect(shownNames(container)).toHaveLength(20);
+    expect(container.querySelector('button')).toBeNull();
+  });
+
+  it('does the same for the countries also good and the regions, naming which', () => {
+    const good = inRouter(<MonthMoreList kicker='Worth the trip too' title='Also good in May' titleId='month-good-heading' kind='good' picks={many(21)} />);
+    const goodButton = within(good.container).getByText('Show more countries');
+    expect(goodButton.getAttribute('aria-label')).toBe('Show more countries (Also good in May)');
+    expect(goodButton.getAttribute('aria-controls')).toBe('month-good-list');
+    expect(shownNames(good.container)).toHaveLength(20);
+    fireEvent.click(goodButton);
+    expect(shownNames(good.container)).toHaveLength(21);
+    expect(document.activeElement.textContent).toBe('Place 20');
+    good.unmount();
+
+    const regions = inRouter(
+      <MonthMoreList kicker='Region by region' title='Regions at their best in May' titleId='month-regions-heading' kind='regions' picks={many(30)} />,
+    );
+    expect(shownNames(regions.container)).toHaveLength(20);
+    fireEvent.click(within(regions.container).getByText('Show more regions'));
+    expect(shownNames(regions.container)).toHaveLength(30);
+    expect(within(regions.container).queryByText('Show more regions')).toBeNull();
   });
 });
 

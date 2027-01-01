@@ -114,6 +114,16 @@ describe('BadgeSuitcase', () => {
     expect(container.querySelectorAll('li').length).toBe(4);
   });
 
+  // 2 Jan 2027, the browser test run's finding 38: a visitor's stickers are the owner's
+  it('names the owner’s stickers to a visitor', () => {
+    const riley = render(<BadgeSuitcase badges={BADGES} whose='Riley' />);
+    expect(screen.getByText(/once it’s Riley’s\./)).toBeTruthy();
+    expect(riley.container.querySelector('li[title*="Riley’s first country"]')).not.toBeNull();
+    riley.unmount();
+    render(<BadgeSuitcase badges={BADGES} whose='' />);
+    expect(screen.getByText(/once it’s earned\./)).toBeTruthy();
+  });
+
   // 17 Dec 2026, the user's wish: at least twice the room between the count and the case
   it('leaves room between the count line and the suitcase’s handle', () => {
     const { container } = render(<BadgeSuitcase badges={BADGES} />);

@@ -22,6 +22,9 @@ const closedForVisit = () => {
   }
 };
 
+// Whose a sticker is once earned: "yours", the owner's ("Riley’s"), or, with no owner's name, "earned"
+const stickerOwner = (whose) => (whose ? `${whose}’s` : whose === '' ? 'earned' : 'yours');
+
 /**
  * The map's site badges as luggage stickers on an old suitcase (docs/FEATURE-PLAN.md,
  * "Site badges"): a leather-edged case with a handle, the stickers grouped as the server
@@ -36,8 +39,10 @@ const closedForVisit = () => {
  * to the side once it's closed (24 Nov 2026, the user's wish), remembered for the visit.
  * `onOpenBadge(badge)` (27 Nov 2026, the user's wish): an earned sticker or medal opens its own
  * card, the badge and what earned it.
+ * `whose` (utils/map/mapOwnerWords.js): a visitor's stickers are the owner's, "once it’s Riley’s"
+ * (2 Jan 2027, the browser test run's finding 38); null, the map's own people's, "once it’s yours".
  */
-function BadgeSuitcase({ badges, note = null, onShareCollection = null, onOpenBadge = null, children = null }) {
+function BadgeSuitcase({ badges, whose = null, note = null, onShareCollection = null, onOpenBadge = null, children = null }) {
   const headingId = useId();
   const [closed, setClosed] = useState(closedForVisit);
   const toggle = (id) => {
@@ -63,7 +68,7 @@ function BadgeSuitcase({ badges, note = null, onShareCollection = null, onOpenBa
       </h3>
       {children}
       <p className='text-sm'>
-        {earned} of {badges.length} earned. {note || 'Each is a sticker on the suitcase once it’s yours.'}
+        {earned} of {badges.length} earned. {note || `Each is a sticker on the suitcase once it’s ${stickerOwner(whose)}.`}
       </p>
       {/* Room between the line and the handle, three times the section's gap (17 Dec 2026, the user's wish: at least twice) */}
       <div className='grid justify-items-center pt-4'>
@@ -102,7 +107,7 @@ function BadgeSuitcase({ badges, note = null, onShareCollection = null, onOpenBa
                   ) : (
                     <ul className='grid grid-cols-3 gap-x-2 gap-y-3'>
                       {group.badges.map((badge, index) => (
-                        <BadgeSticker key={badge.key} badge={badge} index={index} onOpen={onOpenBadge} />
+                        <BadgeSticker key={badge.key} badge={badge} index={index} whose={whose} onOpen={onOpenBadge} />
                       ))}
                     </ul>
                   )}

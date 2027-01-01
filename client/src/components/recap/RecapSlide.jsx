@@ -47,6 +47,7 @@ import { tripDatesOf } from '@/utils/trips/tripDates';
 import { photoCaption } from '@/utils/photos/photoCaption';
 import { landmarkIcon } from '@/utils/recap/landmarkIcon';
 import { recapStats } from '@/utils/recap/recapStats';
+import { yoursOr } from '@/utils/map/mapOwnerWords';
 import useDistanceUnit from '@/hooks/useDistanceUnit';
 import { formatMomentDate } from '@/utils/moments/momentDates';
 import { momentKindIcon } from '@/components/moments/momentKindIcons';
@@ -110,7 +111,9 @@ const SLIDE_HEADING = 'font-travel text-xl uppercase leading-tight tracking-wide
 // map" dialog from the share slide (23 Dec 2026, the user's wish: "a button like share my map
 // url"): never a link made or switched on from here, as the card promises no photos and the map's
 // link shows them; the dialog is where its link is turned on, knowingly.
-function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, onCloseUp, onPlay = null, stories = null, slides = [], onGo, onShareLink = null, headingRef }) {
+// `whose` (utils/map/mapOwnerWords.js): a viewer's slides are the owner's year, "New stamps in
+// Riley’s passport" (2 Jan 2027, the browser test run's finding 38); null, the map's own people's.
+function RecapSlide({ kind, recap, map, card, occasion = null, whose = null, closeUp = null, onCloseUp, onPlay = null, stories = null, slides = [], onGo, onShareLink = null, headingRef }) {
   const mapChoiceId = useId();
   const unit = useDistanceUnit();
   // `hidden`: for screen readers only (the share slide's), still taking focus
@@ -146,7 +149,7 @@ function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, o
   ) : null;
 
   if (kind === 'cover') {
-    return <RecapCover recap={recap} map={map} occasion={occasion} slides={slides} onGo={onGo} onPlay={onPlay} headingRef={headingRef} />;
+    return <RecapCover recap={recap} map={map} occasion={occasion} whose={whose} slides={slides} onGo={onGo} onPlay={onPlay} headingRef={headingRef} />;
   }
 
   if (kind === 'places') {
@@ -223,11 +226,13 @@ function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, o
     );
   }
 
+  // The landmarks stamped that year: by its photos, and (2 Jan 2027, the user: "so it can count
+  // them") ticked "Been here" on a day in it, each once
   if (kind === 'stamps') {
     const more = recap.stamps.count - recap.stamps.landmarks.length;
     return (
       <div className='grid gap-3'>
-        {titled(`${count(recap.stamps.count)} ${word(recap.stamps.count, 'landmark', 'landmarks')} stamped`, <p>New stamps in your passport, from the year’s photos:</p>, {
+        {titled(`${count(recap.stamps.count)} ${word(recap.stamps.count, 'landmark', 'landmarks')} stamped`, <p>New stamps in {yoursOr(whose, { lower: true })} passport, from the year’s photos and “Been here” ticks:</p>, {
           centred: true,
         })}
         {/* A slim ticket each, an icon for the kind of place on the stub (22 Dec 2026, the user's wish) */}
@@ -346,14 +351,14 @@ function RecapSlide({ kind, recap, map, card, occasion = null, closeUp = null, o
   return (
     // Filling the slide (one row, the heading being out of the way), so the card's picture can too
     <div className='grid grid-rows-[minmax(0,1fr)]' data-recap-share-slide=''>
-      {heading(recap.year ? `Share your ${recap.year}` : 'Share your year', { hidden: true })}
+      {heading(recap.year ? `Share ${yoursOr(whose, { lower: true })} ${recap.year}` : 'Share your year', { hidden: true })}
       <ShareCardPreview card={card} split options={mapChoice}>
         {/* Under Share and Save, the small blue one: the map's own link, from its sharing dialog */}
         {onShareLink ? (
           <div className='grid' data-recap-share-link=''>
             <Button quiet small onClick={onShareLink}>
               <FaLink aria-hidden='true' className='size-3.5' />
-              Share my map’s link
+              {whose === null ? 'Share my map’s link' : 'Share this map’s link'}
             </Button>
           </div>
         ) : null}

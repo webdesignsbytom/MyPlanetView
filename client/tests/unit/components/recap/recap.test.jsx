@@ -88,8 +88,24 @@ describe('RecapSlide', () => {
       const rows = [...container.querySelectorAll('[data-recap-go]')];
       expect(rows.map((row) => row.dataset.recapGo)).toEqual(['places', 'photos', 'stamps', 'trips', 'stats', 'share']);
       expect(container.textContent).toContain('in six slides.');
+      // Numbered with no gap, the advert's place not counted (2 Jan 2027, the browser test run's
+      // finding 28: they went 2 to 6, then 8)
+      expect(rows.map((row) => row.lastElementChild.textContent)).toEqual(['2', '3', '4', '5', '6', '7']);
       fireEvent.click(rows.at(-1).querySelector('button') || rows.at(-1));
       expect(onGo).toHaveBeenCalledWith(7);
+    });
+
+    // 2 Jan 2027, the browser test run's finding 28: 2026's list went 2, 3, 4, 6
+    it('numbers a short year’s slides with no gap where the advert comes', () => {
+      const onGo = vi.fn();
+      const { container } = cover({ slides: ['cover', 'places', 'photos', 'stamps', 'advert', 'share'], onGo });
+      const rows = [...container.querySelectorAll('[data-recap-go]')];
+      expect(rows.map((row) => row.dataset.recapGo)).toEqual(['places', 'photos', 'stamps', 'share']);
+      expect(rows.map((row) => row.lastElementChild.textContent)).toEqual(['2', '3', '4', '5']);
+      expect(container.textContent).toContain('in four slides.');
+      // The share card's row still goes to its own place, past the advert
+      fireEvent.click(rows.at(-1));
+      expect(onGo).toHaveBeenCalledWith(5);
     });
 
     it('lists the slides to come with their words, a picture each, and goes to the one pressed', () => {
@@ -408,6 +424,38 @@ describe('YearRecapDialog', () => {
   const open = (props = {}) => render(<YearRecapDialog map={MAP} year={2025} onClose={vi.fn()} {...props} />);
   const stage = () => document.querySelector('[aria-roledescription="slide"]');
   const yearTicket = (y) => document.querySelector(`[data-recap-year="${y}"] button`);
+  const goTo = (kind) => {
+    for (let i = 0; i < 10 && stage().getAttribute('data-recap-slide-kind') !== kind; i++) fireEvent.click(screen.getByText('Next'));
+  };
+
+  // 2 Jan 2027, the browser test run's finding 38 (the user: yes): a viewer's year is the owner's
+  it('names the owner for a visitor, on the cover, the slides and the share card', async () => {
+    loadYearRecap.mockResolvedValue(recap());
+    open({ whose: 'Riley', onShareLink: vi.fn() });
+    await waitFor(() => expect(stage()).toBeTruthy());
+    expect(screen.getAllByText('Riley’s year in travel').length).toBe(2);
+    expect(screen.getByText('Riley’s year at a glance')).toBeTruthy();
+    expect(screen.getByText('Share Riley’s year')).toBeTruthy();
+    goTo('stamps');
+    expect(screen.getByText('New stamps in Riley’s passport, from the year’s photos and “Been here” ticks:')).toBeTruthy();
+    goTo('share');
+    expect(screen.getByText('Share this map’s link')).toBeTruthy();
+    expect(screen.queryByText('Share my map’s link')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/\bYour year\b|\bmy map\b/);
+  });
+
+  it('keeps “your” on the map’s own people’s, and says “this map’s” with no owner’s name', async () => {
+    loadYearRecap.mockResolvedValue(recap());
+    const own = open({ onShareLink: vi.fn() });
+    await waitFor(() => expect(stage()).toBeTruthy());
+    expect(screen.getAllByText('Your year in travel').length).toBe(2);
+    goTo('share');
+    expect(screen.getByText('Share my map’s link')).toBeTruthy();
+    own.unmount();
+    open({ whose: '' });
+    await waitFor(() => expect(stage()).toBeTruthy());
+    expect(screen.getAllByText('This map’s year in travel').length).toBe(2);
+  });
 
   // docs/adverts/PLACEMENTS.md (29 Dec 2026, the user: "i agree with 3")
   it('has our advert as a slide of its own just before the share card where the map shows them, filling the stage', async () => {
@@ -417,22 +465,40 @@ describe('YearRecapDialog', () => {
     open({ adEvery: 12 });
     await waitFor(() => expect(stage()).toBeTruthy());
     expect(useGalleryOffers.mock.lastCall[0]).toMatchObject({ every: 12, slotKey: 'map:map-1:year', placement: 'SLIDESHOW', mapId: 'map-1', fill: true });
-    expect(stage().getAttribute('aria-label')).toBe('1 of 8');
-    for (let i = 0; i < 6; i++) fireEvent.click(screen.getByText('Next'));
+    // The advert isn't counted in "n of N", nor given a number (2 Jan 2027, the browser test run's finding 28)
+    expect(stage().getAttribute('aria-label')).toBe('1 of 7');
+    // The cover's contents: the year's own six after it, numbered 2 to 7 with no gap
+    const numbers = [...stage().querySelectorAll('[data-recap-go]')].map((row) => row.lastElementChild.textContent);
+    expect(numbers).toEqual(['2', '3', '4', '5', '6', '7']);
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByText('Next'));
+    // The year in numbers' box, to hold the advert's against
+    expect(stage().getAttribute('data-recap-slide-kind')).toBe('stats');
+    const boxOf = (classes) => classes.split(' ').filter((c) => c === 'grid' || /^(md|lg):/.test(c));
+    const statsBox = boxOf(stage().className);
+    fireEvent.click(screen.getByText('Next'));
     expect(stage().getAttribute('data-recap-slide-kind')).toBe('advert');
-    expect(stage().getAttribute('aria-label')).toBe('7 of 8');
+    expect(stage().getAttribute('aria-label')).toBe('Advert');
     expect(stage().querySelector('[data-recap-advert] [data-recap-offer]').getAttribute('data-recap-offer')).toBe('gift');
-    // No paper box round it: it fills the stage, whose room it takes (never its content's: on a phone
-    // Back and Next stay in sight), at least a strip's height on a phone on its side
-    expect(stage().className).not.toContain('paper-aged');
+    // The very same box as the numbers' slide
+    expect(boxOf(stage().className)).toEqual(statsBox);
+    // In the box every slide draws in, the gold-edged paper on a desktop (2 Jan 2027, the user's
+    // "do 2" after finding 28), as the numbers' slide is; filling the stage, whose room it takes
+    // (never its content's: on a phone Back and Next stay in sight), at least a strip's height on a
+    // phone on its side
+    const advertBox = stage().className.split(' ');
+    expect(advertBox).toEqual(expect.arrayContaining(['grid', 'md:min-h-72', 'lg:paper-aged', 'lg:rounded-2xl', 'lg:border-2', 'lg:border-poster-brown', 'lg:p-6', 'min-h-0']));
     const room = document.querySelector('[data-recap-stage]').className.split(' ');
     expect(room).toEqual(expect.arrayContaining(['min-h-0', 'content-stretch', 'phone:min-h-[14.5rem]!']));
     expect(stage().querySelector('[data-recap-advert]').className).toContain('[contain:size]');
+    // A travel offer in its middle, as the slideshow's stage has it (2 Jan 2027, finding 28: it sat in the top left)
+    expect(stage().querySelector('[data-recap-advert]').className).toContain('place-items-center-safe');
     expect(stage().className).toContain('grid-rows-[minmax(0,1fr)]');
     // It takes the focus a slide's heading would
     expect(document.activeElement).toBe(stage().querySelector('[data-recap-advert]'));
     fireEvent.click(screen.getByText('Next'));
     expect(stage().getAttribute('data-recap-slide-kind')).toBe('share');
+    // The share card is the year's seventh, the advert before it not counted
+    expect(stage().getAttribute('aria-label')).toBe('7 of 7');
     useGalleryOffers.mockReturnValue(null);
   });
 
@@ -865,5 +931,35 @@ describe('RecapTag', () => {
     loadYearRecap.mockClear();
     render(<RecapTag mapId='map-1' onOpen={() => {}} />);
     expect(loadYearRecap).not.toHaveBeenCalled();
+  });
+
+  // 2 Jan 2027, the browser test run's finding 38 (the user: yes): a visitor reads the owner's name
+  it('names the owner for a visitor, the map for one with no name, wrapping a long name', async () => {
+    at('2026-12-10T12:00:00Z');
+    loadYearRecap.mockResolvedValue(recap({ year: 2026 }));
+    const onOpen = vi.fn();
+    const riley = render(<RecapTag mapId='map-1' whose='Riley' onOpen={onOpen} />);
+    await waitFor(() => expect(riley.container.querySelector('[data-recap-tag]')).toBeTruthy());
+    const tag = riley.container.querySelector('[data-recap-tag]');
+    expect(tag.getAttribute('aria-label')).toBe('Riley’s 2026 in travel');
+    expect(tag.textContent).toContain('Riley’s 2026 in travel is ready.');
+    expect(tag.textContent).not.toMatch(/\byour\b/i);
+    expect(riley.container.querySelector('button[aria-label="Close: Riley’s 2026 in travel"]')).toBeTruthy();
+    fireEvent.click(screen.getByText('See Riley’s year'));
+    expect(onOpen).toHaveBeenCalledWith(2026);
+    riley.unmount();
+
+    const long = 'Maximilianabartholomewina';
+    const named = render(<RecapTag mapId='map-1' whose={long} onOpen={() => {}} />);
+    await waitFor(() => expect(named.container.querySelector('[data-recap-tag]')).toBeTruthy());
+    const sentence = screen.getByText(`${long}’s 2026 in travel is ready.`);
+    expect(sentence.className).toContain('[overflow-wrap:anywhere]');
+    expect(sentence.parentElement.className).toContain('min-w-0');
+    named.unmount();
+
+    const nameless = render(<RecapTag mapId='map-1' whose='' onOpen={() => {}} />);
+    await waitFor(() => expect(nameless.container.querySelector('[data-recap-tag]')).toBeTruthy());
+    expect(nameless.container.querySelector('[data-recap-tag]').textContent).toContain('This map’s 2026 in travel is ready.');
+    expect(screen.getByText('See this map’s year')).toBeTruthy();
   });
 });

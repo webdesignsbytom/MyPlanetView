@@ -57,10 +57,36 @@ export const canView = (role) => hasAtLeast(role, ROLES.VIEWER);
  */
 export const roleAsAsked = (role, as) => (as === 'viewer' && canView(role) ? ROLES.VIEWER : role);
 export const canEdit = (role) => hasAtLeast(role, ROLES.EDITOR);
-/** The map's settings (name, kind, UK split, travellers) and its sharing: the owner or a co-owner. */
+/** The map's settings (name, kind, UK split, travellers): the owner or a co-owner. */
 export const canManage = (role) => hasAtLeast(role, ROLES.CO_OWNER);
+/**
+ * Managing who has a map or a trip: inviting people by email, changing their roles, removing them,
+ * cancelling invites, and turning "anyone with the link" on or off or making a new link. The owner,
+ * a co-owner and, since 2 Jan 2027, an editor (the user: "editors and owners should have pretty much
+ * the same powers … give editors sharing too"), each giving or taking no more than their own role
+ * (canSetMemberRole, canRemoveMember, canCancelInvite). On a trip `role` is the caller's role on its
+ * map: someone added to the trip alone still doesn't manage it.
+ */
+export const canManageSharing = (role) => canEdit(role);
 /** Deleting the map, handing it to someone, making it the main map, paying for it: the owner alone. */
 export const isOwner = (role) => role === ROLES.OWNER;
+
+/**
+ * How the map looks to everyone who opens it: its style, a seasonal style and the Christmas map's
+ * swap, the visited look, and its designs. Its editors change these too, as the owner and co-owners
+ * do (2 Jan 2027, the user: "editors and owners should have pretty much the same powers"; a child
+ * added to a family's map as an editor can). Everything else a map change names stays canManage's.
+ */
+export const canChangeMapLook = (role) => canEdit(role);
+/** The fields of PATCH /maps/:mapId that are the map's look (canChangeMapLook). */
+export const MAP_LOOK_FIELDS = Object.freeze(['style', 'seasonStyle', 'christmasSwapped', 'visitedLook', 'visitedColour', 'visitedFinish']);
+/**
+ * Whether `role` may make a map change naming `fields` (the body's keys that are set): the look
+ * alone needs an editor, anything else (its name, kind, home, passport, scrapbook, the UK's
+ * nations) the owner or a co-owner.
+ */
+export const canChangeMapFields = (role, fields) =>
+  fields.every((field) => MAP_LOOK_FIELDS.includes(field)) ? canChangeMapLook(role) : canManage(role);
 
 /**
  * Deleting a trip: the map's owner or an editor of the map. Someone added to the trip
@@ -81,23 +107,38 @@ export const canSeeLocation = (role) => canEdit(role);
 
 /**
  * Removing a member: the member leaving; the owner, anyone; a co-owner, anyone but another
- * co-owner. `targetRole` is the member's role now.
+ * co-owner; an editor (2 Jan 2027, canManageSharing), viewers and other editors only. No one
+ * removes the owner. `targetRole` is the member's role now (OWNER for the owner, null for someone
+ * with no access, answered as not found).
  */
 export function canRemoveMember({ actorRole, actorId, targetUserId, targetRole }) {
   if (Boolean(actorId) && actorId === targetUserId) return true;
+  if (targetRole === ROLES.OWNER) return false;
   if (isOwner(actorRole)) return true;
-  return canManage(actorRole) && targetRole !== ROLES.CO_OWNER;
+  if (canManage(actorRole)) return targetRole !== ROLES.CO_OWNER;
+  return canManageSharing(actorRole) && !hasAtLeast(targetRole, ROLES.CO_OWNER);
 }
 
 /**
- * Giving someone a role, or changing theirs: the owner, any; a co-owner, any but taking a
- * co-owner's away (only the owner removes a co-owner). `currentRole` is null for someone new.
+ * Giving someone a role, or changing theirs (`currentRole` null for someone new). Nobody gives or
+ * takes more than their own role: the owner, any; a co-owner, any but taking a co-owner's away
+ * (only the owner removes a co-owner); an editor (2 Jan 2027, canManageSharing), viewer or editor
+ * to someone who is a viewer, an editor or new, so never making, changing or lowering a co-owner.
+ * The owner's own role is never given or changed here: handing a map over is its own route.
  */
 export function canSetMemberRole({ actorRole, currentRole, newRole }) {
+  if (!SHARE_ROLES.includes(newRole) || currentRole === ROLES.OWNER) return false;
   if (isOwner(actorRole)) return true;
-  if (!canManage(actorRole)) return false;
-  return currentRole !== ROLES.CO_OWNER || newRole === ROLES.CO_OWNER;
+  if (canManage(actorRole)) return currentRole !== ROLES.CO_OWNER || newRole === ROLES.CO_OWNER;
+  return canManageSharing(actorRole) && !hasAtLeast(currentRole, ROLES.CO_OWNER) && !hasAtLeast(newRole, ROLES.CO_OWNER);
 }
+
+/**
+ * Cancelling an invite not yet accepted, or replacing it with a new one to the same address:
+ * whoever could have sent it (canSetMemberRole for someone new), so an editor never cancels a
+ * co-owner's invite (2 Jan 2027).
+ */
+export const canCancelInvite = ({ actorRole, inviteRole }) => canSetMemberRole({ actorRole, currentRole: null, newRole: inviteRole });
 
 // Group trips (docs/API.md "Group trips")
 

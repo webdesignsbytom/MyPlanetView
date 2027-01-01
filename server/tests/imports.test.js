@@ -56,6 +56,28 @@ describe('parseImportedTrips', () => {
     ]);
   });
 
+  // 2 Jan 2027, the user: "yes keep the exact spot for imported stops": both or neither, in range
+  it('keeps a step’s spot only whole and in range', () => {
+    const spots = (stops) => parseImportedTrips({ trips: [trip({ stops })] }).trips[0].stops.map((s) => [s.latitude, s.longitude]);
+    expect(
+      spots([
+        { countryCode: 'PT', latitude: 38.7975, longitude: -9.3904 },
+        { countryCode: 'PT', latitude: 38.8 },
+        { countryCode: 'PT', longitude: -9.4 },
+        { countryCode: 'PT', latitude: 91, longitude: -9.4 },
+        { countryCode: 'PT', latitude: 38.8, longitude: '-9.4' },
+        { countryCode: 'PT', latitude: -90, longitude: 180 },
+      ]),
+    ).toEqual([
+      [38.7975, -9.3904],
+      [null, null],
+      [null, null],
+      [null, null],
+      [null, null],
+      [-90, 180],
+    ]);
+  });
+
   it('gives an untitled trip a title, and drops an end before the start', () => {
     const { trips } = parseImportedTrips({ trips: [trip({ title: '', startDate: '2024-04-09', endDate: '2024-04-01' })] });
     expect(trips[0]).toMatchObject({ title: 'A trip', startDate: day('2024-04-09'), endDate: null });

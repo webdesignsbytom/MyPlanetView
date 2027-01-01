@@ -105,6 +105,18 @@ describe('AlbumGallery', () => {
     expect(document.querySelector('[data-viewer]')).toBeNull();
   });
 
+  // The album's "Unplaced photos" (2 Jan 2027, the browser test run's finding 16): in the map's viewer, where Edit places it
+  it('opens a photo where it’s told to instead, and still chooses photos', () => {
+    const onOpen = vi.fn();
+    render(<AlbumGallery filters={filters} onOpen={onOpen} onPlay={vi.fn()} />);
+    fireEvent.click(tile('p3'));
+    expect(onOpen).toHaveBeenCalledWith(photos[2]);
+    expect(document.querySelector('[data-viewer]')).toBeNull();
+    fireEvent.click(document.querySelector('[data-album-select]'));
+    fireEvent.click(tile('p1'));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
   it('chooses photos, then plays them', () => {
     const onPlay = vi.fn();
     render(<AlbumGallery filters={filters} onPlay={onPlay} playTitle='France' />);

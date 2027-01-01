@@ -29,18 +29,15 @@ const grantsInForce = (now) => ({ startsAt: { lte: now }, endsAt: { gt: now } })
 
 /**
  * A user's plan inputs: their subscription, grants in force and owned maps, read side by
- * side. -> `{ subscription, grants, maps }`
+ * side; in `db`, a transaction, when given (a transfer counts the new owner's map slots in its
+ * own, domain/maps.js transferMapInDB). -> `{ subscription, grants, maps }`
  */
-/** A map's grace date from an earlier transfer (null when it never had one). */
-export const findMapGraceUntil = async (mapId) =>
-  (await prisma.travelMap.findUnique({ where: { id: mapId }, select: { graceUntil: true } }))?.graceUntil ?? null;
-
-export const findPlanInputsForUser = async (userId, now = new Date()) => {
+export const findPlanInputsForUser = async (userId, now = new Date(), db = prisma) => {
   const [subscription, grants, maps] = await Promise.all([
-    prisma.subscription.findUnique({ where: { userId }, select: SUBSCRIPTION_SELECT }),
-    prisma.planGrant.findMany({ where: { userId, ...grantsInForce(now) }, select: GRANT_SELECT }),
+    db.subscription.findUnique({ where: { userId }, select: SUBSCRIPTION_SELECT }),
+    db.planGrant.findMany({ where: { userId, ...grantsInForce(now) }, select: GRANT_SELECT }),
     // A map in the bin takes no slot (docs/API.md "Deleting a map")
-    prisma.travelMap.findMany({ where: { ownerId: userId, ...LIVE_MAP }, select: SLOT_MAP_SELECT, orderBy: { createdAt: 'asc' } }),
+    db.travelMap.findMany({ where: { ownerId: userId, ...LIVE_MAP }, select: SLOT_MAP_SELECT, orderBy: { createdAt: 'asc' } }),
   ]);
   return { subscription, grants, maps };
 };

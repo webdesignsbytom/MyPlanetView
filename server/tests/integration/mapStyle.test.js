@@ -34,7 +34,7 @@ describe('map styles', () => {
     expect(await styleFor(viewer)).toBe('starry');
   });
 
-  it('keeps its own, set by the owner: only a known style, never by an editor or a viewer', async () => {
+  it('keeps its own, set by the owner: only a known style, never by a viewer', async () => {
     expect(data(await owner.agent.patch(`/api/maps/${map.id}`).send({ style: 'mono' })).map.style).toBe('mono');
     expect(await styleFor(viewer)).toBe('mono');
     // The owner's own style no longer decides it
@@ -43,9 +43,21 @@ describe('map styles', () => {
 
     expect((await owner.agent.patch(`/api/maps/${map.id}`).send({ style: 'neon' })).status).toBe(400);
     expect((await owner.agent.patch(`/api/maps/${map.id}`).send({ style: null })).status).toBe(400);
-    expect((await editor.agent.patch(`/api/maps/${map.id}`).send({ style: 'starry' })).status).toBe(403);
     expect((await viewer.agent.patch(`/api/maps/${map.id}`).send({ style: 'starry' })).status).toBe(403);
     expect(await styleFor(owner)).toBe('mono');
+  });
+
+  // Its editors choose it too (2 Jan 2027, the user: "editors and owners should have pretty much
+  // the same powers"), for everyone; the rest of the map's setup stays the owner's and co-owners'
+  it('is chosen by an editor too, for everyone, but nothing else of the map is', async () => {
+    const byEditor = await editor.agent.patch(`/api/maps/${map.id}`).send({ style: 'old-map' });
+    expect(byEditor.status).toBe(200);
+    expect(data(byEditor).map.style).toBe('old-map');
+    expect(await styleFor(viewer)).toBe('old-map');
+    expect((await editor.agent.patch(`/api/maps/${map.id}`).send({ style: 'starry', name: 'Not theirs' })).status).toBe(403);
+    expect((await editor.agent.patch(`/api/maps/${map.id}`).send({ name: 'Not theirs' })).status).toBe(403);
+    expect(await styleFor(owner)).toBe('old-map');
+    expect(data(await owner.agent.patch(`/api/maps/${map.id}`).send({ style: 'mono' })).map.style).toBe('mono');
   });
 
   // The engraved ocean (25 Nov 2026, the user's wish): a style like the rest

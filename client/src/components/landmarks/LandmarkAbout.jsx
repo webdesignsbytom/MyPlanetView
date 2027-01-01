@@ -7,8 +7,10 @@ import useLandmarkFacts from '@/hooks/useLandmarkFacts';
 import useModelFacts from '@/hooks/useModelFacts';
 // Components
 import CheckboxInput from '@/components/ui/CheckboxInput';
+import FirstVisitDateField from '@/components/map/FirstVisitDateField';
 // Utils
 import { articleUrl, modelFactRows, wikipediaUrlFor } from '@/utils/map/landmarkModelInfo';
+import { formatDay } from '@/utils/functions/dates';
 import NewTabHint from '@/components/common/NewTabHint';
 
 const CREDIT_LINK = 'underline underline-offset-2 hover:text-colour6';
@@ -61,25 +63,29 @@ function FactTiles({ rows }) {
  * other on smaller screens):
  *   - `picture`, big, in the middle of its column (`pictureProps` on that column);
  *   - about the place, headed by its `name` alone (20 Dec 2026, the user's wish: no "About"): a few sentences from its Wikipedia article when its `model` has
- *     them (utils/map/landmarkModelFacts.js, its own chunk: useModelFacts), with the article and
+ *     them (utils/map/landmarkModelFacts/, its country's chunk: useModelFacts), with the article and
  *     the licence credited and "Read more" right under them, else just "Read more" (the
  *     landmark's article, by its Wikidata item); its facts as tiles (where, the landmark it's
  *     part of, when it dates from, height or elevation, architects, the World Heritage Site:
  *     FactTiles); then an editor's "Been here" tick (the `landmark`'s, as `useLandmarkMarks`
  *     gives it: it stamps the passport, and a first stamp is celebrated with `model`; a photo's
  *     stamp shows it ticked, not to be taken off; "Stamped in your passport" under it keeps its
- *     room while unticked; viewers see whether the map has been).
+ *     room while unticked; viewers see whether the map has been), and under a tick its "When?",
+ *     the day they were there (2 Jan 2027, the user: "start adding dates to these landmarks ...
+ *     so it can count them", the year in travel; filled by the server as it's ticked when the map
+ *     knows it, changed or cleared here, as "First went" is; viewers see the day with the tick).
  * `children` come last in the about column (the ticket's: the moments there).
  * `words`: whose words and facts, 'model' (the model's, as above) or 'landmark' (the landmark's
- * own article's, utils/map/landmarkFacts.js, its own chunk: useLandmarkFacts; the country ticket's
+ * own article's, utils/map/landmarkFacts/, its country's chunk: useLandmarkFacts; the country ticket's
  * landmark cards, about the landmark whether it has a model or not: 15 Dec 2026, the user's wish,
  * as most landmarks have no model, and so had only "Read more").
  */
 function LandmarkAbout({ name, model = null, landmark = null, stateName = null, countryName = null, picture, pictureProps = {}, words = 'model', children = null }) {
   const aboutId = useId();
   const ofLandmark = words === 'landmark';
-  const modelData = useModelFacts(!ofLandmark);
-  const landmarkData = useLandmarkFacts(ofLandmark);
+  // Each fetches its country's words only (utils/map/factChunks.js)
+  const modelData = useModelFacts(model, !ofLandmark);
+  const landmarkData = useLandmarkFacts(landmark, ofLandmark);
   const factsData = ofLandmark ? landmarkData : modelData;
   const facts = (ofLandmark ? landmark && factsData?.LANDMARK_FACTS?.[landmark.wikidataId] : model && factsData?.MODEL_FACTS?.[model.id]) || null;
   const textLicence = factsData?.TEXT_LICENCE;
@@ -92,11 +98,19 @@ function LandmarkAbout({ name, model = null, landmark = null, stateName = null, 
   const ticked = landmark ? marks.ticked.has(landmark.id) : false;
   const photoStamped = landmark ? !ticked && marks.stamped.has(landmark.id) : false;
   const been = ticked || photoStamped;
+  // The day a tick was there, 'YYYY-MM-DD' or null (a photo's stamp is dated by its photo)
+  const beenOn = ticked ? (marks.beenOn?.[landmark.id] ?? null) : null;
 
   const toggle = (on) => {
     setTickError('');
     Promise.resolve(marks.onToggle(landmark.id, on, { modelId: model?.id ?? null })).catch((err) =>
       setTickError(err?.friendlyMessage || 'That couldn’t be saved. Please try again.'),
+    );
+  };
+  const saveDay = (day) => {
+    setTickError('');
+    Promise.resolve(marks.onSetBeenOn(landmark.id, day, beenOn)).catch((err) =>
+      setTickError(err?.friendlyMessage || 'That date couldn’t be saved. Please try again.'),
     );
   };
 
@@ -154,6 +168,13 @@ function LandmarkAbout({ name, model = null, landmark = null, stateName = null, 
             <p className={`text-xs font-semibold text-poster-red-deep ${been ? '' : 'invisible'}`} data-landmark-stamped={been ? 'yes' : 'no'}>
               {photoStamped ? 'Stamped in your passport by a photo' : 'Stamped in your passport'}
             </p>
+            {/* When they were there, for a tick: it keeps its room, unseen, until it's ticked, as
+                the line above does, so ticking never makes the card grow */}
+            {marks.onSetBeenOn ? (
+              <div className={ticked ? '' : 'invisible'} inert={!ticked} data-landmark-when={ticked ? 'yes' : 'no'}>
+                <FirstVisitDateField id={`${aboutId}-when`} label='When?' value={beenOn} onSave={saveDay} />
+              </div>
+            ) : null}
             {tickError ? (
               <p role='alert' className='text-sm font-medium text-status-critical'>
                 {tickError}
@@ -162,7 +183,7 @@ function LandmarkAbout({ name, model = null, landmark = null, stateName = null, 
           </div>
         ) : been ? (
           <p className='text-center text-sm font-semibold text-poster-red-deep' data-landmark-been='yes'>
-            Been here: stamped in the passport
+            {beenOn ? `Been here on ${formatDay(beenOn)}: stamped in the passport` : 'Been here: stamped in the passport'}
           </p>
         ) : null}
         {children}

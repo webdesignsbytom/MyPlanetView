@@ -49,9 +49,13 @@ const DRAW_ORDER = ['PLANNED', 'VISITED'];
  * its strands (twistStrands) sit a few pixels apart at any `zoom` (WorldMap's, in steps).
  * `picture`: drawn in the Strings panel's picture (StringsPicture; 19 Dec 2026), the same look
  * with none of the map's own `data-*` marks, so nothing finds its strings as the map's.
+ * `ranks`: each place's turn in the order travelled (travelRanks, worked out once by the page),
+ * so a string's words read as the Strings list's, "Kosovo to Antarctica" for Antarctica marked
+ * after Kosovo (2 Jan 2027, the browser test run's finding 10); its `data-string` mark and the
+ * string untied stay in the map's code order.
  */
-function MapStrings({ strings, zoom = 1, showAntarctica = true, startCode = null, startKind = 'VISITED', onRemove = null, removeKind = 'VISITED', afterTap, picture = false }) {
-  const drawn = useMemo(() => drawnStrings(strings, { showAntarctica }), [strings, showAntarctica]);
+function MapStrings({ strings, zoom = 1, showAntarctica = true, startCode = null, startKind = 'VISITED', onRemove = null, removeKind = 'VISITED', afterTap, picture = false, ranks }) {
+  const drawn = useMemo(() => drawnStrings(strings, { showAntarctica, ranks }), [strings, showAntarctica, ranks]);
   const kinds = useMemo(
     () =>
       DRAW_ORDER.map((kind) => {

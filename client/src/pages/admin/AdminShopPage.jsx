@@ -11,6 +11,7 @@ import { FaBoxOpen } from 'react-icons/fa';
 import { HelmetItem } from '@/components/utils/HelmetItem';
 import AppPageShell from '@/components/common/AppPageShell';
 import PageTitleCard from '@/components/common/PageTitleCard';
+import PageNote from '@/components/common/PageNote';
 import PaperCard from '@/components/common/PaperCard';
 import Button from '@/components/common/Button';
 import PanelEmptyState from '@/components/map/PanelEmptyState';
@@ -66,9 +67,9 @@ function AdminShopPage() {
       <AppPageShell width='max-w-6xl' mainProps={{ 'aria-labelledby': 'admin-shop-page-heading' }}>
         <PageTitleCard page='Head office' title='Print shop orders' headingId='admin-shop-page-heading' subtitle='Paid orders, newest first: what Printful is doing with each, and what it left us.' />
         {!state.open ? (
-          <p role='status' className='ticket-edge bg-paper-cream px-6 py-4' data-admin-shop-closed=''>
+          <PageNote role='status' data-admin-shop-closed=''>
             The shop is closed: set PRINTFUL_API_KEY and PRINTFUL_STORE_ID, with payments on, to take orders.
-          </p>
+          </PageNote>
         ) : null}
         <PaperCard
           title='Orders'

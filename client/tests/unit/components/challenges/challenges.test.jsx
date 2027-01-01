@@ -78,10 +78,17 @@ const inPage = (element) => renderPage(element, { path: AT });
 
 // The challenges page's list, as kept for the visit (hooks/useMyChallenges.js)
 const keptList = () => recall('my-challenges', FOR_THE_VISIT);
-// The list kept as the background load after signing in keeps it
-const keepList = async (challenges) => {
+// The list kept as the background load after signing in keeps it, a minute ago unless `ago` says
+// otherwise: an answer from the last few seconds isn't asked for again as the page opens
+// (panelCache justAnswered; 2 Jan 2027, the browser test run's finding 3)
+const keepList = async (challenges, { ago = 60 * 1000 } = {}) => {
   getMyChallenges.mockResolvedValueOnce({ challenges });
-  await preloadMyChallenges();
+  const then = vi.spyOn(Date, 'now').mockReturnValue(Date.now() - ago);
+  try {
+    await preloadMyChallenges();
+  } finally {
+    then.mockRestore();
+  }
 };
 
 beforeEach(() => {
@@ -308,6 +315,16 @@ describe('ChallengeListCard', () => {
     expect(screen.queryByText('Challenges are resting.')).toBeNull();
   });
 
+  // 2 Jan 2027, the browser test run's finding 3 ("we dont want to double call apis"): the map's
+  // challenges tag asked again a moment after the background load once signed in had answered
+  it('doesn’t ask again for a list answered a moment ago', async () => {
+    await keepList([{ ...challenge(), counting: true, myCount: 2, memberCount: 3 }], { ago: 0 });
+    const { container } = inPage(<ChallengeListCard />);
+    expect(container.querySelector('li').textContent).toContain('You: 2 new countries · 3 people');
+    // The check would start as the list mounts (its effect, run by render)
+    expect(getMyChallenges).toHaveBeenCalledTimes(1);
+  });
+
   // 19 Dec 2026, the user's wish: no plain spinner, and a challenge's page opening whole
   it('loads with its stamp, and starts loading a challenge as its row is pointed at or focused', async () => {
     let answer;
@@ -325,6 +342,42 @@ describe('ChallengeListCard', () => {
     // Kept: focusing it asks no more
     fireEvent.focus(link);
     expect(getChallenge).toHaveBeenCalledTimes(1);
+  });
+
+  // 1 Jan 2027, the user's wish: five at first, then a button to show more
+  it('shows the first five, then five more each press of “Show more challenges”, focusing the first new one', async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      ...challenge({ id: `ch-${i + 1}`, title: `Challenge ${i + 1}` }),
+      counting: true,
+      myCount: 1,
+      memberCount: 2,
+    }));
+    getMyChallenges.mockResolvedValue({ challenges: many });
+    const { container } = inPage(<ChallengeListCard />);
+    await waitFor(() => expect(container.querySelectorAll('li').length).toBe(5));
+    const more = () => screen.queryByText('Show more challenges');
+    // The site's navy button, under the list
+    expect(more().tagName).toBe('BUTTON');
+    expect(more().className).toContain('btn-paper');
+    expect(container.querySelector('ul').nextElementSibling).toBe(more());
+    fireEvent.click(more());
+    expect(container.querySelectorAll('li').length).toBe(10);
+    expect(document.activeElement.textContent).toBe('Challenge 6');
+    // Numbered on from the first five
+    expect(container.querySelectorAll('li')[5].querySelector('[data-tear-off]').textContent).toBe('No. 06');
+    fireEvent.click(more());
+    expect(container.querySelectorAll('li').length).toBe(12);
+    expect(document.activeElement.textContent).toBe('Challenge 11');
+    // All shown: no button
+    expect(more()).toBeNull();
+  });
+
+  it('has no “Show more challenges” with five or fewer', async () => {
+    const five = Array.from({ length: 5 }, (_, i) => ({ ...challenge({ id: `ch-${i + 1}` }), counting: true, myCount: 1, memberCount: 2 }));
+    getMyChallenges.mockResolvedValue({ challenges: five });
+    const { container } = inPage(<ChallengeListCard />);
+    await waitFor(() => expect(container.querySelectorAll('li').length).toBe(5));
+    expect(screen.queryByText('Show more challenges')).toBeNull();
   });
 
   it('waits for the background load on its way instead of asking twice', async () => {

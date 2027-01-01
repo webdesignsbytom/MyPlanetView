@@ -21,7 +21,9 @@ import { tripMomentDays } from '@/utils/trips/tripDays';
  * uploads new photos onto the trip too (15 Dec 2026, the user's wish: two boxes, "choose from
  * albums" and "upload images"), on a map that takes photos; `onPhotosUploaded` after each.
  */
-function TripMoments({ trip, canEdit, shareCode = null, onTripChange, onPhotosUploaded }) {
+// `onChanged` after a moment is saved or deleted (the trip page forgets what the map page kept of
+// the map: 1 Jan 2027, the browser test run's finding 31).
+function TripMoments({ trip, canEdit, shareCode = null, onTripChange, onChanged, onPhotosUploaded }) {
   const list = useMomentPage(shareCode ? { shareCode } : { tripId: trip.id });
   const byDay = Boolean(trip.startDate);
   // The moment photo open, with the moment's photos to step through
@@ -52,6 +54,7 @@ function TripMoments({ trip, canEdit, shareCode = null, onTripChange, onPhotosUp
         // The moments' photos edge to edge, no frame (20 Dec 2026, the user's wish)
         plainPhotos
         onOpenPhoto={(photo, photoList) => setOpen({ photo, list: photoList })}
+        onChanged={onChanged}
         emptyText='No moments on this trip yet. Add the days to remember: a safari, a hike, a meal.'
         form={{
           mapId: trip.mapId,

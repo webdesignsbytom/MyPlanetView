@@ -7,6 +7,7 @@ import { exportFiles } from '@/utils/import/exportFiles';
 import { readPolarstepsExport } from '@/utils/import/polarsteps';
 import { runPolarstepsImport } from '@/utils/import/runImport';
 import { forgetMapLists } from '@/utils/map/mapListCache';
+import { clearPanelCache, recall, remember } from '@/utils/data/panelCache';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import { IMPORT_PAGE_URL } from '@/utils/constants/routes';
 import { headings, onlyMain, renderPage, signedIn } from '../renderPage';
@@ -36,6 +37,7 @@ const pickZip = () => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearPanelCache();
   useMustVerifyEmail.mockReturnValue(false);
   getMyMaps.mockResolvedValue({ maps: MAPS });
   getMap.mockImplementation((id) => Promise.resolve({ map: { id, uploadRules: { photosPerCountry: id === 'm-2' ? 200 : 30 } } }));
@@ -100,7 +102,51 @@ describe('ImportPage', () => {
     expect(document.querySelector('[data-import-zip]')).toBeTruthy();
   });
 
+  // 1 Jan 2027, the browser test run's finding 31: the map page showed what it had kept from
+  // before a run away from it (/scan's photos); an import adds trips, photos and moments too
+  it('once a run ends, drops what the map page kept of that map, and only that map', async () => {
+    const albumKey = `photos:${JSON.stringify(['m-1', null, null, null, false, 30, true])}`;
+    const otherKey = `photos:${JSON.stringify(['m-2', null, null, null, false, 30, true])}`;
+    remember(albumKey, { photos: [{ id: 'old' }], nextCursor: null, total: 6 });
+    remember(`photo-groups:map:m-1`, { total: 6 });
+    remember(`mapTrips:m-1`, []);
+    remember(otherKey, { photos: [], nextCursor: null, total: 0 });
+    // A trip's own page (its lists keyed by the trip alone), the runner having said it adds to it
+    const tripPage = `photos:${JSON.stringify([null, 'trip-9', null, null, false, 30, true])}`;
+    const otherTripPage = `photos:${JSON.stringify([null, 'trip-elsewhere', null, null, false, 30, true])}`;
+    remember(tripPage, { photos: [], nextCursor: null, total: 1 });
+    remember(otherTripPage, { photos: [], nextCursor: null, total: 1 });
+    let finish;
+    runPolarstepsImport.mockImplementation(
+      ({ onProgress, onTripIds }) =>
+        new Promise((resolve) => {
+          onTripIds(['trip-9']);
+          onProgress({ stage: 'photos', trips: 1, tripsNew: 1, tripsTotal: 1, photos: 0, photosTotal: 3, already: 0, full: 0, failed: 0, stories: 0, storiesTotal: 0 });
+          finish = () => {
+            onProgress({ stage: 'done', trips: 1, tripsNew: 1, tripsTotal: 1, photos: 3, photosTotal: 3, already: 0, full: 0, failed: 0, stories: 0, storiesTotal: 0 });
+            resolve();
+          };
+        }),
+    );
+    open();
+    pickZip();
+    await waitFor(() => expect(document.querySelector('main').textContent).toContain('This map keeps 30 photos of each country'));
+    fireEvent.click(screen.getByText('Bring 2 trips to the map'));
+    await waitFor(() => expect(finish).toBeTypeOf('function'));
+    // Still running: nothing dropped yet
+    expect(recall(albumKey)).not.toBeNull();
+    finish();
+    await waitFor(() => expect(recall(albumKey)).toBeNull());
+    expect(recall('photo-groups:map:m-1')).toBeNull();
+    expect(recall('mapTrips:m-1')).toBeNull();
+    expect(recall(tripPage)).toBeNull();
+    expect(recall(otherKey)).toEqual({ photos: [], nextCursor: null, total: 0 });
+    expect(recall(otherTripPage)).not.toBeNull();
+  });
+
   it('stopping aborts the run and says it stopped early', async () => {
+    const albumKey = `photos:${JSON.stringify(['m-1', null, null, null, false, 30, true])}`;
+    remember(albumKey, { photos: [], nextCursor: null, total: 6 });
     runPolarstepsImport.mockImplementation(
       ({ signal, onProgress }) =>
         new Promise((resolve, reject) => {
@@ -116,6 +162,8 @@ describe('ImportPage', () => {
     expect(document.querySelector('[data-import-zip]')).toBeNull();
     fireEvent.click(screen.getByText('Stop'));
     expect(await screen.findByText('Stopped. Run it again to carry on where it stopped.')).toBeTruthy();
+    // What it added before stopping shows on the map too
+    expect(recall(albumKey)).toBeNull();
   });
 
   it('a failed run says why', async () => {

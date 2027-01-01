@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
 import MapStrings from '@/components/map/MapStrings';
-import { pinOf } from '@/utils/map/mapStrings';
+import { pinOf, travelRanks } from '@/utils/map/mapStrings';
 
 const STRINGS = [
   { id: 's1', from: 'FR', to: 'JP' },
@@ -123,6 +123,26 @@ describe('MapStrings', () => {
     fireEvent.click(press);
     expect(afterTap).toHaveBeenCalledTimes(1);
     expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ id: 's2', from: 'FR', to: 'IT' }));
+  });
+
+  // 2 Jan 2027, the browser test run's finding 10: it read "Antarctica to Kosovo" (code order)
+  // where the Strings list reads "Kosovo to Antarctica", Antarctica being marked after Kosovo
+  it('in string mode, names each string in travel order, and takes off the string as stored', () => {
+    const onRemove = vi.fn();
+    const ranks = travelRanks([
+      { countryCode: 'XK', status: 'VISITED', firstVisitedOn: null, markedAt: '2027-01-02T10:00:00Z' },
+      { countryCode: 'AQ', status: 'VISITED', firstVisitedOn: null, markedAt: '2027-01-02T10:05:00Z' },
+    ]);
+    const svg = render(
+      <svg>
+        <MapStrings strings={[{ id: 's1', from: 'AQ', to: 'XK' }]} onRemove={onRemove} ranks={ranks} />
+      </svg>,
+    ).container;
+    // The map's own mark stays in code order, for its tests and string mode
+    const press = svg.querySelector('[data-string="AQ-XK"] [data-string-press]');
+    expect(press.querySelector('title').textContent).toBe('Take off the string from Kosovo to Antarctica');
+    fireEvent.click(press);
+    expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ id: 's1', from: 'AQ', to: 'XK' }));
   });
 
   it('marks the place chosen first, even before any string', () => {

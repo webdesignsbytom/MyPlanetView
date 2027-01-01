@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // Api
 import { getPhoto, getPhotoPage, movePhoto as movePhotoRequest } from '@/api/travelApi';
 // Utils
-import { inFlight, prefetch, recall, remember, rememberIfMissing } from '@/utils/data/panelCache';
+import { inFlight, justAnswered, prefetch, recall, remember, rememberIfMissing } from '@/utils/data/panelCache';
 import { MINUTE_MS } from '@/utils/functions/time';
 
 // The list with `photoId` moved to straight after `afterId` (first when it's null)
@@ -152,7 +152,11 @@ export default function usePhotoPage({
   // stay mounted and the one the viewer was opened from can take focus back; other filters
   // start from an empty list.
   const listKeyRef = useRef(null);
-  const reload = useCallback(() => {
+  // `opening` (true from the effect below only: the list shown first, or other filters): a kept
+  // list that is the server's answer from a moment ago isn't asked for again (2 Jan 2027, the
+  // browser test run's finding 3: the map page preloads its unplaced photos alongside the map,
+  // and the map's own list of them asked again as it mounted). A reload after a change always asks.
+  const reload = useCallback((opening) => {
     generationRef.current += 1;
     // A page still on its way is dropped (its generation is old), so its spinner goes with it:
     // a quiet refresh never touches `loading`, and "Load more" stayed a spinner for good
@@ -175,11 +179,12 @@ export default function usePhotoPage({
     }
     listKeyRef.current = key;
     readyRef.current = Boolean(kept);
-    if (enabled && !(kept && !refresh)) fetchPage(null, Boolean(kept));
+    const justGiven = opening === true && Boolean(kept) && justAnswered(cacheKey(filters));
+    if (enabled && !(kept && !refresh) && !justGiven) fetchPage(null, Boolean(kept));
   }, [enabled, refresh, showFor, fetchPage, mapId, tripId, shareCode, country, unplaced, limit, display, order, searchText]);
 
   useEffect(() => {
-    reload();
+    reload(true);
   }, [reload]);
 
   // The list as it stands goes into the panel cache: after a page, a move, an edit, a delete.

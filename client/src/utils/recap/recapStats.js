@@ -6,7 +6,9 @@
 // many trips it's in, only the year's own); the distance travelled, the flight log's flights and
 // the km between the trips' stops however travelled (the user's wish the same day: "people travel
 // in other ways"), is in the map's unit, as the flight log shows it, with what it's like ("about
-// twice round the world").
+// twice round the world"). Since 2 Jan 2027 it is the server's `distanceKm`, the statistics' own
+// rule kept to the range (the user: "all stats should match and be correct"); a reply without it
+// adds its flights and `tripDistanceKm` as before.
 import { distanceParts } from '@/utils/flights/flightLog';
 import { distanceComparison } from '@/utils/map/distanceComparisons';
 import { DAY_MS } from '@/utils/functions/time';
@@ -50,7 +52,7 @@ const STATS = [
   ['trips', (r) => r.trips?.length, 'trip', 'trips'],
   ['days', (r, range) => daysTravelling(r.trips, range), 'day travelling', 'days travelling'],
   ['flights', (r) => r.flights?.count, 'flight taken', 'flights taken'],
-  ['distance', (r) => (r.flights?.distanceKm || 0) + (r.tripDistanceKm || 0), travelled],
+  ['distance', (r) => r.distanceKm ?? (r.flights?.distanceKm || 0) + (r.tripDistanceKm || 0), travelled],
   ['airports', (r) => r.flights?.airports, 'airport stamp', 'airport stamps'],
   ['airlines', (r) => r.flights?.airlines, 'airline', 'airlines'],
   ['photos', (r) => r.photos, 'photo', 'photos'],

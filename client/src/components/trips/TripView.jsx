@@ -27,6 +27,7 @@ import { preloadMapTripList } from '@/hooks/useMapTripList';
 import { mapTripsPath } from '@/utils/constants/routes';
 // Utils
 import { canEditRole } from '@/utils/sharing/shareRoles';
+import { forgetMap } from '@/utils/data/panelCache';
 import { isUpcomingPlannedTrip, placeCountries, todayString, tripPlace } from '@/utils/offers/offerContext';
 
 // Sending a copy, loaded when it opens: share links never download it
@@ -55,6 +56,20 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
   const [photosVersion, setPhotosVersion] = useState(0);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
+  // Leaving the trip in its share box only for someone on the trip itself (the reply's `canLeave`);
+  // someone who sees it only through its map is pointed to leaving the map instead (1 Jan 2027, the
+  // browser test run's finding 39)
+  const leaving = { canLeave: Boolean(trip.canLeave), throughMap: trip.canOpenMap ? trip.mapName || null : null };
+  // Every change made here changes the trip's map too (its trips, countries, photos and moments):
+  // what the map page kept of it goes, and the trip's own lists, so they show there as they now
+  // are (1 Jan 2027, the browser test run's finding 31: photos added away from the map page
+  // didn't show on it, utils/data/panelCache.js forgetMap). `changed` after each save here;
+  // `tripChanged(updated)` for a save that answers with the trip
+  const changed = () => forgetMap(trip.mapId, [trip.id]);
+  const tripChanged = (updated) => {
+    changed();
+    onTripChange(updated);
+  };
   // "All trips": the map's trips page (21 Dec 2026), its list fetched as this page opens so it
   // opens whole
   const tripsOnMap = !shareCode && trip.canOpenMap && trip.mapId;
@@ -97,7 +112,7 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
         canEdit={canEdit}
         locked={locked}
         linkToMap={!shareCode}
-        onChanged={onTripChange}
+        onChanged={tripChanged}
         onShare={currentUser && !shareCode ? () => setSharing(true) : null}
         onSendCopy={currentUser && !shareCode && trip.canSendCopy && !mustVerify ? () => setSendingCopy(true) : null}
         onDelete={onDelete ? () => setConfirmingDelete(true) : null}
@@ -108,7 +123,7 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
         // wish: "merge these two")
         myMaps={
           currentUser && !shareCode && (trip.canAddToMyMap || trip.onMyMaps?.length) ? (
-            <TripMyMaps trip={trip} userId={currentUser.id} locked={mustVerify} onTripChange={onTripChange} />
+            <TripMyMaps trip={trip} userId={currentUser.id} locked={mustVerify} onTripChange={tripChanged} />
           ) : null
         }
       />
@@ -134,13 +149,17 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
       ) : null}
 
       <TripMiniMap trip={trip} styleId={styleId} showAntarctica={showAntarctica} />
-      <TripStopList trip={trip} canEdit={canEdit} onChanged={onTripChange} />
+      <TripStopList trip={trip} canEdit={canEdit} onChanged={tripChanged} />
       <TripMoments
         trip={trip}
         canEdit={canEdit}
         shareCode={shareCode}
-        onTripChange={onTripChange}
-        onPhotosUploaded={() => setPhotosVersion((version) => version + 1)}
+        onTripChange={tripChanged}
+        onChanged={changed}
+        onPhotosUploaded={() => {
+          changed();
+          setPhotosVersion((version) => version + 1);
+        }}
       />
       <TripSeen trip={trip} shareCode={shareCode} />
       <TripPhotosSection
@@ -149,6 +168,7 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
         locked={locked}
         photosVersion={photosVersion}
         shareCode={shareCode}
+        onChanged={changed}
         onOverlayChange={inviteVisitor ? setPhotoOverlay : undefined}
         onSlideshowEnd={inviteVisitor ? slideshowEnded : undefined}
       />
@@ -164,15 +184,23 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
       ) : null}
 
       {sharing ? (
-        <Suspense fallback={<ShareLoading id={trip.id} name={trip.title} role={trip.role} resource='trips' picture onClose={() => setSharing(false)} />}>
+        <Suspense
+          fallback={
+            <ShareLoading id={trip.id} name={trip.title} role={trip.role} manages={Boolean(trip.canManageSharing)} resource='trips' picture {...leaving} onClose={() => setSharing(false)} />
+          }
+        >
           <ShareDialog
             resource='trips'
             id={trip.id}
             name={trip.title}
             role={trip.role}
+            // Its map's owner, co-owners and editors manage who has it (2 Jan 2027), never someone
+            // on the trip alone, though their role on it can be editor too: the reply says
+            manages={Boolean(trip.canManageSharing)}
             // Its picture: the countries the trip stops in, in gold (17 Dec 2026, the user's design)
             picture={{ codes: placeCountries(trip) }}
             currentUserId={currentUser?.id}
+            {...leaving}
             onLeft={onLeft}
             onClose={() => setSharing(false)}
           />

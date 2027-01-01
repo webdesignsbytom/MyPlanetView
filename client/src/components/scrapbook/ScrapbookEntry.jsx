@@ -52,7 +52,8 @@ function ScrapbookEntry({ sight, landmark, paper = 'kraft', flip = false, mapId,
   const id = sight.landmarkId;
   const art = scrapArt(id, paper);
   const model = modelForLandmark(landmark);
-  const factsData = useModelFacts();
+  // Its model's country's words only (utils/map/factChunks.js)
+  const factsData = useModelFacts(model);
   const facts = model ? factsData?.MODEL_FACTS?.[model.id] || null : null;
   const textLicence = factsData?.TEXT_LICENCE;
   const place = countryName(sight.countryCode);

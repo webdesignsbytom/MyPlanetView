@@ -1,10 +1,11 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMapTravelCopies, getTravelCopy } from '@/api/travelCopiesApi';
-import { clearPanelCache } from '@/utils/data/panelCache';
+import { clearPanelCache, recall, remember } from '@/utils/data/panelCache';
 import {
   fetchTravelCopies,
   fetchTravelCopy,
+  forgetCopiedOnto,
   keptTravelCopies,
   keptTravelCopy,
   loadTravelCopy,
@@ -116,5 +117,26 @@ describe('rememberTravelCopy', () => {
     getMapTravelCopies.mockResolvedValue({ incoming: [request('r1')] });
     expect(await fetchTravelCopies('family')).toEqual({ incoming: [request('r1')], outgoing: [] });
     expect(keptTravelCopies('family')).toEqual({ incoming: [request('r1')], outgoing: [] });
+  });
+});
+
+// 1 Jan 2027, the browser test run's finding 31: photos added away from a map's page didn't show on it
+describe('forgetCopiedOnto', () => {
+  it('drops what the map page kept of the map a copy goes onto, the map it comes from staying', () => {
+    const album = (mapId) => `photos:${JSON.stringify([mapId, null, null, null, false, 30, true])}`;
+    remember(album('mine'), { photos: [], nextCursor: null, total: 0 });
+    remember('photo-groups:map:mine', { total: 0 });
+    remember(album('family'), { photos: [], nextCursor: null, total: 9 });
+    forgetCopiedOnto(request('r1', { status: 'APPROVED' }));
+    expect(recall(album('mine'))).toBeNull();
+    expect(recall('photo-groups:map:mine')).toBeNull();
+    expect(recall(album('family'))).toEqual({ photos: [], nextCursor: null, total: 9 });
+  });
+
+  it('does nothing for a request with no map it goes onto', () => {
+    remember('photo-groups:map:mine', { total: 0 });
+    forgetCopiedOnto(null);
+    forgetCopiedOnto({ id: 'r9', status: 'DONE' });
+    expect(recall('photo-groups:map:mine')).toEqual({ total: 0 });
   });
 });

@@ -7,9 +7,11 @@ import { countryPagePath } from '@/utils/countries/countryPages';
 // Data
 import { postersFor, posterUrl } from '@/utils/map/posterData';
 // Components
+import Button from '@/components/common/Button';
 import PlaneArrow from '@/components/common/PlaneArrow';
 import GuideSection from '@/components/countries/GuideSection';
 import PosterPlaceholder from '@/components/map/PosterPlaceholder';
+import { useMonthPaging } from './monthPaging';
 // Styles
 import '@/styles/stubTicket.css';
 import '@/styles/countryGuide.css';
@@ -50,15 +52,18 @@ function StubPoster({ code, name }) {
  * travel poster on a stub behind a dashed perforation punched at both ends, then its name (a link
  * to its guide that covers the whole ticket, a shade lighter when pointed at), what the season is
  * like then and, under a dashed line, its festivals that month, all from the guide. Two to a row
- * from lg.
+ * from lg. Since 1 Jan 2027 the first 20, then "Show more countries" shows 20 more each press
+ * (monthPaging.js).
  */
 function MonthBestList({ label, picks }) {
+  const { shown, listRef, showMore, more } = useMonthPaging(picks.length);
   return (
     <GuideSection id='month-best-heading' kicker='The best time to go' title={`At their best in ${label}`} gap='gap-8' data-month-best=''>
-      <ul className='grid gap-6 lg:grid-cols-2'>
-        {picks.map((pick) => (
+      <ul ref={listRef} id='month-best-list' className='grid gap-6 lg:grid-cols-2'>
+        {picks.map((pick, index) => (
           <li
             key={pick.code}
+            hidden={index >= shown}
             data-month-country={pick.code}
             className='stub-ticket stub-ticket-link relative grid grid-cols-[6.5rem_minmax(0,1fr)] overflow-hidden sm:grid-cols-[9rem_minmax(0,1fr)]'
           >
@@ -103,6 +108,17 @@ function MonthBestList({ label, picks }) {
           </li>
         ))}
       </ul>
+      {more > 0 ? (
+        <Button
+          quiet
+          onClick={showMore}
+          ariaLabel={`Show more countries at their best in ${label}`}
+          ariaControls='month-best-list'
+          className='justify-self-center'
+        >
+          Show more countries
+        </Button>
+      ) : null}
     </GuideSection>
   );
 }

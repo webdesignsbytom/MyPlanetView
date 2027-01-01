@@ -34,7 +34,7 @@ const MARK_BUTTON = 'btn-poster grid-row justify-center gap-2 [--btn-leading:1.5
 
 /**
  * The day's landmark once the game is over, as a model's card on a country's map says it: a few
- * sentences from its Wikipedia article and its facts (utils/map/landmarkModelFacts.js, loaded
+ * sentences from its Wikipedia article and its facts (utils/map/landmarkModelFacts/, its country's chunk, loaded
  * then), the landmark's photo from Wikimedia Commons, and "Mark it on your map": ticked "been
  * here" on your own map for someone signed in (it stamps the passport), or a way to start one.
  * Drawn straight on the page's ground, as About's story and a guide's overview (21 Dec 2026, the
@@ -45,7 +45,8 @@ const MARK_BUTTON = 'btn-poster grid-row justify-center gap-2 [--btn-leading:1.5
 function DailyLandmarkAbout({ model }) {
   const { landmarks } = useLandmarks(null);
   const landmark = landmarkOfModel(landmarks, model);
-  const factsData = useModelFacts();
+  // Its country's words only (utils/map/factChunks.js)
+  const factsData = useModelFacts(model);
   const facts = factsData?.MODEL_FACTS?.[model.id] || null;
   const textLicence = factsData?.TEXT_LICENCE;
   const where = answerCodes(model).map(countryName).join(' and ');

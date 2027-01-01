@@ -58,9 +58,35 @@ describe('a direct upload', () => {
 
   it('fails when Mux refuses or leaves out the upload’s address or id', async () => {
     fetchMock.mockResolvedValueOnce(answer(401, { error: { type: 'unauthorized' } }));
-    await expect(start()).rejects.toMatchObject({ name: 'StreamApiError', status: 401 });
+    await expect(start()).rejects.toMatchObject({ name: 'StreamApiError', muxStatus: 401 });
     fetchMock.mockResolvedValueOnce(ok({ id: 'up-1' }));
     await expect(start()).rejects.toThrow(/no upload/);
+  });
+
+  // 2 Jan 2027, the browser test run's finding 50: a 4xx `status` is passed on to the browser with
+  // its message (controllers' handler()), so Mux's 400 reached the upload box as its own words
+  it('keeps Mux’s status as its own, never as a status the browser would be given', async () => {
+    fetchMock.mockResolvedValueOnce(answer(400, { error: { type: 'invalid_parameters' } }));
+    const err = await start().catch((e) => e);
+    expect(err).toMatchObject({ name: 'StreamApiError', muxStatus: 400, message: 'Mux POST /video/v1/uploads failed (400)' });
+    expect(err.status).toBeUndefined();
+  });
+
+  // 2 Jan 2027, the browser test run's finding 49: Mux's reason was thrown away, so no one could
+  // tell its account was full
+  it('keeps Mux’s own reason, its error’s type and words, without an id in them', async () => {
+    fetchMock.mockResolvedValueOnce(
+      answer(400, { error: { type: 'invalid_parameters', messages: ['Free plan limit reached for environment a4nOgmxGWg6gULfcBbAa00gXyfcwPnAF.'] } })
+    );
+    expect(await start().catch((e) => e)).toMatchObject({ muxStatus: 400, muxReason: 'invalid_parameters: Free plan limit reached for environment [id].' });
+    fetchMock.mockResolvedValueOnce(answer(500, null));
+    expect(await getUpload('up-1').catch((e) => e)).toMatchObject({ muxStatus: 500, muxReason: null });
+  });
+
+  it('fails with no status when Mux doesn’t answer at all, saying why', async () => {
+    fetchMock.mockRejectedValueOnce(Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } }));
+    const err = await start().catch((e) => e);
+    expect(err).toMatchObject({ name: 'StreamApiError', muxStatus: null, muxReason: 'fetch failed (ECONNREFUSED)', message: 'Mux POST /video/v1/uploads got no answer' });
   });
 
   it('reads an upload, null when Mux has none', async () => {
@@ -83,7 +109,7 @@ describe('a video', () => {
 
   it('fails on a refusal, without the query in its message', async () => {
     fetchMock.mockResolvedValueOnce(answer(500, null));
-    await expect(getAsset('as-1')).rejects.toMatchObject({ status: 500 });
+    await expect(getAsset('as-1')).rejects.toMatchObject({ muxStatus: 500 });
     fetchMock.mockResolvedValueOnce(answer(429, {}));
     await expect(listAssets({ cursor: 'c1' })).rejects.toThrow(/GET \/video\/v1\/assets failed \(429\)$/);
   });
@@ -95,7 +121,7 @@ describe('a video', () => {
     fetchMock.mockResolvedValueOnce(answer(404, null));
     expect(await deleteAsset('as-1')).toBe(true);
     fetchMock.mockResolvedValueOnce(answer(500, null));
-    await expect(deleteAsset('as-1')).rejects.toMatchObject({ status: 500 });
+    await expect(deleteAsset('as-1')).rejects.toMatchObject({ muxStatus: 500 });
   });
 
   it('lists a page of 100 at a time, with the cursor to the next', async () => {

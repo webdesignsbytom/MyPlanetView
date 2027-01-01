@@ -76,16 +76,33 @@ describe('GiftListCard', () => {
   ];
   const inRouter = (element) => render(<MemoryRouter>{element}</MemoryRouter>);
 
-  it('lists each gift with its title, code and where it stands', () => {
+  // Each gift a ticket (1 Jan 2027): its title, where it stands stamped, its code and dates as fields
+  const fieldsOf = (ticket) => [...ticket.querySelectorAll('[data-gift-field]')].map((field) => [field.getAttribute('data-gift-field'), field.querySelector('dt').textContent]);
+
+  it('lists each gift as a numbered ticket with its title, stamp, code and dates', () => {
     const { container } = inRouter(<GiftListCard gifts={GIFTS} />);
-    const ready = container.querySelector('[data-gift-code="AAAA-BBBB-CCCC"]');
-    expect(ready.textContent).toContain(`A year of ${PLANS.PREMIUM.name} for Gigie`);
-    expect(ready.textContent).toContain('Ready to give · bought');
-    expect(within(ready).getByText('Open the gift').getAttribute('href')).toBe('/gift/AAAA-BBBB-CCCC');
-    const redeemed = container.querySelector('[data-gift-code="DDDD-EEEE-FFFF"]');
-    expect(redeemed.textContent).toContain(`6 months of ${PLANS.REGULAR.name}`);
-    expect(redeemed.textContent).toMatch(/Redeemed · bought .* · redeemed /);
+    expect(container.querySelector('h2#your-gifts-heading').textContent).toBe('Your gifts');
+    const ready = container.querySelector('li.stub-ticket[data-gift-code="AAAA-BBBB-CCCC"]');
+    expect(ready.querySelector('[data-tear-off]').textContent).toContain('No. 01');
+    expect(ready.querySelector('h3').textContent).toBe(`A year of ${PLANS.PREMIUM.name} for Gigie`);
+    expect(ready.querySelector('[data-gift-stamp]').textContent).toBe('Ready to give');
+    expect(fieldsOf(ready)).toEqual([
+      ['code', 'Code'],
+      ['bought', 'Bought'],
+    ]);
+    expect(ready.querySelector('[data-gift-field="code"] dd').textContent).toBe('AAAA-BBBB-CCCC');
+    expect(within(ready).getByText('Open the gift').closest('a').getAttribute('href')).toBe('/gift/AAAA-BBBB-CCCC');
+    const redeemed = container.querySelector('li.stub-ticket[data-gift-code="DDDD-EEEE-FFFF"]');
+    expect(redeemed.querySelector('[data-tear-off]').textContent).toContain('No. 02');
+    expect(redeemed.querySelector('h3').textContent).toBe(`6 months of ${PLANS.REGULAR.name}`);
+    expect(redeemed.querySelector('[data-gift-stamp]').textContent).toBe('Redeemed');
+    expect(fieldsOf(redeemed)).toEqual([
+      ['code', 'Code'],
+      ['bought', 'Bought'],
+      ['redeemed', 'Redeemed'],
+    ]);
     // Only a gift still to give has its links
+    expect(redeemed.querySelector('[data-gift-actions]')).toBeNull();
     expect(within(redeemed).queryByText('Open the gift')).toBeNull();
   });
 
@@ -102,14 +119,19 @@ describe('GiftListCard', () => {
     const pending = { id: 'g3', code: null, status: 'PENDING', planName: PLANS.REGULAR.name, months: 12, toName: 'Sam', paidAt: null };
     const { container } = inRouter(<GiftListCard gifts={[pending]} />);
     const item = container.querySelector('[data-gift-status="PENDING"]');
-    expect(item.textContent).toBe(`A year of ${PLANS.REGULAR.name} for SamPayment on its way: bank payments take a few days to clear, then its code comes by email`);
+    expect(item.querySelector('h3').textContent).toBe(`A year of ${PLANS.REGULAR.name} for Sam`);
+    expect(item.querySelector('[data-gift-stamp]').textContent).toBe('Payment on its way');
+    expect(item.textContent).toContain('Bank payments take a few days to clear, then its code comes by email.');
     expect(item.hasAttribute('data-gift-code')).toBe(false);
+    expect(item.querySelector('dl')).toBeNull();
     expect(item.querySelector('.font-mono')).toBeNull();
     expect(within(item).queryByText('Open the gift')).toBeNull();
   });
 
-  it('says when there are none', () => {
-    inRouter(<GiftListCard gifts={[]} />);
-    expect(screen.getByText('None yet. Gifts you buy show here, with their codes.')).toBeTruthy();
+  it('says when there are none, on a blank ticket', () => {
+    const { container } = inRouter(<GiftListCard gifts={[]} />);
+    const none = container.querySelector('div.stub-ticket[data-gift-none]');
+    expect(none.textContent).toContain('None yet. Gifts you buy show here, with their codes.');
+    expect(container.querySelector('ul')).toBeNull();
   });
 });

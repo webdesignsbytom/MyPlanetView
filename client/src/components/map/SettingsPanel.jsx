@@ -24,16 +24,17 @@ import { DASHED_STACK, SETTINGS_HEADING, SETTINGS_NOTE } from './settings/settin
  * chosen beside it, in two columns, the panel 68rem wide (the user: 76% of the screen was "way
  * too wide") and one height whatever part shows. On a phone the list is all there is until a part is pressed, which then takes its
  * place under "All settings", the way back. The parts (utils/map/settingsSections.js):
- * - how the map looks: its style and type; for the owner and co-owners how the places been to
+ * - how the map looks: its style and type; for the map's editors how the places been to
  *   show (VisitedLookSection, the map's own in every style: docs/API.md "The visited look") and
  *   the style's own design (MapDesignSection, one per map style, so keyed by it: docs/API.md
  *   "Map designs"); what the map shows; its details; and the viewer's preferences;
  * - for the map's editors, the map itself: its details and travellers, its plan (its owner),
  *   import and download (MapPartSettings).
- * Its style is the map's (docs/API.md "Map styles"; 22 Nov 2026, the user's wish): the owner and
- * co-owners choose it (`onMapStyleChange`, also kept as their own for maps without one) and
- * everyone who opens the map sees it, share links too; anyone else's choice is for their own maps.
- * In December and January the owner and co-owners are offered the Christmas map too
+ * Its style is the map's (docs/API.md "Map styles"; 22 Nov 2026, the user's wish): the owner,
+ * co-owners and, since 2 Jan 2027, editors choose it (`onMapStyleChange`, also kept as their own
+ * for maps without one) and everyone who opens the map sees it, share links too; anyone else's
+ * choice is for their own maps. A viewer has no Settings on someone else's map (2 Jan 2027).
+ * In December and January the map's editors are offered the Christmas map too
  * (`seasonalStyles`; docs/API.md "Seasonal map styles"): while the map wears it, "Visited places"
  * holds ChristmasSection, with its switch round (`onChristmasSwap`), and "Custom design" says the
  * design is kept for after. Every part stays on the page, the others hidden, so a half-filled map
@@ -75,7 +76,6 @@ function SettingsPanel({
   const sections = settingsSectionsFor({
     hasMap: Boolean(map),
     canEdit,
-    canManage,
     isOwner,
     visited: christmas || Boolean(onVisitedLookChange),
     design: Boolean(onDesignChange),

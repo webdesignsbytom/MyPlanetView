@@ -22,6 +22,8 @@ import {
   IMPORT_PAGE_URL,
   SCAN_PAGE_URL,
   CREDITS_PAGE_URL,
+  CREDITS_PLACE_PAGE_URL,
+  CREDITS_SECTION_PAGE_URL,
   ADMIN_PAGE_URL,
   ADMIN_PROMO_CODES_PAGE_URL,
   ADMIN_USERS_PAGE_URL,
@@ -171,6 +173,9 @@ export const ScanPage = lazyPage(() => import('@/pages/scan/ScanPage'));
 export const UnsubscribePage = lazyPage(() => import('@/pages/unsubscribe/UnsubscribePage'));
 // Who took the site's photos, and their licences (/credits)
 export const CreditsPage = lazyPage(() => import('@/pages/credits/CreditsPage'));
+// A section of the credits (/credits/:section), and one country's photos in it (/credits/:section/:place)
+export const CreditsSectionPage = lazyPage(() => import('@/pages/credits/CreditsSectionPage'));
+export const CreditsPlacePage = lazyPage(() => import('@/pages/credits/CreditsPlacePage'));
 // A map's passport (/maps/:mapId/passport, /shared/:code/passport, and your own at /passport)
 export const PassportPage = lazyPage(() => import('@/pages/passport/PassportPage'));
 // A map's bucket list, written and changed (/maps/:mapId/bucket-list, and your own at /bucket-list)
@@ -337,6 +342,8 @@ const PAGES_BY_PATTERN = [
   [GIFT_PAGE_URL, GiftPage],
   [SHOP_ORDER_PAGE_URL, ShopOrderPage],
   [SHOP_PRODUCT_PAGE_URL, ShopProductPage],
+  [CREDITS_PLACE_PAGE_URL, CreditsPlacePage],
+  [CREDITS_SECTION_PAGE_URL, CreditsSectionPage],
   [RESET_PASS_PAGE_URL, ResetLostPasswordPage],
   [VERIFY_EMAIL_PAGE_URL, VerifyEmailPage],
 ];

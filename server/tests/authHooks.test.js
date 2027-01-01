@@ -62,7 +62,7 @@ vi.mock('../src/services/email/emailHandler.js', () => {
 const { default: app } = await import('../src/server.js');
 
 const { auth } = await import('../src/auth.js');
-const { PASSWORD_RULES_MESSAGE } = await import('../src/utils/passwordRules.js');
+const { passwordProblem } = await import('../src/utils/passwordRules.js');
 
 const ORIGIN = 'http://localhost:5173';
 // Meets the password rules (utils/passwordRules.js)
@@ -182,7 +182,8 @@ describe('changing the email address', () => {
 describe('passwords', () => {
   const WEAK = ['aaaaaaaa', 'Short-1', 'alllowercase-1', 'NoNumbers-here', 'NoSpecial123', 'Has/Slash-1', `Quote'Mark-1`, String.raw`Back\slash-1`, 'Double"Quote-1'];
 
-  it('refuse a sign-up that breaks the rules, with the rules in the message', async () => {
+  // The message names the rule each breaks (2 Jan 2027, the browser test run's finding 2)
+  it('refuse a sign-up that breaks the rules, saying which rule', async () => {
     for (const password of WEAK) {
       const email = newEmail('weak');
       const res = await request(app)
@@ -190,9 +191,23 @@ describe('passwords', () => {
         .set('Origin', ORIGIN)
         .send({ agreedToTerms: true, email, password, name: 'Weak' });
       expect(res.status, password).toBe(400);
-      expect(res.body.message).toBe(PASSWORD_RULES_MESSAGE);
+      expect(res.body.message, password).toBe(passwordProblem(password));
       expect(userRow(email)).toBeUndefined();
     }
+  });
+
+  it('say each rule in the rule’s own words', async () => {
+    const said = async (password) =>
+      (
+        await request(app)
+          .post('/api/auth/sign-up/email')
+          .set('Origin', ORIGIN)
+          .send({ agreedToTerms: true, email: newEmail('words'), password, name: 'Words' })
+      ).body.message;
+    expect(await said('aaaaaaaa')).toBe('Your password needs an uppercase letter, a number and a special character.');
+    expect(await said('Short-1')).toBe('Your password is too short: use 8 to 128 characters.');
+    expect(await said('NoSpecial123')).toBe('Your password needs a special character.');
+    expect(await said(`Quote'Mark-1`)).toBe('Your password can’t use / \\ " or \'.');
   });
 
   it('refuse one over 128 characters', async () => {
@@ -202,6 +217,7 @@ describe('passwords', () => {
       .set('Origin', ORIGIN)
       .send({ agreedToTerms: true, email, password: `Aa1-${'x'.repeat(125)}`, name: 'Long' });
     expect(res.status).toBe(400);
+    expect(res.body.message).toBe('Your password is too long: use 8 to 128 characters.');
     expect(userRow(email)).toBeUndefined();
   });
 
@@ -209,7 +225,7 @@ describe('passwords', () => {
     const { agent } = await signUp('changer');
     const weak = await agent.post('/api/auth/change-password').send({ currentPassword: PASSWORD, newPassword: 'password1' });
     expect(weak.status).toBe(400);
-    expect(weak.body.message).toBe(PASSWORD_RULES_MESSAGE);
+    expect(weak.body.message).toBe('Your password needs an uppercase letter and a special character.');
 
     const ok = await agent.post('/api/auth/change-password').send({ currentPassword: PASSWORD, newPassword: NEW_PASSWORD });
     expect(ok.status).toBe(200);
@@ -224,7 +240,7 @@ describe('passwords', () => {
 
     const weak = await request(app).post('/api/auth/reset-password').set('Origin', ORIGIN).send({ token, newPassword: 'aaaaaaaa' });
     expect(weak.status).toBe(400);
-    expect(weak.body.message).toBe(PASSWORD_RULES_MESSAGE);
+    expect(weak.body.message).toBe('Your password needs an uppercase letter, a number and a special character.');
 
     // The token wasn't spent by the refused attempt
     const ok = await request(app).post('/api/auth/reset-password').set('Origin', ORIGIN).send({ token, newPassword: NEW_PASSWORD });

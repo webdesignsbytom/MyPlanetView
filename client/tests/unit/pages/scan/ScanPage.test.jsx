@@ -2,14 +2,16 @@
 // here (scanPhotos, tested on its own), step 2 colours the countries in with their first
 // visits, step 3 uploads the chosen countries' photos under the plan, with the upgrade dialog.
 import React from 'react';
+import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import ScanPage from '@/pages/scan/ScanPage';
-import { createStop, createTrip, getMap, getMapSettings, getMapTrips, getMyMaps, quickFillVisits } from '@/api/travelApi';
+import { checkPhotoDuplicates, createStop, createTrip, getMap, getMapSettings, getMapTrips, getMyMaps, quickFillVisits } from '@/api/travelApi';
 import { getScannedPhotos } from '@/api/importsApi';
 import { scanPhotos } from '@/utils/scan/photoScan';
 import { runScanUpload } from '@/utils/scan/runScanUpload';
 import { forgetMapLists } from '@/utils/map/mapListCache';
+import { clearPanelCache, recall, remember } from '@/utils/data/panelCache';
 import { trackCountriesMarked } from '@/utils/analytics/siteActions';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 import useUpgradeDialog from '@/hooks/useUpgradeDialog';
@@ -25,6 +27,8 @@ vi.mock('@/api/travelApi', () => ({
   createStop: vi.fn(),
   getMapSettings: vi.fn(),
   putMapSettings: vi.fn(),
+  // The check for photos already on the map (finding 33): none, unless a test says
+  checkPhotoDuplicates: vi.fn(),
 }));
 // The celebration as a stand-in (its own tests: CelebrationDialog.test.jsx), ready at once
 vi.mock('@/components/map/lazyMapPanels', () => {
@@ -89,6 +93,7 @@ const colourIn = async () => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearPanelCache();
   addedCodes = [];
   upgrade = { open: vi.fn(), fromError: vi.fn(() => false), available: true };
   useUpgradeDialog.mockReturnValue(upgrade);
@@ -100,6 +105,7 @@ beforeEach(() => {
   getScannedPhotos.mockResolvedValue({ photos: ['fr-1'] });
   scanPhotos.mockResolvedValue(RESULT);
   fillOk({ added: 1, dated: 2 });
+  checkPhotoDuplicates.mockResolvedValue({ hashes: [] });
 });
 
 describe('ScanPage', () => {
@@ -244,6 +250,140 @@ describe('ScanPage', () => {
     expect(upgrade.fromError).toHaveBeenCalledWith(limitError, { isOwner: true });
     // fromError didn't open it here, so the left-out country's own numbers do
     expect(upgrade.open).toHaveBeenCalledWith('photosPerCountry', { used: 29, max: 30, place: 'FR', isOwner: true });
+  });
+
+  // 2 Jan 2027, the browser test run's finding 33: the scan uploaded again the Paris and Rome photos
+  // the map's uploader had added (the scan's keys know only its own uploads)
+  describe('photos already on the map by their files', () => {
+    const sha = (text) => createHash('sha256').update(text).digest('hex');
+    const own = (p, text) => ({ ...p, file: new File([text], `${p.key}.jpg`, { type: 'image/jpeg' }) });
+    const upload = async () => {
+      open();
+      pickFolder();
+      await colourIn();
+      await waitFor(() => expect(document.querySelectorAll('[data-scan-upload]').length).toBe(2));
+      fireEvent.click(screen.getByText('Upload 2 photos'));
+    };
+
+    beforeEach(() => {
+      // Italy's and France's photos to send, each its own file; France's on the map already
+      const [fr1, fr2, fr3, it1] = FOUND;
+      scanPhotos.mockResolvedValue({ ...RESULT, found: [fr1, own(fr2, 'eiffel'), fr3, own(it1, 'colosseum')] });
+      checkPhotoDuplicates.mockImplementation(async (mapId, { hashes }) => ({ hashes: hashes.filter((h) => h === sha('eiffel')) }));
+      runScanUpload.mockResolvedValue({ stage: 'done', sent: 1, total: 2, already: 1, full: 0, failed: 0, failures: [] });
+    });
+
+    it('checks the photos to send against the map, then asks once; "Skip it" skips them', async () => {
+      await upload();
+      expect(await screen.findByText('1 of these 2 photos is already on this map. Add it again?')).toBeTruthy();
+      expect(checkPhotoDuplicates).toHaveBeenCalledTimes(1);
+      const [mapId, body] = checkPhotoDuplicates.mock.calls[0];
+      expect(mapId).toBe('m-1');
+      expect(body.hashes.sort()).toEqual([sha('eiffel'), sha('colosseum')].sort());
+      expect(runScanUpload).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByText('Skip it'));
+      await waitFor(() => expect(runScanUpload).toHaveBeenCalledTimes(1));
+      const [{ skip, hashOf, plan }] = runScanUpload.mock.calls[0];
+      expect([...skip]).toEqual(['fr-2']);
+      expect(Object.fromEntries(hashOf)).toEqual({ 'it-1': sha('colosseum'), 'fr-2': sha('eiffel') });
+      // The plan stays whole: the skipped one counts as on the map already
+      expect(plan.flatMap((row) => row.send.map((p) => p.key))).toEqual(['it-1', 'fr-2']);
+    });
+
+    it('"Add it anyway" skips nothing', async () => {
+      await upload();
+      fireEvent.click(await screen.findByText('Add it anyway'));
+      await waitFor(() => expect(runScanUpload).toHaveBeenCalledTimes(1));
+      expect(runScanUpload.mock.calls[0][0].skip).toBeNull();
+    });
+
+    it('asks nothing when the check fails: everything goes, as before', async () => {
+      checkPhotoDuplicates.mockRejectedValue(new Error('offline'));
+      await upload();
+      await waitFor(() => expect(runScanUpload).toHaveBeenCalledTimes(1));
+      expect(screen.queryByText('Add it anyway')).toBeNull();
+      expect(runScanUpload.mock.calls[0][0].skip).toBeNull();
+    });
+  });
+
+  // 1 Jan 2027, the browser test run's finding 31: after a scan uploaded 3 photos, "Open the map"
+  // showed the album's old 6 and the Netherlands' ticket "No photos from Netherlands yet", from
+  // what the map page had kept of the map before (utils/data/panelCache.js)
+  describe('what the map page kept of the map', () => {
+    const album = (mapId) => `photos:${JSON.stringify([mapId, null, null, null, false, 30, true])}`;
+    const ticket = (code) => `photos:${JSON.stringify(['m-1', null, null, code, false, 12, true])}`;
+    const tripPage = `photos:${JSON.stringify([null, 't-1', null, null, false, 30, false])}`;
+    const keepAll = () => {
+      remember(album('m-1'), { photos: [], nextCursor: null, total: 6 });
+      remember(ticket('IT'), { photos: [], nextCursor: null, total: 0 });
+      remember('photo-groups:map:m-1', { total: 6 });
+      remember(tripPage, { photos: [], nextCursor: null, total: 0 });
+      remember(album('m-2'), { photos: [], nextCursor: null, total: 2 });
+    };
+
+    beforeEach(() => {
+      getMapTrips.mockResolvedValue({ trips: [{ id: 't-1', title: 'Long ago', startDate: '2001-01-01', endDate: '2001-01-05', status: 'COMPLETED', stops: [] }] });
+    });
+
+    it('goes when countries are added, the other maps’ staying', async () => {
+      keepAll();
+      open();
+      pickFolder();
+      await colourIn();
+      expect(recall(album('m-1'))).toBeNull();
+      expect(recall(ticket('IT'))).toBeNull();
+      expect(recall('photo-groups:map:m-1')).toBeNull();
+      expect(recall(album('m-2'))).toEqual({ photos: [], nextCursor: null, total: 2 });
+    });
+
+    it('goes, with its trips’ pages, once the upload ends, so the map shows the photos sent', async () => {
+      let finish;
+      runScanUpload.mockImplementation(
+        ({ onProgress }) =>
+          new Promise((resolve) => {
+            onProgress({ stage: 'photos', sent: 0, total: 2, already: 0, full: 0, failed: 0, waitingUntil: null, failures: [] });
+            finish = () => {
+              const done = { stage: 'done', sent: 2, total: 2, already: 0, full: 0, failed: 0, waitingUntil: null, failures: [] };
+              onProgress(done);
+              resolve(done);
+            };
+          }),
+      );
+      open();
+      pickFolder();
+      await colourIn();
+      await waitFor(() => expect(document.querySelectorAll('[data-scan-upload]').length).toBe(2));
+      // Kept again after the countries were added (the map page opened in between, say)
+      keepAll();
+      fireEvent.click(screen.getByText('Upload 2 photos'));
+      await waitFor(() => expect(finish).toBeTypeOf('function'));
+      expect(recall(album('m-1'))).not.toBeNull();
+      finish();
+      await waitFor(() => expect(recall(album('m-1'))).toBeNull());
+      expect(recall(ticket('IT'))).toBeNull();
+      expect(recall('photo-groups:map:m-1')).toBeNull();
+      expect(recall(tripPage)).toBeNull();
+      expect(recall(album('m-2'))).toEqual({ photos: [], nextCursor: null, total: 2 });
+    });
+
+    it('goes when the upload stops early too: what was sent before shows', async () => {
+      runScanUpload.mockImplementation(
+        ({ signal, onProgress }) =>
+          new Promise((resolve, reject) => {
+            onProgress({ stage: 'photos', sent: 1, total: 2, already: 0, full: 0, failed: 0, waitingUntil: null, failures: [] });
+            signal.addEventListener('abort', () => reject(Object.assign(new Error('stopped'), { name: 'AbortError' })));
+          }),
+      );
+      open();
+      pickFolder();
+      await colourIn();
+      await waitFor(() => expect(document.querySelectorAll('[data-scan-upload]').length).toBe(2));
+      keepAll();
+      fireEvent.click(screen.getByText('Upload 2 photos'));
+      fireEvent.click(await screen.findByText('Stop'));
+      await waitFor(() => expect(recall(album('m-1'))).toBeNull());
+      expect(recall(album('m-2'))).not.toBeNull();
+    });
   });
 
   it('asks for a verified email before uploading', async () => {

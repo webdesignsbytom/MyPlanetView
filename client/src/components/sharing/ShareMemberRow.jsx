@@ -6,7 +6,7 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import MapIconButton from '@/components/map/MapIconButton';
 import PersonDisc from './PersonDisc';
 // Utils
-import { MAP_SHARE_ROLE_OPTIONS, SHARE_ROLE_OPTIONS } from '@/utils/sharing/shareRoles';
+import { MAP_SHARE_ROLE_OPTIONS, ROLE_LABELS, SHARE_ROLE_OPTIONS } from '@/utils/sharing/shareRoles';
 
 // The columns every "People with access" row shares (you, members, invites; 21 Dec 2026, the
 // user's pick: the design lab's boarding pass): a disc, the name and address, a fixed-width role
@@ -25,8 +25,11 @@ export const ROW_LINE = 'truncate text-xs text-atlas-muted';
 // map's owner) adds "Make owner" under their name, which asks first (MakeOwnerDialog). A co-owner
 // shows the traveller they are; only the owner changes or removes one (`locked`; 19 Nov 2026).
 // Becoming a co-owner needs a traveller, so it's the add form's (re-adding them), never this
-// dropdown's. `isYou`: your own row (a co-owner's), where the bin means leaving.
-function ShareMemberRow({ member, busy, locked = false, isYou = false, onChangeRole, onRemove, onMakeOwner }) {
+// dropdown's. `isYou`: your own row (a co-owner's or an editor's), where the bin means leaving.
+// `roleAsWords`: locked, its role said in words where the dropdown goes, as the owner's row says
+// "Owner": a co-owner's row to an editor, who can't change co-owners at all (2 Jan 2027, the user:
+// "give editors sharing too", within their own role).
+function ShareMemberRow({ member, busy, locked = false, roleAsWords = false, isYou = false, onChangeRole, onRemove, onMakeOwner }) {
   const who = member.name || member.email;
   const coOwner = member.role === 'CO_OWNER';
   return (
@@ -49,16 +52,22 @@ function ShareMemberRow({ member, busy, locked = false, isYou = false, onChangeR
         ) : null}
       </span>
       <span className={ROW_ROLE}>
-        <PlainOptionSelect
-          id={`member-role-${member.userId}`}
-          value={member.role}
-          options={coOwner ? MAP_SHARE_ROLE_OPTIONS : SHARE_ROLE_OPTIONS}
-          disabled={busy || locked || isYou}
-          ariaLabel={`Role for ${who}`}
-          onChange={(e) => onChangeRole(e.target.value)}
-        />
+        {roleAsWords ? (
+          <span className='px-3 text-sm text-atlas-muted' data-member-role-words=''>
+            {ROLE_LABELS[member.role] || 'Viewer'}
+          </span>
+        ) : (
+          <PlainOptionSelect
+            id={`member-role-${member.userId}`}
+            value={member.role}
+            options={coOwner ? MAP_SHARE_ROLE_OPTIONS : SHARE_ROLE_OPTIONS}
+            disabled={busy || locked || isYou}
+            ariaLabel={`Role for ${who}`}
+            onChange={(e) => onChangeRole(e.target.value)}
+          />
+        )}
       </span>
-      {locked ? (
+      {locked || roleAsWords ? (
         <span aria-hidden='true' className={ROW_BIN} />
       ) : (
         <span className={ROW_BIN}>

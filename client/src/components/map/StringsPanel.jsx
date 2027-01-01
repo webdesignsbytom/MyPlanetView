@@ -91,6 +91,8 @@ function StringsPanel({
           key={kind}
           kind={kind}
           strings={byKind[kind]}
+          // The map's visits put the list in travel order (2 Jan 2027, the browser test run's finding 10)
+          visits={map.visits ?? undefined}
           shown={shown[kind] !== false}
           onShow={(on) => onShowStrings(kind, on)}
           locked={locked}

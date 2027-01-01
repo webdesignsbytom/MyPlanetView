@@ -301,3 +301,48 @@ describe('the passport’s travel stats', () => {
     expect(await totalsOf(viewer.agent)).toMatchObject({ unCountries: 1, capitals: 1, flights: 2, daysAway: 7, distanceKm: totals.distanceKm });
   });
 });
+
+// 2 Jan 2027, the browser test run: on a map split into the UK's nations the passport's countries
+// were one more than the stats' (the UK, marked before its nations, counted beside them). It
+// counts as the stats do now (utils/ukNations.js countedCountryCodes); the pages stay as they were
+describe('the passport’s countries on a map split into the UK’s nations', () => {
+  const passportOf = async (agent, mapId) => data(await agent.get(`/api/maps/${mapId}/passport`)).passport;
+  const statsOf = async (agent, mapId) => data(await agent.get(`/api/maps/${mapId}`)).map.stats;
+  const mark = async (agent, mapId, codes) => {
+    for (const code of codes) expect((await agent.put(`/api/maps/${mapId}/visits/${code}`).send({ status: 'VISITED' })).status).toBe(200);
+  };
+
+  it('counts the nations once each and the UK not beside them, as the stats do', async () => {
+    const owner = await signUp('PassportSplitOwner');
+    const map = await defaultMapOf(owner.agent);
+    await prisma.travelMap.update({ where: { id: map.id }, data: { splitUk: true } });
+    // The UK marked before its nations were chosen, then England and Scotland, and France
+    await mark(owner.agent, map.id, ['GB', 'XE', 'XC', 'FR']);
+    const [passport, stats] = await Promise.all([passportOf(owner.agent, map.id), statsOf(owner.agent, map.id)]);
+    expect(stats.countries).toBe(3);
+    expect(passport.totals.countries).toBe(stats.countries);
+    // Each nation keeps its own page, and the UK's page stays
+    expect(passport.pages.map((page) => page.countryCode).sort()).toEqual(['FR', 'GB', 'XC', 'XE']);
+  });
+
+  it('counts the UK while no nation is marked, as the stats do', async () => {
+    const owner = await signUp('PassportSplitUkOnly');
+    const map = await defaultMapOf(owner.agent);
+    await prisma.travelMap.update({ where: { id: map.id }, data: { splitUk: true } });
+    await mark(owner.agent, map.id, ['GB', 'FR']);
+    const [passport, stats] = await Promise.all([passportOf(owner.agent, map.id), statsOf(owner.agent, map.id)]);
+    expect(stats.countries).toBe(2);
+    expect(passport.totals.countries).toBe(2);
+  });
+
+  it('leaves a map that isn’t split as it was', async () => {
+    const owner = await signUp('PassportWholeUk');
+    const map = await defaultMapOf(owner.agent);
+    expect((await owner.agent.patch(`/api/maps/${map.id}`).send({ splitUk: false })).status).toBe(200);
+    await mark(owner.agent, map.id, ['GB', 'FR', 'JP']);
+    const [passport, stats] = await Promise.all([passportOf(owner.agent, map.id), statsOf(owner.agent, map.id)]);
+    expect(stats.countries).toBe(3);
+    expect(passport.totals.countries).toBe(3);
+    expect(passport.pages.map((page) => page.countryCode).sort()).toEqual(['FR', 'GB', 'JP']);
+  });
+});

@@ -27,7 +27,8 @@ const readUsualColours = (styleId) => {
 // A dashed line above, with room either side of it
 const RULED = 'border-t-2 border-dashed border-poster-brown/50 pt-5';
 
-// Settings' "Custom design", for the owner and co-owners: this map's own design (docs/API.md
+// Settings' "Custom design", for the map's editors (the owner and co-owners until 2 Jan 2027, the
+// user's wish: "editors and owners should have pretty much the same powers"): this map's own design (docs/API.md
 // "Map designs"; 21 Nov 2026, the user's wish, free on every plan): a picture for the sea,
 // the countries' colours, the names' and grid's, for when chosen colours make them hard to
 // see, and the country under the pointer's (23 Nov 2026, the user's wish). One design per map

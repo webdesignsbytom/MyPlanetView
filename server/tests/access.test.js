@@ -9,7 +9,12 @@ import {
   canEdit,
   canManage,
   isOwner,
+  canChangeMapLook,
+  canChangeMapFields,
+  MAP_LOOK_FIELDS,
   canSetMemberRole,
+  canManageSharing,
+  canCancelInvite,
   canSeePhoto,
   canSeeLocation,
   canRemoveMember,
@@ -92,7 +97,9 @@ describe('permissions', () => {
     expect(canSetMemberRole({ actorRole: 'CO_OWNER', currentRole: 'VIEWER', newRole: 'EDITOR' })).toBe(true);
     expect(canSetMemberRole({ actorRole: 'CO_OWNER', currentRole: 'CO_OWNER', newRole: 'EDITOR' })).toBe(false);
     expect(canSetMemberRole({ actorRole: 'CO_OWNER', currentRole: 'CO_OWNER', newRole: 'CO_OWNER' })).toBe(true);
-    expect(canSetMemberRole({ actorRole: 'EDITOR', currentRole: null, newRole: 'VIEWER' })).toBe(false);
+    // Editors share too since 2 Jan 2027, within their own role (the table below); viewers never
+    expect(canSetMemberRole({ actorRole: 'EDITOR', currentRole: null, newRole: 'VIEWER' })).toBe(true);
+    expect(canSetMemberRole({ actorRole: 'VIEWER', currentRole: null, newRole: 'VIEWER' })).toBe(false);
 
     expect(canRemoveMember({ actorRole: 'CO_OWNER', actorId: 'partner', targetUserId: 'friend', targetRole: 'EDITOR' })).toBe(true);
     expect(canRemoveMember({ actorRole: 'CO_OWNER', actorId: 'partner', targetUserId: 'mum', targetRole: 'CO_OWNER' })).toBe(false);
@@ -110,10 +117,10 @@ describe('permissions', () => {
     expect(canSeeLocation('EDITOR')).toBe(true);
   });
 
-  it('lets the owner remove anyone and a member remove only themselves', () => {
+  it('lets the owner remove anyone and a viewer remove only themselves', () => {
     expect(canRemoveMember({ actorRole: 'OWNER', actorId: 'owner', targetUserId: 'friend' })).toBe(true);
     expect(canRemoveMember({ actorRole: 'VIEWER', actorId: 'friend', targetUserId: 'friend' })).toBe(true);
-    expect(canRemoveMember({ actorRole: 'EDITOR', actorId: 'partner', targetUserId: 'friend' })).toBe(false);
+    expect(canRemoveMember({ actorRole: 'VIEWER', actorId: 'partner', targetUserId: 'friend', targetRole: 'VIEWER' })).toBe(false);
   });
 
   it("lets only the map's owner and editors delete a trip, not someone added to the trip alone", () => {
@@ -219,5 +226,103 @@ describe('roleAsAsked (?as=viewer: the passport video, job 8)', () => {
     expect(roleAsAsked('EDITOR', undefined)).toBe('EDITOR');
     expect(roleAsAsked('OWNER', 'owner')).toBe('OWNER');
     expect(roleAsAsked('OWNER', ['viewer'])).toBe('OWNER');
+  });
+});
+
+// Editors manage sharing too (2 Jan 2027, the user: "editors and owners should have pretty much the
+// same powers … give editors sharing too"), nobody giving or taking more than their own role
+describe('managing sharing', () => {
+  const ACTORS = ['OWNER', 'CO_OWNER', 'EDITOR', 'VIEWER', null];
+  const CURRENT = [null, 'VIEWER', 'EDITOR', 'CO_OWNER', 'OWNER'];
+  const NEW = ['VIEWER', 'EDITOR', 'CO_OWNER'];
+  // For each actor and current role (null: someone new), the answers for the new roles in NEW's
+  // order: y allowed, n refused
+  const SET_ROLE = {
+    OWNER: { null: 'yyy', VIEWER: 'yyy', EDITOR: 'yyy', CO_OWNER: 'yyy', OWNER: 'nnn' },
+    CO_OWNER: { null: 'yyy', VIEWER: 'yyy', EDITOR: 'yyy', CO_OWNER: 'nny', OWNER: 'nnn' },
+    EDITOR: { null: 'yyn', VIEWER: 'yyn', EDITOR: 'yyn', CO_OWNER: 'nnn', OWNER: 'nnn' },
+    VIEWER: { null: 'nnn', VIEWER: 'nnn', EDITOR: 'nnn', CO_OWNER: 'nnn', OWNER: 'nnn' },
+    null: { null: 'nnn', VIEWER: 'nnn', EDITOR: 'nnn', CO_OWNER: 'nnn', OWNER: 'nnn' },
+  };
+  // Removing someone else, by their role now (in CURRENT's order; null: no access)
+  const REMOVE = { OWNER: 'yyyyn', CO_OWNER: 'yyynn', EDITOR: 'yyynn', VIEWER: 'nnnnn', null: 'nnnnn' };
+  // Cancelling an invite, by its role (in NEW's order)
+  const CANCEL = { OWNER: 'yyy', CO_OWNER: 'yyy', EDITOR: 'yyn', VIEWER: 'nnn', null: 'nnn' };
+
+  it('lets the owner, a co-owner and an editor manage sharing, never a viewer or no one', () => {
+    expect(ACTORS.map(canManageSharing)).toEqual([true, true, true, false, false]);
+    expect(canManageSharing(undefined)).toBe(false);
+  });
+
+  it('gives and changes roles only within the actor’s own, for every pairing', () => {
+    for (const actorRole of ACTORS) {
+      for (const currentRole of CURRENT) {
+        const answers = NEW.map((newRole) => (canSetMemberRole({ actorRole, currentRole, newRole }) ? 'y' : 'n')).join('');
+        expect({ actorRole, currentRole, answers }).toEqual({ actorRole, currentRole, answers: SET_ROLE[actorRole][currentRole] });
+      }
+    }
+  });
+
+  it('never gives the owner’s role, or one that isn’t a role', () => {
+    for (const actorRole of ACTORS) {
+      for (const newRole of ['OWNER', 'ADMIN', null, undefined]) {
+        expect(canSetMemberRole({ actorRole, currentRole: null, newRole })).toBe(false);
+        expect(canSetMemberRole({ actorRole, currentRole: 'VIEWER', newRole })).toBe(false);
+      }
+    }
+  });
+
+  it('removes only within the actor’s own role, and never the owner, for every pairing', () => {
+    for (const actorRole of ACTORS) {
+      const answers = CURRENT.map((targetRole) => (canRemoveMember({ actorRole, actorId: 'actor', targetUserId: 'someone', targetRole }) ? 'y' : 'n')).join('');
+      expect({ actorRole, answers }).toEqual({ actorRole, answers: REMOVE[actorRole] });
+    }
+  });
+
+  it('lets everyone leave, whatever their role', () => {
+    for (const role of ['CO_OWNER', 'EDITOR', 'VIEWER']) {
+      expect(canRemoveMember({ actorRole: role, actorId: 'me', targetUserId: 'me', targetRole: role })).toBe(true);
+    }
+  });
+
+  it('cancels only the invites the actor could have sent, for every pairing', () => {
+    for (const actorRole of ACTORS) {
+      const answers = NEW.map((inviteRole) => (canCancelInvite({ actorRole, inviteRole }) ? 'y' : 'n')).join('');
+      expect({ actorRole, answers }).toEqual({ actorRole, answers: CANCEL[actorRole] });
+    }
+  });
+
+  it('keeps the map’s settings the owner’s and co-owners’: sharing is not settings', () => {
+    expect(canManage('EDITOR')).toBe(false);
+    expect(canManageSharing('EDITOR')).toBe(true);
+  });
+});
+
+// The map's look is its editors' too (2 Jan 2027, the user: "editors and owners should have pretty
+// much the same powers"); the rest of a map change stays the owner's and co-owners'
+describe('canChangeMapLook and canChangeMapFields', () => {
+  it('lets the owner, a co-owner and an editor change the look, never a viewer or no one', () => {
+    for (const role of ['OWNER', 'CO_OWNER', 'EDITOR']) expect(canChangeMapLook(role)).toBe(true);
+    for (const role of ['VIEWER', null, undefined]) expect(canChangeMapLook(role)).toBe(false);
+  });
+
+  it('names the style, the seasonal style and its swap, and the visited look as the look', () => {
+    expect([...MAP_LOOK_FIELDS].sort()).toEqual(['christmasSwapped', 'seasonStyle', 'style', 'visitedColour', 'visitedFinish', 'visitedLook']);
+  });
+
+  it('lets an editor make a change of the look alone', () => {
+    expect(canChangeMapFields('EDITOR', ['style'])).toBe(true);
+    expect(canChangeMapFields('EDITOR', ['seasonStyle'])).toBe(true);
+    expect(canChangeMapFields('EDITOR', ['christmasSwapped'])).toBe(true);
+    expect(canChangeMapFields('EDITOR', ['visitedLook', 'visitedColour', 'visitedFinish'])).toBe(true);
+    expect(canChangeMapFields('VIEWER', ['style'])).toBe(false);
+  });
+
+  it('keeps anything else the owner’s and co-owners’, with the look or without it', () => {
+    for (const fields of [['name'], ['groupType'], ['homeCountryCode'], ['passportColour'], ['passportLettering'], ['scrapbookDesign'], ['splitUk'], ['style', 'name']]) {
+      expect(canChangeMapFields('EDITOR', fields)).toBe(false);
+      expect(canChangeMapFields('CO_OWNER', fields)).toBe(true);
+      expect(canChangeMapFields('OWNER', fields)).toBe(true);
+    }
   });
 });

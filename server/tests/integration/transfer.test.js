@@ -120,6 +120,181 @@ describe('the owner transfers a map', () => {
   });
 });
 
+// The browser test run's findings 41 and 42 (2 Jan 2027): handing the main map over made a blank
+// "My map" beside the owner's other maps, which took one of the 3 free slots, so the map handed
+// back was a 4th with a grace period; and a map on its owner's plan (the main one, one with room)
+// was still said to need paying for. A map's grace date is its record, once per map, whoever
+// holds it: it's only shown while the grace is what keeps the map on the plan
+describe('the main map handed over and back', () => {
+  const ownMaps = (userId) =>
+    prisma.travelMap.findMany({ where: { ownerId: userId }, select: { id: true, name: true, isDefault: true, graceUntil: true }, orderBy: { createdAt: 'asc' } });
+
+  // Set by hand, so a fresh 60 days would show
+  const setGrace = (mapId, daysLeft) => prisma.travelMap.update({ where: { id: mapId }, data: { graceUntil: new Date(Date.now() + daysLeft * DAY) } });
+  const graceOf = async (mapId) => (await prisma.travelMap.findUnique({ where: { id: mapId }, select: { graceUntil: true } })).graceUntil;
+  const shownGrace = async (agent, mapId) => data(await agent.get(`/api/maps/${mapId}`)).map.graceUntil;
+  const fill = async (agent, n = 2) => {
+    for (let i = 0; i < n; i++) expect((await agent.post('/api/maps').send(NEW_MAP)).status).toBe(201);
+  };
+  const handOver = async (from, mapId, to) => {
+    await from.agent.post(`/api/maps/${mapId}/members`).send({ email: to.email, role: 'EDITOR' });
+    expect((await from.agent.post(`/api/maps/${mapId}/transfer`).send({ userId: to.user.id })).status).toBe(200);
+  };
+
+  it('makes the oldest of the owner’s other maps the main one, and the map comes back with no grace', async () => {
+    const riley = await signUp('Riley');
+    const sam = await signUp('Sam');
+    const home = await defaultMapOf(riley.agent);
+    const work = data(await riley.agent.post('/api/maps').send({ ...NEW_MAP, name: 'Work trips' })).map;
+    const dream = data(await riley.agent.post('/api/maps').send({ ...NEW_MAP, name: 'Dream trips' })).map;
+    await riley.agent.post(`/api/maps/${home.id}/members`).send({ email: sam.email, role: 'EDITOR' });
+    // Sam has no free slot, so the map gets a grace period while it's Sam's
+    await fill(sam.agent);
+
+    expect((await riley.agent.post(`/api/maps/${home.id}/transfer`).send({ userId: sam.user.id })).status).toBe(200);
+    // No blank map: "Work trips" is Riley's main map now, with room for one more
+    expect(await ownMaps(riley.user.id)).toEqual([
+      { id: work.id, name: 'Work trips', isDefault: true, graceUntil: null },
+      { id: dream.id, name: 'Dream trips', isDefault: false, graceUntil: null },
+    ]);
+    expect(await prisma.travelMap.findUnique({ where: { id: home.id }, select: { ownerId: true, isDefault: true } })).toEqual({ ownerId: sam.user.id, isDefault: false });
+    const samsGrace = await graceOf(home.id);
+    expect(samsGrace).toBeTruthy();
+    expect(await shownGrace(sam.agent, home.id)).toBe(samsGrace.toISOString());
+    const rileysList = data(await riley.agent.get('/api/maps')).maps.filter((m) => m.role === 'OWNER');
+    expect(rileysList.map((m) => [m.id, m.isDefault])).toEqual([[work.id, true], [dream.id, false]]);
+
+    // Sam hands it back: it fits in Riley's 3 free maps, so no grace is shown or told of; the
+    // date stays on the map as its record
+    const res = await sam.agent.post(`/api/maps/${home.id}/transfer`).send({ userId: riley.user.id });
+    expect(res.status).toBe(200);
+    expect(await prisma.travelMap.findUnique({ where: { id: home.id } })).toMatchObject({ ownerId: riley.user.id, isDefault: false, graceUntil: samsGrace });
+    const view = data(await riley.agent.get(`/api/maps/${home.id}`)).map;
+    expect(view).toMatchObject({ role: 'OWNER', locked: false, tier: 'PLAN', graceUntil: null });
+    const after = data(await riley.agent.get('/api/maps')).maps.filter((m) => m.role === 'OWNER');
+    expect(after).toHaveLength(3);
+    expect(after.filter((m) => m.isDefault).map((m) => m.id)).toEqual([work.id]);
+    expect(after.map((m) => [m.locked, m.graceUntil])).toEqual([[false, null], [false, null], [false, null]]);
+    // Logged with no grace
+    await vi.waitFor(async () => {
+      const event = await prisma.appEvent.findFirst({ where: { action: 'Transfer Success', targetId: riley.user.id }, orderBy: { createdAt: 'desc' } });
+      expect(event.message).toMatch(/grace=false/);
+    });
+
+    // Making it the main map again is the owner's choice, and shows no grace
+    expect(data(await riley.agent.post(`/api/maps/${home.id}/main`)).map).toMatchObject({ id: home.id, isDefault: true, graceUntil: null });
+  });
+
+  // Once per map (17 Nov 2026, the audit), through an owner with room too
+  it('passed through an owner with room and back, a map gets no fresh 60 days', async () => {
+    const origin = await signUp('BounceOrigin');
+    const full = await signUp('BounceFull');
+    const roomy = await signUp('BounceRoomy');
+    const bounced = data(await origin.agent.post('/api/maps').send(NEW_MAP)).map;
+    await fill(full.agent);
+    await handOver(origin, bounced.id, full);
+    // Its grace with the full account, set to 5 days left
+    await setGrace(bounced.id, 5);
+    const date = await graceOf(bounced.id);
+
+    // To an account with room: no grace shown there, the date kept
+    await handOver(full, bounced.id, roomy);
+    expect(await graceOf(bounced.id)).toEqual(date);
+    expect(await shownGrace(roomy.agent, bounced.id)).toBeNull();
+    // And back to the full one: the same 5 days, not 60 new ones
+    await handOver(roomy, bounced.id, full);
+    expect(await graceOf(bounced.id)).toEqual(date);
+    expect(await shownGrace(full.agent, bounced.id)).toBe(date.toISOString());
+
+    // Once the date has passed, the bounce gives nothing: locked at once at the full account
+    await setGrace(bounced.id, -1);
+    await handOver(full, bounced.id, roomy);
+    expect(data(await roomy.agent.get(`/api/maps/${bounced.id}`)).map).toMatchObject({ locked: false, graceUntil: null });
+    await handOver(roomy, bounced.id, full);
+    expect(data(await full.agent.get(`/api/maps/${bounced.id}`)).map).toMatchObject({ locked: true, graceUntil: null });
+  });
+
+  it('a map in grace whose slot frees up is no longer said to need paying for', async () => {
+    const giver = await signUp('FreeGiver');
+    const taker = await signUp('FreeTaker');
+    const family = data(await giver.agent.post('/api/maps').send(NEW_MAP)).map;
+    const spare = data(await taker.agent.post('/api/maps').send(NEW_MAP)).map;
+    await fill(taker.agent, 1);
+    await handOver(giver, family.id, taker);
+    const date = await graceOf(family.id);
+    expect(await shownGrace(taker.agent, family.id)).toBe(date.toISOString());
+
+    // One of the taker's maps goes in the bin: the map has a slot now
+    expect((await taker.agent.delete(`/api/maps/${spare.id}`)).status).toBe(200);
+    expect(data(await taker.agent.get(`/api/maps/${family.id}`)).map).toMatchObject({ locked: false, tier: 'PLAN', graceUntil: null });
+    expect(data(await taker.agent.get('/api/maps')).maps.find((m) => m.id === family.id)).toMatchObject({ locked: false, graceUntil: null });
+    // Its date stays on it
+    expect(await graceOf(family.id)).toEqual(date);
+  });
+
+  it('makes a new "My map" only when the owner has no other live map (one in the bin doesn’t count)', async () => {
+    const giver = await signUp('BinGiver');
+    const taker = await signUp('BinTaker');
+    const home = await defaultMapOf(giver.agent);
+    const binned = data(await giver.agent.post('/api/maps').send(NEW_MAP)).map;
+    expect((await giver.agent.delete(`/api/maps/${binned.id}`)).status).toBe(200);
+    await giver.agent.post(`/api/maps/${home.id}/members`).send({ email: taker.email, role: 'EDITOR' });
+
+    expect((await giver.agent.post(`/api/maps/${home.id}/transfer`).send({ userId: taker.user.id })).status).toBe(200);
+    const maps = await prisma.travelMap.findMany({ where: { ownerId: giver.user.id }, select: { id: true, name: true, isDefault: true, deletedAt: true } });
+    expect(maps.find((m) => m.id === binned.id)).toMatchObject({ isDefault: false, deletedAt: expect.any(Date) });
+    expect(maps.filter((m) => m.isDefault)).toEqual([expect.objectContaining({ name: 'My map', deletedAt: null })]);
+  });
+
+  it('picks one map between requests at once', async () => {
+    const racer = await signUp('MainRacer');
+    const home = await defaultMapOf(racer.agent);
+    const first = data(await racer.agent.post('/api/maps').send(NEW_MAP)).map;
+    await racer.agent.post('/api/maps').send(NEW_MAP);
+    // As if the main map had just gone
+    await prisma.travelMap.delete({ where: { id: home.id } });
+
+    const lists = await Promise.all([racer.agent.get('/api/maps'), racer.agent.get('/api/maps'), racer.agent.get('/api/maps')]);
+    for (const res of lists) expect(res.status).toBe(200);
+    const defaults = await prisma.travelMap.findMany({ where: { ownerId: racer.user.id, isDefault: true }, select: { id: true } });
+    expect(defaults).toEqual([{ id: first.id }]);
+    expect(await prisma.travelMap.count({ where: { ownerId: racer.user.id } })).toBe(2);
+  });
+
+  it('a map made the main one shows no grace, and keeps its date for a later hand-over', async () => {
+    const giver = await signUp('GraceGiver');
+    const taker = await signUp('GraceTaker');
+    const next = await signUp('GraceNext');
+    const family = data(await giver.agent.post('/api/maps').send(NEW_MAP)).map;
+    // The taker's 3 free maps are in use: 60 days' grace
+    await fill(taker.agent);
+    await handOver(giver, family.id, taker);
+    expect(await shownGrace(taker.agent, family.id)).toBeTruthy();
+    await setGrace(family.id, 5);
+    const date = await graceOf(family.id);
+
+    const main = await taker.agent.post(`/api/maps/${family.id}/main`);
+    expect(main.status).toBe(200);
+    expect(data(main).map).toMatchObject({ id: family.id, isDefault: true, locked: false, graceUntil: null });
+    const listed = data(await taker.agent.get('/api/maps')).maps.find((m) => m.id === family.id);
+    expect(listed).toMatchObject({ isDefault: true, graceUntil: null });
+    expect(await prisma.travelMap.findUnique({ where: { id: family.id }, select: { isDefault: true, graceUntil: true } })).toEqual({ isDefault: true, graceUntil: date });
+
+    // Handed on to someone with no free slot: the 5 days it had, not 60 new ones
+    await fill(next.agent);
+    await handOver(taker, family.id, next);
+    expect(await prisma.travelMap.findUnique({ where: { id: family.id }, select: { ownerId: true, isDefault: true, graceUntil: true } })).toEqual({
+      ownerId: next.user.id,
+      isDefault: false,
+      graceUntil: date,
+    });
+    expect(await shownGrace(next.agent, family.id)).toBe(date.toISOString());
+    // The taker's oldest other map became their main map
+    expect(await prisma.travelMap.count({ where: { ownerId: taker.user.id, isDefault: true } })).toBe(1);
+    expect(await prisma.travelMap.count({ where: { ownerId: taker.user.id } })).toBe(3);
+  });
+});
+
 describe('an admin transfers a map', () => {
   it('moves a map to any active account by address, with the same effects', async () => {
     const admin = await signUp('MapAdmin');

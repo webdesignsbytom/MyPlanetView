@@ -5,6 +5,7 @@ import SentTripPage from '@/pages/sentTrip/SentTripPage';
 import { acceptTripOffer, declineTripOffer, getTripOffer } from '@/api/tripOffersApi';
 import { continueTravelCopy } from '@/api/travelCopiesApi';
 import { forgetMapLists, myMaps } from '@/utils/map/mapListCache';
+import { clearPanelCache, recall, remember } from '@/utils/data/panelCache';
 import { SENT_TRIP_PAGE_URL } from '@/utils/constants/routes';
 import { authValue, elsewhere, headings, onlyMain, renderPage, signedIn } from '../renderPage';
 
@@ -35,6 +36,7 @@ const MAPS = [
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearPanelCache();
   myMaps.load.mockResolvedValue(MAPS);
 });
 
@@ -86,6 +88,37 @@ describe('SentTripPage', () => {
     expect(continueTravelCopy).toHaveBeenCalledWith('copy-1');
     expect(forgetMapLists).toHaveBeenCalled();
     expect(document.querySelector('[data-sent-trip-done]').textContent).toContain('Saved to “Charlie’s travels”: Copied 2 photos');
+  });
+
+  // 1 Jan 2027, the browser test run's finding 31 (/scan's photos didn't show on the map): each
+  // run adds photos and moments to the map, so what the map page kept of it goes
+  it('yours: once saved and after each run, drops what the map page kept of that map, and only that map', async () => {
+    const album = (mapId) => `photos:${JSON.stringify([mapId, null, null, null, false, 30, true])}`;
+    getTripOffer.mockResolvedValue({ offer: offer({ forYou: true }) });
+    acceptTripOffer.mockResolvedValue({ copy: copy({ status: 'APPROVED', toMap: { id: 'map-couple', name: 'Us two' }, progress: { done: 1, copied: 1, skipped: 0 } }) });
+    let runDone;
+    continueTravelCopy.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          runDone = () => resolve({ request: copy({ toMap: { id: 'map-couple', name: 'Us two' } }) });
+        }),
+    );
+    remember(album('map-couple'), { photos: [], nextCursor: null, total: 0 });
+    remember('photo-groups:map:map-couple', { total: 0 });
+    remember(album('map-home'), { photos: [], nextCursor: null, total: 4 });
+    open(signedIn());
+    await waitFor(() => expect(document.querySelector('[data-sent-trip-actions]')).toBeTruthy());
+    fireEvent.change(document.querySelector('select'), { target: { value: 'map-couple' } });
+    fireEvent.click(screen.getByText('Save to my map'));
+    await waitFor(() => expect(runDone).toBeTypeOf('function'));
+    expect(recall(album('map-couple'))).toBeNull();
+    expect(recall('photo-groups:map:map-couple')).toBeNull();
+    // The map page opened meanwhile, say: the run's answer drops its copy again
+    remember(album('map-couple'), { photos: [], nextCursor: null, total: 1 });
+    runDone();
+    await waitFor(() => expect(document.querySelector('[data-sent-trip-done]')).toBeTruthy());
+    expect(recall(album('map-couple'))).toBeNull();
+    expect(recall(album('map-home'))).toEqual({ photos: [], nextCursor: null, total: 4 });
   });
 
   it('yours, from Your maps: names it by its id, and "No thanks" saves nothing', async () => {

@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { EMAIL_MAX_LENGTH, PASSWORD_MAX_LENGTH, PASSWORD_REGEX, PASSWORD_RULE, isValidEmail, serverText } from '@/utils/regex/regex';
+import {
+  EMAIL_MAX_LENGTH,
+  PASSWORD_CONFIRM_MISSING,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_MISMATCH,
+  PASSWORD_REGEX,
+  PASSWORD_RULE,
+  confirmPasswordProblem,
+  isValidEmail,
+  passwordProblem,
+  serverText,
+} from '@/utils/regex/regex';
 // The server's rules, which these must match
 import * as serverPasswords from '../../../../../server/src/utils/passwordRules.js';
 import { normalizeEmail, sanitizeText } from '../../../../../server/src/utils/sanitize.js';
@@ -40,6 +52,50 @@ describe('the password rule', () => {
     expect(PASSWORD_REGEX.test(`A1!${'a'.repeat(125)}`)).toBe(true);
     expect(PASSWORD_REGEX.test(`A1!${'a'.repeat(126)}`)).toBe(false);
     expect(PASSWORD_REGEX.test('Pass/word1!')).toBe(false);
+  });
+
+  // 2 Jan 2027, the browser test run's finding 2: each mistake says which rule it breaks
+  describe('passwordProblem', () => {
+    it('is the server’s, word for word, for every sample', () => {
+      expect(PASSWORD_MIN_LENGTH).toBe(serverPasswords.PASSWORD_MIN_LENGTH);
+      for (const password of [...samples, '', 'short', 'Pass/word1', 'Abcd\nefg-1', null, undefined, 12345678]) {
+        expect(passwordProblem(password), String(password)).toBe(serverPasswords.passwordProblem(password));
+      }
+    });
+
+    it('is null exactly when the pattern takes the password', () => {
+      for (const password of samples) expect(passwordProblem(password) === null, password).toBe(PASSWORD_REGEX.test(password));
+    });
+
+    it('names each rule broken, in the rule’s own words', () => {
+      expect(passwordProblem('Passw0rd!')).toBeNull();
+      expect(passwordProblem('password1')).toBe('Your password needs an uppercase letter and a special character.');
+      expect(passwordProblem('aaaaaaaa')).toBe('Your password needs an uppercase letter, a number and a special character.');
+      expect(passwordProblem('Password!')).toBe('Your password needs a number.');
+      expect(passwordProblem('Password1')).toBe('Your password needs a special character.');
+      expect(passwordProblem('Pa1!')).toBe('Your password is too short: use 8 to 128 characters.');
+      expect(passwordProblem('short')).toBe(
+        'Your password is too short: use 8 to 128 characters. It needs an uppercase letter, a number and a special character.',
+      );
+      expect(passwordProblem(`A1!${'a'.repeat(126)}`)).toBe('Your password is too long: use 8 to 128 characters.');
+      expect(passwordProblem('Pass-word1"')).toBe('Your password can’t use / \\ " or \'.');
+      // A banned character isn't the special one the rule asks for
+      expect(passwordProblem('Pass/word1')).toBe('Your password needs a special character. It can’t use / \\ " or \'.');
+    });
+
+    it('asks for one when there is none, and gives the whole rule for what the words don’t cover', () => {
+      expect(passwordProblem('')).toBe(`Enter a password. ${PASSWORD_RULE}`);
+      expect(passwordProblem(undefined)).toBe(`Enter a password. ${PASSWORD_RULE}`);
+      expect(passwordProblem('Abcd\nefg-1')).toBe(PASSWORD_RULE);
+    });
+  });
+
+  it('confirmPasswordProblem tells an empty copy from a different one', () => {
+    expect(confirmPasswordProblem('Passw0rd!', 'Passw0rd!')).toBeNull();
+    expect(confirmPasswordProblem('Passw0rd!', '')).toBe(PASSWORD_CONFIRM_MISSING);
+    expect(confirmPasswordProblem('Passw0rd!', 'Passw0rd?')).toBe(PASSWORD_MISMATCH);
+    expect(PASSWORD_CONFIRM_MISSING).toBe('Enter the password again to confirm it.');
+    expect(PASSWORD_MISMATCH).toBe('Passwords do not match. Please re-enter them.');
   });
 });
 

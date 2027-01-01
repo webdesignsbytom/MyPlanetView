@@ -43,6 +43,23 @@ describe('RESPONSE_MESSAGES', () => {
     }
     for (const name of Object.keys(RESPONSE_MESSAGES)) expect(classes, name).toContain(name);
   });
+
+  // 2 Jan 2027, the browser test run's finding 50: Mux's own words reached the upload box
+  it('gives a failed service a 502 with a plain sentence, its own words for the log alone', () => {
+    const event = new errors.ServiceErrorEvent(
+      { id: 'u1' },
+      DOMAINS.photos,
+      'That video couldn’t be uploaded. Please try again later.',
+      'Start video upload failed: Mux POST /video/v1/uploads failed (400)'
+    );
+    expect(event).toMatchObject({
+      code: 502,
+      action: 'service-error',
+      message: 'That video couldn’t be uploaded. Please try again later.',
+      logMessage: 'Start video upload failed: Mux POST /video/v1/uploads failed (400)',
+    });
+    expect(new errors.ServiceErrorEvent(null, DOMAINS.photos)).toMatchObject({ code: 502, message: RESPONSE_MESSAGES.ServiceErrorEvent });
+  });
 });
 
 describe('DOMAINS and ROLES', () => {

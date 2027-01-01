@@ -59,6 +59,8 @@ const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[co
 // encrypted (docs/API.md "Two-step sign-in")
 // 1.31.0 (1 Jan 2027): a suspended account's 30 days: signed out, its links closed and its plan not
 // renewing; back by signing in, else deleted as when you delete it (docs/API.md "Accounts")
+// 1.32.0 (2 Jan 2027): a free trial doesn't stop a gift being used: using one ends the trial
+// straight away, so it's never charged for (the user's decision, finding 54; docs/API.md "Gifts")
 // The version and date themselves are in legalVersion.js (the sign-up sends the version)
 export { LEGAL_VERSION } from './legalVersion';
 
@@ -249,7 +251,7 @@ export const TermsSectionsArray = [
     group: 'agreements',
     content: [
       `You can buy a year of ${PAID} as a gift, paid once at the plan’s yearly price. We send you a code, and the gift has its own page; whoever has the code can redeem it, so give it only to the person it’s for. Redeeming it needs an account with a verified email address.`,
-      'The year starts the day the gift is redeemed, not the day it’s bought, and the gift doesn’t run out before then. If the person already has a year of the same plan from a gift, the new year starts when that one ends. It can’t be redeemed by an account that already pays for the same plan or a better one, so it stays free for someone else.',
+      'The year starts the day the gift is redeemed, not the day it’s bought, and the gift doesn’t run out before then. If the person already has a year of the same plan from a gift, the new year starts when that one ends. It can’t be redeemed by an account that already pays for the same plan or a better one, so it stays free for someone else. A free trial doesn’t count: using a gift ends the trial straight away, so you’re never charged for it.',
       `A gift that hasn’t been redeemed can be refunded in full within ${REFUND_DAYS} days of buying it: email ${CompanyEmailAddress}. A refunded gift can’t be redeemed. Once redeemed, it isn’t refunded. A gift can’t be exchanged for cash.`,
       `When the year ends, the account moves to ${PLANS.FREE.name} unless they choose to pay, as with a free membership: nothing is charged and nothing is deleted.`,
     ],
@@ -472,7 +474,7 @@ export const PrivacySectionsArray = [
       `Closing your account deletes your maps, trips and uploads, apart from shared maps that are handed to another editor first, and maps you share with a co-owner: those go to them, in the bin for ${MAP_BIN_DAYS} days.`,
       'Contact messages are kept while we deal with them, and security records for as long as they are needed to protect the site.',
       `A print shop order’s address, gift note and print file are deleted ${SHOP_CLAIMS_DAYS} days after it is posted, refunded or cancelled, even if you close your account before then (an order on its way is still delivered). An order never paid for is deleted after 2 days.`,
-      'Records of payments (invoices and receipts, kept in our Stripe account, and what was bought from the print shop) are kept for six years, as UK tax law requires, even after you close your account.',
+      'Records of payments (invoices and receipts, kept in our Stripe account, and what was bought from the print shop) are kept for six years, as UK tax law requires, even after you close your account. Your customer record at Stripe (your email and any saved card) is deleted when you close your account.',
       'The scrambled code of a card that started a free trial, or had a first payment refunded, is kept after you close your account, so the card has one free trial and one refund however many accounts it is used on. It shows only that, never the card or who you are.',
     ],
   },

@@ -1,3 +1,6 @@
+// The continents' pages' own words, for their sitemap dates (no @ alias: the build's scripts read this file)
+import { CONTINENT_INTROS, CONTINENT_INTROS_WRITTEN } from '../countries/continentIntros.js';
+
 // Pages
 export const HOME_PAGE_URL = '/';
 export const ABOUT_PAGE_URL = '/about';
@@ -51,6 +54,13 @@ export const TERMS_AND_CONDITIONS_PAGE_URL = '/user-agreements#terms-and-conditi
 export const PRIVACY_POLICIES_PAGE_URL = '/user-agreements#privacy-policy';
 // Who took the site's photos and their licences (18 Dec 2026, the user's wish): public, browser-only
 export const CREDITS_PAGE_URL = '/credits';
+// A section of the credits (/credits/landmarks) and, for a section whose photos are by country,
+// one country's (/credits/landmarks/japan): 1 Jan 2027, the user's wish, so the credits page no
+// longer loads every photo on the site at once
+export const CREDITS_SECTION_PAGE_URL = '/credits/:section';
+export const CREDITS_PLACE_PAGE_URL = '/credits/:section/:place';
+export const creditsSectionPath = (section) => `${CREDITS_PAGE_URL}/${encodeURIComponent(section)}`;
+export const creditsPlacePath = (section, place) => `${creditsSectionPath(section)}/${encodeURIComponent(place)}`;
 
 // Maintainance
 export const MAINTENANCE_PAGE_URL = '/down-for-maintenance';
@@ -351,6 +361,8 @@ export const ANALYTICS_REDACTED_ROUTES = [
   VERIFY_EMAIL_PAGE_URL,
   MAP_BY_ID_PAGE_URL,
   TRIP_PAGE_URL,
+  // A country's credits: a place, which analytics never carries
+  CREDITS_PLACE_PAGE_URL,
 ];
 
 // Sitemap lastmod per page (YYYY-MM-DD): the day its words last changed, never the build's, so
@@ -364,6 +376,9 @@ export const ROUTE_SITEMAP_META = {
   [PRICING_PAGE_URL]: { lastmod: '2026-12-28' },
   [DAILY_LANDMARK_PAGE_URL]: { lastmod: '2026-12-26' },
   [CONTACT_PAGE_URL]: { lastmod: '2026-11-16' },
-  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2027-01-01' },
+  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2027-01-02' },
   [TRAVEL_PAGE_URL]: { lastmod: '2026-12-26' },
+  // Each continent's page by its introduction's day (utils/countries/continentIntros.js), or its
+  // newest guide's check when that's later
+  ...Object.fromEntries(Object.keys(CONTINENT_INTROS).map((continent) => [continentPagePath(continent), { lastmod: CONTINENT_INTROS_WRITTEN }])),
 };

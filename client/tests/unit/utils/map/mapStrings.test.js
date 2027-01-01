@@ -16,7 +16,10 @@ import {
   stringLabel,
   stringPath,
   stringPins,
+  stringsInTravelOrder,
   stringsOfKind,
+  travelEnds,
+  travelRanks,
   twistStrands,
 } from '@/utils/map/mapStrings';
 import { REFERENCE_PX_PER_UNIT } from '@/utils/map/projection';
@@ -102,6 +105,18 @@ describe('drawnStrings', () => {
 
   it('is nothing for no strings', () => {
     expect(drawnStrings(null)).toEqual([]);
+  });
+
+  // 2 Jan 2027, the browser test run's finding 10: the map's own words read as the Strings list's
+  it('labels each string as travelled, keeping its ends as the map keeps them', () => {
+    const visits = [
+      { countryCode: 'XK', status: 'VISITED', firstVisitedOn: null, markedAt: '2027-01-02T10:00:00Z' },
+      { countryCode: 'AQ', status: 'VISITED', firstVisitedOn: null, markedAt: '2027-01-02T10:05:00Z' },
+    ];
+    const [drawn] = drawnStrings([{ id: 's1', from: 'AQ', to: 'XK' }], { ranks: travelRanks(visits) });
+    expect(drawn).toMatchObject({ from: 'AQ', to: 'XK', label: 'Kosovo to Antarctica' });
+    // No turns known (or none given): the code order
+    expect(drawnStrings([{ id: 's1', from: 'AQ', to: 'XK' }], { ranks: null })[0].label).toBe('Antarctica to Kosovo');
   });
 });
 
@@ -221,5 +236,76 @@ describe('previousPlannedPlace', () => {
     const visits = [wish('IS', undefined), wish('PE', '2026-05-01T00:00:00Z'), wish('JP', undefined)];
     // JP is the new one, with no time yet: the last
     expect(previousPlannedPlace(visits, 'JP')).toBe('PE');
+  });
+});
+
+// 2 Jan 2027, the browser test run's finding 10, the user's wish: "make strings in travel order"
+// (marking Antarctica after Kosovo listed "Antarctica to Kosovo", the server's code order)
+describe('strings in travel order', () => {
+  const been = (countryCode, markedAt, firstVisitedOn = null, status = 'VISITED') => ({ countryCode, status, firstVisitedOn, markedAt });
+  const wish = (countryCode, markedAt) => ({ countryCode, status: 'WANT_TO_GO', firstVisitedOn: null, markedAt });
+  const string = (id, from, to, kind = 'VISITED') => ({ id, kind, from, to });
+  const read = (entries) => entries.map(({ from, to }) => `${from}-${to}`);
+
+  it('reads each string from the place reached first, as Kosovo then Antarctica', () => {
+    const visits = [been('XK', '2027-01-02T10:00:00Z'), been('AQ', '2027-01-02T10:05:00Z')];
+    const ranks = travelRanks(visits);
+    const tied = string('s1', 'AQ', 'XK');
+    expect(travelEnds(tied, ranks)).toEqual({ from: 'XK', to: 'AQ' });
+    expect(stringLabel(travelEnds(tied, ranks))).toBe('Kosovo to Antarctica');
+    // The string itself stays as the map keeps it, for untying and for hasString
+    const [entry] = stringsInTravelOrder([tied], visits);
+    expect(entry.string).toBe(tied);
+    expect(read([entry])).toEqual(['XK-AQ']);
+  });
+
+  it('goes by the passport’s order: the first visit, else the day marked, lived-in places too', () => {
+    // Japan marked first but visited in 2024; France first went in 2019; the UK lived in since 1990
+    const visits = [
+      been('JP', '2026-01-01T00:00:00Z', '2024-04-01'),
+      been('FR', '2026-06-01T00:00:00Z', '2019-07-01'),
+      been('GB', '2026-09-01T00:00:00Z', '1990-01-01', 'LIVED'),
+      been('PE', '2026-12-01T00:00:00Z'),
+    ];
+    expect([...travelRanks(visits).entries()]).toEqual([
+      ['GB', 0],
+      ['FR', 1],
+      ['JP', 2],
+      ['PE', 3],
+    ]);
+  });
+
+  it('lists the strings as the journey reached them, not A to Z by code', () => {
+    const visits = [been('GB', '2026-01-01T00:00:00Z', '1990-01-01'), been('FR', '2026-01-01T00:00:00Z', '2019-07-01'), been('ES', '2026-01-01T00:00:00Z', '2020-05-01'), been('PT', '2026-01-01T00:00:00Z', '2021-05-01')];
+    // In the code order the server keeps, oldest first
+    const strings = [string('a', 'ES', 'PT'), string('b', 'FR', 'GB'), string('c', 'ES', 'FR'), string('d', 'GB', 'PT')];
+    // By the place each reaches, then the place it leaves
+    expect(read(stringsInTravelOrder(strings, visits))).toEqual(['GB-FR', 'FR-ES', 'GB-PT', 'ES-PT']);
+  });
+
+  it('puts a place the map has before one it hasn’t, and keeps strings between places it hasn’t last, as tied', () => {
+    const visits = [been('XK', '2027-01-02T10:00:00Z')];
+    const strings = [string('a', 'DE', 'IT'), string('b', 'AQ', 'XK'), string('c', 'BR', 'PE')];
+    expect(read(stringsInTravelOrder(strings, visits))).toEqual(['XK-AQ', 'DE-IT', 'BR-PE']);
+    // Nothing known: as the server sent them
+    expect(read(stringsInTravelOrder(strings, []))).toEqual(['DE-IT', 'AQ-XK', 'BR-PE']);
+    expect(stringsInTravelOrder(undefined, undefined)).toEqual([]);
+  });
+
+  it('orders the places wanted after the places been, in the order they were marked', () => {
+    const visits = [wish('JP', '2026-05-01T00:00:00Z'), wish('IS', '2026-03-01T00:00:00Z'), been('PE', '2026-12-01T00:00:00Z')];
+    expect([...travelRanks(visits).keys()]).toEqual(['PE', 'IS', 'JP']);
+    const planned = [string('p1', 'IS', 'JP', 'PLANNED'), string('p2', 'IS', 'PE', 'PLANNED')];
+    expect(read(stringsInTravelOrder(planned, visits))).toEqual(['PE-IS', 'IS-JP']);
+  });
+
+  it('counts a UK nation as the UK on a map that doesn’t split it, as the strings do', () => {
+    // England first, in 2019, then France
+    const visits = [been('FR', '2026-01-01T00:00:00Z', '2020-07-01'), been('XE', '2026-01-01T00:00:00Z', '2019-01-01')];
+    expect(read(stringsInTravelOrder([string('s', 'FR', 'GB')], visits))).toEqual(['GB-FR']);
+    expect(travelRanks(visits).has('GB')).toBe(true);
+    // On a split map the nation keeps its own pin
+    expect(travelRanks(visits, { splitUk: true }).has('GB')).toBe(false);
+    expect(read(stringsInTravelOrder([string('s', 'FR', 'XE')], visits, { splitUk: true }))).toEqual(['XE-FR']);
   });
 });

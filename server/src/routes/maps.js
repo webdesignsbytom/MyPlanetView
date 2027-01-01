@@ -28,7 +28,7 @@ import {
   saveDesignPictureHandler,
   updateMapDesignHandler,
 } from '../controllers/mapDesigns.js';
-import { createPhotoHandler, getMapPhotosHandler, presignPhotoHandler } from '../controllers/photos.js';
+import { createPhotoHandler, findPhotoDuplicatesHandler, getMapPhotosHandler, presignPhotoHandler } from '../controllers/photos.js';
 import { getMapPhotoGroupsHandler } from '../controllers/photoGroups.js';
 import { getMapTagsHandler, removeTagHandler, renameTagHandler, searchMapPhotosHandler, tagPhotosHandler } from '../controllers/photoTags.js';
 import { createMomentHandler, getMapMomentsHandler } from '../controllers/moments.js';
@@ -70,11 +70,12 @@ import {
   MEMBER_INVITE_RATE_LIMIT,
   IMPORT_PHOTO_PRESIGN_RATE_LIMIT,
   IMPORT_TRIPS_RATE_LIMIT,
+  PHOTO_DUPLICATES_RATE_LIMIT,
   PHOTO_PRESIGN_RATE_LIMIT,
   TRAVEL_COPY_DAILY_USER_LIMIT,
 } from '../utils/constants/rateLimitConstants.js';
 import { getImportsHandler, getScannedPhotosHandler, importTripsHandler } from '../controllers/imports.js';
-import { tickLandmarkHandler, untickLandmarkHandler } from '../controllers/landmarkVisits.js';
+import { setLandmarkDayHandler, tickLandmarkHandler, untickLandmarkHandler } from '../controllers/landmarkVisits.js';
 import { capitalSuggestionsHandler, tickCapitalHandler, untickCapitalHandler } from '../controllers/capitalVisits.js';
 import { addAutoStringsHandler, addMapStringHandler, deleteAllMapStringsHandler, deleteMapStringHandler } from '../controllers/mapStrings.js';
 import { createGuessGameHandler, getMapGuessGamesHandler } from '../controllers/guessGames.js';
@@ -101,6 +102,8 @@ const importPresignLimiter = createDbRateLimiter({ ...IMPORT_PHOTO_PRESIGN_RATE_
 const photoPresignLimiter = (req, res, next) =>
   (typeof req.body?.importedFrom === 'string' ? importPresignLimiter : everydayPresignLimiter)(req, res, next);
 const importTripsLimiter = createDbRateLimiter({ ...IMPORT_TRIPS_RATE_LIMIT, keyFor: keyByUserId });
+// The uploaders' check for photos already on the map, per user
+const photoDuplicatesLimiter = createDbRateLimiter({ ...PHOTO_DUPLICATES_RATE_LIMIT, keyFor: keyByUserId });
 const memberInviteLimiter = createDbRateLimiter(MEMBER_INVITE_RATE_LIMIT);
 // Shared with the trips router (same name): one daily count per user for both
 const memberInviteDailyLimiter = createDbRateLimiter({ ...MEMBER_INVITE_DAILY_USER_LIMIT, keyFor: keyByUserId });
@@ -132,6 +135,8 @@ router.get('/:mapId/imports/scan', getScannedPhotosHandler);
 
 // Collecting (docs/API.md "Collecting"): a landmark ticked "been here", or not
 router.put('/:mapId/landmarks/:landmarkId/been', verified, tickLandmarkHandler);
+// The day they were there (2 Jan 2027, the year in travel counts it), set or cleared by hand
+router.patch('/:mapId/landmarks/:landmarkId/been', verified, setLandmarkDayHandler);
 router.delete('/:mapId/landmarks/:landmarkId/been', verified, untickLandmarkHandler);
 // The capital cities checklist (docs/API.md "Capital cities"): a capital ticked "been here", or
 // not, and the capitals the map's photos say it's been to (editors)
@@ -200,6 +205,9 @@ router.get('/:mapId/trips', getMapTripsHandler);
 router.post('/:mapId/trips', verified, createTripHandler);
 
 // Photos on the map
+// Which of the chosen files are on it already, by their hashes (docs/API.md "Uploading"; 2 Jan 2027,
+// finding 33): part of adding photos, so a verified email first, as for the presign
+router.post('/:mapId/photos/duplicates', verified, photoDuplicatesLimiter, findPhotoDuplicatesHandler);
 router.post('/:mapId/photos/presign', verified, photoPresignLimiter, presignPhotoHandler);
 router.post('/:mapId/photos', verified, createPhotoHandler);
 router.get('/:mapId/photos', getMapPhotosHandler);

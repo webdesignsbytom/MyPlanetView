@@ -13,6 +13,7 @@ import AppPageShell from '@/components/common/AppPageShell';
 import PageTitleCard from '@/components/common/PageTitleCard';
 import PaperCard from '@/components/common/PaperCard';
 import InlineAlert from '@/components/common/InlineAlert';
+import PageNote from '@/components/common/PageNote';
 import ShopPreview from '@/components/shop/ShopPreview';
 // Utils
 import { SHOP_PRODUCTS } from '@/utils/shop/shopProducts';
@@ -51,9 +52,9 @@ function ShopPage() {
         />
         <InlineAlert>{error}</InlineAlert>
         {catalogue && !catalogue.open ? (
-          <p role='status' className='ticket-edge bg-paper-cream px-6 py-4' data-shop-closed=''>
+          <PageNote role='status' data-shop-closed=''>
             The shop isn’t taking orders yet. You can try your photos on everything meanwhile.
-          </p>
+          </PageNote>
         ) : null}
         <ul className='grid gap-6 sm:grid-cols-2 lg:grid-cols-3' aria-label='What we print'>
           {SHOP_PRODUCTS.map((product, index) => {

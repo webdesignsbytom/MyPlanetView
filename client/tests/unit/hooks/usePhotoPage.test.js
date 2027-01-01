@@ -234,6 +234,33 @@ describe('usePhotoPage: the panel cache', () => {
     expect(getPhotoPage).toHaveBeenCalledTimes(1);
   });
 
+  // 2 Jan 2027, the browser test run's finding 3: the map page preloads its unplaced photos
+  // alongside the map, and the map's own list of them asked again as it mounted a moment later
+  it('opens with a preload answered a moment ago without asking again, and asks on a reload after a change', async () => {
+    await preloadPhotoPage(FILTERS);
+    expect(getPhotoPage).toHaveBeenCalledTimes(1);
+    const { result } = renderHook(() => usePhotoPage(FILTERS));
+    expect(ids(result)).toEqual(['p1', 'p2', 'p3']);
+    expect(result.current.loading).toBe(false);
+    expect(getPhotoPage).toHaveBeenCalledTimes(1);
+    getPhotoPage.mockResolvedValueOnce({ photos: [photo('p0'), photo('p1')], nextCursor: null });
+    act(() => result.current.reload());
+    await waitFor(() => expect(ids(result)).toEqual(['p0', 'p1']));
+    expect(getPhotoPage).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks again quietly as it opens once the preload’s answer is more than a few seconds old', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      await preloadPhotoPage(FILTERS);
+      vi.setSystemTime(Date.now() + 11 * 1000);
+      renderHook(() => usePhotoPage(FILTERS));
+      expect(getPhotoPage).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('opens a list the map says is empty without a spinner', () => {
     rememberEmptyPhotoPage(FILTERS);
     getPhotoPage.mockReturnValue(new Promise(() => {}));

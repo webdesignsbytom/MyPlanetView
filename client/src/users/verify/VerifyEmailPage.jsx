@@ -153,6 +153,7 @@ function VerifyEmailPage() {
 
       <PublicPageLayout
         footer={false}
+        layout='middle'
         mainProps={{
           'aria-busy': isVerifying,
           'aria-labelledby': 'verify-email-heading',
@@ -161,6 +162,7 @@ function VerifyEmailPage() {
       >
         <PaperCard
           aria-label='Email verification status and actions'
+          className='w-full max-w-6xl'
           header={
             <PageTitleCard
               embedded

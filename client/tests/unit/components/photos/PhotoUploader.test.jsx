@@ -15,6 +15,13 @@ vi.mock('@/utils/photos/uploadVideo', () => ({ VIDEOS_ARE_FIRST_CLASS: 'Videos c
 // The photos' dates, as the camera wrote them (the trips' boxes read them before anything is sent)
 vi.mock('@/utils/photos/readPhotoMeta', () => ({ readPhotoMeta: vi.fn(async () => ({ takenAt: null, latitude: null, longitude: null })) }));
 const { readPhotoMeta } = await import('@/utils/photos/readPhotoMeta');
+// The check for photos already on the map (its own tests: duplicatePhotos.test.js): each photo's
+// hash from its name, none on the map unless a test says so
+vi.mock('@/utils/photos/duplicatePhotos', async (importOriginal) => ({
+  ...(await importOriginal()),
+  setAsideDuplicates: vi.fn(async ({ files }) => ({ hashOf: new Map(files.map((file) => [file, `hash-${file.name}`])), duplicates: [] })),
+}));
+const { setAsideDuplicates } = await import('@/utils/photos/duplicatePhotos');
 vi.mock('@/components/map/MapPanel', () => ({
   default: ({ title, children }) => (
     <section data-map-panel={title}>
@@ -136,9 +143,12 @@ describe('PhotoUploader', () => {
   });
 
   it('with no upgrade dialog on the page, a video picked there is listed as not added, saying why', async () => {
+    // As uploadVideo refuses one on a map without videos
+    uploadVideo.mockRejectedValue(new Error('Videos come with First Class.'));
     renderUploader({ defaultCountryCode: 'FR', uploadRules: RULES, photoCounts: { FR: 1 } }, { hosted: false });
     fireEvent.change(fileInput(), { target: { files: [new File(['x'], 'clip.mp4', { type: 'video/mp4' })] } });
     expect(await screen.findByText(/Not added/)).toBeTruthy();
+    expect(screen.getByText('Videos come with First Class.', { selector: '.alert-danger' })).toBeTruthy();
   });
 
   it('a video dropped on a map without videos opens the dialog, and its photos still go', async () => {
@@ -307,6 +317,33 @@ describe('PhotoUploader', () => {
     const tile = screen.getByRole('list', { name: 'Your uploads' }).querySelector('li');
     expect(tile.getAttribute('data-upload-preview')).toBe('failed');
     expect(tile.textContent).toBe('big.jpg: Not added');
+    // In the site's error box (finding 50)
+    expect(screen.getByText('big.jpg: That file is too big.').className).toContain('alert-danger');
+    expect(document.querySelectorAll('[data-upload-errors] .alert-danger')).toHaveLength(1);
+  });
+
+  // 2 Jan 2027, the browser test run's finding 50: a failed video said "Mux POST /video/v1/uploads
+  // failed (400)"
+  it('says the server’s plain words for a video Mux failed, in the site’s error box', async () => {
+    uploadVideo.mockRejectedValue(
+      Object.assign(new Error('Request failed with status code 502'), { friendlyMessage: 'That video couldn’t be uploaded. Please try again later.' }),
+    );
+    renderUploader({ uploadRules: VIDEO_RULES, defaultCountryCode: 'FR' });
+    fireEvent.change(fileInput(), { target: { files: [new File(['x'], 'trip.mp4', { type: 'video/mp4' })] } });
+    const box = await screen.findByText('That video couldn’t be uploaded. Please try again later.');
+    expect(box.className).toContain('alert-danger');
+    expect(screen.getByText('Not added')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Mux|status code/);
+  });
+
+  it('never shows what the browser threw itself, saying plainly that the photo wasn’t uploaded', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    uploadPhoto.mockRejectedValue(new TypeError('Cannot read properties of undefined (reading ‘photoId’)'));
+    renderUploader({ uploadRules: RULES });
+    fireEvent.change(fileInput(), { target: { files: [jpeg()] } });
+    expect((await screen.findByText('That photo couldn’t be uploaded. Please try again later.')).className).toContain('alert-danger');
+    expect(document.body.textContent).not.toMatch(/Cannot read/);
+    warn.mockRestore();
   });
 
   it('takes dropped files too', async () => {
@@ -314,6 +351,32 @@ describe('PhotoUploader', () => {
     renderUploader({ uploadRules: RULES });
     fireEvent.drop(document.querySelector('label[for]:not([for$="-country"])'), { dataTransfer: { files: [jpeg()] } });
     expect(await screen.findByText('No location in the file, so it’s under Unplaced photos until you choose a country.')).toBeTruthy();
+  });
+
+  // 2 Jan 2027, the browser test run's finding 16: the note named a place only the statistics led to
+  it('makes the note’s "Unplaced photos" the way to them, where the map page gives one', async () => {
+    uploadPhoto.mockResolvedValue({ photo: { id: 'x', countryCode: null }, hadLocation: false });
+    const onShowUnplaced = vi.fn();
+    renderUploader({ uploadRules: RULES, onShowUnplaced });
+    fireEvent.change(fileInput(), { target: { files: [jpeg()] } });
+    const link = await vi.waitFor(() => {
+      const found = document.querySelector('[data-upload-unplaced]');
+      if (!found) throw new Error('No way to the unplaced photos yet');
+      return found;
+    });
+    expect(link.tagName).toBe('BUTTON');
+    expect(link.textContent).toBe('Unplaced photos');
+    expect(link.closest('p').textContent).toBe('No location in the file, so it’s under Unplaced photos until you choose a country.');
+    fireEvent.click(link);
+    expect(onShowUnplaced).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a placed photo’s note as words alone', async () => {
+    uploadPhoto.mockResolvedValue({ photo: { id: 'x', countryCode: 'FR' }, hadLocation: true });
+    renderUploader({ uploadRules: RULES, defaultCountryCode: 'FR', onShowUnplaced: vi.fn() });
+    fireEvent.change(fileInput(), { target: { files: [jpeg()] } });
+    expect(await screen.findByText('Placed in France.')).toBeTruthy();
+    expect(document.querySelector('[data-upload-unplaced]')).toBeNull();
   });
 
   it('sends a video to Mux, saying it plays once prepared', async () => {
@@ -440,6 +503,18 @@ describe('PhotoUploadItem', () => {
     expect(screen.getByText('Not added').className).toContain('text-status-critical');
     expect(screen.getByText('Nope.')).toBeTruthy();
   });
+
+  // 2 Jan 2027, the browser test run's finding 50: "a custom error container and message"
+  it('puts why it failed in the site’s error box, announced, and no box while it’s fine', () => {
+    const { container, unmount } = item({ stage: 'uploading', progress: 0.1 });
+    expect(container.querySelector('.alert-danger')).toBeNull();
+    unmount();
+    item({ stage: 'failed', video: true, error: 'That video couldn’t be uploaded. Please try again later.' });
+    const box = screen.getByText('That video couldn’t be uploaded. Please try again later.');
+    expect(box.className).toContain('alert-danger');
+    expect(box.className).toContain('rounded-lg');
+    expect(box.getAttribute('role')).toBe('alert');
+  });
 });
 
 describe('PhotoUploadPanel', () => {
@@ -462,10 +537,120 @@ describe('PhotoUploadPanel', () => {
     expect(screen.getByLabelText('Country for photos with no location')).toBeTruthy();
   });
 
+  // 2 Jan 2027, the browser test run's finding 16
+  it('hands the map page’s way to the unplaced photos to its uploader', async () => {
+    uploadPhoto.mockResolvedValue({ photo: { id: 'p1', countryCode: null }, hadLocation: false });
+    const onShowUnplaced = vi.fn();
+    render(<PhotoUploadPanel mapId='m1' uploadRules={RULES} onShowUnplaced={onShowUnplaced} onClose={() => {}} />, { wrapper: MemoryRouter });
+    fireEvent.change(fileInput(), { target: { files: [jpeg()] } });
+    await waitFor(() => expect(document.querySelector('[data-upload-unplaced]')).not.toBeNull());
+    fireEvent.click(document.querySelector('[data-upload-unplaced]'));
+    expect(onShowUnplaced).toHaveBeenCalledTimes(1);
+  });
+
   it('asks an unverified person to verify first instead', () => {
     render(<PhotoUploadPanel mapId='m1' locked onClose={() => {}} />, { wrapper: MemoryRouter });
     expect(document.querySelector('[data-map-panel]').getAttribute('data-map-panel')).toBe('Add photos');
     expect(screen.getByText(/Verify your email address to add photos/)).toBeTruthy();
     expect(fileInput()).toBeNull();
+  });
+});
+
+// 2 Jan 2027, the browser test run's finding 33 (the user: "segregate them on upload and say are
+// you sure you want to add these duplicates?")
+describe('PhotoUploader: photos already on the map', () => {
+  const uploaded = () => uploadPhoto.mock.calls.map(([args]) => args.file.name);
+  const onMap = (...names) =>
+    setAsideDuplicates.mockImplementationOnce(async ({ files }) => ({
+      hashOf: new Map(files.map((file) => [file, `hash-${file.name}`])),
+      duplicates: files.filter((file) => names.includes(file.name)),
+    }));
+  const dialog = () => document.querySelector('[role="dialog"]');
+
+  beforeEach(() => {
+    uploadPhoto.mockImplementation(async ({ file }) => ({ photo: { id: file.name, countryCode: 'FR' }, hadLocation: true }));
+    readPhotoMeta.mockImplementation(async () => ({ takenAt: null, latitude: null, longitude: null }));
+  });
+
+  it('checks the chosen photos against the map first, and sends each one’s hash with it', async () => {
+    const onBatchDone = vi.fn();
+    renderUploader({ uploadRules: RULES, onBatchDone });
+    const files = [jpeg('a.jpg'), jpeg('b.jpg')];
+    fireEvent.change(fileInput(), { target: { files } });
+    await waitFor(() => expect(onBatchDone).toHaveBeenCalledTimes(1));
+    expect(setAsideDuplicates).toHaveBeenCalledWith(expect.objectContaining({ mapId: 'm1', files }));
+    expect(uploadPhoto.mock.calls.map(([args]) => args.contentHash)).toEqual(['hash-a.jpg', 'hash-b.jpg']);
+    expect(dialog()).toBeNull();
+  });
+
+  it('on a trip’s page, checks with its trip', async () => {
+    renderUploader({ uploadRules: RULES, tripId: 't1' });
+    fireEvent.change(fileInput(), { target: { files: [jpeg()] } });
+    await waitFor(() => expect(uploadPhoto).toHaveBeenCalledTimes(1));
+    expect(setAsideDuplicates.mock.calls[0][0].tripId).toBe('t1');
+  });
+
+  it('shows the stamp loader once the check takes a moment, the drop zone waiting', async () => {
+    let finish;
+    setAsideDuplicates.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ hashOf: new Map(), duplicates: [] });
+        }),
+    );
+    renderUploader({ uploadRules: RULES });
+    fireEvent.change(fileInput(), { target: { files: [jpeg()] } });
+    await waitFor(() => expect(document.querySelector('[data-upload-checking]')).toBeTruthy());
+    expect(screen.getByText('Checking for photos already on this map…')).toBeTruthy();
+    expect(document.querySelector('[data-upload-drop]').hidden).toBe(true);
+    expect(fileInput().disabled).toBe(true);
+    expect(uploadPhoto).not.toHaveBeenCalled();
+    finish();
+    await waitFor(() => expect(uploadPhoto).toHaveBeenCalledTimes(1));
+    expect(document.querySelector('[data-upload-checking]')).toBeNull();
+    expect(document.querySelector('[data-upload-drop]').hidden).toBe(false);
+  });
+
+  it('sets those on the map aside and asks once; "Skip them" sends only the others', async () => {
+    onMap('a.jpg', 'c.jpg');
+    renderUploader({ uploadRules: RULES });
+    fireEvent.change(fileInput(), { target: { files: [jpeg('a.jpg'), jpeg('b.jpg'), jpeg('c.jpg')] } });
+    expect(await screen.findByText('2 of these 3 photos are already on this map. Add them again?')).toBeTruthy();
+    expect(screen.getByText('The other one uploads either way.')).toBeTruthy();
+    expect(uploadPhoto).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Skip them'));
+    await waitFor(() => expect(uploaded()).toEqual(['b.jpg']));
+    expect(dialog()).toBeNull();
+  });
+
+  it('"Add them anyway" sends them all', async () => {
+    onMap('a.jpg', 'b.jpg');
+    renderUploader({ uploadRules: RULES });
+    fireEvent.change(fileInput(), { target: { files: [jpeg('a.jpg'), jpeg('b.jpg')] } });
+    fireEvent.click(await screen.findByText('Add them anyway'));
+    await waitFor(() => expect(uploaded().sort()).toEqual(['a.jpg', 'b.jpg']));
+    expect(uploadPhoto.mock.calls.map(([args]) => args.contentHash).sort()).toEqual(['hash-a.jpg', 'hash-b.jpg']);
+  });
+
+  it('sends nothing when the only photo is skipped, and the drop zone is back', async () => {
+    onMap('a.jpg');
+    renderUploader({ uploadRules: RULES });
+    fireEvent.change(fileInput(), { target: { files: [jpeg('a.jpg')] } });
+    expect(await screen.findByText('This photo is already on this map. Add it again?')).toBeTruthy();
+    fireEvent.click(screen.getByText('Skip it'));
+    await waitFor(() => expect(dialog()).toBeNull());
+    expect(uploadPhoto).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-upload-drop]').hidden).toBe(false);
+    expect(document.querySelector('[aria-busy]')).toBeNull();
+  });
+
+  it('asks before the trips’ boxes, which then list only what goes', async () => {
+    readPhotoMeta.mockImplementation(async () => ({ takenAt: '2019-05-02T12:00:00.000Z', latitude: null, longitude: null }));
+    onMap('a.jpg');
+    const trips = [{ id: 't1', title: 'Paris in May', startDate: '2019-05-01', endDate: '2019-05-05' }];
+    renderUploader({ uploadRules: RULES, trips });
+    fireEvent.change(fileInput(), { target: { files: [jpeg('a.jpg'), jpeg('b.jpg')] } });
+    fireEvent.click(await screen.findByText('Skip it'));
+    expect(await screen.findByText('Add 1 photo to Paris in May')).toBeTruthy();
   });
 });

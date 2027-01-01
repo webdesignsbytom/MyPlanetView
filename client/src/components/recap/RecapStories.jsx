@@ -6,6 +6,7 @@ import TicketLookChoice from '@/components/pictures/TicketLookChoice';
 // Utils
 import { canShareImageSet, downloadImages, shareImageSet } from '@/utils/shareCard/shareImage';
 import { keepTicketLook, keptTicketLook } from '@/utils/pictures/ticketLookChoice';
+import { yoursOr } from '@/utils/map/mapOwnerWords';
 
 /**
  * "Your year as stories" (10 Dec 2026, job 7), on the recap's share slide: one story-shaped
@@ -15,9 +16,16 @@ import { keepTicketLook, keptTicketLook } from '@/utils/pictures/ticketLookChoic
  * back's occasion, the map's close-up choice and the age); a new choice starts again (its
  * `key`). `shareText` goes with them. Each is drawn on the ticket chosen here, Navy, Cream or Admit
  * one (24 Dec 2026, the user's wish), remembered; a new ticket draws them again if they're made.
+ * `options.whose` (utils/map/mapOwnerWords.js): a viewer's are the owner's year, "Riley’s year as
+ * stories" (2 Jan 2027, the browser test run's finding 38); null, the map's own people's.
  */
 function RecapStories({ options, shareText = '' }) {
   const headingId = useId();
+  const whose = options?.whose ?? null;
+  const owners = whose !== null;
+  const yours = yoursOr(whose);
+  const yoursLower = yoursOr(whose, { lower: true });
+  const mine = owners ? yours : 'My';
   const [state, setState] = useState({ status: 'idle', stories: [], error: '' });
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
@@ -55,7 +63,7 @@ function RecapStories({ options, shareText = '' }) {
     setBusy(true);
     setNote('');
     try {
-      await shareImageSet(stories, { title: 'My year in travel', text: shareText.trim() });
+      await shareImageSet(stories, { title: `${mine} year in travel`, text: shareText.trim() });
     } catch {
       // The share sheet refused them: save them instead
       await downloadImages(stories);
@@ -72,9 +80,13 @@ function RecapStories({ options, shareText = '' }) {
   return (
     <section aria-labelledby={headingId} className='grid gap-3 border-t-2 border-dashed border-poster-brown/50 pt-4' data-recap-stories={state.status}>
       <h4 id={headingId} className='font-semibold'>
-        Your year as stories
+        {yours} year as stories
       </h4>
-      <p className='text-sm'>One tall picture for each slide, to post one after another in your story: your places and counts and, on the photos’ one, three of your year’s photos.</p>
+      <p className='text-sm'>
+        {owners
+          ? `One tall picture for each slide, to post one after another in your story: ${yoursLower} places and counts and, on the photos’ one, three of ${yoursLower} year’s photos.`
+          : 'One tall picture for each slide, to post one after another in your story: your places and counts and, on the photos’ one, three of your year’s photos.'}
+      </p>
       <TicketLookChoice value={look} onChange={chooseLook} legend='Their ticket' />
       {state.status === 'ready' ? (
         <>

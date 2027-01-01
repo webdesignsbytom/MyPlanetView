@@ -90,6 +90,40 @@ describe('AccountTwoStepSection', () => {
     expect(button('Set it up')).toBeTruthy();
   });
 
+  // 2 Jan 2027, the browser test run's finding 43: an old message never stays beside a new error
+  it('drops the last try’s message at a field’s error or an edit', async () => {
+    section({ twoFactorEnabled: false }, { startTwoStep: vi.fn(async () => ({ ok: false, error: 'Invalid password' })) });
+    const ticket = () => document.querySelector('[data-account-alert]');
+    await click('Set it up');
+    type('twoStepPassword', 'wrong-one');
+    await submit('[data-two-step-password]');
+    expect(ticket().textContent).toContain('Invalid password');
+    type('twoStepPassword', '');
+    expect(ticket()).toBeNull();
+    await submit('[data-two-step-password]');
+    expect(document.getElementById('twoStepPassword-error').textContent).toBe('Enter your password.');
+    expect(ticket()).toBeNull();
+  });
+
+  it('drops a wrong code’s message once a new code is typed', async () => {
+    section(
+      { twoFactorEnabled: false },
+      {
+        startTwoStep: vi.fn(async () => ({ ok: true, totpURI: URI, backupCodes: CODES })),
+        confirmTwoStep: vi.fn(async () => ({ ok: false, error: 'Invalid code' })),
+      },
+    );
+    const ticket = () => document.querySelector('[data-account-alert]');
+    await click('Set it up');
+    type('twoStepPassword', '12345678');
+    await submit('[data-two-step-password]');
+    type('twoStepCode', '111111');
+    await submit('[data-two-step-confirm]');
+    expect(ticket().textContent).toContain('Invalid code');
+    type('twoStepCode', '22');
+    expect(ticket()).toBeNull();
+  });
+
   it('when on for a member: new backup codes and turning it off, each by the password', async () => {
     const auth = section(
       { twoFactorEnabled: true, twoFactorVerified: true },

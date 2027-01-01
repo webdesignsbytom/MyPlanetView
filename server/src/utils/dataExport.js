@@ -10,8 +10,9 @@ import { isUuid } from './travelValidation.js';
 import { storedColours } from './mapDesigns.js';
 import { capitalByKey } from './capitals.js';
 import { DAY_MS } from './time.js';
-import { toDateOnly } from './dates.js';
+import { formatDay, toDateOnly } from './dates.js';
 import { addressBounced } from './emailBounces.js';
+import { binPurgeAt } from './mapBin.js';
 
 export const EXPORT_FORMAT = 'my-planet-view-data';
 export const EXPORT_VERSION = 1;
@@ -32,6 +33,48 @@ const groupBy = (rows, key) => {
   }
   return out;
 };
+
+// ── Maps in the bin ──────────────────────────────────────────────────────────
+// (2 Jan 2027, the browser test run's finding 45: a map deleted minutes before was in the file like
+// any other, with no sign it was in the bin and would go for good in 30 days; the user: "yes add the
+// deleted date note to my data download".) Whatever in the file is on a map in the bin says when it
+// was deleted, when the daily clean-up deletes it for good (binPurgeAt, the clean-up's own rule in
+// utils/mapBin.js) and, in a line of words, what saves it. Nothing on a live map gets these. The
+// fields are ISO like the file's other dates; the words' days are British ("1 Jan 2027", in UTC as
+// the bin's emails are).
+
+// Who can still save a map in the bin, as the person the file is for stands to it
+const SAVED_BY = {
+  owner: 'you restore it from Your maps',
+  coOwner: 'they restore it or you keep it from Your maps',
+  member: 'they restore it',
+};
+
+/**
+ * A map in the bin: `{ deletedAt, goesForGoodAt, binNote }`, `who` being the reader ('owner',
+ * 'coOwner' or 'member'); `{}` for a live map (no `deletedAt`).
+ */
+export function mapBinFields(deletedAt, who = 'owner') {
+  if (!deletedAt) return {};
+  const goes = binPurgeAt(deletedAt);
+  const by = who === 'owner' ? '' : ' by its owner';
+  return {
+    deletedAt: iso(deletedAt),
+    goesForGoodAt: iso(goes),
+    binNote: `Deleted${by} on ${formatDay(deletedAt)} and in the bin. It goes for good on ${formatDay(goes)}, unless ${SAVED_BY[who] ?? SAVED_BY.member} before then.`,
+  };
+}
+
+/** A trip or photo (`thing`) on a map in the bin: `{ mapDeletedAt, goesForGoodAt, binNote }`; `{}` on a live map. */
+export function onBinnedMapFields(deletedAt, thing) {
+  if (!deletedAt) return {};
+  const goes = binPurgeAt(deletedAt);
+  return {
+    mapDeletedAt: iso(deletedAt),
+    goesForGoodAt: iso(goes),
+    binNote: `Its map was deleted on ${formatDay(deletedAt)} and is in the bin. The ${thing} goes for good with it on ${formatDay(goes)}, unless the map is restored before then.`,
+  };
+}
 
 // ── Cursors: "<createdAt in ms>.<photo id>", the last photo of the page before ──
 
@@ -146,8 +189,17 @@ export function exportAccountView({
         refundedAt: iso(g.refundedAt),
       })),
     },
-    mapsYouOwn: ownedMaps.map((m) => ({ id: m.id, name: m.name, isDefault: m.isDefault, createdAt: iso(m.createdAt) })),
-    mapsSharedWithYou: mapMemberships.map((m) => ({ id: m.map.id, name: m.map.name, owner: m.map.owner?.name ?? null, role: m.role, since: iso(m.createdAt) })),
+    // A map in the bin says so, with the day it goes for good (mapBinFields, 2 Jan 2027)
+    mapsYouOwn: ownedMaps.map((m) => ({ id: m.id, name: m.name, isDefault: m.isDefault, createdAt: iso(m.createdAt), ...mapBinFields(m.deletedAt) })),
+    // A map its owner put in the bin keeps its members, so it's still listed: marked, with who can save it
+    mapsSharedWithYou: mapMemberships.map((m) => ({
+      id: m.map.id,
+      name: m.map.name,
+      owner: m.map.owner?.name ?? null,
+      role: m.role,
+      since: iso(m.createdAt),
+      ...mapBinFields(m.map.deletedAt, m.role === 'CO_OWNER' ? 'coOwner' : 'member'),
+    })),
     tripsSharedWithYou: tripMemberships.map((m) => ({
       id: m.trip.id,
       title: m.trip.title,
@@ -155,6 +207,7 @@ export function exportAccountView({
       owner: m.trip.map?.owner?.name ?? null,
       role: m.role,
       since: iso(m.createdAt),
+      ...onBinnedMapFields(m.trip.map?.deletedAt, 'trip'),
     })),
     photosOnOtherMaps,
     // Friends challenges (docs/API.md "Friends challenges"): those they're in, the photos they
@@ -212,6 +265,8 @@ export function exportMapView(rows, { userId }) {
     name: map.name,
     groupType: map.groupType,
     isDefault: map.isDefault,
+    // In the bin: when it was deleted and the day it goes for good, near the top (mapBinFields, 2 Jan 2027)
+    ...mapBinFields(map.deletedAt),
     // The UK shown as its four nations (docs/API.md "The UK's nations")
     splitUk: Boolean(map.splitUk),
     homeCountryCode: map.homeCountryCode ?? null,
@@ -246,8 +301,15 @@ export function exportMapView(rows, { userId }) {
       plannedStringTwistColour: design.plannedStringTwistColour ?? null,
       hasSeaPicture: Boolean(design.pictureId),
     })),
-    // Landmarks ticked "been here" (docs/API.md "Collecting")
-    landmarksBeenTo: (map.landmarkVisits ?? []).map((v) => ({ landmarkId: v.landmarkId, name: v.landmark?.name ?? null, countryCode: v.landmark?.countryCode ?? null, since: iso(v.createdAt) })),
+    // Landmarks ticked "been here" (docs/API.md "Collecting"), each with the day they were there
+    // when known (`beenOn`, 2 Jan 2027), beside the day it was ticked (`since`)
+    landmarksBeenTo: (map.landmarkVisits ?? []).map((v) => ({
+      landmarkId: v.landmarkId,
+      name: v.landmark?.name ?? null,
+      countryCode: v.landmark?.countryCode ?? null,
+      since: iso(v.createdAt),
+      beenOn: toDateOnly(v.beenOn ?? null),
+    })),
     // Capital cities ticked "been here" (docs/API.md "Capital cities"): the key is its Wikidata item
     capitalsBeenTo: (map.capitalVisits ?? []).map((v) => ({
       key: v.capitalKey,
@@ -380,6 +442,8 @@ export function exportMapView(rows, { userId }) {
         position: s.position,
         countryCode: s.countryCode,
         ...place(s),
+        // Its exact spot, as a moment's (2 Jan 2027: an imported step's position)
+        spot: s.latitude === null || s.latitude === undefined ? null : { latitude: s.latitude, longitude: s.longitude },
         arriveOn: toDateOnly(s.arriveOn),
         leaveOn: toDateOnly(s.leaveOn),
         notes: s.notes ?? null,
@@ -518,10 +582,14 @@ export function exportPhotoView(photo, { userId, fileUrl = null }) {
   };
 }
 
-/** One of your photos on someone else's map: the same, plus whose map it's on. */
+/**
+ * One of your photos on someone else's map: the same, plus whose map it's on, and whether that map
+ * is in its owner's bin, as it goes for good with the map (onBinnedMapFields, 2 Jan 2027).
+ */
 export const exportUploadView = (photo, options) => ({
   ...exportPhotoView(photo, options),
   mapId: photo.mapId,
   map: photo.map?.name ?? null,
   mapOwner: photo.map?.owner?.name ?? null,
+  ...onBinnedMapFields(photo.map?.deletedAt, photo.kind === 'VIDEO' ? 'video' : 'photo'),
 });

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 // Components
 import FormField from '@/components/ui/FormField';
 import TextInput from '@/components/ui/TextInput';
@@ -9,7 +9,7 @@ import SavedStamp from '@/components/common/SavedStamp';
 import GroupTypePicker from './GroupTypePicker';
 import TravellerFieldset from './TravellerFieldset';
 // Utils
-import { GROUP_TYPES, NEEDS_A_TRAVELLER, maxTravellersFor, minTravellersFor } from '@/utils/map/saveMapSetup';
+import { GROUP_TYPES, maxTravellersFor, minTravellersFor } from '@/utils/map/saveMapSetup';
 
 const blankTraveller = () => ({ name: '', lastName: '', nationalityCode: '', birthCountryCode: '', favouriteCountryCode: '', birthDate: '' });
 
@@ -29,12 +29,18 @@ const padTravellers = (travellers, groupType) => {
 const tooManyFor = (groupType) =>
   groupType === 'SOLO' ? '"Just me" is for one traveller: remove the others first.' : '"A couple" is for two travellers: remove the others first.';
 
-// A suggested map name from the group and the first names given
+// Every traveller shown needs a first name, as each field is marked (2 Jan 2027, the browser test
+// run's finding 4: a couple's map was saved with its second traveller's name left empty, and
+// nothing said so): the message at the field
+const firstNameNeeded = (index) => `Add traveller ${index + 1}’s first name.`;
+
+// A suggested map name from the group and the first names given, with the site's own ’ (2 Jan
+// 2027, the browser test run's finding 5: it had a straight ')
 function suggestName(groupType, travellers) {
   const names = travellers.map((t) => t.name.trim()).filter(Boolean);
-  if (groupType === 'COUPLE' && names.length >= 2) return `${names[0]} & ${names[1]}'s travels`;
-  if (groupType === 'FAMILY' && names.length) return `${names[0]}'s family travels`;
-  if (names.length) return `${names[0]}'s travels`;
+  if (groupType === 'COUPLE' && names.length >= 2) return `${names[0]} & ${names[1]}’s travels`;
+  if (groupType === 'FAMILY' && names.length) return `${names[0]}’s family travels`;
+  if (names.length) return `${names[0]}’s travels`;
   return 'My map';
 }
 
@@ -88,6 +94,9 @@ function MapSetupForm({
   const [nameTouched, setNameTouched] = useState(Boolean(initial.name) && initial.name !== 'My map');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  // After a save refused for a missing first name, each empty one says so until it's filled in
+  const [namesChecked, setNamesChecked] = useState(false);
+  const nameInputs = useRef([]);
   const [savedOwn, setSavedOwn] = useState(false);
   const saved = savedProp ?? savedOwn;
   const setSaved = (value) => {
@@ -112,9 +121,16 @@ function MapSetupForm({
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    // The first traveller with no first name, in the page's order: its field says so and takes
+    // the focus, as the site's other forms do (finding 4)
+    const unnamed = form.travellers.findIndex((t) => !t.name.trim());
+    if (unnamed !== -1) {
+      setNamesChecked(true);
+      nameInputs.current[unnamed]?.focus();
+      return undefined;
+    }
     if (!form.name.trim()) return setError('Give the map a name.');
-    if (!form.travellers.some((t) => t.name.trim())) return setError(NEEDS_A_TRAVELLER);
-    if (form.travellers.filter((t) => t.name.trim()).length > maxTravellersFor(form.groupType)) return setError(tooManyFor(form.groupType));
+    if (form.travellers.length > maxTravellersFor(form.groupType)) return setError(tooManyFor(form.groupType));
     setSaving(true);
     try {
       await onSubmit(form);
@@ -151,7 +167,14 @@ function MapSetupForm({
       ) : null}
       {canRename && typeOpen ? (
         <div id='map-type-choices' className='grid'>
-          <GroupTypePicker value={form.groupType} onChange={(groupType) => update({ groupType })} />
+          <GroupTypePicker
+            value={form.groupType}
+            onChange={(groupType) => {
+              // A new kind's new, empty rows aren't wrong yet
+              setNamesChecked(false);
+              update({ groupType });
+            }}
+          />
         </div>
       ) : null}
 
@@ -165,12 +188,19 @@ function MapSetupForm({
             onRemove={() => removeTraveller(index)}
             canRemove={form.travellers.length > min}
             askBirthDate={askBirthDate}
+            nameError={namesChecked && !traveller.name.trim() ? firstNameNeeded(index) : null}
+            nameRef={(input) => {
+              nameInputs.current[index] = input;
+            }}
           />
         ))}
         {roomForMore ? (
           <button
             type='button'
-            onClick={() => update({ travellers: [...form.travellers, blankTraveller()] })}
+            onClick={() => {
+              setNamesChecked(false);
+              update({ travellers: [...form.travellers, blankTraveller()] });
+            }}
             className='justify-self-start text-sm font-medium text-colour6 underline underline-offset-2'
           >
             Add another traveller

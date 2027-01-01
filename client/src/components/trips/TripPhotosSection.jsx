@@ -36,7 +36,9 @@ const PhotoUploader = lazy(() => import('@/components/photos/PhotoUploader'));
 // On a share link, `onOverlayChange(open)` says when the photo viewer or the slideshow opens and
 // closes, and `onSlideshowEnd` when a show reaches its end card (the "Make your own map" card
 // waits for them: docs/API.md "Where sign-ups come from").
-function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVersion = 0, onOverlayChange, onSlideshowEnd }) {
+// `onChanged()` after each change to the photos here (added, edited, deleted, moved): the trip page
+// forgets what the map page kept of the map (1 Jan 2027, the browser test run's finding 31).
+function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVersion = 0, onChanged, onOverlayChange, onSlideshowEnd }) {
   // With their screen-sized copies, so the viewer opens a photo at once (and the trip page
   // starts this same list alongside the trip: TripPage)
   const source = useMemo(() => (shareCode ? { shareCode, display: true } : { tripId: trip.id, display: true }), [shareCode, trip.id]);
@@ -102,7 +104,14 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
         hasMore={Boolean(photos.nextCursor)}
         onLoadMore={photos.loadMore}
         onOpen={(photo) => setOpenId(photo.id)}
-        onMove={canEdit && !shareCode ? (photoId, afterId) => photos.movePhoto(photoId, afterId, 'trip') : undefined}
+        onMove={
+          canEdit && !shareCode
+            ? (photoId, afterId) => {
+                onChanged?.();
+                return photos.movePhoto(photoId, afterId, 'trip');
+              }
+            : undefined
+        }
         offerSlots={offerSlots}
         slotKind='trip'
         emptyText='No photos from this trip yet.'
@@ -123,7 +132,10 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
               defaultCountryCode={trip.stops?.[0]?.countryCode || ''}
               uploadRules={uploadRules}
               isOwner={isOwner}
-              onUploaded={(photo) => photos.addPhotos([photo])}
+              onUploaded={(photo) => {
+                photos.addPhotos([photo]);
+                onChanged?.();
+              }}
             />
           </Suspense>
         </Modal>
@@ -138,8 +150,14 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
           shareCode={shareCode}
           canEdit={(canEdit || locked) && !shareCode}
           locked={locked}
-          onChanged={photos.replacePhoto}
-          onDeleted={photos.removePhoto}
+          onChanged={(photo) => {
+            photos.replacePhoto(photo);
+            onChanged?.();
+          }}
+          onDeleted={(photoId) => {
+            photos.removePhoto(photoId);
+            onChanged?.();
+          }}
           onClose={() => setOpenId(null)}
         />
       ) : null}

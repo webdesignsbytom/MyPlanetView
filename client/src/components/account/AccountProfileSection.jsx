@@ -14,6 +14,7 @@ import { MB } from '@/utils/functions/sizes';
 
 // Raster images only (no SVG)
 const AVATAR_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif';
+const NO_ALERT = { message: '', variant: 'error' };
 
 // The profile (20 Dec 2026, the user's wish: the account page's sections in the site's style, not
 // "lazily designed"): laid out as a passport's details page, the photo in a gold-edged print on the
@@ -25,10 +26,15 @@ function AccountProfileSection() {
   const [name, setName] = useState(user?.name || '');
   const [nameError, setNameError] = useState('');
   const [busy, setBusy] = useState('');
-  const [alert, setAlert] = useState({ message: '', variant: 'error' });
+  const [alert, setAlert] = useState(NO_ALERT);
 
   const fileRef = useRef(null);
   const alertRef = useRef(null);
+
+  // What the last try came to goes as soon as there's something newer: an edit to the name, a
+  // field's error, or another save or picture starting (2 Jan 2027, the browser test run's
+  // finding 43: "Your name has been updated." stayed beside "Enter a display name.")
+  const clearAlert = () => setAlert(NO_ALERT);
 
   const showResult = (result, successMessage) => {
     setAlert(
@@ -42,6 +48,7 @@ function AccountProfileSection() {
   const onSaveName = async (e) => {
     e.preventDefault();
     const trimmed = name.trim();
+    clearAlert();
     if (!trimmed) {
       setNameError('Enter a display name.');
       return;
@@ -55,6 +62,7 @@ function AccountProfileSection() {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    clearAlert();
 
     if (!AVATAR_ACCEPT.split(',').includes(file.type)) {
       showResult({ ok: false, error: 'Choose a PNG, JPEG, WebP or GIF image.' });
@@ -71,6 +79,7 @@ function AccountProfileSection() {
   };
 
   const onRemoveAvatar = async () => {
+    clearAlert();
     setBusy('avatar');
     showResult(await removeAvatar(), 'Your avatar has been removed.');
     setBusy('');
@@ -160,6 +169,7 @@ function AccountProfileSection() {
                 onChange={(e) => {
                   setName(e.target.value);
                   setNameError('');
+                  clearAlert();
                 }}
                 autoComplete='name'
                 maxLength={80}

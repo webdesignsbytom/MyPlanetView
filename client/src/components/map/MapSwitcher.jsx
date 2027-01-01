@@ -4,6 +4,7 @@ import { FaPlus } from 'react-icons/fa';
 import { IoMap } from 'react-icons/io5';
 // Api
 import { createMap } from '@/api/travelApi';
+import { getBilling } from '@/api/plansApi';
 import { getMyTripOffers } from '@/api/tripOffersApi';
 // Constants
 import { mapPath, sentTripPath } from '@/utils/constants/routes';
@@ -18,6 +19,7 @@ import ExtraMapDialog from '@/components/plans/ExtraMapDialog';
 import PanelEmptyState from './PanelEmptyState';
 // Utils
 import { forgetMapLists, myMaps, sharedTrips as sharedTripList } from '@/utils/map/mapListCache';
+import { newMapPriceText } from '@/utils/plans/billing';
 
 // Every map you can open (yours, then ones shared with you), trips people sent you to save (their
 // page, SentTripPage), group trips (trips you were added to on their own), a new map, and the maps deleted lately (MapBinSection: restore or keep). The lists from earlier in the session show at once, and are
@@ -37,6 +39,21 @@ function MapSwitcher({ currentMapId, userId, userName, locked = false, onClose }
   const [creating, setCreating] = useState(false);
   // The new map's body while its extra map is being paid for
   const [paying, setPaying] = useState(null);
+  // What a new map costs once every map slot is used, on the form's button (2 Jan 2027, the
+  // browser test run's finding 35: the cost showed only after "Create map" was pressed). Asked
+  // for as the form opens; without an answer the button keeps its usual words and the server's
+  // 402 still opens the dialog
+  const [newMapPrice, setNewMapPrice] = useState(null);
+  useEffect(() => {
+    if (!creating) return undefined;
+    let live = true;
+    getBilling()
+      .then((billing) => live && setNewMapPrice(newMapPriceText(billing)))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [creating]);
 
   useEffect(() => {
     let cancelled = false;
@@ -108,7 +125,7 @@ function MapSwitcher({ currentMapId, userId, userName, locked = false, onClose }
       {locked && maps ? (
         <VerifyFirstNote action='make another map' />
       ) : creating ? (
-        <NewMapForm firstTraveller={userName} onCancel={() => setCreating(false)} onCreate={createOrPay} />
+        <NewMapForm firstTraveller={userName} price={newMapPrice} onCancel={() => setCreating(false)} onCreate={createOrPay} />
       ) : maps ? (
         <button type='button' onClick={() => setCreating(true)} data-new-map='' className='btn-poster grid-flow-col items-center justify-center gap-2.5'>
           <FaPlus aria-hidden='true' className='size-4' />

@@ -28,7 +28,7 @@ vi.mock('@/components/photos/album/AlbumSearchBox', () => ({
 }));
 vi.mock('@/components/photos/album/AlbumActions', () => ({
   default: (props) => (
-    <div data-stub-actions data-labelled={String(props.labelled)} data-small={String(props.small)} data-can-play={String(props.canPlay)} data-show-map={props.showMapId ?? ''} data-add={String(Boolean(props.onAddPhotos))}>
+    <div data-stub-actions data-whose={String(props.whose)} data-labelled={String(props.labelled)} data-small={String(props.small)} data-can-play={String(props.canPlay)} data-show-map={props.showMapId ?? ''} data-add={String(Boolean(props.onAddPhotos))}>
       {props.canPlay ? (
         <button type='button' onClick={() => props.onPlay()}>
           Play my world
@@ -45,8 +45,14 @@ const galleryProps = (props) => ({
 });
 vi.mock('@/components/photos/album/AlbumGallery', () => ({
   default: (props) => (
-    <div data-stub-gallery={props.sortKind} data-title={props.title ?? ''} data-note={props.note ?? ''} data-filters={JSON.stringify(props.filters)} {...galleryProps(props)}>
+    <div data-stub-gallery={props.sortKind} data-title={props.title ?? ''} data-sub={props.sub ?? ''} data-note={props.note ?? ''} data-filters={JSON.stringify(props.filters)} {...galleryProps(props)}>
       {props.headingFor ? <span data-heading-today>{props.headingFor('addedNewest', new Date())({ addedAt: new Date().toISOString() })}</span> : null}
+      {props.beforeGrid ?? null}
+      {props.onOpen ? (
+        <button type='button' onClick={() => props.onOpen({ id: 'p2', countryCode: null })}>
+          Open a photo
+        </button>
+      ) : null}
     </div>
   ),
 }));
@@ -156,6 +162,11 @@ describe('MapPhotosPanel: its header', () => {
     const viewer = render(<MapPhotosPanel photoSource={{ mapId: 'map-1' }} onPlay={onPlay} onClose={() => {}} />);
     expect(viewer.container.querySelector('[data-stub-actions]').getAttribute('data-show-map')).toBe('');
     expect(viewer.container.querySelector('[data-stub-actions]').getAttribute('data-add')).toBe('false');
+    viewer.unmount();
+
+    // A visitor plays the owner's world (2 Jan 2027, the browser test run's finding 38)
+    const visitor = render(<MapPhotosPanel photoSource={{ mapId: 'map-1' }} onPlay={onPlay} whose='Riley' onClose={() => {}} />);
+    expect(visitor.container.querySelector('[data-stub-actions]').getAttribute('data-whose')).toBe('Riley');
   });
 });
 
@@ -253,6 +264,60 @@ describe('MapPhotosPanel: its views', () => {
     act(() => fireEvent.click(screen.getByText('Delete the tag')));
     expect(tagView().getAttribute('data-filters')).toBe('');
     expect(tagView().getAttribute('data-version')).toBe('2');
+  });
+
+  // 2 Jan 2027, the browser test run's finding 16 (the user: "add a section on the album for unplaced")
+  describe('its "Unplaced photos"', () => {
+    const withUnplaced = (unplaced) =>
+      usePhotoGroups.mockReturnValue({ groups: { total: 16, countries: [], trips: [], groups: [], months: [], unplaced }, loading: false, error: null });
+    const options = (container) => [...container.querySelector('[data-album-view-select] select').options].map((o) => o.textContent);
+
+    it('is last in the dropdown with its count, for an editor, and opens a photo where Edit places it', () => {
+      withUnplaced({ count: 3, cover: null });
+      const place = vi.fn();
+      const { container } = render(<MapPhotosPanel photoSource={{ mapId: 'map-1' }} onPlacePhoto={place} onClose={() => {}} />);
+      expect(options(container)).toEqual(['Newest added', 'By date taken', 'By country', 'By trip', 'Search by tag', 'Unplaced photos (3)']);
+      chooseView(container, 'Unplaced photos (3)');
+      expect(container.querySelector('[data-album-body]').getAttribute('data-album-view')).toBe('unplaced');
+      const gallery = container.querySelector('[data-album-unplaced] [data-stub-gallery]');
+      expect(gallery.getAttribute('data-stub-gallery')).toBe('gallery');
+      expect(gallery.getAttribute('data-title')).toBe('Unplaced photos');
+      expect(gallery.getAttribute('data-sub')).toBe('3 photos');
+      expect(JSON.parse(gallery.getAttribute('data-filters'))).toEqual({ mapId: 'map-1', limit: 60, display: true, unplaced: true });
+      expect(container.querySelector('[data-album-unplaced-how]').textContent).toContain('Open one and choose Edit to give it a country.');
+      fireEvent.click(screen.getByText('Open a photo'));
+      expect(place).toHaveBeenCalledWith({ id: 'p2', countryCode: null });
+      expect(sessionStorage.getItem(ALBUM_VIEW_KEY)).toBe('unplaced');
+    });
+
+    it('isn’t there with none, nor for someone who can’t place them; kept, it gives way to the newest added', () => {
+      const place = vi.fn();
+      const none = render(<MapPhotosPanel photoSource={{ mapId: 'map-1' }} onPlacePhoto={place} onClose={() => {}} />);
+      expect(options(none.container)).not.toContain('Unplaced photos');
+      none.unmount();
+
+      withUnplaced({ count: 3, cover: null });
+      const viewer = render(<MapPhotosPanel photoSource={{ mapId: 'map-1' }} onClose={() => {}} />);
+      expect(options(viewer.container)).toHaveLength(5);
+      viewer.unmount();
+
+      // Kept for the visit, then every photo placed: the newest added shows, and the choice stays kept
+      sessionStorage.setItem(ALBUM_VIEW_KEY, 'unplaced');
+      withUnplaced(null);
+      const placed = render(<MapPhotosPanel photoSource={{ mapId: 'map-1' }} onPlacePhoto={place} onClose={() => {}} />);
+      expect(placed.container.querySelector('[data-album-view-select] select').value).toBe('added');
+      expect(placed.container.querySelector('[data-stub-gallery]').getAttribute('data-stub-gallery')).toBe('added');
+      expect(placed.container.querySelector('[data-album-unplaced]')).toBeNull();
+    });
+
+    it('opened on it while the folders come, stays on it', () => {
+      sessionStorage.setItem(ALBUM_VIEW_KEY, 'unplaced');
+      usePhotoGroups.mockReturnValue({ groups: null, loading: true, error: null });
+      const { container } = render(<MapPhotosPanel photoSource={{ mapId: 'map-1' }} onPlacePhoto={vi.fn()} onClose={() => {}} />);
+      expect(container.querySelector('[data-album-view-select] select').value).toBe('unplaced');
+      expect(options(container).at(-1)).toBe('Unplaced photos');
+      expect(container.querySelector('[data-album-unplaced] [data-stub-gallery]').getAttribute('data-sub')).toBe('');
+    });
   });
 
   it('is always the whole height the map gives it, whatever it shows', () => {

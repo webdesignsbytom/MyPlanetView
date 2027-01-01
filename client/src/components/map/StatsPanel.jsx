@@ -81,7 +81,9 @@ import { plural } from '@/utils/functions/plural';
 // at its left (a size smaller on a phone, as every map panel's button)
 const GRID_BUTTON = { quiet: true, iconStart: true };
 
-function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null, capitalKeys = null, onOpenCapitals = null, unplacedCount = 0, unplacedMore = false, onShowUnplaced, onShowBadges, onShareCard, onPoster, onMakeVideo, onGuessGame, onFlightLog, compareHref, vsHref, onYearRecap, collected = null, passportHref, onClose }) {
+// `whose` (utils/map/mapOwnerWords.js): a viewer's share button names the owner, "Share a picture of
+// Riley’s map" (2 Jan 2027, the browser test run's finding 38); null, "of my map".
+function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null, capitalKeys = null, onOpenCapitals = null, unplacedCount = 0, unplacedMore = false, onShowUnplaced, onShowBadges, onShareCard, onPoster, onMakeVideo, onGuessGame, onFlightLog, compareHref, vsHref, onYearRecap, collected = null, passportHref, whose = null, onClose }) {
   const byTraveller = stats?.byTraveller || [];
   const unit = useDistanceUnit();
   const distance = aboutDistance(stats?.distanceKm, unit);
@@ -171,7 +173,7 @@ function StatsPanel({ stats, travellers = [], visits = [], onOpenCountry = null,
           {onShareCard ? (
             <MapActionButton onClick={onShareCard}>
               <FaShareAlt aria-hidden='true' />
-              <span>Share a picture of my map</span>
+              <span>{whose ? `Share a picture of ${whose}’s map` : whose === '' ? 'Share a picture of this map' : 'Share a picture of my map'}</span>
             </MapActionButton>
           ) : null}
           {/* The rest two across, the share button above them on its own (15 Dec 2026, the user's

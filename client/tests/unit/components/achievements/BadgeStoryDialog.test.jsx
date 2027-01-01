@@ -173,6 +173,21 @@ describe('BadgeStoryDialog', () => {
     expect(getBadgeStory).toHaveBeenCalledWith({ mapId: 'map-1', shareCode: null }, 'countries-1', { travellerId: 'trav-1' });
   });
 
+  // 2 Jan 2027, the browser test run's finding 38: a visitor's card is the owner's
+  it('words a visitor’s card as the owner’s, or the map’s with no name', async () => {
+    getBadgeStory.mockResolvedValue({ story: placesStory(TEN) });
+    const riley = show({ whose: 'Riley' });
+    expect(await screen.findByText('Riley’s tenth country')).toBeTruthy();
+    expect(screen.getByText('How Riley earned it')).toBeTruthy();
+    expect(screen.getByText('In the order Riley went')).toBeTruthy();
+    expect(screen.queryByText('How you earned it')).toBeNull();
+    riley.unmount();
+    show({ whose: '' });
+    expect(await screen.findByText('This map’s tenth country')).toBeTruthy();
+    expect(screen.getByText('How it was earned')).toBeTruthy();
+    expect(screen.getByText('In the order first visited')).toBeTruthy();
+  });
+
   it('asks through a share link’s code', () => {
     getBadgeStory.mockResolvedValue({ story: placesStory(TEN) });
     show({ where: { shareCode: 'ABCD-EFGH-JKMN' } });

@@ -5,6 +5,7 @@ import { SiteLookContext, useAtlasDocument } from '@/components/site/siteLook';
 import FooterComponent from '@/components/footer/FooterComponent';
 import HomeHero from './HomeHero';
 import HomeSections from './HomeSections';
+import AccountDeletedNote from './AccountDeletedNote';
 // The home page's own look, scoped to [data-home-page]
 import '@/styles/home.css';
 
@@ -24,6 +25,8 @@ export default function HomeView() {
       <div data-home-page=''>
         <SiteHeader current={HOME_PAGE_URL} />
         <main id='main-content' tabIndex={-1} aria-labelledby='home-heading'>
+          {/* Only just after an account was deleted (AuthProvider deleteAccount) */}
+          <AccountDeletedNote />
           <HomeHero />
           <HomeSections />
         </main>

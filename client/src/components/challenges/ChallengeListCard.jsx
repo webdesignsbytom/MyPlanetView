@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 // Icons
 import { FaFlagCheckered } from 'react-icons/fa';
@@ -10,12 +10,17 @@ import { preloadChallenge } from '@/hooks/useChallenge';
 // Constants
 import { challengePath } from '@/utils/constants/routes';
 // Components
+import Button from '@/components/common/Button';
 import ListLoading from '@/components/common/ListLoading';
 import StubTicket from '@/components/common/StubTicket';
 import Medal from '@/components/common/Medal';
 import ChallengeEmptyTicket from './ChallengeEmptyTicket';
 // Utils
 import { STATUS_WORDS, challengeName, countWords, dateRange, listNewsWords, measureLabel, ordinal, targetWords } from '@/utils/challenges/challengeWords';
+
+// How many tickets show at first, and how many more each "Show more challenges" adds (1 Jan 2027,
+// the user's wish: the whole list made the page too long)
+export const CHALLENGES_PER_PAGE = 5;
 
 // A challenge's status as a rubber stamp, tilted, in the card's gold (darker on dark mode's cream):
 // filled faintly while it's on, plain before it starts, faded once it's over
@@ -72,9 +77,25 @@ function ChallengeMedal({ medal, where }) {
 // whose button (`onStart`) goes to the start form.
 // Since 20 Dec 2026 (docs/history/HISTORY.md job 23): what changed since you last looked ("You’re up to 2nd",
 // "New results"), your place, and a finished one's medal; distance in your own unit.
+// Since 1 Jan 2027: the first five, then "Show more challenges" (the site's navy button) adds five
+// more each press, the keyboard's focus going to the first new one.
 function ChallengeListCard({ onStart = null }) {
   const { challenges, error } = useMyChallenges();
   const unit = useViewerDistanceUnit();
+  const [shown, setShown] = useState(CHALLENGES_PER_PAGE);
+  const listRef = useRef(null);
+  // The first ticket a press of "Show more" brought in, to put the focus on once it's drawn
+  const focusFrom = useRef(null);
+  useEffect(() => {
+    if (focusFrom.current === null) return;
+    listRef.current?.querySelectorAll('li h3 a')[focusFrom.current]?.focus();
+    focusFrom.current = null;
+  }, [shown]);
+  const showMore = () => {
+    focusFrom.current = shown;
+    setShown((count) => count + CHALLENGES_PER_PAGE);
+  };
+  const more = challenges ? challenges.length - shown : 0;
   return (
     <section aria-labelledby='your-challenges-heading' data-challenge-list='' className='grid content-start gap-4 text-ground-ink'>
       <h2 id='your-challenges-heading' className='ground-inset text-3xl font-bold leading-tight text-ground-title sm:text-4xl'>
@@ -90,8 +111,8 @@ function ChallengeListCard({ onStart = null }) {
       ) : challenges.length === 0 ? (
         <ChallengeEmptyTicket onStart={onStart} />
       ) : (
-        <ul className='grid gap-4'>
-          {challenges.map((challenge, index) => (
+        <ul ref={listRef} className='grid gap-4'>
+          {challenges.slice(0, shown).map((challenge, index) => (
             <StubTicket
               key={challenge.id}
               icon={FaFlagCheckered}
@@ -150,6 +171,11 @@ function ChallengeListCard({ onStart = null }) {
           ))}
         </ul>
       )}
+      {more > 0 ? (
+        <Button quiet onClick={showMore} className='justify-self-center'>
+          Show more challenges
+        </Button>
+      ) : null}
     </section>
   );
 }

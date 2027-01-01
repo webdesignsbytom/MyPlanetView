@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { countryOutline, DETAIL_BELOW } from '@/utils/map/countryOutline';
 import { COUNTRY_SHAPES } from '@/utils/map/countryShapes';
 import BALI_DETAIL from '@/utils/map/detailShapes/XB.js';
+import CANARIES_DETAIL from '@/utils/map/detailShapes/IC.js';
 
 // A path's points ("M x y x y … Z")
 const points = (paths) => paths.join(' ').match(/-?\d+(?:\.\d+)?/g).length / 2;
@@ -47,6 +48,63 @@ describe('countryOutline', () => {
     expect(indonesia.paths.length).toBeGreaterThanOrEqual(5);
     expect(indonesia.paths.length).toBeLessThan(COUNTRY_SHAPES.ID.length / 2);
     expect(box(indonesia.viewBox).width).toBeGreaterThan(250);
+  });
+
+  // 1 Jan 2027, the browser test run's finding 7: the Canary Islands' celebration showed only
+  // Lanzarote and Fuerteventura, the sea to Gran Canaria wider than half their box
+  describe('an archipelago of islands much the same size comes whole', () => {
+    it('is all seven Canary Islands, from El Hierro and La Palma in the west to Lanzarote', () => {
+      const canaries = countryOutline('IC');
+      expect(canaries.paths).toEqual(COUNTRY_SHAPES.IC);
+      expect(canaries.paths).toHaveLength(7);
+      const b = box(canaries.viewBox);
+      // El Hierro's west tip is at 887.4, La Palma's at 888.6; Lanzarote's east at 913.8
+      expect(b.x).toBeLessThan(887.4);
+      expect(b.x + b.width).toBeGreaterThan(913.8);
+    });
+
+    it('is all seven in the Canaries’ detailed outline too, the one the celebration draws', () => {
+      const canaries = countryOutline('IC', { shapes: CANARIES_DETAIL });
+      expect(canaries.wantsDetail).toBe(true);
+      expect(canaries.paths).toHaveLength(7);
+      expect(box(canaries.viewBox).x).toBeLessThan(887.4);
+      expect(box(canaries.viewBox).width).toBeGreaterThan(26);
+    });
+
+    it.each([
+      // Cape Verde's ten, not the islet too small to see
+      ['CV', 10],
+      ['KM', 3],
+      ['XZ', 9],
+      ['ST', 2],
+      ['AG', 2],
+      ['VI', 3],
+      ['GD', 2],
+      ['VC', 3],
+    ])('is %s’s islands, %i of them', (code, islands) => {
+      expect(countryOutline(code).paths).toHaveLength(islands);
+    });
+
+    it('is the Azores’ nine, Flores and Corvo in the west too', () => {
+      const azores = box(countryOutline('XZ').viewBox);
+      expect(azores.x).toBeLessThan(823);
+      expect(azores.width).toBeGreaterThan(30);
+    });
+
+    it('is both halves of Malaysia: the peninsula with Kuala Lumpur, and Borneo’s', () => {
+      const malaysia = countryOutline('MY');
+      expect(malaysia.paths).toHaveLength(2);
+      expect(box(malaysia.viewBox).x).toBeLessThan(1555);
+    });
+
+    it('still leaves out an archipelago’s far-flung islands: the Seychelles’ Aldabra, Kiribati past the 180° line', () => {
+      // The inner islands round Mahé, not Aldabra about 1,000 km south-west
+      expect(box(countryOutline('SC').viewBox).x).toBeGreaterThan(1290);
+      expect(countryOutline('KI').paths).toHaveLength(1);
+      // The Maldives' and Micronesia's atolls are too far apart beside their size to join
+      expect(countryOutline('MV').paths).toHaveLength(1);
+      expect(countryOutline('FM').paths).toHaveLength(1);
+    });
   });
 
   it('leaves out what lands elsewhere past the 180° line: Russia’s Chukotka tip, the far Aleutians', () => {

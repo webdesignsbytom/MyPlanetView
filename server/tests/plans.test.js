@@ -24,7 +24,7 @@ import {
   pricesView,
 } from '../src/utils/constants/plans.js';
 import { addMonths, effectivePlan, extraMapsGiven, extraMapsPaid, extraMapsPlan, grantIsActive, subscriptionCounts } from '../src/utils/plans.js';
-import { inGrace, mapSlots } from '../src/utils/mapSlots.js';
+import { inGrace, mapSlots, nextMainMap } from '../src/utils/mapSlots.js';
 
 const GB = 1000 ** 3;
 const NOW = new Date('2026-11-16T12:00:00.000Z');
@@ -396,5 +396,79 @@ describe('mapSlots', () => {
     const maps = [home, map('y', '2026-02-01'), map('z', '2026-02-01'), map('x', '2026-02-01')];
     expect(mapSlots({ maps, extraMapsPaid: 0, now: NOW }).planIds.sort()).toEqual(['home', 'x', 'y']);
     expect(mapSlots({ maps, extraMapsPaid: 0, now: NOW }).lockedIds).toEqual(['z']);
+  });
+
+  // graceIds (2 Jan 2027, the browser test run's findings 41 and 42): a map's grace date stays on
+  // it, so only the maps their grace keeps on the plan are told they'll need paying for
+  describe('graceIds', () => {
+    const graced = (id, createdAt, daysLeft) => map(id, createdAt, { graceUntil: days(daysLeft) });
+
+    it('names a map in grace that would be locked once its grace is over', () => {
+      const maps = [home, map('own', '2026-05-01'), map('own2', '2026-06-01'), graced('given', '2020-01-01', 10)];
+      expect(mapSlots({ maps, now: NOW }).graceIds).toEqual(['given']);
+      // An extra map paid for makes room for it
+      expect(mapSlots({ maps, extraMapsPaid: 1, now: NOW }).graceIds).toEqual([]);
+    });
+
+    it('names none with room for it: handed back to an owner with a free slot, or a slot freed since', () => {
+      expect(mapSlots({ maps: [home, map('own', '2026-05-01'), graced('given', '2020-01-01', 10)], now: NOW }).graceIds).toEqual([]);
+      expect(mapSlots({ maps: [home, graced('given', '2020-01-01', 10)], now: NOW }).graceIds).toEqual([]);
+    });
+
+    it('never names the main map, nor one whose grace is over', () => {
+      expect(mapSlots({ maps: [{ ...home, graceUntil: days(10) }, map('a', '2026-02-01'), map('b', '2026-03-01')], now: NOW }).graceIds).toEqual([]);
+      const over = [home, map('a', '2026-02-01'), map('b', '2026-03-01'), graced('given', '2020-01-01', -1)];
+      const slots = mapSlots({ maps: over, now: NOW });
+      expect(slots.graceIds).toEqual([]);
+      expect(slots.lockedIds).toEqual(['given']);
+    });
+
+    it('with two in grace and room for one, names the one that loses the slot when both are over', () => {
+      // Both came by transfer: the older keeps the last free slot
+      const maps = [home, map('own', '2026-05-01'), graced('older', '2020-01-01', 30), graced('newer', '2021-01-01', 10)];
+      expect(mapSlots({ maps, now: NOW }).graceIds).toEqual(['newer']);
+    });
+  });
+});
+
+// The browser test run's finding 41 (2 Jan 2027): the main map handed over, one of the owner's
+// other maps becomes the main one, rather than a blank "My map" taking a free slot
+describe('nextMainMap', () => {
+  const map = (id, createdAt, extra = {}) => ({ id, isDefault: false, createdAt: new Date(createdAt), graceUntil: null, upgradedAt: null, ...extra });
+
+  it('is the oldest of the owner’s own maps', () => {
+    const maps = [map('dream', '2026-06-01'), map('work', '2026-03-01')];
+    expect(nextMainMap(maps, NOW).id).toBe('work');
+  });
+
+  it('is null when the owner has no other map', () => {
+    expect(nextMainMap([], NOW)).toBeNull();
+    expect(nextMainMap(undefined, NOW)).toBeNull();
+    expect(nextMainMap([map('home', '2026-01-01', { isDefault: true })], NOW)).toBeNull();
+  });
+
+  it('takes a map the owner chose to keep on their plan first, then their own before ones handed to them', () => {
+    const chosen = map('chosen', '2026-08-01', { upgradedAt: new Date('2026-09-01') });
+    const handed = map('handed', '2020-01-01', { graceUntil: days(-5) });
+    const own = map('own', '2026-05-01');
+    expect(nextMainMap([own, handed, chosen], NOW).id).toBe('chosen');
+    expect(nextMainMap([handed, own], NOW).id).toBe('own');
+    expect(nextMainMap([handed], NOW).id).toBe('handed');
+  });
+
+  it('leaves a map in a transfer’s grace till last, as it’s on the plan already', () => {
+    const graced = map('graced', '2020-01-01', { graceUntil: days(10) });
+    expect(nextMainMap([graced, map('own', '2026-05-01')], NOW).id).toBe('own');
+    expect(nextMainMap([graced], NOW).id).toBe('graced');
+  });
+
+  it('keeps the same maps on the plan: the one it picks is the one the plan gives its first slot', () => {
+    const maps = [map('a', '2026-02-01'), map('b', '2026-03-01'), map('c', '2026-04-01'), map('d', '2026-05-01')];
+    const before = mapSlots({ maps, now: NOW });
+    const next = nextMainMap(maps, NOW);
+    const after = mapSlots({ maps: maps.map((m) => (m.id === next.id ? { ...m, isDefault: true } : m)), now: NOW });
+    expect(next.id).toBe('a');
+    expect(after.planIds).toEqual(before.planIds);
+    expect(after.lockedIds).toEqual(['d']);
   });
 });

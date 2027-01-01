@@ -103,6 +103,24 @@ describe('GoalTag', () => {
     expect(sessionStorage.getItem(GOAL_TAG_CLOSED_KEY)).toBeNull();
   });
 
+  // 2 Jan 2027, the browser test run's finding 38: a visitor's goal is the owner's
+  it('names the owner’s goal to a visitor, wrapping a long name', () => {
+    const { tag, button, container, unmount } = show({ goals: [goal(1, 1, 3)], whose: 'Riley' });
+    expect(tag.textContent).toContain('Riley’s next goal');
+    expect(button.getAttribute('aria-label')).toBe('Riley’s next goal: 3 countries, 1 of 3 countries. Open Badges & Goals');
+    expect(container.querySelector('[aria-label="Close: Riley’s next goal"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="Riley’s next goal"]')).not.toBeNull();
+    unmount();
+    const long = show({ goals: [goal(1, 1, 3)], whose: 'Maximilianabartholomewina' });
+    // The innermost span with the words
+    const kicker = [...long.tag.querySelectorAll('span')].filter((s) => s.textContent === 'Maximilianabartholomewina’s next goal').at(-1);
+    expect(kicker.className).toContain('[overflow-wrap:anywhere]');
+    expect(kicker.className).toContain('min-w-0');
+    long.unmount();
+    // No owner's name: the map's
+    expect(show({ goals: [goal(1, 1, 3)], whose: '' }).tag.textContent).toContain('This map’s next goal');
+  });
+
   it('with no goal open, closes behind a badges stamp on wider screens only', () => {
     const { container } = show({ goals: [] });
     fireEvent.click(container.querySelector('[aria-label="Close: badges"]'));
