@@ -54,6 +54,8 @@ Analytics never runs on a share page, because the share code is in the address.
 
 **Upload failures and deleting a flight (2 Jan 2027, the browser test run's findings 50 and 19).** The upload box says why a file wasn't added in the site's error box (`InlineAlert`, `alert-danger`), only in the server's or the site's own words, never a service's, a status code or the browser's (`utils/photos/uploadFailure.js`; Mux's refusal is "That video couldn't be uploaded. Please try again later."). A flight's bin asks first in the site's `ConfirmModal`, as photos and bucket list things do, and the flight log's status line then says the flight was deleted.
 
+**Photos already on the map, and sharing changes (2 Jan 2027, the browser test run's findings 33 and 37).** Photos already on the map are never refused: they're set aside and the site's confirm box asks once, "2 of these 3 photos are already on this map. Add them again?", with "Skip them" focused first and "Add them anyway"; the rest upload as usual, and a check that takes over 300 ms shows the stamp loader. In the share dialog a role change, a removal and a cancelled invite each say what happened in the same place as adding someone ("Sam is now a viewer."), and focus stays in the list.
+
 **Titles have the curved gold swash** (17 Dec 2026, the user's wish, from the About page: "use that on the other pages from now on"): a gold flourish, thick in the middle and fine at its ends, under every page's title in place of the straight gold rule (`GoldSwash`). Card header strips keep their straight rule.
 
 The rest of this section describes the poster look, which the passport's book and the map's drawing still have; the map's paperwork had it until 4 Dec 2026.

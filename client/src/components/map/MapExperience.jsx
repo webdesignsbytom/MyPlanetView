@@ -1102,9 +1102,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   );
   const unplacedCount = unplaced.photos.length;
   const unplacedMore = Boolean(unplaced.nextCursor);
-  const showUnplaced = useCallback(() => dispatch({ type: 'toggle', panel: 'unplaced' }), []);
   // The album opened on its "Unplaced photos", kept as its view for the visit as any view chosen
-  // there is (2 Jan 2027, the browser test run's finding 16: the upload's note names them)
+  // there is (2 Jan 2027, the browser test run's finding 16: the upload's note names them, and the
+  // statistics' "Unplaced (N)" opens them there too, the user's choice, in place of the Unplaced
+  // photos panel, which nothing opens now)
   const showUnplacedInAlbum = useCallback(() => {
     keepAlbumView(UNPLACED_VIEW);
     dispatch({ type: 'open', panel: 'photos' });
@@ -1517,8 +1518,9 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             onOpenCapitals={() => handleToggle('capitals')}
             unplacedCount={unplacedCount}
             unplacedMore={unplacedMore}
-            // The map's editors' (21 Dec 2026, the user's wish: no visitor needs it)
-            onShowUnplaced={canEdit ? showUnplaced : undefined}
+            // The map's editors' (21 Dec 2026, the user's wish: no visitor needs it): the album's
+            // "Unplaced photos" (2 Jan 2027, the browser test run's finding 16)
+            onShowUnplaced={canEdit ? showUnplacedInAlbum : undefined}
             onShowBadges={openBadges}
             // Not through a share link: the card is the map of someone who's on it
             onShareCard={shareCode ? undefined : () => setShareCard(mapCardOptions(map, design))}
