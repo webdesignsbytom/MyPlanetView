@@ -6,15 +6,13 @@ import {
   MONTH_OPTIONS,
   compareMoments,
   formatMomentDate,
-  momentCursor,
   momentDateBody,
   momentDateFields,
-  parseMomentCursor,
   parseMomentDate,
 } from '@/utils/moments/momentDates';
 import * as kinds from '@/utils/moments/momentKinds';
 import { googleMapsUrl, spotAudience, spotText } from '@/utils/moments/momentSpots';
-import { addPerson, cleanPersonName, listNames, momentCompany, parsePeopleMet } from '@/utils/moments/peopleMet';
+import { addPerson, cleanPersonName, listNames, momentCompany } from '@/utils/moments/peopleMet';
 // The server's copies, which the client's must match
 import * as serverKinds from '../../../../../server/src/utils/constants/momentKinds.js';
 import * as serverMoments from '../../../../../server/src/utils/moments.js';
@@ -56,10 +54,8 @@ describe('the people met', () => {
 
   it('cleans and reads names exactly as the server does', () => {
     for (const input of INPUTS) {
-      expect(parsePeopleMet(input), JSON.stringify(input)).toEqual(serverMoments.parsePeopleMet(input));
       if (Array.isArray(input)) for (const name of input) expect(cleanPersonName(name)).toBe(serverMoments.cleanPersonName(name));
     }
-    expect(parsePeopleMet(['Ketut', 'KETUT ', 'Made'])).toEqual({ ok: true, value: ['Ketut', 'Made'] });
   });
 
   it('adds a typed name to the list, cleaned, once, and never past 20', () => {
@@ -98,7 +94,7 @@ describe('momentKinds', () => {
   });
 
   it('keeps the server’s limits', () => {
-    for (const name of ['MOMENT_TITLE_MAX', 'MOMENT_TEXT_MAX', 'MOMENT_PLACE_MAX', 'MOMENT_PHOTOS_MAX', 'MOMENT_PAGE_DEFAULT', 'MOMENT_PAGE_MAX', 'MOMENT_PEOPLE_MAX', 'MOMENT_PERSON_MAX']) {
+    for (const name of ['MOMENT_TITLE_MAX', 'MOMENT_TEXT_MAX', 'MOMENT_PLACE_MAX', 'MOMENT_PHOTOS_MAX', 'MOMENT_PAGE_MAX', 'MOMENT_PEOPLE_MAX', 'MOMENT_PERSON_MAX']) {
       expect(kinds[name], name).toBe(serverMoments[name]);
     }
   });
@@ -107,11 +103,7 @@ describe('momentKinds', () => {
   it('offers every kind with its label but the bucket list’s, and knows a kind', () => {
     expect(kinds.MOMENT_KIND_OPTIONS).toHaveLength(kinds.MOMENT_KINDS.length - 1);
     expect(kinds.MOMENT_KIND_OPTIONS.map((o) => o.value)).not.toContain(kinds.BUCKET_MOMENT_KIND);
-    expect(kinds.isMomentKind(kinds.BUCKET_MOMENT_KIND)).toBe(true);
     expect(kinds.MOMENT_KIND_OPTIONS[0]).toEqual({ value: 'BORN', label: 'Born' });
-    expect(kinds.isMomentKind('ANNIVERSARY')).toBe(true);
-    expect(kinds.isMomentKind('born')).toBe(false);
-    expect(kinds.isMomentKind(null)).toBe(false);
   });
 
   // 23 Nov 2026: a day on a trip (a safari, a hike)
@@ -122,7 +114,6 @@ describe('momentKinds', () => {
     expect(day.options[0]).toEqual({ value: 'SAFARI', label: 'Safari' });
     expect(life.label).toBe('Life events');
     expect([...day.options, ...life.options].map((o) => o.value).sort()).toEqual(kinds.MOMENT_KINDS.filter((k) => k !== 'BUCKET_LIST').sort());
-    for (const kind of kinds.TRIP_DAY_KINDS) expect(kinds.isMomentKind(kind)).toBe(true);
   });
 
   it('suggests Lived for a birth or a move, Visited for anything else', () => {
@@ -226,21 +217,6 @@ describe('compareMoments and the cursor', () => {
       '2019-06-01:b', '2020-01-01:a', '2020-01-01:c', 'null:a', 'null:b',
     ]);
     expect(compareMoments({ id: 'a', happenedOn: null }, { id: 'a', happenedOn: null })).toBe(0);
-  });
-
-  it('writes and reads the paging cursor as the server does', () => {
-    expect(momentCursor({ id: 'm1', happenedOn: '2019-06-14' })).toBe('2019-06-14_m1');
-    expect(momentCursor({ id: 'm2', happenedOn: null })).toBe('undated_m2');
-    // The server's ids are UUIDs (it refuses others; the mock's ids aren't, so the client doesn't), and its day a Date
-    const id = '3f2b8c1e-5d4a-4c7b-9e2f-1a2b3c4d5e6f';
-    for (const cursor of [undefined, '', `2019-06-14_${id}`, `undated_${id}`, `2019-02-30_${id}`, `yesterday_${id}`, '2019-06-14', 42]) {
-      const server = serverMoments.parseMomentCursor(cursor);
-      const day = server.value?.happenedOn instanceof Date ? { ...server, value: { ...server.value, happenedOn: server.value.happenedOn.toISOString().slice(0, 10) } } : server;
-      expect(parseMomentCursor(cursor), String(cursor)).toEqual(day);
-    }
-    expect(parseMomentCursor('2019-06-14_m_1')).toEqual({ ok: true, value: { happenedOn: '2019-06-14', id: 'm_1' } });
-    expect(parseMomentCursor('undated_m2')).toEqual({ ok: true, value: { happenedOn: null, id: 'm2' } });
-    expect(parseMomentCursor('2019-02-30_m1')).toEqual({ ok: false });
   });
 });
 

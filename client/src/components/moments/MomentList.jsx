@@ -13,7 +13,8 @@ import MapIconButton from '@/components/map/MapIconButton';
 
 /**
  * Moments in date order, a page at a time (`list` is a useMomentPage), with "Add a
- * moment", Edit and Delete for editors (`canEdit`). The add and edit forms open in place;
+ * moment", Edit and Delete for editors (`canEdit`); a bucket list tick's only with `canEditTicks`
+ * too, as the list is the map owner's alone (1 Jan 2027, the user's decision). The add and edit forms open in place;
  * `form` is what MomentForm needs besides the moment (the map, a fixed country or trip,
  * the trips and travellers to choose from, the photos on offer, the offers to mark the
  * country and add a baby). `onChanged` runs after every save or delete (the map's marks
@@ -39,6 +40,7 @@ function MomentList({
   list,
   form,
   canEdit = false,
+  canEditTicks = false,
   headingLevel = 4,
   travellers = [],
   trips = null,
@@ -116,7 +118,7 @@ function MomentList({
         travellers={travellers}
         trips={trips}
         showCountry={showCountry}
-        canEdit={canEdit}
+        canEdit={canEdit && (canEditTicks || !moment.bucketItemId)}
         focusTitle={savedId === moment.id}
         onEdit={() => {
           setAdding(false);

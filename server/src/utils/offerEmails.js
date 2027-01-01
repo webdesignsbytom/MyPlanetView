@@ -4,12 +4,14 @@
 // CHECK `profile_offer_emails_answer` lists the same ways). The offers and their emails are
 // docs/API.md "Special offers" (services/billing/dealOffers.js).
 
-/** Where an answer was given: the sign-up form's box, the account page's switch, or an
- * email's unsubscribe link. */
+/** Where an answer was given: the sign-up form's box, the account page's switch, an email's
+ * unsubscribe link, or a spam report from their mail program (Resend's webhook, docs/API.md
+ * "Bounces"; 26 Dec 2026). */
 export const OFFER_EMAILS_VIA = Object.freeze({
   signUp: 'sign-up',
   account: 'account',
   unsubscribe: 'unsubscribe',
+  spamReport: 'spam-report',
 });
 
 /** A sign-up's box (better-auth ignores fields it doesn't know): a yes only when it says

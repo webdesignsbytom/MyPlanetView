@@ -11,12 +11,12 @@ import { CRON_JOB_IDS, cronAction } from '../utils/cronRuns.js';
 import { LIVE_MAP } from './maps.js';
 import { findPaidSubscriptionRuns } from './subscriptionRuns.js';
 import { recentTrialsSince } from '../utils/priceNumbers.js';
+import { DAY_MS } from '../utils/time.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const since = (now, days) => ({ gte: new Date(now.getTime() - days * DAY_MS) });
 
 /**
- * The price numbers (docs/JOBS.md job 21; utils/priceNumbers.js priceNumbersView): the paid
+ * The price numbers (docs/history/HISTORY.md job 21; utils/priceNumbers.js priceNumbersView): the paid
  * plans' subscriptions by plan, interval, status and cancel flag; the trials by plan and outcome,
  * all time and those started in the last 30 days; and every subscription that ever paid.
  */

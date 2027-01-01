@@ -118,6 +118,8 @@ describe('FaqItem', () => {
     // A closed answer stays in the page, for crawlers and the structured data
     expect(region.querySelector('[data-faq-answer]').textContent).toBe('Only you.');
     expect(region.className).toContain('max-h-0');
+    // ...but out of reach while shut: no Tab onto its links unseen (audit 4, X1, 26 Dec 2026)
+    expect(region.hasAttribute('inert')).toBe(true);
     fireEvent.click(button);
     expect(onToggle).toHaveBeenCalledWith('faq-who');
   });
@@ -128,6 +130,7 @@ describe('FaqItem', () => {
     expect(container.querySelector('article').getAttribute('data-open')).toBe('true');
     expect(container.querySelector('.faq-chevron').className).toContain('rotate-180');
     expect(container.querySelector('#faq-who-answer').className).not.toContain('max-h-0');
+    expect(container.querySelector('#faq-who-answer').hasAttribute('inert')).toBe(false);
   });
 
   it('puts its links under the answer, outside the answer’s words', () => {
@@ -323,7 +326,7 @@ describe('FaqPageHeader', () => {
     expect(h1s[0].textContent).toBe('My Planet View FAQ');
     expect(hero.textContent).toContain('Frequently asked questions');
     expect(container.querySelector('#faq-subtitle').textContent).toBe('Answers about your private travel map: privacy, photos, plans and your account.');
-    // The ground's own lettering: navy on light mode's cream, cream on dark mode's leather
+    // The ground's own lettering: navy on light mode's cream, cream on dark mode's navy
     expect(hero.className).toContain('text-ground-ink');
     // A third of the way down beside the prints from lg (19 Dec 2026, the user's wish)
     const words = hero.querySelector('[data-words-at="third"]');
@@ -365,7 +368,13 @@ describe('FaqPageHeader', () => {
     const mark = (which) => prints.querySelector(`svg[data-faq-postmark="${which}"]`);
     expect(mark('guide').textContent).toContain('TRAVEL');
     expect(mark('guide').textContent).toContain('GUIDE');
-    expect(mark('guide').getAttribute('class')).toContain('postmark-red');
+    // Each its own ink, one red (25 Dec 2026, the user's wish: "too many red badges on the faq
+    // page, switch up the colours to unique ones")
+    expect(mark('guide').getAttribute('class')).toContain('postmark-brown');
+    expect(usa.querySelector('.stroke-poster-orange')).not.toBeNull();
+    expect(usa.querySelector('.stroke-poster-red-deep')).toBeNull();
+    expect(france.querySelector('.stroke-poster-red-deep')).not.toBeNull();
+    expect(prints.querySelectorAll('svg[data-faq-postmark].postmark-red')).toHaveLength(0);
     expect(mark('air').textContent).toContain('MAIL');
     expect(mark('air').getAttribute('class')).toContain('left-[1%] top-[4%]');
     expect(mark('passport').textContent).toContain('PASSPORT');

@@ -5,8 +5,7 @@
 // (client/src/utils/feedback/feedbackForm.js).
 import { sanitizeText } from './sanitize.js';
 import { isUuid } from './travelValidation.js';
-
-const MB = 1024 * 1024;
+import { MB } from './sizes.js';
 
 export const FEEDBACK_KINDS = Object.freeze(['PROBLEM', 'IDEA', 'QUESTION', 'OTHER']);
 export const FEEDBACK_IMPACTS = Object.freeze(['BLOCKING', 'ANNOYING', 'MINOR']);

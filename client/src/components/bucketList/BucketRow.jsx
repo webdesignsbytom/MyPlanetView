@@ -18,7 +18,7 @@ import { rowDay, rowPictures, rowPlace } from '@/utils/bucketList/bucketRows';
  * `onTick`, since 20 Dec 2026), its picture (rowPictures: the tick's photo,
  * then its place's poster, the next tried when one won't load, else a globe), its name, where
  * it is and the day it was done, and its note, then once done a gold Done stamp before the
- * buttons (DoneStamp, data-bucket-stamp). Its buttons for the map's editors (`editable`):
+ * buttons (DoneStamp, data-bucket-stamp). Its buttons for the map's owner (`editable`):
  * move up and down (`onMove(-1|1)`, only while the whole list shows: `canMove`, `first`, `last`)
  * and Edit (`onEdit`), the site's raised quiet buttons, and the site's red delete button
  * (`onDelete`, which asks first). Colours in styles/bucketList.css (.bucket-row and its parts).
@@ -78,7 +78,7 @@ function BucketRow({ item, editable = false, canMove = false, first = false, las
 
 // A punched notch where a perforation meets the row's edge, showing the page's ground (the
 // tickets', common/StubTicket.jsx): half of it cut off by the row
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold-muted atlas-leather';
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold-muted atlas-navy';
 
 // Its tick on a stub (19 Dec 2026, the user's wish: "just a tiny bit more style"): the tick (a
 // gold disc with a tick once done, else an empty ring), then a dashed perforation running the

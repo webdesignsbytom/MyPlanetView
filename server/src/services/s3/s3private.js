@@ -27,7 +27,8 @@ export const s3Private = new S3Client({
 });
 
 // Presign a GET (download). `signingDate` lets callers sign at a fixed time
-// (the start of the hour) so the same object keeps the same URL for a while.
+// (the start of the hour) so the same object keeps the same URL for a while;
+// `cacheControl` is the Cache-Control the answer carries (signed into the URL).
 export async function signPrivateGetObject({
   key,
   contentType,
@@ -37,12 +38,14 @@ export async function signPrivateGetObject({
   // A file name: the answer then says "attachment", so the browser saves the file
   // (a link's `download` attribute is ignored across sites)
   downloadAs,
+  cacheControl,
 }) {
   const cmd = new GetObjectCommand({
     Bucket: bucket,
     Key: key,
     ResponseContentType: contentType || undefined,
     ResponseContentDisposition: downloadAs ? `attachment; filename="${downloadAs}"` : undefined,
+    ResponseCacheControl: cacheControl || undefined,
   });
   return getSignedUrl(s3Private, cmd, { expiresIn, ...(signingDate ? { signingDate } : {}) });
 }

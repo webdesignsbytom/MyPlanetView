@@ -242,7 +242,7 @@ describe('Life’s One Shots badges', () => {
   });
 });
 
-describe('friends challenges won (docs/JOBS.md job 23)', () => {
+describe('friends challenges won (docs/history/HISTORY.md job 23)', () => {
   const win = (title) => ({ title, measure: 'COUNTRIES', endedOn: new Date('2026-12-01'), memberCount: 3 });
 
   it('gives a badge at 1, 3, 10 and 25 wins, counting the map’s golds', () => {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useSyncExternalStore } from 'react';
 // Utils
 import { MAP_HOME_BOTTOM, MAP_WIDTH, REFERENCE_PX_PER_UNIT, mapExtent } from '@/utils/map/projection';
+import { clamp } from '@/utils/functions/numbers';
 
 // The zoom is how big the map is on screen, in pixels per map unit, not how much of it
 // shows: 1 is the whole map's width across a 1920-pixel screen, the scale the badges, names
@@ -43,7 +44,6 @@ function afterThisTask(fn) {
   channel.port2.postMessage(null);
 }
 
-const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
 const viewBoxOf = (v) => `${v.x} ${v.y} ${v.w} ${v.h}`;
 
 // The map's extent ({ top, bottom }: pole line to pole line with Antarctica, to 857
@@ -91,7 +91,7 @@ function homeView(aspect, extent, closest = MIN_WIDTH) {
     const w = widestFor(aspect, extent);
     return fit({ x: (MAP_WIDTH - w) / 2, y: extent.top, w }, aspect, extent, closest);
   }
-  const w = Math.min(Math.max(MAP_WIDTH, homeFrameHeight(extent) / aspect), widestFor(aspect, extent));
+  const w = clamp(homeFrameHeight(extent) / aspect, MAP_WIDTH, widestFor(aspect, extent));
   return fit({ x: (MAP_WIDTH - w) / 2, y: extent.top, w }, aspect, extent, closest);
 }
 

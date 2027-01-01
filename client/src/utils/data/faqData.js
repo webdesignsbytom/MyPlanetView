@@ -85,7 +85,7 @@ export const faqGroups = [
           'Yes. Every trip can be shared on its own, with its own people and its own link, so friends from one holiday only see that holiday.',
       },
       {
-        // 20 Dec 2026 (docs/JOBS.md job 23): the challenges page isn't indexed, so its questions
+        // 20 Dec 2026 (docs/history/HISTORY.md job 23): the challenges page isn't indexed, so its questions
         // have this one here, for search
         id: 'faq-friends-challenges',
         question: 'How do friends challenges work?',

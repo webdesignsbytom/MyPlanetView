@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { act, render } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
 import { AuthContext } from '@/auth/AuthContext';
@@ -14,6 +14,9 @@ import { authValue, elsewhere, renderPage, signedIn } from '../../pages/renderPa
 
 const Secret = () => <p data-secret>The secret page</p>;
 const secret = () => document.querySelector('[data-secret]');
+// Staff signed in with their two-step code, as the admin pages need (31 Dec 2026, SEC-3)
+const WITH_CODE = { twoFactorEnabled: true, twoFactorVerified: true };
+const panel = () => document.querySelector('[data-staff-two-step]');
 // While the session is read: the page's frame, the site's bar over the empty page, and only a
 // status for screen readers (21 Dec 2026, the user's wish: no loading page, no spinner)
 const expectFrame = () => {
@@ -206,14 +209,36 @@ describe('AuthenticateAdmin', () => {
     expect(elsewhere().getAttribute('data-from')).toBe('');
   });
 
-  it('lets admins and developers in', () => {
-    guard(AuthenticateAdmin, { at, auth: signedIn({ role: 'ADMIN' }) });
+  it('lets admins and developers in, signed in with their two-step code', () => {
+    guard(AuthenticateAdmin, { at, auth: signedIn({ role: 'ADMIN', ...WITH_CODE }) });
     expect(secret()).toBeTruthy();
+    expect(panel()).toBeNull();
   });
 
   it('lets a developer in too', () => {
-    guard(AuthenticateAdmin, { at, auth: signedIn({ role: 'DEVELOPER' }) });
+    guard(AuthenticateAdmin, { at, auth: signedIn({ role: 'DEVELOPER', ...WITH_CODE }) });
     expect(secret()).toBeTruthy();
+  });
+
+  it('shows staff without two-step sign-in why, with the way to set it up, never the page', () => {
+    guard(AuthenticateAdmin, { at, auth: signedIn({ role: 'ADMIN', twoFactorEnabled: false }) });
+    expect(secret()).toBeNull();
+    expect(panel().dataset.staffTwoStep).toBe('setup');
+    // A page of its own: one main, one h1
+    expect(document.querySelectorAll('main#main-content')).toHaveLength(1);
+    expect([...document.querySelectorAll('h1')].map((h) => h.textContent)).toEqual(['Two-step sign-in needed']);
+    expect(panel().querySelector('a[href="/account#account-two-step-heading"]').textContent).toBe('Set up two-step sign-in');
+  });
+
+  it('tells staff whose sign-in used no code to sign in again, and signs them out', () => {
+    const auth = signedIn({ role: 'DEVELOPER', twoFactorEnabled: true, twoFactorVerified: false });
+    auth.logout = vi.fn(async () => ({ ok: true }));
+    guard(AuthenticateAdmin, { at, auth });
+    expect(secret()).toBeNull();
+    expect(panel().dataset.staffTwoStep).toBe('signInAgain');
+    expect(document.querySelector('h1').textContent).toBe('Sign in again with your code');
+    act(() => panel().querySelector('nav button').click());
+    expect(auth.logout).toHaveBeenCalledTimes(1);
   });
 
   it('a user with no role at all is sent away', () => {
@@ -248,8 +273,14 @@ describe('AuthenticateDeveloper', () => {
     expect(elsewhere().getAttribute('data-elsewhere')).toBe('/account');
   });
 
-  it('lets a developer in', () => {
-    guard(AuthenticateDeveloper, { at, auth: signedIn({ role: 'DEVELOPER' }) });
+  it('lets a developer in, signed in with their two-step code', () => {
+    guard(AuthenticateDeveloper, { at, auth: signedIn({ role: 'DEVELOPER', ...WITH_CODE }) });
     expect(secret()).toBeTruthy();
+  });
+
+  it('shows a developer without two-step sign-in the way to set it up', () => {
+    guard(AuthenticateDeveloper, { at, auth: signedIn({ role: 'DEVELOPER' }) });
+    expect(secret()).toBeNull();
+    expect(panel().dataset.staffTwoStep).toBe('setup');
   });
 });

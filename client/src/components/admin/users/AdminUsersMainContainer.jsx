@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import client from '@/api/client';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
+import { DEACTIVATED_DAYS } from '@/utils/user/deactivation';
 import { hasRole, ROLES } from '@/utils/user/permissions';
 // Constants
 import {
@@ -11,6 +12,7 @@ import {
   ADMIN_DEACTIVATE_USER_API,
   ADMIN_REACTIVATE_USER_API,
   ADMIN_DELETE_USER_API,
+  ADMIN_RESET_TWO_STEP_API,
 } from '@/utils/constants/apiRoutes';
 // Icons
 import { FaUsers } from 'react-icons/fa';
@@ -108,18 +110,24 @@ function AdminUsersMainContainer() {
     };
   }, [page, search, roleFilter, statusFilter, reloadKey]);
 
-  // Mirrors the server rules (server still enforces them)
+  // Mirrors the server rules (server still enforces them): staff accounts, an admin's or a
+  // developer's, are a developer's to manage (admins manage members only since 31 Dec 2026)
   const lockedReasonFor = (target) => {
     if (target.id === viewer?.id) return 'This is your account — manage it from your account page.';
-    if (!viewerIsDeveloper && normalizeRole(target.role) === ROLES.DEVELOPER) {
-      return 'Only a developer can manage developer accounts.';
-    }
+    if (viewerIsDeveloper) return null;
+    const targetRole = normalizeRole(target.role);
+    if (targetRole === ROLES.DEVELOPER) return 'Only a developer can manage developer accounts.';
+    if (targetRole === ROLES.ADMIN) return 'Only a developer can manage admin accounts.';
     return null;
   };
 
+  // The roles the select offers: a developer any; an admin only "User" for a member (their
+  // own role shows as it is, in a locked row)
   const roleOptionsFor = (target) => {
-    const roles = [ROLES.USER, ROLES.ADMIN];
-    if (viewerIsDeveloper || normalizeRole(target.role) === ROLES.DEVELOPER) roles.push(ROLES.DEVELOPER);
+    const targetRole = normalizeRole(target.role);
+    const roles = [ROLES.USER];
+    if (viewerIsDeveloper || targetRole === ROLES.ADMIN || targetRole === ROLES.DEVELOPER) roles.push(ROLES.ADMIN);
+    if (viewerIsDeveloper || targetRole === ROLES.DEVELOPER) roles.push(ROLES.DEVELOPER);
     return roles.map((role) => ({ value: role, label: ROLE_LABELS[role] }));
   };
 
@@ -168,12 +176,30 @@ function AdminUsersMainContainer() {
   const handleDeactivate = (target) => {
     confirmAction({
       header: 'Deactivate User',
-      message: `Deactivate ${target.name || target.email}? They will be signed out everywhere and can't sign in until reactivated.`,
+      message: `Deactivate ${target.name || target.email}? They will be signed out everywhere, their share links stop working and a paid plan stops renewing. Signing in within ${DEACTIVATED_DAYS} days brings the account back, renewal too; after that it is deleted, as Delete my account does.`,
       action: async () => {
         const res = await runAction(
           target,
           () => client.patch(`${ADMIN_DEACTIVATE_USER_API}/${target.id}`, {}, true),
           `${target.name || target.email} has been deactivated.`,
+        );
+        replaceUser(res?.data?.data?.user);
+      },
+    });
+  };
+
+  // Two-step sign-in taken off an account whose app and backup codes are lost: they're signed out
+  // everywhere and sign in with their password alone, then set it up again (staff must, for the
+  // admin pages)
+  const handleResetTwoStep = (target) => {
+    confirmAction({
+      header: 'Reset Two-Step Sign-In',
+      message: `Reset two-step sign-in for ${target.name || target.email}? Their app and backup codes stop working, they're signed out everywhere, and they sign in with their password alone until they set it up again.`,
+      action: async () => {
+        const res = await runAction(
+          target,
+          () => client.patch(`${ADMIN_RESET_TWO_STEP_API}/${target.id}`, {}, true),
+          `Two-step sign-in is off for ${target.name || target.email}.`,
         );
         replaceUser(res?.data?.data?.user);
       },
@@ -267,6 +293,7 @@ function AdminUsersMainContainer() {
                     onReactivate={handleReactivate}
                     onDelete={handleDelete}
                     onPlans={setPlanUser}
+                    onResetTwoStep={handleResetTwoStep}
                   />
                 </li>
               ))}

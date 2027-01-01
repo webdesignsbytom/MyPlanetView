@@ -11,6 +11,7 @@ import { WORLD_VIEW, placeBox } from '@/utils/shareCard/cardMapView';
 import { COUNTRY_SHAPES } from '@/utils/map/countryShapes';
 import { projectToMap } from '@/utils/map/projection';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
+import { plural, pluralWord } from '@/utils/functions/plural';
 
 // The year cover's layouts (22 Dec 2026), each drawn in the four ticket looks the map card has
 // (the user's wish, the same day): a row of four on the page for each
@@ -22,7 +23,7 @@ export const YEAR_LAYOUTS = Object.freeze([
 ]);
 export const YEAR_LOOKS = Object.freeze([
   { suffix: '', look: 'navy', name: 'navy' },
-  { suffix: 'Cream', look: 'cream', name: 'cream', note: 'The same in the cream ticket with navy words, laid on navy leather: the small tickets navy, the shapes navy (a new country gold), the months travelled in gold-brown.' },
+  { suffix: 'Cream', look: 'cream', name: 'cream', note: 'The same in the cream ticket with navy words, laid on navy: the small tickets navy, the shapes navy (a new country gold), the months travelled in gold-brown.' },
   { suffix: 'Window', look: 'window', name: 'admit one', note: 'The same navy ticket with an ADMIT ONE band, on burgundy.' },
 ]);
 
@@ -120,16 +121,6 @@ function drawWorld(ctx, box, card, shown, t, radius = 28, sea = 'water', mapStyl
 }
 
 // What goes in the picture box for each kind of card
-function picture(ctx, kind, box, card, extras, t, opts = {}) {
-  if (kind === 'medal') {
-    drawMedalIn(ctx, box, extras.medalPicture);
-    return;
-  }
-  const mapBox = { ...box, height: Math.min(box.height, ((box.width / 1000) * 470)) };
-  mapBox.y = box.y + (box.height - mapBox.height) / 2;
-  drawWorld(ctx, mapBox, card, extras.shown, t, opts.radius ?? 28, opts.sea ?? 'water', extras.mapStyle);
-}
-
 function pictureSlot(layout, kind) {
   const story = layout.id === 'story';
   return { top: layout.contentTop + (story ? 150 : 40) + (kind === 'year' ? 160 : 0), height: kind === 'medal' ? (story ? 780 : 600) : 470 };
@@ -267,7 +258,10 @@ function mapOnTicket(ctx, L, { x, y, w, h, py, pr }) {
   ctx.restore();
 }
 
-function ticketCard(ctx, layout, kind, card, extras, look, { openMap = false } = {}) {
+// A map card (the bigger map: the world across the ticket, no box; the boxed map, the first
+// design, deleted at the user's word, 29 Dec 2026: "dont use the orginals anywhere and delete
+// them") or a medal card on the site's ticket
+function ticketCard(ctx, layout, kind, card, extras, look) {
   const L = TICKET_LOOKS[look];
   const { width: w, height: h } = layout;
   const story = layout.id === 'story';
@@ -284,7 +278,7 @@ function ticketCard(ctx, layout, kind, card, extras, look, { openMap = false } =
   // The corner's words: the card's own (a medal's "2 OF 3"), else how many countries the card
   // counts (a map's all, a year's from that year). The medal's "Awarded to" line only with a name.
   const countries = card.highlight?.length ?? 0;
-  const ticketNo = card.corner ?? (kind === 'medal' ? String(card.earned ?? '').toUpperCase() : `${countries} ${countries === 1 ? 'COUNTRY' : 'COUNTRIES'}`);
+  const ticketNo = card.corner ?? (kind === 'medal' ? String(card.earned ?? '').toUpperCase() : plural(countries, 'COUNTRY', 'COUNTRIES'));
   const nameRoom = kind === 'medal' && card.person ? NAME_ROOM : 0;
   const stripY = top + 64;
   const stripInk = look.startsWith('cream') ? '#0a2c50' : '#e6c36f';
@@ -310,15 +304,14 @@ function ticketCard(ctx, layout, kind, card, extras, look, { openMap = false } =
     const win = { x: x + 50, y: winTop, width: tw - 100, height: winH };
     // No cream window and no glow: the medal or the map sits straight on the navy ticket
     if (kind === 'medal') drawMedalIn(ctx, { x: win.x, y: win.y, width: win.width, height: win.height }, extras.medalPicture);
-    else if (openMap) openWorld(ctx, { x: x + 16, y: headBottom + 30, width: tw - 32, height: perf - 30 - (headBottom + 30) }, card, false, extras.mapStyle);
-    else drawWorld(ctx, { x: win.x, y: win.y + (win.height - (win.width / 1000) * 470) / 2, width: win.width, height: (win.width / 1000) * 470 }, card, extras.shown, t, 18, 'water', extras.mapStyle);
+    else openWorld(ctx, { x: x + 16, y: headBottom + 30, width: tw - 32, height: perf - 30 - (headBottom + 30) }, card, false, extras.mapStyle);
   } else {
     const headBottom = heading(ctx, layout, t, { kicker: card.kicker, title: card.title, tagline: card.tagline, big: kind === 'year', y: top + 130, ...(kind === 'year' ? YEAR_HEAD : { titleDy: 72 }) });
     const slot = pictureSlot(layout, kind);
     const sTop = Math.max(slot.top + 20, top + (kind === 'year' ? 350 : kind === 'medal' ? 285 : 240));
     const avail = perf - 40 - sTop - nameRoom;
-    if (openMap && kind === 'map') openWorld(ctx, { x: x + 16, y: headBottom + 30, width: tw - 32, height: perf - 30 - (headBottom + 30) }, card, look.startsWith('cream'), extras.mapStyle);
-    else picture(ctx, kind, { x: x + 50, y: sTop, width: tw - 100, height: Math.min(slot.height, avail) }, card, extras, t, { radius: 18 });
+    if (kind === 'medal') drawMedalIn(ctx, { x: x + 50, y: sTop, width: tw - 100, height: Math.min(slot.height, avail) }, extras.medalPicture);
+    else openWorld(ctx, { x: x + 16, y: headBottom + 30, width: tw - 32, height: perf - 30 - (headBottom + 30) }, card, look.startsWith('cream'), extras.mapStyle);
   }
   if (nameRoom) nameLine(ctx, t, { x: w / 2, y: perf - 36, width: tw - 140, name: card.person });
   stats(ctx, layout, t, { top: statsTop, items: card.stats, figure: 100 });
@@ -485,7 +478,7 @@ function tripRouteCard(ctx, layout, card, extras, look) {
     ctx.fillStyle = L.muted;
     ctx.font = '700 22px Gelasio';
     if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
-    if (stop.nights != null) ctx.fillText(`${stop.nights} ${stop.nights === 1 ? 'NIGHT' : 'NIGHTS'}`, x + tw - 60, baseline - 2);
+    if (stop.nights != null) ctx.fillText(plural(stop.nights, 'NIGHT', 'NIGHTS'), x + tw - 60, baseline - 2);
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   });
   ctx.textAlign = 'center';
@@ -650,7 +643,7 @@ function yearTicketBase(ctx, layout, card, { statsLine = false, look = 'navy' } 
   ctx.fillStyle = stripInk;
   ctx.textAlign = 'right';
   ctx.font = '700 26px Gelasio';
-  ctx.fillText(card.corner ?? `${trips} ${trips === 1 ? 'TRIP' : 'TRIPS'}`, x + tw - 60, top + 72);
+  ctx.fillText(card.corner ?? plural(trips, 'TRIP', 'TRIPS'), x + tw - 60, top + 72);
   ctx.textAlign = 'center';
   let kickerY = top + 130;
   if (look === 'window') {
@@ -767,7 +760,7 @@ function yearStackCard(ctx, layout, card, look = 'navy') {
   if (more) {
     ctx.fillStyle = g.L.sub;
     ctx.font = 'italic 400 32px Gelasio';
-    ctx.fillText(`+ ${more} more ${more === 1 ? 'trip' : 'trips'}`, g.w / 2, areaBottom - 4);
+    ctx.fillText(`+ ${more} more ${pluralWord(more, 'trip')}`, g.w / 2, areaBottom - 4);
   }
   g.drawStats(card.stats);
   siteLine(ctx, { w: g.w, bottom: g.bottom, story: g.story, ink: g.L.siteInk });
@@ -1227,18 +1220,15 @@ const DRAW = {
   extraCreamCircles: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'cream'),
   extraWindowCircles: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'window'),
   extraWindow: (ctx, layout, kind, card, extras) => extraTicketCard(ctx, layout, kind, card, extras, 'window'),
-  ticketNavyOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navy', { openMap: true }),
-  ticketCreamOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'cream', { openMap: true }),
-  ticketWindowOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'window', { openMap: true }),
-  ticketNavy: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navy'),
-  ticketCream: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'cream'),
+  ticketNavyOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navy'),
+  ticketCreamOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'cream'),
+  ticketWindowOpen: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'window'),
   ticketWindowMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'windowMap'),
   ticketNavyMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'navyMap'),
   ticketCreamMap: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'creamMap'),
   tripRouteNavy: (ctx, layout, kind, card, extras) => tripRouteCard(ctx, layout, card, extras, 'navy'),
   tripRouteCream: (ctx, layout, kind, card, extras) => tripRouteCard(ctx, layout, card, extras, 'cream'),
   tripRouteBurgundy: (ctx, layout, kind, card, extras) => tripRouteCard(ctx, layout, card, extras, 'burgundy'),
-  ticketWindow: (ctx, layout, kind, card, extras) => ticketCard(ctx, layout, kind, card, extras, 'window'),
 };
 
 // The year cover's layouts, each in the four looks
@@ -1295,13 +1285,11 @@ const THREE_LOOKS = [
 ];
 const ticketsOf = (prefix, { map = false, after = '' } = {}) => THREE_LOOKS.map((look) => ({ id: `${prefix}${look.suffix}${after}`, name: look.name, map }));
 export const CARD_DESIGNS = Object.freeze({
+  // The bigger map only: the boxed map's three deleted at the user's word (29 Dec 2026)
   map: [
-    { id: 'ticketNavy', name: 'Navy ticket', map: true },
-    { id: 'ticketCream', name: 'Cream ticket', map: true },
-    { id: 'ticketWindow', name: 'Admit one ticket', map: true },
-    { id: 'ticketNavyOpen', name: 'Navy ticket, bigger map', map: true },
-    { id: 'ticketCreamOpen', name: 'Cream ticket, bigger map', map: true },
-    { id: 'ticketWindowOpen', name: 'Admit one ticket, bigger map', map: true },
+    { id: 'ticketNavyOpen', name: 'Navy ticket', map: true },
+    { id: 'ticketCreamOpen', name: 'Cream ticket', map: true },
+    { id: 'ticketWindowOpen', name: 'Admit one ticket', map: true },
   ],
   medal: [
     { id: 'ticketNavyMap', name: 'Navy ticket', map: false },
@@ -1395,7 +1383,7 @@ function ticketLook(look) {
   return { L, cream, window: look === 'window', strip: cream ? TICKET_INK.navy : L.sub, shape: cream ? { fill: TICKET_INK.navyLand, edge: TICKET_INK.navy } : { fill: L.land, edge: L.sub } };
 }
 
-// The paper behind a ticket: the look's leather or cream, its grain and the world faint across it
+// The paper behind a ticket: the look's navy or cream, its grain and the world faint across it
 function ticketBackdrop(ctx, w, h, L) {
   paper(ctx, w, h, L.bg);
   grain(ctx, w, h, TICKET_INK.black, Math.round((w * h) / 9000), 31);

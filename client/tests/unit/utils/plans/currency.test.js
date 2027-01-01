@@ -3,6 +3,7 @@ import {
   CURRENCY_CHOICES,
   CURRENCY_EVENT,
   CURRENCY_KEY,
+  currencyOfCountry,
   currencyOfRegion,
   currencyOfZone,
   currencyParams,
@@ -51,6 +52,34 @@ describe('currencyOfRegion', () => {
     expect(currencyOfRegion('JP')).toBe('USD');
     expect(currencyOfRegion('')).toBeNull();
     expect(currencyOfRegion(null)).toBeNull();
+  });
+});
+
+// 27 Dec 2026, the user: the sign-up's country decides its currency
+describe('currencyOfCountry', () => {
+  it('names each of ours by the sign-up form’s country names, dollars for the rest', () => {
+    expect(currencyOfCountry('United Kingdom')).toBe('GBP');
+    expect(currencyOfCountry('Isle of Man')).toBe('GBP');
+    expect(currencyOfCountry('France')).toBe('EUR');
+    expect(currencyOfCountry('Holy See (Vatican City State)')).toBe('EUR');
+    expect(currencyOfCountry('Canada')).toBe('CAD');
+    expect(currencyOfCountry('Australia')).toBe('AUD');
+    expect(currencyOfCountry('Norfolk Island')).toBe('AUD');
+    expect(currencyOfCountry('Indonesia')).toBe('USD');
+    expect(currencyOfCountry('United States')).toBe('USD');
+  });
+
+  it('is null with no country', () => {
+    expect(currencyOfCountry('')).toBeNull();
+    expect(currencyOfCountry(undefined)).toBeNull();
+  });
+
+  it('knows every name it lists from the sign-up form’s own list', async () => {
+    const { COUNTRIES, COMMON_COUNTRIES } = await import('@/utils/data/countryData');
+    const names = new Set([...COUNTRIES, ...COMMON_COUNTRIES]);
+    for (const name of ['United Kingdom', 'Falkland Islands (Malvinas)', 'Saint Helena', 'Reunion', 'Cocos (Keeling) Islands', 'Åland Islands']) {
+      expect(names.has(name), name).toBe(true);
+    }
   });
 });
 

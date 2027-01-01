@@ -70,6 +70,24 @@ async function removeEarlierMaya(userId) {
 }
 
 /**
+ * Takes Maya off (26 Dec 2026, the user's wish: "get rid of her from the live site", "and any
+ * images attached to the account"; Hannah, the showcase, is the live site's test account now):
+ * only an account this script made for her, as the admin's delete takes one, her maps going
+ * with every photo's files. `npm run seed:traveller -- --remove`.
+ * -> `{ removed: false, email, reason }` ('none': no account there; 'not ours': one this script
+ *    didn't make, left as it is), else `{ removed: true, email, maps, photos }`
+ */
+export async function removeTestTraveller({ account = TEST_TRAVELLER_ACCOUNT } = {}) {
+  const user = await prisma.user.findUnique({ where: { email: account.email }, select: { id: true } });
+  if (!user) return { removed: false, email: account.email, reason: 'none' };
+  if (!(await madeForMaya(user.id, account))) return { removed: false, email: account.email, reason: 'not ours' };
+  const maps = await prisma.travelMap.findMany({ where: { ownerId: user.id }, select: { id: true } });
+  const photos = maps.length ? await prisma.photo.count({ where: { mapId: { in: maps.map((m) => m.id) } } }) : 0;
+  await removeEarlierMaya(user.id);
+  return { removed: true, email: account.email, maps: maps.length, photos };
+}
+
+/**
  * Adds Maya and fills her map, only if her address has no account, or with `again` when the
  * account there is an earlier run's Maya (removed first). `seed` fills the map (the heavy
  * traveller's history; the tests pass their own), `onCreated({ email, password })` is called

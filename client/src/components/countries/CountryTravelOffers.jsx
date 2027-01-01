@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import { FaPlaneDeparture } from 'react-icons/fa';
 // Hooks
 import useOffers from '@/hooks/useOffers';
+import useTravelDeskShown from '@/hooks/useTravelDeskShown';
 // Api
 import { offerClickUrl } from '@/api/offersApi';
 // Components
@@ -19,7 +20,7 @@ const SLOTS = 2;
 // Half circles punched where the perforation meets the pass's edge, showing the page's ground with
 // a gold rim (the pass clips them to halves): left and right of the phone's strip, top and bottom
 // of the column from md, as the boarding pass's stub (components/auth/BoardingPassStub.jsx)
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-navy';
 
 /**
  * A country guide's travel offers (docs/FEATURE-PLAN.md, "Ads: travel affiliate cards"
@@ -32,6 +33,10 @@ const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold atlas-leath
  * Travel Desk and a barcode.
  * The page is pre-rendered, so the words and the button are in the first render and the
  * cards come once the offers arrive (in an effect); nothing here reads storage or the date.
+ * Hidden while there is nothing to offer, as every word on it is about the partners: no offer the
+ * Travel Desk would show for this country and no card (none until real partners join; 29 Dec 2026,
+ * the user's wish, "alot of that stuff needs to be hidden until we actually have real advertisers
+ * to use the space"). So the build has no banner, and it comes with the offers.
  * `guide` is `{ code, name, slug, months }`; `named` the name as a sentence says it.
  */
 function CountryTravelOffers({ guide, named }) {
@@ -44,6 +49,7 @@ function CountryTravelOffers({ guide, named }) {
     }));
   }, [offers, guide.code]);
   const deskCountries = useMemo(() => [guide.code], [guide.code]);
+  const deskShown = useTravelDeskShown(deskCountries);
 
   const bestMonths = bestMonthsText(guide.months || [], { short: true });
   const fields = [
@@ -51,6 +57,8 @@ function CountryTravelOffers({ guide, named }) {
     ...(bestMonths ? [{ key: 'best', term: 'Best months', value: bestMonths }] : []),
     { key: 'desk', term: 'On the desk', value: 'Stays, tours, flights, insurance' },
   ];
+
+  if (!deskShown && !cards.length) return null;
 
   return (
     <section

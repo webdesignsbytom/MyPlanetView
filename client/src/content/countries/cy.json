@@ -1,8 +1,8 @@
 {
   "code": "CY",
   "slug": "cyprus",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-26",
   "stamp": ["Yiá sas", "Kýpros"],
   "summary": "Sunny seasons, Roman mosaics, painted mountain churches and an easy café life.",
   "overview": [
@@ -26,7 +26,7 @@
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September and October stay warm, and the sea is at its warmest. The first rain usually arrives in late October or November, and the countryside starts to turn green again."
+        "text": "September and October stay warm, and the sea is still warm from the summer. The first rain usually arrives in late October or November, and the countryside starts to turn green again."
       },
       {
         "name": "Winter",
@@ -39,9 +39,9 @@
       {
         "name": "Limassol Carnival",
         "place": "Limassol",
-        "when": "About ten days before Orthodox Lent, usually in February or early March",
+        "when": "The ten days or so before Orthodox Lent, in February or March",
         "months": [2, 3],
-        "text": "The island's liveliest carnival: costume parties and parades of floats, building up to a grand parade on the last Sunday."
+        "text": "The island's biggest carnival: costume parties and parades of floats, building up to a grand parade on the last Sunday."
       },
       {
         "name": "Green Monday (Kathara Deftera)",
@@ -67,7 +67,7 @@
       {
         "name": "Village saints' day fairs (panigyria)",
         "place": "Villages across the Republic",
-        "when": "Mostly in summer",
+        "when": "All year, many of them in summer",
         "months": [7, 8],
         "text": "Villages honour their church's saint with a service, then stalls of sweets and loukoumades, music and dancing in the square. 15 August, the Dormition of the Virgin Mary, is a public holiday with many of them."
       }
@@ -102,7 +102,7 @@
       "Keep your voice down in churches and monasteries, and check before taking photos inside: some don't allow them, or ask you not to use a flash on the icons.",
       "The division of the island is a painful subject for many families. Listen more than you speak.",
       "Don't photograph military sites or soldiers, including along the buffer zone, where signs forbid it.",
-      "Hire cars carry red number plates, so local drivers can tell visitors apart. Roundabouts and the left-hand traffic take a little getting used to.",
+      "Hire cars usually carry red number plates, so local drivers can tell visitors apart. Roundabouts and the left-hand traffic take a little getting used to.",
       "Meals are long and social: a meze can run to twenty small dishes or more, so pace yourself."
     ],
     "tipping": "Not expected, but appreciated. In a restaurant, leave around 10% for good service if no service charge appears on the bill; round up for taxis and in cafés.",
@@ -130,7 +130,7 @@
       },
       {
         "name": "Commandaria",
-        "text": "A sweet, dark dessert wine from the villages on the southern slopes of the Troodos, made for many centuries."
+        "text": "A sweet, amber-coloured dessert wine from the villages on the southern slopes of the Troodos, made for many centuries."
       }
     ],
     "phrases": {

@@ -36,7 +36,7 @@ describe('CountryIndexList', () => {
     const europe = container.querySelector('section[aria-labelledby="countries-europe"]');
     const links = [...europe.querySelectorAll('a')];
     expect(links.map((a) => a.textContent)).toEqual(['Italy', 'France']);
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/countries/italy', '/countries/france']);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/travel/europe/italy', '/travel/europe/france']);
   });
 
   // 19 Dec 2026, the user's wish: "get rid of the cards saying draft, i dont need to know that"

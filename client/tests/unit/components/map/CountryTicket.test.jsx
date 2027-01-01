@@ -131,6 +131,16 @@ describe('CountryTicket', () => {
     expect(header.querySelector('[class*="grid-area:kicker"]')).toBeNull();
     expect(header.querySelector('[class*="grid-area:subtitle"]')).toBeNull();
   });
+
+  // 25 Dec 2026: a country's ticket (with its stub) 5% wider where the screen has room,
+  // never wider than the screen less the toolbar's room; the list's (no stub) unchanged
+  it('makes a country’s ticket 58.8rem wide where it fits, the list’s 46rem', () => {
+    const { container, unmount } = ticket({ stub: <p>Stub</p> });
+    expect(container.querySelector('section').className).toContain('nophone:w-[min(58.8rem,calc(100vw_-_12rem))]');
+    unmount();
+    const list = ticket();
+    expect(list.container.querySelector('section').className).toContain('nophone:w-[min(46rem,calc(100vw_-_12rem))]');
+  });
 });
 
 // The map page's tickets in the site's atlas look (4 Dec 2026, the user's wish): the boarding pass
@@ -144,7 +154,7 @@ describe('CountryTicket in the atlas look', () => {
       </SiteLookContext.Provider>,
     );
 
-  it('is the atlas card, the name in gold capitals over a gold rule, the punches the page’s leather', () => {
+  it('is the atlas card, the name in gold capitals over a gold rule, the punches showing the page', () => {
     const { container } = atlasTicket();
     const section = container.querySelector('section');
     expect(section.hasAttribute('data-atlas-card')).toBe(true);
@@ -161,7 +171,7 @@ describe('CountryTicket in the atlas look', () => {
     expect(name.className.split(' ')).toEqual(expect.arrayContaining(['text-2xl', 'md:text-3xl', 'lg:text-4xl']));
     expect(screen.getByText('Asia').className).toContain('text-atlas-gold');
     expect(container.querySelector('.atlas-rule')).toBeTruthy();
-    const punches = container.querySelectorAll('.atlas-leather');
+    const punches = container.querySelectorAll('.atlas-navy');
     expect(punches).toHaveLength(2);
   });
 

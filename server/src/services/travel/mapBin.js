@@ -6,9 +6,11 @@ import { cleanDisplayName } from '../../utils/displayName.js';
 import { BusinessName, BusinessSiteUrl, BusinessUrl, LogoUrl, MapBinUrl } from '../../utils/constants/siteConstants.js';
 import { sendUserEmail } from '../email/emailHandler.js';
 import { deleteMapWithFiles } from './maps.js';
+import { formatDay } from '../../utils/dates.js';
+import { plural } from '../../utils/plural.js';
 
 // "13 January 2027"
-const dayWords = (date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+const dayWords = (date) => formatDay(date, { month: 'long' });
 
 // The subject is fixed: names (anyone's to choose) stay in the escaped body, as in the share email
 const SUBJECT = `${BusinessName}: a map you share was deleted`;
@@ -81,6 +83,6 @@ export async function purgeExpiredMapBin({ now = new Date(), budgetMs = 15000 } 
       console.error('[map-bin] a deleted map could not be removed:', err?.message);
     }
   }
-  if (failed) throw new Error(`${failed} deleted map${failed === 1 ? '' : 's'} could not be removed (${count} were)`);
+  if (failed) throw new Error(`${plural(failed, 'deleted map')} could not be removed (${count} were)`);
   return { count };
 }

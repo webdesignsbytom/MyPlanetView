@@ -20,25 +20,24 @@ afterEach(() => {
 });
 
 const STREAM_ENV = {
-  CLOUDFLARE_ACCOUNT_ID: 'acc',
-  CLOUDFLARE_STREAM_API_TOKEN: 'token',
-  CLOUDFLARE_STREAM_CUSTOMER_CODE: 'cust',
-  CLOUDFLARE_STREAM_SIGNING_KEY_ID: 'kid',
-  CLOUDFLARE_STREAM_SIGNING_KEY_PEM: 'cGVt',
+  MUX_TOKEN_ID: 'tid',
+  MUX_TOKEN_SECRET: 'tsecret',
+  MUX_SIGNING_KEY_ID: 'kid',
+  MUX_SIGNING_KEY_PRIVATE: 'cGVt',
 };
 
 describe('streamConfig', () => {
   it('reads each setting when called, empty when unset', () => {
-    for (const name of [...Object.keys(STREAM_ENV), 'CLOUDFLARE_STREAM_WEBHOOK_SECRET']) vi.stubEnv(name, '');
-    expect(streamConfig()).toEqual({ accountId: '', apiToken: '', customerCode: '', signingKeyId: '', signingKeyPem: '', webhookSecret: '' });
+    for (const name of [...Object.keys(STREAM_ENV), 'MUX_WEBHOOK_SECRET']) vi.stubEnv(name, '');
+    expect(streamConfig()).toEqual({ tokenId: '', tokenSecret: '', signingKeyId: '', signingKeyPem: '', webhookSecret: '' });
     for (const [name, value] of Object.entries(STREAM_ENV)) vi.stubEnv(name, value);
-    vi.stubEnv('CLOUDFLARE_STREAM_WEBHOOK_SECRET', 'hook');
-    expect(streamConfig()).toEqual({ accountId: 'acc', apiToken: 'token', customerCode: 'cust', signingKeyId: 'kid', signingKeyPem: 'cGVt', webhookSecret: 'hook' });
+    vi.stubEnv('MUX_WEBHOOK_SECRET', 'hook');
+    expect(streamConfig()).toEqual({ tokenId: 'tid', tokenSecret: 'tsecret', signingKeyId: 'kid', signingKeyPem: 'cGVt', webhookSecret: 'hook' });
   });
 
-  it('turns videos on only with all five upload and playback settings; the webhook secret is optional', () => {
+  it('turns videos on only with all four upload and playback settings; the webhook secret is optional', () => {
     for (const [name, value] of Object.entries(STREAM_ENV)) vi.stubEnv(name, value);
-    vi.stubEnv('CLOUDFLARE_STREAM_WEBHOOK_SECRET', '');
+    vi.stubEnv('MUX_WEBHOOK_SECRET', '');
     expect(streamEnabled()).toBe(true);
     for (const name of Object.keys(STREAM_ENV)) {
       vi.stubEnv(name, '');

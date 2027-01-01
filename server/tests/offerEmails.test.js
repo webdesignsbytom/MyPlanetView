@@ -16,6 +16,7 @@ describe('offerEmailsIn', () => {
 
 describe('OFFER_EMAILS_VIA', () => {
   it('names the ways the database’s check allows', () => {
-    expect(Object.values(OFFER_EMAILS_VIA).sort()).toEqual(['account', 'sign-up', 'unsubscribe']);
+    // 'spam-report' since 26 Dec 2026 (migration 20261226020000_email_bounces; docs/API.md "Bounces")
+    expect(Object.values(OFFER_EMAILS_VIA).sort()).toEqual(['account', 'sign-up', 'spam-report', 'unsubscribe']);
   });
 });

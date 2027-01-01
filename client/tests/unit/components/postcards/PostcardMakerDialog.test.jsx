@@ -259,7 +259,7 @@ describe('PostcardMakerDialog', () => {
     expect(sendPostcard).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'LANDMARK', landmarkId: 'lm-eiffel', pictureKey: undefined }));
   });
 
-  // docs/JOBS.md job 11: a postcard from a tag's photos
+  // docs/history/HISTORY.md job 11: a postcard from a tag's photos
   it('narrows the place’s photos to one of the map’s tags', async () => {
     usePhotoTags.mockReturnValue({ tags: [{ tag: 'sunset', count: 2 }], loading: false, error: null, setTags: () => {} });
     await open();

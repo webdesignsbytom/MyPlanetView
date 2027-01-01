@@ -10,11 +10,9 @@ describe('photo tags (the client’s copy)', () => {
     expect(tags.PHOTO_TAG_MAX).toBe(serverTags.PHOTO_TAG_MAX);
   });
 
-  it('cleans and reads tags exactly as the server does', () => {
+  it('cleans tags exactly as the server does', () => {
     const typed = ['  sunset ', '#Beach', '## boat trip', 'a\nb', '<i>x</i>', 'a‮b', 'x'.repeat(40), '🌅'.repeat(40), ' ', '#', 7];
     for (const value of typed) expect(tags.cleanPhotoTag(value)).toBe(serverTags.cleanPhotoTag(value));
-    const lists = [undefined, null, [], ['Sunset', 'sunset', ' ', '#Beach'], 'sunset', ['a', 2], Array.from({ length: 21 }, (_, i) => `t${i}`)];
-    for (const list of lists) expect(tags.parsePhotoTags(list)).toEqual(serverTags.parsePhotoTags(list));
   });
 
   it('adds a typed tag at the end, cleaned, never twice or past 20', () => {

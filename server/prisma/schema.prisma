@@ -14,6 +14,15 @@ datasource db {
 // Prisma's @default(uuid()) fills it in (AuthRateLimit's too). Rows made before then keep
 // better-auth's own random ids.
 
+// An account's role (utils/userPermissions.js): DEVELOPER is the site's highest, the owner's,
+// and no admin can act on one or make one (25 Dec 2026, the user's wish: an enum, in place of
+// text with a check)
+enum Role {
+  USER
+  ADMIN
+  DEVELOPER
+}
+
 model User {
   id            String    @id @default(uuid())
   name          String
@@ -24,10 +33,27 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
-  role          String    @default("USER")
+  role          Role      @default(USER)
 
   // Admin can deactivate (blocks sign-in and sessions)
   isActive Boolean @default(true)
+  // When it was deactivated, null while active (docs/API.md "Deactivated accounts"): signing in
+  // within DEACTIVATED_DAYS brings it back (utils/deactivation.js), and after that the daily
+  // clean-up deletes it as "Delete my account" does (1 Jan 2027, the user's choice). One
+  // deactivated with no date (before then) can't sign in and is never deleted
+  deactivatedAt DateTime?
+
+  // Two-step sign-in with an authenticator app (better-auth's twoFactor plugin; 31 Dec 2026, the
+  // audit's SEC-3): on once its first code is confirmed. Staff (admins and developers) need it
+  // for the admin pages; members may turn it on (services/system/twoFactor.js)
+  twoFactorEnabled Boolean     @default(false)
+  twoFactors       TwoFactor[]
+
+  // The address Resend last reported as bouncing for good, and when (docs/API.md "Bounces";
+  // 26 Dec 2026). It counts only while it's still `email` (utils/emailBounces.js
+  // addressBounced): a new address starts clean, so nothing has to clear it.
+  bouncedEmail   String?
+  bouncedEmailAt DateTime?
 
   profile         Profile?
   avatarMediaItem AvatarMediaItem?
@@ -64,6 +90,8 @@ model User {
   // for, and the ones they approved or declined as a family map's owner or co-owner
   travelCopyRequests  TravelCopyRequest[] @relation("TravelCopyRequester")
   travelCopyDecisions TravelCopyRequest[] @relation("TravelCopyDecider")
+  tripOffersSent      TripOffer[]         @relation("TripOfferSender")
+  tripOffersAccepted  TripOffer[]         @relation("TripOfferReceiver")
 
   // Influencer codes this admin made (docs/API.md, "Promo codes")
   createdPromoCodes PromoCode[] @relation("PromoCodeCreatedBy")
@@ -88,12 +116,16 @@ model User {
   planGrants   PlanGrant[]   @relation("PlanGrantUser")
   grantedPlans PlanGrant[]   @relation("PlanGrantGrantedBy")
   planTrials   PlanTrial[]
-  // Each subscription's start and end (docs/JOBS.md job 21): kept when the account goes
+  // The cards its free days were started on (one free trial per card): kept when the account goes
+  trialCards   TrialCard[]
+  // Each subscription's start and end (docs/history/HISTORY.md job 21): kept when the account goes
   subscriptionRuns SubscriptionRun[]
-  // Special offers sent (docs/API.md "Special offers"; JOBS.md job 22)
+  // Special offers sent (docs/API.md "Special offers"; HISTORY.md job 22)
   dealOffers   DealOffer[]
   // A founding member's place (docs/API.md "Founding members' price")
   foundingPlace FoundingPlace?
+  // Its first payment given back, with "Cancel and refund" (docs/API.md "Refunds"): once per account
+  planRefund    PlanRefund?
   // Gifts of a year's plan bought, and redeemed (docs/API.md "Gifts")
   giftsBought   GiftCode[] @relation("GiftBuyer")
   giftsRedeemed GiftCode[] @relation("GiftRedeemer")
@@ -112,6 +144,8 @@ model User {
   shopOrders      ShopOrder[]      @relation("ShopOrders")
 
   @@unique([email])
+  // The daily clean-up's deactivated accounts past their days
+  @@index([deactivatedAt])
   @@map("user")
 }
 
@@ -125,10 +159,33 @@ model Session {
   userAgent String?
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Whether a two-step code opened this session (or replaced one that was), stamped when it's
+  // made and never changed after (utils/twoFactor.js markSecondStep): what the admin pages check
+  twoFactorVerified Boolean @default(false)
 
   @@unique([token])
   @@index([userId])
+  // The daily clean-up's purge of expired sessions (31 Dec 2026, the audit's DB-2)
+  @@index([expiresAt])
   @@map("session")
+}
+
+// An account's authenticator app (better-auth's twoFactor plugin): the secret and the backup
+// codes, both encrypted with BETTER_AUTH_SECRET; `verified` once its first code is confirmed;
+// the plugin's own lockout after 10 wrong codes (`failedVerificationCount`, `lockedUntil`)
+model TwoFactor {
+  id                      String    @id @default(uuid())
+  secret                  String
+  backupCodes             String
+  userId                  String
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+
+  @@index([secret])
+  @@index([userId])
+  @@map("two_factor")
 }
 
 model Account {
@@ -160,6 +217,8 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@index([identifier])
+  // The daily clean-up's purge of expired links (31 Dec 2026, the audit's DB-2)
+  @@index([expiresAt])
   @@map("verification")
 }
 
@@ -224,8 +283,15 @@ model Profile {
   // id (utils/signupSources.js). Null for accounts made before it was kept.
   signupSource String? @db.VarChar(40)
 
+  // The sign-up form's "I'm 13 or over and agree to the terms" box (1 Jan 2027, the user's wish;
+  // utils/termsAgreement.js): when it was ticked, and the version of the terms its page showed
+  // ("1.30.0", null if none came). A sign-up without the tick is refused. Null for accounts made
+  // before it was kept, and for the seed's.
+  termsAgreedAt DateTime?
+  termsVersion  String?   @db.VarChar(20)
+
   // The currency this person sees prices in until they're billed in one (docs/API.md "Prices
-  // in your currency"; 19 Dec 2026, JOBS.md job 5): the one their sign-up showed, then any they
+  // in your currency"; 19 Dec 2026, HISTORY.md job 5): the one their sign-up showed, then any they
   // pick on the Pricing or account page. Lower case; CHECK profile_currency. Emails to someone
   // never billed (special offers) name prices in it.
   currency String? @db.VarChar(3)
@@ -296,6 +362,9 @@ model Country {
   favouriteTravellers Traveller[] @relation("TravellerFavouriteCountry")
   nationalTravellers  Traveller[] @relation("TravellerNationality")
   homeTravellers      Traveller[] @relation("TravellerHomeCountry")
+  // Pets on the passport born or living here (docs/API.md "Passport")
+  birthPets           MapPet[]    @relation("MapPetBirthCountry")
+  homePets            MapPet[]    @relation("MapPetHomeCountry")
   // Strings tied between places on maps (docs/API.md "Strings")
   stringsFrom MapString[] @relation("MapStringFrom")
   stringsTo   MapString[] @relation("MapStringTo")
@@ -464,6 +533,8 @@ model TravelMap {
   scrapbookDesign   String?
 
   travellers Traveller[]
+  // Its pets, on the passport only (docs/API.md "Passport")
+  pets       MapPet[]
   members    MapMember[]
   visits     CountryVisit[]
   trips      Trip[]
@@ -638,6 +709,61 @@ model Traveller {
   @@map("traveller")
 }
 
+// What a pet on the passport is (utils/pets.js PET_ANIMALS, copied by the client)
+enum PetAnimal {
+  DOG
+  CAT
+  RABBIT
+  GUINEA_PIG
+  HAMSTER
+  FERRET
+  BIRD
+  HORSE
+  TORTOISE
+  OTHER
+}
+
+// A pet on the map's passport (1 Jan 2027, the user's wish: "Add a pet to the passport";
+// docs/API.md "Passport"): a page of its own in the book, after the travellers' pages, and
+// nowhere else (the user's decision, "passport only": never on trips, moments, invites or the
+// statistics, and its birthplace marks no visit). Up to PETS_PER_MAP (5) a map, on every plan
+// (the user's decision; utils/pets.js), counted with the map row locked. Its page shows its
+// photo, name, what animal it is and its breed, its date of birth (the map's editors only, as a
+// traveller's), where it was born and its home, and a paw print the site draws where people sign.
+// Its passport photo works as a traveller's: one of the map's photos, or a picture uploaded for
+// it alone (private bucket, resource "portrait", never in the album), with its crop: CHECK
+// map_pet_portrait, map_pet_portrait_picture. CHECK map_pet_birth_date: from 1900; not in the
+// future is checked in code
+model MapPet {
+  id     String    @id @default(uuid())
+  mapId  String
+  map    TravelMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  name   String
+  animal PetAnimal
+  breed  String?
+
+  birthDate        DateTime? @db.Date
+  birthCountryCode String?   @db.Char(2)
+  birthCountry     Country?  @relation("MapPetBirthCountry", fields: [birthCountryCode], references: [code], onDelete: SetNull)
+  homeCountryCode  String?   @db.Char(2)
+  homeCountry      Country?  @relation("MapPetHomeCountry", fields: [homeCountryCode], references: [code], onDelete: SetNull)
+
+  portraitPhotoId   String?
+  portraitPhoto     Photo?     @relation("MapPetPortrait", fields: [portraitPhotoId], references: [id], onDelete: SetNull)
+  portraitPictureId String?    @unique
+  portraitPicture   MediaItem? @relation("MapPetPortraitPicture", fields: [portraitPictureId], references: [id], onDelete: SetNull)
+  portraitFocusX    Float?
+  portraitFocusY    Float?
+  portraitZoom      Float?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([mapId, createdAt])
+  @@index([portraitPhotoId])
+  @@map("map_pet")
+}
+
 // People added to a map (the owner is not a row here)
 model MapMember {
   mapId  String
@@ -762,6 +888,7 @@ model Trip {
   // most 20 (utils/moments.js parsePeopleMet, CHECK trip_companions)
   companions String[]        @default([])
   members    TripMember[]
+  offers     TripOffer[] // sent to people who were there
   stops      TripStop[]
   photos     Photo[]         @relation("TripPhotos")
   invites    ShareInvite[]
@@ -916,13 +1043,14 @@ model Photo {
   kind      PhotoKind @default(PHOTO)
   durationS Int?
 
-  // A video lives in Cloudflare Stream (docs/API.md "Videos"), which converts it so every
-  // browser plays it: its Stream id, where the conversion has got to, and its size (it
-  // counts towards the storage safety net). A video has no PhotoVariants. CHECK
-  // photo_video_stream: a video has all of these, a photo none.
-  streamUid  String?     @unique
-  videoState VideoState?
-  videoBytes Int?
+  // A video lives in Mux (docs/API.md "Videos"), which converts it so every browser plays
+  // it: its Mux video (asset) id, the signed playback id its links use, where the
+  // conversion has got to, and its size (it counts towards the storage safety net). A video
+  // has no PhotoVariants. CHECK photo_video_stream: a video has all of these, a photo none.
+  streamUid        String?     @unique
+  streamPlaybackId String?
+  videoState       VideoState?
+  videoBytes       Int?
 
   // When it was taken, or when it was uploaded if the file had no date: the slideshows'
   // order and the dated goals. Always takenAt ?? createdAt (set by domain/photos.js).
@@ -954,6 +1082,8 @@ model Photo {
   stampCovers  LandmarkCover[]
   // Travellers whose passport photo it is (docs/API.md "Passport")
   portraitOf   Traveller[]       @relation("TravellerPortrait")
+  // Pets whose passport photo it is (docs/API.md "Passport")
+  petPortraitOf MapPet[]         @relation("MapPetPortrait")
   // Friends challenges it's the proof for (docs/API.md "Friends challenges")
   challengeProofs FriendChallengeProof[]
 
@@ -987,7 +1117,7 @@ enum PhotoKind {
   VIDEO
 }
 
-// A video's conversion in Cloudflare Stream: shown to viewers only when READY
+// A video's conversion in Mux: shown to viewers only when READY
 enum VideoState {
   PROCESSING
   READY
@@ -1195,9 +1325,12 @@ model TravelCopyRequest {
   fromMap   TravelMap @relation("TravelCopyFrom", fields: [fromMapId], references: [id], onDelete: Cascade)
   toMapId   String
   toMap     TravelMap @relation("TravelCopyTo", fields: [toMapId], references: [id], onDelete: Cascade)
-  // Who they are on the family map
-  travellerId String
-  traveller   Traveller @relation(fields: [travellerId], references: [id], onDelete: Cascade)
+  // Who they are on the family map. Null for a trip sent to someone who was there (TripOffer):
+  // they needn't be one of its travellers
+  travellerId String?
+  traveller   Traveller? @relation(fields: [travellerId], references: [id], onDelete: Cascade)
+  // The sent trip it came from, when it did
+  offer       TripOffer?
 
   requestedById String
   requestedBy   User    @relation("TravelCopyRequester", fields: [requestedById], references: [id], onDelete: Cascade)
@@ -1239,6 +1372,55 @@ enum TravelCopyStatus {
   PENDING // waiting for the family map's owner or a co-owner
   APPROVED // approved, copying
   DONE
+  DECLINED
+}
+
+// A trip sent to someone who was there (docs/API.md "Sending a trip"; 25 Dec 2026, the user's
+// wish: "They just have to login and press accept and get a copy saved on their account"): the
+// trip's map's owner or a co-owner sends it to an email address; whoever signs in with that
+// address, verified, accepts it onto a map they own or co-own, and a TravelCopyRequest, approved
+// already, copies the trip, its stops, its photos and moments that aren't hidden (never videos)
+// as travel copies do. Declining, or the link expiring, shows the sender "Not accepted".
+model TripOffer {
+  id String @id @default(uuid())
+
+  tripId String
+  trip   Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  offeredById String
+  offeredBy   User   @relation("TripOfferSender", fields: [offeredById], references: [id], onDelete: Cascade)
+
+  email String // lower-cased
+  // Who they are on the trip, as the sender wrote it (one of its companions, say), for the email
+  name  String?
+
+  // The emailed link's token, stored hashed
+  tokenHash String          @unique
+  expiresAt DateTime
+  status    TripOfferStatus @default(PENDING)
+
+  acceptedById String?
+  acceptedBy   User?              @relation("TripOfferReceiver", fields: [acceptedById], references: [id], onDelete: SetNull)
+  // The copy accepting it started
+  copyId       String?            @unique
+  copy         TravelCopyRequest? @relation(fields: [copyId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime  @default(now())
+  decidedAt DateTime?
+
+  // A trip's offers (the pending ones counted for the cap)
+  @@index([tripId, status])
+  // The offers waiting for an address
+  @@index([email, status])
+  // Foreign keys: a cascade from a deleted account finds its offers
+  @@index([offeredById])
+  @@index([acceptedById])
+  @@map("trip_offer")
+}
+
+enum TripOfferStatus {
+  PENDING
+  ACCEPTED
   DECLINED
 }
 
@@ -1402,6 +1584,8 @@ model MediaItem {
   usedAsShopPrintFile      ShopOrder?
   // A traveller's passport photo, uploaded for it (docs/API.md "Passport")
   usedAsPortrait           Traveller? @relation("TravellerPortraitPicture")
+  // A pet's passport photo, uploaded for it (docs/API.md "Passport")
+  usedAsPetPortrait        MapPet?    @relation("MapPetPortraitPicture")
 
   createdAt DateTime @default(now())
 
@@ -1540,7 +1724,7 @@ model LandmarkCover {
   @@map("landmark_cover")
 }
 
-// Friends challenges (docs/API.md, "Friends challenges"; docs/JOBS.md job 23): a measure
+// Friends challenges (docs/API.md, "Friends challenges"; docs/history/HISTORY.md job 23): a measure
 // counted between two dates or all time, among friends who join by a link. Each person picks
 // which of their maps counts; most measures are counted from that map, the last two from
 // what each person adds with a photo as proof. The others see names, counts and the proof
@@ -2034,6 +2218,10 @@ model Subscription {
   extraMaps         Int              @default(0)
   currentPeriodEnd  DateTime?
   cancelAtPeriodEnd Boolean          @default(false)
+  // Set while an admin's deactivation has the renewal stopped (services/billing/deactivationRenewal.js;
+  // 1 Jan 2027, the user's choice): the account coming back turns renewal on again. Never set
+  // for a member's own cancel, which stays theirs
+  stoppedByDeactivation Boolean      @default(false)
   // The currency it's billed in, lower case as Stripe writes it (docs/API.md "Prices in your
   // currency"): set from Stripe's subscription by the webhook, kept once it ends, as Stripe
   // fixes a customer's currency. CHECK subscription_currency: one of ours, or null
@@ -2042,6 +2230,7 @@ model Subscription {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([stoppedByDeactivation])
   @@map("subscription")
 }
 
@@ -2086,7 +2275,7 @@ model PlanGrant {
 // events (`endsAt` kept as Stripe's `trial_end`). One per plan per account (the unique key),
 // kept after the trial ends, so it's never given twice. The two reminders before its first
 // payment are claimed before they're sent (`weekNoticeAt`, `dayNoticeAt`).
-// How it ended (JOBS.md job 21, 19 Dec 2026): `endedAt` and `outcome`, PAID once its first
+// How it ended (HISTORY.md job 21, 19 Dec 2026): `endedAt` and `outcome`, PAID once its first
 // payment is taken, CANCELLED once it ended unpaid or left its plan, written by the webhook
 // (services/billing/trials.js closeTrialsFromStripe); both null while it runs.
 // CHECKs in the migration: a paid plan only, an end after the start, and an outcome with its day.
@@ -2111,7 +2300,56 @@ model PlanTrial {
   @@map("plan_trial")
 }
 
-// A subscription's own record (docs/JOBS.md job 21; 19 Dec 2026, the user's wish: "cancellations
+// The card a Checkout's free days were started on (docs/API.md "Free trials"; 26 Dec 2026, the
+// user's wish: one free trial per card, so a new email with the same card gets none): one row per
+// Stripe subscription that began with free days (a trial or a promo code's free months), written by
+// its webhook (services/billing/trialCards.js). `cardHash` is a SHA-256 of Stripe's fingerprint for
+// the card, never the card or the fingerprint itself. A card that already had free days on another
+// account (or on one since deleted) has its new subscription cancelled before anything is charged:
+// `refusedAt`, and the account is told by email and on the page it comes back to. Kept when the
+// account goes (SET NULL), so deleting an account never frees its card for another trial.
+// A first payment given back with the account page's "Cancel and refund" (docs/API.md "Refunds";
+// 28 Dec 2026, the user's wish: the terms' 14 days without asking by email): one per account
+// (userId unique, SET NULL when it goes, so a deleted account's refund still counts against its
+// card) and one per card (`cardHash`, the trial cards' SHA-256 of Stripe's fingerprint, never the
+// fingerprint), claimed under an advisory lock on the card. `refundedAt` once Stripe has refunded
+// and the subscription is cancelled; a claim left without it is carried on by the next try.
+// CHECK in the migration: an amount only once refunded.
+model PlanRefund {
+  id     String  @id @default(uuid())
+  userId String? @unique
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  stripeSubscriptionId String  @unique
+  cardHash             String? @db.VarChar(64)
+  // In the currency's smallest unit, as Stripe gave it back
+  amount               Int?
+  currency             String? @db.VarChar(3)
+
+  createdAt  DateTime  @default(now())
+  refundedAt DateTime?
+
+  @@index([cardHash])
+  @@map("plan_refund")
+}
+
+model TrialCard {
+  stripeSubscriptionId String  @id
+  userId               String?
+  user                 User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  cardHash  String    @db.VarChar(64)
+  createdAt DateTime  @default(now())
+  refusedAt DateTime?
+
+  // Whether a card had free days before
+  @@index([cardHash])
+  // The account's latest one, for the page's notice; and the foreign key's SET NULL
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("trial_card")
+}
+
+// A subscription's own record (docs/history/HISTORY.md job 21; 19 Dec 2026, the user's wish: "cancellations
 // by month"): the Subscription row is overwritten by each new one, so each Stripe subscription
 // keeps its start, its first payment and its end here, written by the webhook
 // (services/billing/subscriptionRuns.js; rules utils/priceNumbers.js runAfterEvent). Its plan and
@@ -2131,18 +2369,24 @@ model SubscriptionRun {
   startedAt DateTime  @default(now())
   // The first time it was active on a paid plan: a member from then
   paidAt    DateTime?
+  // The first time it was active at all (a plan or extra maps alone): its first payment, which
+  // "Cancel and refund" gives back for 14 days (docs/API.md "Refunds"; 28 Dec 2026)
+  chargedAt DateTime?
   endedAt   DateTime?
 
   updatedAt DateTime @updatedAt
 
   // Foreign key: SET NULL when the account is deleted
   @@index([userId])
-  // The admin overview: the members who ever paid
+  // The admin overview: the members who ever paid; the daily job's invite months, due 14 days
+  // after a friend's first payment for a plan (paidAt since 31 Dec 2026)
   @@index([paidAt])
+  // The first payments, by day
+  @@index([chargedAt])
   @@map("subscription_run")
 }
 
-// A special offer (docs/API.md "Special offers"; JOBS.md job 22, 17 Dec 2026, the user's wish):
+// A special offer (docs/API.md "Special offers"; HISTORY.md job 22, 17 Dec 2026, the user's wish):
 // one for each email sent to a free member who said yes to them, `percentOff` a paid plan for as
 // long as they keep it, if they subscribe before `endsAt` (7 days). `takenAt` and `plan` once a
 // Checkout with it starts a subscription (the webhook). Rules in utils/dealOffers.js.
@@ -2210,7 +2454,7 @@ model LandmarkVisit {
 }
 
 // A capital city ticked "been here" on a map (docs/API.md "Capital cities"; 10 Dec 2026, the
-// user's idea, docs/JOBS.md job 19): the key is the capital's Wikidata item, checked in code
+// user's idea, docs/history/HISTORY.md job 19): the key is the capital's Wikidata item, checked in code
 // against the list (src/utils/capitals.js, written by images/src/tools/capitals.mjs), so a new
 // capital needs no migration. Ticking one marks its place visited.
 model CapitalVisit {
@@ -2281,6 +2525,9 @@ model GiftCode {
   stripeSessionId       String? @unique
   stripePaymentIntentId String? @unique
   paidAt                DateTime?
+  // A bank debit's (or another slow method's) Checkout completed, its money still on its way:
+  // kept from the clean-up until Stripe says it's paid or failed (31 Dec 2026, the user's choice)
+  paymentPendingAt      DateTime?
   refundedAt            DateTime?
 
   redeemedById String?
@@ -2299,7 +2546,7 @@ model GiftCode {
   @@map("gift_code")
 }
 
-// The print shop (docs/API.md "The print shop", JOBS.md job 20; 11 Dec 2026, the user's wish):
+// The print shop (docs/API.md "The print shop", HISTORY.md job 20; 11 Dec 2026, the user's wish):
 // a thing printed with the customer's own picture and posted by Printful, paid for with a
 // one-off Stripe Checkout. Made when Checkout starts (DRAFT, its price and Printful's cost as
 // quoted then), PAID by the webhook, SENT once Printful has the order (confirmed, never a
@@ -2361,13 +2608,16 @@ model ShopOrder {
   // Held while one request sends it to Printful (the Stripe webhook, the daily retry, an admin)
   sendLockedUntil       DateTime?
 
-  paidAt      DateTime?
-  sentAt      DateTime?
-  shippedAt   DateTime?
-  endedAt     DateTime?
-  refundedAt  DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  paidAt           DateTime?
+  // A bank debit's (or another slow method's) Checkout completed, its money still on its way: a
+  // draft kept, and shown as such, until Stripe says it's paid or failed (31 Dec 2026)
+  paymentPendingAt DateTime?
+  sentAt           DateTime?
+  shippedAt        DateTime?
+  endedAt          DateTime?
+  refundedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   // The buyer's list, newest first (it also serves the buyer's foreign key)
   @@index([userId, createdAt])
@@ -2385,6 +2635,19 @@ model StripeEvent {
 
   @@index([processedAt])
   @@map("stripe_event")
+}
+
+// The daily jobs' notes that must outlast the audit log's 90 days (1 Jan 2027): where a job
+// working through a long outside list stopped, so its next run carries on from there (the Mux
+// clean-up's place in Mux's list of videos, job `stream-orphans`, services/stream/videos.js;
+// `cursor` null: from the top); the year a yearly reminder was last emailed (`reminder:<key>`);
+// and each daily job's last run (`ran:<job>`, its `updatedAt`, for GET /health/daily-jobs).
+model CronCursor {
+  job       String   @id
+  cursor    String?
+  updatedAt DateTime @updatedAt
+
+  @@map("cron_cursor")
 }
 
 // ── Rate limiting (from NextDummy: shared across Vercel instances) ───────────

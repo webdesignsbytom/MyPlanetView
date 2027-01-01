@@ -1,4 +1,4 @@
-// What logs keep (docs/audits/AUDIT.md D5): no share codes, tokens or query values in
+// What logs keep: no share codes, tokens or query values in
 // AppEvent.path or the request log, and no email addresses in events.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -34,6 +34,9 @@ describe('redactUrl', () => {
     );
     expect(redactUrl('/api/invites/abcDEF123_-xyz')).toBe('/api/invites/:token');
     expect(redactUrl('/api/invites/accept')).toBe('/api/invites/accept');
+    expect(redactUrl('/api/trip-offers/abcDEF123_-xyz')).toBe('/api/trip-offers/:token');
+    expect(redactUrl('/api/trip-offers/accept')).toBe('/api/trip-offers/accept');
+    expect(redactUrl('/api/trip-offers/decline')).toBe('/api/trip-offers/decline');
     expect(redactUrl('/api/auth/reset-password/Tok3n?callbackURL=https%3A%2F%2Fsite%2Freset')).toBe(
       '/api/auth/reset-password/:token?callbackURL=:redacted'
     );
@@ -79,14 +82,13 @@ describe('events never keep an email address', () => {
 
   it('user events name people by id', async () => {
     await userEvents.createUserRegisterSuccessEvent({ target: ada });
-    await userEvents.createUserGetByIdSuccessEvent({ user: { id: 'admin' }, target: ada });
     await userEvents.createUserUpdateRequestedEvent({ user: ada, next: { email: 'new@example.test' } });
     await userEvents.createUserRegisterRequestedEvent({ email: 'ada@example.test' });
     await userEvents.createUserPasswordResetRequestRequestedEvent({ email: 'ada@example.test' });
     await userEvents.createUserResendVerificationSuccessEvent({ user: ada, userId: ada.id, email: ada.email });
     await userEvents.createUserDeleteRequestedEvent({ user: ada });
     await userEvents.createAdminDeleteUserSuccessEvent({ admin: { id: 'admin' }, target: ada });
-    expect(saved).toHaveLength(8);
+    expect(saved).toHaveLength(7);
     expect(everything()).not.toMatch(/@example\.test/);
     expect(saved[0]).toMatchObject({ targetId: 'user-1' });
     expect(saved[3].message).toMatch(/email#[0-9a-f]{12}/);

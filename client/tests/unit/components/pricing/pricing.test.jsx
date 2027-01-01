@@ -98,6 +98,8 @@ describe('PricingPlanCard', () => {
     expect(container.querySelector('[data-ticket-yearly]').textContent).toBe(`Billed ${price('REGULAR', 'YEAR')} a year: about four months free`);
     expect(container.querySelector('[data-ticket-monthly]').textContent).toBe(`or ${price('REGULAR', 'MONTH')} paid monthly`);
     expect(linkText(container)).toBe(`Start with ${PLANS.REGULAR.name}`);
+    // Carried through sign-up to the plan page after it (25 Dec 2026)
+    expect(container.querySelector('a').getAttribute('href')).toBe('/sign-up?plan=business');
   });
 
   // 29 Nov 2026, the user's wish
@@ -669,7 +671,7 @@ describe('PricingQuestions', () => {
   });
 });
 
-// A special offer the signed-in account was sent (JOBS.md job 22)
+// A special offer the signed-in account was sent (HISTORY.md job 22)
 describe('a special offer on the Pricing page', () => {
   const DEAL = { id: 'deal-1', percentOff: 25, endsAt: '2027-03-17T00:00:00.000Z', prices: FOUNDING.prices };
 

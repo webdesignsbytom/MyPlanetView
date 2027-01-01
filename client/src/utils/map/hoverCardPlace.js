@@ -1,5 +1,7 @@
 // Where a long press's postcard goes (HoverPreview, on a touch screen). Kept clear of the
 // screen's top and bottom edges by MARGIN, and of the fingertip by FINGER.
+import { clamp } from '../functions/numbers.js';
+
 export const MARGIN = 8;
 export const FINGER = 36;
 // The smallest the card is drawn when it fits neither above nor below the finger
@@ -19,7 +21,7 @@ export function fingerPlace(y, height, screenHeight) {
   if (height <= above) return { top: y - FINGER - height, scale: 1 };
   if (height <= below) return { top: y + FINGER, scale: 1 };
   const room = Math.max(above, below);
-  const scale = Math.min(1, Math.max(MIN_SCALE, room / height));
+  const scale = clamp(room / height, MIN_SCALE, 1);
   const shown = height * scale;
   const top = above >= below ? y - FINGER - shown : y + FINGER;
   return { top: Math.max(MARGIN, Math.min(top, screenHeight - MARGIN - shown)), scale };

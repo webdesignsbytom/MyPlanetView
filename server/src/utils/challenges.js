@@ -1,10 +1,12 @@
-// Friends challenges (docs/API.md, "Friends challenges"; docs/JOBS.md job 23): the measures,
+// Friends challenges (docs/API.md, "Friends challenges"; docs/history/HISTORY.md job 23): the measures,
 // the dates a challenge counts (or all time), where it stands, checking an input, the
 // leaderboard's order and medals, and "since you last looked". Pure. Days are UTC, both ends
 // included. What each measure counts from a map is utils/challengeCounts.js.
 import { sanitizeText } from './sanitize.js';
 import { isUuid, parseDateOnly } from './travelValidation.js';
 import { ONE_SHOT_BY_KEY, ONE_SHOT_LISTS } from './constants/oneShots.js';
+import { DAY_MS, HOUR_MS } from './time.js';
+import { toDateOnly } from './dates.js';
 
 // Counted from the map each person picked (utils/challengeCounts.js)
 export const MAP_MEASURES = Object.freeze([
@@ -65,12 +67,10 @@ export const targetMax = (measure) => TARGET_MAX[measure] ?? CHALLENGE_LIMITS.ta
 // days are uploaded late), then its results are fixed
 export const FINAL_COUNT_DAYS = 7;
 // A kept standing older than this is refreshed after someone's list of challenges loads
-export const STALE_STANDING_MS = 60 * 60 * 1000;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const STALE_STANDING_MS = HOUR_MS;
 
 /** "2027-01-31" for a Date at midnight UTC; null for none. */
-export const dayKey = (date) => (date ? new Date(date).toISOString().slice(0, 10) : null);
+export const dayKey = toDateOnly;
 
 /** All time: no dates. */
 export const isAllTime = (challenge) => !challenge.startsOn;

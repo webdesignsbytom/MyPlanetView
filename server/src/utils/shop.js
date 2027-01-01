@@ -1,4 +1,4 @@
-// The print shop (docs/API.md "The print shop", JOBS.md job 20): the prices, the checks on what
+// The print shop (docs/API.md "The print shop", HISTORY.md job 20): the prices, the checks on what
 // a buyer sends, and what Printful is sent. Pure, so tested on its own (tests/shop.test.js).
 //
 // The prices (11 Dec 2026, the user's decision: "prices are 35% profit", after Printful and
@@ -10,8 +10,8 @@ import { sanitizeText } from './sanitize.js';
 import { isUuid } from './travelValidation.js';
 import { shopProductFor, shopVariantFor } from './constants/shopProducts.js';
 import { SHOP_ADDRESS_LIMITS, isPostalCountry, isStateOf, needsState } from './shopAddresses.js';
-
-const MB = 1024 * 1024;
+import { MINUTE_MS } from './time.js';
+import { MB } from './sizes.js';
 
 export const SHOP_PROFIT_SHARE = 0.35;
 export const STRIPE_FEE = Object.freeze({ share: 0.0325, fixedPence: 20 });
@@ -39,7 +39,7 @@ export const SHOP_CLAIMS_DAYS = 60;
 // Sending a paid order to Printful: the daily retry gives up after this many tries (an admin
 // can still send it), and one try holds the order this long
 export const SHOP_SEND_TRIES = 5;
-export const SHOP_SEND_LOCK_MS = 2 * 60 * 1000;
+export const SHOP_SEND_LOCK_MS = 2 * MINUTE_MS;
 
 // What Printful's gift note may hold
 export const GIFT_SUBJECT = 'A gift for you';
@@ -313,11 +313,14 @@ export function orderItemName({ productKey, variantId, layout }) {
   return parts.join(', ');
 }
 
-/** An order as its buyer sees it (never Printful's cost, ids or errors) */
+/**
+ * An order as its buyer sees it (never Printful's cost, ids or errors). A draft paid by a bank
+ * debit, its money still on its way, is PENDING (docs/API.md "Late payments").
+ */
 export const shopOrderView = (row) => ({
   id: row.id,
   reference: shopReference(row.id),
-  status: row.status,
+  status: row.status === 'DRAFT' && row.paymentPendingAt ? 'PENDING' : row.status,
   productKey: row.productKey,
   variantId: row.variantId,
   name: orderItemName(row),

@@ -8,6 +8,7 @@ import useMediaQuery from '@/hooks/useMediaQuery';
 import useMapSettings from '@/hooks/useMapSettings';
 import PassportCover from './PassportCover';
 import PassportPhotoPage from './PassportPhotoPage';
+import PassportPetPage from './PassportPetPage';
 import PassportVisaPage from './PassportVisaPage';
 import PassportBackPage from './PassportBackPage';
 // Utils
@@ -84,8 +85,10 @@ const KEEPS_ITS_KEYS = 'input, select, textarea, [contenteditable="true"], [role
  * The leather is the owner's plan's, or the colour chosen for the cover (`map.passportColour`,
  * 26 Nov 2026: coverBoard), and so is the foil lettering (`map.passportLettering`, gold or
  * silver, 27 Nov 2026).
+ * The pets' pages follow the travellers' (1 Jan 2027, the user's wish: PassportPetPage);
+ * `petEdit` (`{ onEditPhoto, locked }`) is for the map's editors, as `travellerEdit`.
  */
-function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = null }) {
+function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = null, petEdit = null }) {
   const bookId = useId();
   // Two travellers a spread on a wide screen (a page each), one a page on a phone
   const wide = useMediaQuery('(min-width: 768px)');
@@ -326,6 +329,18 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
             {...(travellerEdit || {})}
           />
         );
+      case 'pets':
+        // This page's pets (1 Jan 2027), laid out and drawn to fit as the travellers' pages
+        return (
+          <PassportPetPage
+            pets={leaf.pets}
+            pageNumber={pageNumber}
+            headingId={headingId || headingFor(leaf)}
+            zoom={headingId ? 1 : (fit?.zooms[leaf.key] ?? 1)}
+            measureZoom={measureZoom}
+            {...(petEdit || {})}
+          />
+        );
       case 'visa':
         return (
           <PassportVisaPage
@@ -401,12 +416,12 @@ function PassportBook({ passport, onOpenPhoto, openAt = null, travellerEdit = nu
           swipeRef.current = null;
         }}
       >
-        {/* The travellers' pages at their natural height, hidden, for one layout pass (`pages`);
-            on a phone, each laid out for every zoom it might be drawn at too */}
+        {/* The travellers' and pets' pages at their natural height, hidden, for one layout pass
+            (`pages`); on a phone, each laid out for every zoom it might be drawn at too */}
         {measuring ? (
           <div ref={measureRef} aria-hidden='true' inert className='invisible absolute inset-x-0 top-0 grid content-start' data-measuring-leaves=''>
             {leaves.flatMap((leaf, i) =>
-              leaf.kind === 'travellers'
+              leaf.kind === 'travellers' || leaf.kind === 'pets'
                 ? [1, ...(wide ? [] : PAGE_ZOOM_STEPS)].map((step, s) => (
                     <div key={`${leaf.key}-${s}`} className={`grid ${leafFrame(i)}`} data-leaf-key={leaf.key} data-zoom-step={step}>
                       {renderLeaf(i, `${bookId}-measure-${leaf.key}-${s}`, step)}

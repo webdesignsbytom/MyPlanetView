@@ -3,11 +3,14 @@ import { describe, expect, it } from 'vitest';
 import {
   CRON_JOB_IDS,
   CRON_STALE_MS,
+  DATABASE_UNREACHABLE,
   cleanupProblems,
   cronAction,
   cronRunLevel,
   cronRunMessage,
+  cronRanKey,
   cronStatuses,
+  dailyJobsHealth,
   emailRunProblems,
 } from '../src/utils/cronRuns.js';
 
@@ -29,6 +32,12 @@ describe('the daily jobs', () => {
     ]);
     expect(cleanupProblems({}, { uploadsFailed: true })).toEqual(['Unused uploads: the clean-up failed']);
     expect(cleanupProblems(null)).toEqual([]);
+    // better-auth's counters (31 Dec 2026, the audit's DB-1)
+    expect(cleanupProblems({ expiredAuthRateLimits: null })).toEqual(['Sign-in rate-limit counters over a day old: not cleaned up']);
+  });
+
+  it('says in words when the database couldn’t be reached (31 Dec 2026, the audit’s LIVE-6)', () => {
+    expect(DATABASE_UNREACHABLE).toBe('The database couldn’t be reached, so nothing was cleaned up');
   });
 
   it('the emails’ problems and warnings', () => {
@@ -55,6 +64,9 @@ describe('the daily jobs', () => {
     expect(emailRunProblems({ trials: null, tripShare: done, onThisDay: done }).problems).toEqual(['Free trial reminders failed']);
     const quota = emailRunProblems({ trials: { sent: 0, quotaReached: true }, tripShare: done, onThisDay: done });
     expect(quota.problems[0]).toContain('quota');
+    // Cut short by their time limit (1 Jan 2027): the rest go tomorrow, a warning
+    const short = emailRunProblems({ trials: { sent: 4, complete: false, quotaReached: false }, tripShare: done, onThisDay: done });
+    expect(short).toEqual({ problems: [], warnings: [expect.stringContaining('Not everyone')] });
   });
 
   it('counts the special offers when they ran (17 Dec 2026)', () => {
@@ -90,5 +102,24 @@ describe('the daily jobs', () => {
     expect(never.every((job) => job.late && job.lastRunAt === null && job.level === null)).toBe(true);
     // Only words are kept from the metadata
     expect(cronStatuses([{ action: 'cron:emails', level: 'ERROR', createdAt: ago(1), metadata: { problems: ['x', 3, null] } }], NOW)[1].problems).toEqual(['x']);
+  });
+});
+
+// GET /health/daily-jobs (1 Jan 2027, the bug hunt: a daily job that didn't run at all told nobody)
+describe('the daily jobs’ health', () => {
+  it('notes each run under ran:<job>', () => {
+    expect(cronRanKey('emails')).toBe('ran:emails');
+  });
+
+  it('is ok only while both jobs have run in the last 26 hours', () => {
+    expect(dailyJobsHealth({ cleanup: ago(3), emails: ago(25) }, NOW)).toEqual({ ok: true, jobs: { cleanup: 'ok', emails: 'ok' } });
+    expect(dailyJobsHealth({ cleanup: ago(3), emails: NOW.getTime() - CRON_STALE_MS - 1 }, NOW)).toEqual({ ok: false, jobs: { cleanup: 'ok', emails: 'late' } });
+    expect(dailyJobsHealth({ cleanup: new Date(NOW.getTime() - CRON_STALE_MS), emails: ago(1) }, NOW).ok).toBe(true);
+  });
+
+  it('a job that never ran, or has a time that isn’t one, is late', () => {
+    expect(dailyJobsHealth({}, NOW)).toEqual({ ok: false, jobs: { cleanup: 'late', emails: 'late' } });
+    expect(dailyJobsHealth(undefined, NOW).ok).toBe(false);
+    expect(dailyJobsHealth({ cleanup: 'not a date', emails: ago(1) }, NOW).jobs).toEqual({ cleanup: 'late', emails: 'ok' });
   });
 });

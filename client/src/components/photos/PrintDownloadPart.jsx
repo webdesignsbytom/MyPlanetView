@@ -7,11 +7,10 @@ import InlineAlert from '@/components/common/InlineAlert';
 import ProgressBar from '@/components/common/ProgressBar';
 // Utils
 import { formatBytes } from '@/utils/photos/photoDownload';
+import { pluralCount, pluralWord } from '@/utils/functions/plural';
 
 // A finished zip names at most this many of the photos it left out
 const FAILED_NAMES_SHOWN = 5;
-
-const plural = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 
 /**
  * One zip of "Print or download" (PrintDownloadDialog): its button, then its progress
@@ -23,7 +22,7 @@ function PrintDownloadPart({ label, detail, run, result, disabled, onSave, onSto
       <div className='paper-aged grid gap-2 rounded-md border-2 border-dashed border-poster-brown/60 px-3 py-3'>
         <ProgressBar value={run.done} max={run.count} label={label} />
         <p className='text-sm'>
-          {run.done.toLocaleString('en-GB')} of {plural(run.count, 'photo')}
+          {run.done.toLocaleString('en-GB')} of {pluralCount(run.count, 'photo')}
           {run.bytes ? ` · ${formatBytes(run.bytes)}${run.totalBytes ? ` of ${formatBytes(run.totalBytes)}` : ''}` : ''}
         </p>
         <p className='text-xs opacity-80'>Keep this open until it’s saved.</p>
@@ -50,7 +49,7 @@ function PrintDownloadPart({ label, detail, run, result, disabled, onSave, onSto
         <InlineAlert tone='good'>
           Saved {result.fileName}.
           {failedNames.length
-            ? ` ${plural(failedNames.length, 'photo')} couldn’t be fetched and ${failedNames.length === 1 ? 'isn’t' : 'aren’t'} in it: ${failedNames
+            ? ` ${pluralCount(failedNames.length, 'photo')} couldn’t be fetched and ${pluralWord(failedNames.length, 'isn’t', 'aren’t')} in it: ${failedNames
                 .slice(0, FAILED_NAMES_SHOWN)
                 .join(', ')}${failedNames.length > FAILED_NAMES_SHOWN ? ` and ${failedNames.length - FAILED_NAMES_SHOWN} more` : ''}.`
             : ''}

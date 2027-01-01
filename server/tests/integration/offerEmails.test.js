@@ -12,7 +12,7 @@ afterAll(cleanUp);
 async function signUpWith(label, extra) {
   const email = testEmail(label);
   const agent = request.agent(app).set('Origin', ORIGIN);
-  const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label, ...extra });
+  const res = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name: label, ...extra });
   expect(res.status).toBe(200);
   const user = await prisma.user.update({ where: { email }, data: { emailVerified: true } });
   trackUser(user.id);
@@ -29,7 +29,7 @@ describe('special offers at sign-up', () => {
     const answer = await answerOf(user.id);
     expect(answer).toMatchObject({ offerEmails: true, offerEmailsVia: 'sign-up' });
     expect(answer.offerEmailsAt.getTime()).toBeGreaterThanOrEqual(before - 1000);
-    expect(data(await agent.get('/api/users/email-preferences'))).toEqual({ onThisDay: true, tripShare: true, offers: true });
+    expect(data(await agent.get('/api/users/email-preferences'))).toEqual({ onThisDay: true, tripShare: true, offers: true, addressBounced: false });
   });
 
   it('stay off, with no answer recorded, when it isn’t', async () => {

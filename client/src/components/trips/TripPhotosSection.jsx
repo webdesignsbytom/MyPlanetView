@@ -50,8 +50,9 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
   // A client-only page, so today can be read here
   const upcoming = useMemo(() => isUpcomingPlannedTrip(trip, todayString()), [trip]);
   const plannedTrip = usePlannedTripPlace(upcoming ? trip : null);
-  // The founding members' card only for the map's owner, never through a share link
-  const offerSlots = useGalleryOffers({ every: adEvery, slotKey: `trip:${trip.id}`, plannedTrip, isOwner: !shareCode && trip.role === 'OWNER' });
+  // Our own cards only for the map's owner, never through a share link
+  // Our own cards fill the gallery's box, half the row with photos beside it (docs/adverts/PLACEMENTS.md; 29 Dec 2026)
+  const offerSlots = useGalleryOffers({ every: adEvery, slotKey: `trip:${trip.id}`, plannedTrip, isOwner: !shareCode && trip.role === 'OWNER', mapId: trip.mapId, fill: true });
   const [uploading, setUploading] = useState(false);
   const [openId, setOpenId] = useState(null);
   const [playing, setPlaying] = useState(false);
@@ -103,6 +104,7 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
         onOpen={(photo) => setOpenId(photo.id)}
         onMove={canEdit && !shareCode ? (photoId, afterId) => photos.movePhoto(photoId, afterId, 'trip') : undefined}
         offerSlots={offerSlots}
+        slotKind='trip'
         emptyText='No photos from this trip yet.'
         // Edge to edge, no frame (20 Dec 2026, the user's wish), as a country's ticket's
         plain
@@ -131,7 +133,8 @@ function TripPhotosSection({ trip, canEdit, locked = false, shareCode, photosVer
         <PhotoViewer
           photoId={openId}
           photo={photos.photos.find((p) => p.id === openId) || null}
-          list={{ filters: source }}
+          // The gallery's advert slots go with it: our advert between its photos, at the same spots
+          list={{ filters: source, adverts: offerSlots }}
           shareCode={shareCode}
           canEdit={(canEdit || locked) && !shareCode}
           locked={locked}

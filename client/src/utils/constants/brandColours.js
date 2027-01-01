@@ -177,3 +177,22 @@ export const COMPARE_COLOURS = Object.freeze({
 export const SHOP_COLOURS = Object.freeze({
   paper: '#ffffff',
 });
+
+// The postage stamps drawn on a postcard's canvas (utils/postcards/postcardStamp.js; 25 Dec 2026,
+// the user: "replace any stamps on the site with these"), which can't read CSS: the deep shades a
+// stamp's field takes (utils/scrapbook/stampModel.js STAMP_TINTS, as index.css's light-mode
+// tokens and the scrapbook's), and its paper white, darkest ink and gold, as
+// styles/postageStamp.css's --note, --corner and --washi-mustard
+export const STAMP_COLOURS = Object.freeze({
+  fields: Object.freeze({
+    'rose-deep': '#a94a63',
+    'leaf-deep': '#4f7a4d',
+    'atlas-night': '#04295b',
+    'atlas-red-top': '#742015',
+    'poster-gold-dark': '#665426',
+    'atlas-ring': '#b57238',
+  }),
+  note: '#fffdf7',
+  corner: '#1f1c1a',
+  gold: '#ecc764',
+});

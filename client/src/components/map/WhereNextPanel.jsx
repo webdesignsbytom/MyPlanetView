@@ -10,10 +10,8 @@ import PassportLink from './PassportLink';
 import MonthLinks from '@/components/months/MonthLinks';
 // Hooks
 import useCountryGuides from '@/hooks/useCountryGuides';
-// Constants
-import { countryPagePath } from '@/utils/constants/routes';
 // Utils
-import { COUNTRY_PAGES } from '@/utils/countries/countryPages';
+import { COUNTRY_PAGES, countryPagePath } from '@/utils/countries/countryPages';
 import { MONTH_NAMES, MONTH_SHORT } from '@/utils/countries/countryContent';
 import { MONTH_TONES } from '@/utils/countries/monthTones';
 import { whereNext } from '@/utils/countries/whereNext';

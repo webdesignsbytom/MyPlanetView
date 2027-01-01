@@ -1,8 +1,7 @@
 // The home page's pictures of the site (21 Dec 2026, the user's wish: "lots of images to show off
 // features easily to people"): screenshots of the site, each cropped to 3:2 from its middle, as
-// the home page's sections show them (components/home/HomeShots.jsx). The first ones are mock mode
-// at 1200 × 800, twice the pixels, the demo couple's map, the "Mock mode" tab and the map's notes
-// hidden; they're stand-ins until the showcase account's photos (docs/design/SITE-PICTURES.md).
+// the home page's sections show them (components/home/HomeShots.jsx). The first ones are the demo
+// couple's map at 1200 × 800, twice the pixels, the map's notes hidden; they're stand-ins until the showcase account's photos (docs/design/SITE-PICTURES.md).
 // One PNG per name below, named as it is:
 //   album       the photo album               country     France's ticket
 //   share       the share dialog              slideshow   the whole map's slideshow

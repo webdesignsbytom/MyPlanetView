@@ -6,11 +6,13 @@ import MapSwitcher from '@/components/map/MapSwitcher';
 import MapSwitcherItem from '@/components/map/MapSwitcherItem';
 import NewMapForm from '@/components/map/NewMapForm';
 import { createMap } from '@/api/travelApi';
+import { getMyTripOffers } from '@/api/tripOffersApi';
 import { forgetMapLists, myMaps, sharedTrips } from '@/utils/map/mapListCache';
 import { SiteLookContext } from '@/components/site/siteLook';
 import { withProviders } from './helpers';
 
 vi.mock('@/api/travelApi', () => ({ createMap: vi.fn() }));
+vi.mock('@/api/tripOffersApi', () => ({ getMyTripOffers: vi.fn() }));
 vi.mock('@/utils/map/mapListCache', () => ({
   forgetMapLists: vi.fn(),
   myMaps: { peek: vi.fn(), load: vi.fn() },
@@ -66,6 +68,28 @@ beforeEach(() => {
   sharedTrips.peek.mockReturnValue(null);
   myMaps.load.mockResolvedValue(MAPS);
   sharedTrips.load.mockResolvedValue([{ id: 't1', title: 'Stag do', mapName: 'Tom’s map' }]);
+  getMyTripOffers.mockResolvedValue({ offers: [] });
+});
+
+// Trips people sent you (docs/API.md "Sending a trip"; 25 Dec 2026)
+describe('MapSwitcher: sent to you', () => {
+  it('lists each trip waiting for you, linking to its page; none, no section', async () => {
+    getMyTripOffers.mockResolvedValue({ offers: [{ id: 'o1', from: 'Alex Morgan', trip: { title: 'Spain at Easter' } }] });
+    const { onClose, where } = open();
+    await waitFor(() => expect(document.querySelector('[data-sent-to-you]')).toBeTruthy());
+    const link = document.querySelector('[data-sent-to-you-trip]');
+    expect(link.textContent).toBe('Spain at EasterFrom Alex Morgan: save it to your map');
+    fireEvent.click(link);
+    expect(where()).toBe('/sent-trip/o1');
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('shows no section when nothing is waiting, or the list fails', async () => {
+    getMyTripOffers.mockRejectedValue(new Error('offline'));
+    open();
+    await waitFor(() => expect(myMaps.load).toHaveBeenCalled());
+    expect(document.querySelector('[data-sent-to-you]')).toBeNull();
+  });
 });
 
 describe('MapSwitcherItem', () => {

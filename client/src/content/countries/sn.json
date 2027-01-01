@@ -1,14 +1,14 @@
 {
   "code": "SN",
   "slug": "senegal",
-  "status": "draft",
-  "lastChecked": null,
-  "stamp": ["Dalal ak jàmm", "Senegaal", "Teranga"],
+  "status": "checked",
+  "lastChecked": "2026-12-28",
+  "stamp": ["Salaam aleekum", "Senegaal", "Teranga"],
   "summary": "Dakar's music and markets, the island of Gorée, old Saint-Louis and the Saloum's mangroves.",
   "overview": [
-    "Senegal is the westernmost country of mainland Africa, and one of the easiest in West Africa to travel in. Dakar, spread over a peninsula pushing into the Atlantic, is a big, busy city of markets, surf beaches, fish grilled by the shore and live music, above all mbalax, the drum-driven pop made famous by Youssou N'Dour. A short ferry ride away, the car-free island of Gorée has quiet lanes of colonial houses and the House of Slaves, a memorial to the Atlantic slave trade. North-east of the city, salt collectors work the Lac Rose, which can look pink in the dry season.",
-    "Up the coast, Saint-Louis, the old colonial capital, sits on an island in the mouth of the Senegal River, joined to the mainland by the iron Faidherbe Bridge; nearby, the Djoudj sanctuary fills with pelicans and flamingos in winter. South of Dakar, the beaches of the Petite Côte lead to the Sine-Saloum delta, a maze of mangroves, creeks and islands built up from shells. The far south, Casamance, is greener, with Jola villages among the rice fields and the beaches of Cap Skirring.",
-    "Sept-places, old seven-seat estate cars, and minibuses run between the towns, and boats link Dakar with Ziguinchor in Casamance. Senegalese take pride in teranga, their word for hospitality. Some governments advise against travel to rural parts of Casamance near the borders, so check your own government's current advice."
+    "Senegal is the westernmost country of mainland Africa. Dakar, spread over a peninsula pushing into the Atlantic, is a big, busy city of markets, surf beaches, fish grilled by the shore and live music, above all mbalax, the drum-driven pop made famous by Youssou N'Dour. A short ferry ride away, the car-free island of Gorée, a World Heritage Site, has the House of Slaves, a memorial to the Atlantic slave trade. North-east of the city, salt collectors work the Lac Rose, which can look pink in the dry season.",
+    "Up the coast, Saint-Louis, the old colonial capital, sits on an island in the mouth of the Senegal River, joined to the mainland by the metal Faidherbe Bridge; nearby, the Djoudj sanctuary fills with pelicans and flamingos in winter. South of Dakar, the beaches of the Petite Côte lead to the Sine-Saloum delta, a maze of mangroves, creeks and islands, with ancient mounds of shells. The far south, Casamance, is greener, with Jola villages among the rice fields and the beaches of Cap Skirring.",
+    "Sept-places, seven-seat estate cars, and minibuses run between the towns, and boats link Dakar with Ziguinchor in Casamance. Senegalese take pride in teranga, their word for hospitality."
   ],
   "whenToGo": {
     "months": ["best", "best", "best", "best", "best", "good", "good", "avoid", "avoid", "good", "best", "best"],
@@ -16,7 +16,7 @@
       {
         "name": "Cool dry season",
         "months": [11, 12, 1, 2],
-        "text": "Sunny and breezy on the coast, about 25°C by day in Dakar, with cool evenings. The birds are in at Djoudj, and inland the harmattan brings dusty haze."
+        "text": "Sunny and breezy on the coast, about 25–30°C by day in Dakar, with cool evenings. The birds are in at Djoudj, and inland the harmattan brings dusty haze."
       },
       {
         "name": "Hot dry season",
@@ -26,77 +26,76 @@
       {
         "name": "Rainy season",
         "months": [7, 8, 9, 10],
-        "text": "Hot, humid and green, with heavy storms, most of all in August and September, when Dakar's streets flood and unsurfaced roads become hard going. Many beach hotels in Casamance close. The rains taper off in October."
+        "text": "Hot and humid, with heavy storms, most of all in August and September. The rains taper off in October."
       }
     ],
-    "weather": "A dry season of about eight months and a rainy season from about July to October. The Atlantic keeps the coast mild: Dakar is around 25°C by day from December to March and about 31°C in the wet months. Inland it's much hotter, especially before the rains. Rainfall rises from north to south: Saint-Louis gets about 300 mm a year, Dakar about 450 mm, and Ziguinchor in Casamance more than 1,000 mm.",
+    "weather": "A dry season of about eight months and a rainy season from about July to October. The Atlantic keeps the coast mild: Dakar is around 25–28°C by day from December to May and about 30–31°C in the wet months. Inland it's much hotter, especially before the rains. Rainfall rises from north to south: Saint-Louis gets about 300 mm a year, Dakar about 400 mm, and Ziguinchor in Casamance more than 1,000 mm.",
     "festivals": [
       {
         "name": "Ramadan and Korité",
         "place": "Across Senegal",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "Most Senegalese fast, and the city sounds change: quiet days, then a rush home to break the fast (ndogou) with dates, sweet coffee and bread. Korité, as Eid al-Fitr is called here, is a day of prayers, new clothes and asking forgiveness of friends and family."
+        "text": "Korité, as Eid al-Fitr is called here, is a national holiday of three days, with new clothes and gifts."
       },
       {
         "name": "Independence Day",
         "place": "Dakar and across Senegal",
         "when": "4 April",
         "months": [4],
-        "text": "A public holiday marking independence in 1960, with a big parade in Dakar."
+        "text": "A public holiday marking independence in 1960."
       },
       {
         "name": "Tabaski",
         "place": "Across Senegal",
         "when": "About ten weeks after Ramadan ends: in 2027, in May",
         "months": [5],
-        "text": "Eid al-Adha, the biggest feast of the year. Rams fill every roadside for weeks before, Dakar empties as people go home to their villages, and families dress in their finest for the day."
+        "text": "Eid al-Adha, widely celebrated: families who can afford it sacrifice a ram, and people dress in their finest for the prayers."
       },
       {
         "name": "Saint-Louis Jazz Festival",
         "place": "Saint-Louis",
         "when": "Usually in May or early June",
         "months": [5, 6],
-        "text": "Several days of jazz and African music on stages around the island's old squares and in its clubs."
+        "text": "About a week of jazz, with events all over town."
       },
       {
         "name": "Grand Magal of Touba",
         "place": "Touba",
         "when": "On 18 Safar of the Islamic calendar, so about 11 days earlier each year: in 2027, in late July",
         "months": [7],
-        "text": "Millions of followers of the Mouride brotherhood travel to their holy city to mark the day their founder, Cheikh Amadou Bamba, was sent into exile in 1895. Roads to Touba are packed for days."
+        "text": "Millions of followers of the Mouride brotherhood travel to their holy city to mark the day their founder, Cheikh Amadou Bamba, was sent into exile in 1895. Roads to Touba jam with traffic as the crowds arrive."
       }
     ],
     "regions": [
       {
         "name": "Casamance",
-        "text": "South of The Gambia: wetter, greener and more tropical than the north, with forest, mangroves and rice fields. Best from about November to May; the rains are heavy from July to October, when many hotels at Cap Skirring close."
+        "text": "South of The Gambia: wetter, greener and more tropical than the north, with forest, mangroves and rice fields. Best from about November to May; the rains are heavy from July to October."
       },
       {
         "name": "The east: Niokolo-Koba and Kédougou",
-        "text": "Savannah, forest and the hills of the Bassari country near the border with Guinea. Very hot in April and May; December to March is the time for the national park, and the waterfalls run in the rains."
+        "text": "Savannah, forest and the hills of the Bassari country near the border with Guinea. Very hot in April and May."
       }
     ]
   },
   "culture": {
-    "greetings": "Every meeting starts with greetings, in Wolof \"Salaam aleekum\", answered \"Maleekum salaam\", then \"Na nga def?\" (how are you?) and questions about the family. People often ask your family name, and may give you a Senegalese one. Handshakes are light and sometimes long; some Muslim men and women don't shake hands with the other sex.",
+    "greetings": "Every meeting starts with greetings, in Wolof \"Salaam aleekum\", answered \"Maleekum salaam\", then \"Na nga def?\" (how are you?) and questions about the family. People shake hands in greeting; some Muslim men and women don't shake hands with the other sex.",
     "etiquette": [
-      "Lunch is often eaten from one big shared bowl: eat from the part in front of you, with your right hand or a spoon, and let your host push the best pieces of fish your way.",
+      "Lunch is often eaten from one big shared bowl, by hand or with a spoon.",
       "Bargain in markets such as Dakar's Sandaga and HLM, and settle a taxi fare before getting in.",
-      "In villages and markets, ask before taking pictures; some people will ask for a little money in return, and a no should be respected.",
-      "Touba is a holy city: smoking and alcohol aren't allowed there, and women should cover their hair.",
-      "Wrestling (laamb) is the national passion: a big Sunday bout in Dakar, with drummers and charms, is worth seeing."
+      "Touba is the holy city of the Mourides, and alcohol and tobacco are forbidden there.",
+      "Wrestling (laamb) is the national passion, and wrestlers come to the arena with griots singing their praises."
     ],
-    "tipping": "Not a strong habit locally, but welcome: round up in taxis, leave about 5–10% in restaurants for visitors, and tip guides, drivers and boatmen at the end of a trip.",
-    "dress": "Light cotton for the heat. In towns, villages and mosques, cover shoulders and knees; swimwear is for the beach and the pool. Senegalese dress well, and on Fridays and feast days men and women wear the grand boubou, a long, flowing robe in bright cloth.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Light cotton for the heat. Cover your knees, and avoid tank tops where you can, though the bigger towns accept them. Men and women wear the grand boubou, a long, flowing robe, on religious and ceremonial occasions.",
     "food": [
       {
         "name": "Thiéboudienne",
-        "text": "The national dish, ceebu jën in Wolof: fish stuffed with parsley and garlic, cooked with vegetables in tomato sauce, and broken rice that soaks up the stock. The crisp rice from the bottom of the pot is the best part."
+        "text": "The national dish, ceebu jën in Wolof: fish marinated with parsley and garlic, cooked with vegetables in tomato sauce, and broken rice cooked in the same pot."
       },
       {
         "name": "Yassa",
-        "text": "Chicken or fish marinated in lemon juice and mustard with a mountain of onions, cooked down until soft and served over rice. A dish from Casamance."
+        "text": "Chicken or fish marinated in lemon juice and mustard with a mountain of onions, cooked down until soft and served over rice. Common in Casamance, and now popular across West Africa."
       },
       {
         "name": "Mafé",
@@ -104,24 +103,24 @@
       },
       {
         "name": "Dibi",
-        "text": "Lamb grilled over charcoal at dibiteries, served on paper with raw onion, mustard and bread."
+        "text": "Lamb grilled over a fire at dibiteries, served with onions, mustard and bread."
       },
       {
         "name": "Thiakry",
-        "text": "A sweet dessert of millet grains stirred into sweetened curd or yoghurt, often with nutmeg or vanilla, eaten cold."
+        "text": "A sweet dessert of millet grains stirred into milk or yoghurt, often with nutmeg."
       },
       {
         "name": "Café Touba",
-        "text": "Coffee roasted with grains of Selim, a peppery spice, and brewed sweet. Linked to the Mouride brotherhood, it's sold in small cups from street stands all day."
+        "text": "Coffee roasted with grains of Selim, a peppery spice. Traditionally drunk by the Mouride brotherhood, and named after their holy city."
       }
     ],
     "phrases": {
       "language": "Wolof",
-      "intro": "Wolof is spoken by most Senegalese, whatever their first language. French is used in offices, hotels and on signs, and English in some tourist areas.",
+      "intro": "Wolof is spoken by most Senegalese, whatever their first language. French is learnt in school and used in business, and some merchants speak English.",
       "items": [
         { "phrase": "Salaam aleekum", "say": "sa-LAAM a-LAY-kum", "meaning": "Hello (\"peace be upon you\")" },
         { "phrase": "Na nga def?", "say": "nan-ga DEF", "meaning": "How are you?" },
-        { "phrase": "Maa ngi fi rekk", "say": "MAAN-gee fee REK", "meaning": "I'm fine (\"I'm just here\")" },
+        { "phrase": "Maa ngi fi rekk", "say": "MAAN-gee fee REK", "meaning": "I'm fine" },
         { "phrase": "Jërëjëf", "say": "JEH-reh-jef", "meaning": "Thank you" },
         { "phrase": "Ñaata la?", "say": "NYAA-ta la", "meaning": "How much is it?" },
         { "phrase": "Waaw / Déedéet", "say": "WOW / DAY-dayt", "meaning": "Yes / No" },

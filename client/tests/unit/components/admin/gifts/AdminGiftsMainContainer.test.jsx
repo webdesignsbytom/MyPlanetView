@@ -48,7 +48,7 @@ describe('GiftAdminItem', () => {
     const { container } = render(<GiftAdminItem gift={GIFT} />);
     const text = container.textContent;
     expect(text).toContain('GFT2-AD3M-N4QR');
-    expect(text).toContain('A year of Business, £49');
+    expect(text).toContain('A year of Business, £49.00');
     expect(text).toContain('Redeemed');
     expect(text).toContain('Bea (bea@example.test), for Gran');
     expect(text).toContain('Pat (pat@example.test), 2 Nov 2026, 09:00 UTC; the plan runs until 2 Nov 2027, 09:00 UTC');

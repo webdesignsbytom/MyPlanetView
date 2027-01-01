@@ -1,8 +1,9 @@
 // Which of an owner's maps run on their plan, which on Economy, and which are locked
 // (docs/API.md, "Map limits"). Pure, like access.js.
 //
-// Every account owns FREE_MAPS maps without paying (19 Nov 2026, the user's wish; it was 1):
-// its main map on its plan (INCLUDED_MAPS), and FREE_ECONOMY_MAPS more on Economy's limits.
+// Every account owns FREE_MAPS maps without paying (19 Nov 2026, the user's wish; it was 1),
+// all on its plan (INCLUDED_MAPS; 25 Dec 2026, the user's wish: it was the main map only, and
+// FREE_ECONOMY_MAPS more on Economy's limits, now 0, so the ECONOMY tier never comes up).
 // Each extra map paid for, or given free with a complimentary membership (3 Dec 2026), is one
 // more map on the plan. An owner's maps are:
 // - on the plan (`PLAN`): the default map, always; any in a transfer's grace period

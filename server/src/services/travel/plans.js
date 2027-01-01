@@ -5,8 +5,7 @@ import { effectivePlan, extraMapsGiven, extraMapsPaid } from '../../utils/plans.
 import { MAP_TIERS, mapSlots } from '../../utils/mapSlots.js';
 import { TRANSFER_GRACE_DAYS, VIDEO_MAX_SECONDS, planOf } from '../../utils/constants/plans.js';
 import { VIDEO_CONTENT_TYPES, VIDEO_MAX_BYTES } from '../../utils/constants/mediaConstants.js';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+import { DAY_MS } from '../../utils/time.js';
 
 /**
  * `{ plan, source, grant, subscription, grants, extraMapsPaid, extraMapsGiven, maps, slots }`

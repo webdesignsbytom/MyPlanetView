@@ -53,6 +53,29 @@ describe('the owner transfers a map', () => {
     expect((await dad.agent.post(`/api/maps/${family.id}/transfer`).send({ userId: dad.user.id })).status).toBe(403);
   });
 
+  // The bug hunt (1 Jan 2027): the old owner's choice stayed with the map, so once its grace was
+  // over it took a place on the new owner's plan and one of their own maps locked instead
+  it('drops the old owner’s choice to keep it on their plan: after the grace it waits behind the new owner’s own maps', async () => {
+    const sam = await signUp('Sam');
+    const alex = await signUp('Alex');
+    await givePlan(sam.user.id, { plan: 'REGULAR', extraMaps: 1 });
+    const family = data(await sam.agent.post('/api/maps').send(NEW_MAP)).map;
+    expect(data(await sam.agent.post(`/api/maps/${family.id}/upgrade`)).map.upgraded).toBe(true);
+    await sam.agent.post(`/api/maps/${family.id}/members`).send({ email: alex.email, role: 'EDITOR' });
+    // Alex's three free maps are all in use
+    for (let i = 0; i < 2; i++) expect((await alex.agent.post('/api/maps').send(NEW_MAP)).status).toBe(201);
+
+    expect((await sam.agent.post(`/api/maps/${family.id}/transfer`).send({ userId: alex.user.id })).status).toBe(200);
+    expect(await prisma.travelMap.findUnique({ where: { id: family.id }, select: { upgradedAt: true } })).toEqual({ upgradedAt: null });
+    expect(data(await alex.agent.get(`/api/maps/${family.id}`)).map).toMatchObject({ upgraded: false, locked: false });
+
+    // The grace over, the map handed over is the one that locks, never one of Alex's own
+    await prisma.travelMap.update({ where: { id: family.id }, data: { graceUntil: new Date(Date.now() - DAY) } });
+    const alexsMaps = data(await alex.agent.get('/api/maps')).maps.filter((m) => m.role === 'OWNER');
+    expect(alexsMaps.find((m) => m.id === family.id).locked).toBe(true);
+    expect(alexsMaps.filter((m) => m.id !== family.id).map((m) => m.locked)).toEqual([false, false, false]);
+  });
+
   it('no grace when the new owner has a free slot; leaving the map, or the default map, works too', async () => {
     const owner = await signUp('Giver');
     const taker = await signUp('Taker');
@@ -116,12 +139,18 @@ describe('an admin transfers a map', () => {
     expect((await move({ mapId: map.id, toEmail: gone.email })).status).toBe(400);
     expect((await move({ mapId: '00000000-0000-4000-8000-000000000000', toEmail: heir.email })).status).toBe(404);
     // The admin rules (19 Nov 2026, the audit): never to an unverified account or the admin's
-    // own, and a developer's map only by a developer
+    // own, and a staff member's map (a developer's, and since 31 Dec 2026 another admin's) only
+    // by a developer
     expect((await move({ mapId: map.id, toEmail: unverified.email })).status).toBe(400);
     expect((await move({ mapId: map.id, toEmail: admin.email })).status).toBe(403);
     await prisma.user.update({ where: { id: gone.user.id }, data: { role: 'DEVELOPER' } });
     expect((await move({ mapId: map.id, toEmail: heir.email })).status).toBe(403);
+    await prisma.user.update({ where: { id: gone.user.id }, data: { role: 'ADMIN' } });
+    const adminsMap = await move({ mapId: map.id, toEmail: heir.email });
+    expect(adminsMap.status).toBe(403);
+    expect(adminsMap.body.message).toBe('Only a developer can manage admin accounts.');
     await prisma.user.update({ where: { id: gone.user.id }, data: { role: 'USER' } });
+    expect((await prisma.travelMap.findUniqueOrThrow({ where: { id: map.id } })).ownerId).toBe(gone.user.id);
 
     const res = await move({ mapId: map.id, toEmail: heir.email.toUpperCase(), keepOldOwnerAsEditor: true });
     expect(res.status).toBe(200);

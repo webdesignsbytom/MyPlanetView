@@ -190,6 +190,11 @@ describe('sanitize: sanitizeText, sanitizeEmail, clampInt, coerceBoolean', () =>
     for (const value of [null, undefined, '', '   ', '<i></i>']) expect(sanitizeText(value)).toBeNull();
   });
 
+  it('takes only text or a number: an object, a list, true or false is no text, never "[object Object]"', () => {
+    for (const value of [{}, { a: 1 }, ['a', { b: 1 }], [], true, false, Infinity, NaN, () => 'x']) expect(sanitizeText(value)).toBeNull();
+    expect(sanitizeEmail({ email: 'ada@example.test' })).toBeNull();
+  });
+
   it('lower-cases a cleaned email field', () => {
     expect(sanitizeEmail(' Ada@Example.TEST ')).toBe('ada@example.test');
     expect(sanitizeEmail('')).toBeNull();

@@ -40,15 +40,18 @@ const PASSPORT = 'absolute bottom-[1%] left-[8%] block h-auto w-[16.5%] -rotate-
  * these country stamps and the little stamps") the United States' country stamp from the map's
  * loading screen is on the country map's print, the United States', in "Air mail"'s place, and
  * "Air mail" in the site's name's, which went; since 23 Dec 2026 (the user's wish) France's, Paris,
- * in "Questions answered"'s place in the middle. Decorative, inside the hero's hidden prints.
+ * in "Questions answered"'s place in the middle. Since 25 Dec 2026 (the user's wish: "too many red
+ * badges on the faq page, switch up the colours to unique ones") each stamp its own ink: Air mail
+ * blue, Paris the one red (deep), San Francisco orange, Travel guide brown, Passport control green.
+ * Decorative, inside the hero's hidden prints.
  */
 function FaqPostmarks() {
   return (
     <>
       <Postmark id='faq-postmark-air' top='AIR' bottom='MAIL' className={`postmark-blue ${AIR_MAIL}`} data-faq-postmark='air' />
-      <CountryStamp id='faq-hero-stamp-us' code='US' ink='deep' rotate={10} className={USA_STAMP} data-faq-stamp='US' />
+      <CountryStamp id='faq-hero-stamp-us' code='US' ink='orange' rotate={10} className={USA_STAMP} data-faq-stamp='US' />
       <CountryStamp id='faq-hero-stamp-fr' code='FR' ink='deep' rotate={-6} className={FRANCE_STAMP} data-faq-stamp='FR' />
-      <Postmark id='faq-postmark' top='TRAVEL' bottom='GUIDE' middle='globe' waves className={`postmark-red ${GUIDE}`} data-faq-postmark='guide' />
+      <Postmark id='faq-postmark' top='TRAVEL' bottom='GUIDE' middle='globe' waves className={`postmark-brown ${GUIDE}`} data-faq-postmark='guide' />
       <Postmark id='faq-postmark-passport' top='PASSPORT' bottom='CONTROL' middle='ship' waves className={`postmark-green ${PASSPORT}`} data-faq-postmark='passport' />
     </>
   );

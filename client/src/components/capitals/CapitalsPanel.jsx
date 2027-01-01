@@ -42,7 +42,7 @@ function CapitalsPanel({ tickedKeys = [], mapId = null, locked = false, onShowCo
   return (
     <MapPanel title='Capital cities' roomy onClose={onClose}>
       <div className='grid gap-4' data-capitals-panel>
-        <p className='text-sm' data-capitals-count={counts.un}>
+        <p className='text-sm' data-capitals-count={counts.capitals}>
           <span className='font-semibold'>{capitalCountWords(counts)}</span>
           {onToggle ? '. Tick the ones you’ve been to.' : '.'}
         </p>

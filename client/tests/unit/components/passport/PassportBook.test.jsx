@@ -550,6 +550,27 @@ describe('PassportBook', () => {
     expect([...container.querySelectorAll('[data-book-serial]')].find(notCopy).textContent).toMatch(/^\d{9}$/);
   });
 
+  // 1 Jan 2027, the user's wish: "Add a pet to the passport"
+  it('has the pets’ pages after the travellers’, where an editor adds a pet’s photo', () => {
+    const onEditPhoto = vi.fn();
+    const rex = { id: 'pet-rex', name: 'Rex', animal: 'DOG', breed: null, issuedOn: '2027-01-01', photo: null };
+    const { container } = open({ passport: { ...PASSPORT, pets: [rex] }, petEdit: { onEditPhoto, locked: false } });
+    expect([...pageList().querySelectorAll('option')].map((o) => o.textContent)).toEqual([
+      '1. Cover',
+      '2. Charlie Reid and Alex Byrne',
+      '3. Rex',
+      '4. Italy',
+      '5. France',
+      '6. Totals',
+    ]);
+    fireEvent.change(pageList(), { target: { value: '2' } });
+    expect(status()).toBe('Page 3 of 6: Rex');
+    const page = [...container.querySelectorAll('[data-passport-pet="pet-rex"]')].find(notCopy);
+    expect(page.querySelector('[data-pet-animal]').textContent).toBe('Dog');
+    fireEvent.click(page.querySelector('[data-portrait-camera]'));
+    expect(onEditPhoto).toHaveBeenCalledWith(rex);
+  });
+
   // 24 Nov 2026, the user's wish: a stamp opens its photo; nobody picks it here
   it('opens a stamp’s photo, and offers none to choose', () => {
     const { onOpenPhoto } = open();

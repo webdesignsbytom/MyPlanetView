@@ -6,6 +6,7 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import { countryOptionsFor } from '@/utils/map/countries';
 import { chosenPlace } from '@/utils/scan/photoScan';
 import { count, countryLine, folderName } from '@/utils/scan/scanWords';
+import { pluralWord } from '@/utils/functions/plural';
 
 const NOT_SURE = 'Not sure: leave them out';
 
@@ -26,7 +27,7 @@ function ScanUnplacedCard({ folders, places, splitUk, onChoose, canGoOn = true, 
   return (
     <div className='grid gap-4' data-scan-unplaced>
       <p>
-        {total === 1 ? 'This photo doesn’t' : `These ${count(total, 'photo')} don’t`} say where {total === 1 ? 'it was' : 'they were'} taken.
+        {total === 1 ? 'This photo doesn’t' : `These ${count(total, 'photo')} don’t`} say where {pluralWord(total, 'it was', 'they were')} taken.
         Choose the country each folder’s photos are from and they’re added with the rest: the country goes on your map from the day
         of its first photo, and the photos can be uploaded to it.
       </p>

@@ -1,14 +1,14 @@
 {
   "code": "AS",
   "slug": "american-samoa",
-  "status": "draft",
-  "lastChecked": null,
-  "stamp": ["Tālofa", "Amerika Sāmoa", "Susū mai"],
+  "status": "checked",
+  "lastChecked": "2026-12-28",
+  "stamp": ["Tālofa", "Amerika Sāmoa"],
   "summary": "US-run Samoan islands with a rainforest national park, a deep harbour and quiet Sundays.",
   "overview": [
-    "American Samoa is the eastern end of the Samoan chain, a US territory since 1900 where Samoan custom still runs daily life. Tutuila, the main island, wraps around Pago Pago Harbor, a long, deep inlet ringed by steep green ridges and by Mount Pioa, nicknamed the Rainmaker for the cloud that sits on its summit. A tuna cannery on the waterfront is the territory's biggest private employer.",
-    "The National Park of American Samoa covers rainforest and reef on Tutuila and on the Manu'a Islands, about 100 km to the east. On Tutuila, a ridge trail climbs Mount 'Alava above the harbour, and a short walk on the north coast ends opposite Pola Island, a sea stack where frigatebirds and boobies nest. In Manu'a, Ofu has a long white beach and a clear lagoon with hardly anyone on it; getting there takes a small plane or a boat, and services are few and often change.",
-    "Aiga buses, brightly painted and privately run, follow Tutuila's coast road during the day and stop wherever you wave them down; they rarely run in the evening or on Sundays. Most land belongs to extended families under their matai (chiefs), so ask before you walk onto a beach or swim near a village, and expect a small custom fee in some places."
+    "American Samoa is the eastern end of the Samoan chain, a US territory since 1900 where Samoan custom still runs daily life. Tutuila, the main island, wraps around Pago Pago Harbor, a long, deep inlet ringed by steep green ridges and by Mount Pioa, nicknamed the Rainmaker, which helps give the harbour some of the heaviest rain of any in the world. A tuna cannery on the waterfront is the territory's biggest private employer.",
+    "The National Park of American Samoa covers rainforest and reef on Tutuila and on the Manu'a Islands, about 110 km to the east. On Tutuila, a ridge trail climbs Mount 'Alava above the harbour, and a short walk on the north coast ends opposite Pola Island, a sea stack where red-footed boobies nest. In Manu'a, Ofu has To'aga Beach on its south side; getting there means a flight to Ta'u and a local boat, or the weekly government boat from Pago Pago.",
+    "Aiga (\"family\") buses run often, though to no timetable, from the market in Fagatogo, next to Pago Pago. Most land belongs to extended families under their matai (chiefs), so ask before you walk onto a beach or swim near a village."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "good", "good", "best", "best", "best", "best", "good", "good", "good"],
@@ -16,89 +16,73 @@
       {
         "name": "Wet season",
         "months": [11, 12, 1, 2, 3, 4],
-        "text": "Hot and sticky, around 30°C by day, with heavy downpours most days and the highest chance of a tropical cyclone from about December to March. Squalls tend to pass quickly, leaving sunny spells, but trails turn slippery and the sea along the north coast can be rough."
+        "text": "Hot and sticky, around 30°C by day, with heavy downpours most days and the highest chance of a tropical cyclone from about December to March."
       },
       {
         "name": "Dry season",
         "months": [5, 6, 7, 8, 9, 10],
-        "text": "South-east trade winds bring lower humidity and more settled days, though Tutuila's mountains still catch frequent showers. June to September is the most comfortable stretch for ridge walks, snorkelling and the trip out to Manu'a."
+        "text": "South-east trade winds blow steadily and ease the heat, though Tutuila's mountains still catch frequent showers. June to September is the most comfortable stretch for ridge walks, snorkelling and the trip out to Manu'a."
       }
     ],
-    "weather": "At about 14° south of the equator, American Samoa never really cools off: daytime highs are 29–31°C and nights rarely drop below 23°C. Rain is heavy by any standard: the airport gets around 3,000 mm a year, and the harbour beneath the Rainmaker gets a good deal more. The wettest months run from about December to March, when tropical cyclones are possible; June to September is drier and breezier.",
+    "weather": "American Samoa never really cools off: daytime highs are 29–31°C and nights stay around 25°C. Rain is heavy by any standard: Pago Pago gets about 3,250 mm a year, among the most of any harbour in the world. The wettest months run from about December to March, when tropical cyclones are possible; June to September is drier and breezier.",
     "festivals": [
       {
         "name": "Flag Day",
         "place": "Around Pago Pago Harbor, Tutuila",
         "when": "17 April",
         "months": [4],
-        "text": "The territory's biggest celebration, marking the raising of the US flag on Tutuila in 1900. Days of dancing, singing and sport lead up to it, and the highlight is the fautasi race: long wooden boats, each rowed by a crew of dozens, racing across the harbour."
+        "text": "Marks the raising of the US flag on Tutuila in 1900. Its highlight is the fautasi race, in which a team from each of the bigger villages rows a 50-person longboat across Pago Pago Harbor."
       },
       {
         "name": "US public holidays",
         "place": "Across American Samoa",
         "when": "4 July, Thanksgiving (the fourth Thursday of November) and the other federal holidays",
         "months": [7, 11],
-        "text": "American Samoa keeps the US public holidays as well as its own, so government offices and banks close on Independence Day, Thanksgiving and the rest."
+        "text": "American Samoa keeps the US public holidays as well as its own."
       },
       {
         "name": "Lotu a Tamaiti (White Sunday)",
         "place": "Churches across the islands",
-        "when": "The second Sunday of October, with a holiday on the Monday after",
+        "when": "The second Sunday of October",
         "months": [10],
         "text": "Children's Sunday: children dressed in white lead the services with Bible readings, songs and short plays, and at the family meal afterwards they are served first, the reverse of the usual order."
-      },
-      {
-        "name": "Christmas",
-        "place": "Across American Samoa",
-        "when": "25 December",
-        "months": [12],
-        "text": "Church choirs rehearse for weeks beforehand, and services on Christmas Eve and Christmas Day are packed and long. Most shops and offices close, and many families spend the holidays with relatives in Samoa, Hawaii or the US mainland."
       }
     ]
   },
   "culture": {
-    "greetings": "People greet each other with \"Tālofa\" and a handshake; between friends it's often a quick \"Malō\". Walking through a village, you're expected to stop and say hello rather than pass with a nod. Matai and older people are treated with marked respect: let them speak first, and if you're invited into a fale (an open-sided house), sit down on the mat before you start a conversation.",
+    "greetings": "People greet each other with \"Tālofa\"; between friends it's often a quick \"Malō\". If you walk into a village at dusk during Sa, the evening prayer time, stop and wait quietly until it ends. Matai and older people are treated with marked respect, and if you're invited into a fale (a traditional house), sit down on the floor before you talk, eat or drink.",
     "etiquette": [
-      "Ask permission before swimming, snorkelling or taking photographs at a village beach; the family that owns it may ask a small fee.",
-      "Sunday is for church and the to'ona'i, a long midday family meal. Keep swimming and noisy activity away from villages, and expect most shops to be shut.",
+      "Ask permission before swimming, snorkelling or taking photographs at a village beach.",
+      "Sunday is for church, rest and a long family meal from the umu (earth oven). Swimming may not be allowed that day, and villages expect quiet.",
       "In a fale, sit cross-legged and don't stretch your legs out towards anyone; if you can't sit that way, cover your legs with a mat or cloth.",
-      "Don't eat, drink or smoke while walking through a village.",
-      "Much of the national park is leased from Samoan villages, so keep to the trails and leave shells and coral where they are."
+      "Don't eat or drink while walking through a village.",
+      "The national park was set aside with the agreement of the village leaders, so keep to the trails and leave shells and coral where they are."
     ],
-    "tipping": "Tipping isn't part of Samoan custom and is rarely expected. In hotels and restaurants used by visitors, staff will accept a tip graciously, though nobody will ask.",
-    "dress": "Light cotton clothes and something for the rain. Away from the beach, cover shoulders and knees; a lavalava, a wrapped cloth worn by men as well as women, is easy to buy and fits in anywhere. For church, women wear long skirts or dresses and men long trousers or a formal lavalava with a collared shirt; many locals wear white.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Light cotton clothes and something for the rain. Away from the beach, a lavalava, a wrapped cloth worn by men as well as women, fits in anywhere.",
     "food": [
       {
-        "name": "Oka",
-        "text": "Raw fish, usually tuna, cut into cubes, soaked in lime or lemon juice and finished with coconut cream, onion and cucumber."
-      },
-      {
-        "name": "Fa'alifu fa'i",
-        "text": "Green bananas simmered in coconut cream until soft and glossy, the everyday side dish; fa'alifu talo is made the same way with taro."
-      },
-      {
         "name": "Sapasui",
-        "text": "Samoan chop suey: glass noodles fried with soy sauce, garlic, ginger and chicken or beef, served at almost every family feast."
+        "text": "Samoan chop suey: noodles cooked with vegetables and meat, often canned corned beef."
       },
       {
         "name": "Panikeke",
-        "text": "Round banana fritters, fried as balls rather than flat like pancakes, sold by the bag at roadside stalls and corner stores for breakfast."
+        "text": "Round balls of fried, sweetened yeast dough, like the puff-puff of West Africa."
       },
       {
         "name": "Pisupo",
-        "text": "Canned corned beef, brought by traders long ago and now part of custom: cartons of it are given as gifts at weddings and funerals, and it turns up in stews and baked taro-leaf parcels."
+        "text": "Canned corned beef, named after pea soup, one of the first canned foods to reach the islands: cans of it are given as gifts at weddings and birthdays, and it's cooked with taro leaves in coconut milk."
       }
     ],
     "phrases": {
       "language": "Samoan",
-      "intro": "Nearly everyone speaks English too, but Samoan is the language of home, church and village meetings.",
+      "intro": "Nearly everyone speaks English too, but Samoan is the language of home.",
       "items": [
         { "phrase": "Tālofa", "say": "tah-LOH-fah", "meaning": "Hello" },
         { "phrase": "Malō", "say": "mah-LOH", "meaning": "Hi; well done (between friends)" },
         { "phrase": "O ā mai oe?", "say": "oh AH mai OH-eh", "meaning": "How are you?" },
         { "phrase": "Manuia, fa'afetai", "say": "mah-noo-EE-ah, fah-ah-feh-TAI", "meaning": "Fine, thank you" },
         { "phrase": "Ioe / Leai", "say": "ee-OH-eh / leh-AI", "meaning": "Yes / No" },
-        { "phrase": "Susū mai", "say": "soo-SOO mai", "meaning": "Welcome; come in (polite)" },
         { "phrase": "Tōfā", "say": "toh-FAH", "meaning": "Goodbye" }
       ]
     }
@@ -109,17 +93,17 @@
     "items": [
       {
         "key": "currency",
-        "text": "US dollar ($, USD). Cards are taken in hotels, larger shops and restaurants around Pago Pago; carry cash for buses, roadside stalls and village fees.",
+        "text": "US dollar ($, USD). Carry small change for the buses.",
         "sources": [{ "property": "P38", "values": ["Q4917"] }]
       },
       {
         "key": "languages",
-        "text": "Samoan and English, both official. Samoan is spoken at home and in the villages; English in government, business and schools.",
+        "text": "Samoan and English, both official. Samoan is spoken at home by most people.",
         "sources": [{ "property": "P37", "values": ["Q34011", "Q1860"] }]
       },
       {
         "key": "plugs",
-        "text": "Types A and B (two flat pins, as in the US), 120 V. Australian-style type I and European type F sockets are also found.",
+        "text": "Types A and B (two flat pins, as in the US), 120 V.",
         "sources": [
           { "property": "P2853", "values": ["Q24288454", "Q24288456", "Q2335539", "Q1123613"] },
           { "property": "P2884", "values": ["120"] }

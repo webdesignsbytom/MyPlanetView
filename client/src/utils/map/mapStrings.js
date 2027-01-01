@@ -108,8 +108,7 @@ export function previousVisitedPlace(visits, code) {
   const parent = PARENT_PLACE[code];
   const rows = new Map(visits.filter((v) => countsAsVisited(v.status) && v.countryCode !== parent).map((v) => [v.countryCode, v]));
   if (!rows.has(code)) return null;
-  // A place already on the map with no time known was marked before any that has one (the mock's
-  // seeded visits; the server's all have one)
+  // A place already on the map with no time known was marked before any that has one
   const order = passportPageOrder(rows.keys(), {
     enteredOn: (place) => rows.get(place)?.firstVisitedOn ?? null,
     markedAt: (place) => rows.get(place)?.markedAt ?? (place === code ? null : '1970-01-01T00:00:00Z'),
@@ -137,7 +136,7 @@ export const stringsOfKind = (strings, kind) => (strings || []).filter((s) => st
 /**
  * The place marked "want to go" just before `code` (25 Nov 2026, the user's wish: a planned
  * string "in the order of when you select a place you want to visit"): the map's wanted places
- * in the order they were marked (`markedAt`; one with none, as the mock's seeded visits, was
+ * in the order they were marked (`markedAt`; one with none was
  * marked before any that has one), `code` among them, and the one before it; null when it's the
  * first. The place it's part of is never its previous.
  * @param {{ countryCode, status, markedAt }[]} visits the map's, the new one included

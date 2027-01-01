@@ -15,7 +15,7 @@ import { LabCelebrationFrame, LabCelebrationScreen } from '@/components/celebrat
 
 // One design: its name, what it does, its buttons, and its frame, which plays the first time it
 // comes into view, and again on "Play again"
-function LabDesign({ design, number, code, onFullScreen }) {
+function LabDesign({ design, number, first, code, onFullScreen }) {
   const itemRef = useRef(null);
   const [run, setRun] = useState(0);
   useEffect(() => {
@@ -36,7 +36,7 @@ function LabDesign({ design, number, code, onFullScreen }) {
     <li
       ref={itemRef}
       id={`celebration-${design.id}`}
-      className={`grid scroll-mt-6 content-start gap-4 ${number ? 'border-t-2 border-ground-gold pt-16 sm:pt-20' : ''}`}
+      className={`grid scroll-mt-6 content-start gap-4 ${first ? '' : 'border-t-2 border-ground-gold pt-16 sm:pt-20'}`}
       data-celebration-lab-design={design.id}
     >
       <div className='grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end'>
@@ -63,8 +63,8 @@ function LabDesign({ design, number, code, onFullScreen }) {
 
 /**
  * Dev server only (/dev/celebration-lab; 24 Dec 2026, the user's wish: "a dev page made where we
- * try a few versions of improved celebration animation when you visit a country"): the screen the
- * map plays when a country is marked visited, today's first and then new ways
+ * try a few versions of improved celebration animation when you visit a country"): the screens the
+ * map plays (since 25 Dec 2026 only those, renumbered 1 to 5)
  * (utils/celebrationLab/celebrationLabOptions.js, components/celebrationLab/LabCelebrations.jsx),
  * numbered to be picked by number, each in a frame over a dimmed map at the map's own sizes. One
  * country for them all, chosen at the top. No tests (the user's rule for the labs).
@@ -81,8 +81,9 @@ function CelebrationLabPage() {
           Celebration lab
         </h1>
         <p className='max-w-2xl text-sm'>
-          The screen the map plays when you mark a country visited: today’s, then new ways to play it. Each plays as it comes into view. “Play again” plays it
-          again, and “Full screen” plays it over the page, as the map does. Pick one by its number.
+          The celebrations the map plays, as it plays them now: 1 a country marked visited, 2 a landmark stamped, 3 a One Shot ticked, 4 a bucket list item
+          ticked off and 5 a country completed; 6 to 9 are new tries for 3’s opening, with no rings. Each is for the country chosen here and plays as it comes
+          into view. “Play again” plays it again, and “Full screen” plays it over the page, as the map does. Pick one by its number.
         </p>
         <div className='grid gap-2 pt-2'>
           <p id='celebration-lab-country' className='text-sm font-semibold text-ground-title'>
@@ -116,8 +117,8 @@ function CelebrationLabPage() {
         </nav>
       </header>
       <ol className='grid gap-y-16 pt-10 sm:gap-y-20'>
-        {CELEBRATION_LAB_DESIGNS.map((design) => (
-          <LabDesign key={design.id} design={design} number={design.number} code={code} onFullScreen={() => setScreen(design.id)} />
+        {CELEBRATION_LAB_DESIGNS.map((design, index) => (
+          <LabDesign key={design.id} design={design} number={design.number} first={index === 0} code={code} onFullScreen={() => setScreen(design.id)} />
         ))}
       </ol>
       {screen ? <LabCelebrationScreen key={`${screen}-${code}`} design={screen} code={code} onClose={() => setScreen(null)} /> : null}

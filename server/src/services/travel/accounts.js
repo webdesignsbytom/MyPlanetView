@@ -3,7 +3,9 @@ import { deleteMapsInDB, findOwnedMapsWithMembers } from '../../domain/maps.js';
 import {
   deletePhotosByUploader,
   findMapPhotoKeys,
+  findMapStreamUids,
   findUploadedPhotoFiles,
+  findUploadedStreamUids,
   reassignUploadsToMapOwners,
 } from '../../domain/photos.js';
 import { findMapDesignPictureKeys } from '../../domain/mapDesigns.js';
@@ -16,6 +18,7 @@ import { heirFor, heirOf, usableLeavingPlan } from '../../utils/leavingPlan.js';
 import { binKeeperOf } from '../../utils/mapBin.js';
 import { runAfterResponse } from '../../utils/background.js';
 import { deleteStoredObjects } from '../s3/mediaService.js';
+import { deleteStreamVideosQuietly } from '../stream/videos.js';
 import { transferMap } from './maps.js';
 import { recordInviteOffer } from '../billing/inviteOffer.js';
 import { emailKeeperOfBinnedMap } from './mapBin.js';
@@ -40,9 +43,10 @@ export { heirOf };
  *    there, now the map owner's (the default); with `leavePhotos: false` the ones on
  *    maps it didn't own are deleted.
  * 3. Its other maps are deleted.
- * 4. Then the files of 2 and 3, in batches (one DeleteObjects per 1,000 files).
+ * 4. Then the files of 2 and 3, in batches (one DeleteObjects per 1,000 files), and their
+ *    videos in Mux.
  * 5. Each friends challenge it started passes to the longest-standing person left in it, or
- *    goes when nobody else is (docs/JOBS.md job 23: an all-time one would otherwise never be
+ *    goes when nobody else is (docs/history/HISTORY.md job 23: an all-time one would otherwise never be
  *    finished). Its entries, proofs and results go with the account; win badges stay on the maps.
  * Rows always go before files: a failure leaves unused files for the daily clean-up,
  * never a photo pointing at a deleted file.
@@ -83,9 +87,13 @@ export async function releaseTravelDataForDeletedUser(user) {
   // A handed-over map keeps the leaver's photos (they're its new owner's now)
   const leavePhotos = plan ? plan.leavePhotos : true;
   const keys = [];
+  // Their videos' Mux ids, read before the rows go: the videos are deleted in Mux after, as the
+  // files are (1 Jan 2027: they used to wait for the daily clean-up, which never got far enough)
+  const videos = [];
   if (leavePhotos || handedOver.length) await reassignUploadsToMapOwners(user.id, leavePhotos ? undefined : handedOver);
   if (!leavePhotos) {
     keys.push(...(await findUploadedPhotoFiles(user.id)));
+    videos.push(...(await findUploadedStreamUids(user.id)));
     await deletePhotosByUploader(user.id);
   }
 
@@ -96,16 +104,19 @@ export async function releaseTravelDataForDeletedUser(user) {
         ...(await findMapDesignPictureKeys(toDelete)),
         ...(await findMapPortraitPictureKeys(toDelete)),
       ];
+      const mapVideos = await findMapStreamUids(toDelete);
       await deleteMapsInDB(toDelete);
       keys.push(...mapKeys);
+      videos.push(...mapVideos);
     } catch (err) {
       // The user row's delete still cascades these maps; their files are then unused
-      // uploads, which the daily clean-up removes
+      // uploads, and their videos unused in Mux, which the daily clean-up removes
       console.error('[travel] map delete failed during account deletion:', err.message);
     }
   }
 
   await deleteStoredObjects(keys);
+  await deleteStreamVideosQuietly(videos);
   await handOnStartedChallengesInDB(user.id);
 }
 

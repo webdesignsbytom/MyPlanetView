@@ -5,11 +5,11 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import ShopChoices from '@/components/shop/ShopChoices';
-import { mockCatalogue } from '@/dev/mock/shop';
+import { shopCatalogue } from '../../shopCatalogue.js';
 import { FULL_CROP } from '@/utils/shop/shopRules';
 import { shopProductFor } from '@/utils/shop/shopProducts';
 
-const catalogue = mockCatalogue();
+const catalogue = shopCatalogue();
 const pricedOf = (key) => catalogue.products.find((p) => p.key === key);
 const choice = (extra) => ({ variantId: 8947, frame: null, layout: null, orientation: 'portrait', crop: FULL_CROP, ...extra });
 const show = (key, extra = {}, picture = null) => {

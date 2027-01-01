@@ -2,10 +2,12 @@
 // review: "Three years ago today you were in Kyoto", with the photo, a reason to come back that
 // needs nothing new). Pure, so tested on its own (tests/onThisDay.test.js).
 import crypto from 'node:crypto';
+import { DAY_MS, HOUR_MS } from './time.js';
+import { isDay } from './dates.js';
+import { signingSecret } from './signingSecret.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 // At most one a week: a few hours' slack, so a cron that runs a little early still sends
-export const ON_THIS_DAY_GAP_MS = 7 * DAY_MS - 3 * 60 * 60 * 1000;
+export const ON_THIS_DAY_GAP_MS = 7 * DAY_MS - 3 * HOUR_MS;
 // One run's emails, and how long it may take (Vercel stops the function at 60 s)
 export const ON_THIS_DAY_MAX_EMAILS = 300;
 export const ON_THIS_DAY_BUDGET_MS = 45_000;
@@ -45,10 +47,8 @@ export function anniversaryOf(now = new Date()) {
  * anniversaryOf for that day, or null for anything else.
  */
 export function anniversaryDay(text) {
-  if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
-  const date = new Date(`${text}T12:00:00Z`);
-  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== text) return null;
-  return anniversaryOf(date);
+  if (!isDay(text)) return null;
+  return anniversaryOf(new Date(`${text}T12:00:00Z`));
 }
 
 /** Whether the account may have another (none yet, or the last a week ago). */
@@ -124,7 +124,8 @@ export function anniversaryWords({ years, title, countryName = null }) {
 }
 
 // Links in the emails, signed so they can't be made up: the photo and the unsubscribe link (no sign-in)
-const sign = (purpose, value, secret) => crypto.createHmac('sha256', secret || 'on-this-day').update(`${purpose}:${value}`).digest('base64url').slice(0, 32);
+const sign = (purpose, value, secret) =>
+  crypto.createHmac('sha256', signingSecret('on-this-day', secret)).update(`${purpose}:${value}`).digest('base64url').slice(0, 32);
 
 // The photo link works for PHOTO_LINK_DAYS after the email is sent (audit 2, 22 Dec 2026, S3):
 // long enough to open the email for weeks, not for as long as the photo exists, as an email can
@@ -146,7 +147,7 @@ export function photoLinkLive(expires, now = new Date()) {
 
 // The emails someone can stop, each its own unsubscribe link (`l`; none is "On this day", as
 // the first emails' links say): "On this day", the "Welcome home" reminder after a trip, and
-// special offers (JOBS.md job 22)
+// special offers (HISTORY.md job 22)
 export const EMAIL_LISTS = Object.freeze({ onThisDay: 'on-this-day', tripShare: 'trips', offers: 'offers' });
 export const unsubscribeToken = (userId, secret, list = EMAIL_LISTS.onThisDay) => sign(`unsubscribe:${list}`, userId, secret);
 

@@ -1,5 +1,13 @@
 // Auth (better-auth)
 export const LOGIN_EMAIL_API = '/api/auth/sign-in/email';
+// Two-step sign-in (better-auth's twoFactor plugin; docs/API.md "Two-step sign-in"): the sign-in's
+// second step, by the app's code or a backup code, and setting the app up, renewing the backup
+// codes and turning it off on the account page
+export const TWO_STEP_CODE_API = '/api/auth/two-factor/verify-totp';
+export const TWO_STEP_BACKUP_CODE_API = '/api/auth/two-factor/verify-backup-code';
+export const TWO_STEP_START_API = '/api/auth/two-factor/enable';
+export const TWO_STEP_NEW_BACKUP_CODES_API = '/api/auth/two-factor/generate-backup-codes';
+export const TWO_STEP_STOP_API = '/api/auth/two-factor/disable';
 export const SIGNOUT_API = '/api/auth/sign-out';
 export const REGISTER_API = '/api/auth/sign-up/email';
 export const RESET_PASSWORD_REQUEST_API = '/api/auth/request-password-reset';
@@ -29,15 +37,14 @@ export const DELETE_ALL_CONTACT_FORM_API =
 
 // Admin users
 export const ADMIN_GET_ALL_USERS_API = '/api/users/admin/get-all-users'; // ?page=&pageSize=&search=&role=&status=
-export const ADMIN_GET_USER_BY_ID_API = '/api/users/admin/get-user-by-id'; // append /:userId
 export const ADMIN_CHANGE_USER_ROLE_API = '/api/users/admin/change-user-role'; // PATCH { userId, newRole }
 export const ADMIN_DEACTIVATE_USER_API = '/api/users/admin/deactivate-user'; // PATCH /:userId
 export const ADMIN_REACTIVATE_USER_API = '/api/users/admin/reactivate-user'; // PATCH /:userId
 export const ADMIN_DELETE_USER_API = '/api/users/admin/delete-user-by-id'; // DELETE /:userId
+export const ADMIN_RESET_TWO_STEP_API = '/api/users/admin/reset-two-step'; // PATCH /:userId
 
 // Audit log (developer only)
 export const GET_PAGINATED_EVENTS_API = '/api/events/get-paginated-events'; // ?page=&pageSize=&level=&domain=&status=&search=
-export const GET_EVENT_BY_ID_API = '/api/events/get-event-by-id'; // append /:eventId
 export const UPDATE_EVENT_STATUS_API = '/api/events/update-event-status'; // PATCH /:eventId { status }
 export const DELETE_EVENT_API = '/api/events/delete-event'; // DELETE /:eventId
 export const DELETE_ALL_EVENTS_API = '/api/events/delete-all-events';
@@ -91,11 +98,13 @@ export const VS_API = '/api/vs';
 export const FLIGHTS_API = '/api/flights';
 export const OFFER_CLICK_PATH = '/go'; // /:offerId?p=&dest=&country=&from=&to= on the API's host (a card's link)
 export const ACCEPT_INVITE_API = '/api/invites/accept'; // POST { token }
+// A trip sent to someone who was there (docs/API.md "Sending a trip"): GET (yours), /accept, /decline, /:key
+export const TRIP_OFFERS_API = '/api/trip-offers';
 export const inviteApi = (token) => `/api/invites/${encodeURIComponent(token)}`; // GET: what an invite is for, signed out too
 export const MAP_SETTINGS_API = '/api/users/map-settings'; // GET, PUT { mapSettings }
 
 // Plans and billing (docs/API.md, "Plans and billing"). Paths below it are built in src/api/plansApi.js.
-export const BILLING_API = '/api/billing'; // GET; POST /checkout, /change-plan, /extra-maps, /portal, /gift-checkout, /trials; GET /trial, /deal, /founding
+export const BILLING_API = '/api/billing'; // GET; POST /checkout, /change-plan, /extra-maps, /portal, /sync, /refund, /gift-checkout, /trials; GET /trial, /deal, /founding
 export const GIFTS_API = '/api/gifts'; // GET (yours); GET /:code; POST /redeem
 // The print shop (docs/API.md, "The print shop")
 export const SHOP_API = '/api/shop'; // GET /products; POST /print-file/presign, /quote, /checkout; GET /orders, /orders/:orderId

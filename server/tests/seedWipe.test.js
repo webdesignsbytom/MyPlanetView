@@ -33,4 +33,11 @@ describe('wipeDatabase', () => {
     expect(at('travelMap')).toBeLessThan(at('country'));
     expect(at('user')).toBe(wiped.length - 1);
   });
+
+  // Kept when their account goes (SET NULL), so a cascade from the users never empties them
+  it('empties the rows that outlive their account: subscription histories and free trials’ cards', async () => {
+    wiped.length = 0;
+    await wipeDatabase();
+    expect(wiped).toEqual(expect.arrayContaining(['subscriptionRun', 'trialCard']));
+  });
 });

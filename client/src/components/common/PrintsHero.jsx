@@ -7,10 +7,15 @@ import { HERO_TITLE_SIZE_CLASS, heroTitleSizes } from '@/utils/layout/heroTitle'
 // Styles
 import '@/styles/prints.css';
 
-// How wide what's under the hero is: as wide as it on phones, three quarters of it from lg, in
+// How wide what's under the hero is: as wide as it on phones, three quarters of it from xl, in
 // the middle (the bucket list's, 16 Dec 2026, the user's wish; the FAQ's, 17 Dec 2026: "the hero is
-// one size, the main content is a little smaller")
-export const UNDER_HERO_WIDTH = 'w-full justify-self-center lg:w-3/4';
+// one size, the main content is a little smaller"); from lg to xl all of it but 2rem a side (25 Dec
+// 2026, the home page's first, the user: "on lg to xl screen sizes we need the home page content to
+// take up all the space available", "just a little more x padding", then "all the other pages need
+// to match these width changes"; a width, not padding, so a card's own padding stays). The home
+// page, the account's (ACCOUNT_WIDTH), the bucket list's cards, the Pricing page's and the daily
+// landmark's do the same from lg to xl
+export const UNDER_HERO_WIDTH = 'w-full justify-self-center lg:w-[calc(100%-4rem)] xl:w-3/4';
 
 // The room between the parts under the hero, and above the first: About's (21 Dec 2026, the
 // user's wish: the daily landmark's parts were closer together than About's, "make the gaps match
@@ -170,7 +175,7 @@ const PRINT_SIZES = '(min-width: 1024px) 560px, 60vw';
  * or '2/1'), under the page's `postmark` (the bucket list's placed with POSTMARK_PLACE). It
  * stands on the page's ground, so its colours are the ground's (17 Dec 2026, light and dark
  * mode): navy words and the darker gold on the paper, cream words, a gold-cream h1 and gold on
- * the leather. `wordsAt` puts the words level with the prints' 'middle' (the bucket list's), their
+ * the navy. `wordsAt` puts the words level with the prints' 'middle' (the bucket list's), their
  * 'top', or a 'third' of the way down beside them (the FAQ's, 19 Dec 2026, the user's wish). `printsAt` 'sides' (Vs mode's, 19 Dec
  * 2026, the user's wish: "like the bucket list page, but with text in the center and a image
  * either side") puts the words in the middle, centred, and the first two prints either side of

@@ -8,8 +8,8 @@ import { readPhotoMeta } from './readPhotoMeta';
 import { ORIGINAL_TYPES, PRINT_MAX_BYTES, isHeic, makePhotoCopies } from './makePhotoCopies';
 import { putFiles } from './putFile';
 import { takenDay } from './takenDay';
+import { MB } from '@/utils/functions/sizes';
 
-const MB = 1024 * 1024;
 // The server's caps (server mediaConstants.js PHOTO_MAX_BYTES)
 export const PHOTO_MAX_BYTES = { THUMB: 1 * MB, DISPLAY: 5 * MB, ORIGINAL: 50 * MB, PRINT: PRINT_MAX_BYTES };
 // A video's file, its ORIGINAL (server mediaConstants.js VIDEO_CONTENT_TYPES and

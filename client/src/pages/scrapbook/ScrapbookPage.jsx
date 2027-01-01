@@ -195,6 +195,16 @@ function ScrapbookPage() {
     },
     [map],
   );
+  // The picker gone (a book picked, or "Keep this book"): back to the top, as the picker is long
+  // and the book opens from its cover; focus there too, as the button pressed has gone
+  const wasPicking = useRef(false);
+  useEffect(() => {
+    if (wasPicking.current && !showPicker) {
+      window.scrollTo(0, 0);
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+    }
+    wasPicking.current = showPicker;
+  }, [showPicker]);
 
   const openPage = useCallback((id) => setOpenId(id), []);
   const turnTo = useCallback((i) => setOpenId(shown[i]?.id ?? null), [shown]);

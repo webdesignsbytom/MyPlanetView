@@ -2,8 +2,7 @@
 // for its colours and its sea picture. Pure, so tested on its own (tests/mapDesigns.test.js);
 // the client copies the colour rules (utils/map/mapDesign.js).
 import { POLE_CODES } from './specialPlaces.js';
-
-const MB = 1024 * 1024;
+import { MB } from './sizes.js';
 
 /** A colour as stored: "#rrggbb", lower case. */
 export const DESIGN_COLOUR = /^#[0-9a-f]{6}$/;

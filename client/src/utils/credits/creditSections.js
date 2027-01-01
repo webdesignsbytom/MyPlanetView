@@ -7,7 +7,7 @@ import { landmarkPhotoInfo } from '@/utils/map/landmarkPhotoInfo';
 import { oneShotPhotoInfo } from '@/utils/oneShots/oneShotPhotoInfo';
 import { festivalGuidePhoto } from '@/utils/countries/guidePhotos';
 import { countryName } from '@/utils/map/countries';
-import { countryPagePath } from '@/utils/constants/routes';
+import { countryPagePath } from '@/utils/countries/countryPages';
 import { HOME_PAGE_PHOTOS, HOME_PLACES } from '@/utils/home/destinations';
 import {
   ABOUT_BAND_PHOTOS,
@@ -19,7 +19,6 @@ import {
   plansPicture,
   travellerPicture,
 } from '@/utils/about/aboutPictures';
-import { BACK_TO_MAP_PHOTO, USA_LANDMARKS_MAP_PHOTO, backToMapPicture, usaLandmarksPicture } from '@/utils/layout/backToMapPhoto';
 import {
   CHALLENGES_BAND_PHOTOS,
   CHALLENGES_HERO_SLUGS,
@@ -35,6 +34,7 @@ import { DAILY_HERO_SLUGS, dailyHeroPictures } from '@/utils/daily/dailyHeroPict
 import { COUNTRIES_HERO_SLUGS, COUNTRIES_OWN_PHOTOS, countriesHeroPictures } from '@/utils/countries/countriesPictures';
 import { ONE_SHOTS, ONE_SHOT_LISTS } from '@/utils/oneShots/oneShotItems';
 import { ONE_SHOT_LIST_LABELS, ONE_SHOTS_NAME } from '@/utils/oneShots/oneShotWords';
+import { pluralWord } from '@/utils/functions/plural';
 
 // The licences' own pages where a credit names one without (the About page's photos)
 const LICENCE_PAGES = {
@@ -51,7 +51,11 @@ export const POSTCARD_WORDS = 'Also on postcard fronts, cropped.';
 // Each section's id, title and where its photos show
 export const CREDIT_SECTIONS = Object.freeze([
   { id: 'home', title: 'The home page', where: 'The globe, and the photos its cards open.' },
-  { id: 'pages', title: 'The About, FAQ, Pricing, bucket list, challenges, Vs mode, passport, daily landmark and country guides pages', where: 'The photos at the top, on the cards and in the banners of these pages.' },
+  {
+    id: 'pages',
+    title: 'The other pages',
+    where: 'The photos at the top, on the cards and in the banners of the About, FAQ, Pricing, bucket list, challenges, Vs mode, passport, daily landmark and country guides pages.',
+  },
   {
     id: 'landmarks',
     title: 'Landmarks',
@@ -104,12 +108,8 @@ const entry = (id, name, place, from, { picture = null, note = null, link = null
   link,
 });
 
-// Where the banners back to the map are (components/common/CallToAction.jsx)
-export const BACK_TO_MAP_PLACES =
-  'The banner at the foot of the About and FAQ pages, the country guides and their index, the month pages and every trip’s page';
-
-// Where the United States' map is (components/daily/DailyCta.jsx)
-export const USA_LANDMARKS_MAP_PLACE = 'The banner at the foot of the daily landmark game';
+// The user's own pictures (`ours`: the Mongol Rally photos, the banners' maps) are never listed
+// (25 Dec 2026, the user's wish: "why are my own images in the credits page? we dont need that")
 
 const byName = (a, b) => a.name.localeCompare(b.name, 'en');
 
@@ -161,14 +161,6 @@ function pagesSection({ photos, nameOf }) {
       entry(`about:${photo.key}`, photo.title, 'Under “How it works”', photo, { picture: pictureOf(aboutBandPictures()[at]) }),
     ),
   ];
-  // Every page's banner back to the map (20 Dec 2026): one picture, shown whole; the daily
-  // landmark's its own (21 Dec 2026), the United States' map
-  const banners = [
-    entry('banners:world-map', BACK_TO_MAP_PHOTO.title, BACK_TO_MAP_PLACES, BACK_TO_MAP_PHOTO, { picture: pictureOf(backToMapPicture()) }),
-    entry('banners:united-states-landmarks-map', USA_LANDMARKS_MAP_PHOTO.title, USA_LANDMARKS_MAP_PLACE, USA_LANDMARKS_MAP_PHOTO, {
-      picture: pictureOf(usaLandmarksPicture()),
-    }),
-  ];
   const pricing = Object.entries(PRICING_PHOTO_SLUGS).map(([place, slug]) =>
     fromLandmark(slug, { id: `pricing-${place.toLowerCase()}`, place: PRICING_PHOTO_PLACES[place] }, pricingPicture(place)),
   );
@@ -180,11 +172,12 @@ function pagesSection({ photos, nameOf }) {
     }),
   );
   // A landmark's photo credited as the landmark's; the balloons (20 Dec 2026, whole) and the zipline
-  // with their own, and the user's own rally photos (20 Dec 2026) as the site's
+  // with their own; the user's own rally photos left out
   const challenges = [
     ...CHALLENGES_HERO_SLUGS.map((slug, at) => {
       const page = { id: 'challenges', place: 'At the top of the challenges pages' };
       const own = CHALLENGES_OWN_PHOTOS[slug];
+      if (own?.ours) return null;
       return own
         ? entry(`challenges:${slug}`, own.title, page.place, own, { picture: pictureOf(challengesHeroPictures()[at]) })
         : fromLandmark(slug, page, challengesHeroPictures()[at]);
@@ -219,7 +212,6 @@ function pagesSection({ photos, nameOf }) {
   ];
   return [
     { id: 'pages-about', title: 'About', entries: about.filter(Boolean) },
-    { id: 'pages-banners', title: 'The banners back to the map', entries: banners },
     { id: 'pages-pricing', title: 'Pricing', entries: pricing.filter(Boolean) },
     { id: 'pages-bucket', title: 'Bucket list', entries: bucket.filter(Boolean) },
     { id: 'pages-challenges', title: 'Challenges', entries: challenges.filter(Boolean) },
@@ -336,5 +328,5 @@ export function creditCountWords(shown, total, query) {
   const all = total.toLocaleString('en-GB');
   if (!searchWords(query).length) return `All ${all} photos`;
   if (!shown) return `No photo matches “${String(query).trim()}”.`;
-  return `${shown.toLocaleString('en-GB')} of ${all} ${total === 1 ? 'photo' : 'photos'}`;
+  return `${shown.toLocaleString('en-GB')} of ${all} ${pluralWord(total, 'photo')}`;
 }

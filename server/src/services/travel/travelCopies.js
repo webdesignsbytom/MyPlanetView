@@ -317,7 +317,9 @@ export async function continueApprovedCopies({ budgetMs = 15000 } = {}) {
 function emailContext(request, extra) {
   return {
     requesterName: cleanDisplayName(request.requestedBy.name) || 'Someone',
-    travellerName: cleanDisplayName(request.traveller.name) || 'themselves',
+    travellerName: cleanDisplayName(request.traveller?.name) || 'themselves',
+    // A trip someone sent them (TripOffer): its photos that didn't fit stay on the sender's map
+    isSent: !request.travellerId,
     fromMapName: request.fromMap.name,
     toMapName: request.toMap.name,
     summary: copySummary({

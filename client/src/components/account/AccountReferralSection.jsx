@@ -2,6 +2,7 @@ import React from 'react';
 // Components
 import InviteLink from '@/components/plans/InviteLink';
 import { AccountFacts, PARTS } from './accountParts';
+import { REFUND_DAYS } from '@/utils/plans/billing';
 // Hooks
 import useReferral from '@/hooks/useReferral';
 
@@ -26,7 +27,7 @@ function AccountReferralSection() {
       <div className='grid gap-4'>
         <p className='text-sm'>
           Invite a friend and you both get a free month. They get their first month of Business or First Class free; when they go on to
-          pay, you get a month too: off your next bill if you pay by card, or a month of Business if you don’t. Up to {perYear} months a year.
+          pay and their {REFUND_DAYS} days to change their mind are over, you get a month too: off your next bill if you pay by card, or a month of Business if you don’t. Up to {perYear} months a year.
         </p>
         <InviteLink invite={invite} />
       </div>
@@ -38,6 +39,8 @@ function AccountReferralSection() {
             { key: 'joined', term: 'Friends joined', value: count(referral.friendsJoined) },
             { key: 'paid', term: 'Went on to pay', value: count(referral.friendsPaid) },
             { key: 'earned', term: 'Free months earned', value: count(referral.monthsEarned) },
+            // Friends still in their first payment's 14 days (28 Dec 2026): their months come after
+            ...(referral.monthsWaiting > 0 ? [{ key: 'waiting', term: 'On their way', value: count(referral.monthsWaiting) }] : []),
             { key: 'left', term: 'Still to earn this year', value: count(referral.monthsLeftThisYear) },
           ]}
         />

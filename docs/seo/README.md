@@ -26,12 +26,12 @@ A client-rendered site whose public pages are pre-rendered at build (playbook **
 
 **The pages search engines may index** (`PUBLIC_STATIC_ROUTES` in `client/src/utils/constants/routes.js`, plus the published guides and months):
 - home, about, FAQ, pricing, the daily landmark game, contact and the legal page;
-- `/countries` and the country guides whose content file is checked (20 on 20 December 2026, of 226 written);
+- `/travel`, the continents' pages and the country guides whose content file is checked (20 on 20 December 2026, of 226 written);
 - the twelve "Where to go in <month>" pages.
 
 Everything a person makes (maps, trips, photos, share links) is private: never indexed, kept out of the sitemap, and blocked in robots.txt.
 
-**The test site** (`myplanetview.netlify.app`) sends `X-Robots-Tag: noindex` on every page (`client/netlify.toml`, 20 December 2026), so nothing there is indexed before launch. Lighthouse marks it down for that; that's expected. InMotion's `.htaccess` must never get that header.
+InMotion's `.htaccess` must never send `X-Robots-Tag: noindex`.
 
 Already built in:
 - Every public page pre-rendered (R1, R4; `client/scripts/prerender.mjs`), the private pages served the app shell, and unknown addresses a real 404.
@@ -43,17 +43,13 @@ Already built in:
 - **Analytics** (X3, X8): only after consent, never on share or invite pages, every address cut to its route pattern with only the campaign tags kept, and the events listed in `CLAUDE.md` ("Analytics").
 - **IndexNow** (A2): `npm run indexnow` and the weekly GitHub Action (`.github/workflows/indexnow.yml`), which only notes it while the domain isn't live.
 
-Open, from the 19 December review (its sections 1 and 2 say why):
-- The home page has very few words of its own: the user is building the rest of it (`docs/todo.md`).
-- Every page shares one picture for link previews: the user is making one per page.
-- The images come from the bucket's `r2.dev` address, which Cloudflare rate-limits, doesn't mean for production, and some networks block: they move to a custom domain (`docs/todo.md`).
-- `/index.html` answers as a copy of the home page: at launch, a 301 to `/` in InMotion's `.htaccess`.
+Open, from the 26 December review: everything left is in [`NEXT-STEPS.md`](NEXT-STEPS.md), in the order to do it (Cloudflare's settings, the launch build's addresses, the day of the upload, the first weeks, words only the user can write, outside links). The review's code fixes were made the same day ([reports/2026-12-26.md](reports/2026-12-26.md) section 9).
 
 Before launch, check **C1 to C9** (pages with something of their own; claims that match what the site does), **S1 and S2**, **L3** and **A1 to A3**. The launch checklist is playbook **section 4.1**, and [`docs/launch/LAUNCH-CHECKLIST.md`](../launch/LAUNCH-CHECKLIST.md); section 4.2 of the playbook is the checklist for every deploy.
 
 ## At launch: access and tools
 
-1. **Search Console.** Add the domain property for `myplanetview.me` (possible before launch, once the coming-soon page is up: `coming-soon/README.md`). To read it by script, add the service account from `C:\Users\User\.secrets\memento-seo.json` (its `client_email`) as a Restricted user. Keys never go in a repository.
+1. **Search Console.** The domain property for `myplanetview.me` is verified (26 Dec 2026, by a TXT record in Cloudflare); its sitemap goes in once the site is uploaded. To read it by script, add the service account from `C:\Users\User\.secrets\memento-seo.json` (its `client_email`) as a Restricted user. Keys never go in a repository.
 2. **Google Analytics 4.** A new property, consent-gated. Turn off "page changes based on browser history events" (the site sends its own page views; share addresses must never be recorded). Mark `sign_up`, `start_trial` and `purchase` as key events.
 3. **Bing Webmaster Tools** (A1). Import from Search Console.
 4. **IndexNow** (A2). Check the key file answers on the live domain, then `npm run indexnow -- --all` once; the weekly Action does the rest.

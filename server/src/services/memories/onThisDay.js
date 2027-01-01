@@ -18,18 +18,18 @@ import {
   pickMemory,
   unsubscribeToken,
 } from '../../utils/onThisDay.js';
-import { claimOnThisDayInDB, findOnThisDayCandidates, findOnThisDayMomentCandidates } from '../../domain/onThisDay.js';
+import { claimOnThisDayInDB, findOnThisDayCandidates, findOnThisDayMomentCandidates, releaseOnThisDayInDB } from '../../domain/onThisDay.js';
 import { sendMemoryEmail } from '../email/emailHandler.js';
 import { FRONTEND_ORIGINS } from '../../utils/config.js';
 import { BusinessName, BusinessSiteUrl, BusinessUrl, FrontendUrl, LogoUrl } from '../../utils/constants/siteConstants.js';
+import { formatDay, toDateOnly } from '../../utils/dates.js';
 
 const siteOrigin = () => FRONTEND_ORIGINS[0] ?? FrontendUrl;
 // The API's own address (better-auth's), for the picture and one-click unsubscribe links
 const apiOrigin = () => (process.env.BETTER_AUTH_URL || siteOrigin()).replace(/\/+$/, '');
 const secret = () => process.env.BETTER_AUTH_SECRET;
 
-const dayWords = (date) =>
-  new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const dayWords = (date) => formatDay(date, { month: 'long' });
 
 /**
  * The email's parts for one account's memory (for the template and the headers): a photo
@@ -95,7 +95,7 @@ export async function sendOnThisDayEmails({ now = new Date(), budgetMs = ON_THIS
     if (!byUser.has(row.userId)) byUser.set(row.userId, []);
   }
 
-  const seed = now.toISOString().slice(0, 10);
+  const seed = toDateOnly(now);
   const totals = { accounts: byUser.size, sent: 0, skipped: 0, complete: true, quotaReached: false };
   for (const [userId, photos] of byUser) {
     if (Date.now() - startedAt > budgetMs || totals.sent >= maxEmails) {
@@ -111,9 +111,14 @@ export async function sendOnThisDayEmails({ now = new Date(), budgetMs = ON_THIS
     const email = onThisDayEmail(memory, now);
     const report = {};
     const sent = await sendMemoryEmail(memory.email, email.subject, 'onThisDayEmail', email.context, { headers: email.headers, report });
-    if (sent) totals.sent += 1;
-    else totals.skipped += 1;
-    if (!sent && isQuotaError(report.error)) {
+    if (sent) {
+      totals.sent += 1;
+      continue;
+    }
+    // Not sent: the claim goes back, so tomorrow's run sends one (1 Jan 2027, the bug hunt)
+    totals.skipped += 1;
+    await releaseOnThisDayInDB(userId, now);
+    if (isQuotaError(report.error)) {
       totals.quotaReached = true;
       totals.complete = false;
       break;

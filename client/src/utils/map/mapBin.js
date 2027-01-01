@@ -2,7 +2,7 @@
 // fine"): a map its owner deletes is kept MAP_BIN_DAYS, for its owner to restore or a co-owner to
 // keep, then deleted for good. The server's rule (server/src/utils/mapBin.js), compared by a test.
 // Relative, as the legal page's words (utils/data/termsData.js) use MAP_BIN_DAYS
-import { plural } from '../functions/plural.js';
+import { plural, pluralWord } from '../functions/plural.js';
 
 export const MAP_BIN_DAYS = 30;
 
@@ -25,7 +25,7 @@ export function deleteMapWords(mapName, coOwnerNames = []) {
   ];
   if (coOwnerNames.length) {
     const who = namesWords(coOwnerNames);
-    lines.push(`We’ll email ${who}, and ${coOwnerNames.length === 1 ? 'they' : 'any of them'} can keep the map as their own.`);
+    lines.push(`We’ll email ${who}, and ${pluralWord(coOwnerNames.length, 'they', 'any of them')} can keep the map as their own.`);
   }
   return lines;
 }

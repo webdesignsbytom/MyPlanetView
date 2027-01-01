@@ -2,7 +2,7 @@ import React from 'react';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
 // Constants
-import { ACCOUNT_PAGE_URL, SIGN_UP_PAGE_URL } from '@/utils/constants/routes';
+import { ACCOUNT_PAGE_URL } from '@/utils/constants/routes';
 import { DEFAULT_CURRENCY, formatPrice, planOf, planPrice } from '@/utils/constants/plans';
 // Utils
 import { monthsFreeWords, perMonthPrice, planCardLabel } from '@/utils/plans/billing';
@@ -10,6 +10,8 @@ import { TRIAL_DAYS } from '@/utils/plans/trials';
 import { FOUNDING_NAME, foundingPrice } from '@/utils/plans/foundingPlaces';
 import { DEAL_NAME, dealPrice } from '@/utils/plans/dealOffers';
 import { sectionHeadingId } from '@/utils/account/accountSections';
+// Signed out, a paid plan's way aboard carries it through sign-up to the plan page (25 Dec 2026)
+import { signUpPath } from '@/utils/plans/signUpPlan';
 // Components
 import AppLink from '@/components/common/AppLink';
 import Button from '@/components/common/Button';
@@ -34,7 +36,7 @@ import { ClassStamp, TICKET_LABEL as LABEL, TearLine } from '@/components/pricin
 // (the account may try it) adds "Try free for 30 days", `onTry(planId)`, and `trying` its answer.
 // `founding` (the founding members' offer while places are left): a paid plan's fares are its
 // founding ones, the usual monthly one struck through beside them. `deal` (a special offer the
-// signed-in account was sent, JOBS.md job 22) the same way, when there's no founding offer.
+// signed-in account was sent, HISTORY.md job 22) the same way, when there's no founding offer.
 // `currency` the prices' (docs/API.md "Prices in your currency"; DEFAULT_CURRENCY, as pre-rendered).
 // Navy in light mode, cream in dark (the paperwork's tokens).
 // Signed in, every button goes to the account page's plan card (#account-plan-heading), never its
@@ -145,7 +147,7 @@ function PricingPlanCard({ ticket, currency = DEFAULT_CURRENCY, currentPlan = nu
         <div className='grid gap-2'>
           {label ? (
             <AppLink
-              to={user ? `${ACCOUNT_PAGE_URL}#${sectionHeadingId('plan')}` : SIGN_UP_PAGE_URL}
+              to={user ? `${ACCOUNT_PAGE_URL}#${sectionHeadingId('plan')}` : signUpPath(plan.id)}
               label={label}
               className={`${free || isCurrent ? 'btn-paper' : 'btn-poster'} justify-self-stretch text-center`}
             />

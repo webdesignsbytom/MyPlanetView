@@ -21,6 +21,7 @@
 // season's line for that month and its festivals), those rated 'good', and the regions
 // whose own strip rates it 'best' where the country's main strip doesn't. It's built only
 // with at least MONTH_MIN_COUNTRIES countries rated 'best' or 'good', so no thin page.
+import { isDay } from '../functions/dates.js';
 
 export const MONTH_SLUGS = Object.freeze([
   'january', 'february', 'march', 'april', 'may', 'june',
@@ -32,7 +33,6 @@ const STATUSES = ['draft', 'checked'];
 const KEYS = ['month', 'slug', 'status', 'lastChecked', 'summary', 'intro'];
 
 const isText = (value) => typeof value === 'string' && value.trim().length > 0;
-const isDay = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
 
 /** The problems with a month file, empty when it's fine. */
 export function monthContentProblems(content) {

@@ -1,4 +1,6 @@
 // Input sanitization (normalize, strip tags, cap length)
+import { clamp } from './numbers.js';
+import { tidyEmail } from './email.js';
 
 const HTML_TAG_PATTERN = new RegExp('<[^>]*>', 'g');
 const CONTROL_CHAR_CODES = [
@@ -12,8 +14,11 @@ const CONTROL_CHAR_PATTERN = new RegExp(
   'g'
 );
 
+// Text, or a number written as text; anything else (an object, a list, true or false) is no
+// text at all, never "[object Object]" saved as a title (26 Dec 2026, the test audit:
+// tests/integration/junkInput.test.js made a trip so)
 export function sanitizeText(value, { maxLength = 2000 } = {}) {
-  if (value == null) return null;
+  if (typeof value !== 'string' && !(typeof value === 'number' && Number.isFinite(value))) return null;
 
   const stripped = String(value)
     .replace(HTML_TAG_PATTERN, '')
@@ -43,7 +48,7 @@ export const EMAIL_MAX_LENGTH = 254;
  */
 export function normalizeEmail(value) {
   if (typeof value !== 'string') return null;
-  const email = value.trim().toLowerCase();
+  const email = tidyEmail(value);
   if (!email || email.length > EMAIL_MAX_LENGTH || ANY_CONTROL_CHAR.test(email)) return null;
   return EMAIL_ADDRESS.test(email) ? email : null;
 }
@@ -51,7 +56,7 @@ export function normalizeEmail(value) {
 export function clampInt(value, { min, max, fallback }) {
   const n = Number.parseInt(value, 10);
   if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, n));
+  return clamp(n, min, max);
 }
 
 export function coerceBoolean(value, fallback = true) {

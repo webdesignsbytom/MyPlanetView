@@ -2,6 +2,8 @@
 
 Made 24 Dec 2026 at the user's wish: "make a new list looking for things we can make for places with less then 2 models ... they dont need to be recorded as offical landmarks or heritage sites, but i dont like the thought of a place having nothing".
 
+**Not being built (the user's decision, 28 Dec 2026: "lets not bother").** Every place now has at least one model; the "Places with one" suggestions below are kept for the record only.
+
 Counted from every `model.json`'s `maps` (HQ and toon). 111 of the map's 242 places have fewer than two. Each row suggests what to build to bring the place to two (to one for the poles). The suggestions follow the HQ rules: a single building, monument, structure or "cool item", never a memorial site, and never a mountain, landscape or whole town.
 
 Before any of these can show on the site, each needs a landmark row added to the seed data, with a Wikidata id where one exists. The regions (Bali, Hawaii and the rest) also need checking: their landmarks currently stay with the parent country (`placeOnMap`).

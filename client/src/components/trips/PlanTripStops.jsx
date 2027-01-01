@@ -11,6 +11,7 @@ import TripStopForm from './TripStopForm';
 // Utils
 import { STOP_FORM_BOX, plannedStop } from '@/utils/trips/plannedStops';
 import { stopDays } from '@/utils/trips/planTripFacts';
+import { plural } from '@/utils/functions/plural';
 
 /**
  * The trip planner's stops (19 Dec 2026, the user's wish: "we dont have anywhere to add a new
@@ -87,7 +88,7 @@ function PlanTripStops({ stops, onChange }) {
     <section aria-labelledby={headingId} className='grid gap-2' data-plan-trip-stops=''>
       <h3 id={headingId} className='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-2 text-left font-travel text-lg tracking-wide text-colour9 uppercase'>
         <span>Plan the route</span>
-        {planned ? <span className='font-main text-xs tracking-normal text-atlas-muted normal-case'>{planned === 1 ? '1 day' : `${planned} days`} of stops</span> : null}
+        {planned ? <span className='font-main text-xs tracking-normal text-atlas-muted normal-case'>{plural(planned, 'day')} of stops</span> : null}
       </h3>
       <ol className='relative grid gap-3' data-plan-trip-stop-list=''>
         <span aria-hidden='true' className='absolute top-4 bottom-4 left-[0.9375rem] w-0.5 bg-atlas-gold-muted/70' />

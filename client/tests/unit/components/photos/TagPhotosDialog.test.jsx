@@ -1,5 +1,5 @@
 // "Tag photos" (components/photos/TagPhotosDialog.jsx; docs/API.md "Photo tags and search",
-// docs/JOBS.md job 11): a tag, new or the map's, given to the photos chosen at once
+// docs/history/HISTORY.md job 11): a tag, new or the map's, given to the photos chosen at once
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';

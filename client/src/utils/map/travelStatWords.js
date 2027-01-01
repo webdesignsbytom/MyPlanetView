@@ -3,6 +3,7 @@
 // British site's readers think in miles; or kilometres beside the miles, for the maps shown in
 // miles (distanceUnits.js; 24 Nov 2026). Pure.
 import { MILES_PER_KM } from './distanceUnits';
+import { pluralWord } from '../functions/plural.js';
 
 const count = (n) => Math.round(n).toLocaleString('en-GB');
 
@@ -41,7 +42,7 @@ export const aboutDistanceWords = (km, unit = 'km') => {
 };
 
 /** A number of days: "1 day", "1,200 days" (23 Nov 2026, the time away). */
-export const dayWords = (days) => `${count(days || 0)} ${days === 1 ? 'day' : 'days'}`;
+export const dayWords = (days) => `${count(days || 0)} ${pluralWord(days, 'day')}`;
 
 /**
  * Each row's share of the biggest, as a whole percentage, for the time-away bars: at least 2

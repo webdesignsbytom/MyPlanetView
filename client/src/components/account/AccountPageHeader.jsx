@@ -10,7 +10,7 @@ import LinedKicker from '@/components/common/LinedKicker';
  * over the top cos its more of a data page"): on the page's own paper, no card or pictures, the
  * kicker between gold lines, the page's one h1, the gold swash and who is signed in (the page's
  * <main> is labelled and described by them, in AccountPage). Its words are the ground's: navy on
- * light mode's paper, cream on dark mode's leather.
+ * light mode's paper, cream on dark mode's navy.
  */
 function AccountPageHeader({ className = '' }) {
   const { user } = useAuth();

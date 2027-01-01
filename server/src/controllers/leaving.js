@@ -9,6 +9,7 @@ import { saveLeavingPlan } from '../domain/profiles.js';
 import { parseLeavingPlan } from '../utils/leavingPlan.js';
 import { LEAVING_PLAN_TTL_MINUTES } from '../utils/constants/plans.js';
 import { badRequest, handler } from './helpers/travel.js';
+import { MINUTE_MS } from '../utils/time.js';
 
 const D = DOMAINS.users;
 
@@ -38,6 +39,6 @@ export const putLeavingPlanHandler = handler(D, 'Save leaving plan', async (req,
   return sendDataResponse(res, 200, {
     leavingPlan: saved.leavingPlan,
     savedAt: saved.leavingPlanAt,
-    expiresAt: new Date(saved.leavingPlanAt.getTime() + LEAVING_PLAN_TTL_MINUTES * 60 * 1000),
+    expiresAt: new Date(saved.leavingPlanAt.getTime() + LEAVING_PLAN_TTL_MINUTES * MINUTE_MS),
   });
 });

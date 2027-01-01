@@ -27,7 +27,7 @@ function PassportCoverCard({ progress, yours, ownMap, mapHref, onAdd = null, onS
       data-card-option='cover'
       data-bucket-stats=''
       data-bucket-progress={done}
-      className='grid w-full items-center gap-8 justify-self-center sm:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] sm:gap-12 lg:w-3/4'
+      className='grid w-full items-center gap-8 justify-self-center sm:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] sm:gap-12 lg:w-[calc(100%-4rem)] xl:w-3/4'
     >
       {/* The cover: its spine on the left, a fine gold frame round it */}
       <div

@@ -373,7 +373,7 @@ describe('ChallengeFields', () => {
     expect(document.getElementById('x-map')).toBeNull();
   });
 
-  // 20 Dec 2026 (docs/JOBS.md job 23): three kinds, dates or all time
+  // 20 Dec 2026 (docs/history/HISTORY.md job 23): three kinds, dates or all time
   it('offers the three kinds and all time, and changes by them', () => {
     const onChange = vi.fn();
     render(<ChallengeFields idPrefix='k' form={form} onChange={onChange} />);
@@ -579,6 +579,16 @@ describe('ChallengeMyMapCard', () => {
 });
 
 describe('ChallengeSettingsCard', () => {
+  it('saved untouched, says saved and sends nothing (the server refuses a change naming nothing)', async () => {
+    updateChallenge.mockClear();
+    const onChanged = vi.fn();
+    inPage(<ChallengeSettingsCard challenge={challenge()} onChanged={onChanged} />);
+    fireEvent.click(screen.getByText('Save changes'));
+    expect(await screen.findByText('Saved.')).toBeTruthy();
+    expect(updateChallenge).not.toHaveBeenCalled();
+    expect(onChanged).not.toHaveBeenCalled();
+  });
+
   it('starts from the challenge and saves only what changed', async () => {
     const onChanged = vi.fn();
     updateChallenge.mockResolvedValue({ challenge: challenge({ title: 'New title' }) });
@@ -658,12 +668,16 @@ describe('ChallengeDetail', () => {
     // Not the starter: no settings
     expect(container.querySelector('#challenge-settings-heading')).toBeNull();
     // 19 Dec 2026, the user's wish: the challenges page's top, its status over its title, the
-    // prints under them, then the cards three quarters of its width from lg
+    // prints under them, then the cards three quarters of its width from xl, all of it but 2rem a
+    // side from lg to xl (25 Dec 2026, the user: "all the other pages need to match these width
+    // changes to the main content on the home page")
     const hero = container.querySelector('[data-challenges-hero]');
     expect(hero.querySelector('h1').id).toBe('challenge-page-heading');
     expect(hero.textContent).toContain('On now');
     expect(hero.querySelectorAll('[data-challenges-print]')).toHaveLength(4);
-    expect(container.querySelector('[data-challenge-content]').className).toContain('lg:w-3/4');
+    const width = container.querySelector('[data-challenge-content]').className.split(' ');
+    expect(width).toEqual(expect.arrayContaining(['lg:w-[calc(100%-4rem)]', 'xl:w-3/4']));
+    expect(width).not.toContain('lg:w-3/4');
   });
 
   // 19 Dec 2026, the user's wish: "always capitalise the first letter of the name"

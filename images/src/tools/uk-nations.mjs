@@ -328,8 +328,8 @@ const lookupJson = JSON.stringify(lookup);
 fs.writeFileSync(path.join(ROOT, 'server/src/data/ukNations.json'), `${lookupJson}\n`);
 fs.writeFileSync(
   path.join(ROOT, 'client/src/utils/map/ukNationOutlines.js'),
-  `${header}// The nations' real outlines ([lng, lat] rings) for the browser's GPS lookups (the photo scan
-// and the mock: utils/map/ukNationLookup.js): a copy of server/src/data/ukNations.json.
+  `${header}// The nations' real outlines ([lng, lat] rings) for the browser's GPS lookups (the photo scan:
+// utils/map/ukNationLookup.js): a copy of server/src/data/ukNations.json.
 export const UK_NATION_OUTLINES = ${lookupJson};
 `,
 );

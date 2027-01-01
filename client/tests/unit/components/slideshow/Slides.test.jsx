@@ -1,6 +1,7 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import SlideCaption from '@/components/slideshow/SlideCaption';
 import SlideMomentCard from '@/components/slideshow/SlideMomentCard';
 import SlidePhoto from '@/components/slideshow/SlidePhoto';
@@ -9,15 +10,15 @@ import SlideVideo from '@/components/slideshow/SlideVideo';
 import SlideshowControls from '@/components/slideshow/SlideshowControls';
 import SlideshowOffer from '@/components/slideshow/SlideshowOffer';
 import useVideoSource from '@/hooks/useVideoSource';
-import useGalleryOffers from '@/hooks/useGalleryOffers';
-import usePlannedTripPlace from '@/hooks/usePlannedTripPlace';
 import { AuthContext } from '@/auth/AuthContext';
 import { UpgradeDialogContext } from '@/hooks/useUpgradeDialog';
 
 vi.mock('@/hooks/useVideoSource', () => ({ default: vi.fn(), isHlsUrl: () => true }));
-vi.mock('@/hooks/useGalleryOffers', () => ({ default: vi.fn() }));
-vi.mock('@/hooks/usePlannedTripPlace', () => ({ default: vi.fn() }));
+vi.mock('@/utils/analytics/siteActions', async (importOriginal) => ({ ...(await importOriginal()), trackHouseCardChosen: vi.fn(), trackHouseCardShown: vi.fn() }));
 vi.mock('@/components/offers/OfferBrochure', () => ({ default: ({ offer, href }) => <a data-brochure href={href}>{offer.title}</a> }));
+// The shop's cards: no catalogue and no sample picture asked for
+vi.mock('@/hooks/useShopCatalogue', () => ({ default: () => ({ catalogue: null }), catalogueProduct: () => null }));
+vi.mock('@/hooks/useShopSample', () => ({ default: () => null }));
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -30,6 +31,8 @@ describe('SlideCaption', () => {
     expect(caption({ type: 'end' }, 1)).toBe('That’s all 1 photo.');
     expect(caption({ type: 'end' }, 16)).toBe('That’s all 16 photos.');
     expect(caption(null)).toBe('');
+    // Our advert says whose it is
+    expect(caption({ id: 'advert-end', type: 'advert', slot: 1, double: true })).toBe('From My Planet View.');
   });
 
   it('describes a photo: count, place and confirmed landmarks, day, hidden, caption', () => {
@@ -192,10 +195,13 @@ describe('SlideVideo', () => {
     expect(onEnded).toHaveBeenCalledWith('v1');
   });
 
-  it('shows its poster frame as a photo when it can’t play', () => {
+  it('shows its poster frame as a photo when it can’t play, saying why in the console', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { onFailed } = video();
     fireEvent.error(screen.getByLabelText('Over the Nile'));
     expect(onFailed).toHaveBeenCalledWith('v1');
+    expect(warn).toHaveBeenCalledWith('[Slideshow] This video can’t play:', 'no picture');
+    warn.mockRestore();
     expect(screen.getByAltText('Over the Nile').tagName).toBe('IMG');
     expect(screen.queryByLabelText('Turn the sound on')).toBeNull();
   });
@@ -245,33 +251,22 @@ describe('SlideshowControls', () => {
 });
 
 describe('SlideshowOffer', () => {
-  it('shows the slot’s one card, chosen from the show’s last photos, newest first', () => {
-    const cardAt = vi.fn(() => ({ offer: { title: 'Hotels in Rome' }, href: '/go/1' }));
-    useGalleryOffers.mockReturnValue({ every: 12, cardAt });
-    usePlannedTripPlace.mockReturnValue({ countryCode: 'IT' });
-    const photos = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
-    render(<SlideshowOffer every={12} slotKey='m1:show:all' country='IT' photos={photos} />);
+  const offer = { offer: { title: 'Hotels in Rome' }, href: '/go/1', placement: 'SLIDESHOW' };
+
+  it('shows a travel offer as its brochure', () => {
+    render(<SlideshowOffer card={offer} />);
     expect(screen.getByText('Hotels in Rome').getAttribute('href')).toBe('/go/1');
-    expect(cardAt).toHaveBeenCalledWith(0, [{ id: 'c' }, { id: 'b' }, { id: 'a' }]);
-    expect(useGalleryOffers.mock.calls[0][0]).toEqual({
-      every: 12,
-      slotKey: 'm1:show:all',
-      placement: 'SLIDESHOW',
-      country: 'IT',
-      plannedTrip: { countryCode: 'IT' },
-    });
+    expect(document.querySelector('[data-slideshow-offer]')).not.toBeNull();
   });
 
   // 9 Dec 2026: "No ads with Business" under it closes the show, then opens the upgrade dialog
   it('says “No ads with Business” under it, closing the show first', () => {
-    useGalleryOffers.mockReturnValue({ every: 12, cardAt: () => ({ offer: { title: 'Hotels in Rome' }, href: '/go/1' }) });
-    usePlannedTripPlace.mockReturnValue(null);
     const order = [];
     const show = vi.fn(() => order.push('dialog'));
     render(
       <AuthContext.Provider value={{ user: { id: 'u1' } }}>
         <UpgradeDialogContext.Provider value={show}>
-          <SlideshowOffer every={12} slotKey='k' photos={[{ id: 'a' }]} onLeave={() => order.push('close')} />
+          <SlideshowOffer card={offer} onLeave={() => order.push('close')} />
         </UpgradeDialogContext.Provider>
       </AuthContext.Provider>,
     );
@@ -281,8 +276,28 @@ describe('SlideshowOffer', () => {
   });
 
   it('shows nothing without a card', () => {
-    useGalleryOffers.mockReturnValue(null);
-    const { container } = render(<SlideshowOffer every={12} slotKey='k' photos={[]} />);
+    const { container } = render(<SlideshowOffer card={null} />);
     expect(container.innerHTML).toBe('');
+  });
+
+  // 29 Dec 2026, the user: no empty ad slots; our own fills the slide
+  it('fills the slide with our own card when no offer fits, closing the show as it’s opened', () => {
+    const onLeave = vi.fn();
+    const { container } = render(
+      <AuthContext.Provider value={{ user: null }}>
+        <MemoryRouter>
+          <SlideshowOffer card={{ house: 'gift', founding: null, audience: 'owner', href: '/gifts', placement: 'SLIDESHOW' }} onLeave={onLeave} />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+    const box = container.querySelector('[data-slideshow-house-card]');
+    expect(box.className).toContain('size-full');
+    const card = box.querySelector('a[data-house-card="gift"]');
+    expect(card.getAttribute('href')).toBe('/gifts');
+    expect(card.getAttribute('aria-label')).toMatch(/^From My Planet View: /);
+    expect(container.querySelector('[data-brochure]')).toBeNull();
+    expect(container.querySelector('[data-no-ads]')).toBeNull();
+    fireEvent.click(card);
+    expect(onLeave).toHaveBeenCalledTimes(1);
   });
 });

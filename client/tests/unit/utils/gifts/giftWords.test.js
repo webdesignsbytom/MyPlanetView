@@ -24,7 +24,12 @@ describe('giftWords', () => {
   });
 
   it('words every state a gift can be in, and keeps its limits', () => {
-    expect(GIFT_STATUS_WORDS).toEqual({ READY: 'Ready to give', REDEEMED: 'Redeemed', REFUNDED: 'Refunded' });
+    expect(GIFT_STATUS_WORDS).toEqual({
+      PENDING: 'Payment on its way: bank payments take a few days to clear, then its code comes by email',
+      READY: 'Ready to give',
+      REDEEMED: 'Redeemed',
+      REFUNDED: 'Refunded',
+    });
     expect(Object.isFrozen(GIFT_STATUS_WORDS)).toBe(true);
     expect([GIFT_TO_NAME_MAX, GIFT_MESSAGE_MAX]).toEqual([60, 300]);
   });

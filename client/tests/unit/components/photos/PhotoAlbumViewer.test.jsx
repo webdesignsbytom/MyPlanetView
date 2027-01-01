@@ -5,6 +5,9 @@ import PhotoAlbumViewer from '@/components/photos/PhotoAlbumViewer';
 import VideoPlayer from '@/components/photos/VideoPlayer';
 import useVideoSource from '@/hooks/useVideoSource';
 
+vi.mock('@/components/plans/HouseSlotCard', () => ({
+  default: ({ card, fill }) => <a data-house-card={card.house} data-fill={fill ? '' : undefined} href='/gifts' />,
+}));
 vi.mock('@/hooks/useVideoSource', () => ({
   default: vi.fn(),
   isHlsUrl: (url) => /\.m3u8(?:[?#]|$)/i.test(String(url || '')),
@@ -159,6 +162,19 @@ describe('VideoPlayer', () => {
     expect(useVideoSource.mock.lastCall[1]).toBe('/v.m3u8');
   });
 
+  // 25 Dec 2026, the user's wish: the browser's own controls faded away while it played
+  it('has its own controls always under it, never the browser’s, and a click on the picture plays it', () => {
+    render(<VideoPlayer photo={{ id: 'v', videoState: 'READY', videoUrl: '/v.m3u8', displayUrl: '/p.jpg', durationS: 90 }} />);
+    const video = document.querySelector('video');
+    expect(video.hasAttribute('controls')).toBe(false);
+    expect(document.querySelector('[data-video-box] [data-video-controls]')).toBeTruthy();
+    expect(document.querySelector('[data-video-time]').textContent).toBe('0:00 / 1:30');
+    const play = vi.fn(() => Promise.resolve());
+    Object.defineProperty(video, 'play', { value: play, configurable: true });
+    fireEvent.click(video);
+    expect(play).toHaveBeenCalled();
+  });
+
   // 21 Dec 2026, the user's wish: no cream frame round a photo; the album viewer's photos have none
   it('plays in the album viewer on its black with no frame, as its photos', () => {
     render(<VideoPlayer photo={{ id: 'v', videoState: 'READY', videoUrl: '/v.m3u8', displayUrl: '/p.jpg' }} />);
@@ -175,9 +191,25 @@ describe('VideoPlayer', () => {
     expect(video.getAttribute('height')).toBe('1080');
   });
 
+  // 25 Dec 2026: in the photo viewer a big still pushed the words out of its area, unseen
+  it('keeps the words saying it can’t play in sight in the photo viewer, and says why in the console', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(<VideoPlayer fill photo={{ id: 'v', videoState: 'READY', videoUrl: '/v.m3u8', displayUrl: '/p.jpg' }} />);
+    act(() => useVideoSource.mock.lastCall[2]('hls.js: networkError manifestLoadError (HTTP 403)'));
+    expect(warn).toHaveBeenCalledWith('[VideoPlayer] This video can’t play:', 'hls.js: networkError manifestLoadError (HTTP 403)');
+    const box = document.querySelector('[data-video-failed]');
+    expect(box.className).toContain('min-h-0');
+    expect(box.className).toContain('grid-rows-[minmax(0,1fr)_auto]');
+    expect(screen.getByText('This browser can’t play this video.')).toBeTruthy();
+    warn.mockRestore();
+  });
+
   it('offers a plain file to download when this browser can’t play it', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(<VideoPlayer photo={{ id: 'v', videoState: 'READY', videoUrl: '/v.mp4' }} />);
     fireEvent.error(document.querySelector('video'));
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
     expect(screen.getByText('This browser can’t play this video.')).toBeTruthy();
     expect(screen.getByText('Download to watch').closest('a').getAttribute('href')).toBe('/v.mp4');
     expect(useVideoSource.mock.lastCall[1]).toBeNull();
@@ -190,5 +222,59 @@ describe('VideoPlayer', () => {
     act(() => fail());
     expect(screen.getByText('Try it in another browser, or on another device.')).toBeTruthy();
     expect(screen.queryByText('Download to watch')).toBeNull();
+  });
+});
+
+// docs/adverts/PLACEMENTS.md (29 Dec 2026): our advert filling the screen between the album's photos
+describe('PhotoAlbumViewer adverts', () => {
+  beforeEach(() => vi.stubGlobal('PointerEvent', FakePointerEvent));
+
+  function Album({ adverts }) {
+    const [index, setIndex] = React.useState(0);
+    return <PhotoAlbumViewer photos={album} index={index} onIndex={setIndex} adverts={adverts} onClose={() => {}} />;
+  }
+  const next = () => fireEvent.click(screen.getByLabelText('Next photo'));
+  const previous = () => fireEvent.click(screen.getByLabelText('Previous photo'));
+
+  it('fills the screen with our advert after every `every` photos, titled as ours, the steps still there', () => {
+    render(<Album adverts={{ every: 2, cardAt: () => ({ house: 'gift' }) }} />);
+    next();
+    expect(screen.getByAltText('France')).toBeTruthy();
+    next();
+    const advert = document.querySelector('[data-album-advert] [data-house-card="gift"]');
+    expect(advert.hasAttribute('data-fill')).toBe(true);
+    expect(document.querySelector('[role="dialog"] h2').textContent).toBe('From My Planet View');
+    // Shown by the advert itself, so the title is for screen readers only
+    expect(document.querySelector('[role="dialog"] h2').className).toBe('sr-only');
+    // Clear of the close stamp over the top and Back and Next over the foot
+    expect(document.querySelector('[data-album-advert]').className).toEqual(expect.stringContaining('pt-16 pb-16'));
+    expect(document.querySelector('[role="status"]').textContent).toBe('From My Planet View');
+    expect(screen.queryByRole('img')).toBeNull();
+    next();
+    expect(document.querySelector('[data-album-advert]')).toBeNull();
+    expect(document.querySelector('[role="dialog"] h2').textContent).toBe('Photo');
+    previous();
+    expect(document.querySelector('[data-album-advert]')).not.toBeNull();
+    previous();
+    expect(document.querySelector('[role="dialog"] h2').textContent).toBe('France');
+  });
+
+  it('steps past it with the arrow keys and a swipe too', () => {
+    render(<Album adverts={{ every: 1, cardAt: () => ({ house: 'gift' }) }} />);
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(document.querySelector('[data-album-advert]')).not.toBeNull();
+    const stage = document.querySelector('[data-album-advert]').parentElement;
+    fireEvent(stage, new FakePointerEvent('pointerdown', { bubbles: true, clientX: 300, clientY: 100, pointerType: 'touch' }));
+    fireEvent(stage, new FakePointerEvent('pointerup', { bubbles: true, clientX: 100, clientY: 100, pointerType: 'touch' }));
+    expect(document.querySelector('[data-album-advert]')).toBeNull();
+    expect(document.querySelector('[role="dialog"] h2').textContent).toBe('France');
+  });
+
+  it('has none without the gallery’s adverts', () => {
+    render(<Album adverts={null} />);
+    next();
+    next();
+    expect(document.querySelector('[data-album-advert]')).toBeNull();
+    expect(document.querySelector('[role="dialog"] h2').textContent).toBe('Photo');
   });
 });

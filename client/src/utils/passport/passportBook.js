@@ -3,6 +3,8 @@
 // Utils
 import { countryName } from '@/utils/map/countries';
 import { formatDay } from '@/utils/functions/dates';
+import { plural } from '@/utils/functions/plural';
+import { clamp } from '@/utils/functions/numbers';
 
 /**
  * A stable number from a string (FNV-1a, then MurmurHash3's finaliser so every bit depends
@@ -131,17 +133,24 @@ export const stampDate = (value) => (value ? formatDay(value).toUpperCase() : ''
  * owner and co-owners first; 29 Nov 2026, the user's wish: "parents on the first pages and
  * children on as many pages as needed"): `perLeaf` travellers a leaf, 2 on a wide screen's
  * spread (a page each), 1 on a phone. A map with none has one empty travellers page.
+ * The pets' pages follow (1 Jan 2027, the user's wish: "Add a pet to the passport"), `perLeaf`
+ * pets a leaf in the order they were added (`{ kind: 'pets', pets }`); no pets, no page.
  */
 export function bookLeaves(passport, { perLeaf = 2 } = {}) {
-  const travellers = passport.travellers ?? [];
-  const groups = [];
-  for (let i = 0; i < travellers.length; i += perLeaf) groups.push(travellers.slice(i, i + perLeaf));
+  const inGroups = (list) => {
+    const groups = [];
+    for (let i = 0; i < list.length; i += perLeaf) groups.push(list.slice(i, i + perLeaf));
+    return groups;
+  };
+  const groups = inGroups(passport.travellers ?? []);
   const travellerLeaves = groups.length
     ? groups.map((group) => ({ key: `travellers-${group[0].id}`, kind: 'travellers', label: group.map((t) => t.name).join(' and '), travellers: group }))
     : [{ key: 'travellers', kind: 'travellers', label: 'Travellers', travellers: [] }];
+  const petLeaves = inGroups(passport.pets ?? []).map((group) => ({ key: `pets-${group[0].id}`, kind: 'pets', label: group.map((p) => p.name).join(' and '), pets: group }));
   return [
     { key: 'cover', kind: 'cover', label: 'Cover' },
     ...travellerLeaves,
+    ...petLeaves,
     ...passport.pages.map((page) => ({ key: `visa-${page.countryCode}`, kind: 'visa', label: countryName(page.countryCode), page })),
     { key: 'totals', kind: 'totals', label: 'Totals' },
   ];
@@ -180,7 +189,7 @@ export const BOOK_TALLER = 1.1;
 export function bookFitHeight({ viewport, top, bar, need = 0 }) {
   const room = viewport - bar - BOOK_GAP_PX - BAR_MARGIN_PX;
   const fits = room - BAR_MARGIN_PX;
-  const most = Math.max(BOOK_MIN_PX, Math.min(BOOK_MAX_PX, fits));
+  const most = clamp(fits, BOOK_MIN_PX, BOOK_MAX_PX);
   const firstView = (room - top) * BOOK_TALLER;
   const usual = Math.max(BOOK_MIN_PX, Math.min(most, firstView));
   return Math.round(Math.max(usual, Math.min(need, fits)));
@@ -249,7 +258,7 @@ export function phoneBookFit({ viewport, bar, width, pages = [] }) {
 }
 
 /** "1 photo", "3 photos". */
-export const photoCountText = (count) => `${count} photo${count === 1 ? '' : 's'}`;
+export const photoCountText = (count) => plural(count, 'photo');
 
 /**
  * What a screen reader hears for a stamp: its name, date, UNESCO and how many photos, or

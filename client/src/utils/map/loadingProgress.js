@@ -1,4 +1,5 @@
 import { createValueStore } from './valueStore';
+import { clamp } from '../functions/numbers.js';
 
 // The map's loading bar (components/map/LoadingBar.jsx; 8 Dec 2026, the user's wish): how much
 // of it is filled. While nothing says how far the loading has got (the page waiting for the
@@ -18,7 +19,7 @@ export const JOBS_FROM = 0.2;
  */
 export function barShare(elapsedMs, done = null, before = 0) {
   const creep = CREEP_TOP * (1 - Math.exp(-Math.max(0, elapsedMs) / CREEP_MS));
-  const jobs = done === null ? 0 : JOBS_FROM + (1 - JOBS_FROM) * Math.min(1, Math.max(0, done));
+  const jobs = done === null ? 0 : JOBS_FROM + (1 - JOBS_FROM) * clamp(done, 0, 1);
   return Math.min(1, Math.max(before, creep, jobs));
 }
 

@@ -1,7 +1,7 @@
 // Demo travel data for the seeded USER account (its photos are photos.js, its moments and the
 // trips' covers moments.js, both after). Its default map (made by the sign-up hook) becomes a
 // couple's map, "Sam & Alex's travels", with the seeded ADMIN as an editor (the partner with
-// their own login), and gets the demo couple's travels (data/demoTravels.js, mock mode's too;
+// their own login), and gets the demo couple's travels (data/demoTravels.js;
 // 24 Nov 2026, the user's wish): 20 places in a clear order, every kind of trip, both birth
 // dates, heritage sites ticked, every trip's flights, the safari's One Shots and the strings.
 // The other seeded accounts' own travellers get a birth date.
@@ -17,8 +17,9 @@ import {
   DEMO_TRIPS,
   DEMO_VISITS,
 } from './data/demoTravels.js';
+import { parseDay } from '../../src/utils/dates.js';
 
-export const day = (iso) => (iso ? new Date(`${iso}T00:00:00.000Z`) : null);
+export const day = (iso) => (iso ? new Date(parseDay(iso)) : null);
 
 // The travellers' names on this map, for the history's `{owner}` and `{partner}`
 export const DEMO_NAMES = { owner: 'Sam', partner: 'Alex' };
@@ -57,8 +58,7 @@ export async function demoLandmarkIds(slugs) {
 export async function seedTravelDemo(accounts = {}) {
   const { users, map } = await findDemoMap(accounts);
 
-  // A couple: the account holder plus a partner who signs in separately. The UK as one place,
-  // as mock mode's demo map
+  // A couple: the account holder plus a partner who signs in separately. The UK as one place
   await prisma.travelMap.update({ where: { id: map.id }, data: { name: "Sam & Alex's travels", groupType: 'COUPLE', splitUk: false } });
   const traveller = (role) => ({ ...DEMO_TRAVELLERS[role], birthDate: day(DEMO_TRAVELLERS[role].birthDate) });
   const sam = map.travellers[0];

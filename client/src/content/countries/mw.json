@@ -1,14 +1,14 @@
 {
   "code": "MW",
   "slug": "malawi",
-  "status": "draft",
-  "lastChecked": null,
-  "stamp": ["Moni", "Malaŵi", "Takulandirani"],
+  "status": "checked",
+  "lastChecked": "2026-12-28",
+  "stamp": ["Moni", "Malaŵi"],
   "summary": "A long freshwater lake with beaches and bright cichlid fish, plus quiet parks and highland plateaus.",
   "overview": [
-    "Malawi is a long, narrow country wrapped around Lake Malawi, which runs about 580 km down its eastern side and covers a fifth of its area. The lake is the heart of a visit: clear fresh water with sandy beaches, fishing villages and hundreds of kinds of brightly coloured cichlid fish, most found nowhere else. Snorkel among them at Cape Maclear, in Lake Malawi National Park, a World Heritage Site; Senga Bay, Nkhata Bay and Likoma Island are other favourite stops on the shore.",
-    "Away from the lake, Liwonde National Park, on the Shire River, has elephants, hippos and rhinos, and lions and cheetahs brought back in recent years; Majete, in the far south, holds the Big Five. The Nyika Plateau in the north is high, rolling grassland with zebra, roan antelope and wild flowers in the rains, and Mount Mulanje rises to 3,002 m above the tea estates of the south, with huts for walkers. Zomba Plateau is a cooler, forested escape above the old colonial capital.",
-    "Malawi calls itself the Warm Heart of Africa, and visitors usually find people friendly and easy to talk to. It is one of the world's poorer countries, and travel is simple rather than smooth: buses and minibuses link the towns, many roads are unpaved and power cuts are frequent. Lilongwe, the capital, and Blantyre are the gateways. Malaria is present all year, and bilharzia lives in parts of the lake, so ask locally before swimming near reeds and villages."
+    "Malawi is a long, narrow country wrapped around Lake Malawi, which runs about 560–580 km down its eastern side and covers about a quarter of its area. The lake is the heart of a visit: clear fresh water with sandy beaches, fishing villages and hundreds of kinds of brightly coloured cichlid fish, most found nowhere else. Snorkel among them at Cape Maclear, in Lake Malawi National Park, a World Heritage Site; Senga Bay, Nkhata Bay and Likoma Island are other favourite stops on the shore.",
+    "Away from the lake, Liwonde National Park, on the Shire River, has elephants, hippos and rhinos, and lions and cheetahs brought back in recent years; Majete, in the lower Shire valley, holds the Big Five. The Nyika Plateau in the north is high, rolling grassland with zebra, roan antelope and wild flowers in the rains, and Mount Mulanje rises to 3,002 m above the tea estates of the south, with huts for walkers. Zomba Plateau is a cooler, forested escape above the old colonial capital.",
+    "Malawi calls itself the Warm Heart of Africa, and visitors usually find people friendly and easy to talk to. It is one of the world's least developed countries, and travel is simple rather than smooth: buses and minibuses link the towns, and many roads are unpaved or in poor condition. Lilongwe, the capital, and Blantyre are the gateways. Malaria is present across the country, and bilharzia lives in parts of the lake, so ask locally before swimming near reeds and villages."
   ],
   "whenToGo": {
     "months": ["avoid", "avoid", "good", "good", "best", "best", "best", "best", "best", "good", "good", "good"],
@@ -16,20 +16,20 @@
       {
         "name": "Cool, dry season",
         "months": [5, 6, 7, 8],
-        "text": "Sunny, dry and comfortable: about 23–25°C by the lake in the daytime, with cold nights in the highlands and frost on the Nyika Plateau in June and July. Good for walking on Mulanje and for the lake, though a south-easterly wind can whip up waves."
+        "text": "Sunny, dry and comfortable: about 23–25°C in the daytime, with cold nights in the highlands, around 6–8°C on Nyika and Mulanje in June and July, and frost possible up high. Good for walking on Mulanje and for the lake, though a cool wind, the chiperoni, can bring a few days of drizzle and make the lake rough."
       },
       {
         "name": "Hot, dry season",
         "months": [9, 10, 11],
-        "text": "The heat builds, passing 35°C in the Shire valley in October. Game viewing is at its best as animals crowd the rivers, and the lake is at its clearest and calmest. The first rains usually come in November."
+        "text": "The heat builds, reaching about 35°C by day in the Shire valley in October and November. Game viewing is at its best, as the animals come to the rivers to drink. The first rains usually come in November."
       },
       {
         "name": "Rainy season",
         "months": [12, 1, 2, 3, 4],
-        "text": "Heavy storms in the afternoons and at night, above all from January to March. The country turns green, but dirt roads become mud, Nyika and some lodges are hard to reach or closed, and the lake is murkier. By April the rain is easing and the land is at its lushest."
+        "text": "Heavy storms, mostly in the afternoons, above all from January to March. Floods and landslides can close roads, and the lake is murkier. After March the rain eases quickly."
       }
     ],
-    "weather": "A tropical climate softened by height: most of the country lies on plateaus between about 750 and 1,500 m, while the lakeshore sits at about 475 m. Lilongwe has warm days and cool nights for much of the year; the lakeshore and the Shire valley in the south are hotter. The lake's water stays warm all year. Almost all the rain falls from about November to April, and the rest of the year is dry.",
+    "weather": "A tropical climate softened by height: most of the country lies on plateaus of about 900–1,200 m, while the lake lies at about 460–475 m. Lilongwe has warm days and cool nights for much of the year; the lakeshore and the Shire valley in the south are hotter. The lake's water stays warm all year. Almost all the rain falls from about November to April, and the rest of the year is dry.",
     "festivals": [
       {
         "name": "John Chilembwe Day",
@@ -43,7 +43,7 @@
         "place": "Across Malawi",
         "when": "3 March",
         "months": [3],
-        "text": "Remembers those who died in the struggle for independence, above all in 1959."
+        "text": "Honours those who gave their lives in the struggle against British colonial rule."
       },
       {
         "name": "Kamuzu Day",
@@ -54,67 +54,66 @@
       },
       {
         "name": "Independence Day",
-        "place": "Lilongwe and the main towns",
+        "place": "Across Malawi",
         "when": "6 July",
         "months": [7],
-        "text": "Marks independence from Britain in 1964, with parades, music and speeches."
+        "text": "Marks independence from Britain in 1964."
       }
     ],
     "regions": [
       {
         "name": "Lake Malawi",
-        "text": "Cape Maclear in the south for snorkelling and kayaking among the cichlids; Senga Bay, the closest beach to Lilongwe; Nkhata Bay and Likoma Island in the north, where missionaries built St Peter's, a stone cathedral of English size. Best from about May to November, calmest and clearest towards the end."
+        "text": "Cape Maclear in the south for snorkelling and kayaking among the cichlids; Senga Bay for more time on the beach; Nkhata Bay and Likoma Island in the north, where missionaries built St Peter's, one of the largest churches in Africa. Best in the dry months, from about May to October; the water is muddier in the rains, from January to March."
       },
       {
         "name": "Liwonde and Majete",
-        "text": "Boat safaris on the Shire River among hippos and elephants at Liwonde, and Big Five drives at Majete. Best from about June to November, when the bush thins and animals come down to the water."
+        "text": "Boat safaris on the Shire River among hippos and elephants at Liwonde, and Big Five drives at Majete. Best in the dry season, from about May to October, when animals come down to the river to drink."
       },
       {
         "name": "Nyika, Mulanje and Zomba",
-        "text": "The highlands: walking and horse riding on Nyika's grasslands, hikes of two to four days on Mulanje, and forest trails and viewpoints on Zomba. Cold at night from May to August, misty and wet in the rains."
+        "text": "The highlands: horse riding on Nyika's grasslands, hikes between mountain huts on Mulanje, and forest walks and viewpoints on Zomba. Cold at night from May to August, when wet mists drift over the plateaus, and wet in the rains."
       }
     ]
   },
   "culture": {
-    "greetings": "Malawians greet everyone, and a greeting comes before any question: \"Moni\" (hello), then \"Muli bwanji?\" (how are you?). Handshakes are soft and can last a while. With an elder, many people support their right elbow with the left hand, and women may bend the knees slightly.",
+    "greetings": "Malawians greet everyone, and a greeting comes before any question: \"Moni\" (hello), then \"Muli bwanji?\" (how are you?). Shaking hands and speaking softly are part of the courtesy.",
     "etiquette": [
-      "Ask before photographing people, and in a village greet the chief or headman before looking round.",
-      "Away from the lakeside lodges, dress modestly: knees covered for women, shirts on for men. A chitenje, the printed cloth sold in every market, makes a quick wrap.",
-      "Use your right hand, or both hands together, to give and receive things.",
+      "Ask before photographing people.",
+      "Away from the lodges, dress modestly: women shouldn't wear shorts or short skirts, and men in towns wear long trousers rather than shorts. A chitenje, the bright printed cloth sold in town markets, makes a quick wrap.",
       "Don't drive at night: unlit vehicles, people walking and cyclists fill the roads after dark.",
       "Never buy ivory or other wildlife products; buy carvings and crafts from markets and co-operatives instead."
     ],
-    "tipping": "Not a big custom in daily life, but welcome in tourism: about 10% in restaurants that serve visitors, and a tip for guides, drivers and lodge staff, often through a shared box.",
-    "dress": "Light, modest clothes, with a warm fleece and jacket for Nyika, Zomba and Mulanje, where nights can be close to freezing in June and July. A rain jacket from December to March, and neutral colours on safari.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Light, modest clothes, with a sweater and a warm jacket for the evenings on Nyika, Zomba and Mulanje, where nights are cold in June and July. A light raincoat in the rains, from about November to April.",
     "food": [
       {
         "name": "Nsima and ndiwo",
-        "text": "The national staple: a stiff white porridge of maize flour, eaten with one or two relishes (ndiwo) of beans, greens, fish or meat. For many Malawians, a meal without nsima doesn't count."
+        "text": "The national staple: a stiff white porridge of maize flour, eaten with relishes (ndiwo) of beans, greens, fish or meat."
       },
       {
         "name": "Chambo",
-        "text": "A tilapia found only in Lake Malawi and the country's favourite fish, grilled whole or fried, with chips or nsima."
+        "text": "A tilapia found only in the Lake Malawi system and one of the lake's most popular fish, on the menu at lakeside restaurants."
       },
       {
         "name": "Usipa",
-        "text": "Small silver fish from the lake, dried in the sun on racks along the shore, then fried crisp or stewed with tomato."
+        "text": "Small, sardine-like fish from the lake, usually dried, sold in most markets and eaten as a relish with nsima."
       },
       {
         "name": "Kondowole",
-        "text": "A chewy cassava-flour porridge eaten along the northern lakeshore in place of nsima, often with fish."
+        "text": "A sticky cassava-flour porridge like nsima, eaten mostly in the north, usually with fish."
       },
       {
         "name": "Thobwa",
-        "text": "A thick, sweet-sour drink of fermented maize or millet, with no alcohol, sold in markets."
+        "text": "A milky, grainy fermented drink of white maize with millet or sorghum, with no alcohol, sold everywhere in bottles in town and clay pots in the villages."
       },
       {
         "name": "Malawi tea",
-        "text": "Grown on the estates around Thyolo and Mulanje; some, such as Satemwa, welcome visitors for tastings."
+        "text": "Grown on the estates that stretch west from Mulanje to Thyolo."
       }
     ],
     "phrases": {
       "language": "Chichewa (Chewa)",
-      "intro": "English is spoken in towns, hotels and lodges; Chichewa is understood almost everywhere, and Tumbuka more in the north. The stress falls on the second-to-last syllable.",
+      "intro": "English is widely spoken in towns; Chichewa and Tumbuka are the first languages of most people, Tumbuka more in the north. The stress falls on the second-to-last syllable.",
       "items": [
         { "phrase": "Moni", "say": "MOH-nee", "meaning": "Hello" },
         { "phrase": "Muli bwanji?", "say": "MOO-lee BWAHN-jee", "meaning": "How are you?" },
@@ -122,7 +121,7 @@
         { "phrase": "Zikomo", "say": "zee-KOH-moh", "meaning": "Thank you; excuse me" },
         { "phrase": "Zikomo kwambiri", "say": "zee-KOH-moh kwahm-BEE-ree", "meaning": "Thank you very much" },
         { "phrase": "Pepani", "say": "peh-PAH-nee", "meaning": "Sorry" },
-        { "phrase": "Ndi zingati?", "say": "ndee zeen-GAH-tee", "meaning": "How much is it?" },
+        { "phrase": "Ndi ndalama zingati ichi?", "say": "ndee ndah-LAH-mah zeen-GAH-tee EE-chee", "meaning": "How much is this?" },
         { "phrase": "Tsalani bwino", "say": "tsah-LAH-nee BWEE-noh", "meaning": "Goodbye (to someone staying)" }
       ]
     }
@@ -133,14 +132,14 @@
     "items": [
       {
         "key": "currency",
-        "text": "Malawian kwacha (MK, MWK). Carry cash outside the cities; many lodges quote prices in US dollars.",
+        "text": "Malawian kwacha (MK, MWK). Carry cash: cards are taken only at larger hotels and supermarkets, and visitors pay for lodging and tours in US dollars, euros or pounds.",
         "sources": [{ "property": "P38", "values": ["Q211694"] }]
       },
       {
         "key": "languages",
-        "text": "English is the language of government; Chichewa is the national language, spoken across the country, and Tumbuka is common in the north.",
+        "text": "English is the official language; Chichewa and Tumbuka are the first languages of most people, Tumbuka above all in the north.",
         "sources": [{ "property": "P37", "values": ["Q1860", "Q33273", "Q34138"] }],
-        "note": "Wikidata lists all three as official languages; the page gives English as the language of government and Chichewa as the national language, as they are usually described."
+        "note": "Wikidata lists all three as official languages; the page follows Wikivoyage, which gives English as the only official language and Chichewa and Tumbuka as the most widely spoken."
       },
       {
         "key": "plugs",

@@ -58,6 +58,33 @@ describe('coOwnerChoices', () => {
     expect(coOwnerChoices()).toEqual({ options: [], room: 0 });
     expect(coOwnerChoices(travellers, { members: [{ role: 'CO_OWNER' }, { role: 'CO_OWNER' }, { role: 'CO_OWNER' }, { role: 'CO_OWNER' }] }).room).toBe(0);
   });
+
+  it('goes by the sharing settings once they are in: a co-owner made an editor, or removed, frees their traveller at once', () => {
+    // The map's travellers as the page loaded them, the sharing settings as they are now
+    const loaded = [
+      { id: 't1', name: 'Charlie', userId: 'u-owner' },
+      { id: 't2', name: 'Alex', userId: 'u-alex' }, // a co-owner then, made an editor since
+      { id: 't3', name: 'Sam', userId: 'u-sam' }, // a co-owner then, removed since
+      { id: 't4', name: 'Jo', userId: null }, // made a co-owner since
+    ];
+    const sharing = {
+      members: [
+        { userId: 'u-alex', role: 'EDITOR' },
+        { userId: 'u-jo', role: 'CO_OWNER', travellerId: 't4' },
+      ],
+      invites: [],
+      takenTravellerIds: ['t1', 't4'],
+    };
+    expect(coOwnerChoices(loaded, sharing)).toEqual({
+      options: [
+        { value: 't2', label: 'Alex' },
+        { value: 't3', label: 'Sam' },
+      ],
+      room: 2,
+    });
+    // Before they're in, the map's own list
+    expect(coOwnerChoices(loaded, null).options).toEqual([{ value: 't4', label: 'Jo' }]);
+  });
 });
 
 describe('sharingCache', () => {

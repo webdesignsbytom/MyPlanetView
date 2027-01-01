@@ -1,15 +1,14 @@
-// The print shop's rules in the browser (docs/API.md "The print shop", JOBS.md job 20): the
+// The print shop's rules in the browser (docs/API.md "The print shop", HISTORY.md job 20): the
 // server's limits (copied; a test compares them), how sharp a picture prints at each size, the
 // part of it a print shows, and the print file's size. Pure, so tested on their own.
+import { currencyOf, formatPrice } from '../constants/plans';
 import { SHOP_ADDRESS_LIMITS } from './shopAddresses';
 import { SHOP_PRODUCTS } from './shopProducts';
-
-const MB = 1024 * 1024;
+import { clamp } from '../functions/numbers.js';
+import { MB } from '../functions/sizes.js';
 
 // The server's (src/utils/shop.js)
 export const SHOP_QUANTITY_MAX = 50;
-export const PRINT_FILE_TYPES = Object.freeze(['image/jpeg', 'image/png']);
-export const PRINT_FILE_MAX_BYTES = 60 * MB;
 export const GIFT_NOTE_MAX = SHOP_ADDRESS_LIMITS.giftNote;
 export const SHOP_CLAIMS_DAYS = 60;
 
@@ -29,8 +28,6 @@ export const MUG_SIDE_SHARE = 0.42;
 // million pixels)
 export const PRINT_FILE_MAX_PIXELS = 16_000_000;
 export const PRINT_FILE_QUALITY = 0.92;
-
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 /** A picture's own way round: landscape when wider than tall, else portrait */
 export const pictureOrientation = (picture) => (picture && picture.width > picture.height ? 'landscape' : 'portrait');
@@ -166,14 +163,10 @@ export function printFileSize(printFile, target, box, maxPixels = PRINT_FILE_MAX
   return { width: Math.max(1, Math.round(printFile.width * scale)), height: Math.max(1, Math.round(printFile.height * scale)) };
 }
 
-/** A price in the shop's money: "£12.99" */
+/** A price in the shop's money, as formatPrice writes every price: "£12.99", "$16.00"; another currency "12.00 NZD" */
 export function formatPence(pence, currency = 'gbp') {
   const code = String(currency || 'gbp').toUpperCase();
-  try {
-    return new Intl.NumberFormat('en-GB', { style: 'currency', currency: code }).format(pence / 100);
-  } catch {
-    return `${(pence / 100).toFixed(2)} ${code}`;
-  }
+  return currencyOf(code) ? formatPrice(pence, code) : `${((Number(pence) || 0) / 100).toFixed(2)} ${code}`;
 }
 
 /** Can this variant be ordered? Not once Printful has stopped giving its price (the server's catalogue) */
@@ -185,5 +178,3 @@ export function fromPrice(catalogueProduct) {
   return prices.length ? Math.min(...prices) : null;
 }
 
-/** A buyer's own short name for an order (the server's shopReference) */
-export const shopReference = (id) => `SO-${String(id).replace(/-/g, '').slice(0, 8).toUpperCase()}`;

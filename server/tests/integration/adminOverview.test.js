@@ -50,6 +50,7 @@ afterEach(() => {
 afterAll(async () => {
   await prisma.giftCode.deleteMany({ where: { code: GIFT_CODE } });
   await prisma.appEvent.deleteMany({ where: { domain: 'cron' } });
+  await prisma.cronCursor.deleteMany({ where: { OR: [{ job: { startsWith: 'ran:' } }, { job: { startsWith: 'reminder:' } }] } });
   await cleanUp();
 });
 
@@ -115,6 +116,28 @@ describe('the memory emails', () => {
     const result = await sendOnThisDayEmails({ now: NOW });
     expect(result).toMatchObject({ sent: 1, complete: false, quotaReached: true });
   });
+
+  // 1 Jan 2027, the bug hunt: an email that didn't go (Resend down) kept the week's claim, so
+  // none came for a week
+  it('one that doesn’t go leaves the week free, for the next day with a memory', async () => {
+    const away = await signUp('OverviewTravellerE');
+    const awayMap = await defaultMapOf(away.agent);
+    await uploadPhoto(away.agent, awayMap.id, { countryCode: 'IT', takenAt: '2019-02-11T12:00:00.000Z' });
+    await uploadPhoto(away.agent, awayMap.id, { countryCode: 'IT', takenAt: '2019-02-13T12:00:00.000Z' });
+    const memoriesTo = () => sentEmails().filter((e) => e.template === 'onThisDayEmail' && e.to === away.email);
+    globalThis.__failEmailsTo = new Set([away.email]);
+    try {
+      await sendOnThisDayEmails({ now: new Date('2026-02-11T08:00:00Z') });
+    } finally {
+      delete globalThis.__failEmailsTo;
+    }
+    expect(memoriesTo()).toHaveLength(0);
+    expect((await prisma.profile.findUnique({ where: { userId: away.user.id }, select: { lastOnThisDayAt: true } }))?.lastOnThisDayAt ?? null).toBeNull();
+
+    // Two days on, within the week it would have waited
+    await sendOnThisDayEmails({ now: new Date('2026-02-13T08:00:00Z') });
+    expect(memoriesTo()).toHaveLength(1);
+  });
 });
 
 describe('the daily jobs', () => {
@@ -157,6 +180,7 @@ describe('the daily jobs', () => {
   // pins, emailed to the admins by the nightly job once a year while due, and on the overview
   it('the clean-up emails the admins a yearly reminder once a year while it is due', async () => {
     await prisma.appEvent.deleteMany({ where: { domain: 'cron' } });
+    await prisma.cronCursor.deleteMany({ where: { job: 'reminder:magneticPoles' } });
     const cleanup = () => anon().get('/api/media-services/cron/cleanup-orphans').set('Authorization', `Bearer ${CRON_SECRET}`);
     const reminders = (email) => alertsTo(email).filter((e) => e.template === 'reminderEmail');
     const before = reminders(admin.email).length;
@@ -182,6 +206,13 @@ describe('the daily jobs', () => {
     res = await cleanup();
     expect(data(res).remindersSent).toBe(0);
     expect(reminders(admin.email)).toHaveLength(before + 1);
+    // Nor once the clean-up has removed its audit-log entry at 90 days: the year is kept in
+    // cron_cursor (1 Jan 2027, the bug hunt: it went again every 90 days)
+    expect(await prisma.cronCursor.findUnique({ where: { job: 'reminder:magneticPoles' }, select: { cursor: true } })).toEqual({ cursor: String(year) });
+    await prisma.appEvent.deleteMany({ where: { domain: 'cron', action: 'reminder:magneticPoles' } });
+    res = await cleanup();
+    expect(data(res).remindersSent).toBe(0);
+    expect(reminders(admin.email)).toHaveLength(before + 1);
     const { overview } = data(await admin.agent.get('/api/users/admin/overview'));
     expect(overview.reminders.map((reminder) => reminder.key)).toEqual(['magneticPoles']);
   });
@@ -195,5 +226,33 @@ describe('the daily jobs', () => {
     expect(run.metadata.summary).toHaveProperty('expiredSessions');
     const { overview } = data(await admin.agent.get('/api/users/admin/overview'));
     expect(overview.jobs.find((job) => job.job === 'cleanup')).toMatchObject({ level: 'INFO', late: false, problems: [] });
+  });
+
+  // 1 Jan 2027, the bug hunt: a daily job that didn't run at all (a cron that never started, or
+  // was refused for a missing CRON_SECRET) told nobody. A second uptime monitor calls this.
+  it('GET /health/daily-jobs fails until both jobs have run in the last 26 hours', async () => {
+    await prisma.cronCursor.deleteMany({ where: { job: { startsWith: 'ran:' } } });
+    const health = () => anon().get('/health/daily-jobs');
+    let res = await health();
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ ok: false, jobs: { cleanup: 'late', emails: 'late' } });
+
+    expect((await anon().get('/api/media-services/cron/cleanup-orphans').set('Authorization', `Bearer ${CRON_SECRET}`)).status).toBe(200);
+    expect((await health()).body).toEqual({ ok: false, jobs: { cleanup: 'ok', emails: 'late' } });
+    // A run refused for the wrong secret notes nothing
+    expect((await anon().get('/api/emails/on-this-day/cron').set('Authorization', 'Bearer not-the-secret')).status).toBe(401);
+    expect((await health()).status).toBe(503);
+
+    expect((await runEmails()).status).toBe(200);
+    res = await health();
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ok: true, jobs: { cleanup: 'ok', emails: 'ok' } });
+    expect(res.headers['cache-control']).toBe('no-store');
+
+    // A day and three hours with no run: late again
+    await prisma.$executeRaw`UPDATE "cron_cursor" SET "updatedAt" = "updatedAt" - interval '27 hours' WHERE "job" = 'ran:emails'`;
+    res = await health();
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ ok: false, jobs: { cleanup: 'ok', emails: 'late' } });
   });
 });

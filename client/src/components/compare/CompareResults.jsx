@@ -8,8 +8,9 @@ import { drawTicketCompare } from '@/utils/pictures/ticketPictures';
 import { keepTicketLook, keptTicketLook } from '@/utils/pictures/ticketLookChoice';
 import { COMPARE_COLOURS } from '@/utils/constants/brandColours';
 import { countryName } from '@/utils/map/countries';
+import { pluralCount } from '@/utils/functions/plural';
 
-const countWord = (n) => `${n.toLocaleString('en-GB')} ${n === 1 ? 'country' : 'countries'}`;
+const countWord = (n) => pluralCount(n, 'country', 'countries');
 
 // One group: its swatch (decorative), heading with the count, and the names
 function Group({ id, swatch, title, codes, empty }) {

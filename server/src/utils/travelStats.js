@@ -1,8 +1,7 @@
 // The richer travel stats (docs/API.md "Stats"; 21 Nov 2026, the user's wish): how much of
 // the world, the days away (each year's, each place's and the longest trip's too, 23 Nov
 // 2026), the distance travelled and the place furthest from home. Pure,
-// so tested on its own (tests/travelStats.test.js); the mock has a copy
-// (client/src/dev/mock/travelStats.js).
+// so tested on its own (tests/travelStats.test.js).
 //
 // Places are where their pins are (each place's pin turned back into a position:
 // utils/projection.js positionFromMap), and a stop at a landmark is at the landmark, so the
@@ -10,18 +9,8 @@
 // each visited country no completed trip reached, home and back (24 Nov 2026).
 import { placeOnMap } from './ukNations.js';
 import { PARENT_PLACE } from './specialPlaces.js';
-
-const EARTH_RADIUS_KM = 6371.0088;
-const DAY_MS = 24 * 60 * 60 * 1000;
-const rad = (deg) => (deg * Math.PI) / 180;
-
-/** The great-circle distance between two positions (`{ latitude, longitude }`), in km. */
-export function distanceKm(a, b) {
-  const dLat = rad(b.latitude - a.latitude);
-  const dLng = rad(b.longitude - a.longitude);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLng / 2) ** 2;
-  return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
-}
+import { DAY_MS } from './time.js';
+import { distanceKm } from './distance.js';
 
 // A date (a Date or "YYYY-MM-DD…") as a day number, or null
 function dayOf(value) {

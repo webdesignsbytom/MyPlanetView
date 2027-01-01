@@ -1,8 +1,8 @@
 {
   "code": "HU",
   "slug": "hungary",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-26",
   "stamp": ["Szia", "Magyarország"],
   "summary": "Thermal baths, a grand capital on the Danube, Lake Balaton and wine from volcanic hills.",
   "overview": [
@@ -51,7 +51,7 @@
       },
       {
         "name": "Easter Monday",
-        "place": "Across Hungary, mostly in villages",
+        "place": "Across Hungary",
         "when": "The day after Easter Sunday, in March or April",
         "months": [3, 4],
         "text": "An old custom has men and boys sprinkling women and girls with perfume or water, in return for painted eggs or a drink. A public holiday."
@@ -61,7 +61,7 @@
         "place": "Across Hungary, above all Budapest",
         "when": "20 August",
         "months": [8],
-        "text": "The national holiday honouring Hungary's first king, ending with a huge fireworks display over the Danube in Budapest. The riverbanks fill hours ahead."
+        "text": "The national holiday honouring Hungary's first king, ending with a huge fireworks display over the Danube in Budapest. Hundreds of thousands of people line the riverbanks to watch."
       },
       {
         "name": "Budapest Wine Festival",
@@ -85,11 +85,11 @@
       },
       {
         "name": "Lake Balaton",
-        "text": "The country's summer holiday spot. The shallow water warms quickly, so the season runs from June to August; many hotels and restaurants close outside it. The south shore has shallow, sandy beaches for families, the north shore hills, vineyards and the Tihany peninsula."
+        "text": "The country's summer holiday spot. The shallow water warms quickly, so the season runs from June to August, and many beach bars and restaurants close once the summer is over. The south shore has shallow, sandy beaches for families, the north shore hills, vineyards and the Tihany peninsula."
       },
       {
         "name": "Eger, Tokaj and the north",
-        "text": "Hilly wine country with castles, baroque towns and wine cellars cut into the rock. Best from May to October, above all at harvest time in September."
+        "text": "Hilly wine country with castles, baroque towns and wine cellars cut into the rock. Best from May to October, above all at harvest time in September and early October."
       },
       {
         "name": "The Great Plain",
@@ -106,7 +106,7 @@
       "When a card machine offers to charge you in your own currency, choose forints: the rate it offers is usually worse. Avoid exchange booths on tourist streets.",
       "Take your shoes off when you go into someone's home."
     ],
-    "tipping": "Expected where there's table service: 10 to 15%. Check the bill first, as many Budapest restaurants already add a service charge (szervízdíj). Rather than leaving money on the table, tell the waiter the total you want to pay as you hand over cash or a card. Round up taxi fares.",
+    "tipping": "Expected where there's table service: about 10%, or up to 15% for very good service. Check the bill first, as many Budapest restaurants already add a service charge (szervizdíj). Rather than leaving money on the table, tell the waiter the total you want to pay as you hand over cash or a card. Round up taxi fares.",
     "dress": "Casual is fine. Cover shoulders and knees in churches such as St Stephen's Basilica and Matthias Church. Bring a swimsuit and flip-flops for the baths, and comfortable shoes for Buda's hills and cobbles.",
     "food": [
       {
@@ -161,7 +161,7 @@
       },
       {
         "key": "languages",
-        "text": "Hungarian; English is widely spoken in Budapest, less so in the countryside",
+        "text": "Hungarian; English is common in Budapest, above all among younger people, and less so in the countryside",
         "sources": [{ "property": "P37", "values": ["Q9067"] }]
       },
       {

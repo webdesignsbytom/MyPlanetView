@@ -9,7 +9,7 @@ import { getCapitalSuggestions } from '@/api/travelApi';
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { withProviders } from '../map/helpers';
 
-// The capital cities checklist (10 Dec 2026, docs/JOBS.md job 19): a place's capital on its
+// The capital cities checklist (10 Dec 2026, docs/history/HISTORY.md job 19): a place's capital on its
 // ticket, and the checklist panel
 vi.mock('@/api/travelApi', () => ({ getCapitalSuggestions: vi.fn() }));
 
@@ -25,15 +25,20 @@ const withMarks = (ui, { ticked = [], onToggle = null, splitUk = false } = {}) =
 );
 
 describe('CountryCapitals', () => {
-  it('names the capital with an editor’s "Been here" tick', () => {
+  it('names the capital with an editor’s "Been here" tick', async () => {
     const onToggle = vi.fn(async () => {});
     const { container } = render(withMarks(<CountryCapitals code='FR' />, { onToggle }));
     const row = container.querySelector(`[data-capital="${PARIS}"]`);
     expect(row.textContent).toContain('Capital: Paris');
     const box = screen.getByLabelText('Been to Paris, the capital');
     expect(box.checked).toBe(false);
+    // 26 Dec 2026: "Been here" level with the box's middle, its small words sized on the label
+    expect(box.parentElement.className).toContain('items-center');
+    expect(screen.getByText('Been here').className).toContain('text-xs');
     fireEvent.click(box);
     expect(onToggle).toHaveBeenCalledWith(PARIS, true);
+    // The first capital: 0 to 1
+    await waitFor(() => expect(container.querySelector('[data-count-up]')?.getAttribute('data-count-up')).toBe('1'));
   });
 
   it('shows a tick for anyone who can’t change it, and nothing when not ticked', () => {
@@ -72,6 +77,39 @@ describe('CountryCapitals', () => {
     rerender(withMarks(<CountryCapitals code='FR' />, { onToggle }));
     fireEvent.click(screen.getByLabelText('Been to Paris, the capital'));
     expect((await screen.findByRole('alert')).textContent).toBe('Verify your email first.');
+    // No count going up for a tick that wasn't saved
+    expect(container.querySelector('[data-count-up]')).toBeNull();
+  });
+
+  // 25 Dec 2026, the user's wish: the count of capitals rolls up by one after a tick
+  it('shows the map’s count of capitals rolling up by one once a tick is saved, and nothing for a tick taken off', async () => {
+    const onToggle = vi.fn(async () => {});
+    const { container, rerender } = render(withMarks(<CountryCapitals code='FR' />, { ticked: [LONDON, ROME], onToggle }));
+    expect(container.querySelector('[data-count-up]')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Been to Paris, the capital'));
+    await waitFor(() => expect(container.querySelector('[data-count-up]')).toBeTruthy());
+    const pill = container.querySelector(`[data-capital="${PARIS}"] [data-count-up]`);
+    expect(pill.getAttribute('data-count-up')).toBe('3');
+    expect(pill.textContent).toContain('Capitals');
+    expect(pill.querySelector('[data-rolling-digit]').textContent).toBe('23');
+
+    // Taking it off takes the pill away, with no count of its own
+    rerender(withMarks(<CountryCapitals code='FR' />, { ticked: [LONDON, ROME, PARIS], onToggle }));
+    fireEvent.click(screen.getByLabelText('Been to Paris, the capital'));
+    expect(onToggle).toHaveBeenLastCalledWith(PARIS, false);
+    expect(container.querySelector('[data-count-up]')).toBeNull();
+    await waitFor(() => expect(onToggle).toHaveBeenCalledTimes(2));
+    expect(container.querySelector('[data-count-up]')).toBeNull();
+  });
+
+  // 26 Dec 2026, the user's rule: a country counts once, so its second capital adds nothing
+  it('shows no count rolling up for a second capital of a country already counted', async () => {
+    const onToggle = vi.fn(async () => {});
+    const { container } = render(withMarks(<CountryCapitals code='ZA' />, { ticked: ['Q3926'], onToggle }));
+    fireEvent.click(screen.getByLabelText('Been to Cape Town, the capital'));
+    await waitFor(() => expect(onToggle).toHaveBeenCalledWith('Q5465', true));
+    await Promise.resolve();
+    expect(container.querySelector('[data-count-up]')).toBeNull();
   });
 });
 
@@ -88,10 +126,10 @@ describe('CapitalsPanel', () => {
     return { ...result, onShowCountry };
   };
 
-  it('counts the UN members’ capitals and the rest, and groups them by continent', () => {
+  it('counts each place once of 229, the UK’s nations apart, and groups them by continent', () => {
     const { container } = open({ tickedKeys: [PARIS, EDINBURGH] });
-    expect(container.querySelector('[data-capitals-count]').getAttribute('data-capitals-count')).toBe('1');
-    expect(container.querySelector('[data-capitals-count]').textContent).toBe('1 of the UN’s 193 capitals, and 1 more.');
+    expect(container.querySelector('[data-capitals-count]').getAttribute('data-capitals-count')).toBe('2');
+    expect(container.querySelector('[data-capitals-count]').textContent).toBe('2 of 229 capitals.');
     const europe = container.querySelector('[data-capitals-continent="EUROPE"]');
     expect(europe.querySelector('h3').textContent).toMatch(/^Europe2 of \d+$/);
     expect(europe.querySelector(`[data-capital-row="${PARIS}"] [data-capital-mark]`)).toBeTruthy();

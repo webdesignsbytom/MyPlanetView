@@ -15,10 +15,15 @@ export const ADMIN_USER_SELECT = {
   emailVerified: true,
   role: true,
   isActive: true,
+  // When it was deactivated: deleted DEACTIVATED_DAYS after unless they sign in (utils/deactivation.js)
+  deactivatedAt: true,
+  // Two-step sign-in on (utils/twoFactor.js): the admin users page offers its reset
+  twoFactorEnabled: true,
   image: true,
   createdAt: true,
   updatedAt: true,
 };
+
 
 const buildUserWhere = ({ search, role, isActive } = {}) => {
   const where = {};
@@ -28,7 +33,8 @@ const buildUserWhere = ({ search, role, isActive } = {}) => {
       { email: { contains: search, mode: 'insensitive' } },
     ];
   }
-  if (role) where.role = { equals: role, mode: 'insensitive' };
+  // An enum: the controller checks it's one (isValidRole) and upper-cases it first
+  if (role) where.role = role;
   if (typeof isActive === 'boolean') where.isActive = isActive;
   return where;
 };
@@ -96,12 +102,27 @@ export const findUserForTransfer = (where) =>
     select: { id: true, name: true, isActive: true, emailVerified: true },
   });
 
-// Sign-in check (session create hook)
+// Sign-in check (session create hook; utils/deactivation.js signInOutcome)
 export const findUserStatusById = (userId) =>
   prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, isActive: true },
+    select: { id: true, isActive: true, deactivatedAt: true, twoFactorEnabled: true },
   });
+
+/** A deactivated account back by its own sign-in, within its days (utils/deactivation.js). -> `{ count }` */
+export const reactivateUserInDB = (userId) =>
+  prisma.user.updateMany({ where: { id: userId, isActive: false }, data: { isActive: true, deactivatedAt: null } });
+
+/** The ids of deactivated accounts past their days, longest deactivated first (the daily clean-up). */
+export const findLapsedDeactivatedUserIds = async ({ before, take = 20 }) =>
+  (
+    await prisma.user.findMany({
+      where: { isActive: false, deactivatedAt: { lte: before } },
+      orderBy: [{ deactivatedAt: 'asc' }, { id: 'asc' }],
+      take,
+      select: { id: true },
+    })
+  ).map((u) => u.id);
 
 
 export const deleteUserById = (userId) =>
@@ -119,10 +140,10 @@ export const updateUserRole = (userId, role) =>
     select: ADMIN_USER_SELECT,
   });
 
-// Deactivating also signs the user out everywhere
+// Deactivating also signs the user out everywhere, and starts its days (utils/deactivation.js)
 export const setUserActiveStatus = async (userId, isActive) => {
   const [user] = await prisma.$transaction([
-    prisma.user.update({ where: { id: userId }, data: { isActive }, select: ADMIN_USER_SELECT }),
+    prisma.user.update({ where: { id: userId }, data: { isActive, deactivatedAt: isActive ? null : new Date() }, select: ADMIN_USER_SELECT }),
     ...(isActive ? [] : [prisma.session.deleteMany({ where: { userId } })]),
   ]);
   return user;

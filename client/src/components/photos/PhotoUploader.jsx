@@ -23,9 +23,10 @@ import { photoTripChoices } from '@/utils/photos/photoTripChoices';
 import { todayDay } from '@/utils/trips/photoTrips';
 import { trackPhotosUploaded } from '@/utils/analytics/siteActions';
 import { isPending } from '@/utils/photos/uploadStages';
+import { pluralWord } from '@/utils/functions/plural';
+import { MB } from '@/utils/functions/sizes';
 
 const AT_ONCE = 2;
-const MB = 1024 * 1024;
 const number = (n) => Number(n).toLocaleString('en-GB');
 const PHOTO_ACCEPT = 'image/jpeg,image/png,image/webp';
 // MP4 and MOV, by type and by name (some systems give a .mov no type)
@@ -42,7 +43,7 @@ function placeNote(photo, { video, hadLocation, chosen }) {
     const where = photo.countryCode
       ? `Videos keep no location, so it went in ${countryName(photo.countryCode)}.`
       : 'Videos keep no location, so it’s under Unplaced photos until you choose a country.';
-    // Cloudflare Stream converts it first (docs/API.md "Videos")
+    // Mux converts it first (docs/API.md "Videos")
     return photo.videoState === 'PROCESSING' ? `${where} It plays once it’s been prepared, usually within a few minutes.` : where;
   }
   // A location in no country (at sea) falls back on the chosen country, like no location
@@ -183,7 +184,7 @@ function PhotoUploader({
         setRoomNote(
           room === 0
             ? 'There’s no room for more.'
-            : `Only ${room} more ${room === 1 ? 'fits' : 'fit'}, so the first ${room === 1 ? 'one was' : `${room} were`} taken.`,
+            : `Only ${room} more ${pluralWord(room, 'fits', 'fit')}, so the first ${room === 1 ? 'one was' : `${room} were`} taken.`,
         );
         files = files.slice(0, room);
       } else setRoomNote(null);

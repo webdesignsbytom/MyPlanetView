@@ -1,4 +1,4 @@
-// The capital cities checklist (docs/API.md "Capital cities"; 10 Dec 2026, docs/JOBS.md job 19):
+// The capital cities checklist (docs/API.md "Capital cities"; 10 Dec 2026, docs/history/HISTORY.md job 19):
 // an editor ticks a capital "been here", which marks its place visited; everyone on the map, and
 // a share link, sees the ticks; only editors get what the photos suggest.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -29,6 +29,16 @@ describe('capital cities ticked "been here"', () => {
     unverified = await signUp('CapitalUnverified', { verified: false });
     map = await defaultMapOf(owner.agent);
     expect((await owner.agent.post(`/api/maps/${map.id}/members`).send({ email: viewer.email, role: 'VIEWER' })).status).toBe(201);
+  });
+
+  // 26 Dec 2026, the user's choice: Israel's, Palestine's two and Western Sahara's on the list
+  it('ticks Jerusalem, East Jerusalem, Ramallah and Laayoune in their own places', async () => {
+    const placeOf = async (key) => data(await owner.agent.put(been(key))).countryCode;
+    expect(await placeOf('Q1218')).toBe('IL');
+    expect(await placeOf('Q212938')).toBe('PS');
+    expect(await placeOf('Q158119')).toBe('PS');
+    expect(await placeOf('Q47837')).toBe('EH');
+    for (const key of ['Q1218', 'Q212938', 'Q158119', 'Q47837']) expect((await owner.agent.delete(been(key))).status).toBe(200);
   });
 
   it('ticks one, marking its place visited, and everyone on the map sees it', async () => {

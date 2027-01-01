@@ -13,7 +13,7 @@ async function keepSiteIfInstalled() {
 
 // The service worker (docs/FEATURE-PLAN.md, "Installable app (PWA)"; the worker itself is
 // scripts/sw-template.js, written to /sw.js at build). Registered on the live site only:
-// production builds, once the page has loaded. Never in development or mock mode (the
+// production builds, once the page has loaded. Never in development (the
 // worker doesn't exist there), in the pre-render's headless Chromium, or in a browser
 // driven by tests.
 export function registerServiceWorker() {

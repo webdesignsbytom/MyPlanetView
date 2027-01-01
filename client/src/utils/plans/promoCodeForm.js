@@ -7,6 +7,7 @@
 import { isValidEmail, serverText } from '@/utils/regex/regex';
 import { toDateInput } from '@/utils/functions/dates';
 import { FREE_PLAN_IDS, PROMO_LABEL_MAX, PROMO_MAX_USES_MAX, normalisePromoCode } from './promoCodes';
+import { tidyEmail } from '@/utils/functions/email';
 
 export const emptyPromoForm = () => ({ code: '', freePlan: '', label: '', maxUses: '', lastDay: '', creatorEmail: '' });
 
@@ -58,7 +59,7 @@ export function promoBodyFrom(form, { existing = null } = {}) {
   else if (!existing || lastDay !== toDateInput(existing.endsAt)) body.endsAt = lastDay ? `${lastDay}T23:59:59.999Z` : null;
 
   const forLife = existing ? Boolean(existing.freePlan) : FREE_PLAN_IDS.includes(form.freePlan);
-  const creatorEmail = String(form.creatorEmail ?? '').trim().toLowerCase();
+  const creatorEmail = tidyEmail(form.creatorEmail);
   if (!forLife && creatorEmail !== (existing?.creator?.email || '').toLowerCase()) {
     if (!creatorEmail) body.creatorEmail = null;
     else if (isValidEmail(creatorEmail)) body.creatorEmail = creatorEmail;

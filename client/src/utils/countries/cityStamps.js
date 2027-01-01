@@ -19,6 +19,8 @@ export const CITY_STAMP_PLACES = {
   AL: ['TIRANA', 'BERAT'],
   AM: ['YEREVAN', 'GYUMRI'],
   AO: ['LUANDA', 'BENGUELA'],
+  // No cities: the British base and post office most ships call at, and the largest station
+  AQ: ['PORT LOCKROY', 'MCMURDO'],
   AR: ['BUENOS AIRES', 'MENDOZA'],
   AS: ['PAGO PAGO', 'LEONE'],
   AT: ['VIENNA', 'SALZBURG'],

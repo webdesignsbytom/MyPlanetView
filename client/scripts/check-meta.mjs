@@ -6,7 +6,10 @@ import { MAX_TITLE, metaTitle, descriptionProblems } from '../src/utils/seo/meta
 // Country guides
 import { COUNTRY_BY_CODE } from '../src/utils/map/countries.js';
 import { isCheckedContent } from '../src/utils/countries/countryContent.js';
-import { countriesIndexMeta, countryPageMeta } from '../src/utils/countries/countryMeta.js';
+import { continentPageMeta, countriesIndexMeta, countryPageMeta } from '../src/utils/countries/countryMeta.js';
+import { CONTINENT_NAME_BY_SLUG, continentSlugOf } from '../src/utils/countries/continents.js';
+import { continentsWithPages } from '../src/utils/countries/countryRoutes.js';
+import { TRAVEL_PAGE_URL, continentPagePath } from '../src/utils/constants/routes.js';
 import { countryGuideContent, readCountryFiles } from './country-pages.mjs';
 // "Where to go in <month>"
 import { isMonthPublishable, monthPicks } from '../src/utils/months/monthContent.js';
@@ -45,6 +48,7 @@ for (const [route, entry] of Object.entries(helmetData)) {
 // fails the build on any problem; a draft only warns, since no build includes it, but its
 // problems are what stand between it and being checked.
 const checkedNames = [];
+const checkedGuides = [];
 for (const { file, content, problems } of readCountryFiles()) {
   const checked = isCheckedContent(content);
   const where = `src/content/countries/${file}${checked ? '' : ' (draft)'}`;
@@ -53,16 +57,24 @@ for (const { file, content, problems } of readCountryFiles()) {
   if (problems.length) continue;
 
   const { name } = COUNTRY_BY_CODE[content.code];
-  checkMeta(where, countryPageMeta(content, name), report);
+  const continentSlug = continentSlugOf(content.code);
+  checkMeta(where, countryPageMeta({ ...content, continentSlug }, name), report);
   if (checked) {
     checkedNames.push(name);
+    checkedGuides.push({ slug: content.slug, continentSlug, name });
     indexable += 1;
   }
 }
-// The index exists once a guide is checked; it lists them A–Z, as the page does
+// The index exists once a guide is checked; it lists them A–Z, as the page does; and each
+// continent's page, its guides A–Z
 if (checkedNames.length) {
-  checkMeta('/countries', countriesIndexMeta(checkedNames.sort((a, b) => a.localeCompare(b))));
+  checkMeta(TRAVEL_PAGE_URL, countriesIndexMeta(checkedNames.sort((a, b) => a.localeCompare(b))));
   indexable += 1;
+  for (const continent of continentsWithPages(checkedGuides)) {
+    const names = checkedGuides.filter((guide) => guide.continentSlug === continent).map((guide) => guide.name);
+    checkMeta(continentPagePath(continent), continentPageMeta(CONTINENT_NAME_BY_SLUG[continent], continent, names.sort((a, b) => a.localeCompare(b))));
+    indexable += 1;
+  }
 }
 
 // Month pages (src/content/months/), with the meta their pages print, from the guides a

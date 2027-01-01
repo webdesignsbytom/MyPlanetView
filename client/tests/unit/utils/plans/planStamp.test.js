@@ -30,7 +30,7 @@ describe('mapPlanLine', () => {
   const PLAN = { id: 'REGULAR' };
   it('says why the map travels in its class', () => {
     expect(mapPlanLine({ tier: 'PLAN', isDefault: true, accountPlan: PLAN })).toBe('Your main map, so it travels on your Business plan.');
-    expect(mapPlanLine({ tier: 'PLAN', isDefault: false, accountPlan: PLAN })).toBe('One of your extra maps, so it travels on your Business plan.');
+    expect(mapPlanLine({ tier: 'PLAN', isDefault: false, accountPlan: PLAN })).toBe('Like all your maps, it travels on your Business plan.');
     expect(mapPlanLine({ tier: 'ECONOMY', isDefault: false, accountPlan: PLAN })).toBe('One of your free maps, so it travels Economy.');
     expect(mapPlanLine({ tier: 'LOCKED', accountPlan: PLAN })).toMatch(/^This map is locked/);
   });

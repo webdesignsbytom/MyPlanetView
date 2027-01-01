@@ -11,7 +11,7 @@ import { priceKind, stripeClient } from './stripe.js';
 const settled = (bounty) => Boolean(bounty && (bounty.earnedAt || bounty.cancelledAt || bounty.paidAt));
 
 /** The card a payment was made with (Stripe's fingerprint), or null when it can't be read. */
-async function cardFingerprintOf(stripe, paymentIntentId) {
+export async function cardFingerprintOf(stripe, paymentIntentId) {
   if (!paymentIntentId) return null;
   try {
     const intent = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ['payment_method'] });

@@ -1,13 +1,13 @@
 {
   "code": "KE",
   "slug": "kenya",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-27",
   "stamp": ["Jambo", "Karibu", "Kenya"],
   "summary": "Big-game safaris, a snow-capped peak on the equator and a warm Swahili coast.",
   "overview": [
     "Kenya is one of Africa's classic safari countries. The Maasai Mara, in the south-west, is famous for its lions and for the wildebeest and zebra that cross the Mara River on their yearly migration; Amboseli has big herds of elephants beneath Kilimanjaro, just over the border in Tanzania; and Samburu, Tsavo and the lakes of the Rift Valley each add a different landscape. The Indian Ocean coast, with the old Swahili town of Lamu and the beaches of Diani and Watamu, is the natural place to finish.",
-    "Nairobi is the hub, with a national park on the edge of the city where giraffes and rhinos graze in sight of the skyline. Safaris travel by small plane or by 4×4 on rough roads, and parks and conservancies charge daily fees. M-Pesa, the mobile money service, pays for almost everything, and visitors can use it with a local SIM card."
+    "Nairobi is the hub, with a national park on the edge of the city where giraffes and rhinos graze in sight of the skyline. Safaris travel by small plane or by 4×4 on rough roads, and parks and reserves charge daily fees. M-Pesa, the mobile money service, pays for almost everything, and visitors can use it with a local SIM card."
   ],
   "whenToGo": {
     "stripLabel": "The safari parks and the country taken together. The Maasai Mara, the coast and Mount Kenya differ, and each has a strip of its own below.",
@@ -16,25 +16,25 @@
       {
         "name": "Short dry season",
         "months": [1, 2],
-        "text": "Hot, dry and sunny, with good game viewing as animals stay near water, and calm, clear beach weather on the coast."
+        "text": "Hot, dry and sunny, with good game viewing, and fine beach weather on the coast."
       },
       {
         "name": "Long rains",
         "months": [3, 4, 5],
-        "text": "The main rainy season, heaviest in April and May: hard downpours, muddy tracks, and some safari camps and coastal hotels closed. The country turns lush and green, visitors are few and prices are at their lowest."
+        "text": "The main rainy season, heaviest in April and May: hard downpours and muddy tracks. The country turns lush and green, visitors are few and prices are at their lowest."
       },
       {
         "name": "Long dry season",
         "months": [6, 7, 8, 9, 10],
-        "text": "Sunny and comfortable, with cool mornings and evenings in the highlands; Nairobi can feel chilly in July. The peak of the safari season, with the migration in the Mara, and busiest and dearest in July and August."
+        "text": "Sunny and comfortable, with cool mornings and evenings in the highlands; Nairobi can feel chilly in July. The peak of the safari season, with the migration in the Mara, and the busiest and dearest time to go."
       },
       {
         "name": "Short rains",
         "months": [11, 12],
-        "text": "Short showers and thunderstorms, usually in the afternoon or at night, from about late October to early December. The land greens up again, and the Christmas holidays fill the coast."
+        "text": "Short showers and thunderstorms, usually in the afternoon or evening, from about late October to early December. The land greens up again."
       }
     ],
-    "weather": "Kenya lies on the equator, so there's no real summer or winter: the seasons are wet or dry, and height decides the temperature. Nairobi, at about 1,800 m, has warm days and cool nights all year, and the Maasai Mara is much the same. The north is hot and dry, and the coast is hot and humid, around 30°C by day. There are two rainy seasons: the long rains, roughly March to May, and the short rains, roughly November and early December.",
+    "weather": "Kenya lies on the equator, so there's no real summer or winter: the seasons are wet or dry, and height decides the temperature. Nairobi, at about 1,800 m, has warm days and cool nights all year, and the Maasai Mara is much the same. The north is hot and dry, and the coast is hot and humid, around 30°C by day. There are two rainy seasons: the long rains, roughly March to May, and the short rains, roughly late October to early December.",
     "festivals": [
       {
         "name": "The Great Migration",
@@ -48,7 +48,7 @@
         "place": "Across Kenya",
         "when": "1 June",
         "months": [6],
-        "text": "A public holiday marking the start of self-government in 1963, with parades and speeches."
+        "text": "A public holiday marking the start of self-government in 1963."
       },
       {
         "name": "Mashujaa Day (Heroes' Day)",
@@ -76,17 +76,17 @@
       {
         "name": "The Maasai Mara",
         "months": ["best", "best", "good", "avoid", "good", "good", "best", "best", "best", "best", "good", "good"],
-        "text": "Good game viewing all year, with lions, cheetahs and leopards living here. The migration usually arrives around July and stays into September or October; the river crossings are the drama, but they come in bursts and need patience. In the long rains, above all April, tracks turn to mud and several camps close."
+        "text": "Good game viewing all year, with lions, cheetahs and leopards living here. The migration usually arrives around July and stays into September or October; the river crossings are the drama, but they come in bursts and need patience. In the long rains, above all April, tracks turn to mud."
       },
       {
         "name": "The coast",
-        "months": ["best", "best", "best", "good", "avoid", "good", "good", "good", "good", "best", "good", "best"],
-        "text": "Mombasa, Diani, Watamu, Malindi and Lamu are hot all year. December to March is dry, hot and calm, the best beach weather. The heaviest rain falls from about April to June, when some hotels close for a few weeks; from about June to September a steady south-east wind makes the sea choppier, which kitesurfers love."
+        "months": ["best", "best", "best", "good", "avoid", "good", "good", "good", "good", "good", "good", "best"],
+        "text": "Mombasa, Diani, Watamu, Malindi and Lamu are hot all year. December to March is hot and mostly dry, the best beach weather. The heaviest rain falls from about April to June, with more showers in October and November."
       },
       {
         "name": "Mount Kenya",
         "months": ["best", "best", "good", "avoid", "avoid", "good", "best", "best", "best", "good", "avoid", "good"],
-        "text": "Africa's second-highest mountain, 5,199 m. Trekkers climb to Point Lenana (4,985 m) over four or five days, best in the drier months, January to February and July to September; the true summit needs technical climbing. Nights near the top are well below freezing in any month."
+        "text": "Africa's second-highest mountain, 5,199 m. Trekkers climb to Point Lenana (4,985 m) over three to five days, best in the drier months, January to February and July to September; the true summit needs technical climbing. Nights near the top are well below freezing in any month."
       },
       {
         "name": "Samburu and the north",
@@ -95,17 +95,17 @@
     ]
   },
   "culture": {
-    "greetings": "Greetings matter: take time over them before you ask for anything. A handshake is usual, often held for a while, and with older people a light touch of your left hand under your right forearm shows respect. \"Jambo\" is the hello Kenyans use with visitors; among themselves they say \"Habari?\" (\"What news?\"), answered with \"Nzuri\" (\"Good\").",
+    "greetings": "Greetings matter: take time over them before you ask for anything. A handshake is usual, and with older people a light touch of your left hand under your right forearm shows respect. \"Jambo\" is the hello you'll hear most as a visitor; Kenyans greeting each other often say \"Habari?\" (\"What news?\"), answered with \"Nzuri\" (\"Good\").",
     "etiquette": [
-      "Ask before photographing people, Maasai and Samburu villagers included. Visits to villages that welcome tourists usually have a set fee.",
+      "Ask before photographing people, Maasai and Samburu villagers included.",
       "Plastic carrier bags have been banned since 2017, and can be taken from your luggage on arrival: pack with other bags.",
-      "Use your right hand to give, take and eat; the left is thought unclean.",
-      "On the coast, especially in Lamu and Mombasa's Old Town, where most people are Muslim, dress modestly away from the beach and keep affection for private.",
+      "Use your right hand, or both, to give and take, and your right hand to eat; using the left on its own is thought impolite.",
+      "On the coast, where Islam is strong, above all in Lamu and Mombasa's Old Town, dress modestly away from the beach.",
       "In Nairobi and Mombasa, take app taxis such as Uber or Bolt at night rather than walking, and keep phones out of sight in busy streets.",
-      "On game drives, keep your voice down, stay in the vehicle unless your guide says otherwise, and never press the driver to crowd an animal or leave the track: off-road driving is banned in the Mara reserve."
+      "On game drives, stay in the vehicle unless your guide says otherwise, and never press the driver to crowd an animal or leave the track: off-road driving is banned in the Mara reserve."
     ],
-    "tipping": "Usual, above all in tourism. About 10% in restaurants where service isn't already added. On safari, camps and lodges suggest an amount per day for your guide and driver, with a shared box for the camp staff; shillings and US dollars are both welcome.",
-    "dress": "Light, neutral-coloured layers for safari: khaki, green or brown. Dark blue and black attract tsetse flies in some parks. Bring a warm fleece for early game drives and highland nights. Small safari planes usually limit each passenger to about 15 kg in a soft bag. In coastal towns, cover your shoulders and knees.",
+    "tipping": "Usual, above all in tourism. About 10% in restaurants where service isn't already added. On safari, camps and lodges suggest an amount per day for your guide and driver, with a shared box for the camp staff.",
+    "dress": "Light, neutral-coloured layers for safari: khaki, green or brown. Dark blue and black attract tsetse flies in some parks. Bring a warm fleece for early game drives and highland nights. Small safari planes usually limit each passenger to about 15 kg in a soft bag. In coastal towns, cover up away from the beach.",
     "food": [
       {
         "name": "Ugali",
@@ -113,23 +113,23 @@
       },
       {
         "name": "Nyama choma",
-        "text": "Grilled meat, usually goat or beef, ordered by weight and shared at the table with kachumbari, a fresh tomato and onion salad."
+        "text": "Grilled meat, usually goat or beef, served with kachumbari, a fresh tomato and onion salad."
       },
       {
         "name": "Sukuma wiki",
-        "text": "Collard greens fried with onion and tomato, served with ugali. The name means \"stretch the week\": a cheap dish that makes the money last."
+        "text": "Collard greens cooked with onion and tomato, served with ugali. The name means \"stretch the week\": a cheap dish that makes the money last."
       },
       {
         "name": "Pilau and biryani",
-        "text": "The coast's spiced rice dishes, shaped by centuries of trade across the Indian Ocean. Swahili cooking also uses coconut, tamarind and fresh fish."
+        "text": "The coast's rice dishes, cooked with Indian-style spices. Swahili cooking also uses coconut and fresh fish."
       },
       {
         "name": "Chapati and mandazi",
-        "text": "Chapatis, a soft, layered flatbread brought by Indian settlers, go with stews and beans; mandazi are lightly sweet fried dough, eaten with tea at breakfast."
+        "text": "Chapatis, a flatbread brought by Indian settlers, go with stews and beans; mandazi are lightly sweet fried dough, eaten with tea at breakfast."
       },
       {
         "name": "Chai and coffee",
-        "text": "Kenya is one of the world's biggest tea exporters, and chai, brewed with milk, sugar and sometimes ginger, is drunk all day. The highland coffee is excellent too."
+        "text": "Kenya is one of the world's biggest tea exporters, and chai, tea brewed with milk and sometimes spices, is a daily habit, often offered to visitors. The highland coffee is excellent too."
       }
     ],
     "phrases": {
@@ -153,7 +153,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Kenyan shilling (KSh, KES). M-Pesa mobile money is used for almost everything; cards are taken in hotels, lodges and city restaurants.",
+        "text": "Kenyan shilling (KSh, KES). M-Pesa mobile money is used for almost everything; cards are taken mainly in hotels and city restaurants.",
         "sources": [{ "property": "P38", "values": ["Q202882"] }]
       },
       {

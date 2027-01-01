@@ -7,15 +7,14 @@ Written 19 Dec 2026. Everything to make for the launch and the months after it: 
 ## 1. Before any of it
 
 These come first, because everything else shows them:
-1. **The domain registered.** The name is My Planet View, at myplanetview.me (chosen 19 Dec 2026). Every picture the site makes prints that address, and so does every bio and post.
-2. **The new home page picture.** The home page's collage (also the print shop's sample picture) is being replaced; screenshots of the home page wait for it.
-3. **The demo map** (section 2).
+1. **The domain:** done (myplanetview.me, set up 26 Dec 2026). Every picture the site makes prints that address, and so does every bio and post.
+2. **The demo map** (section 2).
 
 ## 2. The demo map
 
 One full map on the live site, shared by link, that all the screenshots, videos and launch posts use. Hacker News and the press can open it without signing up.
 
-- **Whose map:** your own travels (with the OK of anyone on it), or a made-up traveller's. Your choice.
+- **Whose map:** a made-up traveller's (the user, 26 Dec 2026): the showcase account, Hannah Taylor (`npm run seed:showcase`), which is already used for the pictures of every page. On the live site since 26 Dec 2026: the demo map is `https://myplanetview.me/shared/78PQ-MZVG-E9EN` (docs/reference/seed-logins.md).
 - **Its photos:** only your own, or public domain ones. Not the seeded test account Maya's: her photos are from Wikimedia Commons, and most of their licences require the photographer's name next to the photo. A video, screenshot or public map can't do that properly.
 - **What it needs, so every feature has something to show:**
   - about 25 countries over 10 years or more, some lived in, a few "want to go";

@@ -8,6 +8,7 @@ import TextInput from '@/components/ui/TextInput';
 import { AccountAlert, BUTTON_SIZE, FORM_BUTTONS } from '@/components/account/accountParts';
 // Utils
 import { EMAIL_MAX_LENGTH, isValidEmail } from '@/utils/regex/regex';
+import { tidyEmail } from '@/utils/functions/email';
 
 // The account page's new address (its Email card, which shows the current one above it): the
 // field and its note from the start of the row, the button under them at its own size (20 Dec
@@ -38,7 +39,7 @@ function ChangeEmailForm() {
     e.preventDefault();
     setAlert({ message: '', variant: 'error' });
 
-    const email = newEmail.trim().toLowerCase();
+    const email = tidyEmail(newEmail);
     const error = validate(email);
     setFieldError(error);
     if (error) {
@@ -53,12 +54,13 @@ function ChangeEmailForm() {
     if (result.ok) {
       setNewEmail('');
       // A verified address confirms the change first (the server emails it), then the new
-      // one. When another account already uses the new address, the server answers the
-      // same and sends nothing (so the answer doesn't tell), so this can't promise an email.
+      // one. An unverified one changes at once, and its link verifies the new address (auth.js
+      // changeEmail). When another account already uses the new address, the server answers
+      // the same and changes and sends nothing (so the answer doesn't tell), so this can't promise an email.
       setAlert({
         message: confirmsFromCurrent
           ? `If no other account uses ${email}, we've sent a link to ${user.email} to confirm the change. After that, we'll email a link to ${email}; your email changes once you click it.`
-          : `If no other account uses ${email}, we've sent a link to it. Your email changes once you click it.`,
+          : `If no other account uses ${email}, your email is now ${email} and we've sent a link to it. Click it to verify your address.`,
         variant: 'success',
       });
     } else {

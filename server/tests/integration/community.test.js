@@ -1,4 +1,4 @@
-// The community counts (docs/API.md "Community counts"; docs/JOBS.md job 15): "48,210 countries
+// The community counts (docs/API.md "Community counts"; docs/history/HISTORY.md job 15): "48,210 countries
 // coloured in on My Planet View" on the home and Pricing pages, counted by the server, kept an
 // hour, and shown only from COMMUNITY_COUNT_MIN up.
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';

@@ -8,7 +8,7 @@ import { AdFreeStamp } from '@/components/pricing/PricingStamps';
 import { TICKET_LABEL } from '@/components/pricing/TicketParts';
 
 // A punched notch where the stub's perforation meets the ticket's edge, its look TearLine's
-const NOTCH = 'absolute z-10 size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute z-10 size-5 rounded-full border border-atlas-gold atlas-navy';
 
 /**
  * The line about ads under the plans' tickets (20 Dec 2026, the user's wish: "needs a little more

@@ -56,6 +56,19 @@ describe('brandColours', () => {
     expect(brand.BRAND_GROUND).toBe(light('colour1'));
   });
 
+  // 25 Dec 2026, the user: "replace any stamps on the site with these": a postcard's stamp
+  it('draws a postcard’s postage stamp in the stamps’ own shades, paper, ink and gold', () => {
+    const stamp = brand.STAMP_COLOURS;
+    for (const token of ['atlas-night', 'atlas-red-top', 'poster-gold-dark', 'atlas-ring']) expect(stamp.fields[token], token).toBe(light(token));
+    const stamps = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/postageStamp.css'), 'utf8');
+    const own = (name) => new RegExp(`--${name}: (#[0-9a-f]{6});`).exec(stamps)?.[1];
+    expect(stamp.fields['rose-deep']).toBe(own('rose-deep'));
+    expect(stamp.fields['leaf-deep']).toBe(own('leaf-deep'));
+    expect(stamp.note).toBe(own('note'));
+    expect(stamp.corner).toBe(own('corner'));
+    expect(stamp.gold).toBe(own('washi-mustard'));
+  });
+
   it('draws the share card in the World map’s and the poster’s light-mode colours', () => {
     const card = brand.SHARE_CARD_COLOURS;
     expect(card.frame).toBe(light('poster-red-deep'));
@@ -113,8 +126,16 @@ describe('constants', () => {
   });
 
   it('lists the address without empty lines', () => {
-    expect(constants.ADDRESS_LINES).toEqual(['Byte Toast Studio', '70 Monksmead', 'Tavistock', 'Devon', 'PL19 8ER', 'United Kingdom']);
+    expect(constants.ADDRESS_LINES).toEqual(['Tom Brockington, trading as My Planet View', '70 Monksmead', 'Tavistock', 'Devon', 'PL19 8ER', 'United Kingdom']);
     expect(constants.ADDRESS_LINES.every(Boolean)).toBe(true);
+  });
+
+  // 26 Dec 2026, the user: a sole trader trading as the site's name; Byte Toast Studio is the developer only
+  it('names the sole trader as who runs the site, and Byte Toast Studio only as the developer', () => {
+    expect(constants.OwnerName).toBe('Tom Brockington');
+    expect(constants.OperatorName).toBe('Tom Brockington, trading as My Planet View');
+    expect(constants.DEVELOPER_NAME).toBe('Byte Toast Studio');
+    expect(constants.DirectorName).toBeUndefined();
   });
 
   it('builds the structured data ids and share images on the site’s host', () => {
@@ -143,9 +164,9 @@ describe('links', () => {
 });
 
 describe('plans', () => {
-  it('is the same as the server’s copy, export for export', () => {
-    const shared = Object.keys(serverPlans);
-    expect(Object.keys(clientPlans).sort()).toEqual(shared.sort());
+  it('keeps only the server’s exports, each the same', () => {
+    const shared = Object.keys(clientPlans);
+    expect(Object.keys(serverPlans)).toEqual(expect.arrayContaining(shared));
     for (const name of shared) {
       if (typeof serverPlans[name] === 'function') continue;
       expect(clientPlans[name], name).toEqual(serverPlans[name]);
@@ -155,7 +176,6 @@ describe('plans', () => {
   it('answers its helpers as the server does', () => {
     for (const id of ['FREE', 'REGULAR', 'PREMIUM', 'NOPE', undefined]) {
       expect(clientPlans.planOf(id)).toEqual(serverPlans.planOf(id));
-      expect(clientPlans.planView(id)).toEqual(serverPlans.planView(id));
       expect(clientPlans.isTopPlan(id)).toBe(serverPlans.isTopPlan(id));
       expect(clientPlans.isPlanId(id)).toBe(serverPlans.isPlanId(id));
       for (const currency of [...clientPlans.CURRENCIES, 'usd', 'XYZ', undefined]) {
@@ -164,8 +184,6 @@ describe('plans', () => {
     }
     for (const currency of [...clientPlans.CURRENCIES, 'eur', 'XYZ', undefined]) {
       expect(clientPlans.currencyOf(currency)).toBe(serverPlans.currencyOf(currency));
-      expect(clientPlans.pricesView(currency)).toEqual(serverPlans.pricesView(currency));
-      expect(clientPlans.foundingPricesView(currency)).toEqual(serverPlans.foundingPricesView(currency));
       for (const id of ['FREE', 'REGULAR', 'PREMIUM']) {
         for (const interval of ['MONTH', 'YEAR', 'WEEK']) {
           expect(clientPlans.extraMapPrice(id, interval, currency)).toBe(serverPlans.extraMapPrice(id, interval, currency));
@@ -189,11 +207,14 @@ describe('plans', () => {
   // 19 Dec 2026, job 5 (docs/API.md "Prices in your currency")
   it('writes an amount in its currency, whole amounts without the cents', () => {
     expect(clientPlans.formatPrice(399, 'GBP')).toBe('£3.99');
-    expect(clientPlans.formatPrice(3900, 'GBP')).toBe('£39');
-    expect(clientPlans.formatPrice(0, 'GBP')).toBe('£0');
+    expect(clientPlans.formatPrice(3900, 'GBP')).toBe('£39.00');
+    expect(clientPlans.formatPrice(0, 'GBP')).toBe('£0.00');
     expect(clientPlans.formatPrice(450, 'GBP')).toBe('£4.50');
     expect(clientPlans.formatPrice(799, 'usd')).toBe('$7.99');
-    expect(clientPlans.formatPrice(4900, 'EUR')).toBe('€49');
+    expect(clientPlans.formatPrice(4900, 'EUR')).toBe('€49.00');
+    expect(clientPlans.formatPrice(129900, 'GBP')).toBe('£1,299.00');
+    expect(clientPlans.formatPrice(-500, 'AUD')).toBe('-A$5.00');
+    expect(clientPlans.formatPrice(1250, 'nope')).toBe('$12.50');
     expect(clientPlans.formatPrice(1049, 'CAD')).toBe('C$10.49');
     expect(clientPlans.formatPrice(11999, 'AUD')).toBe('A$119.99');
     // An unknown currency: US dollars, the default
@@ -211,14 +232,14 @@ describe('plans', () => {
     expect(clientPlans.isPlanId('regular')).toBe(false);
     expect(clientPlans.isBillingInterval('YEAR')).toBe(true);
     expect(clientPlans.isBillingInterval(12)).toBe(false);
-    expect(clientPlans.extraMapPriceText('PREMIUM', 'GBP')).toBe('An extra map costs £5.99 a month or £59 a year.');
-    expect(clientPlans.extraMapPriceText('PREMIUM')).toBe('An extra map costs $7.99 a month or $79 a year.');
-    expect(clientPlans.planView('REGULAR')).toMatchObject({ id: 'REGULAR', name: 'Business', photosPerCountry: 200, keepsOriginals: true });
+    expect(clientPlans.extraMapPriceText('PREMIUM', 'GBP')).toBe('An extra map costs £3.99 a month or £39.00 a year.');
+    expect(clientPlans.extraMapPriceText('PREMIUM')).toBe('An extra map costs $4.99 a month or $49.00 a year.');
   });
 
-  it('gives two free Economy maps beside the main one', () => {
-    expect(clientPlans.FREE_ECONOMY_MAPS).toBe(clientPlans.FREE_MAPS - clientPlans.INCLUDED_MAPS);
-    expect(clientPlans.FREE_ECONOMY_MAPS).toBe(2);
+  it('puts all three free maps on the account’s plan, none on Economy (25 Dec 2026)', () => {
+    expect(clientPlans.FREE_MAPS).toBe(3);
+    expect(clientPlans.INCLUDED_MAPS).toBe(clientPlans.FREE_MAPS);
+    expect(clientPlans.FREE_ECONOMY_MAPS).toBe(0);
   });
 });
 

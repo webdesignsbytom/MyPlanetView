@@ -1,4 +1,4 @@
-// "What members say" and the countries coloured in, under the Pricing page's plans (docs/JOBS.md
+// "What members say" and the countries coloured in, under the Pricing page's plans (docs/history/HISTORY.md
 // job 15; docs/API.md "Community counts"): nothing until each is real, then each quote's words.
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

@@ -1,4 +1,4 @@
-// Special offers for free members (JOBS.md job 22; docs/API.md "Special offers"): the offer an
+// Special offers for free members (HISTORY.md job 22; docs/API.md "Special offers"): the offer an
 // account can use now, its Stripe coupon, and the daily run's emails. The rules are pure
 // (utils/dealOffers.js) and the rows are domain/dealOffers.js's.
 import { PAID_PLAN_IDS } from '../../utils/constants/plans.js';

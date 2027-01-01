@@ -19,6 +19,7 @@ export const ACCOUNT_SECTIONS = Object.freeze([
   { id: 'profile', title: 'Profile', group: 'you', blurb: 'Your name and photo, as the people you share maps with see them.' },
   { id: 'email', title: 'Email', group: 'you', blurb: 'The address you sign in with, and where our emails go.' },
   { id: 'password', title: 'Password', group: 'you', blurb: 'Change the password you sign in with.' },
+  { id: 'two-step', title: 'Two-step sign-in', group: 'you', blurb: 'A code from an app on your phone each time you sign in.' },
   { id: 'sessions', title: 'Devices', group: 'you', blurb: 'Sign out of your other browsers and devices, or this one.' },
   { id: 'plan', title: 'Your plan', group: 'membership', blurb: 'Your travel class, your maps and how you pay.' },
   { id: 'gifts', title: 'Gifts', group: 'membership', blurb: 'Open a gift you were given, or give a year of travel.' },

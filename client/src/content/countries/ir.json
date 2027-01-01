@@ -1,63 +1,62 @@
 {
   "code": "IR",
   "slug": "iran",
-  "status": "draft",
-  "lastChecked": null,
-  "stamp": ["Salaam", "Iran", "Khosh amadid"],
+  "status": "checked",
+  "lastChecked": "2026-12-28",
+  "stamp": ["Salaam", "Iran"],
   "summary": "Isfahan's tiled domes, Persepolis, the gardens of Shiraz and Yazd's wind towers.",
   "overview": [
-    "Iran, the old Persia, has some of the finest buildings in the Islamic world and the ruins of empires far older. Most first visits follow a classic route south from Tehran. Kashan has grand merchants' houses built round courtyards and the Fin Garden with its running water; Isfahan has Naqsh-e Jahan Square, one of the largest city squares anywhere, framed by the turquoise-tiled Imam Mosque, the Sheikh Lotfollah Mosque and a long covered bazaar, and old bridges arching over the Zayandeh River; and Yazd, a desert city of mud-brick lanes, cools its houses with tall wind towers and keeps a Zoroastrian fire temple.",
-    "Shiraz is the city of poets and gardens, where people visit the tombs of Hafez and Saadi and come early to the Nasir al-Mulk Mosque to see the morning sun pour through its coloured windows. Persepolis, about an hour away, was the ceremonial capital of the Persian kings Darius and Xerxes, with stone reliefs of tribute bearers still crisp after 2,500 years; nearby are the rock-cut royal tombs of Naqsh-e Rostam and the tomb of Cyrus the Great at Pasargadae. Beyond the classic route, Tehran has the Golestan Palace and fine museums, the north-west has Tabriz's vast bazaar, the Caspian shore is green and wooded, and in the Gulf the island of Hormuz has hills and beaches of red, ochre and silver earth.",
-    "Overnight trains, comfortable long-distance buses and domestic flights link the cities, and the Snapp app calls taxis. Foreign bank cards don't work in Iran, so visitors bring all their money in cash, usually euros or US dollars. By law, women must cover their hair in public and wear loose clothes; alcohol is illegal. Friday is the weekly day off.",
-    "Iran is on the list of countries that many governments advise against visiting at all, and several warn that foreign and dual nationals risk being detained. Things can shift quickly; look at your own government's current advice before making any plans, and again before you go."
+    "Iran, the old Persia, has some of the finest buildings in the Islamic world and the ruins of empires far older. Yazd, Isfahan and Fars, the province of Shiraz, are among the most visited places. Kashan has grand merchants' houses built round courtyards and the Fin Garden with its running water; Isfahan has Naqsh-e Jahan Square, one of the largest city squares anywhere, framed by the tiled Imam Mosque, the Sheikh Lotfollah Mosque and the gate to a long covered bazaar, and old bridges over the Zayandeh River, which is now dry most of the year; and Yazd, a desert city of mud-brick lanes, cools its houses with tall wind towers and keeps a Zoroastrian fire temple.",
+    "Shiraz is the city of poets and gardens, where people visit the tombs of Hafez and Saadi and come early to the Nasir al-Mulk Mosque to see the morning sun pour through its coloured windows. Persepolis, 50 to 60 km north of Shiraz, was the ceremonial capital of the Persian Empire, built by Darius and his son Xerxes, with stairway reliefs of peoples from across the empire bringing gifts to the king, carved some 2,500 years ago; nearby are the rock-cut royal tombs of Naqsh-e Rostam and the tomb of Cyrus the Great at Pasargadae. Further afield, Tehran has the Golestan Palace and fine museums, the north-west has Tabriz's vast bazaar, the Caspian shore is green and wooded, and in the Gulf the island of Hormuz has hills and beaches of red, ochre and silver earth.",
+    "Overnight trains, cheap long-distance buses and domestic flights link the cities, and the Snapp app calls taxis. Foreign bank cards don't work in Iran, so visitors bring all their money in cash, usually euros or US dollars. By law, women must cover their hair in public and wear loose clothes; alcohol is illegal. Friday is the weekly day off."
   ],
   "whenToGo": {
-    "stripLabel": "Tehran and the classic route through Kashan, Isfahan, Yazd and Shiraz. The Gulf coast and its islands are hottest in summer and best in winter, with a strip below.",
+    "stripLabel": "Tehran, Kashan, Isfahan, Yazd and Shiraz. The Gulf coast and its islands are hottest in summer and best in winter, with a strip below.",
     "months": ["good", "good", "good", "best", "best", "good", "avoid", "avoid", "good", "best", "best", "good"],
     "seasons": [
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Cold on the plateau: Tehran and Tabriz have snow, Isfahan and Shiraz are around 10 to 14°C by day and freezing at night. The skies are often clear and the sights quiet, and the ski slopes above Tehran open. The Gulf coast is warm."
+        "text": "Cold on the plateau: Tehran and Tabriz have snow, Isfahan and Shiraz are around 10 to 15°C by day and around freezing at night. Cloudy and sunny days alternate, and the ski resorts just north of Tehran are busy. The Gulf coast is warm."
       },
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "The best season, with orange blossom in Shiraz and roses in Kashan. Nowruz, the New Year in late March, sends the whole country travelling: trains, flights and hotels are full, and many shops close for the first days. By April and May it's warm, green and calmer."
+        "text": "With autumn, the best season, when rose water is made round Kashan. Nowruz, the New Year in late March, brings thirteen days of holiday, the first four of them public holidays. By April and May it's warm, about 23 to 31°C by day in Isfahan and Shiraz."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Hot and dry: Isfahan and Shiraz in the high 30s, Yazd and Kashan close to 40°C, though the nights cool down. Iranians head for the Caspian forests and the mountains; the Gulf coast is extremely hot and humid. The climbing season on Mount Damavand runs through the summer."
+        "text": "Hot and dry: Isfahan and Shiraz reach the high 30s by day and Yazd about 40°C, with nights of about 20 to 26°C. The Caspian Sea is warm enough for swimming, and the Gulf coast is extremely hot and humid."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "The heat hangs on through September. October and November bring warm days, cool nights and the pomegranate harvest, and the gardens of Shiraz and Kashan turn gold."
+        "text": "The heat hangs on through September. October brings warm days and cool nights, about 26 to 28°C by day and 10°C at night in Isfahan and Shiraz, and November turns cooler."
       }
     ],
-    "weather": "Iran is mostly a high, dry plateau ringed by mountains, so it has four real seasons: summers are hot and dry, winters cold, with snow in the north and west. Rain is light and falls mostly between November and April. The Caspian shore, north of the Alborz, is the exception: mild, humid and green, with rain in every season. The Gulf coast in the south is hot all year and fiercely so in summer, and the deserts of the east and centre are among the hottest places on Earth.",
+    "weather": "Iran is mostly a high, dry plateau ringed by mountains, so it has four real seasons: summers are hot and dry, winters cold, with snow in the north and west. Rain is light and falls mostly between October and April. The Caspian shore, north of the Alborz, is the exception: mild, humid and green, with rain in every season. The Gulf coast in the south is hot all year and fiercely so in summer, and the deserts of the east and centre are among the hottest places on Earth.",
     "festivals": [
       {
         "name": "Ramadan and Eid al-Fitr",
         "place": "Across Iran",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "Restaurants close in daylight and visitors shouldn't eat or drink in public, though hotels serve guests. Shops open later, and evenings are busy once the fast is broken with dates, tea and sweet zoolbia and bamieh. The Eid at the end of the month is a public holiday."
+        "text": "Don't eat, drink or smoke in public by day; hotels and restaurants serving food in fasting hours may seat visitors apart, behind screens. Opening hours change, and after the fast people eat the sweets zoolbia and bamieh with black tea. The Eid at the end of the month is a public holiday."
       },
       {
         "name": "Chaharshanbe Suri",
         "place": "Across Iran",
-        "when": "The evening of the last Tuesday before Nowruz, in March",
+        "when": "The eve of the last Wednesday before Nowruz, in March",
         "months": [3],
-        "text": "A fire festival from before Islam: people jump over small bonfires in the street, chanting for the fire to take their troubles, and set off firecrackers late into the night."
+        "text": "A fire festival from before Islam: people jump over small bonfires in the street, chanting for the fire to take their troubles, and set off firecrackers."
       },
       {
         "name": "Nowruz",
         "place": "Across Iran",
-        "when": "At the spring equinox, usually 20 or 21 March, with about two weeks of holiday",
+        "when": "At the spring equinox, usually 20 or 21 March, with thirteen days of holiday",
         "months": [3, 4],
-        "text": "The Persian New Year and the biggest celebration of the year. Families set out a haft-sin table of seven symbolic things, visit relatives and travel; for the first days many shops, offices and some museums close, and every hotel is booked."
+        "text": "The Persian New Year. Families gather round a haft-sin table of seven things whose names begin with the letter sin, and make short visits to family, friends and neighbours."
       },
       {
         "name": "Sizdah Bedar",
@@ -69,9 +68,9 @@
       {
         "name": "Tasua and Ashura",
         "place": "Across Iran",
-        "when": "The 9th and 10th days of the Islamic year: in 2027, in June",
+        "when": "The 9th and 10th days of Muharram, the first month of the Islamic year: in 2027, about 14 and 15 June",
         "months": [6],
-        "text": "Two days of mourning for Imam Hussein, the most solemn holidays of the year. Black banners hang in the streets, men march in processions beating their chests, and free food (nazri) is handed out. Most shops and sights close."
+        "text": "Two days of mourning for Imam Hussein, both public holidays. Black flags hang in the streets and processions of mourners march, beating their chests. Most shops and sights close."
       },
       {
         "name": "Yalda Night",
@@ -85,38 +84,38 @@
       {
         "name": "The Gulf coast and islands",
         "months": ["best", "best", "best", "good", "avoid", "avoid", "avoid", "avoid", "avoid", "good", "best", "best"],
-        "text": "Bandar Abbas and the islands of Hormuz, Qeshm and Kish are warm and sunny from November to March, about 25°C, and unbearably hot and humid from May to September."
+        "text": "Bandar Abbas and the islands of Hormuz, Qeshm and Kish are warm and sunny from November to March, about 23 to 30°C by day, and very hot and humid from May to September, with highs of 37 to 39°C."
       },
       {
         "name": "The Caspian shore",
-        "text": "A green strip of rice fields, tea gardens and forest between the Alborz mountains and the sea, with stepped hill villages such as Masuleh. Mild and wet: summer is the busy season, when Iranians escape the heat, and autumn is the rainiest time."
+        "text": "A green strip of tea gardens and forest between the Alborz mountains and the sea, with stepped hill villages such as Masuleh. Mild and wet, with the most rain in autumn; the sea is warm enough for swimming from June to October."
       },
       {
         "name": "The north-west",
-        "text": "Tabriz, the cliff village of Kandovan and the lands round them are high and cold, with snow from December to March. Late spring and summer are the best times."
+        "text": "Tabriz, the cliff village of Kandovan and the lands round them are high and cold, with snow from November to March. The best times are mid-April to mid-May and mid-September to mid-October."
       }
     ]
   },
   "culture": {
     "greetings": "\"Salaam\" is hello, often followed by \"khoobi?\" (are you well?). Iranians are famously hospitable, and the art of taarof, elaborate politeness, shapes everyday life: a host offers again and again, a guest refuses before accepting, and a shopkeeper or driver may say there's nothing to pay. That's a courtesy, so offer to pay two or three times. Men shake hands; in public, men and women usually don't, so wait for a woman to offer.",
     "etiquette": [
-      "Women must wear a headscarf and loose clothes in public, and the rule applies to visitors. At shrines such as Shah Cheragh in Shiraz and the Imam Reza shrine in Mashhad, women wear a chador, lent at the entrance, and non-Muslims may be shown round by a guide.",
+      "Women must wear a headscarf and loose clothes in public, and the rule applies to visitors. At holy sites such as Shah Cheragh in Shiraz and the Imam Reza shrine in Mashhad, women may be asked to put on a chador, which some shrines lend at the entrance.",
       "Drinking, selling and bringing in alcohol are all against the law.",
-      "Don't photograph government or military buildings, police or soldiers, and ask before photographing people.",
+      "Don't photograph government or military buildings, and ask before photographing people.",
       "The thumbs-up sign is traditionally rude; avoid it.",
-      "Shoes come off in homes and at the entrance to shrines and many mosques.",
+      "Shoes come off before you enter a mosque or any other prayer area.",
       "Keep affection between couples private."
     ],
-    "tipping": "Expected in better restaurants, about 10% if service isn't added, and welcome for guides, drivers, porters and anyone who goes out of their way to help. In taxis and cafés, round up.",
-    "dress": "Set by law. Women wear a headscarf, a loose long top or coat covering the hips, and trousers or a long skirt; many Iranian women wear the scarf loosely, but it must stay on. Men need long trousers and no sleeveless tops. Winter and desert nights call for warm layers.",
+    "tipping": "Not generally expected, but locals round up the fare in taxis and add about 10% in restaurants.",
+    "dress": "Set by law. Women wear a headscarf, a long-sleeved top or coat reaching to mid-thigh or the knee, and trousers or a long skirt; some women in Tehran go uncovered, but enforcement comes and goes in waves, so keep yours on. Men wear long trousers, as shorts are only for the beach, and long sleeves are safest, though short sleeves are usually accepted. Winter and desert nights call for warm layers.",
     "food": [
       {
         "name": "Chelow kabab",
-        "text": "The national dish: a mound of saffron-topped rice with grilled skewers of minced lamb (koobideh), grilled tomatoes, raw onion and a sprinkle of sumac. Ask for the tahdig, the crisp golden rice from the bottom of the pot."
+        "text": "The national dish: rice, often coloured with saffron, with grilled skewers of minced meat (koobideh), grilled tomatoes, raw onion and a sprinkle of sumac. Ask for the tahdig, the crisp golden rice from the bottom of the pot."
       },
       {
         "name": "Ghormeh sabzi",
-        "text": "A slow-cooked stew of fried herbs, kidney beans, lamb and dried limes, dark green and sour, eaten with rice in almost every home."
+        "text": "A slow-cooked stew of fried herbs, kidney beans, lamb and dried limes, served with rice and often called the national dish."
       },
       {
         "name": "Fesenjan",
@@ -124,15 +123,15 @@
       },
       {
         "name": "Dizi",
-        "text": "Lamb, chickpeas and potatoes cooked in a stone pot. Pour the broth over torn bread and eat it first, then pound what's left into a paste with a pestle."
+        "text": "A stew of lamb, chickpeas, potatoes and dried lime, named after the stoneware pot it is served in. Drain the broth into a bowl and eat it first with bread, then pound what's left into a paste with a pestle."
       },
       {
         "name": "Faloodeh and bastani",
-        "text": "Shiraz's faloodeh is a frozen dessert of thin rice noodles in rosewater syrup with lime juice; bastani is ice cream flavoured with saffron and rosewater, studded with pistachios."
+        "text": "Shiraz's faloodeh is a semi-frozen dessert of thin starch noodles in rosewater syrup, served with lime or lemon juice; bastani is ice cream flavoured with saffron and rosewater, studded with pistachios."
       },
       {
         "name": "Chai",
-        "text": "Black tea, drunk all day in small glasses, with a sugar cube held between the teeth or a stick of saffron rock sugar (nabat). Traditional teahouses are good places to rest."
+        "text": "Black tea, the national drink, served strong with cubed sugar or rock sugar (nabat), a lump of it often held in the mouth while you drink. Traditional teahouses are good places to rest."
       }
     ],
     "phrases": {
@@ -144,7 +143,7 @@
         { "phrase": "Merci (مرسی)", "say": "mer-SEE", "meaning": "Thanks" },
         { "phrase": "Khahesh mikonam (خواهش می‌کنم)", "say": "khaa-HESH mee-ko-NAM", "meaning": "Please; you're welcome" },
         { "phrase": "Bebakhshid (ببخشید)", "say": "be-bakh-SHEED", "meaning": "Excuse me; sorry" },
-        { "phrase": "Chande? (چنده)", "say": "CHAN-deh", "meaning": "How much is it?" },
+        { "phrase": "Chand ast? (چند است؟)", "say": "CHAND ast", "meaning": "How much is it?" },
         { "phrase": "Khoshmazeh (خوشمزه)", "say": "khosh-ma-ZEH", "meaning": "Delicious" },
         { "phrase": "Khodahafez (خداحافظ)", "say": "kho-daa-HAA-fez", "meaning": "Goodbye" }
       ]

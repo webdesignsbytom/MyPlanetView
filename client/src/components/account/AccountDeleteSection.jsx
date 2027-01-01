@@ -16,9 +16,7 @@ import { AccountAlert, BUTTON_SIZE, FORM_BUTTONS, PARTS } from './accountParts';
 // Icons
 import { IoMap } from 'react-icons/io5';
 // Utils
-import { DELETE_MAP, defaultChoiceFor, leavingPlanFrom } from '@/utils/plans/leaving';
-
-const quoted = (names) => names.map((name) => `“${name}”`).join(', ');
+import { defaultChoiceFor, leavingPlanFrom, leavingSummary } from '@/utils/plans/leaving';
 
 // Deleting the account: first what happens to each map it owns and to the photos it added
 // to other people's maps (LeavingChoices), saved as the leaving plan (PUT
@@ -76,21 +74,8 @@ function AccountDeleteSection() {
     if (!result.ok) fail(result.error);
   };
 
-  // What the confirmation says will happen
-  const summary = () => {
-    const nameOf = (map, userId) => map.members.find((m) => m.userId === userId)?.name || 'someone on it';
-    const given = options.maps.filter((m) => m.members.length && choices[m.id] && choices[m.id] !== DELETE_MAP);
-    const deleted = options.maps.filter((m) => !given.includes(m));
-    return [
-      'This permanently deletes your account.',
-      given.length ? `${given.map((m) => `“${m.name}” goes to ${nameOf(m, choices[m.id])}`).join('; ')}.` : '',
-      deleted.length ? `${quoted(deleted.map((m) => m.name))} ${deleted.length === 1 ? 'is' : 'are'} deleted, with every trip and photo on ${deleted.length === 1 ? 'it' : 'them'}.` : '',
-      leavePhotos ? 'Your photos on other people’s maps stay there.' : 'Your photos on other people’s maps are deleted.',
-      'It cannot be undone.',
-    ]
-      .filter(Boolean)
-      .join(' ');
-  };
+  // What the confirmation says will happen (a co-owned map goes to its co-owner's bin)
+  const summary = () => leavingSummary({ maps: options.maps, choices, leavePhotos });
 
   const onSubmit = (e) => {
     e.preventDefault();

@@ -10,8 +10,11 @@
 import { TICKET_PARTS as P } from '@/utils/shareCard/ticketCards';
 import { fittedText, font, textLines } from '@/utils/shareCard/drawShareCard';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
-import { POSTCARD_HEIGHT, POSTCARD_WIDTH, arcText, drawCover, drawModel, drawOutline, frontWordsOf, messageFaceOf, messageLayout } from './drawPostcard';
+import { POSTCARD_HEIGHT, POSTCARD_WIDTH, arcText, drawCover, drawOutline, frontWordsOf, messageFaceOf, messageLayout } from './drawPostcard';
+import { drawPostageStamp } from './postcardStamp';
 import { POSTCARD_TICKET_STYLES } from './postcardRules';
+import { dayAndMonth, formatDay } from '@/utils/functions/dates';
+import { usesUsDates } from '@/utils/functions/usDates';
 
 const W = POSTCARD_WIDTH;
 const H = POSTCARD_HEIGHT;
@@ -104,54 +107,9 @@ export function drawTicketFront(ctx, card, art, images) {
   const day = dayOf(card.sentAt);
   const shapeBottom = y + h - (day ? 196 : 160);
   if (art.outline && shapeBottom - shapeTop > 60) drawOutline(ctx, art.outline, { x: px + 50, y: shapeTop, w: stubW - 100, h: shapeBottom - shapeTop }, { ...c.shape, edgeWidth: 2.5 });
-  if (day) P.say(ctx, `${day.day} ${MONTHS[day.month]} ${day.year}`, { x: cx, y: y + h - 152, width: stubW - 60, max: 26, colour: L.ink, spacing: 4 });
+  if (day) P.say(ctx, usesUsDates() ? formatDay(card.sentAt, { us: true }) : `${day.day} ${MONTHS[day.month]} ${day.year}`, { x: cx, y: y + h - 152, width: stubW - 60, max: 26, colour: L.ink, spacing: 4 });
   P.barcode(ctx, px + 50, y + h - 126, stubW - 100, 42, 7, c.strip);
   P.say(ctx, DISPLAY_BUSINESS_URL, { x: cx, y: y + h - 44, width: stubW - 60, max: 18, colour: L.muted, spacing: 2 });
-}
-
-// The stamp: white and perforated, with the landmark's model on a sky, else the place's poster or
-// the card's picture, else the place's outline on navy; the place's name under it
-function stamp(ctx, box, art, images) {
-  const sheet = document.createElement('canvas');
-  sheet.width = box.w;
-  sheet.height = box.h;
-  const s = sheet.getContext('2d');
-  if (!s) return;
-  s.fillStyle = P.INK.stampPaper;
-  s.fillRect(0, 0, box.w, box.h);
-  const pic = { x: 14, y: 14, w: box.w - 28, h: box.h - 56 };
-  const picture = images?.poster ?? images?.cover;
-  if (images?.stampModel && art.stampModel) {
-    s.fillStyle = P.INK.sky;
-    s.fillRect(pic.x, pic.y, pic.w, pic.h);
-    drawModel(s, images.stampModel, art.stampModel.aspect, { cx: pic.x + pic.w / 2, bottom: pic.y + pic.h - 6, height: pic.h - 16, maxWidth: pic.w - 12 });
-  } else if (picture) drawCover(s, picture, pic, { focusY: 0.35 });
-  else {
-    s.fillStyle = P.INK.navy;
-    s.fillRect(pic.x, pic.y, pic.w, pic.h);
-    if (art.outline) drawOutline(s, art.outline, { x: pic.x + 10, y: pic.y + 10, w: pic.w - 20, h: pic.h - 20 }, { fill: P.INK.stampPaper, edge: P.INK.navy, edgeWidth: 1.5 });
-  }
-  s.fillStyle = P.INK.navy;
-  s.textAlign = 'center';
-  s.textBaseline = 'alphabetic';
-  fittedText(s, art.placeName.toUpperCase(), { x: box.w / 2, y: box.h - 18, width: box.w - 28, max: 17, min: 10, family: 'Gelasio', weight: '700' });
-  // Its perforated edge: half-holes cut all round
-  s.globalCompositeOperation = 'destination-out';
-  const hole = 6;
-  const holeAt = (hx, hy) => {
-    s.beginPath();
-    s.arc(hx, hy, hole, 0, Math.PI * 2);
-    s.fill();
-  };
-  for (let hx = 8; hx <= box.w - 4; hx += 16) [0, box.h].forEach((hy) => holeAt(hx, hy));
-  for (let hy = 8; hy <= box.h - 4; hy += 16) [0, box.w].forEach((hx) => holeAt(hx, hy));
-  s.globalCompositeOperation = 'source-over';
-  ctx.save();
-  ctx.shadowColor = P.INK.shade;
-  ctx.shadowBlur = 10;
-  ctx.shadowOffsetY = 4;
-  ctx.drawImage(sheet, box.x, box.y);
-  ctx.restore();
 }
 
 // The postmark in the ticket's gold: two rings, the place round the top, the day in the middle
@@ -181,7 +139,7 @@ function postmark(ctx, { cx, cy, r, linesTo, place, sentAt, colour }) {
   arcText(ctx, words, { cx, cy, r: r - 12 });
   if (day) {
     ctx.font = font(22, 'Gelasio', '700');
-    ctx.fillText(`${day.day} ${MONTHS[day.month]}`, cx, cy - 8);
+    ctx.fillText(dayAndMonth(day.day, MONTHS[day.month]), cx, cy - 8);
     ctx.font = font(18, 'Gelasio', '700');
     ctx.fillText(String(day.year), cx, cy + 16);
   }
@@ -229,7 +187,9 @@ export function drawTicketBack(ctx, card, art, images) {
   const rx = px + 50;
   const rr = x + w - 50;
   const box = { x: rr - 160, y: y + 44, w: 160, h: 196 };
-  stamp(ctx, box, art, images);
+  // The decorative postage stamp picked for the place, in its own shape (25 Dec 2026, the user:
+  // "replace any stamps on the site with these"; postcardStamp.js)
+  drawPostageStamp(ctx, box, art.postage, images?.postage ?? null, { shade: P.INK.shade });
   postmark(ctx, { cx: box.x - 60, cy: box.y + 142, r: 72, linesTo: box.x + box.w - 10, place: art.placeName, sentAt: card.sentAt, colour: L.sub });
   // "To" and the address lines (a name only)
   const first = y + 420;

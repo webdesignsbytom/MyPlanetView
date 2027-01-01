@@ -11,13 +11,16 @@ import { ADMIN_ACTIONS, checkAdminAction, isValidRole, normalizeRole } from '../
 // Events
 import { logEvent } from '../utils/events/logEvent.js';
 import {
-  createUserGetByIdSuccessEvent,
   createUserChangeRoleSuccessEvent,
   createUserUpdateSuccessEvent,
   createAdminDeleteUserSuccessEvent,
   createUserDeactivateSuccessEvent,
   createUserReactivateSuccessEvent,
+  createUserTwoStepResetSuccessEvent,
 } from '../event/userUtils.js';
+import { resetTwoFactorFor } from '../services/system/twoFactor.js';
+import { sendDeactivatedEmail } from '../services/system/deactivatedAccounts.js';
+import { resumeRenewalOfReactivatedAccount, stopRenewalOfDeactivatedAccount } from '../services/billing/deactivationRenewal.js';
 // Domain
 import {
   findUserById,
@@ -108,20 +111,6 @@ export const getAllUsersHandler = async (req, res) => {
   }
 };
 
-export const getUserByIdForAdminHandler = async (req, res) => {
-  const { userId } = req.params;
-
-  try {
-    const foundUser = await findUserById(userId);
-    if (!foundUser) return fail(res, notFound(req));
-
-    logEvent(createUserGetByIdSuccessEvent({ user: req.user, target: foundUser }));
-    return sendDataResponse(res, 200, { user: foundUser });
-  } catch (err) {
-    return failServer(req, res, `Get user by ID failed ${err.message}`);
-  }
-};
-
 // Current user (runs on every page load, so no audit event)
 export const getLoggedInUserHandler = async (req, res) => {
   const user = req.user;
@@ -141,6 +130,10 @@ export const getLoggedInUserHandler = async (req, res) => {
       image: user.image,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
+      // Two-step sign-in (utils/twoFactor.js): whether the account has it on, and whether a code
+      // opened this session, which the admin pages need of staff
+      twoFactorEnabled: user.twoFactorEnabled === true,
+      twoFactorVerified: req.session?.session?.twoFactorVerified === true,
     },
   });
 };
@@ -152,7 +145,9 @@ export const uploadOrChangeAvatarHandler = async (req, res) => {
   const { key, alt, focalX, focalY } = req.body || {};
 
   try {
-    const media = typeof key === 'string' ? await findOwnAvatarUpload(userId, key) : null;
+    // A NUL can't be in any key, and Postgres refuses one in a query (a 500, found by
+    // tests/integration/junkInput.test.js, 26 Dec 2026)
+    const media = typeof key === 'string' && !key.includes('\u0000') ? await findOwnAvatarUpload(userId, key) : null;
     if (!media || !isAllowedUploadType('avatar', media.contentType)) {
       const badRequest = new BadRequestEvent(req.user, DOMAINS.users, EVENT_MESSAGES.avatarInvalid);
       logEvent(createGenericErrorEvent(badRequest));
@@ -262,6 +257,13 @@ const setActiveHandler = (isActive) => async (req, res) => {
 
     const createEvent = isActive ? createUserReactivateSuccessEvent : createUserDeactivateSuccessEvent;
     logEvent(createEvent({ user: req.user, target: updatedUser }));
+    // Deactivated: they're told how to bring it back before it's deleted (utils/deactivation.js), and
+    // their plan stops renewing; reactivated, renewal comes back (services/billing/deactivationRenewal.js)
+    if (isActive) runAfterResponse(resumeRenewalOfReactivatedAccount(target.id));
+    else {
+      runAfterResponse(sendDeactivatedEmail(updatedUser));
+      runAfterResponse(stopRenewalOfDeactivatedAccount(target.id));
+    }
 
     return sendDataResponse(res, 200, { user: updatedUser });
   } catch (err) {
@@ -272,3 +274,25 @@ const setActiveHandler = (isActive) => async (req, res) => {
 
 export const deactivateUserHandler = setActiveHandler(false);
 export const reactivateUserHandler = setActiveHandler(true);
+
+// Two-step sign-in reset, for a lost app and its backup codes (31 Dec 2026, the audit's SEC-3):
+// a member's by an admin, a staff member's by a developer (the admin rules). The app and its
+// codes go and the account is signed out everywhere (services/system/twoFactor.js).
+export const resetTwoStepHandler = async (req, res) => {
+  try {
+    const target = await loadTargetFor(req, res, { userId: req.params.userId, action: ADMIN_ACTIONS.resetTwoStep });
+    if (!target) return;
+    if (target.twoFactorEnabled !== true) {
+      return fail(res, new BadRequestEvent(req.user, DOMAINS.users, EVENT_MESSAGES.twoStepAlreadyOff));
+    }
+
+    await resetTwoFactorFor(target.id);
+    const updatedUser = await findUserById(target.id);
+
+    logEvent(createUserTwoStepResetSuccessEvent({ user: req.user, target: updatedUser }));
+    return sendDataResponse(res, 200, { user: updatedUser });
+  } catch (err) {
+    if (err?.code === 'P2025') return fail(res, notFound(req));
+    return failServer(req, res, `${EVENT_MESSAGES.resetTwoStepError} ${err.message}`);
+  }
+};

@@ -109,6 +109,16 @@ describe('useAchievements', () => {
     expect(result.current.goals).toEqual([goal('g1', { target: 20 })]);
   });
 
+  it('sends nothing for a goal saved untouched (the server refuses a change naming nothing)', async () => {
+    const { result } = renderHook(() => useAchievements({ mapId: 'm1' }));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    updateGoal.mockClear();
+    const goalsBefore = result.current.goals;
+    await act(async () => expect(await result.current.editGoal('g1', {})).toBeNull());
+    expect(updateGoal).not.toHaveBeenCalled();
+    expect(result.current.goals).toBe(goalsBefore);
+  });
+
   it('never lets a load that was on its way replace a goal just added, but keeps its news', async () => {
     const { result } = renderHook(() => useAchievements({ mapId: 'm1' }));
     await waitFor(() => expect(result.current.loading).toBe(false));

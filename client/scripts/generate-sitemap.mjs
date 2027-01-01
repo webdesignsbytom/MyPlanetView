@@ -6,7 +6,7 @@ import {
   PUBLIC_STATIC_ROUTES,
   ROUTE_SITEMAP_META,
 } from '../src/utils/constants/routes.js';
-// Country guides: checked ones only (none checked: no /countries either)
+// Country guides: checked ones only, with their continents' pages (none checked: no /travel either)
 import { publishedCountrySitemap } from './country-pages.mjs';
 // "Where to go in <month>": the checked months the checked guides fill
 import { publishedMonthSitemap } from './month-pages.mjs';

@@ -51,8 +51,8 @@ export const OUR_LICENCE = 'All rights reserved';
 
 /**
  * The prints whose photo is no landmark's, each with its own credit (the credits page's): key →
- * { title, author, licence, source }. The user's own photos are `ours`, credited to the site,
- * all rights reserved, with no link.
+ * { title, author, licence, source }. The user's own photos are `ours`, the site's, all rights
+ * reserved, and left off the credits page.
  */
 export const CHALLENGES_OWN_PHOTOS = Object.freeze({
   'mongol-rally-cars': Object.freeze({ title: 'Mongol Rally cars at sunset', author: CompanyName, licence: OUR_LICENCE, ours: true }),

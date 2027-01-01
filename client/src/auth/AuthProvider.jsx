@@ -1,7 +1,8 @@
 // Api
 import client from '@/api/client';
 // Hooks
-import useNavigateToPage from '@/hooks/useNavigateToPage';
+import { useNavigate } from 'react-router-dom';
+import { preloadPage } from '@/utils/navigation/lazyPages';
 // Constants
 import {
   GET_LOGGED_IN_USER_API,
@@ -18,12 +19,17 @@ import {
   DELETE_ACCOUNT_API,
   CHANGE_OR_ADD_AVATAR_API,
   REMOVE_AVATAR_API,
+  TWO_STEP_BACKUP_CODE_API,
+  TWO_STEP_CODE_API,
+  TWO_STEP_NEW_BACKUP_CODES_API,
+  TWO_STEP_START_API,
+  TWO_STEP_STOP_API,
 } from '@/utils/constants/apiRoutes';
 import { HOME_PAGE_URL } from '@/utils/constants/routes';
 // Utils
 import { presignAndUpload } from '@/utils/media/uploadViaMediaService';
 // React
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 // Context
 import { AuthContext } from './AuthContext';
 import { IS_LOGGED_IN_KEY, takeSessionRequest } from './bootSession';
@@ -31,7 +37,8 @@ import { getStoredItem, removeStoredItem, setStoredItem } from '@/utils/function
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { trackLogin, trackSignUp } from '@/utils/analytics/siteActions';
 import { rememberedVisitSource } from '@/utils/account/visitSource';
-import { visitorCurrency } from '@/utils/plans/currency';
+import { currencyOfCountry, pickCurrency, pickedCurrency, visitorCurrency } from '@/utils/plans/currency';
+import { LEGAL_VERSION } from '@/utils/data/legalVersion';
 
 const fail = (e, fallback) => ({ ok: false, error: e?.friendlyMessage || fallback });
 
@@ -40,7 +47,20 @@ const fail = (e, fallback) => ({ ok: false, error: e?.friendlyMessage || fallbac
 const UNVERIFIED_RECHECK_MS = 10000;
 
 export function AuthProvider({ children }) {
-  const navigateToPage = useNavigateToPage();
+  const navigate = useNavigate();
+
+  // Signed out (logged out, or the account deleted): the home page's code first, then the move home
+  // and the signing out as one change. Signed out first, the page's own guard sent them to the
+  // sign-in page before the move home, which then never came (27 Dec 2026, once the move stopped
+  // waiting 300 ms: useNavigateToPage)
+  async function leaveSignedOut() {
+    await preloadPage(HOME_PAGE_URL);
+    startTransition(() => {
+      navigate(HOME_PAGE_URL);
+      clearUser();
+      setLoading(false);
+    });
+  }
 
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -98,10 +118,16 @@ export function AuthProvider({ children }) {
     }
   }
 
-  // rememberMe false = session ends when the browser closes
+  // rememberMe false = session ends when the browser closes. With two-step sign-in on, the
+  // password opens no session yet: `{ ok: false, twoStep: true }`, and the code comes next
+  // (verifyTwoStep)
   async function login(email, password, rememberMe = true) {
     try {
-      await client.post(LOGIN_EMAIL_API, { email, password, rememberMe }, true);
+      const res = await client.post(LOGIN_EMAIL_API, { email, password, rememberMe }, true);
+      if (res?.data?.twoFactorRedirect) {
+        setLoading(false);
+        return { ok: false, twoStep: true };
+      }
       const result = await refresh();
       // Counted after consent only, nothing about who (utils/analytics/siteActions.js)
       if (result?.ok) trackLogin();
@@ -113,10 +139,63 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // A two-step sign-in's second step: the app's code, or one of the backup codes (each works once)
+  async function verifyTwoStep(code, { backup = false } = {}) {
+    try {
+      await client.post(backup ? TWO_STEP_BACKUP_CODE_API : TWO_STEP_CODE_API, { code: String(code).trim() }, true);
+      const result = await refresh();
+      if (result?.ok) trackLogin();
+      return result;
+    } catch (e) {
+      return fail(e, 'That code didn’t work. Please try again.');
+    }
+  }
+
+  // Two-step sign-in on the account page: setting the app up (the password, then the app's link
+  // and the backup codes to keep), its first code to confirm it, new backup codes, turning it off
+  async function startTwoStep(password) {
+    try {
+      const res = await client.post(TWO_STEP_START_API, { password }, true);
+      return { ok: true, totpURI: res?.data?.totpURI, backupCodes: res?.data?.backupCodes ?? [] };
+    } catch (e) {
+      return fail(e, 'Unable to start setting up two-step sign-in.');
+    }
+  }
+
+  async function confirmTwoStep(code) {
+    try {
+      await client.post(TWO_STEP_CODE_API, { code: String(code).trim() }, true);
+      await refresh({ silent: true });
+      return { ok: true };
+    } catch (e) {
+      return fail(e, 'That code didn’t work. Please try again.');
+    }
+  }
+
+  async function renewBackupCodes(password) {
+    try {
+      const res = await client.post(TWO_STEP_NEW_BACKUP_CODES_API, { password }, true);
+      return { ok: true, backupCodes: res?.data?.backupCodes ?? [] };
+    } catch (e) {
+      return fail(e, 'Unable to make new backup codes.');
+    }
+  }
+
+  async function stopTwoStep(password) {
+    try {
+      await client.post(TWO_STEP_STOP_API, { password }, true);
+      await refresh({ silent: true });
+      return { ok: true };
+    } catch (e) {
+      return fail(e, 'Unable to turn off two-step sign-in.');
+    }
+  }
+
   // Sign-up signs the user in and sends a verification email. `promoCode` is optional (a
   // creator's code; an unusable one is a 400 and no account is made: docs/API.md, "Promo codes")
   async function register(registerFormData) {
     const signupSource = rememberedVisitSource();
+    const signUpCurrency = pickedCurrency() ?? currencyOfCountry(registerFormData.country) ?? visitorCurrency();
     try {
       await client.post(
         REGISTER_API,
@@ -124,19 +203,28 @@ export function AuthProvider({ children }) {
           email: registerFormData.email,
           password: registerFormData.password,
           name: registerFormData.username,
+          // The "I'm 13 or over and agree to the terms" box, and the terms' version this page
+          // showed: the server makes no account without the tick, and keeps both
+          agreedToTerms: registerFormData.agreedToTerms === true,
+          termsVersion: LEGAL_VERSION.version,
           ...(registerFormData.promoCode ? { promoCode: registerFormData.promoCode } : {}),
           // From an invite's link: the server makes the account verified and accepts the invite
           ...(registerFormData.inviteToken ? { inviteToken: registerFormData.inviteToken } : {}),
+          // From a sent trip's link: the server makes the account verified, so it can be saved at once
+          ...(registerFormData.tripOfferToken ? { tripOfferToken: registerFormData.tripOfferToken } : {}),
           // Where the visit started, kept on the account (docs/API.md "Where sign-ups come from")
           ...(signupSource ? { signupSource } : {}),
           // The "special offers" box, sent only when ticked (docs/API.md "Emails")
           ...(registerFormData.offerEmails === true ? { offerEmails: true } : {}),
-          // The currency this browser shows prices in, kept on the account (docs/API.md "Prices in
-          // your currency"): its emails name prices in it until it's billed in one
-          currency: visitorCurrency(),
+          // The account's currency (docs/API.md "Prices in your currency"): one picked on the
+          // Pricing page, else the sign-up's country's, else this browser's guess. Its plan page,
+          // account page and emails name prices in it until it's billed in one
+          currency: signUpCurrency,
         },
         true,
       );
+      // This browser shows it too from now on, wherever it isn't signed in
+      if (!pickedCurrency()) pickCurrency(signUpCurrency);
       // Counted after consent only, nothing about who (utils/analytics/siteActions.js)
       trackSignUp();
       await refresh();
@@ -162,7 +250,8 @@ export function AuthProvider({ children }) {
       const session = await refresh({ silent: true });
       return { ok: true, signedIn: session.ok };
     } catch (e) {
-      return fail(e, 'Unable to verify email.');
+      // better-auth's code says why (INVALID_USER: another account is signed in here)
+      return { ...fail(e, 'Unable to verify email.'), code: e?.response?.data?.code ?? null };
     }
   }
 
@@ -176,10 +265,12 @@ export function AuthProvider({ children }) {
   }
 
   // A verified account confirms from its current address first; then a link goes to the
-  // new address, and the email changes once it's clicked
+  // new address, and the email changes once it's clicked. An unverified one changes at once
+  // (its link then verifies the new address), so the page shows the address it has now
   async function changeEmail({ newEmail }) {
     try {
       await client.post(CHANGE_EMAIL_API, { newEmail }, true);
+      if (user && user.emailVerified !== true) await refresh({ silent: true });
       return { ok: true };
     } catch (e) {
       return fail(e, 'Unable to change email.');
@@ -242,8 +333,7 @@ export function AuthProvider({ children }) {
   async function deleteAccount(password) {
     try {
       await client.post(DELETE_ACCOUNT_API, { password }, true);
-      clearUser();
-      navigateToPage(HOME_PAGE_URL);
+      await leaveSignedOut();
       return { ok: true };
     } catch (e) {
       return fail(e, 'Unable to delete your account.');
@@ -262,9 +352,7 @@ export function AuthProvider({ children }) {
       }
     }
 
-    clearUser();
-    setLoading(false);
-    navigateToPage(HOME_PAGE_URL);
+    await leaveSignedOut();
     return { ok: true };
   }
 
@@ -308,6 +396,11 @@ export function AuthProvider({ children }) {
       isAuthenticated,
       refresh,
       login,
+      verifyTwoStep,
+      startTwoStep,
+      confirmTwoStep,
+      renewBackupCodes,
+      stopTwoStep,
       register,
       resetPassword,
       verifyEmail,

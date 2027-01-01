@@ -112,7 +112,7 @@ describe('invites for people without an account', () => {
 
     // They sign up: not verified yet, so no access and the invite can't be used
     const agent = request.agent((await import('../../src/server.js')).default).set('Origin', 'http://localhost:5173');
-    const signUpRes = await agent.post('/api/auth/sign-up/email').send({ email, password: 'Integration-Test-Password-1', name: 'Newcomer' });
+    const signUpRes = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: 'Integration-Test-Password-1', name: 'Newcomer' });
     expect(signUpRes.status).toBe(200);
     const newcomer = await prisma.user.findUniqueOrThrow({ where: { email } });
     trackUser(newcomer.id);

@@ -10,7 +10,7 @@ const ROLE_OPTIONS = [
 const SAM = { id: 'u1', name: 'Sam Carter', email: 'sam@example.com', role: 'user', isActive: true, emailVerified: true, createdAt: '2026-11-01T12:00:00Z' };
 
 const item = (props = {}) => {
-  const handlers = { onSaveRole: vi.fn(), onDeactivate: vi.fn(), onReactivate: vi.fn(), onDelete: vi.fn(), onPlans: vi.fn() };
+  const handlers = { onSaveRole: vi.fn(), onDeactivate: vi.fn(), onReactivate: vi.fn(), onDelete: vi.fn(), onPlans: vi.fn(), onResetTwoStep: vi.fn() };
   const view = render(<UserAdminItem user={SAM} roleOptions={ROLE_OPTIONS} lockedReason={null} busy={false} {...handlers} {...props} />);
   return { ...view, ...handlers, button: (label) => view.container.querySelector(`[aria-label="${label}"]`) };
 };
@@ -23,7 +23,8 @@ describe('UserAdminItem', () => {
     expect(article.getAttribute('aria-busy')).toBe('false');
     expect(container.querySelector('#user-heading-u1').textContent).toBe('Sam Carter');
     expect(article.textContent).toContain('sam@example.com');
-    expect(article.textContent).toContain(new Date(SAM.createdAt).toLocaleDateString());
+    // The site's own date words, not the browser's (for Americans 11/01/2026)
+    expect(article.textContent).toContain('Joined: 1 Nov 2026');
     // The role in capitals, whatever case it came in
     expect(screen.getByText('USER')).toBeTruthy();
     expect(screen.getByText('Active')).toBeTruthy();
@@ -36,6 +37,28 @@ describe('UserAdminItem', () => {
     expect(screen.getByText('Deactivated')).toBeTruthy();
     expect(screen.getByText('Email not verified')).toBeTruthy();
     expect(container.textContent).toContain('Joined: —');
+    // Deactivated before the 30 days began (1 Jan 2027): no date, so it is kept
+    expect(container.querySelector('[data-user-deleted-on]')).toBeNull();
+  });
+
+  it('says when a deactivated account is deleted unless they sign in, and nothing once it is back', () => {
+    const { container, rerender } = item({ user: { ...SAM, isActive: false, deactivatedAt: '2027-01-01T09:30:00Z' } });
+    expect(container.querySelector('[data-user-deleted-on]').textContent).toBe('Deleted on 31 Jan 2027 unless they sign in');
+    rerender(
+      <UserAdminItem
+        user={{ ...SAM, deactivatedAt: null }}
+        roleOptions={ROLE_OPTIONS}
+        lockedReason={null}
+        busy={false}
+        onSaveRole={vi.fn()}
+        onDeactivate={vi.fn()}
+        onReactivate={vi.fn()}
+        onDelete={vi.fn()}
+        onPlans={vi.fn()}
+        onResetTwoStep={vi.fn()}
+      />,
+    );
+    expect(container.querySelector('[data-user-deleted-on]')).toBeNull();
   });
 
   it('saves a role only once it has changed', () => {
@@ -132,5 +155,34 @@ describe('UserAdminItem', () => {
     expect(button('Deactivate Sam Carter').disabled).toBe(true);
     expect(button('Delete user Sam Carter').disabled).toBe(true);
     expect(container.querySelector('#user-note-u1')).toBeNull();
+  });
+});
+
+describe('UserAdminItem: two-step sign-in (31 Dec 2026)', () => {
+  const tag = (container) => container.querySelector('[data-user-two-step]');
+
+  it('tags a member with it on, and offers a reset for a lost app', () => {
+    const { container, button, onResetTwoStep } = item({ user: { ...SAM, twoFactorEnabled: true } });
+    expect(tag(container).dataset.userTwoStep).toBe('on');
+    expect(tag(container).textContent).toBe('Two-step on');
+    fireEvent.click(button('Reset two-step sign-in for Sam Carter'));
+    expect(onResetTwoStep).toHaveBeenCalledWith(expect.objectContaining({ id: 'u1' }));
+  });
+
+  it('says nothing of it for a member with it off, and offers no reset', () => {
+    const { container, button } = item();
+    expect(tag(container)).toBeNull();
+    expect(button('Reset two-step sign-in for Sam Carter')).toBeNull();
+  });
+
+  it('warns when a staff account has it off, as the admin pages need it', () => {
+    const { container } = item({ user: { ...SAM, role: 'ADMIN', twoFactorEnabled: false } });
+    expect(tag(container).dataset.userTwoStep).toBe('off');
+    expect(tag(container).textContent).toBe('Two-step off');
+  });
+
+  it('keeps the reset shut on a locked row', () => {
+    const { button } = item({ user: { ...SAM, role: 'ADMIN', twoFactorEnabled: true }, lockedReason: 'Only a developer can manage admin accounts.' });
+    expect(button('Reset two-step sign-in for Sam Carter').disabled).toBe(true);
   });
 });

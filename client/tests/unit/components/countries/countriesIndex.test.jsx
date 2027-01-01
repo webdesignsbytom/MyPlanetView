@@ -97,7 +97,7 @@ describe('the guides’ index', () => {
     for (const child of list.children) expect(child.tagName).toBe('DIV');
     const part = list.parentElement;
     expect(part.className).toContain('border-dashed');
-    expect(part.querySelectorAll(':scope > .atlas-leather')).toHaveLength(2);
+    expect(part.querySelectorAll(':scope > .atlas-navy')).toHaveLength(2);
     // Each rating a column with its large tile, the second and third parted by dashed lines
     const columns = [...list.children];
     expect(columns.map((column) => column.dataset.monthKeyRating)).toEqual(['best', 'good', 'avoid']);
@@ -136,7 +136,7 @@ describe('the guides’ index', () => {
     expect(poster.dataset.guidePoster).toBe('poster');
     expect(poster.querySelector('img').getAttribute('loading')).toBe('lazy');
     const link = card.querySelector('a');
-    expect(link.getAttribute('href')).toBe('/countries/france');
+    expect(link.getAttribute('href')).toBe('/travel/europe/france');
     expect(link.className).toContain('after:inset-0');
     expect(card.textContent).toContain('Best: Apr–Jun, Sep–Oct');
   });

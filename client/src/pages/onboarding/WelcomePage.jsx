@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 // Api
 import { createMap, getMap, getMyMaps, updateMap } from '@/api/travelApi';
+import { getTrial, syncBilling } from '@/api/plansApi';
 // Constants
-import { MAP_PAGE_URL, WELCOME_PAGE_URL, scanPath } from '@/utils/constants/routes';
+import { ACCOUNT_PAGE_URL, MAP_PAGE_URL, WELCOME_PAGE_URL, scanPath } from '@/utils/constants/routes';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
 // Icons
@@ -16,16 +17,60 @@ import MapSetupForm from '@/components/onboarding/MapSetupForm';
 import InlineAlert from '@/components/common/InlineAlert';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 import PanelEmptyState from '@/components/map/PanelEmptyState';
+import AppLink from '@/components/common/AppLink';
 // Utils
 import { saveMapSetup } from '@/utils/map/saveMapSetup';
-import { trackMapSetUp } from '@/utils/analytics/siteActions';
+import { trackCheckoutPaid, trackMapSetUp, trackTrialReturned } from '@/utils/analytics/siteActions';
+import { TRIAL_REFUSED_TEXT } from '@/utils/plans/trials';
+
+// Back from Checkout: Stripe's news of the subscription may land a moment after the person does,
+// so whether its free days were refused (one free trial per card) is asked again then
+const REREAD_AFTER_MS = [3000, 8000];
+
+// A note on the ticket (back from Checkout, the link to verify): drawn as the account page's
+// founding members' note (PlanChoices NOTICE), a gold edge on the raised card colour in the card's
+// own words, in light and dark mode. 27 Dec 2026, the user: the green "thank you" box "looks terrible"
+const NOTE = 'rounded-lg border border-atlas-gold/70 bg-atlas-raised/60 px-4 py-3 text-sm leading-relaxed';
 
 // After sign-up: who your map is for (solo, couple or family) and who travels. It sets up
 // the map the server made for you; if there isn't one, it makes it. "Then scan a folder of my
 // photos" (job 17) goes on to the photo scan for that map instead of the map itself.
+// Back from the plan page's Checkout (`?billing=trial|success`; 25 Dec 2026) it says so, and counts
+// it once, as the account page does. Free days refused, as the card had a free trial on another
+// account (26 Dec 2026), it says that instead.
 function WelcomePage() {
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const billingReturn = new URLSearchParams(search).get('billing');
   const { user } = useAuth();
+
+  useEffect(() => {
+    if (billingReturn === 'success') trackCheckoutPaid('plan');
+    if (billingReturn === 'trial') trackTrialReturned();
+  }, [billingReturn]);
+
+  const [trialRefused, setTrialRefused] = useState(false);
+  useEffect(() => {
+    if (billingReturn !== 'trial' && billingReturn !== 'success') return undefined;
+    let stopped = false;
+    const check = () =>
+      getTrial()
+        // Each read wins: a plan paid for straight after a refusal clears it once Stripe's news lands
+        .then((answer) => {
+          if (!stopped && answer) setTrialRefused(Boolean(answer.trialRefused));
+        })
+        .catch(() => {});
+    // What was paid for, recorded first: the server asks Stripe for it rather than waiting for
+    // Stripe's notice (27 Dec 2026), so the map and the account page show the plan at once
+    syncBilling()
+      .catch(() => {})
+      .then(check);
+    const timers = REREAD_AFTER_MS.map((ms) => setTimeout(check, ms));
+    return () => {
+      stopped = true;
+      timers.forEach(clearTimeout);
+    };
+  }, [billingReturn]);
   const [map, setMap] = useState(undefined); // undefined: loading; null: no map yet
   const [error, setError] = useState(null);
   const [thenScan, setThenScan] = useState(false);
@@ -75,7 +120,8 @@ function WelcomePage() {
   return (
     <>
       <AppPageHead route={WELCOME_PAGE_URL} />
-      <AppPageShell width='max-w-3xl' mainProps={{ 'aria-labelledby': 'welcome-heading', 'aria-describedby': 'welcome-intro' }}>
+      {/* A bit wider than the sign-in pages (25 Dec 2026, the user's wish) */}
+      <AppPageShell width='max-w-4xl' mainProps={{ 'aria-labelledby': 'welcome-heading', 'aria-describedby': 'welcome-intro' }}>
         {/* Check-in after the sign-up page's boarding pass: the same ticket, with the map's
             set-up (the settings panel's form, so its paper fields too) on the cream */}
         <TravelTicket
@@ -89,8 +135,22 @@ function WelcomePage() {
           widthClassName=''
         >
           <div className='grid gap-5'>
+            {trialRefused ? (
+              <p role='status' className={NOTE} data-welcome-note='trial-refused'>
+                {TRIAL_REFUSED_TEXT}{' '}
+                <AppLink to={`${ACCOUNT_PAGE_URL}#account-plan-heading`} label='See the plans' className='font-semibold underline' />
+              </p>
+            ) : billingReturn === 'trial' ? (
+              <p role='status' className={NOTE} data-welcome-note='trial'>
+                Your free trial has started: nothing is charged until it ends, and we email you a week before.
+              </p>
+            ) : billingReturn === 'success' ? (
+              <p role='status' className={NOTE} data-welcome-note='paid'>
+                Thank you: your payment went through. Your plan shows on your account page as soon as Stripe confirms it.
+              </p>
+            ) : null}
             {user?.emailVerified === false ? (
-              <p className='tone-info border px-3 py-2 text-sm leading-relaxed'>
+              <p className={NOTE} data-welcome-note='verify'>
                 We’ve emailed a link to {user.email}. Setting up your map works now; once you’ve verified your address,
                 you can add countries, trips and photos.
               </p>

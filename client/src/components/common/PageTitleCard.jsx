@@ -17,7 +17,7 @@ import { useAtlasLook } from '@/components/site/siteLook';
  * header: centred, the page's name between gold lines, the h1 in capitals over a gold swash
  * (GoldSwash, 17 Dec 2026, the user's wish: About's curved underline on every page's title), the
  * subtitle in italics; on the page itself (no card) in the ground's colours (navy on light mode's
- * paper, cream and gold on dark mode's leather), or at the top of its card when `embedded`, in
+ * paper, cream and gold on dark mode's navy), or at the top of its card when `embedded`, in
  * the card's. The stamp is the poster look's alone.
  */
 // Its colours: the page's ground's, or its card's

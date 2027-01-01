@@ -42,6 +42,8 @@ import {
   DEV_PICTURE_LAB_PAGE_URL,
   DEV_STAMP_LAB_PAGE_URL,
   DEV_SCRAPBOOK_LAB_PAGE_URL,
+  DEV_POSTAGE_STAMP_LAB_PAGE_URL,
+  DEV_HOUSE_CARD_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -49,12 +51,14 @@ import {
   MAP_PAGE_URL,
   TRIP_PAGE_URL,
   WELCOME_PAGE_URL,
+  WELCOME_PLAN_PAGE_URL,
   SHARED_PAGE_URL,
   EMBED_PAGE_URL,
   GUESS_PAGE_URL,
   SHOW_PAGE_URL,
   POSTCARD_PAGE_URL,
   INVITE_PAGE_URL,
+  SENT_TRIP_PAGE_URL,
   CHALLENGES_PAGE_URL,
   CHALLENGE_PAGE_URL,
   CHALLENGE_JOIN_PAGE_URL,
@@ -99,7 +103,9 @@ export const helmetData = {
   },
 
   [FAQ_PAGE_URL]: {
-    pageName: 'FAQ',
+    // What its answers cover, not "FAQ" alone (26 Dec 2026, the SEO review's section 5, at the
+    // user's word); its h1 stays "My Planet View FAQ"
+    pageName: 'FAQ: privacy, sharing, photos and plans',
     desc: `Answers about ${CompanyName}: who can see your map, how sharing links work, what happens to photo location data, and how couples and families share.`,
     indexing: 'index,follow',
   },
@@ -193,6 +199,12 @@ export const helmetData = {
     indexing: 'noindex,nofollow',
   },
 
+  [WELCOME_PLAN_PAGE_URL]: {
+    pageName: 'Choose Your Plan',
+    desc: `Choose your ${CompanyName} plan: Economy free, or try Business or First Class.`,
+    indexing: 'noindex,nofollow',
+  },
+
   [SHARED_PAGE_URL]: {
     pageName: 'Shared With You',
     desc: `A travel map or trip shared with you on ${CompanyName}.`,
@@ -226,6 +238,11 @@ export const helmetData = {
   [INVITE_PAGE_URL]: {
     pageName: 'Invitation',
     desc: `Accept an invitation to a ${CompanyName} travel map or trip.`,
+    indexing: 'noindex,nofollow',
+  },
+  [SENT_TRIP_PAGE_URL]: {
+    pageName: 'A trip for your map',
+    desc: `Save a copy of a trip someone sent you to your own ${CompanyName} travel map.`,
     indexing: 'noindex,nofollow',
   },
 
@@ -517,6 +534,16 @@ export const helmetData = {
     pageName: 'Scrapbook Lab (Dev)',
     indexing: 'noindex,nofollow',
     desc: 'The scrapbook’s cover and pages, its pages laid out several ways, to design with.',
+  },
+  [DEV_HOUSE_CARD_LAB_PAGE_URL]: {
+    pageName: 'Our Own Adverts (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'Our own adverts as each shows, and the scenes their pictures are photographed from.',
+  },
+  [DEV_POSTAGE_STAMP_LAB_PAGE_URL]: {
+    pageName: 'Postage Stamps (Dev)',
+    indexing: 'noindex,nofollow',
+    desc: 'Every postage stamp the scrapbook sticks on: each book’s, and one for every country.',
   },
   [DEV_STAMP_LAB_PAGE_URL]: {
     pageName: 'Stamps (Dev)',

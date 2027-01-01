@@ -34,6 +34,25 @@ describe('PlanChoices', () => {
     expect(onChoose).toHaveBeenCalledWith('PREMIUM');
   });
 
+  // The plan page straight after sign-up (25 Dec 2026, the user's wish): Economy as a choice of its own
+  it('with onStayFree, puts Economy first as a ticket of its own, laid out and noted as asked', () => {
+    const onStayFree = vi.fn();
+    const { cards, container } = open(FREE, { onStayFree, listClassName: 'sm:grid-cols-2 xl:grid-cols-3', checkoutNote: 'Then set up your map.' });
+    expect(cards()[0]).toBe(
+      'Boarding passFare class YEconomyFree, for as long as you like.ClassYPhotos per country30Photos kept asPrint copiesVideos per countryNoneCarry on with EconomyAdmit one',
+    );
+    expect(cards()).toHaveLength(3);
+    expect(container.querySelector('ul').className).toContain('xl:grid-cols-3');
+    expect(screen.getByText(/Then set up your map\./)).toBeTruthy();
+    fireEvent.click(screen.getByText('Carry on with Economy'));
+    expect(onStayFree).toHaveBeenCalledTimes(1);
+  });
+
+  it('never offers to carry on with Economy to a paying member', () => {
+    open(PAYING, { onStayFree: vi.fn() });
+    expect(screen.queryByText('Carry on with Economy')).toBeNull();
+  });
+
   // 21 Dec 2026, the user's wish: "give this section for upgrading our ticket style"
   it('draws each plan as the site’s ticket: a slim ticket, its rows, and a stub punched at both ends', () => {
     const { container } = open(FREE);
@@ -50,11 +69,15 @@ describe('PlanChoices', () => {
       ['Videos per country', 'None'],
     ]);
     expect(rows(container.querySelector('li[data-plan-choice="PREMIUM"]'))[2]).toEqual(['Videos per country', '20']);
-    // A size smaller below 340px, their own sizes from there (24 Dec 2026, the user's wish: at 320
-    // "Photos per country" ran into its value)
+    // A size smaller below 350px, their own sizes from there (24 Dec 2026, the user's wish: at 320
+    // "Photos per country" ran into its value; 25 Dec 2026: "Photos kept as" beside "Print copies"
+    // fits at its own from 345), the labels spaced a little less and the gap smaller below it too
     const row = ticket.querySelector('dl[data-plan-fields] > div');
-    expect(row.querySelector('dt').className.split(' ')).toEqual(expect.arrayContaining(['text-[0.625rem]', 'min-[340px]:text-2xs']));
-    expect(row.querySelector('dd').className.split(' ')).toEqual(expect.arrayContaining(['text-xs', 'min-[340px]:text-sm']));
+    expect(row.className.split(' ')).toEqual(expect.arrayContaining(['gap-2', 'min-[350px]:gap-3']));
+    expect(row.querySelector('dt').className.split(' ')).toEqual(
+      expect.arrayContaining(['text-[0.625rem]', 'tracking-wide', 'min-[350px]:text-2xs', 'min-[350px]:tracking-wider']),
+    );
+    expect(row.querySelector('dd').className.split(' ')).toEqual(expect.arrayContaining(['text-xs', 'min-[350px]:text-sm']));
     // The stub: behind a dashed perforation, a notch at each end, its button across it, then
     // "Admit one" and a barcode for the eye
     const stub = ticket.querySelector('[data-plan-stub]');
@@ -106,8 +129,8 @@ describe('PlanChoices', () => {
   it('gives a First Class invite offer on both plans, and a year’s saving yearly', () => {
     const { cards, container } = open({ ...FREE, inviteOffer: { plan: 'PREMIUM', endsAt: '2026-11-29' } }, { interval: 'YEAR' });
     expect(container.querySelector('[data-testid="invite-offer"]').textContent).toContain('First Class or Business at half price');
-    expect(cards()[0]).toContain('£39 for your first year, then £4.00 a month, paid yearly (£47.99 a year).');
-    expect(cards()[1]).toContain('£52 for your first year, then £5.34 a month, paid yearly (£63.99 a year).');
+    expect(cards()[0]).toContain('£39.00 for your first year, then £4.00 a month, paid yearly (£47.99 a year).');
+    expect(cards()[1]).toContain('£52.00 for your first year, then £5.34 a month, paid yearly (£63.99 a year).');
   });
 
   it('prefers the promo code’s free month to the invite offer', () => {
@@ -127,9 +150,10 @@ describe('PlanChoices', () => {
     // Its own plan yearly, First Class, and Economy last
     expect([...container.querySelectorAll('li[data-plan-choice]')].map((li) => li.dataset.planChoice)).toEqual(['REGULAR', 'PREMIUM', 'FREE']);
     fireEvent.click(screen.getByText('Pay yearly instead'));
+    fireEvent.click(within(document.querySelector('[role="dialog"]')).getByText('Pay yearly'));
     expect(onChoose).toHaveBeenCalledWith('REGULAR');
     expect(screen.getByText('Upgrade to First Class')).toBeTruthy();
-    expect(screen.getByText(/Stripe adjusts your next payment for the time left on this one./)).toBeTruthy();
+    expect(screen.getByText(/A move up is charged today for the time left; a move down comes off your next payment\./)).toBeTruthy();
   });
 
   it('doesn’t offer a subscription its own plan on its own interval', () => {
@@ -209,11 +233,63 @@ describe('PlanChoices', () => {
     expect(onChoose).not.toHaveBeenCalled();
   });
 
-  it('goes straight on for an upgrade or the same plan on the other interval', () => {
-    const { onChoose } = open(PAYING, { interval: 'YEAR' });
+  // 28 Dec 2026, the user's wish: "add a confirm box for upgrades and downgrads"
+  it('asks before a paying member’s upgrade, saying what it costs and when', () => {
+    const { onChoose } = open({ ...PAYING, renewsAt: '2027-01-12T10:00:00.000Z' });
     fireEvent.click(screen.getByText('Upgrade to First Class'));
+    expect(onChoose).not.toHaveBeenCalled();
+    const asked = within(dialog());
+    expect(asked.getByText('Upgrade to First Class?')).toBeTruthy();
+    expect(asked.getByText('You’re on First Class from now, £7.99 a month. Stripe charges the difference today, for the time left until 12 Jan 2027.')).toBeTruthy();
+    // No limits to warn of going up
+    expect(dialog().querySelector('[data-downgrade-limits]')).toBeNull();
+    fireEvent.click(asked.getByText('Keep Business'));
+    expect(dialog()).toBeNull();
+    expect(onChoose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Upgrade to First Class'));
+    fireEvent.click(within(dialog()).getByText('Upgrade to First Class'));
+    expect(onChoose).toHaveBeenCalledWith('PREMIUM');
+    expect(dialog()).toBeNull();
+  });
+
+  it('asks before paying on the other interval, saying it’s charged today less what’s left', () => {
+    const { onChoose } = open(PAYING, { interval: 'YEAR' });
     fireEvent.click(screen.getByText('Pay yearly instead'));
-    expect(onChoose.mock.calls).toEqual([['PREMIUM'], ['REGULAR']]);
+    const asked = within(dialog());
+    expect(asked.getByText('Pay yearly instead?')).toBeTruthy();
+    expect(asked.getByText('You pay yearly from today, £47.99 a year. Stripe charges it today, less what’s left of your monthly payment.')).toBeTruthy();
+    fireEvent.click(asked.getByText('Keep paying monthly'));
+    expect(onChoose).not.toHaveBeenCalled();
+    // A move up on the other interval says both
+    fireEvent.click(screen.getByText('Upgrade to First Class'));
+    expect(within(dialog()).getByText(/^You’re on First Class from now, paid yearly, £.+ a year\. Stripe charges it today, less what’s left of your monthly payment\.$/)).toBeTruthy();
+  });
+
+  it('in a free trial, says an upgrade ends it and the other interval keeps it', () => {
+    open({ ...PAYING, status: 'trialing' }, { interval: 'YEAR' });
+    fireEvent.click(screen.getByText('Upgrade to First Class'));
+    expect(within(dialog()).getByText(/^Your free trial of Business ends now, and you pay for First Class from today, £.+ a year\.$/)).toBeTruthy();
+    fireEvent.click(within(dialog()).getByText('Keep Business'));
+    fireEvent.click(screen.getByText('Pay yearly instead'));
+    expect(within(dialog()).getByText('Your free trial of Business carries on, and then you pay yearly, £47.99 a year.')).toBeTruthy();
+  });
+
+  // 28 Dec 2026: it went straight through, charged on the card kept for the extra maps
+  it('asks before Economy’s upgrade on a subscription for extra maps alone', () => {
+    const { onChoose } = open({ ...FREE, status: 'active', interval: 'YEAR', renewsAt: '2027-12-27T10:00:00.000Z' }, { interval: 'MONTH' });
+    fireEvent.click(screen.getByText('Upgrade to Business'));
+    expect(onChoose).not.toHaveBeenCalled();
+    const asked = within(dialog());
+    expect(asked.getByText('Upgrade to Business?')).toBeTruthy();
+    expect(asked.getByText(/^You’re on Business from now, paid monthly, £.+ a month\. Stripe charges it today, less what’s left of your yearly payment\.$/)).toBeTruthy();
+    fireEvent.click(asked.getByText('Upgrade to Business'));
+    expect(onChoose).toHaveBeenCalledWith('REGULAR');
+  });
+
+  it('without a subscription, an upgrade goes straight on to Stripe’s Checkout, which asks there', () => {
+    const { onChoose } = open(FREE);
+    fireEvent.click(screen.getByText('Upgrade to Business'));
+    expect(onChoose).toHaveBeenCalledWith('REGULAR');
     expect(dialog()).toBeNull();
   });
 
@@ -247,10 +323,13 @@ describe('PlanChoices: free trials', () => {
     expect(screen.getByText('Upgrade to Business').closest('button').disabled).toBe(true);
   });
 
-  it('a Business member sees only "Try First Class"', () => {
-    open({ ...PAYING, trials: ['PREMIUM'] }, { onTry: vi.fn() });
-    expect(screen.getByText('Try First Class free')).toBeTruthy();
-    expect(screen.queryByText('Try Business free')).toBeNull();
+  // 28 Dec 2026, the user: "dont offer them first class free just tell them about upgrades" (the
+  // server sends a paying member no trials)
+  it('a paying Business member is offered the upgrade alone', () => {
+    open({ ...PAYING, trials: [] }, { onTry: vi.fn() });
+    expect(screen.queryByText(/^Try /)).toBeNull();
+    expect(screen.queryByText(/charged to your card when they end/)).toBeNull();
+    expect(screen.getByText('Upgrade to First Class').closest('button').className).not.toMatch(/btn-paper/);
   });
 
   it('none once tried, and none without onTry', () => {
@@ -277,7 +356,7 @@ describe('PlanChoices: free trials', () => {
     );
     expect(cards()).toHaveLength(2);
     expect(screen.getByText('Change to Business')).toBeTruthy();
-    expect(screen.getByText(/Stripe adjusts your next payment/)).toBeTruthy();
+    expect(screen.getByText(/A move up is charged today/)).toBeTruthy();
   });
 
   // The founding members' price (docs/API.md "Founding members' price")
@@ -314,7 +393,7 @@ describe('PlanChoices: free trials', () => {
     }
   });
 
-  // A special offer (JOBS.md job 22): sent by email to a free member who said yes
+  // A special offer (HISTORY.md job 22): sent by email to a free member who said yes
   const DEAL = { id: 'deal-1', percentOff: 25, endsAt: '2027-03-17T00:00:00.000Z', prices: OFFER.prices };
 
   it('prices every plan at a running special offer, the usual one struck through', () => {

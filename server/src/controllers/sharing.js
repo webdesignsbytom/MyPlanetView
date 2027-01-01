@@ -48,14 +48,17 @@ import {
   deleteInviteInDB,
   findPendingInvites,
   findSharingOwner,
+  findTakenTravellerIds,
   findUserForSharing,
   linkTravellerInTx,
   replaceInviteInDB,
   travellerFreeForCoOwner,
+  unlinkTravellerInDB,
   withShareTargetLocked,
 } from '../domain/sharing.js';
 import { newUniqueShareCode } from '../services/travel/maps.js';
 import { badRequest, conflict, denyUnless, forbidden, handler, loadMap, loadTrip, notFound } from './helpers/travel.js';
+import { DAY_MS } from '../utils/time.js';
 
 const D = DOMAINS.sharing;
 const INVITE_DAYS = 14;
@@ -99,6 +102,11 @@ const RESOURCES = {
     },
     // A new co-owner becomes their traveller, in `tx`
     linkTraveller: (map, userId, travellerId, tx) => linkTravellerInTx(tx, { mapId: map.id, userId, travellerId }),
+    // A co-owner made an editor or a viewer lets go of their traveller, in `tx`, so it can
+    // have a co-owner again (the bug hunt, 1 Jan 2027: it stayed taken)
+    unlinkTraveller: (map, userId, tx) => unlinkTravellerInDB(map.id, userId, tx),
+    // The travellers someone is, for the sharing settings (takenTravellerIds)
+    takenTravellers: (map) => findTakenTravellerIds(map.id),
   },
   trips: {
     kind: 'trip',
@@ -146,10 +154,11 @@ const inviteView = (i) => ({
 });
 
 async function sharingView(adapter, resource) {
-  const [members, invites, owner] = await Promise.all([
+  const [members, invites, owner, taken] = await Promise.all([
     adapter.members(resource),
     findPendingInvites(adapter.target(resource)),
     findSharingOwner(adapter.ownerId(resource)),
+    adapter.takenTravellers ? adapter.takenTravellers(resource) : null,
   ]);
   return {
     // The list's first row (a co-owner manages sharing too, so isn't always the owner)
@@ -159,6 +168,8 @@ async function sharingView(adapter, resource) {
     shareUrl: shareUrlFor(resource.shareCode),
     members: members.map(memberView),
     invites: invites.map(inviteView),
+    // A map's: its travellers someone is, so the add form offers a new co-owner only the others
+    ...(taken ? { takenTravellerIds: taken } : {}),
   };
 }
 
@@ -281,6 +292,8 @@ export function sharingHandlers(resourceName) {
           if (problem) return { full: problem };
           const added = await adapter.upsertMember(resource, user.id, role, tx);
           if (role === 'CO_OWNER') await adapter.linkTraveller(resource, user.id, travellerId, tx);
+          // Only a map has co-owners
+          else if (current?.role === 'CO_OWNER') await adapter.unlinkTraveller?.(resource, user.id, tx);
           return { member: added };
         });
         if (full) return conflict(req, res, D, full);
@@ -294,7 +307,7 @@ export function sharingHandlers(resourceName) {
       // that address is verified (automatically then, or through the emailed link).
       // It holds a place until then (accepting it never fails on the cap).
       const token = generateInviteToken();
-      const expiresAt = new Date(Date.now() + INVITE_DAYS * 24 * 60 * 60 * 1000);
+      const expiresAt = new Date(Date.now() + INVITE_DAYS * DAY_MS);
       const { full, invite } = await withShareTargetLocked(adapter.target(resource), async (tx) => {
         const problem = await adapter.seatProblem(resource, { role, email, travellerId }, tx);
         if (problem) return { full: problem };
@@ -331,6 +344,8 @@ export function sharingHandlers(resourceName) {
         }
         const changed = await adapter.upsertMember(resource, req.params.userId, role, tx);
         if (role === 'CO_OWNER' && !keep) await adapter.linkTraveller(resource, req.params.userId, travellerId, tx);
+        // Only a map has co-owners
+        else if (role !== 'CO_OWNER' && current.role === 'CO_OWNER') await adapter.unlinkTraveller?.(resource, req.params.userId, tx);
         return { member: changed };
       });
       if (full) return conflict(req, res, D, full);

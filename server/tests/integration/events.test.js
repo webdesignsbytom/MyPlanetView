@@ -29,7 +29,6 @@ async function makeEvent(fields = {}) {
 
 const ROUTES = (id) => [
   ['get', '/api/events/get-paginated-events'],
-  ['get', `/api/events/get-event-by-id/${id}`],
   ['patch', `/api/events/update-event-status/${id}`],
   ['delete', `/api/events/delete-event/${id}`],
   ['delete', '/api/events/delete-all-events'],
@@ -104,15 +103,6 @@ describe('reading events', () => {
     expect(loose.events.map((e) => e.id)).toEqual([error.id, warning.id, info.id]);
     // Another domain's events aren't in it
     expect((await page({ domain: `${DOMAIN}-none` })).total).toBe(0);
-  });
-
-  it('shows one event, and answers an unknown id with 404', async () => {
-    const developer = await withRole('Events reader', 'DEVELOPER');
-    const event = await makeEvent({ message: 'Just this one', actorId: developer.user.id });
-    const res = await developer.agent.get(`/api/events/get-event-by-id/${event.id}`);
-    expect(res.status).toBe(200);
-    expect(data(res).event).toMatchObject({ id: event.id, message: 'Just this one', actor: { id: developer.user.id } });
-    expect((await developer.agent.get('/api/events/get-event-by-id/00000000-0000-4000-8000-000000000000')).status).toBe(404);
   });
 });
 

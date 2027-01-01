@@ -27,10 +27,13 @@ const visited = (codes, on) => codes.map((countryCode) => ({ countryCode, status
 
 export const SHOWCASE_PASSWORD = '12345678';
 
-// Everyone's address is an ordinary one made of their name (21 Dec 2026, the user's wish: so
-// nothing looks made up if one shows in a picture). Real people may have them, so the seed only
-// ever removes an account at one of them that signs in with the showcase's password. The first
-// runs' addresses (20 to 21 Dec 2026), which the next run removes:
+// Everyone's address is made of their name (21 Dec 2026, the user's wish: so nothing looks made
+// up if one shows in a picture), on the site's own domain since 26 Dec 2026, when the showcase
+// went on the live site with Hannah's main map as its demo map: a Gmail address could be a real
+// person's, who could reset its password and sign in as Ben, an editor of the demo map. The seed
+// only ever removes an account at one of them that signs in with the showcase's password. The
+// earlier addresses, which the next run removes: the first runs' (20 to 21 Dec 2026), then the
+// Gmail ones until 26 Dec 2026.
 export const OLD_SHOWCASE_EMAILS = Object.freeze([
   'hannah@example.com',
   'ben@example.com',
@@ -38,10 +41,86 @@ export const OLD_SHOWCASE_EMAILS = Object.freeze([
   'tom.walsh@example.com',
   'chloe.martin@example.com',
   'leo.fischer@example.com',
+  'hannahtaylor@gmail.com',
+  'bentaylor@gmail.com',
+  'priyashah@gmail.com',
+  'tomwalsh@gmail.com',
+  'chloemartin@gmail.com',
+  'leofischer@gmail.com',
+]);
+
+// The demo map (26 Dec 2026, the user's wish: "the lighter live version of Hannah"). Her main map
+// is the one shared from the live site and shown in promo, so it has only photos free to show
+// with no credit beside them: her photos of people, the landmark pictures below that are public
+// domain or CC0, and the place pictures (each a public-domain or CC0 photo in the user's
+// showcase-photos/places/ folder, used in place of the Commons one that needs its photographer
+// named). Her other photos are left out and their landmarks ticked "been here" instead, so the
+// passport keeps their stamps. Her other maps and her friends' keep every photo.
+//
+// Her landmark pictures that are public domain or CC0 (tests/showcase.test.js checks each
+// against client/src/utils/map/landmarkPhotos.js):
+export const HANNAH_FREE_PICTURES = Object.freeze([
+  'eiffel-tower',
+  'great-barrier-reef',
+  'k-gari-fraser-island',
+  'uluru-kata-tjuta-national-park',
+  'historic-city-of-ayutthaya',
+  'ha-long-bay',
+  'hoi-an-ancient-town',
+  'humayun-s-tomb',
+  'jantar-mantar-jaipur',
+  'nubian-monuments-abu-simbel',
+  'macquarie-island',
+  'heard-and-mcdonald-islands',
+  'nz-sub-antarctic-islands-auckland-islands',
+  'historic-centre-of-naples',
+  'westminster-palace-and-abbey',
+]);
+
+// The place pictures: the guess game's eight, the three more her first trip abroad's moment
+// shows, those her other moments, One Shots and bucket list show, then one for each trip that
+// would otherwise have no photo. Every map of the showcase uses them in place of the Commons ones.
+export const SHOWCASE_PLACE_PICTURES = Object.freeze([
+  // The guess game
+  'colosseum',
+  'machu-picchu',
+  'taj-mahal',
+  'sydney-opera-house',
+  'pyramids-of-giza',
+  'golden-gate-bridge',
+  'hagia-sophia',
+  'santorini',
+  // My first trip abroad
+  'paris-banks-of-the-seine',
+  'camino-de-santiago-france-saint-jacques-tower',
+  'palace-of-fontainebleau',
+  // Her other moments', One Shots' and bucket list's photos
+  'plitvice-lakes-national-park',
+  'table-mountain',
+  'tikal',
+  'vatnajokull-national-park',
+  'ancient-thebes-luxor',
+  'perito-moreno-glacier',
+  'goreme-and-cappadocia',
+  // A trip's one
+  'works-of-gaudi-sagrada-familia',
+  'old-and-new-towns-of-edinburgh',
+  'amsterdam-canal-ring',
+  'milford-sound',
+  'tower-of-belem',
+  'ait-benhaddou',
+  'ingvellir-national-park',
+  'west-norwegian-fjords-geirangerfjord',
+  'cliffs-of-moher',
+  'castles-of-king-edward-in-gwynedd',
+  'old-city-of-dubrovnik',
+  'old-havana',
+  'antigua-guatemala',
+  'vega-archipelago',
 ]);
 
 export const HANNAH = {
-  email: 'hannahtaylor@gmail.com',
+  email: 'hannah@myplanetview.me',
   name: 'Hannah Taylor',
   mapName: 'Hannah’s world',
   // Her main map's places been to: the badge and a deep purple (23 Dec 2026, the user's pick of
@@ -69,8 +148,9 @@ export const HANNAH = {
     showStrings: false,
     showPlannedStrings: false,
   },
-  // First Class, paid yearly, with two extra maps (so all three are First Class)
-  subscription: { plan: 'PREMIUM', interval: 'YEAR', extraMaps: 2, renewsOn: '2027-08-14' },
+  // First Class, paid yearly: all three free maps are First Class (since 25 Dec 2026, no extra
+  // maps needed for that)
+  subscription: { plan: 'PREMIUM', interval: 'YEAR', extraMaps: 0, renewsOn: '2027-08-14' },
 };
 
 // --- Hannah's world ---------------------------------------------------------------------------
@@ -759,7 +839,7 @@ export const HANNAH_MOMENTS = [
   { kind: 'SAW_OR_DID', title: 'Sunrise over Machu Picchu', happenedOn: '2025-08-17', countryCode: 'PE', landmark: 'machu-picchu', trip: 'peru-2025', photos: [{ picture: 'people/pe-machu-4' }, { picture: 'people/pe-machu-8' }] },
   { kind: 'MEAL', title: 'Ramen at midnight', happenedOn: '2026-03-29', countryCode: 'JP', placeName: 'Tokyo', trip: 'japan-2026', photos: [{ picture: 'people/jp-ramen-9' }, { picture: 'people/jp-ramen-2' }, { picture: 'people/jp-ramen-15' }] },
   { kind: 'CELEBRATION', title: 'Hanami in Ueno Park', happenedOn: '2026-03-30', countryCode: 'JP', placeName: 'Tokyo', trip: 'japan-2026', photos: [{ picture: 'people/jp-hanami-12' }, { picture: 'people/jp-hanami-1' }, { picture: 'people/jp-hanami-9' }, { picture: 'people/jp-hanami-7' }] },
-  { kind: 'SAW_OR_DID', title: 'Temples in kimono', text: 'Hired kimono for the day, from Kiyomizu-dera to the Golden Pavilion.', happenedOn: '2026-04-03', countryCode: 'JP', placeName: 'Kyoto', landmark: 'historic-monuments-of-ancient-kyoto', trip: 'japan-2026', photos: [{ picture: 'people/jp-kimono-10' }, { picture: 'historic-monuments-of-ancient-kyoto' }, { picture: 'people/jp-kimono-2' }, { picture: 'people/jp-kimono-6' }] },
+  { kind: 'SAW_OR_DID', title: 'Temples in kimono', text: 'Hired kimono for the day, from Kiyomizu-dera to the Golden Pavilion.', happenedOn: '2026-04-03', countryCode: 'JP', placeName: 'Kyoto', landmark: 'historic-monuments-of-ancient-kyoto', trip: 'japan-2026', photos: [{ picture: 'people/jp-kimono-10' }, { picture: 'people/jp-kimono-17' }, { picture: 'people/jp-kimono-2' }, { picture: 'people/jp-kimono-6' }] },
   { kind: 'TOUR', title: 'Fushimi Inari after dark', happenedOn: '2026-04-04', countryCode: 'JP', placeName: 'Kyoto', trip: 'japan-2026', photos: [{ picture: 'people/jp-inari-8' }, { picture: 'people/jp-inari-13' }] },
   { kind: 'TOUR', title: 'Under the Colosseum', happenedOn: '2026-09-19', countryCode: 'IT', landmark: 'colosseum', trip: 'italy-2026', spot: { latitude: 41.8902, longitude: 12.4922, shared: true }, photos: [{ picture: 'people/it-colosseum-2' }, { picture: 'people/it-colosseum-4' }] },
   { kind: 'MEAL', title: 'Best carbonara of my life', happenedOn: '2026-09-20', countryCode: 'IT', placeName: 'Trastevere', trip: 'italy-2026', photos: [{ picture: 'people/it-food-9' }, { picture: 'people/it-food-13' }] },
@@ -796,6 +876,9 @@ export const HANNAH_SHOWS = [
 export const HANNAH_GUESS_GAME = {
   title: 'Guess where Hannah was',
   landmarks: ['colosseum', 'machu-picchu', 'taj-mahal', 'sydney-opera-house', 'pyramids-of-giza', 'golden-gate-bridge', 'hagia-sophia', 'santorini'],
+  // Rounds that stand in, in this order, for those with no photo on the demo map yet (their place
+  // pictures still to come): landmarks with free pictures of their own
+  fillIns: ['eiffel-tower', 'uluru-kata-tjuta-national-park', 'westminster-palace-and-abbey', 'ha-long-bay', 'nubian-monuments-abu-simbel', 'great-barrier-reef', 'humayun-s-tomb', 'historic-centre-of-naples'],
   // Friends' finished plays, each round's points (the score is their sum)
   plays: [
     { name: 'Chloe', points: [1000, 1000, 812, 1000, 1000, 764, 1000, 1000] },
@@ -1171,7 +1254,7 @@ const friendTrip = (key, title, startDate, endDate, stops, flights = [], more = 
 export const FRIENDS = [
   {
     key: 'ben',
-    email: 'bentaylor@gmail.com',
+    email: 'bentaylor@myplanetview.me',
     name: 'Ben Taylor',
     mapName: 'Ben’s map',
     history: {
@@ -1218,7 +1301,7 @@ export const FRIENDS = [
   },
   {
     key: 'priya',
-    email: 'priyashah@gmail.com',
+    email: 'priyashah@myplanetview.me',
     name: 'Priya Shah',
     mapName: 'Priya’s passport',
     history: {
@@ -1331,7 +1414,7 @@ export const FRIENDS = [
   },
   {
     key: 'tom',
-    email: 'tomwalsh@gmail.com',
+    email: 'tomwalsh@myplanetview.me',
     name: 'Tom Walsh',
     mapName: 'Tom’s travels',
     history: {
@@ -1403,7 +1486,7 @@ export const FRIENDS = [
   },
   {
     key: 'chloe',
-    email: 'chloemartin@gmail.com',
+    email: 'chloemartin@myplanetview.me',
     name: 'Chloe Martin',
     mapName: 'Chloe’s world',
     history: {
@@ -1515,7 +1598,7 @@ export const FRIENDS = [
   },
   {
     key: 'leo',
-    email: 'leofischer@gmail.com',
+    email: 'leofischer@myplanetview.me',
     name: 'Leo Fischer',
     mapName: 'Leo’s map',
     // He joined with Hannah's invite code and pays for Business (her free month)
@@ -1589,7 +1672,7 @@ export const SHOWCASE_SHARING = {
     { friend: 'priya', role: 'VIEWER' },
     { friend: 'chloe', role: 'VIEWER' },
   ],
-  invites: [{ email: 'sueclarke@gmail.com', role: 'VIEWER' }],
+  invites: [{ email: 'sueclarke@myplanetview.me', role: 'VIEWER' }],
   sharedWithHannah: [
     { friend: 'priya', role: 'VIEWER' },
     { friend: 'chloe', role: 'EDITOR' },

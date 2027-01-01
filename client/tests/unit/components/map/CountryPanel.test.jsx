@@ -22,10 +22,11 @@ vi.mock('@/hooks/useGalleryOffers', () => ({ default: () => null }));
 vi.mock('@/hooks/usePlannedTripPlace', () => ({ default: () => null }));
 // The ticket's big parts have tests of their own: stand-ins that say what they got
 vi.mock('@/components/moments/MomentList', () => ({
-  default: ({ canEdit, emptyText, header, collapsed, bodyId, form, plainPhotos }) => (
+  default: ({ canEdit, canEditTicks, emptyText, header, collapsed, bodyId, form, plainPhotos }) => (
     <div
       data-moment-list
       data-can-edit={String(canEdit)}
+      data-can-edit-ticks={String(canEditTicks)}
       data-empty={emptyText}
       data-collapsed={String(collapsed)}
       data-body-id={bodyId}
@@ -124,7 +125,7 @@ describe('CountryPanel', () => {
     const { ticket } = open();
     expect(ticket.querySelector('h2').textContent).toBe('France');
     expect(ticket.textContent).toContain('Europe');
-    expect(ticket.querySelector('aside a').getAttribute('href')).toBe('/countries/france');
+    expect(ticket.querySelector('aside a').getAttribute('href')).toBe('/travel/europe/france');
   });
 
   it('tells a viewer how the map stands with it, and when they first went', () => {
@@ -147,7 +148,7 @@ describe('CountryPanel', () => {
   });
 
   // 14 Dec 2026, the user's wish: "Dont auto add date when visted after saying you have been to
-  // a country. Or lived in". Sending none keeps a date the place has (the server's and the mock's PUT)
+  // a country. Or lived in". Sending none keeps a date the place has (the server's PUT)
   it('sends no date with a status: a date the country has stays, and none is added', async () => {
     const dated = open({ canEdit: true, visit: { status: 'WANT_TO_GO', firstVisitedOn: '2010-04-01' } });
     fireEvent.change(dated.stub().querySelector('select'), { target: { value: 'VISITED' } });
@@ -305,6 +306,13 @@ describe('CountryPanel', () => {
     expect(open().ticket.querySelector('[data-moment-list]')).not.toBeNull();
   });
 
+  // 1 Jan 2027, the user's decision: a bucket list tick is the map owner's alone to change
+  it('lets its moments change a bucket list tick only for the map’s owner', () => {
+    const ticks = (props) => open({ visit: { status: 'VISITED' }, canEdit: true, mapId: 'map-1', ...props }).ticket.querySelector('[data-moment-list]').getAttribute('data-can-edit-ticks');
+    expect(ticks({})).toBe('false');
+    expect(ticks({ canEditTicks: true })).toBe('true');
+  });
+
   // 15 Dec 2026, the user's wishes: twice the room above the moments, then "the gap between these
   // 3 things isnt even" (the trip planned there, the moments, the album)
   it('puts twice the gap above the first of its lists, and the ticket’s gap between them', () => {
@@ -366,7 +374,8 @@ describe('CountryPanel', () => {
     expect(ticket.querySelector('[data-photo-grid]').getAttribute('data-empty')).toBe('No photos from France yet.');
     expect(ticket.querySelector('[data-photo-grid]').getAttribute('data-movable')).toBe('false');
     fireEvent.click(screen.getByText('photo p1'));
-    expect(onOpenPhoto).toHaveBeenCalledWith({ id: 'p1' }, { filters: expect.objectContaining({ country: 'FR' }) });
+    // The gallery's advert slots go with it (none here)
+    expect(onOpenPhoto).toHaveBeenCalledWith({ id: 'p1' }, { filters: expect.objectContaining({ country: 'FR' }), adverts: null });
   });
 
   // 16 Dec 2026, the user's wish: only the landmarks are prints in a white frame
@@ -424,15 +433,54 @@ describe('CountryPanel', () => {
     expect(postcard.getAttribute('data-photos')).toBe('FR');
   });
 
+  // 25 Dec 2026, the user's wish: "a plan icon or button" on the ticket of a place a trip is planned to
+  it('puts a round suitcase to the trip planned there in the row, the soonest of several, for a viewer too', () => {
+    const soon = { id: 't1', title: 'Trip to France', status: 'PLANNED', startDate: '2027-05-01', endDate: null, canOpen: true };
+    const later = { id: 't2', title: 'France again', status: 'PLANNED', startDate: '2027-09-01', endDate: null, canOpen: true };
+    let view = open({ canEdit: true, onAddPhotos: vi.fn(), onPlanTrip: vi.fn(), plannedTrips: [soon] });
+    const row = view.ticket.querySelector('[data-ticket-buttons]');
+    let suitcase = row.querySelector('a[data-planned-trip-button]');
+    expect(suitcase.getAttribute('aria-label')).toBe('Planned trip: Trip to France');
+    expect(suitcase.getAttribute('href')).toBe('/trips/t1');
+    expect(suitcase.textContent).toBe('');
+    // Beside "Plan a trip"
+    expect([...row.querySelectorAll('button, a')].map((b) => b.getAttribute('aria-label') || b.textContent)).toEqual([
+      'Add photos',
+      'Plan a trip',
+      'Planned trip: Trip to France',
+    ]);
+    view.unmount();
+
+    view = open({ plannedTrips: [soon, later] });
+    suitcase = view.ticket.querySelector('[data-ticket-buttons] [data-planned-trip-button]');
+    expect(suitcase.getAttribute('aria-label')).toBe('Next planned trip: Trip to France');
+    expect(suitcase.getAttribute('href')).toBe('/trips/t1');
+    view.unmount();
+  });
+
+  it('has no suitcase with no trip planned there, or only a group trip the viewer can’t open', () => {
+    const theirs = { id: 'g1', title: 'Their trip', status: 'PLANNED', startDate: null, endDate: null, canOpen: false };
+    for (const plannedTrips of [[], [theirs]]) {
+      const { ticket, unmount } = open({ canEdit: true, onPlanTrip: vi.fn(), plannedTrips });
+      expect(ticket.querySelector('[data-planned-trip-button]')).toBeNull();
+      unmount();
+    }
+  });
+
   // 19 Dec 2026, the user's wish: the row under the photos a size smaller (15px), its buttons alone
   it('sets the download, slideshow, postcard and desk row’s lettering a size smaller', () => {
     photos = list([{ id: 'p1' }]);
     const { ticket } = open({ canEdit: true, visit: { status: 'VISITED' } });
     const row = ticket.querySelector('[data-ticket-more-buttons]');
     expect(row.className.split(' ')).toContain('[&>span>button]:[--btn-size:0.9375rem]');
+    // 25 Dec 2026, the user's wish: its two-line labels' lines a little closer (18px), a pixel
+    // more padding so a one-line button keeps its height
+    expect(row.className.split(' ')).toEqual(expect.arrayContaining(['[&>span>button]:[--btn-leading:1.125rem]', '[&>span>button]:[--btn-pad-y:0.4375rem]']));
     for (const part of ['[data-print-download]', '[data-share-show]', '[data-send-postcard]', '[data-travel-desk]']) {
       expect(row.contains(ticket.querySelector(part))).toBe(true);
     }
+    // Gone when none is there (a viewer, and no partner offers for the place: 29 Dec 2026)
+    expect(row.className.split(' ')).toContain('empty:hidden');
   });
 
   // 27 Nov 2026, the user's wish: a place not been to loaded its photos behind a spinner, for nothing
@@ -776,7 +824,7 @@ describe('CountryPanel', () => {
       const names = cells.map((cell) => cell.querySelector('a, button')).map((b) => b.getAttribute('aria-label') || b.textContent);
       expect(names).toEqual(['Play slideshow', 'Plan a trip', 'Add photos', 'Notes', 'Country guide']);
       const guide = cells.at(-1).querySelector('a');
-      expect(guide.getAttribute('href')).toBe('/countries/france');
+      expect(guide.getAttribute('href')).toBe('/travel/europe/france');
       expect(guide.hasAttribute('data-country-guide')).toBe(true);
     });
 
@@ -785,7 +833,7 @@ describe('CountryPanel', () => {
       const row = ticket.querySelector('[data-ticket-buttons]');
       const cells = [...row.children];
       expect(cells).toHaveLength(1);
-      expect(cells[0].querySelector('a').getAttribute('href')).toBe('/countries/united-kingdom');
+      expect(cells[0].querySelector('a').getAttribute('href')).toBe('/travel/europe/united-kingdom');
       // Round ones alone keep to the row's start: an empty column takes the room left
       expect(row.style.gridTemplateColumns).toBe('auto minmax(0px, 1fr)');
     });

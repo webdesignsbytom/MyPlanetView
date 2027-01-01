@@ -1,4 +1,4 @@
-// The challenge page's new parts (docs/JOBS.md job 23): "since you last looked", a list's things,
+// The challenge page's new parts (docs/history/HISTORY.md job 23): "since you last looked", a list's things,
 // the photos added as proof, what of yours has no photo, the leaderboard's gains and photo counts,
 // a finished challenge's celebration and marking it seen, the map's note and the site bar's dot.
 import React from 'react';

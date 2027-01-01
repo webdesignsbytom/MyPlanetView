@@ -43,6 +43,8 @@ const NAMED = Object.freeze({
   'antique-gold-ship-bow-icon-1': 'JOURNEYS:water',
   'antique-gold-earth-globe-icon-4': 'JOURNEYS:lines',
   'parachutist-under-a-golden-canopy-2': 'JOURNEYS:thrills',
+  // 25 Dec 2026, the nudibranchs' chapter
+  'golden-nudibranch-emblem': 'WILDLIFE:nudibranchs',
 });
 
 const folder = process.argv[2];

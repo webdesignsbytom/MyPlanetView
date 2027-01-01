@@ -5,11 +5,12 @@ import { describe, expect, it } from 'vitest';
 import { ACCOUNT_GROUPS, ACCOUNT_SECTIONS, accountGroups, currentSection, groupKicker, groupLabel, sectionHeadingId, sectionId } from '@/utils/account/accountSections';
 
 describe('the account page’s sections', () => {
-  it('are twelve, each in one of the four groups, in the groups’ order, the delete one last and red', () => {
+  it('are thirteen, each in one of the four groups, in the groups’ order, the delete one last and red', () => {
     expect(ACCOUNT_SECTIONS.map((section) => section.id)).toEqual([
       'profile',
       'email',
       'password',
+      'two-step',
       'sessions',
       'plan',
       'gifts',
@@ -25,7 +26,7 @@ describe('the account page’s sections', () => {
     // Never a group's sections apart on the page
     expect(accountGroups().flatMap((group) => group.sections)).toEqual([...ACCOUNT_SECTIONS]);
     expect(accountGroups().map((group) => [group.label, group.sections.length])).toEqual([
-      ['You', 4],
+      ['You', 5],
       ['Membership', 3],
       ['Your travels', 2],
       ['Privacy', 3],
@@ -67,11 +68,11 @@ describe('currentSection', () => {
     expect(currentSection(tops(200), 300)).toBe('profile');
     expect(currentSection(tops(900), 300)).toBe('profile');
     expect(currentSection(tops(-300), 300)).toBe('email');
-    expect(currentSection(tops(-2000), 300)).toBe('plan');
+    expect(currentSection(tops(-2500), 300)).toBe('plan');
   });
 
   it('is the last section once the page is scrolled to its end', () => {
-    expect(currentSection(tops(-4800), 300, true)).toBe('delete');
+    expect(currentSection(tops(-5300), 300, true)).toBe('delete');
   });
 
   it('is nothing with no cards', () => {

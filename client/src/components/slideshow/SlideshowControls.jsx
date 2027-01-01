@@ -7,7 +7,8 @@ import MapRoundButton from '@/components/map/MapRoundButton';
 import { SLIDE_SPEEDS } from '@/utils/photos/slideshow';
 import { PRESS_FLASH } from '@/utils/layout/pressFlash';
 
-const SPEED_TAG = `border-2 px-2.5 py-0.5 text-sm transition pointer-coarse:py-1.5 ${PRESS_FLASH} active:border-solid`;
+// On a phone on its side the row is half height (29 Dec 2026, the user's wish): the tags as slim as the buttons
+const SPEED_TAG = `border-2 px-2.5 py-0.5 text-sm transition pointer-coarse:py-1.5 sideways:py-0 ${PRESS_FLASH} active:border-solid`;
 
 /**
  * A slideshow's controls, as the map toolbar's rubber stamps on the paper strip: back,
@@ -36,22 +37,22 @@ function SlideshowControls({
     // Two rows on a phone (the stamps, then the speed), one from sm up
     <div className='grid items-center justify-center justify-items-center gap-x-6 gap-y-2 sm:grid-flow-col'>
       <div className='grid grid-row items-center gap-2' role='group' aria-label='Play'>
-        <MapRoundButton label='Previous' onClick={onPrevious} disabled={!canPrevious} flash>
+        <MapRoundButton smallSideways label='Previous' onClick={onPrevious} disabled={!canPrevious} flash>
           <FaStepBackward aria-hidden='true' />
         </MapRoundButton>
         <span ref={playRef} className='grid'>
-          <MapRoundButton label={playing ? 'Pause' : 'Play'} onClick={onPlayPause} flash>
+          <MapRoundButton smallSideways label={playing ? 'Pause' : 'Play'} onClick={onPlayPause} flash>
             {playing ? <FaPause aria-hidden='true' /> : <FaPlay aria-hidden='true' />}
           </MapRoundButton>
         </span>
-        <MapRoundButton label='Next' onClick={onNext} disabled={!canNext} flash>
+        <MapRoundButton smallSideways label='Next' onClick={onNext} disabled={!canNext} flash>
           <FaStepForward aria-hidden='true' />
         </MapRoundButton>
-        <MapRoundButton label='Shuffle' pressed={shuffle} onClick={onShuffle} flash>
+        <MapRoundButton smallSideways label='Shuffle' pressed={shuffle} onClick={onShuffle} flash>
           <FaRandom aria-hidden='true' />
         </MapRoundButton>
         {canFullscreen ? (
-          <MapRoundButton label={fullscreen ? 'Leave full screen' : 'Full screen'} onClick={onFullscreen} flash>
+          <MapRoundButton smallSideways label={fullscreen ? 'Leave full screen' : 'Full screen'} onClick={onFullscreen} flash>
             {fullscreen ? <FaCompress aria-hidden='true' /> : <FaExpand aria-hidden='true' />}
           </MapRoundButton>
         ) : null}

@@ -5,6 +5,8 @@ import { FULL_BUSINESS_URL } from '@/utils/constants/constants';
 import { DAILY_LANDMARK_PAGE_URL } from '@/utils/constants/routes';
 import { countryName } from '@/utils/map/countries';
 import { MILES_PER_KM } from '@/utils/map/distanceUnits';
+import { formatDay } from '@/utils/functions/dates';
+import { plural, pluralWord } from '@/utils/functions/plural';
 
 const number = (n) => Math.round(n).toLocaleString('en-GB');
 
@@ -37,7 +39,7 @@ export const DIRECTION_ARROWS = Object.freeze({
 export function distanceWords(km, unit = 'km') {
   if (unit !== 'miles') return `${number(km)} km`;
   const miles = Math.max(1, Math.round(km * MILES_PER_KM));
-  return `${number(miles)} ${miles === 1 ? 'mile' : 'miles'}`;
+  return `${number(miles)} ${pluralWord(miles, 'mile')}`;
 }
 
 /** A guess as a sentence: "France: right!", "Spain: 640 km away, to the north-east." */
@@ -87,9 +89,8 @@ export const DAILY_URL = `${FULL_BUSINESS_URL}${DAILY_LANDMARK_PAGE_URL}`;
 export const resultMarks = (guesses) =>
   guesses.map((guess) => `${squareFor(guess)}${guess.correct || !guess.direction ? '' : DIRECTION_ARROWS[guess.direction]}`).join(' ');
 
-/** A past landmark's day in the game history: "Thu 18 Dec 2026". */
-export const historyDayWords = (day) =>
-  new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(',', '');
+/** A past landmark's day in the game history: "Thu 18 Dec 2026", for Americans "Thu 12/18/2026". */
+export const historyDayWords = (day) => formatDay(day, { weekday: 'short' }).replace(',', '');
 
 /**
  * When a past game was played (20 Dec 2026, the user's wish: "when i did this challenge"): the
@@ -99,7 +100,7 @@ export const historyDayWords = (day) =>
  */
 export function playedDayWords({ day, playedAt }) {
   if (!Number.isFinite(playedAt)) return historyDayWords(day);
-  return new Date(playedAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replace(',', '');
+  return formatDay(playedAt, { weekday: 'short', utc: false }).replace(',', '');
 }
 
 /** How a past game ended, its stamp's word: "Won", "Lost", "Unfinished". */
@@ -114,20 +115,19 @@ export const historyGuessesWords = ({ guesses }) => `${guesses.length} of ${DAIL
  */
 export function historyResultWords({ guesses, done, won }) {
   if (!done) return `Not finished: ${guesses.length} of ${DAILY_GUESSES} guesses`;
-  if (!won) return `Lost: not found in ${guesses.length} ${guesses.length === 1 ? 'guess' : 'guesses'}`;
+  if (!won) return `Lost: not found in ${plural(guesses.length, 'guess', 'guesses')}`;
   return `Won in ${guesses.length} of ${DAILY_GUESSES} guesses`;
 }
 
 /** The game history's count: "1 game", "12 games". */
-export const gamesWords = (count) => `${count} ${count === 1 ? 'game' : 'games'}`;
+export const gamesWords = (count) => plural(count, 'game');
 
 /**
  * A result's title, by its day, never a number (19 Dec 2026, the user's wish: "we dont need a
  * number for the landmark game"): "Daily landmark, 20 Dec 2026". `number` is the landmark's
  * place in the order (dailyRules.js), which is never shown.
  */
-export const resultTitle = (number) =>
-  `Daily landmark, ${new Date(`${dailyDay(number)}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}`;
+export const resultTitle = (number) => `Daily landmark, ${formatDay(dailyDay(number))}`;
 
 /**
  * The result to paste into chats, never the answer: its title and score, a square (and on a
@@ -159,10 +159,10 @@ export function countdownWords(ms) {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   if (!hours && !rest) return 'under a minute';
-  const h = hours ? `${hours} ${hours === 1 ? 'hour' : 'hours'}` : '';
-  const m = rest ? `${rest} ${rest === 1 ? 'minute' : 'minutes'}` : '';
+  const h = hours ? plural(hours, 'hour') : '';
+  const m = rest ? plural(rest, 'minute') : '';
   return [h, m].filter(Boolean).join(' and ');
 }
 
 /** The guesses left, for the field: "6 guesses left", "1 guess left". */
-export const guessesLeftWords = (left) => `${left} ${left === 1 ? 'guess' : 'guesses'} left`;
+export const guessesLeftWords = (left) => `${plural(left, 'guess', 'guesses')} left`;

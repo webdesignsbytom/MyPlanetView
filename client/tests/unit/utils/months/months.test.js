@@ -135,11 +135,22 @@ describe('monthPageSchema', () => {
     expect(schema['@type']).toBe('CollectionPage');
     expect(schema.url).toBe('https://myplanetview.me/where-to-go/june');
     expect(schema.mainEntity.itemListElement.map((item) => item.url)).toEqual([
-      'https://myplanetview.me/countries/spain',
-      'https://myplanetview.me/countries/italy',
+      'https://myplanetview.me/travel/europe/spain',
+      'https://myplanetview.me/travel/europe/italy',
     ]);
     expect(schema.lastReviewed).toBe('2026-11-20');
     expect(monthPageSchema({ ...page, lastChecked: null }, meta)).not.toHaveProperty('lastReviewed');
+  });
+
+  // The SEO review of 26 Dec 2026, section 2.3: Google reads a page's dates from these two
+  it('is published and changed on the month’s check once checked, a draft claiming neither', () => {
+    const checked = monthPageSchema({ ...page, status: 'checked' }, meta);
+    expect(checked.datePublished).toBe('2026-11-20T00:00:00.000Z');
+    expect(checked.dateModified).toBe('2026-11-20T00:00:00.000Z');
+    for (const draft of [{ ...page, status: 'draft' }, { ...page, status: 'checked', lastChecked: null }]) {
+      expect(monthPageSchema(draft, meta)).not.toHaveProperty('datePublished');
+      expect(monthPageSchema(draft, meta)).not.toHaveProperty('dateModified');
+    }
   });
 });
 

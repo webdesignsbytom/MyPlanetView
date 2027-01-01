@@ -81,6 +81,15 @@ describe('TripHeader', () => {
     expect([...actions.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Travel Desk', 'Share']);
   });
 
+  // 29 Dec 2026, the user's wish: no partner desk until there are real partners
+  it('hides the row beside the title when the desk draws nothing and there is no Share', () => {
+    const NoDesk = () => null;
+    const { container } = show({ canEdit: false, onShare: null, onDelete: null, travelDesk: <NoDesk /> });
+    const actions = container.querySelector('[data-trip-actions]');
+    expect(actions.childElementCount).toBe(0);
+    expect(actions.className.split(' ')).toContain('empty:hidden');
+  });
+
   // 19 Dec 2026, the user's wish: "The header needs restyling as well to match the theme. Check out
   // the other pages"
   it('draws its top as the other pages’ tops, on the page’s paper: the status between gold lines, the h1, the swash', () => {
@@ -200,6 +209,22 @@ describe('TripHeader', () => {
     expect(onDelete).toHaveBeenCalled();
   });
 
+  // Sending a copy to someone who was there (docs/API.md "Sending a trip"; 25 Dec 2026)
+  it('offers "Send a copy" under who went, only when given it, leaving the top row as it was', () => {
+    const onSendCopy = vi.fn();
+    show({ onSendCopy });
+    const who = document.querySelector('[data-trip-people-part="who"]');
+    expect(who.textContent).toContain('Send a copy');
+    expect([...document.querySelector('[data-trip-actions]').querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Share']);
+    fireEvent.click(screen.getByText('Send a copy'));
+    expect(onSendCopy).toHaveBeenCalled();
+  });
+
+  it('has no "Send a copy" without it', () => {
+    show();
+    expect(screen.queryByText('Send a copy')).toBeNull();
+  });
+
   it('offers no delete to someone added to the trip alone', () => {
     show({ trip: { ...TRIP, canDelete: false, role: 'EDITOR' } });
     expect(screen.getByLabelText('Edit trip')).toBeTruthy();
@@ -251,7 +276,7 @@ describe('TripHeader', () => {
     expect(maps.className).toContain('lg:border-l-2');
     const notches = maps.querySelectorAll('[data-ticket-notch]');
     expect(notches).toHaveLength(2);
-    for (const notch of notches) expect(notch.className).toContain('atlas-leather');
+    for (const notch of notches) expect(notch.className).toContain('atlas-navy');
   });
 
   it('has no perforation with one half alone, and keeps the maps half while the trip is edited', async () => {

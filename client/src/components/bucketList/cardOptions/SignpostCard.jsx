@@ -29,7 +29,7 @@ function SignpostCard({ progress, yours, ownMap, mapHref, onAdd = null, onShowLi
       data-card-option='signpost'
       data-bucket-stats=''
       data-bucket-progress={done}
-      className='grid w-full items-center gap-8 justify-self-center lg:w-3/4 lg:grid-cols-[minmax(0,1fr)_17rem]'
+      className='grid w-full items-center gap-8 justify-self-center lg:w-[calc(100%-4rem)] xl:w-3/4 lg:grid-cols-[minmax(0,1fr)_17rem]'
     >
       <div className='relative grid justify-items-center gap-3 pb-6'>
         {/* The post, into the ground */}

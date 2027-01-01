@@ -1,5 +1,6 @@
 import { onCLS, onLCP, onINP, onTTFB } from 'web-vitals'
 import { analyticsActive } from '@/utils/analytics/initGA'
+import { ANALYTICS_EVENTS } from '@/utils/analytics/siteActions'
 
 // Loaded by initGA.js once GA runs (after consent), and reported through it; the event
 // carries the redacted page_location that initGA.js sets. Nothing is reported once consent
@@ -8,7 +9,7 @@ import { analyticsActive } from '@/utils/analytics/initGA'
 function sendToAnalytics(metric) {
   if (!analyticsActive()) return
   if (typeof window.gtag === 'function') {
-    window.gtag('event', 'web_vital', {
+    window.gtag('event', ANALYTICS_EVENTS.pageSpeed, {
       event_category: 'Web Vitals',
       event_label: metric.name,
       value: Math.round(metric.value * (metric.name === 'CLS' ? 1000 : 1)),

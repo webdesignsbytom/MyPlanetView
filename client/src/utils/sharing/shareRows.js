@@ -1,5 +1,6 @@
 import { FiCode, FiImage, FiUserPlus, FiUsers } from 'react-icons/fi';
 import { ROLE_LABELS, canEditRole, canManageRole } from './shareRoles';
+import { pluralCount } from '../functions/plural.js';
 
 // The share dialog's row left open this visit (17 Dec 2026, the user's design and wishes: Invite
 // people, Manage access, Embed on your website and Slideshows each fold open under their row, and
@@ -53,7 +54,7 @@ export function shareRowsFor(resource, role) {
 export function peopleWords(count) {
   const n = Number(count) || 0;
   if (n <= 0) return 'No one yet';
-  return n === 1 ? '1 person' : `${n.toLocaleString('en-GB')} people`;
+  return pluralCount(n, 'person', 'people');
 }
 
 /**

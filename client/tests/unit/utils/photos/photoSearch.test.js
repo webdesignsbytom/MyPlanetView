@@ -1,6 +1,6 @@
 // The photo album's search (src/utils/photos/photoSearch.js; docs/API.md "Photo tags and search"):
-// what a search finds becomes filters on the album's list. The numbers are compared with the
-// server's in tests/unit/dev/mock/photoSearch.test.js.
+// what a search finds becomes filters on the album's list. The numbers are the
+// server's (server/src/utils/photoSearch.js).
 import { describe, expect, it } from 'vitest';
 import {
   chooseFilter,
@@ -15,6 +15,19 @@ import {
   tagFilter,
   taggedWords,
 } from '@/utils/photos/photoSearch';
+import * as client from '@/utils/photos/photoSearch';
+import * as server from '../../../../../server/src/utils/photoSearch.js';
+import * as serverTags from '../../../../../server/src/utils/photoTags.js';
+
+describe('the numbers', () => {
+  it('are the server’s', () => {
+    expect(client.PHOTO_SEARCH_KINDS).toEqual(server.PHOTO_SEARCH_KINDS);
+    expect(client.PHOTO_SEARCH_MAX).toBe(server.PHOTO_SEARCH_MAX);
+    expect(client.TAG_PHOTOS_MAX).toBe(server.TAG_PHOTOS_MAX);
+    expect(client.PHOTO_TAG_MAX).toBe(serverTags.PHOTO_TAG_MAX);
+    expect(Object.keys(client.SEARCH_KIND_HEADINGS)).toEqual(server.PHOTO_SEARCH_KINDS);
+  });
+});
 
 const sunset = { kind: 'tag', value: 'sunset', label: 'sunset', count: 3 };
 const france = { kind: 'country', value: 'FR', label: 'France', count: 9 };

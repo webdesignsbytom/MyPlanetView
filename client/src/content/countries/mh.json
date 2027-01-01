@@ -1,14 +1,14 @@
 {
   "code": "MH",
   "slug": "marshall-islands",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["Iakwe", "Ṃajeļ"],
   "summary": "Thin coral atolls round wide lagoons, stick-chart navigators and Bikini's nuclear past.",
   "overview": [
     "The Marshall Islands are 29 coral atolls and five single islands in two parallel chains, Ratak (sunrise) to the east and Ralik (sunset) to the west. Their land adds up to only about 180 km², almost none of it more than a few metres above the sea, so rising seas and the highest spring tides, which already wash over parts of the capital, shape everyday life and politics.",
-    "Majuro, the capital atoll, is a thin strip of land curving round a lagoon, with one road running about 50 km from Laura, with its beach and gardens at the western end, past the airport to the town of Delap-Uliga-Djarrit at the other. Outer atolls such as Arno, Mili and Maloelap, where Japanese guns and aircraft wrecks remain from the Second World War, have air and ship services on irregular schedules, and staying there means a homestay or a basic guesthouse arranged with the landowners.",
-    "From 1946 to 1958 the United States tested 67 nuclear weapons at Bikini and Enewetak, including the 1954 Castle Bravo blast whose fallout reached inhabited atolls; Bikini is a World Heritage Site, but its people have not been able to move back. Kwajalein, one of the largest coral atolls on earth, is a US Army base closed to casual visitors. The Marshallese were among the great Pacific navigators, steering by stick charts that map how ocean swells bend around islands."
+    "Majuro, the capital atoll, is a thin strip of land curving round a lagoon, with one road running some 40–50 km from Laura, with its beach at the western end, past the airport to the town of Delap-Uliga-Djarrit at the other. Outer atolls such as Mili and Maloelap, where Japanese guns and aircraft wrecks remain from the Second World War, are served by Air Marshall Islands, whose planes are often grounded, and by supply ships that also take passengers.",
+    "From 1946 to 1958 the United States tested 67 nuclear weapons at Bikini and Enewetak, including the 1954 Castle Bravo blast whose fallout reached inhabited atolls; Bikini is a World Heritage Site, but its people have not been able to move back. Kwajalein, round one of the world's largest lagoons, is home to a US Army missile test site, and its base islands can't be visited without the Army's permission. The Marshallese were among the great Pacific navigators, steering by stick charts that map how ocean swells bend around islands."
   ],
   "whenToGo": {
     "months": ["best", "best", "best", "good", "good", "good", "good", "good", "good", "good", "good", "good"],
@@ -16,7 +16,7 @@
       {
         "name": "Drier season",
         "months": [12, 1, 2, 3, 4],
-        "text": "Steady north-east trade winds, more sunshine and less rain, above all from January to March; the northern atolls can go weeks without a shower. The breeze keeps the heat bearable."
+        "text": "Steadier trade winds, more sunshine and less rain, above all from January to March; the northern atolls get the least, 40 mm a month or less in those months. The breeze keeps the heat bearable."
       },
       {
         "name": "Wetter season",
@@ -24,88 +24,74 @@
         "text": "The trades slacken and the rain increases, falling as heavy showers, most of all from about September to November on Majuro. Typhoons are uncommon this far east, though storms can form close by."
       }
     ],
-    "weather": "Steamy in every season: about 30°C by day, rarely below 24°C at night, and a lagoon at 28°C or more. Rain falls away from south to north: Majuro gets about 3,300 mm a year, while the northern atolls get far less and sometimes suffer drought. King tides, the year's highest tides, can flood low parts of Majuro, most often early in the year.",
+    "weather": "Steamy in every season: about 27°C on average, with highs around 30°C, nights around 25–26°C and the sea at 27–30°C. Rain falls away from south to north: Majuro gets about 3,200–3,300 mm a year, while the northern atolls get far less and sometimes suffer drought. King tides, the year's highest tides, can flood low parts of Majuro.",
     "festivals": [
       {
         "name": "Nuclear Victims Remembrance Day",
-        "place": "Majuro and across the islands",
+        "place": "Across the Marshall Islands",
         "when": "1 March",
         "months": [3],
-        "text": "A public holiday on the anniversary of the Castle Bravo test in 1954, remembering the people harmed by the US nuclear tests, with ceremonies in Majuro."
+        "text": "A public holiday on the anniversary of the Castle Bravo test in 1954, remembering the victims and survivors of the US nuclear tests."
       },
       {
         "name": "Constitution Day",
-        "place": "Majuro",
+        "place": "Across the Marshall Islands",
         "when": "1 May",
         "months": [5],
-        "text": "Marks self-government under the constitution of 1979, with a parade and events in the capital."
+        "text": "Marks 1 May 1979, when the United States recognised the islands' constitution and their new government."
       },
       {
         "name": "Fishermen's Day",
-        "place": "Majuro and the outer atolls",
+        "place": "Across the Marshall Islands",
         "when": "The first Friday of July",
         "months": [7],
-        "text": "A day off in honour of the fishing that feeds the islands, often with fishing tournaments on the lagoon."
-      },
-      {
-        "name": "Manit Day",
-        "place": "Majuro",
-        "when": "The last Friday of September",
-        "months": [9],
-        "text": "A day for Marshallese custom: traditional dance, weaving, food and outrigger canoes, with schools and community groups taking part."
+        "text": "A public holiday in a country where fish is a staple and fishing a common activity."
       },
       {
         "name": "Gospel Day",
-        "place": "Churches across the islands",
+        "place": "Across the Marshall Islands",
         "when": "The first Friday of December",
         "months": [12],
-        "text": "Marks the arrival of Christianity, with services, singing and feasts; church groups spend the following weeks rehearsing songs and dances for Christmas."
+        "text": "A public holiday in a country where almost everyone is Christian, the faith brought by missionaries in the 19th century."
       }
     ]
   },
   "culture": {
-    "greetings": "\"Iakwe\" means hello, goodbye and love all at once, and it's said to everyone. Marshallese are soft-spoken and indirect, so raising your voice or being blunt comes across badly. Society is matrilineal: people inherit their land rights from their mother, and every parcel of land belongs to a clan under an iroij, a chief.",
+    "greetings": "\"Iakwe\" means hello, goodbye and love all at once. Strangers are generally received warmly, and consideration for others matters a great deal. Society is matrilineal: people inherit their land rights from their mother, and every parcel of land belongs to a clan under an iroij, a chief.",
     "etiquette": [
       "Women's thighs should stay covered: wear skirts or loose trousers below the knee, and go into the water dressed, as Marshallese women do, even at the beach.",
-      "Every islet belongs to someone. On the outer atolls, ask for the landowner's permission, usually through the local council or your host, before you walk, fish or camp.",
-      "When you stay with a family on an outer island, bring something to share, such as rice or other food: generosity is expected in both directions.",
-      "Most Marshallese are church-goers, and Sunday is quiet, with shops shut and noisy activities frowned on.",
-      "Swim on the ocean side or at Laura rather than in the lagoon beside Majuro's town, and leave shells, coral and wartime relics where they lie."
+      "Every islet belongs to someone. On the outer atolls, ask the landowner's permission before you walk, fish or camp.",
+      "Hospitality matters: Marshallese take pride in extending it, even to distant relatives.",
+      "Almost all Marshallese are Christian, and at a feast the pastor is served first.",
+      "Laura Beach, at Majuro's western tip, is popular and the atoll's main sight; on the outer atolls, leave wartime relics where they lie, as some are still dangerous."
     ],
-    "tipping": "Not customary and not expected, though hotel, restaurant and dive staff appreciate a tip for good service.",
-    "dress": "Loose, light clothes. Marshallese women usually wear long, loose dresses; visitors needn't copy them, but long skirts or loose trousers are respectful. Sunglasses and a hat help against the glare off the lagoon.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Loose, light clothes. Marshallese women usually wear long, loose dresses; visitors needn't copy them, but long skirts or loose trousers are respectful. Bring a sun hat: sunlight reflected off sand and water adds to the exposure.",
     "food": [
       {
         "name": "Breadfruit",
-        "text": "Roasted whole over coals, boiled, fried as chips, or preserved as bwiro, a fermented paste wrapped in leaves to last through the lean months."
+        "text": "A staple, roasted, boiled or fried, or preserved as bwiro, a fermented paste wrapped in banana leaves that keeps for many months."
       },
       {
         "name": "Pandanus",
-        "text": "The fruit's fibrous segments are chewed for their sweet juice, or cooked down into a dark paste that keeps for months."
-      },
-      {
-        "name": "Jekaro",
-        "text": "Sap tapped from the flower stalks of coconut palms, drunk fresh and sweet, or simmered for hours until it thickens like molasses."
+        "text": "The ripe fruit is eaten raw or cooked, or made into a dried paste, mokwan, that keeps for years."
       },
       {
         "name": "Lagoon fish",
-        "text": "Reef fish and tuna caught that day, fried, grilled, or eaten raw with lime and coconut."
+        "text": "Fish is a staple, eaten fried or raw as sashimi; Marshallese has some 50 words and phrases for fishing techniques alone."
       },
       {
-        "name": "Rice and canned meat",
-        "text": "Imported rice, canned fish and corned beef are today's everyday food, so a meal of island food is often a treat, even for the Marshallese."
+        "name": "Rice and canned food",
+        "text": "Imported rice is now a staple, with flour, sugar and canned goods from the shops alongside the island foods."
       }
     ],
     "phrases": {
       "language": "Marshallese",
-      "intro": "Most people learn English at school, but Marshallese fills homes and churches and is all you'll hear on the outer atolls.",
+      "intro": "Most Marshallese speak Marshallese and some English, but many, above all on the outer atolls, speak no English at all.",
       "items": [
         { "phrase": "Iakwe", "say": "YAH-kweh", "meaning": "Hello; goodbye; love" },
         { "phrase": "Kommol tata", "say": "KOM-mol TAH-tah", "meaning": "Thank you very much" },
-        { "phrase": "Ej et am mour?", "say": "ej et ahm MOH-oor", "meaning": "How are you? (\"How is your life?\")" },
-        { "phrase": "Emman", "say": "EM-mahn", "meaning": "Good" },
-        { "phrase": "Aet / Jaab", "say": "AH-et / jahb", "meaning": "Yes / No" },
-        { "phrase": "Jen etal", "say": "jen eh-TAHL", "meaning": "Let's go" }
+        { "phrase": "Aet / Jaab", "say": "AH-et / chahp", "meaning": "Yes / No" }
       ]
     }
   },
@@ -115,7 +101,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "US dollar ($, USD). Bring cash: cards work in only a few places in Majuro, and not at all on the outer atolls.",
+        "text": "US dollar ($, USD). The $20 departure tax is paid in cash at the airport.",
         "sources": [{ "property": "P38", "values": ["Q4917"] }],
         "note": "Wikidata also lists the SOV, a digital currency the government has legislated for but which isn't in everyday use; the page gives the US dollar, the money everyone uses."
       },

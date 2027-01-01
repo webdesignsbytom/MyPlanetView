@@ -29,6 +29,7 @@ import { loadCountryMap } from '@/utils/map/countryMapGeo';
 import { MAP_BOTTOM_NO_ANTARCTICA, MAP_BOTTOM_WITH_ANTARCTICA, MAP_TOP, MAP_WIDTH, WORLD_VIEW, cardMapView } from './cardMapView';
 import { loadCropDetail } from './cropDetail';
 import { loadMedalPicture, medalAspect } from '@/utils/achievements/medalArt';
+import { clamp } from '@/utils/functions/numbers';
 
 export const CARD_WIDTH = 1080;
 export const CARD_HEIGHT = 1350;
@@ -564,8 +565,6 @@ export async function cardMap(highlight, mapView, { splitUk = false } = {}) {
     return WORLD_VIEW;
   }
 }
-
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 /**
  * A country collection's medal (24 Nov 2026), standing in `box` where a card's map goes:

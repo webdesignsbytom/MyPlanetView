@@ -1,4 +1,7 @@
-@import "tailwindcss";
+/* Tailwind makes classes only from what it finds in src/ and index.html, not the tests, scripts or
+   public files, and a production build also leaves out the /dev labs, which never ship
+   (31 Dec 2026, the audit's SPD-3; scripts/lib/shippedTailwindSources.mjs) */
+@import "tailwindcss" source("../");
 
 @import "./index.css";
 @import "./components.css";
@@ -7,3 +10,6 @@
 @import "./navbar.css";
 @import "./fonts.css";
 @import "./backgrounds.css";
+
+/* The body's classes */
+@source "../../index.html";

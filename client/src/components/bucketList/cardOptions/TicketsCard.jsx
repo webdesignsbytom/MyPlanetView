@@ -31,7 +31,7 @@ const TICKET = { words: 'text-atlas-cream', kicker: 'text-atlas-gold-muted', cou
 function TicketsCard({ progress, yours, ownMap, mapHref, onAdd = null, onShowList }) {
   const { stats } = cardNumbers(progress, yours);
   return (
-    <div data-card-option='tickets' data-bucket-stats='' data-bucket-progress={progress?.done ?? 0} className='grid w-full gap-6 justify-self-center lg:w-3/4'>
+    <div data-card-option='tickets' data-bucket-stats='' data-bucket-progress={progress?.done ?? 0} className='grid w-full gap-6 justify-self-center lg:w-[calc(100%-4rem)] xl:w-3/4'>
       <ul aria-label='The list in numbers' className='grid gap-5 sm:grid-cols-3 sm:gap-6'>
         {stats.map((stat, index) => {
           const Icon = STAT_ICONS[stat.id];

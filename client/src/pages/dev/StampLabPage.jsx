@@ -164,7 +164,7 @@ function WornInkFilters() {
  */
 // The ground under each stamp, as the site has it (the page is in the atlas look, so each is seen
 // in the ink it has there, light and dark): the page's own (cream paper, or in dark mode the navy
-// leather), a card (navy, or cream in dark mode), the navy that stays navy in both (the bar, the
+// ground), a card (navy, or cream in dark mode), the navy that stays navy in both (the bar, the
 // slideshow), or the passport's and the map's poster paper
 const TILE_GROUNDS = {
   page: 'rounded-lg border border-current/20',

@@ -1,8 +1,8 @@
 {
   "code": "MT",
   "slug": "malta",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-26",
   "stamp": ["Merħba", "Malta"],
   "summary": "Honey-coloured stone towns, clear blue water and temples older than the pyramids.",
   "overview": [
@@ -33,14 +33,14 @@
         "text": "Mild by day, around 15°C, but often windy and showery, and the sea is too cold for most swimmers. A quiet, cheaper time for sightseeing and walking on Gozo."
       }
     ],
-    "weather": "A Mediterranean climate: long, hot, dry summers and mild, wetter winters. Malta is one of the sunniest places in Europe, and almost all of its rain falls between October and March. The wind matters as much as the temperature: the cool north-westerly majjistral blows often, and in spring and autumn the hot, humid xlokk (sirocco) can arrive from Africa.",
+    "weather": "A Mediterranean climate: long, hot, dry summers and mild, wetter winters. Malta is one of the sunniest places in Europe, and most of its rain falls between October and March. The wind matters as much as the temperature: the cool north-westerly majjistral blows often, and the hot, humid xlokk (sirocco) sometimes arrives from Africa.",
     "festivals": [
       {
         "name": "Carnival (Il-Karnival)",
         "place": "Valletta and Floriana; Nadur, on Gozo",
         "when": "The days before Lent, usually in February or early March",
         "months": [2, 3],
-        "text": "Decorated floats, costumes and dancing in the capital. Nadur holds a rougher, more spontaneous carnival of its own, with home-made masks and costumes."
+        "text": "Decorated floats, costumes and dancing in the capital. Nadur holds a rougher, more spontaneous carnival of its own, with masked revellers in grotesque costumes."
       },
       {
         "name": "Holy Week and Easter",
@@ -54,7 +54,7 @@
         "place": "Buskett Gardens and Rabat",
         "when": "29 June, starting the evening before",
         "months": [6],
-        "text": "An old harvest feast for St Peter and St Paul: folk singing (għana) and rabbit stew in the woods of Buskett, and bareback horse and donkey races in Rabat on the day itself."
+        "text": "An old harvest feast for St Peter and St Paul: folk singing (għana) and rabbit stew in the woods of Buskett, with animal shows and a parade of horse-drawn carts from Rabat."
       },
       {
         "name": "Village festas",
@@ -91,7 +91,7 @@
     ]
   },
   "culture": {
-    "greetings": "A handshake when you meet someone; friends often greet each other with a kiss on each cheek. \"Bonġu\" (good morning) and \"bonswa\" (good evening) are welcome, though people will usually answer you in English.",
+    "greetings": "A handshake when you meet someone; friends often greet each other with a kiss on the cheek. \"Bonġu\" (good morning) and \"bonswa\" (good evening) are welcome, though people will usually answer you in English.",
     "etiquette": [
       "Malta is strongly Catholic and its churches are many and grand. Visit them outside Mass times, keep your voice down and dress modestly (see below).",
       "Cars drive on the left, roads on the main island are busy and parking is hard to find, so allow more time than the short distances suggest.",
@@ -120,7 +120,7 @@
       },
       {
         "name": "Ġbejniet",
-        "text": "Small round sheep's-milk cheeses from Gozo, eaten fresh, dried or rolled in crushed pepper."
+        "text": "Small round sheep's-milk cheeses, made across the islands and best known from Gozo, eaten fresh, dried or rolled in crushed pepper."
       },
       {
         "name": "Imqaret",
@@ -129,7 +129,7 @@
     ],
     "phrases": {
       "language": "Maltese",
-      "intro": "Everyone speaks English, but a word of Maltese goes down well. It's a Semitic language written in Latin letters, with many Italian and English words. Ċ sounds like the ch in church, ġ like the j in jam and x like sh; h and għ are usually silent, while ħ is a breathy h.",
+      "intro": "Nearly everyone speaks English, but a word of Maltese goes down well. It's a Semitic language written in Latin letters, with many Italian and English words. Ċ sounds like the ch in church, ġ like the j in jam and x like sh; h and għ are usually silent, while ħ is a breathy h.",
       "items": [
         { "phrase": "Bonġu", "say": "BON-joo", "meaning": "Good morning; hello" },
         { "phrase": "Bonswa", "say": "BON-swah", "meaning": "Good evening" },

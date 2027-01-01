@@ -12,6 +12,7 @@ import AccountEmailsSection from './AccountEmailsSection';
 import AccountPlanSection from './AccountPlanSection';
 import AccountEmailSection from './AccountEmailSection';
 import AccountSessionsSection from './AccountSessionsSection';
+import AccountTwoStepSection from './AccountTwoStepSection';
 import AccountDataSection from './AccountDataSection';
 import AccountDeleteSection from './AccountDeleteSection';
 import ChangePasswordForm from '@/components/forms/ChangePasswordForm';
@@ -22,6 +23,7 @@ const BODIES = {
   profile: AccountProfileSection,
   email: AccountEmailSection,
   password: ChangePasswordForm,
+  'two-step': AccountTwoStepSection,
   sessions: AccountSessionsSection,
   plan: AccountPlanSection,
   gifts: AccountGiftsSection,

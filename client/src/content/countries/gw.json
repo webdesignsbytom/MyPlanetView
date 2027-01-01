@@ -1,13 +1,13 @@
 {
   "code": "GW",
   "slug": "guinea-bissau",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["Bon dia", "Guiné-Bissau"],
   "summary": "Mangrove creeks, cashew orchards and the islands of the Bijagós, where hippos swim in the sea.",
   "overview": [
-    "Guinea-Bissau is a small, low-lying country of mangrove creeks, rice paddies and cashew orchards, and it sees few tourists. Its great draw lies offshore: the Bijagós Archipelago, 88 islands and islets and a UNESCO biosphere reserve, where villages keep their own beliefs and ceremonies, hippos live in the brackish lagoons of Orango, and green turtles crawl ashore to nest on Poilão. On the mainland, Bissau's old Portuguese quarter, Bissau Velho, sits beside the port; in the north-west, the old trading post of Cacheu keeps its small fort, and Varela has long, empty beaches near the border with Senegal.",
-    "Boats to the islands leave from Bissau: a slow public ferry runs to Bubaque, the island with the most guesthouses, and island lodges arrange their own speedboats. Every crossing depends on the tides. On the mainland, shared taxis and minibuses link the towns, and roads off the main routes are rough, worst in the rains. Bring euros in cash to change, since cash machines are found mainly in Bissau and cards are rarely accepted. Politics here can be unsettled, so read your government's travel advice before booking."
+    "Guinea-Bissau is a small, low-lying country of mangrove creeks, rice paddies and cashew orchards, and it sees few tourists. Its great draw lies offshore: the Bijagós Archipelago, 88 islands and islets and a UNESCO biosphere reserve, where villages keep their own beliefs and ceremonies, saltwater hippos live on Orango, and green turtles crawl ashore to nest on Poilão. On the mainland, Bissau's old Portuguese quarter, Bissau Velho, sits beside the port; in the north-west, the old trading post of Cacheu keeps its small fort, and Varela has quiet beaches near the border with Senegal.",
+    "Boats to the islands leave from Bissau: a weekly ferry runs to Bubaque, the most populated island, with faster boats on many days in the dry season, and the island lodges run their own boats. Times depend on the tides and the weather. On the mainland, shared taxis and minibuses link the towns, and roads off the main routes are rough, worst in the rains. Bring cash, since there are few cash machines, most of them in Bissau, and cards are rarely used."
   ],
   "whenToGo": {
     "months": ["best", "best", "best", "good", "good", "good", "avoid", "avoid", "avoid", "good", "best", "best"],
@@ -15,25 +15,25 @@
       {
         "name": "Dry season",
         "months": [11, 12, 1, 2, 3],
-        "text": "Sunny and dry, around 30°C by day with comfortable nights, and the time when every island lodge is open. From about December to February the harmattan, a dusty wind off the Sahara, can turn the sky a milky white for days."
+        "text": "Sunny and dry, around 30–35°C by day in Bissau, with nights of about 19–24°C. From about late November to mid-March the harmattan, a dusty wind off the Sahara, can turn the sky whitish."
       },
       {
         "name": "Hot season",
         "months": [4, 5],
-        "text": "The heat and humidity build before the rains, with afternoons of 33–35°C inland. It's also the cashew harvest: orchards fill with red and yellow cashew apples, and villages brew cashew wine from their juice."
+        "text": "The heat and humidity build before the rains, with highs of about 34–35°C in Bissau and nearly 40°C inland."
       },
       {
         "name": "Rainy season",
         "months": [6, 7, 8, 9],
-        "text": "Nearly all of the year's rain falls now, in storms that are heaviest in July and August. Dirt roads turn to mud, boats to the islands run less often, and several Bijagós lodges close until the rains end."
+        "text": "Nearly all of the year's rain falls now, in storms that are heaviest from July to September, above all in August. Heavy rain makes the roads hard going and can bring widespread flooding."
       },
       {
         "name": "End of the rains",
         "months": [10],
-        "text": "Storms grow fewer through October. The rice paddies are high and green, but it's sticky, and tracks stay muddy for a few more weeks."
+        "text": "Storms grow fewer through October. It stays hot and muggy, with highs of about 32°C in Bissau."
       }
     ],
-    "weather": "Hot all year, with one wet season and one long dry one. In Bissau, daytime highs stay around 30–32°C in most months, peaking in April and May, and nights rarely fall below 20°C. The rain comes from about June to October, most of it in July and August; from December to April it hardly rains at all. The south, near Guinea, is the wettest part of the country, and the north-east, towards the savanna, the driest.",
+    "weather": "Hot all year, with one wet season and one long dry one. In Bissau, daytime highs are about 30–35°C all year, peaking in March and April, and nights about 19–25°C. The rain comes from about June to October, most of it from July to September; from December to April it hardly rains at all. The central and southern coast is the wettest part of the country, with over 2,000 mm of rain a year, and the north-east the driest, with less than 1,500 mm.",
     "festivals": [
       {
         "name": "Heroes' Day (Dia dos Heróis Nacionais)",
@@ -44,75 +44,67 @@
       },
       {
         "name": "Carnival",
-        "place": "Bissau",
+        "place": "Across Guinea-Bissau",
         "when": "Usually in February or early March, in the days before Lent",
         "months": [2, 3],
-        "text": "The country's biggest party: groups from the regions and the islands parade through the capital in costumes and huge masks, with drumming and dancing in the streets."
+        "text": "Carnival falls in the days before Lent, and its last day, Shrove Tuesday, is a public holiday."
       },
       {
         "name": "Ramadan and Korité",
         "place": "Across Guinea-Bissau",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "Nearly half the people are Muslim, most of all in the east around Bafatá and Gabú. During the month of fasting, eateries there are quiet by day and busy after sunset; Korité, as Eid al-Fitr is called here, ends it with new clothes, visits and a public holiday."
+        "text": "Nearly half the people are Muslim, most of all in the north and east, around Gabú. Korité, as Eid al-Fitr is called here, ends the month of fasting with a public holiday."
       },
       {
         "name": "Tabaski (Eid al-Adha)",
         "place": "Across Guinea-Bissau",
-        "when": "About ten weeks after Ramadan ends: in 2027, in May",
+        "when": "About ten weeks after Ramadan ends: in 2027, about mid-May",
         "months": [5],
-        "text": "Families buy a ram weeks ahead and share the meat after prayers. Shared taxis fill up as people head home to their villages for the holiday."
+        "text": "The Feast of the Sacrifice, known here as Tabaski, is a public holiday."
       },
       {
         "name": "Independence Day",
         "place": "Across Guinea-Bissau",
         "when": "24 September",
         "months": [9],
-        "text": "Marks independence, declared in 1973 and recognised by Portugal the following year, with parades in Bissau. Offices and shops close."
+        "text": "Marks independence, declared in 1973 and recognised by Portugal the following year. It is a public holiday."
       }
     ]
   },
   "culture": {
-    "greetings": "Take your time over a greeting: ask how the person is, how their family is and how the day is going before you get to your question. A light handshake is usual, and older people are greeted first. In Kriol, \"Kuma ku bu sta?\" asks how someone is, and \"N sta bon\" says you're well. Some Muslim men and women prefer not to shake hands with the opposite sex; a nod and a hand on your chest does just as well.",
+    "greetings": "Take your time over a greeting: ask how the person is, how their family is and how the day is going before you get to your question.",
     "etiquette": [
-      "On the Bijagós, some forests, beaches and whole islands are sacred and closed to outsiders, and some ceremonies can't be watched. Go with a local guide and do as they say.",
-      "Eat, pay and pass things with your right hand.",
-      "Carry plenty of small notes: change is often short, in Bissau as much as in the villages.",
-      "In the mainly Muslim east, cover your shoulders and knees, and during Ramadan don't eat or drink in the street by day."
+      "On the Bijagós, some islands are sacred, such as Poilão, where only a few visitors are let in and the forest stays off limits. Go with a local guide and do as they say.",
+      "Carry plenty of small notes, as cash pays for almost everything.",
+      "In the mainly Muslim north and east, cover your shoulders and knees, and during Ramadan don't eat or drink in the street by day."
     ],
-    "tipping": "There's no tipping habit in daily life, but it's welcome where people have looked after you: round up a restaurant bill, and give something to boatmen, guides and lodge staff at the end of a stay.",
-    "dress": "Light cotton clothes and a hat. Long sleeves and repellent help in the evenings, when the mosquitoes come out, and malaria is present all year. Swimwear stays on the beach; in town, shorts are fine for men, but knee-length or longer clothes fit in better for everyone.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Light cotton clothes and a hat. Long sleeves and repellent help in the evenings, when the mosquitoes come out, as malaria is a risk. Swimwear stays on the beach; in town, shorts are fine for men, but knee-length or longer clothes fit in better for everyone.",
     "food": [
       {
         "name": "Caldo de mancarra",
-        "text": "A thick groundnut stew, usually with chicken or fish, ladled over rice. Mancarra is the Kriol word for peanut."
+        "text": "A thick groundnut stew, often with chicken, served with rice."
       },
       {
         "name": "Caldo de chabéu",
-        "text": "Fish or meat stewed in a rich orange sauce made from the pulp of palm nuts, the country's favourite dish for a celebration."
+        "text": "Fish stewed with palm fruit extract, okra and vegetables, usually served with rice; also spelt caldo de chebeu."
       },
       {
         "name": "Rice",
-        "text": "The staple of every meal, much of it grown in paddies (bolanhas) carved out of the mangroves, where the tide is kept out by earth banks."
-      },
-      {
-        "name": "Mangrove oysters",
-        "text": "Small oysters gathered from mangrove roots, grilled over charcoal at the roadside and eaten with lime and chilli."
+        "text": "The staple food and the main crop, most often eaten with fish."
       },
       {
         "name": "Cashew wine",
-        "text": "In the harvest season, from about April to June, the juice of the cashew apple is fermented into a sweet, cloudy wine (vinho de caju) that grows stronger by the day."
+        "text": "The juice of the cashew apple is fermented into an alcoholic drink, canjira or vinho de caju, which non-Muslims enjoy."
       }
     ],
     "phrases": {
       "language": "Kriol (Guinea-Bissau Creole)",
-      "intro": "Portuguese is the official language, but Kriol, a creole that grew from Portuguese and West African languages, is what you'll hear in the streets, at the market and on the boats. Spellings vary.",
+      "intro": "Portuguese is the official language, but Kriol, a creole that grew from Portuguese and West African languages, is the language of trade and everyday life for most people.",
       "items": [
-        { "phrase": "Bon dia", "say": "bon DEE-ah", "meaning": "Good morning" },
-        { "phrase": "Kuma ku bu sta?", "say": "KOO-mah koo boo STAH", "meaning": "How are you?" },
-        { "phrase": "N sta bon", "say": "n stah BON", "meaning": "I'm fine" },
-        { "phrase": "Obrigadu", "say": "oh-bree-GAH-doo", "meaning": "Thank you" },
-        { "phrase": "Kantu?", "say": "KAHN-too", "meaning": "How much?" },
+        { "phrase": "Bon dia", "say": "bon DEE-ah", "meaning": "Good day" },
+        { "phrase": "N ka mistil", "say": "n kah mees-TEEL", "meaning": "I don't want it" },
         { "phrase": "N ka sibi", "say": "n kah SEE-bee", "meaning": "I don't know" }
       ]
     }
@@ -151,7 +143,7 @@
       },
       {
         "key": "emergency",
-        "text": "112; or 121 for police, 119 for an ambulance and 180 for fire",
+        "text": "112; or 117 for police, 119 for an ambulance and 118 for fire",
         "sources": [{ "property": "P2852", "values": ["Q1061257", "Q25648877", "Q2807090", "Q25648853"] }]
       },
       {

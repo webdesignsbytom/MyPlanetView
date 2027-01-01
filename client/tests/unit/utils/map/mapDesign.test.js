@@ -14,8 +14,11 @@ import {
   readColourToken,
   readStyleColours,
   shownDesign,
+  shuffledCountryColours,
   usualColourToken,
 } from '@/utils/map/mapDesign';
+import { REGION_PARENT } from '@/utils/map/regionPlaces';
+import { countriesOnMap } from '@/utils/map/countries';
 import { pastelNumberFor } from '@/utils/map/visitStatus';
 import { DESIGN_PICTURE_MAX_BYTES as SERVER_MAX_BYTES } from '../../../../../server/src/utils/mapDesigns.js';
 
@@ -178,6 +181,82 @@ describe('usualColourToken', () => {
     expect(usualColourToken('AQ')).toBe('--map-ice');
     expect(usualColourToken('FR')).toBe(`--map-visit-${pastelNumberFor('FR')}`);
     expect(usualColourToken('XB')).toBe(`--map-visit-${pastelNumberFor('ID')}`);
+  });
+});
+
+describe('shuffledCountryColours', () => {
+  // The chosen bold palette (23 Dec 2026): yellow, teal, orange, red, green, purple, pink
+  const BOLD = ['#f5d90a', '#12a594', '#e07b39', '#f2545b', '#5fae4e', '#9d8ac7', '#e26fae'];
+  const YELLOW = BOLD[0];
+  // Hues about 30 degrees apart or less: one colour family
+  const FAMILY = { '#f5d90a': ['#e07b39'], '#e07b39': ['#f5d90a', '#f2545b'], '#f2545b': ['#e07b39', '#e26fae'], '#e26fae': ['#f2545b'] };
+  const usualOf = (palette) => ({ ...Object.fromEntries(palette.map((hex, i) => [`--map-visit-${i + 1}`, hex])), '--map-ice': '#eef6fb' });
+  const USUAL = usualOf(BOLD);
+  const shownBefore = (code, current = {}) => current[code] ?? USUAL[usualColourToken(code)];
+  // A repeatable random
+  const seeded = (seed) => () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  const COUNTRIES = [...new Set([...countriesOnMap(false), ...countriesOnMap(true)].map((place) => place.code))].filter(
+    (code) => code !== 'AQ' && !REGION_PARENT[code],
+  );
+
+  it('colours every country and UK nation from the style’s own colours, and never Antarctica or a region', () => {
+    const colours = shuffledCountryColours(USUAL, {}, seeded(7));
+    for (const code of COUNTRIES) expect(BOLD).toContain(colours[code]);
+    expect(colours.GB && colours.XE).toBeTruthy();
+    expect(colours.AQ).toBeUndefined();
+    for (const region of Object.keys(REGION_PARENT)) expect(colours[region]).toBeUndefined();
+  });
+
+  it('shuffles the colours, not the countries: those sharing one still do, so neighbours never match', () => {
+    const colours = shuffledCountryColours(USUAL, {}, seeded(11));
+    for (const one of COUNTRIES) {
+      for (const two of COUNTRIES) {
+        expect(colours[one] === colours[two]).toBe(pastelNumberFor(one) === pastelNumberFor(two));
+      }
+    }
+  });
+
+  it('keeps Antarctica’s and the regions’ own colours, and replaces the countries’', () => {
+    const current = { AQ: '#123456', XB: '#abcdef', FR: '#000000' };
+    const colours = shuffledCountryColours(USUAL, current, seeded(3));
+    expect(colours.AQ).toBe('#123456');
+    expect(colours.XB).toBe('#abcdef');
+    expect(BOLD).toContain(colours.FR);
+  });
+
+  it('always changes how the map looks, trying again when a shuffle leaves it as it was', () => {
+    // The first shuffle keeps every colour where it was (each swap with itself)
+    const draws = [...Array(6).fill(0.9999)];
+    const rest = seeded(5);
+    const random = () => (draws.length ? draws.shift() : rest());
+    const colours = shuffledCountryColours(USUAL, {}, random);
+    expect(COUNTRIES.some((code) => colours[code] !== shownBefore(code))).toBe(true);
+    // And from a shuffle already worn
+    const again = shuffledCountryColours(USUAL, colours, seeded(9));
+    expect(COUNTRIES.some((code) => again[code] !== colours[code])).toBe(true);
+  });
+
+  it('keeps the map’s rules: Russia never yellow, Mexico never Canada’s, Greenland apart from North America', () => {
+    const random = seeded(42);
+    for (let i = 0; i < 300; i += 1) {
+      const colours = shuffledCountryColours(USUAL, {}, random);
+      expect(colours.RU).not.toBe(YELLOW);
+      expect(colours.MX).not.toBe(colours.CA);
+      for (const code of ['CA', 'US', 'MX']) {
+        expect(colours.GL).not.toBe(colours[code]);
+        expect(FAMILY[colours.GL] ?? []).not.toContain(colours[code]);
+      }
+    }
+  });
+
+  it('works with greys (Black and white), and with no colours to read', () => {
+    const greys = usualOf(['#111111', '#333333', '#555555', '#777777', '#999999', '#bbbbbb', '#dddddd']);
+    const colours = shuffledCountryColours(greys, undefined, seeded(2));
+    expect(colours.FR).not.toBe(colours.ES);
+    expect(shuffledCountryColours({}, null)).toEqual({});
   });
 });
 

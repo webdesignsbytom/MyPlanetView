@@ -1,14 +1,14 @@
 {
   "code": "CR",
   "slug": "costa-rica",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["¡Pura vida!", "Costa Rica"],
   "summary": "Cloud forest, volcanoes and sloths, between Pacific surf beaches and a laid-back Caribbean coast.",
   "overview": [
-    "Costa Rica is a small country that has made nature its main attraction: about a quarter of its land is protected in national parks and reserves. The cone of Arenal rises over the town of La Fortuna and its hot springs; the cloud forest of Monteverde is crossed by trails and hanging bridges where you may hear the call of the bellbird; and Manuel Antonio, on the Pacific, puts sloths, monkeys and white beaches in one small park. Further afield, the canals of Tortuguero on the Caribbean are reached only by boat or light plane, and Corcovado, on the Osa Peninsula, is the wildest rainforest of all.",
-    "Most trips start in San José, in the cool Central Valley, or in Liberia, closer to the beaches of Guanacaste and the Nicoya Peninsula, where Tamarindo, Nosara and Santa Teresa are surfing towns. Distances look short on the map but roads are winding and slow, so allow most of a day between regions. Shared shuttle vans link the tourist towns, a 4×4 helps on Nicoya's dirt roads, and small planes save hours to the Osa and the Caribbean. Addresses are given by landmarks rather than street numbers: \"200 m north of the church\".",
-    "Many Pacific and Caribbean beaches have strong rip currents and few lifeguards, so swim where local people do and never alone. Costa Rica abolished its army in 1948, and is one of the steadiest and most visited countries in the region, which also makes it one of the dearer ones."
+    "Costa Rica is a small country that has made nature its main attraction: about a quarter of its land is protected in national parks and reserves. The cone of Arenal rises over the town of La Fortuna and its hot springs; the cloud forest of Monteverde is crossed by well-kept trails and is home to the quetzal for part of the year; and Manuel Antonio, on the Pacific, puts sloths, monkeys and beaches in one small park. Further afield, the canals of Tortuguero on the Caribbean are reached only by boat or light plane, and Corcovado, on the Osa Peninsula, is famed for the richness of its wildlife.",
+    "Most trips start in San José, in the cool Central Valley, or in Liberia, closer to the beaches of Guanacaste and the Nicoya Peninsula, where Tamarindo and Nosara are among the surfing beaches. Distances look short on the map but many roads are slow, and in the rainy season potholes and landslides can block them, so allow plenty of time between regions. Buses and tour shuttles link the towns, a 4×4 helps on the many unpaved roads, and small planes fly to the Osa and to Tortuguero on the Caribbean. Addresses are given by landmarks rather than street numbers: \"200 m north of the church\".",
+    "Many Pacific and Caribbean beaches have strong rip currents and few lifeguards, so swim where local people do and never alone. Costa Rica abolished its army after the civil war of 1948, is the steadiest country in the region, and is a little dearer than its northern neighbours."
   ],
   "whenToGo": {
     "stripLabel": "The Pacific side and the Central Valley, where most visitors go. The Caribbean coast follows almost the opposite pattern, and it and the Osa Peninsula have strips of their own below.",
@@ -17,93 +17,93 @@
       {
         "name": "Dry season (verano)",
         "months": [12, 1, 2, 3, 4],
-        "text": "Sunny and dry on the Pacific side and in the Central Valley, with Guanacaste turning brown and dusty by March. Monteverde and the Central Valley can be windy from December to February. The busiest time, dearest over Christmas, New Year and Easter week, when Costa Ricans head to the beach too."
+        "text": "Sunny and dry on the Pacific side and in the Central Valley, and Guanacaste is hottest from February to April. Monteverde can be windy, as the trade winds that blow across it are strongest from about November to April. The busiest time, above all at the end of December and in Easter week."
       },
       {
         "name": "Green season",
         "months": [5, 6, 7, 8],
-        "text": "Mornings are often clear, with heavy rain in the afternoon. A drier spell usually comes in July, the veranillo. The forests are green, prices drop, Pacific surf is at its most consistent, and green turtles start nesting at Tortuguero."
+        "text": "In some regions it rains almost every afternoon. On the Pacific side the rain often eases a little in July. The forests are lush, and green turtles start nesting at Tortuguero."
       },
       {
         "name": "Wettest months",
         "months": [9, 10, 11],
-        "text": "The heaviest rain on the Pacific side, wettest of all in October, when rivers rise, some roads in the south wash out and several Osa lodges close. The Caribbean coast is usually at its driest in September and October."
+        "text": "The heaviest rain on the Pacific side, wettest in September and October, when landslides can block roads and parts of Corcovado close. The Caribbean coast is usually at its driest in September and October."
       }
     ],
-    "weather": "Height decides the temperature. San José, at about 1,150 m, has spring-like days of around 24–27°C and cool nights all year; Monteverde, higher still, is often misty and around 15–20°C; the summit of Cerro Chirripó, 3,821 m, can see frost. The coasts are hot, around 30–33°C, and Guanacaste in March and April is the hottest corner. On the Pacific side and in the centre the dry season runs from about December to April and the rains from May to November, with October the wettest month. The Caribbean side gets rain in every month, heaviest around December and July.",
+    "weather": "Height decides the temperature. San José, at about 1,000–1,100 m, has warm days of around 26–30°C and cool nights all year; Monteverde, higher still at about 1,400 m, is often in cloud, with a yearly mean of about 18°C; the summit of Cerro Chirripó, 3,821 m, can see frost. The coasts are hot, around 29–35°C by day, and Guanacaste in March and April is the hottest corner. On the Pacific side and in the centre the dry season runs from about December to April and the rains from May to November, with September and October the wettest months. The Caribbean side gets rain in every month, heaviest around December and July.",
     "festivals": [
       {
         "name": "Fiestas de Zapote",
         "place": "Zapote, San José",
         "when": "From about Christmas to early January",
         "months": [12, 1],
-        "text": "A big fair with rides, food stalls and toros a la tica, where crowds of amateurs jump into the ring with a bull: no bull is killed. The Tope, a parade of horses through central San José, is usually held on 26 December."
+        "text": "Best known for its toros a la tica, where crowds of amateurs jump into the ring with a bull: no bull is killed."
       },
       {
         "name": "Semana Santa (Holy Week)",
         "place": "Across Costa Rica",
         "when": "The week before Easter (Easter Sunday is 28 March in 2027)",
         "months": [3, 4],
-        "text": "Processions in towns and villages. Holy Thursday and Good Friday are public holidays when much closes, and beaches and buses are packed all week: book ahead."
+        "text": "Holy Thursday and Good Friday are public holidays, when some areas ban the sale of alcohol, and it is one of the busiest weeks of the year for travel: book ahead."
       },
       {
         "name": "Juan Santamaría Day",
-        "place": "Across Costa Rica, biggest in Alajuela",
+        "place": "Across Costa Rica, and in Alajuela, his home town",
         "when": "11 April",
         "months": [4],
-        "text": "Costa Rica honours the young drummer from Alajuela who became the national hero of the 1856 battle of Rivas, with school parades and bands; schools and offices close."
+        "text": "Costa Rica honours the young drummer from Alajuela who became the national hero of the 1856 battle of Rivas; the day is a national holiday."
       },
       {
         "name": "Guanacaste Day",
         "place": "Liberia, Nicoya and the rest of Guanacaste",
         "when": "25 July",
         "months": [7],
-        "text": "A public holiday marking the day in 1824 when the Nicoya district chose to join Costa Rica. Guanacaste celebrates with rodeos, marimba music and folk dancing."
+        "text": "A public holiday marking the day in 1824 when the Nicoya district chose to join Costa Rica. Liberia holds a festival with folk dances, parades, cattle shows and marimba music."
       },
       {
         "name": "La Romería",
         "place": "Cartago",
-        "when": "2 August, with pilgrims walking through the night before",
+        "when": "2 August",
         "months": [8],
-        "text": "Hundreds of thousands walk from San José and further away to the Basílica de Nuestra Señora de los Ángeles, home of La Negrita, the country's patron saint. 2 August is a public holiday."
+        "text": "Pilgrims from all over the country walk, or ride, to the Basílica de Nuestra Señora de los Ángeles, home of La Negrita, the country's patron saint. 2 August is a public holiday."
       },
       {
         "name": "Independence Day",
         "place": "Across Costa Rica",
         "when": "15 September",
         "months": [9],
-        "text": "A torch is carried by relay runners from Guatemala to Cartago, arriving on the evening of 14 September, when children walk through the streets with home-made lanterns (faroles). Parades follow the next morning."
+        "text": "It marks the day in 1821 when the authorities in Guatemala declared Central America, Costa Rica included, independent of Spain."
       }
     ],
     "regions": [
       {
         "name": "The Caribbean coast",
         "months": ["good", "best", "best", "best", "good", "good", "good", "good", "best", "best", "good", "good"],
-        "text": "Tortuguero, Cahuita and Puerto Viejo de Talamanca, with Afro-Caribbean cooking, reggae and calypso. Rain can fall in any month, heaviest around December and in July, but September and October, the wettest months elsewhere, are usually the calmest and sunniest here. Green turtles nest at Tortuguero from about July to October."
+        "text": "Tortuguero, Cahuita and Puerto Viejo de Talamanca, with their own Afro-Caribbean traditions and cooking. Rain can fall in any month, heaviest around December and in July, but September and October, the wettest months elsewhere, are usually the driest here. Green turtles nest at Tortuguero from about July to October."
       },
       {
         "name": "The Osa Peninsula",
         "months": ["best", "best", "best", "best", "good", "good", "good", "good", "avoid", "avoid", "good", "best"],
-        "text": "Corcovado National Park and Drake Bay, with scarlet macaws, tapirs and all four of Costa Rica's monkey species. The wettest part of the country: from September to November trails turn to mud and some lodges close. Humpback whales pass offshore, in the Golfo Dulce and around Marino Ballena, both from about July to October and from about December to March."
+        "text": "Corcovado National Park and Drake Bay, with scarlet macaws, tapirs and all four of Costa Rica's monkey species. One of the wettest corners of the country, with the heaviest rain from September to November, when parts of Corcovado may close. Humpback whales pass offshore, in the Golfo Dulce and around Marino Ballena, above all from about December to April."
       },
       {
         "name": "Guanacaste and Nicoya",
-        "text": "The driest part of the country, with sunny days almost guaranteed from December to April and less rain than elsewhere from May to November. The dry tropical forest drops its leaves in the dry season, which makes animals easier to spot."
+        "text": "The driest part of the country, with sunny days almost guaranteed from December to April and less rain than elsewhere from May to November. Most trees in its dry tropical forest lose their leaves in the dry season."
       }
     ]
   },
   "culture": {
-    "greetings": "\"Pura vida\" (\"pure life\") does duty as hello, thanks, goodbye and \"all good\". A handshake is the usual greeting; women who know each other often add a kiss on the right cheek. Costa Ricans, who call themselves Ticos, use the polite \"usted\" more than most Spanish speakers, even with friends and family, and they prefer a gentle, roundabout way of saying no.",
+    "greetings": "\"Pura vida\" (\"pure life\") does duty as hello, thanks, goodbye and \"all good\". Costa Ricans, who call themselves Ticos, use the polite \"usted\" more than most Spanish speakers, some even with close friends, though many say \"vos\" among friends and family.",
     "etiquette": [
-      "Don't feed the wild animals: monkeys, coatis and raccoons in the parks grow aggressive and ill, and feeding them is fined.",
-      "Never leave anything in a parked car, even for a few minutes at a trailhead or beach.",
+      "Don't feed the wild animals, in the parks or anywhere else.",
+      "Don't leave valuables on view in a parked car, or on the beach while you swim.",
       "Directions use landmarks and distances: \"100 metros\" usually means one block.",
-      "National parks limit how many people may enter each day, and Corcovado can only be walked with a licensed guide: book ahead in the dry season.",
+      "Corcovado can only be walked with a certified guide and takes a limited number of visitors a day, so book ahead.",
       "Most towns have drinkable tap water; in remote areas, ask your lodge.",
-      "Plans in the countryside run on \"hora tica\" (Tico time): buses and tours are mostly punctual, but social arrangements are loose."
+      "Costa Ricans have a relaxed sense of time, so go along with it, though being late for work or business is still frowned on."
     ],
-    "tipping": "Restaurant bills already include a 10% service charge by law, along with tax, so an extra tip is a kindness, not a duty. Tip nature guides, boat crews and shuttle drivers, who rely on it.",
-    "dress": "Light, quick-drying clothes, with a fleece for San José evenings and the cloud forest, and a rain jacket from May to November. Long trousers and closed shoes for forest walks; many lodges lend rubber boots for muddy trails. Swimwear is for the beach: cover up in towns.",
+    "tipping": "Many restaurant bills already include a 10% service charge, so an extra tip isn't expected. Do tip tour guides and drivers, and hotel porters and maids.",
+    "dress": "Light, quick-drying clothes, with a fleece for San José evenings and the cloud forest, and a rain jacket from May to November. Long trousers, long sleeves and closed shoes for forest walks keep off insects. Away from the beach, and above all in the cities, dress like the locals: long trousers and plain shirts.",
     "food": [
       {
         "name": "Gallo pinto",
@@ -115,19 +115,19 @@
       },
       {
         "name": "Olla de carne",
-        "text": "A hearty beef broth full of chunks of cassava, chayote, corn, carrot and plantain, often a weekend dish."
+        "text": "A hearty beef stew full of chunks of cassava, potato, corn, chayote and plantain, mostly made at weekends."
       },
       {
         "name": "Chifrijo",
-        "text": "A bar snack in a bowl: rice, red beans, crisp fried pork (chicharrones) and chopped tomato salsa, scooped up with tortilla chips."
+        "text": "A bar snack in a bowl: rice, beans, crisp fried pork (chicharrón) and pico de gallo, a fresh salsa, scooped up with tortilla chips."
       },
       {
-        "name": "Rice and beans and rondón",
-        "text": "The Caribbean coast's own cooking: rice and red beans in coconut milk, and rondón, a coconut stew of fish or seafood with yams and plantain."
+        "name": "Rice and beans",
+        "text": "The Caribbean coast's own cooking: rice and beans cooked in coconut milk, served with fish and fried plantain."
       },
       {
         "name": "Coffee",
-        "text": "Grown on the slopes of the Central Valley and in Tarrazú, and often brewed the old way through a cloth sock on a wooden stand, the chorreador."
+        "text": "Grown on the slopes of the Central Valley and in Tarrazú, and traditionally brewed as drip coffee in a chorreador."
       }
     ],
     "phrases": {
@@ -180,7 +180,7 @@
         "key": "emergency",
         "text": "911 for police, fire and ambulance",
         "sources": [{ "property": "P2852", "values": ["Q533806"] }],
-        "note": "Wikidata also lists 112; the page gives 911, the number Costa Rica's emergency service publishes."
+        "note": "Wikidata also lists 112, which Wikipedia's list of emergency numbers gives for mobile phones; the page gives 911, the number Wikipedia and Wikivoyage give."
       },
       {
         "key": "callingCode",

@@ -11,9 +11,9 @@ import { CompanyName, CompanyTagLine } from '../constants/constants.js';
 export const HOME_NUMBERS = Object.freeze({
   landmarks: 1366,
   heritageSites: 1273,
-  wildlife: 80,
-  wonders: 32,
-  journeys: 43,
+  wildlife: 129,
+  wonders: 50,
+  journeys: 58,
   familyMax: 20,
   freeMaps: 3,
   posterMaxCm: 150,
@@ -24,10 +24,13 @@ const count = (n) => n.toLocaleString('en-GB');
 const inWords = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? count(n);
 
 // The hero's words (components/home/HomeHero.jsx): the h1 in three parts, read as one line, and
-// the site's tag line under it (24 Dec 2026, the user's pick from the hero lab, design 32)
+// the site's tag line under it (24 Dec 2026, the user's pick from the hero lab)
 export const homeHero = {
   titleTop: 'Your travel',
-  titleMain: 'Photo Album',
+  // Typed in one style of capitals (26 Dec 2026, the SEO review's section 5, at the user's word):
+  // the screen shows "YOUR TRAVEL PHOTO ALBUM" either way (`uppercase`), but search engines read
+  // the letters as typed, and Google sometimes shows an h1 as a result's title
+  titleMain: 'photo album',
   titleBottom: 'on your own world map',
   tagline: CompanyTagLine,
   cta: 'Start Your Free Map',
@@ -55,6 +58,34 @@ export const homeIntroduction = {
     `Make a map just for you, one for the two of you, or a family map for up to ${HOME_NUMBERS.familyMax} people. Each adult has their own login, children don’t need an account, and everyone on the map shares one passport. You can keep ${inWords(HOME_NUMBERS.freeMaps)} maps free, so your solo adventures and your family holidays each have a map of their own.`,
     'Share the whole album privately with the people you choose, by a link they open straight away. Plan your next adventure on the same map, tick off the moments you only get once, and fill a passport with stamps as you go.',
     'Your map is free for as long as you like. It works in the browser on your phone, tablet or computer, so there is nothing to install.',
+  ],
+};
+
+// Who it's for, straight after "What it is" (components/home/HomeAudience.jsx; 1 Jan 2027, the
+// user's wish: "a little section on the home page saying we do accounts for solo, couples and
+// families", then "we just need the cards and a short title"): a card for each kind of map, its
+// icon by name (utils/home/homeIcons.js)
+export const homeAudience = {
+  title: 'However you travel',
+  cards: [
+    {
+      id: 'solo',
+      icon: 'user',
+      title: 'Just you',
+      text: 'Your own map of everywhere you’ve been, with a passport to fill that’s yours alone.',
+    },
+    {
+      id: 'couple',
+      icon: 'userPlus',
+      title: 'The two of you',
+      text: 'One map for you both, each with your own login, and one passport you fill together.',
+    },
+    {
+      id: 'family',
+      icon: 'users',
+      title: 'Your family',
+      text: `Up to ${HOME_NUMBERS.familyMax} people on one map. Each adult has their own login, children don’t need an account, and everyone shares one passport.`,
+    },
   ],
 };
 
@@ -176,9 +207,9 @@ export const homeCollect = {
   shots: [
     { key: 'passport', caption: 'A passport, stamped for every country and landmark', alt: 'The passport open at France, its entry stamp and landmark stamps' },
     { key: 'countrymap', caption: 'Every country on its own map, with little 3D landmarks', alt: 'The United States on its own map, each state coloured in, with its landmark models' },
-    { key: 'flights', caption: 'Airport stamps from your flight log', alt: 'The flight log: flights, miles flown and a rubber stamp for every airport' },
-    { key: 'badges', caption: 'Badges, goals and medals', alt: 'Badges and goals, with how far along each goal is' },
     { key: 'stats', caption: 'Your travels in numbers', alt: 'The travel statistics: the share of the world seen, countries, continents and more' },
+    { key: 'flights', caption: 'Airport stamps from your flight log', alt: 'The flight log: flights, miles flown and a rubber stamp for every airport' },
+    { key: 'badges', caption: 'Badges, goals and medals', alt: 'The Ten countries badge’s share card: a badge for each of the ten countries, and the map’s 20 countries, 5 continents and 25 landmarks on its stub' },
     { key: 'starry', caption: 'Map styles, from Starry night to an old map', alt: 'The world map in the Starry night style' },
   ],
   dailyLink: 'Guess today’s landmark in our daily game',

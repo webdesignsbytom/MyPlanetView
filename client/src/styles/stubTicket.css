@@ -84,6 +84,22 @@
   }
 }
 
+/* The cream ticket on any ground and in both modes (`stub-ticket-cream`, with atlas-tokens-cream
+   for its shades): the share cards' cream look (utils/shareCard/ticketCards.js), as dark mode's
+   above; the adverts drawn as share cards (components/plans/HouseCardTicket.jsx; 29 Dec 2026) */
+.stub-ticket.stub-ticket-cream {
+  outline-color: color-mix(in srgb, var(--atlas-gold-muted) 80%, transparent);
+  background-color: var(--atlas-paper);
+  background-image: linear-gradient(165deg, var(--atlas-paper), var(--cream-shade) 70%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold-muted) 30%, transparent),
+    0 12px 30px var(--atlas-shadow);
+  color: var(--atlas-deep);
+}
+.stub-ticket-cream > .stub-ticket-line {
+  outline-color: color-mix(in srgb, var(--atlas-gold-muted) 80%, transparent);
+}
+
 /* A slim ticket (`stub-ticket-slim`): a challenge's leaderboard rows (components/challenges/
    ChallengeLeaderboard.jsx; 19 Dec 2026, the user's wish: the site's ticket style, never a glow or a
    metal's tint). It sits on a card, so a lighter shadow and its dashed line nearer the edge; its

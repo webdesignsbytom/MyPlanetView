@@ -1,14 +1,14 @@
 {
   "code": "SK",
   "slug": "slovakia",
-  "status": "draft",
-  "lastChecked": null,
-  "stamp": ["Dobrý deň", "Slovensko", "Vitajte"],
+  "status": "checked",
+  "lastChecked": "2026-12-28",
+  "stamp": ["Dobrý deň", "Slovensko"],
   "summary": "The High Tatras' granite peaks, castle ruins on the hilltops and a compact capital on the Danube.",
   "overview": [
-    "The Carpathians cover much of Slovakia's north and centre. The High Tatras, on the Polish border, are their highest range, topped by Gerlachovský štít at 2,655 m; marked trails climb from Štrbské Pleso and other resort villages to glacial lakes, mountain huts and rocky passes. Nearby, the Slovenský raj national park has gorges climbed by ladders, chains and footbridges over waterfalls, and the Dobšinská ice cave. Further east come Spiš Castle, one of the largest castle sites in Central Europe, the walled town of Levoča, whose church holds a carved Gothic altar about 18 m tall, and the wooden churches of the villages towards Ukraine.",
-    "Bratislava, the capital, sits on the Danube close to both Austria and Hungary, with Vienna about an hour away. Its compact old town has St Martin's Cathedral, where the kings of Hungary were crowned for almost three centuries, and a square white castle on the hill above. Banská Štiavnica, an old silver-mining town in the crater of an ancient volcano, and Bardejov, with its Gothic and Renaissance square, are among the best-kept towns, and Košice, the second city, has the largest church in the country.",
-    "Trains run between Bratislava, Žilina, Poprad and Košice, the little Tatra Electric Railway links Poprad with the mountain resorts, and buses cover the rest. Some huts in the Tatras are still supplied by porters, who carry loads of 50 kg or more up on their backs."
+    "The Carpathians cover much of Slovakia's north and centre. The High Tatras, on the Polish border, are their highest range, topped by Gerlachovský štít at 2,655 m; marked trails climb from Štrbské Pleso and other resort villages to mountain lakes, huts and peaks. Nearby, the Slovenský raj national park has gorges climbed by ladders, chains and footbridges over waterfalls, and the Dobšinská ice cave. Further east come the ruins of Spiš Castle, a World Heritage Site, the walled town of Levoča, whose church holds the world's tallest carved wooden Gothic altar, 18.6 m high, and the wooden churches of the north-east.",
+    "Bratislava, the capital, sits on the Danube close to both Austria and Hungary, with Vienna about an hour away. Its compact old town has St Martin's Cathedral, where the kings of Hungary were crowned for almost three centuries, and a massive four-towered castle on the hill above. Banská Štiavnica, an old silver-mining town in the crater of an ancient volcano, and Bardejov, with its Gothic and Renaissance square, are among the best-kept towns, and Košice, the second city, has the largest church in the country.",
+    "Trains run between Bratislava, Žilina, Poprad and Košice, the little Tatra Electric Railway links Poprad with the mountain resorts, and buses cover the rest. "
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "good", "good", "best", "best", "best", "best", "good", "good", "good"],
@@ -16,7 +16,7 @@
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Cold, with snow in the hills and mountains from about December: skiing at Jasná in the Low Tatras and at Štrbské Pleso and Tatranská Lomnica in the High Tatras. Bratislava hovers around freezing, and Christmas markets fill its squares in December."
+        "text": "Cold, with snow in the hills and mountains: skiing at Jasná in the Low Tatras and at Štrbské Pleso and Tatranská Lomnica in the High Tatras. Bratislava hovers around freezing, and Christmas markets fill its squares in December."
       },
       {
         "name": "Spring",
@@ -26,81 +26,81 @@
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Warm, 25–30°C in the lowlands, with afternoon thunderstorms in the mountains. The high Tatra trails open on 16 June, and hikers and festival crowds peak in July and August."
+        "text": "Warm, 25–30°C in the lowlands, with afternoon thunderstorms in the mountains. Some high Tatra trails stay closed into June, and the summer peak season starts in mid-June."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September is often settled and clear, the best month for walking; October turns the beech forests gold, and the wine villages celebrate the harvest. The high Tatra trails close from 1 November, a grey, wet month."
+        "text": "Late September and early October are often dry and sunny, and the wine villages celebrate the harvest. Some high Tatra trails close from 1 November, a grey month."
       }
     ],
-    "weather": "A central European climate of warm summers and cold winters, with the mountains far colder than the Danube lowlands. Bratislava's July days usually reach 26–28°C, with heatwaves above 33°C, and its January days are about 2°C. High in the Tatras, snow can fall in any month above about 2,000 m, and the weather changes fast. Summer brings the most rain, usually as afternoon storms.",
+    "weather": "A central European climate of warm summers and cold winters, with the mountains far colder than the Danube lowlands. Bratislava's July days usually reach 27–28°C, with hot spells above 30°C, and its January days are about 3°C. High in the Tatras, the weather can change in minutes, and it can snow even in summer. Summer brings the most rain, usually as afternoon storms.",
     "festivals": [
       {
         "name": "Easter Monday",
         "place": "Across Slovakia",
         "when": "Usually in March or April (29 March in 2027)",
         "months": [3, 4],
-        "text": "Boys go from house to house splashing girls with water and lightly whipping them with braided willow switches, an old wish for health; in return they're given painted eggs, ribbons or a drink."
+        "text": "Boys go from house to house splashing girls with water and lightly whipping them with willow switches tied with ribbons, an old wish for health; in return they're given painted eggs, sweets or money."
       },
       {
         "name": "Východná Folklore Festival",
-        "place": "Východná, below the High Tatras",
+        "place": "Východná, in northern Slovakia",
         "when": "Usually in early July",
         "months": [7],
-        "text": "The oldest and largest folk festival in Slovakia, held since 1953, with dancers, musicians and singers in village dress from across the country."
+        "text": "The oldest and largest folk festival in Slovakia, held since 1953, with around 1,500 performers each year."
       },
       {
         "name": "Pohoda",
         "place": "Trenčín",
         "when": "Usually in July",
         "months": [7],
-        "text": "A three-day music festival on the town's airfield, mixing rock, electronic, jazz and world music with theatre and talks."
+        "text": "A three-day music festival at the town's airport, mixing rock, pop, electronic and folk with theatre, film and talks."
       },
       {
         "name": "Slovak National Uprising Day",
         "place": "Across Slovakia, above all Banská Bystrica",
         "when": "29 August",
         "months": [8],
-        "text": "A public holiday marking the uprising of 1944 against the Nazis and Slovakia's wartime regime, which began in the hills around Banská Bystrica."
+        "text": "A public holiday marking the uprising of 1944 against the Nazis and Slovakia's wartime regime, centred on Banská Bystrica."
       },
       {
         "name": "Pezinok Vintage Festival (Pezinské vinobranie)",
         "place": "Pezinok, in the Small Carpathians",
         "when": "Usually in September",
         "months": [9],
-        "text": "The wine town celebrates the harvest with burčiak, the cloudy, half-fermented new wine, food stalls, music and a parade."
+        "text": "The wine town celebrates the harvest with burčiak, the young new wine."
       },
       {
         "name": "Christmas markets",
         "place": "Bratislava and Košice",
         "when": "Late November to December",
         "months": [11, 12],
-        "text": "Stalls of mulled wine, lokše and crafts in the old-town squares, busy every evening until Christmas."
+        "text": "Stalls of mulled wine, mead, food and gifts in the old-town squares."
       }
     ],
     "regions": [
       {
         "name": "The High Tatras",
-        "text": "The high trails, above the mountain huts, are open from 16 June to 31 October and closed the rest of the year. The busy months are July and August; September is quieter and often clearer. In winter, the resorts below the peaks have skiing and cross-country trails."
+        "text": "Some high trails and the huts on them are closed from 1 November into June, under the national park's seasonal closures. Late September and early October are often dry and sunny. In winter, the resorts below the peaks have skiing."
       },
       {
         "name": "Bratislava and the south-west",
-        "text": "The warmest, driest corner of the country, with long summers, the Danube and the vineyards of the Small Carpathians. Pleasant from April to October, though July and August can be hot."
+        "text": "The warmest corner of the country, with the Danube and the vineyards of the Small Carpathians. Best from mid-May to mid-September, though July and August can be hot and muggy."
       }
     ]
   },
   "culture": {
-    "greetings": "A firm handshake with eye contact is the usual greeting. Slovaks use titles: “pán” (Mr) and “pani” (Mrs) with the surname, and academic titles such as Ing. (engineer) or Mgr. (master's degree) appear on doorbells and business cards and in introductions. Friends say “Ahoj”.",
+    "greetings": "A handshake is usual, though a kiss on the cheek, once or twice depending on the region, is common too, except between men.  Friends say “Ahoj”.",
     "etiquette": [
       "When you pay in a restaurant, tell the waiter the total you want to pay, tip included, rather than leaving money on the table.",
       "Visitors to a home take their shoes off in the hall.",
       "Validate a paper ticket as soon as you board a bus or tram in Bratislava; inspectors fine anyone without one.",
-      "In the mountains, keep to the marked trails, carry water and a warm layer, and turn back if a storm builds. Mountain rescue can be costly without insurance.",
-      "Toast with “Na zdravie!”, looking each person in the eye."
+      "In the mountains, keep to the marked trails and carry a warm layer, as the weather can change in minutes. Mountain rescue can be costly without insurance.",
+      "Toast with “Na zdravie!” when sharing a drink."
     ],
     "tipping": "Round up, or add about 10% in restaurants for good service, saying the total as you pay.",
-    "dress": "Proper boots, waterproofs and a warm layer in the mountains, even in summer. Casual clothes elsewhere, and covered shoulders in churches.",
+    "dress": "Proper boots, waterproofs and a warm layer in the mountains, even in summer. Casual clothes elsewhere.",
     "food": [
       {
         "name": "Bryndzové halušky",
@@ -108,7 +108,7 @@
       },
       {
         "name": "Kapustnica",
-        "text": "A sour sauerkraut soup with smoked sausage, mushrooms and sometimes dried plums, the centre of the Christmas Eve meal."
+        "text": "A sour sauerkraut soup with sausage and sometimes smoked meat or dried mushrooms, eaten above all at Christmas."
       },
       {
         "name": "Lokše",
@@ -116,11 +116,11 @@
       },
       {
         "name": "Oštiepok and parenica",
-        "text": "Smoked sheep's cheeses: oštiepok is pressed into carved wooden moulds, parenica rolled up in a spiral of ribbons."
+        "text": "Smoked cheeses: oštiepok is made from sheep's milk, and parenica is woven from strips of cheese into a spiral."
       },
       {
         "name": "Kofola and borovička",
-        "text": "Kofola, a herbal cola first made in Czechoslovakia around 1960, is on tap everywhere; borovička is a juniper spirit, like a strong gin."
+        "text": "Kofola, a cola first made in Czechoslovakia in 1960, is widely served on tap; borovička is a juniper spirit, like a strong gin."
       }
     ],
     "phrases": {
@@ -149,7 +149,7 @@
       },
       {
         "key": "languages",
-        "text": "Slovak. Hungarian is widely spoken in the south, and Czech is understood everywhere.",
+        "text": "Slovak. Hungarian is widely spoken in the south, and Czech and Slovak are mutually intelligible.",
         "sources": [{ "property": "P37", "values": ["Q9058"] }]
       },
       {

@@ -8,11 +8,11 @@
 // capitals and airports' cities; else, when nothing else on the trip is placed in its country, the
 // country's main capital (a country alone, no town); else it's passed over.
 //
-// Pure. The client's mock keeps a copy (client/src/dev/mock/tripDistance.js): below the data, the
-// two are the same; change both together.
+// Pure.
 import AIRPORTS from '../data/airports.json' with { type: 'json' };
 import { CAPITALS } from './capitals.js';
-import { distanceKm } from './travelStats.js';
+import { toDateOnly } from './dates.js';
+import { distanceKm } from './distance.js';
 
 // An airport's row: [name, city, place, latitude, longitude, UK nation]
 const AIRPORT_ROWS = AIRPORTS;
@@ -62,7 +62,7 @@ function lookups() {
 
 const dayOf = (value) => {
   if (!value) return null;
-  const day = value instanceof Date ? value.toISOString().slice(0, 10) : String(value).slice(0, 10);
+  const day = value instanceof Date ? toDateOnly(value) : String(value).slice(0, 10);
   return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;
 };
 

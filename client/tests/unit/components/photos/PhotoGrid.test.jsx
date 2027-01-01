@@ -20,6 +20,17 @@ vi.mock('@/components/offers/OfferTile', () => ({
 vi.mock('@/components/plans/FoundingCardTile', () => ({
   default: ({ founding }) => <a data-house-card='founding' href='/pricing'>{`${founding.left} left`}</a>,
 }));
+vi.mock('@/components/plans/HouseCardTile', () => ({
+  default: ({ cardKey, href, fill }) => (
+    <a data-house-card={cardKey} href={href} data-fill={fill ? '' : undefined}>
+      {cardKey}
+    </a>
+  ),
+}));
+
+// The box useHouseSlotBox measured for a gallery (none until a test gives one)
+const slotBox = vi.hoisted(() => ({ current: undefined }));
+vi.mock('@/hooks/useHouseSlotBox', () => ({ default: (list, kind) => (kind ? slotBox.current : undefined) }));
 
 const photosOf = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, caption: `Photo ${i + 1}`, thumbUrl: `/t/${i + 1}.jpg` }));
 
@@ -41,7 +52,7 @@ describe('PhotoThumbFace', () => {
     expect(screen.queryByTitle('Hidden from viewers')).toBeNull();
   });
 
-  it('says “Preparing…” for a video Cloudflare is still converting, with no play mark', () => {
+  it('says “Preparing…” for a video Mux is still converting, with no play mark', () => {
     const { container } = render(<PhotoThumbFace photo={{ id: 'v', kind: 'VIDEO', videoState: 'PROCESSING', durationS: 90 }} />);
     expect(screen.getByText('Preparing…')).toBeTruthy();
     expect(container.querySelector('img')).toBeNull();
@@ -282,6 +293,38 @@ describe('PhotoGrid', () => {
     expect(container.querySelectorAll('[data-offer-slot]')).toHaveLength(1);
   });
 
+  // 26 Dec 2026, the user's wish: a variety of our own cards, each to its own page
+  it('draws our other own cards in their slot, to their own page, with no “No ads with Business” under them', () => {
+    const cardAt = (slot) => (slot === 0 ? { house: 'passport', founding: null, href: '/maps/m1/passport', placement: 'GALLERY' } : null);
+    const { container } = render(
+      <AuthContext.Provider value={{ user: { id: 'u1' } }}>
+        <UpgradeDialogContext.Provider value={vi.fn()}>
+          <PhotoGrid photos={photosOf(6)} offerSlots={{ every: 3, cardAt }} />
+        </UpgradeDialogContext.Provider>
+      </AuthContext.Provider>,
+    );
+    const card = container.querySelector('[data-offer-slot="0"] [data-house-card="passport"]');
+    expect(card.getAttribute('href')).toBe('/maps/m1/passport');
+    expect(container.querySelector('[data-house-card="founding"]')).toBeNull();
+    expect(container.querySelector('[data-no-ads]')).toBeNull();
+  });
+
+  // 29 Dec 2026, the user: no empty ad slots, our own card in any slot no offer fills
+  it('draws our own card in any slot, beside the travel offers in theirs', () => {
+    const cardAt = (slot) =>
+      slot === 1 ? { offer: { title: 'Offer 1' }, href: '/go/1' } : { house: slot === 0 ? 'shopMug' : 'gift', founding: null, href: '/x', audience: 'owner', placement: 'GALLERY' };
+    const { container } = render(
+      <AuthContext.Provider value={{ user: { id: 'u1' } }}>
+        <UpgradeDialogContext.Provider value={vi.fn()}>
+          <PhotoGrid photos={photosOf(9)} offerSlots={{ every: 3, cardAt }} />
+        </UpgradeDialogContext.Provider>
+      </AuthContext.Provider>,
+    );
+    expect(container.querySelector('[data-offer-slot="0"] [data-house-card="shopMug"]')).not.toBeNull();
+    expect(container.querySelector('[data-offer-slot="1"] [data-offer-tile]')).not.toBeNull();
+    expect(container.querySelector('[data-offer-slot="2"] [data-house-card="gift"]')).not.toBeNull();
+  });
+
   it('leaves a slot empty when there is no card for it', () => {
     const { container } = render(<PhotoGrid photos={photosOf(3)} offerSlots={{ every: 3, cardAt: () => null }} />);
     expect(container.querySelector('[data-offer-slot]')).toBeNull();
@@ -345,5 +388,83 @@ describe('PhotoGrid: under headings (the album by date taken)', () => {
     expect(sections.map((s) => s.querySelectorAll('li').length)).toEqual([2, 1, 1]);
     expect(screen.queryByText('Rearrange photos')).toBeNull();
     expect(container.querySelector('[data-offer-tile]')).toBeNull();
+  });
+});
+
+// 29 Dec 2026, the user's sizes (docs/adverts/PLACEMENTS.md section 3): our advert fills a box of
+// whole rows of photos in the country's, trip's and album's galleries
+describe('PhotoGrid slotKind', () => {
+  const house = (slot) => ({ house: 'gift', founding: null, href: '/gifts', audience: 'owner', placement: 'GALLERY', slot });
+  const grid = (props) =>
+    render(
+      <AuthContext.Provider value={{ user: { id: 'u1' } }}>
+        <UpgradeDialogContext.Provider value={vi.fn()}>
+          <PhotoGrid photos={photosOf(12)} offerSlots={{ every: 6, cardAt: house }} {...props} />
+        </UpgradeDialogContext.Provider>
+      </AuthContext.Provider>,
+    );
+
+  afterEach(() => {
+    slotBox.current = undefined;
+  });
+
+  it('gives our advert its box: from the row’s start, part of the row, rows tall, its height, filled', () => {
+    slotBox.current = { span: 3, full: false, rows: 4, height: 681 };
+    const { container } = grid({ slotKind: 'trip' });
+    const slots = container.querySelectorAll('li[data-house-slot="trip"]');
+    expect(slots).toHaveLength(2);
+    expect(slots[0].getAttribute('data-offer-slot')).toBe('0');
+    expect(slots[0].style.gridColumn).toBe('1 / span 3');
+    expect(slots[0].style.gridRow).toBe('span 4');
+    expect(slots[0].style.height).toBe('681px');
+    expect(slots[0].querySelector('[data-house-card="gift"]').hasAttribute('data-fill')).toBe(true);
+    expect(slots[0].className).not.toContain('col-span-full');
+  });
+
+  // 29 Dec 2026, the user: adverts never one under another
+  it('counts the next slot from after the photos beside our advert', () => {
+    slotBox.current = { span: 3, full: false, rows: 4, height: 681, cols: 6 };
+    const { container } = grid({ slotKind: 'trip', photos: photosOf(40), offerSlots: { every: 12, cardAt: house } });
+    const slots = [...container.querySelectorAll('li[data-house-slot="trip"]')];
+    // After the 12th photo, then twelve beside it and twelve more: after the 36th
+    const items = [...container.querySelectorAll('ul > li')];
+    expect(items.indexOf(slots[0])).toBe(12);
+    expect(items.indexOf(slots[1])).toBe(37);
+  });
+
+  it('takes the whole row without spanning rows where the box is the full row', () => {
+    slotBox.current = { span: 3, full: true, rows: 2, height: 440 };
+    const { container } = grid({ slotKind: 'country' });
+    const slot = container.querySelector('li[data-house-slot="country"]');
+    expect(slot.style.gridColumn).toBe('1 / span 3');
+    expect(slot.style.gridRow).toBe('');
+    expect(slot.style.height).toBe('440px');
+  });
+
+  it('shows none where the gallery has none (the album on a phone on its side), and none before it’s measured', () => {
+    slotBox.current = null;
+    const { container, unmount } = grid({ slotKind: 'album' });
+    expect(container.querySelector('[data-offer-slot]')).toBeNull();
+    expect(container.querySelectorAll('li')).toHaveLength(12);
+    unmount();
+    slotBox.current = undefined;
+    const again = grid({ slotKind: 'album' });
+    expect(again.container.querySelector('[data-offer-slot]')).toBeNull();
+  });
+
+  it('keeps a travel offer one cell like a photo', () => {
+    slotBox.current = { span: 3, full: false, rows: 4, height: 681 };
+    const { container } = grid({ slotKind: 'trip', offerSlots: { every: 6, cardAt: (slot) => ({ offer: { title: `Offer ${slot}` }, href: '/go' }) } });
+    expect(container.querySelector('[data-house-slot]')).toBeNull();
+    expect(container.querySelectorAll('[data-offer-tile]')).toHaveLength(2);
+  });
+
+  it('keeps our advert a banner across the row in a gallery with no box', () => {
+    slotBox.current = { span: 3, full: false, rows: 4, height: 681 };
+    const { container } = grid({});
+    const slot = container.querySelector('li[data-offer-slot="0"]');
+    expect(slot.className).toContain('col-span-full');
+    expect(slot.hasAttribute('data-house-slot')).toBe(false);
+    expect(slot.querySelector('[data-house-card="gift"]').hasAttribute('data-fill')).toBe(false);
   });
 });

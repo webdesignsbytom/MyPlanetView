@@ -13,6 +13,7 @@ const GIFT_SELECT = {
   toName: true,
   message: true,
   paidAt: true,
+  paymentPendingAt: true,
   refundedAt: true,
   redeemedAt: true,
   createdAt: true,
@@ -47,7 +48,29 @@ export const deleteUnpaidGiftInDB = (giftId) => prisma.giftCode.deleteMany({ whe
 export async function markGiftPaidInDB({ giftId, stripeSessionId, stripePaymentIntentId, now = new Date() }) {
   const { count } = await prisma.giftCode.updateMany({
     where: { id: giftId, stripeSessionId, paidAt: null },
-    data: { paidAt: now, stripePaymentIntentId: stripePaymentIntentId || null },
+    data: { paidAt: now, paymentPendingAt: null, stripePaymentIntentId: stripePaymentIntentId || null },
+  });
+  if (!count) return null;
+  return prisma.giftCode.findUnique({
+    where: { id: giftId },
+    select: { ...GIFT_SELECT, buyer: { select: { email: true, name: true, isActive: true } } },
+  });
+}
+
+/**
+ * Its Checkout completed with the money still on its way (a bank debit; docs/API.md "Late
+ * payments"): kept from the clean-up until Stripe says. -> whether it was marked
+ */
+export async function markGiftPaymentPendingInDB({ giftId, stripeSessionId, now = new Date() }) {
+  const { count } = await prisma.giftCode.updateMany({ where: { id: giftId, stripeSessionId, paidAt: null }, data: { paymentPendingAt: now } });
+  return count > 0;
+}
+
+/** Its late payment failed: the clean-up's again. -> the gift with its buyer, or null */
+export async function markGiftPaymentFailedInDB({ giftId, stripeSessionId }) {
+  const { count } = await prisma.giftCode.updateMany({
+    where: { id: giftId, stripeSessionId, paidAt: null, paymentPendingAt: { not: null } },
+    data: { paymentPendingAt: null },
   });
   if (!count) return null;
   return prisma.giftCode.findUnique({
@@ -73,7 +96,12 @@ export async function markGiftRefundedInDB(stripePaymentIntentId, now = new Date
 
 /** The gifts someone bought and paid for, newest first. */
 export const findGiftsBoughtBy = (buyerId) =>
-  prisma.giftCode.findMany({ where: { buyerId, paidAt: { not: null } }, select: GIFT_SELECT, orderBy: { createdAt: 'desc' } });
+  prisma.giftCode.findMany({
+    // Paid, or paid late with the money on its way (docs/API.md "Late payments")
+    where: { buyerId, OR: [{ paidAt: { not: null } }, { paymentPendingAt: { not: null } }] },
+    select: GIFT_SELECT,
+    orderBy: { createdAt: 'desc' },
+  });
 
 /** A paid gift by its code, with the buyer's name (its page). */
 export const findGiftByCode = (code) =>
@@ -85,15 +113,16 @@ export const findGiftByCode = (code) =>
 /**
  * Redeem a gift for `userId`, with its row locked so it's redeemed once: a membership of its
  * plan for its months (after any of the same plan the account has running: gifts stack).
- * -> `{ grant }`, or `{ error }`: 'notFound' (no such paid gift), 'used' (redeemed or
- * refunded), 'covered' (the account already pays for that plan or better, or has it for life).
+ * -> `{ grant }`, or `{ error }`: 'notFound' (no such paid gift), 'used' (redeemed), 'refunded'
+ * (its payment was given back), 'covered' (the account already pays for that plan or better, or has it for life).
  */
 export const redeemGiftInDB = ({ code, userId, now = new Date() }) =>
   prisma.$transaction(async (tx) => {
     const [locked] = await tx.$queryRaw`SELECT "id" FROM "gift_code" WHERE "code" = ${code} AND "paidAt" IS NOT NULL FOR UPDATE`;
     if (!locked) return { error: 'notFound' };
     const gift = await tx.giftCode.findUnique({ where: { id: locked.id }, select: { id: true, plan: true, months: true, redeemedAt: true, refundedAt: true } });
-    if (gift.redeemedAt || gift.refundedAt) return { error: 'used' };
+    if (gift.refundedAt) return { error: 'refunded' };
+    if (gift.redeemedAt) return { error: 'used' };
 
     const [subscription, grants] = await Promise.all([
       tx.subscription.findUnique({ where: { userId }, select: { plan: true, status: true } }),
@@ -110,6 +139,11 @@ export const redeemGiftInDB = ({ code, userId, now = new Date() }) =>
     return { grant };
   });
 
-/** The daily clean-up: gifts whose Checkout was never finished. -> `{ count }` */
-export const deleteUnpaidGiftsInDB = (olderThan) =>
-  prisma.giftCode.deleteMany({ where: { paidAt: null, createdAt: { lt: olderThan } } });
+/**
+ * The daily clean-up: gifts whose Checkout was never finished, or whose late payment didn't clear
+ * (one still on its way waits until `pendingBefore`: docs/API.md "Late payments"). -> `{ count }`
+ */
+export const deleteUnpaidGiftsInDB = (olderThan, pendingBefore = olderThan) =>
+  prisma.giftCode.deleteMany({
+    where: { paidAt: null, createdAt: { lt: olderThan }, OR: [{ paymentPendingAt: null }, { paymentPendingAt: { lt: pendingBefore } }] },
+  });

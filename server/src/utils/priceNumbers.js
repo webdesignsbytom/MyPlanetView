@@ -1,9 +1,9 @@
-// The numbers that show whether the prices are right (docs/JOBS.md job 21; 19 Dec 2026, the
+// The numbers that show whether the prices are right (docs/history/HISTORY.md job 21; 19 Dec 2026, the
 // user's wish: "Price numbers on the admin overview: members by plan, how free trials end, and
 // cancellations by month"; docs/API.md "Admin"). Pure: the queries are domain/admin.js
-// findPriceNumbers, the records services/billing/subscriptionRuns.js and trials.js. The mock's
-// copy is client/src/utils/admin/priceNumberRules.js (compared by a test).
+// findPriceNumbers, the records services/billing/subscriptionRuns.js and trials.js.
 import { PAID_PLAN_IDS } from './constants/plans.js';
+import { DAY_MS } from './time.js';
 
 /** Stripe's statuses for a subscription that has ended (a deleted one is `canceled`). */
 export const ENDED_STATUSES = Object.freeze(['canceled', 'unpaid', 'incomplete_expired']);
@@ -17,7 +17,6 @@ export const RECENT_TRIAL_DAYS = 30;
 export const LEAVING_AIM = 0.05;
 
 const INTERVALS = ['MONTH', 'YEAR'];
-const DAY_MS = 24 * 60 * 60 * 1000;
 const n = (row) => Number(row?._count?._all ?? row?.count ?? 0) || 0;
 const time = (value) => (value instanceof Date ? value.getTime() : value ? Date.parse(value) : NaN);
 
@@ -51,7 +50,8 @@ export function trialEndedAt(trial, now = new Date()) {
  * A subscription's own record (SubscriptionRun) after an event about it (`state`:
  * subscriptionStateFrom's; `run`: the record so far, or null): its plan and interval while it
  * lives (an ended one keeps the last), `paidAt` the first time it's `active` on a paid plan,
- * `endedAt` once it has ended (Stripe's `endedAt` when it says, else now; cleared should Stripe
+ * `chargedAt` the first time it's `active` at all (extra maps alone too: its first payment, which
+ * "Cancel and refund" gives back for 14 days, utils/planRefunds.js), `endedAt` once it has ended (Stripe's `endedAt` when it says, else now; cleared should Stripe
  * revive it). -> the fields to write, or null for an ending never seen alive (nothing to record)
  */
 export function runAfterEvent(run, state, { deleted = false, now = new Date(), endedAt = null } = {}) {
@@ -59,11 +59,13 @@ export function runAfterEvent(run, state, { deleted = false, now = new Date(), e
   if (!run && ended) return null;
   const plan = ended ? run.plan : state.plan;
   const interval = ended ? run.interval : state.interval ?? run?.interval ?? null;
-  const paysNow = !ended && state.status === 'active' && PAID_PLAN_IDS.includes(state.plan);
+  const active = !ended && state.status === 'active';
+  const paysNow = active && PAID_PLAN_IDS.includes(state.plan);
   return {
     plan,
     interval,
     paidAt: run?.paidAt ?? (paysNow ? now : null),
+    chargedAt: run?.chargedAt ?? (active ? now : null),
     endedAt: ended ? run.endedAt ?? endedAt ?? now : null,
   };
 }

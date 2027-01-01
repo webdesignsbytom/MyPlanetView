@@ -9,7 +9,7 @@ import {
   SAMPLE_REVIEW_SITE,
   memberSamplesOn,
 } from '@/dev/memberSamples';
-import { COMMUNITY_COUNT_MIN } from '@/dev/mock/community';
+import { COMMUNITY_COUNT_MIN } from '../../../../server/src/utils/communityCounts.js';
 import { memberWordsProblems } from '@/utils/members/membersSay';
 
 afterEach(() => localStorage.clear());

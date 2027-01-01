@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 // Icons
-import { FaBookOpen, FaCamera, FaLandmark, FaMapMarkedAlt, FaPen, FaPlay } from 'react-icons/fa';
+import { FaBookOpen, FaCamera, FaLandmark, FaMapMarkedAlt, FaPen, FaPlay, FaSuitcaseRolling } from 'react-icons/fa';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
 import useLandmarks from '@/hooks/useLandmarks';
@@ -56,7 +56,8 @@ import { NOTES_MAX } from '@/utils/map/visitNotes';
 import { closedForVisit, rememberFold } from '@/utils/layout/foldForVisit';
 import { STAMP_INK, STAMP_PILL } from '@/utils/layout/stampLook';
 import { countryOf } from '@/utils/map/ukNations';
-import { countryPagePath } from '@/utils/constants/routes';
+import { tripPath } from '@/utils/constants/routes';
+import { countryPagePath } from '@/utils/countries/countryPages';
 
 // A status's weight, to raise a nation to the UK's mark and never lower it
 const STATUS_RANK = { WANT_TO_GO: 1, VISITED: 2, LIVED: 3 };
@@ -90,13 +91,14 @@ const ALBUM_CLOSED_KEY = 'mpv:albumClosed';
 // on wide screens.
 // Moments: `mapId` (editors add them; `trips` are the map's own, `travellers` its people,
 // `onAddTraveller` adds a baby born here) and `onMomentsChanged` after a change (the
-// map's marks count them). `uploader` (the map page's upload settings, for editors who may
+// map's marks count them). `canEditTicks`: the map's owner, who alone changes a bucket list tick. `uploader` (the map page's upload settings, for editors who may
 // add photos; null for none) gives a moment's form its "Upload new photos" box. `onPlay(code)` plays the country's photos as a slideshow.
 // Travel offers (docs/API.md, "Travel offers"): a card every `adEvery` photos (the map's
 // `ads.every`; null for none), and the Travel Desk for this country, on every plan.
 // `nextTrip` is the map's soonest planned trip (its list summary): where it goes is worked
 // out only when a card or the desk needs it (fetched unless `canFetchTrips` is false, as
-// through a share link). `mapKey` names the map in each card slot's seed.
+// through a share link). `mapKey` names the map in each card slot's seed; `mapId` (above) is also
+// where our own cards for a part of the map go (utils/plans/houseCards.js).
 // "Print or download" (docs/API.md, "Downloads"): the country's photos as a zip, for the
 // map's editors (verified or not), never through a share link.
 // "Send a postcard" (docs/API.md "Postcards"; 26 Nov 2026): a card from this place by a link of
@@ -112,12 +114,13 @@ const ALBUM_CLOSED_KEY = 'mpv:albumClosed';
 // nations prompt.
 function CountryPanel({
   code,
-  // A landmark's card to open at once (a friends challenge's "Add a photo of these", docs/JOBS.md job 23)
+  // A landmark's card to open at once (a friends challenge's "Add a photo of these", docs/history/HISTORY.md job 23)
   openLandmarkId = null,
   visit,
   // The map's visit for any place (the UK's ticket on a map that splits it asks about the nations)
   visitOf = () => null,
   canEdit,
+  canEditTicks = false,
   locked = false,
   onSetVisit,
   onVisitMarked = null,
@@ -187,7 +190,8 @@ function CountryPanel({
   const countryCount = groups.groups?.countries.find((folder) => folder.countryCode === code)?.count ?? null;
   const cardsDue = Boolean(adEvery) && photos.photos.length >= adEvery;
   const plannedTrip = usePlannedTripPlace(nextTrip, { enabled: cardsDue || deskOpened, canFetch: canFetchTrips });
-  const offerSlots = useGalleryOffers({ every: adEvery, slotKey: `${mapKey}:${code}`, country: code, plannedTrip });
+  // Our own cards fill the gallery's box (docs/adverts/PLACEMENTS.md; 29 Dec 2026)
+  const offerSlots = useGalleryOffers({ every: adEvery, slotKey: `${mapKey}:${code}`, country: code, plannedTrip, mapId, fill: true });
   const deskCountries = useMemo(() => [parent ?? code], [parent, code]);
   // Its landmarks, for the round button that goes down to them (the list's own, kept for the visit)
   const hasLandmarks = useLandmarks(code).landmarks.length > 0;
@@ -251,6 +255,9 @@ function CountryPanel({
   const canPlay = !parent && Boolean(onPlay) && photos.photos.length > 0;
   const canAddPhotos = !parent && canEdit && Boolean(onAddPhotos);
   const canPlanTrip = canEdit && Boolean(onPlanTrip);
+  // The round suitcase to the trip planned here (25 Dec 2026, the user's wish), the soonest of
+  // several; never a group trip the viewer isn't on, which they can't open
+  const plannedHere = plannedTrips.find((trip) => trip.canOpen !== false) ?? null;
   // The note belongs to the visit, so an editor writes one once the country has a status
   const canNote = canEdit && Boolean(status);
   const notesOpen = canNote && notesOpenFor === code;
@@ -398,6 +405,22 @@ function CountryPanel({
         }
       : null,
     canPlanTrip ? { key: 'plan', node: <MapActionButton onClick={() => onPlanTrip(code)}>Plan a trip</MapActionButton> } : null,
+    plannedHere
+      ? {
+          key: 'planned',
+          icon: true,
+          node: (
+            <MapIconButton
+              quiet
+              label={`${plannedTrips.length > 1 ? 'Next planned trip' : 'Planned trip'}: ${plannedHere.title}`}
+              to={tripPath(plannedHere.id)}
+              data-planned-trip-button=''
+            >
+              <FaSuitcaseRolling aria-hidden='true' />
+            </MapIconButton>
+          ),
+        }
+      : null,
     canNote
       ? {
           key: 'note',
@@ -599,6 +622,7 @@ function CountryPanel({
           bodyId={`moments-body-${code}`}
           list={moments}
           canEdit={canEdit && Boolean(mapId)}
+          canEditTicks={canEditTicks}
           travellers={travellers}
           trips={trips}
           onOpenPhoto={onOpenPhoto}
@@ -664,9 +688,11 @@ function CountryPanel({
           error={photos.error}
           hasMore={Boolean(photos.nextCursor)}
           onLoadMore={photos.loadMore}
-          onOpen={(photo) => onOpenPhoto(photo, { filters: photoFilters })}
+          // The gallery's advert slots go with it: our advert between its photos in the viewer
+          onOpen={(photo) => onOpenPhoto(photo, { filters: photoFilters, adverts: offerSlots })}
           onMove={canEdit ? (photoId, afterId) => photos.movePhoto(photoId, afterId, 'country') : undefined}
           offerSlots={offerSlots}
+          slotKind='country'
           emptyText={`No photos from ${country.name} yet.`}
           plain
         />
@@ -681,8 +707,11 @@ function CountryPanel({
           equal columns that fill the row (18 Nov 2026, the user's wish), one to a row below,
           evenly spaced; the labels name no country. Their lettering a size smaller than the map's
           buttons, 15px (19 Dec 2026, the user's wish): each is a button in a span, the dialogs
-          they open beside it, so the rule reaches the buttons alone (data-ticket-more-buttons). */}
-      <div className='grid gap-2 lg:auto-cols-fr lg:grid-flow-col [&>span>button]:[--btn-size:0.9375rem]' data-ticket-more-buttons=''>
+          they open beside it, so the rule reaches the buttons alone (data-ticket-more-buttons).
+          Their two-line labels a little closer, 18px lines (25 Dec 2026, the user's wish), a
+          pixel more room above and below so a one-line button keeps its height. Gone when none of
+          them is there (a viewer, with no partner offers for the place). */}
+      <div className='grid gap-2 empty:hidden lg:auto-cols-fr lg:grid-flow-col [&>span>button]:[--btn-size:0.9375rem] [&>span>button]:[--btn-leading:1.125rem] [&>span>button]:[--btn-pad-y:0.4375rem]' data-ticket-more-buttons=''>
         {!parent && (canEdit || locked) && photoSource?.mapId && photos.photos.length ? (
           <PrintDownload inMapPanel fill scope={{ mapId: photoSource.mapId, country: code }} title={country.name} />
         ) : null}

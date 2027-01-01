@@ -1,7 +1,8 @@
 import React from 'react';
 // Utils
 import { countriesIndexMeta } from '@/utils/countries/countryMeta';
-import { countriesIndexSchema } from '@/utils/countries/countrySchema';
+import { travelIndexSchema } from '@/utils/countries/countrySchema';
+import { continentsOf } from '@/utils/countries/countryRoutes';
 import { CHECKED_MONTH_PAGES } from '@/utils/months/monthPages';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
@@ -12,20 +13,25 @@ import CountriesHero from '@/components/countries/CountriesHero';
 import CountriesGuideContents from '@/components/countries/CountriesGuideContents';
 import CountriesMonthKey from '@/components/countries/CountriesMonthKey';
 import CountriesQuestions from '@/components/countries/CountriesQuestions';
+import ContinentCards from '@/components/countries/ContinentCards';
 import CountryFinder from '@/components/countries/CountryFinder';
 import CountryStartMap from '@/components/countries/CountryStartMap';
 import MonthLinks from '@/components/months/MonthLinks';
 
 /**
- * /countries, the index of the country guides (public, pre-rendered, indexed). It exists
- * only when at least one guide is checked; `pages` are the guides this build has (the
- * checked ones; drafts too on the dev server, tagged), A–Z, with a search, the first letter and
- * when to go to find one (CountryFinder).
+ * /travel, the index of the country guides (public, pre-rendered, indexed; /countries, and its h1
+ * "Countries", until 26 Dec 2026, the user's wish: "the link in the nav is travel and the hero and
+ * url should say that as well"). It exists only when at least one guide is checked; `pages` are
+ * the guides this build has (the checked ones; drafts too on the dev server, tagged), A–Z, with a
+ * search, the first letter and when to go to find one (CountryFinder), whose finds alone are
+ * listed: the page shows the continents' cards instead (ContinentCards, each opening its page,
+ * /travel/<continent>; the same day, the user's wish: a visitor loads only the posters of the one
+ * or two continents they open, not every guide's).
  * In the site's new look since 19 Dec 2026 (the user's wish: "match the cool new style and
  * probably needs some more text info to help with seo"), as wide as About: About's top
  * (CountriesHero), then, three quarters of its width from lg, what a guide tells you, the finder,
- * the months, how to read them, the guides by continent, the questions about the guides, and the
- * closing banner back to the map (common/CallToAction's ticket). The words of its own are
+ * the months, how to read them and the guides it finds, the continents' cards, the questions about
+ * the guides, and the closing banner back to the map (common/CallToAction's ticket). The words of its own are
  * utils/countries/countriesIndexWords.js.
  */
 function CountriesIndexPage({ pages }) {
@@ -39,7 +45,7 @@ function CountriesIndexPage({ pages }) {
         title={meta.title}
         desc={meta.desc}
         indexing='index,follow'
-        structuredData={[countriesIndexSchema(pages, meta)]}
+        structuredData={[travelIndexSchema(continentsOf(pages).map(({ name, path }) => ({ name, path })), meta)]}
         canonicalPath={meta.path}
       />
 
@@ -51,6 +57,7 @@ function CountriesIndexPage({ pages }) {
               it finds (3 Dec 2026, the user's wish; one card since 19 Dec 2026) */}
           <CountryFinder
             pages={pages}
+            listAll={false}
             months={
               CHECKED_MONTH_PAGES.length ? (
                 <MonthLinks look='pill' lead='Where to go in each month: the countries at their best, from these guides.' />
@@ -59,6 +66,7 @@ function CountriesIndexPage({ pages }) {
           >
             <CountriesMonthKey />
           </CountryFinder>
+          <ContinentCards pages={pages} />
           <CountriesQuestions published={published} months={CHECKED_MONTH_PAGES.length > 0} />
           <CountryStartMap />
         </div>

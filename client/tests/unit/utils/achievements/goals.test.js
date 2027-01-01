@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  GOAL_KINDS,
   GOAL_KIND_OPTIONS,
   GOAL_LIST_MAX,
-  GOAL_REGIONS,
   GOAL_REGION_GROUPS,
   GOAL_TARGET_MAX,
   GOAL_TITLE_MAX,
@@ -25,18 +23,16 @@ import * as serverGoals from '../../../../../server/src/utils/goals.js';
 
 describe('the limits', () => {
   it('match the server’s', () => {
-    expect(GOAL_KINDS).toEqual(serverGoals.GOAL_KINDS);
     expect(GOALS_PER_MAP).toBe(serverGoals.GOALS_PER_MAP);
     expect(GOAL_TITLE_MAX).toBe(serverGoals.GOAL_TITLE_MAX);
     expect(GOAL_LIST_MAX).toBe(serverGoals.GOAL_LIST_MAX);
     expect({ ...GOAL_TARGET_MAX }).toEqual({ ...serverGoals.GOAL_TARGET_MAX });
-    expect(GOAL_REGIONS).toEqual(serverGoals.GOAL_REGIONS);
   });
 
   it('offers every kind on the form, and every region and continent in the picker', () => {
-    expect(GOAL_KIND_OPTIONS.map((option) => option.value).sort()).toEqual([...GOAL_KINDS].sort());
+    expect(GOAL_KIND_OPTIONS.map((option) => option.value).sort()).toEqual([...serverGoals.GOAL_KINDS].sort());
     const offered = GOAL_REGION_GROUPS.flatMap((group) => group.options.map((option) => option.value));
-    expect(offered.sort()).toEqual([...GOAL_REGIONS].sort());
+    expect(offered.sort()).toEqual([...serverGoals.GOAL_REGIONS].sort());
     expect(GOAL_REGION_GROUPS.map((group) => group.label)).toEqual(['Continents', 'Regions']);
   });
 });

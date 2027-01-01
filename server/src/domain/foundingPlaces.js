@@ -86,3 +86,14 @@ export const applyFoundingChangeInDB = ({ userId, facts, now = new Date() }) =>
  */
 export const deleteLapsedFoundingHoldsInDB = (before) =>
   prisma.foundingPlace.deleteMany({ where: { paidAt: null, OR: [{ holdUntil: null }, { holdUntil: { lt: before } }] } });
+
+/**
+ * A first payment refunded with "Cancel and refund" (docs/API.md "Refunds"): the place that
+ * subscription took goes back to the 250, paid or not, under the lock. Its later events find no
+ * place and change nothing (utils/foundingPlaces.js placeChangeFor). -> `{ count }`
+ */
+export const releaseRefundedFoundingPlaceInDB = ({ userId, subscriptionRef }) =>
+  prisma.$transaction(async (tx) => {
+    await lockPlaces(tx);
+    return tx.foundingPlace.deleteMany({ where: { userId, subscriptionRef } });
+  });

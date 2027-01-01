@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import TravellerPhotoDialog from '@/components/passport/TravellerPhotoDialog';
 import TravellerSignatureDialog from '@/components/passport/TravellerSignatureDialog';
-import { updateTravellerPassport } from '@/api/travelApi';
+import { updatePet, updateTravellerPassport } from '@/api/travelApi';
 import usePhotoPage from '@/hooks/usePhotoPage';
 import { preparePortrait, uploadPortrait } from '@/utils/passport/uploadPortrait';
 
-vi.mock('@/api/travelApi', () => ({ updateTravellerPassport: vi.fn() }));
+vi.mock('@/api/travelApi', () => ({ updatePet: vi.fn(), updateTravellerPassport: vi.fn() }));
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
 // The browser's drawing and the bucket aren't in jsdom: the upload's own test is uploadPortrait.test.js
 vi.mock('@/utils/passport/uploadPortrait', () => ({
@@ -55,9 +55,52 @@ describe('TravellerPhotoDialog', () => {
     render(<TravellerPhotoDialog mapId='map-1' traveller={traveller} {...handlers} />);
     return handlers;
   };
+  const openAlbum = (traveller) => {
+    const handlers = open(traveller);
+    fireEvent.click(button('Pick from the album'));
+    return handlers;
+  };
+
+  // 25 Dec 2026, the user's wish: it "should give me the option to upload a photo or pick from
+  // the album", not open with the photos loaded
+  it('opens on the two choices, loading none of the map’s photos', () => {
+    open();
+    expect(document.querySelector('[data-portrait-choose]')).toBeTruthy();
+    expect(screen.getByLabelText('Upload a photo of Charlie')).toBeTruthy();
+    expect(button('Pick from the album')).toBeTruthy();
+    expect(usePhotoPage).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-portrait-album]')).toBeNull();
+    expect(document.querySelector('[data-portrait-choice]')).toBeNull();
+  });
+
+  it('shows the album once it’s picked, and goes back to the choices', () => {
+    openAlbum();
+    expect(document.querySelector('[data-portrait-choose]')).toBeNull();
+    expect(document.activeElement.textContent).toBe('Choose one of the map’s photos');
+    fireEvent.click(button('Back'));
+    expect(document.querySelector('[data-portrait-choose]')).toBeTruthy();
+    expect(document.querySelector('[data-portrait-album]')).toBeNull();
+  });
+
+  it('goes back to the album from a photo picked there, without loading it again', () => {
+    // Counts the album's mounts: each would load its first page again
+    const mounts = vi.fn();
+    usePhotoPage.mockImplementation(() => {
+      React.useEffect(() => mounts(), []);
+      return { photos: PHOTOS, loading: false, error: null, nextCursor: null, loadMore: more };
+    });
+    openAlbum();
+    fireEvent.click(screen.getByText('First morning in Rome').closest('button'));
+    expect(document.querySelector('[data-portrait-album]').parentElement.hidden).toBe(true);
+    fireEvent.click(button('Choose another photo'));
+    expect(document.querySelector('[data-portrait-album]').parentElement.hidden).toBe(false);
+    expect(document.querySelector('[data-portrait-choice="p-rome"]')).toBeTruthy();
+    expect(mounts).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('[data-portrait-cropper]')).toBeNull();
+  });
 
   it('offers the map’s photos, never a video or a hidden one', () => {
-    open();
+    openAlbum();
     expect(document.querySelector('[role="dialog"]').textContent).toContain('Charlie’s passport photo');
     expect(usePhotoPage).toHaveBeenCalledWith({ mapId: 'map-1', display: true, limit: 60 });
     expect([...document.querySelectorAll('[data-portrait-choice]')].map((b) => b.getAttribute('data-portrait-choice'))).toEqual(['p-rome']);
@@ -67,14 +110,14 @@ describe('TravellerPhotoDialog', () => {
 
   // 21 Dec 2026, the user's wish: "The border for all photos is white"
   it('frames each of the map’s photos in white, never cream or red', () => {
-    open();
+    openAlbum();
     const tile = document.querySelector('[data-portrait-choice="p-rome"]').className;
     expect(tile.split(' ')).toEqual(expect.arrayContaining(['border-4', 'border-photo-white', 'bg-photo-white']));
     expect(tile).not.toMatch(/poster-cream|border-poster-red/);
   });
 
   it('places the chosen photo in the box by drag, the arrow keys and zoom, then saves it', async () => {
-    const { onSaved, onClose } = open();
+    const { onSaved, onClose } = openAlbum();
     fireEvent.click(screen.getByText('First morning in Rome').closest('button'));
     const cropper = document.querySelector('[data-portrait-cropper]');
     expect(cropper.querySelector('img').getAttribute('src')).toBe('/rome-d.jpg');
@@ -89,7 +132,7 @@ describe('TravellerPhotoDialog', () => {
   });
 
   it('moves the photo with a drag, as it follows the pointer', () => {
-    open();
+    openAlbum();
     fireEvent.click(screen.getByText('First morning in Rome').closest('button'));
     const cropper = document.querySelector('[data-portrait-cropper]');
     Object.defineProperty(cropper, 'clientWidth', { value: 100 });
@@ -142,7 +185,7 @@ describe('TravellerPhotoDialog', () => {
       const { onSaved, onClose } = open();
       expect(screen.getByLabelText('Upload a photo of Charlie')).toBeTruthy();
       expect(document.querySelector('[data-portrait-file]').getAttribute('accept')).toBe('image/jpeg,image/png,image/webp');
-      expect(screen.getByText('It’s kept for the passport alone, never added to the map’s photos.')).toBeTruthy();
+      expect(screen.getByText('An uploaded photo is kept for the passport alone, never added to the map’s photos.')).toBeTruthy();
       pick();
       const cropper = await waitFor(() => {
         const found = document.querySelector('[data-portrait-cropper]');
@@ -155,7 +198,7 @@ describe('TravellerPhotoDialog', () => {
       fireEvent.change(screen.getByLabelText('Zoom'), { target: { value: '1.5' } });
       fireEvent.click(button('Save the photo'));
       await waitFor(() => expect(onSaved).toHaveBeenCalledWith(SAVED));
-      expect(uploadPortrait).toHaveBeenCalledWith('map-1', 'trav-test', expect.objectContaining({ kind: 'file', contentType: 'image/webp' }));
+      expect(uploadPortrait).toHaveBeenCalledWith('map-1', 'trav-test', expect.objectContaining({ kind: 'file', contentType: 'image/webp' }), { pet: false });
       expect(updateTravellerPassport).toHaveBeenCalledWith('map-1', 'trav-test', {
         photo: { key: 'myplanetview/portraits/map-1/face-abc.webp', focusX: 0.5, focusY: 0.5, zoom: 1.5 },
       });
@@ -189,6 +232,41 @@ describe('TravellerPhotoDialog', () => {
       fireEvent.click(button('Choose another photo'));
       expect(document.querySelector('[data-portrait-choose]')).toBeTruthy();
       await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:picked'));
+    });
+  });
+
+  // 1 Jan 2027, the user's wish: "Add a pet to the passport", its photo as a traveller's
+  describe('a pet’s photo (`forPet`)', () => {
+    const REX = { id: 'pet-rex', name: 'Rex', animal: 'DOG', photo: null };
+    const SAVED_REX = { ...REX, photo: { source: 'MAP', photoId: 'p-rome', url: '/rome-d.jpg', focusX: 0.5, focusY: 0.5, zoom: 1 } };
+    const openPet = () => {
+      const handlers = { onSaved: vi.fn(), onClose: vi.fn() };
+      render(<TravellerPhotoDialog forPet mapId='map-1' traveller={REX} {...handlers} />);
+      return handlers;
+    };
+    beforeEach(() => updatePet.mockResolvedValue({ pet: SAVED_REX }));
+
+    it('saves one of the map’s photos through the pet’s own route, handing back the pet', async () => {
+      const { onSaved, onClose } = openPet();
+      expect(document.querySelector('[role="dialog"]').textContent).toContain('Rex’s passport photo');
+      fireEvent.click(button('Pick from the album'));
+      fireEvent.click(screen.getByText('First morning in Rome').closest('button'));
+      fireEvent.click(button('Save the photo'));
+      await waitFor(() => expect(onSaved).toHaveBeenCalledWith(SAVED_REX));
+      expect(updatePet).toHaveBeenCalledWith('map-1', 'pet-rex', { photo: { photoId: 'p-rome', focusX: 0.5, focusY: 0.5, zoom: 1 } });
+      expect(updateTravellerPassport).not.toHaveBeenCalled();
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it('uploads one for the pet alone, then saves it on the pet', async () => {
+      const { onSaved } = openPet();
+      fireEvent.change(document.querySelector('[data-portrait-file]'), { target: { files: [new File(['x'], 'rex.jpg', { type: 'image/jpeg' })] } });
+      await waitFor(() => expect(document.querySelector('[data-portrait-cropper]')).toBeTruthy());
+      fireEvent.click(button('Save the photo'));
+      await waitFor(() => expect(onSaved).toHaveBeenCalledWith(SAVED_REX));
+      expect(uploadPortrait).toHaveBeenCalledWith('map-1', 'pet-rex', expect.objectContaining({ kind: 'file' }), { pet: true });
+      expect(updatePet).toHaveBeenCalledWith('map-1', 'pet-rex', { photo: { key: 'myplanetview/portraits/map-1/face-abc.webp', focusX: 0.5, focusY: 0.5, zoom: 1 } });
+      expect(updateTravellerPassport).not.toHaveBeenCalled();
     });
   });
 });

@@ -22,10 +22,10 @@ const DAY = 24 * 60 * 60 * 1000;
 const at = (days) => new Date(NOW.getTime() + days * DAY);
 
 describe('the rules, as the server’s', () => {
-  it('has the same exports, every rule but the words', () => {
+  it('keeps only the server’s rules, besides the words', () => {
     const words = ['FOUNDING_NAME', 'FOUNDING_PROMISE', 'foundingMemberText', 'foundingOffered', 'foundingPrice', 'foundingPriceWords', 'hasFoundingPrice', 'placesLeftText'];
-    expect(Object.keys(client).filter((name) => !words.includes(name)).sort()).toEqual(Object.keys(server).sort());
-    for (const name of ['FOUNDING_CHECKOUT_MINUTES', 'FOUNDING_HOLD_SLACK_MINUTES', 'FOUNDING_RETRY_DAYS']) expect(client[name]).toBe(server[name]);
+    expect(Object.keys(server)).toEqual(expect.arrayContaining(Object.keys(client).filter((name) => !words.includes(name))));
+    for (const name of ['FOUNDING_CHECKOUT_MINUTES', 'FOUNDING_HOLD_SLACK_MINUTES', 'FOUNDING_COUNT_KEPT_SECONDS', 'FOUNDING_RETRY_DAYS']) expect(client[name]).toBe(server[name]);
   });
 
   const places = [
@@ -41,24 +41,8 @@ describe('the rules, as the server’s', () => {
       expect(client.placeCounts(place, NOW)).toBe(server.placeCounts(place, NOW));
       expect(client.foundingStanding(place, NOW)).toBe(server.foundingStanding(place, NOW));
       expect(client.placeIsLive(place, NOW)).toBe(server.placeIsLive(place, NOW));
-      for (const left of [0, 1, 400]) expect(client.foundingApplies(place, left, NOW)).toBe(server.foundingApplies(place, left, NOW));
     }
-    for (const taken of [0, 137, 249, 250, 260]) expect(client.placesLeft(taken)).toBe(server.placesLeft(taken));
-    expect(client.checkoutHoldUntil(NOW)).toEqual(server.checkoutHoldUntil(NOW));
     expect(client.checkoutExpiresAt(NOW)).toEqual(server.checkoutExpiresAt(NOW));
-  });
-
-  it('decides what a subscription’s news does to a place as the server does', () => {
-    const news = [
-      { founding: true, paid: false, periodEnd: at(30), ref: 'sub_1' },
-      { founding: true, paid: true, ref: 'sub_1' },
-      { founding: false, paid: true, ref: 'sub_1' },
-      { ended: true, ref: 'sub_1' },
-      { ended: true, ref: 'sub_2' },
-    ];
-    for (const place of places) {
-      for (const facts of news) expect(client.placeChangeFor(place, facts, NOW)).toEqual(server.placeChangeFor(place, facts, NOW));
-    }
   });
 });
 

@@ -11,7 +11,6 @@ import {
   drawBack,
   drawCover,
   drawFront,
-  drawModel,
   drawPostcard,
   blockLetterLines,
   frontFaceOf,
@@ -25,6 +24,7 @@ import {
 } from '@/utils/postcards/drawPostcard';
 import { POSTCARD_COLOURS } from '@/utils/constants/brandColours';
 import { POSTCARD_FRONT_FONTS, POSTCARD_MESSAGE_FONTS } from '@/utils/postcards/postcardRules';
+import { postcardStamp } from '@/utils/postcards/postcardStamp';
 import { FakePath2D, fakeContext, textsDrawn } from '../shareCard/fakeCanvas';
 
 const img = (w, h, name = 'img') => ({ naturalWidth: w, naturalHeight: h, name });
@@ -37,11 +37,10 @@ const ART = {
   poster: { url: '/p.webp', ratio: 2 / 3 },
   outline: OUTLINE,
   colour: '#ff6d6a',
-  stamp: 'model',
-  stampModel: { id: 'eiffel-tower', url: '/m.webp', aspect: 0.6 },
+  postage: postcardStamp('FR'),
   credit: 'Photo: A. B., CC BY-SA 4.0',
 };
-const IMAGES = { cover: img(1200, 800, 'cover'), poster: img(800, 1200, 'poster'), stampModel: img(192, 320, 'model') };
+const IMAGES = { cover: img(1200, 800, 'cover'), postage: img(520, 600, 'scene') };
 const CARD = { kind: 'COUNTRY', countryCode: 'FR', style: 'classic', message: 'Bonjour Gran!\nParis is lovely.', toName: 'Gran', fromName: 'Charlie', sentAt: '2026-11-26T10:00:00.000Z' };
 const drawnImages = (ctx) => ctx.calls.filter((c) => c.name === 'drawImage').map((c) => c.args[0]?.name);
 
@@ -143,19 +142,14 @@ describe('the pictures', () => {
     expect(ctx.drawImage.mock.calls[0].slice(1)).toEqual([100, 0, 200, 200, 0, 0, 100, 100]);
   });
 
-  it('stands a model on its ground, never wider than its room', () => {
-    const ctx = fakeContext();
-    expect(drawModel(ctx, img(100, 100), 2, { cx: 100, bottom: 200, height: 100, maxWidth: 100 })).toEqual({ x: 50, y: 150, w: 100, h: 50 });
-  });
-
-  it('loads the cover, the poster and the stamp’s model, an address once', async () => {
+  it('loads the cover and the stamp’s scene, drawn as a picture of its own', async () => {
     const load = vi.fn(async (src) => (src ? img(10, 10, src) : null));
     const images = await loadPostcardImages({ ...ART, cover: { url: '/p.webp', isPoster: true } }, load);
     expect(images.cover.name).toBe('/p.webp');
-    expect(images.poster).toBe(images.cover);
-    expect(images.stampModel.name).toBe('/m.webp');
+    expect(images.postage.name).toMatch(/^data:image\/svg\+xml;charset=utf-8,/);
+    expect(decodeURIComponent(images.postage.name)).toContain('<style>');
     expect(load).toHaveBeenCalledTimes(2);
-    expect(await loadPostcardImages({ ...ART, cover: null, stampModel: null, poster: null }, load)).toEqual({ cover: null, poster: null, stampModel: null });
+    expect(await loadPostcardImages({ ...ART, cover: null, postage: null }, load)).toEqual({ cover: null, postage: null });
   });
 
   it('gives no picture for no address', async () => {
@@ -308,13 +302,25 @@ describe('the front', () => {
 
 describe('the back', () => {
   it('writes the message, who it’s from and to, the stamp, the postmark and the site', () => {
+    const sheets = [];
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function () {
+      const sheet = fakeContext(this);
+      sheets.push(sheet);
+      return sheet;
+    });
     const ctx = fakeContext();
     drawBack(ctx, CARD, ART, IMAGES);
     const texts = textsDrawn(ctx);
     expect(texts).toEqual(expect.arrayContaining(['POST CARD', 'Bonjour Gran!', 'Paris is lovely.', 'Charlie', 'To:', 'Gran', '26 NOV', '2026', 'Photo: A. B., CC BY-SA 4.0  ·  myplanetview.me']));
-    // The stamp's model, and the place round the postmark a letter at a time
-    expect(drawnImages(ctx)).toEqual(['model']);
+    // The decorative stamp picked for the place (25 Dec 2026, the user: "replace any stamps on
+    // the site with these"): its scene on its sheet, the sheet on the card
+    expect(sheets).toHaveLength(1);
+    expect(drawnImages(sheets[0])).toEqual(['scene']);
+    expect(ctx.calls.some((c) => c.name === 'drawImage' && c.args[0] === sheets[0].canvas)).toBe(true);
+    expect(textsDrawn(sheets[0])).toContain(ART.postage.look.value);
+    // The place round the postmark a letter at a time
     expect(texts).toEqual(expect.arrayContaining(['F', 'R', 'A', 'N', 'C', 'E']));
+    vi.restoreAllMocks();
   });
 
   it('credits a landmark’s photo, and says “by air mail” on an airmail card', () => {
@@ -326,13 +332,18 @@ describe('the back', () => {
     expect(texts).not.toContain('Gran');
   });
 
-  it('puts the poster on the stamp when there’s no model, else the outline', () => {
-    const ctx = fakeContext();
-    drawBack(ctx, CARD, { ...ART, stampModel: null }, { ...IMAGES, stampModel: null });
-    expect(drawnImages(ctx)).toEqual(['poster']);
-    const bare = fakeContext();
-    drawBack(bare, CARD, { ...ART, stampModel: null }, { ...IMAGES, stampModel: null, poster: null });
-    expect(drawnImages(bare)).toEqual([]);
+  it('prints the stamp’s field and words when its scene’s picture couldn’t be had', () => {
+    const sheets = [];
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function () {
+      const sheet = fakeContext(this);
+      sheets.push(sheet);
+      return sheet;
+    });
+    drawBack(fakeContext(), CARD, ART, { ...IMAGES, postage: null });
+    expect(drawnImages(sheets[0])).toEqual([]);
+    expect(sheets[0].calls.some((c) => c.fillStyle === ART.postage.field)).toBe(true);
+    expect(textsDrawn(sheets[0])).toContain(ART.postage.look.value);
+    vi.restoreAllMocks();
   });
 });
 
@@ -347,8 +358,8 @@ describe('drawPostcard', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback, type) => callback(new Blob(['png'], { type })));
     const { front, back } = await drawPostcard(CARD, ART, IMAGES);
     expect([front.width, front.height, back.width, back.height]).toEqual([POSTCARD_WIDTH, POSTCARD_HEIGHT, POSTCARD_WIDTH, POSTCARD_HEIGHT]);
-    // The front, the back, and the big letters' faces and their mask
-    expect(contexts).toHaveLength(4);
+    // The front, the back, the big letters' faces and their mask, and the stamp's sheet
+    expect(contexts).toHaveLength(5);
     expect(contexts.filter((ctx) => textsDrawn(ctx).includes('POST CARD'))).toHaveLength(1);
     const blob = await canvasPng(front);
     expect(blob.type).toBe('image/png');

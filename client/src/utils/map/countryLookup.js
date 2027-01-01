@@ -1,5 +1,4 @@
-// The photo scan from a folder (job 17: utils/scan/) and mock mode, in the browser (out of
-// dev/mock since 10 Dec 2026). Which country a GPS position is in, worked out as the server does
+// The photo scan from a folder (job 17: utils/scan/), in the browser. Which country a GPS position is in, worked out as the server does
 // (server/src/utils/countryLookup.js): a geographic pole by latitude alone, then circles
 // for the micro-states and the islands the map doesn't draw, then project onto the map
 // and point-in-polygon against the map's own shapes (Antarctica's too), the smallest
@@ -11,9 +10,10 @@
 import { projectToMap } from '@/utils/map/projection';
 import { poleAt } from '@/utils/map/specialPlaces';
 import { regionParent } from '@/utils/map/regionPlaces';
+import { distanceMeters } from '@/utils/functions/distance';
+import { clamp } from '@/utils/functions/numbers';
 
 export const COASTLINE_TOLERANCE = 6;
-const EARTH_RADIUS_M = 6371000;
 
 // Countries too small to have a shape, and islands the map doesn't draw (Bioko, and Greek
 // islands off Turkey too small for Natural Earth's 1:50m data)
@@ -37,14 +37,6 @@ const UNDRAWN_ISLANDS = [
   { code: 'GR', latitude: 37.46, longitude: 26.97, radiusM: 3500 },
   { code: 'GR', latitude: 37.293, longitude: 27.088, radiusM: 1500 },
 ];
-
-const toRadians = (d) => (d * Math.PI) / 180;
-function haversineMeters(lat1, lng1, lat2, lng2) {
-  const dLat = toRadians(lat2 - lat1);
-  const dLng = toRadians(lng2 - lng1);
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(a)));
-}
 
 // SVG path data (M, L, H, V and Z, absolute or relative) -> polygons, points to 0.1
 function parsePath(d) {
@@ -147,7 +139,7 @@ const distanceToSegment = (px, py, [ax, ay], [bx, by]) => {
   const dx = bx - ax;
   const dy = by - ay;
   const lengthSq = dx * dx + dy * dy;
-  const t = lengthSq ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSq)) : 0;
+  const t = lengthSq ? clamp(((px - ax) * dx + (py - ay) * dy) / lengthSq, 0, 1) : 0;
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 };
 
@@ -204,22 +196,6 @@ function countryAtMapPoint(countries, x, y) {
   return nearest?.code ?? null;
 }
 
-/**
- * How far (in map units) a real position is from a country's shapes: 0 inside, null when
- * that country has no shape (as the server's distanceToCountry; a moment's pin leeway).
- */
-export async function distanceToCountry(code, latitude, longitude) {
-  const point = projectToMap(latitude, longitude);
-  const country = (await loadIndex()).find((c) => c.code === code);
-  if (!country || !point) return null;
-  let best = Infinity;
-  for (const polygon of country.polygons) {
-    if (pointInPolygon(polygon.points, point.x, point.y)) return 0;
-    best = Math.min(best, distanceToPolygon(polygon.points, point.x, point.y));
-  }
-  return best;
-}
-
 /** Country (or special place) code for a real position, or null (open sea). */
 export async function countryAtPosition(latitude, longitude) {
   const point = projectToMap(latitude, longitude);
@@ -229,7 +205,7 @@ export async function countryAtPosition(latitude, longitude) {
   const countries = await loadIndex();
   const shaped = new Set(countries.map((c) => c.code));
   const small = [...DECIDED_PLACES, ...SMALL_COUNTRIES.filter((c) => !shaped.has(c.code)), ...UNDRAWN_ISLANDS].find(
-    (c) => haversineMeters(latitude, longitude, c.latitude, c.longitude) <= c.radiusM,
+    (c) => distanceMeters(latitude, longitude, c.latitude, c.longitude) <= c.radiusM,
   );
   return small?.code ?? countryAtMapPoint(countries, point.x, point.y);
 }

@@ -64,6 +64,23 @@ describe('ShopPreview', () => {
     expect(canvas.className).not.toContain('h-auto');
   });
 
+  // 31 Dec 2026, the user: "can you remove the white squares behind the products in the shop adverts?"
+  it('with `cutout`, draws on the photo with nothing round the product, on nothing', async () => {
+    const { unmount } = show({ source: null, cutout: '/cutout-poster.webp' });
+    expect(screen.getByAltText('Your photo on the poster').getAttribute('src')).toBe('/cutout-poster.webp');
+    unmount();
+    show({ cutout: '/cutout-poster.webp' });
+    await waitFor(() => expect(document.querySelector('[data-shop-preview]').getAttribute('data-shop-preview')).toBe('drawn'));
+    expect(productPicture).toHaveBeenCalledWith('/cutout-poster.webp');
+    expect(drawProductPreview).toHaveBeenCalledWith(expect.anything(), expect.anything(), SHOP_PICTURES.poster, expect.anything(), { clear: true });
+  });
+
+  it('without one, draws on Printful\'s photo on the shop\'s paper', async () => {
+    show();
+    await waitFor(() => expect(drawProductPreview).toHaveBeenCalled());
+    expect(drawProductPreview).toHaveBeenCalledWith(expect.anything(), expect.anything(), SHOP_PICTURES.poster, expect.anything(), { clear: false });
+  });
+
   it('keeps its own height without `fill`', () => {
     show();
     const canvas = document.querySelector('canvas[data-shop-preview]');

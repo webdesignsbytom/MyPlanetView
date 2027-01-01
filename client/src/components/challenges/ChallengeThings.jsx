@@ -8,7 +8,7 @@ import { mapPath } from '@/utils/constants/routes';
 import Button from '@/components/common/Button';
 
 /**
- * A list challenge's things to do (docs/JOBS.md job 23): each with whether you've done it and how
+ * A list challenge's things to do (docs/history/HISTORY.md job 23): each with whether you've done it and how
  * many in it have, and for one you haven't, "Tick it off" (`onTick(thing)`, a photo as proof).
  * One of Life's One Shots ticks itself when ticked on your map with a photo: its link opens it
  * there. `canTick`: the challenge takes results now and your map counts.

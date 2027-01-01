@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { modelById, modelForLandmark, modelsForPlace } from '@/utils/map/celebrationModels';
 import { LANDMARK_MODELS } from '@/utils/map/landmarkModels';
-import { LANDMARKS } from '@/dev/mock/data/landmarks';
+import { LANDMARKS } from '../../seedLandmarks.js';
 
 describe('modelForLandmark', () => {
   it('finds a landmark’s model by its Wikidata item', () => {

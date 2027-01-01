@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 // Icons
-import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
+import { IoChevronBack, IoChevronForward, IoDownloadOutline } from 'react-icons/io5';
 // Components
 import Button from '@/components/common/Button';
+import InlineAlert from '@/components/common/InlineAlert';
+import LoadingSpinner from '@/components/utils/LoadingSpinner';
 
 // How a page turns, as the passport's do: not at all with reduced motion; a slide on phones (and
 // touch screens); else a page turning over on its left edge, as a book's
@@ -28,12 +30,17 @@ const TURN_KEYS = { ArrowLeft: -1, ArrowRight: 1 };
  * `index` the page open; `onIndex(i)` turns to another, `onBack()` goes back to the cards. The
  * arrow keys turn the pages too. While a page turns, the page left is drawn too, hidden from
  * screen readers, turning away (next) or under the one turning in (previous). Opened, it's
- * scrolled to and focused; a page turned from the foot scrolls back to the top.
+ * scrolled to and focused; a page turned from the foot scrolls back to the top. "Download page"
+ * saves the page open as a picture (utils/scrapbook/pageImage.js; 25 Dec 2026, the user's wish).
  */
 function ScrapbookViewer({ pages, index, onIndex, onBack, renderPage }) {
   const statusId = useId();
   const sectionRef = useRef(null);
+  const pageRef = useRef(null);
   const timer = useRef(0);
+  // The page being drawn as a picture (its id), and the page whose picture failed
+  const [saving, setSaving] = useState(null);
+  const [failed, setFailed] = useState(null);
   // While a page turns: { from (the page left), dir ('next' | 'previous'), style, key }
   const [turn, setTurn] = useState(null);
   const page = pages[index];
@@ -76,6 +83,21 @@ function ScrapbookViewer({ pages, index, onIndex, onBack, renderPage }) {
   if (!page) return null;
   const left = turn ? turn.from : null;
 
+  const download = async () => {
+    const sheet = pageRef.current?.firstElementChild;
+    if (!sheet || saving) return;
+    setSaving(page.id);
+    setFailed(null);
+    try {
+      const { downloadPageImage } = await import('@/utils/scrapbook/pageImage');
+      await downloadPageImage(sheet, page.name);
+    } catch {
+      setFailed(page.id);
+    } finally {
+      setSaving(null);
+    }
+  };
+
   const previous = (
     <Button quiet onClick={() => go(index - 1)} disabled={index === 0}>
       <IoChevronBack aria-hidden='true' />
@@ -92,10 +114,17 @@ function ScrapbookViewer({ pages, index, onIndex, onBack, renderPage }) {
   return (
     <section ref={sectionRef} tabIndex={-1} aria-labelledby={statusId} className='scrap-viewer grid gap-6 focus:outline-none' data-scrapbook-viewer=''>
       <div className='grid gap-3'>
-        <Button quiet onClick={onBack} className='justify-self-start'>
-          <IoChevronBack aria-hidden='true' />
-          Back to all pages
-        </Button>
+        <div className='grid grid-cols-[auto_auto] items-center justify-between gap-3'>
+          <Button quiet onClick={onBack}>
+            <IoChevronBack aria-hidden='true' />
+            Back to all pages
+          </Button>
+          <Button quiet onClick={download} busy={Boolean(saving)}>
+            {saving ? <LoadingSpinner xs /> : <IoDownloadOutline aria-hidden='true' />}
+            Download page
+          </Button>
+        </div>
+        {failed === page.id ? <InlineAlert>The picture of this page couldn’t be made. Try again.</InlineAlert> : null}
         <nav aria-label='Scrapbook pages' className='scrap-viewer-bar grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 py-3 sm:px-4'>
           {previous}
           <p id={statusId} role='status' className='scrap-viewer-at text-center text-sm' data-scrapbook-at={index + 1}>
@@ -108,7 +137,7 @@ function ScrapbookViewer({ pages, index, onIndex, onBack, renderPage }) {
 
       <div className='scrap-book scrap-turn-stage' data-turn={turn?.style} data-dir={turn?.dir}>
         {/* The page open: the sheet turning in (previous), else what the turning sheet uncovers */}
-        <div key={page.id} className='scrap-turn-page' data-role={turn?.dir === 'previous' ? 'sheet' : 'under'}>
+        <div key={page.id} ref={pageRef} className='scrap-turn-page' data-role={turn?.dir === 'previous' ? 'sheet' : 'under'}>
           {renderPage(page)}
         </div>
         {left ? (

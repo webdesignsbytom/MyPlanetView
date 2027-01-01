@@ -33,6 +33,7 @@ import PassportLoading from '@/components/passport/PassportLoading';
 import PassportBook from '@/components/passport/PassportBook';
 import PassportCoverPicker from '@/components/passport/PassportCoverPicker';
 import PassportDetailsCard from '@/components/passport/PassportDetailsCard';
+import PassportPetsCard from '@/components/passport/PassportPetsCard';
 import PassportMapPicker from '@/components/passport/PassportMapPicker';
 import PassportHero from '@/components/passport/PassportHero';
 import { BinocularsIcon, MapIcon } from '@/components/bucketList/bucketIcons';
@@ -71,6 +72,10 @@ const TravellerSignatureDialog = lazy(() => import('@/components/passport/Travel
  * remembered as the last map, on a map's own address to that map's passport. Never through a
  * share link. Whichever map's passport opens is remembered as the last map (16 Dec 2026, the
  * user's wish: one map site wide), so /map and the other pages open it too.
+ * The map's pets (1 Jan 2027, the user's wish: "Add a pet to the passport") have pages of their
+ * own after the travellers' (PassportPetPage), and the map's editors add, change and take them
+ * off under the book (PassportPetsCard), each pet's photo in the travellers' photo dialog; never
+ * through a share link, and an unverified address is told why it can't yet.
  */
 function PassportPage() {
   const { mapId: routeMapId, code } = useParams();
@@ -107,7 +112,7 @@ function PassportPage() {
   const [passport, setPassport] = useState(null);
   const [error, setError] = useState(null);
   const [photoId, setPhotoId] = useState(null);
-  // A traveller's photo or signature being changed: { kind: 'photo'|'signature', traveller }
+  // A traveller's photo or signature being changed, or a pet's photo: { kind: 'photo'|'signature'|'petPhoto', traveller }
   const [editing, setEditing] = useState(null);
   const mustVerifyEmail = useMustVerifyEmail();
   const [cover, setCover] = useState({ busy: false, error: '' });
@@ -156,6 +161,11 @@ function PassportPage() {
         : null,
     [canEditTravellers, mustVerifyEmail],
   );
+  // A pet's photo from its page in the book, as a traveller's (1 Jan 2027)
+  const petEdit = useMemo(
+    () => (canEditTravellers ? { onEditPhoto: (pet) => setEditing({ kind: 'petPhoto', traveller: pet }), locked: mustVerifyEmail } : null),
+    [canEditTravellers, mustVerifyEmail],
+  );
   // The cover's colour or lettering (`field`: passportColour, passportLettering): on the book at
   // once, saved on the map, put back if it can't be
   const chooseCover = useCallback(
@@ -180,6 +190,12 @@ function PassportPage() {
     const merge = (list) => list.map((t) => (t.id === saved.id ? { ...t, ...saved } : t));
     setPassport((current) => (current ? { ...current, travellers: merge(current.travellers) } : current));
   }, []);
+  // The pets as saved (the pets card's list, or one pet's new photo), in the book at once
+  const petsChanged = useCallback((pets) => setPassport((current) => (current ? { ...current, pets } : current)), []);
+  const petSaved = useCallback(
+    (saved) => setPassport((current) => (current ? { ...current, pets: (current.pets ?? []).map((p) => (p.id === saved.id ? saved : p)) } : current)),
+    [],
+  );
   // The details card's saves: in the book at once; a new birthplace, the passport read again
   const detailsSaved = useCallback(
     (saved, { birthplaceChanged }) => {
@@ -221,8 +237,14 @@ function PassportPage() {
           {shareCode ? null : <PassportMapPicker maps={maps} mapId={mapId} onChoose={chooseMap} />}
           {/* The bucket list's navy pills (19 Dec 2026, the user's wish: "replace these buttons
               with buttons like on the bucketlist page"): the whole width on a phone, side by side
-              from sm */}
-          <div className='grid w-full gap-3 sm:w-auto sm:grid-flow-col sm:auto-cols-max' data-passport-links=''>
+              where the two fit across the words (44rem), one over the other beside the prints from
+              lg, where the words' column is narrower than the pair, and side by side again from 2xl
+              (25 Dec 2026: "Scrapbook: every landmark seen" pushed the pair, and the title's box
+              with it, over the prints) */}
+          <div
+            className='grid w-full gap-3 sm:w-auto min-[44rem]:grid-flow-col min-[44rem]:auto-cols-max lg:grid-flow-row 2xl:grid-flow-col'
+            data-passport-links=''
+          >
             <Link to={backTo} data-back-to-map='' className={NAVY_PILL}>
               <MapIcon className={NAVY_PILL_ICON} />
               Back to the map
@@ -252,7 +274,13 @@ function PassportPage() {
               wish: as the photo album's, not a card with a spinner) */}
           {!passport && !shownError ? <PassportLoading /> : null}
           {passport ? (
-            <PassportBook passport={passport} onOpenPhoto={openPhoto} openAt={typeof openAt === 'string' ? openAt : null} travellerEdit={travellerEdit} />
+            <PassportBook
+              passport={passport}
+              onOpenPhoto={openPhoto}
+              openAt={typeof openAt === 'string' ? openAt : null}
+              travellerEdit={travellerEdit}
+              petEdit={petEdit}
+            />
           ) : null}
           {passport && canEditTravellers ? (
             <PassportDetailsCard
@@ -263,6 +291,17 @@ function PassportPage() {
               onSaved={detailsSaved}
               onEditPhoto={travellerEdit?.onEditPhoto ?? null}
               onEditSignature={travellerEdit?.onEditSignature ?? null}
+            />
+          ) : null}
+          {passport && canEditTravellers ? (
+            <PassportPetsCard
+              // Its own key beside the details card's: afresh for another map
+              key={`pets-${passport.map.id}`}
+              mapId={passport.map.id}
+              pets={passport.pets ?? []}
+              locked={mustVerifyEmail}
+              onChanged={petsChanged}
+              onEditPhoto={petEdit?.onEditPhoto ?? null}
             />
           ) : null}
           {/* Its own card, in the boarding pass's look (19 Dec 2026) */}
@@ -289,6 +328,8 @@ function PassportPage() {
         <Suspense fallback={null}>
           {editing.kind === 'photo' ? (
             <TravellerPhotoDialog mapId={passport.map.id} traveller={editing.traveller} onSaved={travellerSaved} onClose={() => setEditing(null)} />
+          ) : editing.kind === 'petPhoto' ? (
+            <TravellerPhotoDialog forPet mapId={passport.map.id} traveller={editing.traveller} onSaved={petSaved} onClose={() => setEditing(null)} />
           ) : (
             <TravellerSignatureDialog mapId={passport.map.id} traveller={editing.traveller} onSaved={travellerSaved} onClose={() => setEditing(null)} />
           )}

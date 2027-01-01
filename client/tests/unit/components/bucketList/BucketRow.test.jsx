@@ -38,8 +38,8 @@ describe('BucketRow', () => {
     expect(perforation.className).toContain('border-dashed');
     expect(perforation.className).toContain('hidden');
     expect(perforation.className).toContain('sm:block');
-    expect(stub.querySelectorAll('.atlas-leather')).toHaveLength(2);
-    for (const notch of stub.querySelectorAll('.atlas-leather')) expect(notch.className).toContain('hidden sm:block');
+    expect(stub.querySelectorAll('.atlas-navy')).toHaveLength(2);
+    for (const notch of stub.querySelectorAll('.atlas-navy')) expect(notch.className).toContain('hidden sm:block');
     const picture = container.querySelector('[data-bucket-picture]');
     expect(picture.className).toContain('bucket-row-picture');
     expect(picture.className).toContain('-rotate-2');
@@ -63,7 +63,7 @@ describe('BucketRow', () => {
     expect(tear.className).toBe('contents sm:hidden');
     const line = tear.querySelector('[data-bucket-tear-line]');
     for (const part of ['absolute', 'border-t-2', 'border-dashed', '-left-5', '-right-4']) expect(line.className).toContain(part);
-    const notches = tear.querySelectorAll('.atlas-leather');
+    const notches = tear.querySelectorAll('.atlas-navy');
     expect(notches).toHaveLength(2);
     expect(notches[0].className).toContain('-left-');
     expect(notches[1].className).toContain('-right-');

@@ -1,18 +1,19 @@
 // @vitest-environment node
 // Free trials (src/utils/plans/trials.js; docs/API.md "Free trials"; 7 Dec 2026, the user's
 // wishes, and a trial takes a card): the rules are the server's (server/src/utils/trials.js),
-// copied for the mock and the pages, so they're compared case by case; then the site's words.
+// copied for the pages, so they're compared case by case; then the site's words.
 import { describe, expect, it } from 'vitest';
+import * as serverCards from '../../../../../server/src/utils/trialCards.js';
 import * as server from '../../../../../server/src/utils/trials.js';
 import {
   TRIAL_DAYS,
   TRIAL_NOTICE_DAYS,
   TRIAL_PROMISE,
+  TRIAL_REFUSAL_SHOWN_HOURS,
+  TRIAL_REFUSED_TEXT,
   daysLeftWords,
-  runningTrial,
-  trialChoices,
+  hasPaidForPlan,
   trialDaysLeft,
-  trialEndsAt,
   trialNoteText,
   trialNoticeDue,
   trialPriceText,
@@ -28,58 +29,44 @@ const NOW = new Date('2026-12-07T08:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
 const inDays = (days) => new Date(NOW.getTime() + days * DAY);
 
+// One free trial per card (26 Dec 2026): the pages' notice, as the server's utils/trialCards.js
+describe('a refused trial’s notice, as the server’s', () => {
+  it('the same window', () => {
+    expect(TRIAL_REFUSAL_SHOWN_HOURS).toBe(serverCards.TRIAL_REFUSAL_SHOWN_HOURS);
+  });
+
+  it('says nothing was charged and that each card has one free trial', () => {
+    expect(TRIAL_REFUSED_TEXT).toMatch(/wasn’t started and nothing was charged/);
+    expect(TRIAL_REFUSED_TEXT).toMatch(/Each card has one free trial/);
+  });
+});
+
 describe('the rules, as the server’s', () => {
   it('the same constants', () => {
     expect(TRIAL_DAYS).toBe(server.TRIAL_DAYS);
     expect(TRIAL_NOTICE_DAYS).toEqual(server.TRIAL_NOTICE_DAYS);
-    expect(trialEndsAt(NOW)).toEqual(server.trialEndsAt(NOW));
   });
 
-  it('trialChoices: Economy two, Business one, First Class none; never one tried, or one paid for', () => {
+  it('hasPaidForPlan', () => {
     const cases = [
       {},
-      { plan: 'FREE' },
-      { plan: 'REGULAR' },
-      { plan: 'PREMIUM' },
-      { plan: 'FREE', triedPlans: ['REGULAR'] },
-      { plan: 'FREE', triedPlans: ['REGULAR', 'PREMIUM'] },
-      { plan: 'REGULAR', triedPlans: ['PREMIUM'] },
-      { plan: 'FREE', subscriptionPlan: 'REGULAR' },
-      { plan: 'FREE', subscriptionPlan: 'PREMIUM' },
-      { plan: 'FREE', subscriptionPlan: 'FREE' },
-      { plan: 'REGULAR', subscriptionPlan: 'REGULAR' },
+      { paidRun: true },
+      { subscription: { plan: 'REGULAR', status: 'active' } },
+      { subscription: { plan: 'PREMIUM', status: 'past_due' } },
+      { subscription: { plan: 'REGULAR', status: 'trialing' } },
+      { subscription: { plan: 'FREE', status: 'active' } },
+      { subscription: { plan: 'REGULAR', status: 'canceled' } },
+      { paidRun: false, subscription: null },
     ];
-    for (const input of cases) expect(trialChoices(input), JSON.stringify(input)).toEqual(server.trialChoices(input));
-    expect(trialChoices({ plan: 'FREE' })).toEqual(['REGULAR', 'PREMIUM']);
-    expect(trialChoices({ plan: 'REGULAR' })).toEqual(['PREMIUM']);
-    expect(trialChoices({ plan: 'PREMIUM' })).toEqual([]);
+    for (const input of cases) expect(hasPaidForPlan(input), JSON.stringify(input)).toBe(server.hasPaidForPlan(input));
+    expect(hasPaidForPlan({ subscription: { plan: 'REGULAR', status: 'active' } })).toBe(true);
+    expect(hasPaidForPlan({ subscription: { plan: 'REGULAR', status: 'trialing' } })).toBe(false);
   });
 
   it('trialDaysLeft', () => {
     for (const at of [inDays(12), inDays(0.1), inDays(-1), inDays(30), NOW]) {
       expect(trialDaysLeft(at, NOW)).toBe(server.trialDaysLeft(at, NOW));
     }
-  });
-
-  it('the trial running is the subscription in its trial, until the first payment', () => {
-    const sub = (fields) => ({ plan: 'PREMIUM', status: 'trialing', interval: 'MONTH', cancelAtPeriodEnd: false, currentPeriodEnd: inDays(20), ...fields });
-    const cases = [
-      null,
-      sub(),
-      sub({ interval: 'YEAR' }),
-      sub({ cancelAtPeriodEnd: true }),
-      sub({ status: 'active' }),
-      sub({ status: 'past_due' }),
-      sub({ plan: 'FREE' }),
-      sub({ currentPeriodEnd: inDays(-1) }),
-      sub({ currentPeriodEnd: null }),
-      sub({ interval: undefined }),
-      sub({ currentPeriodEnd: inDays(20).toISOString() }),
-    ];
-    for (const input of cases) expect(runningTrial(input, NOW), JSON.stringify(input)).toEqual(server.runningTrial(input, NOW));
-    expect(runningTrial(sub(), NOW)).toEqual({ plan: 'PREMIUM', endsAt: inDays(20), interval: 'MONTH', cancelling: false });
-    expect(runningTrial(sub({ cancelAtPeriodEnd: true }), NOW).cancelling).toBe(true);
-    expect(runningTrial(sub({ status: 'active' }), NOW)).toBeNull();
   });
 
   it('trialNoticeDue', () => {
@@ -92,7 +79,15 @@ describe('the rules, as the server’s', () => {
   it('the price the trial’s end charges', () => {
     for (const plan of ['REGULAR', 'PREMIUM', 'FREE']) {
       for (const interval of ['MONTH', 'YEAR', undefined]) {
-        for (const founding of [false, true]) expect(trialPriceText(plan, interval, founding)).toBe(server.trialPriceText(plan, interval, founding));
+        for (const founding of [false, true]) {
+          expect(trialPriceText(plan, interval, founding)).toBe(server.trialPriceText(plan, interval, founding));
+          // A special offer's price (31 Dec 2026, the bug hunt), in any currency
+          for (const percentOff of [null, 0, 25]) {
+            for (const currency of ['GBP', 'EUR']) {
+              expect(trialPriceText(plan, interval, founding, currency, percentOff)).toBe(server.trialPriceText(plan, interval, founding, currency, percentOff));
+            }
+          }
+        }
       }
     }
     expect(trialPriceText('REGULAR')).toBe('£5.99 a month');
@@ -100,6 +95,7 @@ describe('the rules, as the server’s', () => {
     // The founding members' price (docs/API.md "Founding members' price")
     expect(trialPriceText('REGULAR', 'MONTH', true)).toBe('£4.49 a month');
     expect(trialPriceText('PREMIUM', 'YEAR', true)).toBe('£47.99 a year');
+    expect(trialPriceText('PREMIUM', 'MONTH', false, 'GBP', 25)).toBe('£5.99 a month');
   });
 });
 
@@ -120,6 +116,9 @@ describe('the words', () => {
     expect(trialThenText({ ...gbp, plan: 'REGULAR', interval: 'YEAR' })).toBe('Then £47.99 a year from 6 Jan 2027.');
     expect(trialThenText({ ...gbp, plan: 'REGULAR', interval: 'MONTH', cancelling: true })).toBe('It ends on 6 Jan 2027, and nothing will be charged.');
     expect(trialThenText({ ...gbp, plan: 'PREMIUM', interval: 'MONTH', founding: true })).toBe('Then £5.99 a month from 6 Jan 2027, your founding member’s price.');
+    // A special offer its subscription took (31 Dec 2026, the bug hunt: it gave the usual price)
+    expect(trialThenText({ ...gbp, plan: 'PREMIUM', interval: 'MONTH', percentOff: 25 })).toBe('Then £5.99 a month from 6 Jan 2027, your special offer’s price.');
+    expect(trialThenText({ ...gbp, plan: 'PREMIUM', interval: 'MONTH', founding: true, percentOff: 25 })).toBe('Then £5.99 a month from 6 Jan 2027, your founding member’s price.');
     // In the trial’s own currency (docs/API.md "Prices in your currency"), US dollars when it names none
     expect(trialThenText({ endsAt, plan: 'PREMIUM', interval: 'MONTH', currency: 'EUR' })).toBe('Then €8.99 a month from 6 Jan 2027.');
     expect(trialThenText({ endsAt, plan: 'PREMIUM', interval: 'MONTH' })).toBe('Then $9.99 a month from 6 Jan 2027.');

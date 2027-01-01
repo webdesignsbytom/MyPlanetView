@@ -1,4 +1,4 @@
-// What a friends challenge's board needs from its people's maps (docs/JOBS.md job 23): each
+// What a friends challenge's board needs from its people's maps (docs/history/HISTORY.md job 23): each
 // table the measure needs, read once for every map on the board (`"mapId" IN (…)`), never once
 // per person, so a board of 50 takes a few queries. Maps in the bin count nothing. The rules
 // that turn the rows into items are utils/challengeCounts.js.

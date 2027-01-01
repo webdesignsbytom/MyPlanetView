@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import OneShotsPanel, { LIST_BUTTONS_QUERY } from '@/components/oneShots/OneShotsPanel';
 import { withProviders } from '../map/helpers';
 import usePhotoPage from '@/hooks/usePhotoPage';
+import useTravelDeskShown from '@/hooks/useTravelDeskShown';
 
 // The photos' credits are their own chunk: none here, so the items show their binoculars
 // (`creditsLoading` says they're still on their way, as the panel's loading page test needs)
@@ -14,6 +15,8 @@ vi.mock('@/hooks/useOneShotPhotos', () => ({
 }));
 // The map's photos to choose from, and an uploader that saves one photo when pressed
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
+// The Travel Desk shows only with partner offers for the place: here there are some, but where a test says not
+vi.mock('@/hooks/useTravelDeskShown', () => ({ default: vi.fn(() => true) }));
 vi.mock('@/components/photos/PhotoUploader', () => ({
   default: ({ onUploaded, countryCode, dropOnly, photosOnly, maxFiles, previews }) => (
     <button
@@ -166,7 +169,7 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     // The site's own dropdown (the same day, the user's wish: a burgundy pill "looks terrible")
     expect(picker.className.trim()).toBe('app-select');
     expect(picker.value).toBe('WILDLIFE');
-    expect([...picker.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['Wildlife 1/80', 'Nature’s wonders 0/32', 'Journeys and feats 0/43']);
+    expect([...picker.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['Wildlife 1/129', 'Nature’s wonders 0/50', 'Journeys and feats 0/58']);
   });
 
   // 17 Dec 2026, the user's wish: the gap between the rows of cards 80% less
@@ -191,16 +194,17 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     const { container } = open();
     const index = within(screen.getByRole('navigation', { name: 'Chapters' }));
     const rows = index.getAllByRole('button');
-    expect(rows.map(chapterName)).toEqual(['On safari', 'Asia', 'The Americas', 'Australia and New Zealand', 'The cold north and south', 'In the ocean', 'Birds']);
+    expect(rows.map(chapterName)).toEqual(['On safari', 'Asia', 'The Americas', 'Australia and New Zealand', 'The cold north and south', 'In the ocean', 'Nudibranchs', 'Birds']);
     // Each a slim ticket with how many of it are ticked: the puffin among the birds (22 Dec 2026,
     // the user's pick)
     expect(rows.every((b) => b.closest('li').classList.contains('stub-ticket-slim'))).toBe(true);
-    const birds = rows[6];
+    const birds = rows[7];
     expect(birds.querySelector('[data-one-shot-chapter-count] [aria-hidden="true"]').textContent).toMatch(/^1\/\d+$/);
     expect(document.getElementById(birds.getAttribute('aria-describedby')).textContent).toMatch(/^1 of \d+ ticked$/);
-    expect(rows[0].querySelector('[data-one-shot-chapter-count] [aria-hidden="true"]').textContent).toMatch(/^0\/18$/);
+    expect(rows[0].querySelector('[data-one-shot-chapter-count] [aria-hidden="true"]').textContent).toMatch(/^0\/20$/);
     // The user's own icons, as masks in the look's gold
     expect(rows.every((b) => b.querySelector('[data-group-icon="picture"]'))).toBe(true);
+    expect(rows[6].querySelector('[data-group-icon]').style.maskImage).toContain('wildlife-nudibranchs.webp');
     expect(rows[0].querySelector('[data-group-icon]').style.maskImage).toContain('wildlife-safari.webp');
     // The one showing burgundy, its cards beside the index under its name
     expect(rows[0].getAttribute('aria-current')).toBe('true');
@@ -356,7 +360,7 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
       const actions = container.querySelector('[data-panel-actions]');
       expect(actions.contains(group)).toBe(true);
       const buttons = within(group).getAllByRole('button');
-      expect(buttons.map((b) => b.textContent)).toEqual(['Wildlife 1/80', 'Nature’s wonders 0/32', 'Journeys and feats 0/43']);
+      expect(buttons.map((b) => b.textContent)).toEqual(['Wildlife 1/129', 'Nature’s wonders 0/50', 'Journeys and feats 0/58']);
       expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
       expect(buttons[0].className).toMatch(/\bbtn-poster\b/);
       expect(buttons[0].className).not.toMatch(/\bbtn-paper\b/);
@@ -368,7 +372,7 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     it('turns to another list on its first chapter, its button now the burgundy one', () => {
       open();
       chapter('Birds');
-      fireEvent.click(screen.getByRole('button', { name: 'Journeys and feats 0/43' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Journeys and feats 0/58' }));
       const buttons = within(screen.getByRole('group', { name: 'Which list' })).getAllByRole('button');
       expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true']);
       expect(buttons[2].className).toMatch(/\bbtn-poster\b/);
@@ -459,6 +463,20 @@ describe('OneShotsPanel', { timeout: 20000 }, () => {
     expect(row.className).toContain('sm:grid-cols-2');
     expect(row.contains(desk)).toBe(true);
     expect(within(dialog).getAllByRole('button', { name: 'Travel Desk' })).toHaveLength(1);
+  });
+
+  // 29 Dec 2026, the user's wish: no partner desk until there are real partners
+  it('has no Travel Desk while there are no partner offers for the place, “Tick it” then alone', () => {
+    useTravelDeskShown.mockReturnValue(false);
+    try {
+      const { container } = open({ canEdit: true, photoSource: { mapId: 'm1' }, uploader: { mapId: 'm1', onUploaded: vi.fn() } });
+      fireEvent.click(within(card(container, 'lion')).getByRole('button'));
+      const dialog = screen.getByRole('dialog', { name: 'Lion' });
+      expect(within(dialog).queryByRole('button', { name: 'Travel Desk' })).toBeNull();
+      expect([...within(dialog).getByRole('button', { name: 'Tick it' }).parentElement.children]).toHaveLength(1);
+    } finally {
+      useTravelDeskShown.mockReturnValue(true);
+    }
   });
 
   it('keeps the Travel Desk under the dialog for a viewer, and none on an item ticked', () => {

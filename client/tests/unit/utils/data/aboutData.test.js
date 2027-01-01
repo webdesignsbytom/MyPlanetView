@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { ABOUT_NUMBERS, aboutCta, aboutFeatures, aboutGroups, aboutHero, aboutPlans, aboutPrivacy, aboutSteps, aboutStory, aboutWhoRuns } from '@/utils/data/aboutData';
 import { PLANS } from '@/utils/constants/plans';
 import { TRIAL_DAYS } from '@/utils/plans/trials';
-import { LANDMARKS } from '@/dev/mock/data/landmarks';
+import { LANDMARKS } from '../../seedLandmarks.js';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
 import { GROUP_TYPES } from '@/utils/map/saveMapSetup';
 import { CUSTOM_CM_MAX, POSTER_SIZES } from '@/utils/poster/posterSizes';
-import { CompanyName, OperatorName } from '@/utils/constants/constants';
+import { CompanyName, GUIDE_AUTHOR } from '@/utils/constants/constants';
 
 // Every word the page shows, for the copy rules
 const allWords = [
@@ -23,6 +23,7 @@ const allWords = [
   aboutPrivacy.intro,
   ...aboutPrivacy.points,
   ...aboutWhoRuns.paragraphs,
+  ...Object.values(aboutWhoRuns.guideWriter),
   ...Object.values(aboutPlans),
   ...Object.values(aboutCta),
 ];
@@ -67,7 +68,11 @@ describe('the About page’s words', () => {
     }
     expect(aboutGroups.items.map((item) => item.id)).toEqual(['solo', 'couple', 'family']);
     expect(aboutStory.paragraphs[0]).toContain(CompanyName);
-    expect(aboutWhoRuns.paragraphs[0]).toContain(OperatorName);
+    // The stage name, never the real one or the developer's studio (26 Dec 2026, the user's choice)
+    expect(aboutWhoRuns.paragraphs[0]).toBe(`${CompanyName} is built and run by ${GUIDE_AUTHOR}.`);
+    expect(allWords.join(' ')).not.toMatch(/Brockington|Byte Toast/);
+    // Who writes the guides, by the name each guide gives (the SEO review of 26 Dec 2026, 2.4)
+    expect(aboutWhoRuns.guideWriter.before).toBe(`${GUIDE_AUTHOR} writes and checks the `);
     // The studio's name only (17 Dec 2026, the user's wish: not where it is or what it is)
     expect(allWords.join(' ')).not.toMatch(/Tavistock|Devon|web studio/);
     expect(aboutCta.title).toBe('Start your map');

@@ -1,7 +1,7 @@
 import { prisma } from '../prisma.js';
 import { canEdit, mapRoleFor, tripRoleFor } from '../utils/access.js';
 import { countPerParent, countPhotosPer } from './counts.js';
-import { LIVE_MAP, createMissingVisits } from './maps.js';
+import { LIVE_MAP, MAP_LINKS_OPEN, createMissingVisits } from './maps.js';
 import { placeOnMap } from '../utils/ukNations.js';
 
 // Trips, stops, trip travellers, trip members
@@ -17,8 +17,8 @@ const TRIP_ACCESS_SELECT = { id: true, mapId: true, title: true, linkAccess: tru
  * would get the first member's role.
  * -> `{ ...trip, map: { id, ownerId, name, splitUk, members }, members }` (members: [] or [{ role }]), or null
  */
-async function findTripWithMemberships(tripWhere, userId) {
-  const [trip, map, mapMember, tripMember] = await Promise.all([
+async function findTripWithMemberships(tripWhere, userId, { linkCheck = false } = {}) {
+  const [trip, map, mapMember, tripMember, open] = await Promise.all([
     prisma.trip.findUnique({ where: tripWhere, select: TRIP_ACCESS_SELECT }),
     // Not a trip on a map in the bin (LIVE_MAP): it's gone with its map
     prisma.travelMap.findFirst({ where: { trips: { some: tripWhere }, ...LIVE_MAP }, select: { id: true, ownerId: true, name: true, splitUk: true } }),
@@ -26,18 +26,21 @@ async function findTripWithMemberships(tripWhere, userId) {
       ? prisma.mapMember.findFirst({ where: { userId, map: { trips: { some: tripWhere } } }, select: { role: true } })
       : null,
     userId ? prisma.tripMember.findFirst({ where: { userId, trip: tripWhere }, select: { role: true } }) : null,
+    // By its link: whether that opens for anyone, as its map's would (MAP_LINKS_OPEN) -> `linksOpen`
+    linkCheck ? prisma.travelMap.count({ where: { trips: { some: tripWhere }, ...MAP_LINKS_OPEN } }) : null,
   ]);
   if (!trip || !map) return null;
   return {
     ...trip,
     map: { ...map, members: mapMember ? [mapMember] : [] },
     members: tripMember ? [tripMember] : [],
+    ...(linkCheck ? { linksOpen: open > 0 } : {}),
   };
 }
 
 export const findTripAccess = (tripId, userId) => findTripWithMemberships({ id: tripId }, userId);
 
-export const findTripAccessByShareCode = (shareCode, userId) => findTripWithMemberships({ shareCode }, userId);
+export const findTripAccessByShareCode = (shareCode, userId) => findTripWithMemberships({ shareCode }, userId, { linkCheck: true });
 
 const thumbOf = { where: { size: 'THUMB' }, select: { media: { select: { key: true } } } };
 

@@ -5,8 +5,7 @@ import { FaDownload } from 'react-icons/fa';
 import useUpgradeDialog from '@/hooks/useUpgradeDialog';
 // Utils
 import { PART_MAX_BYTES, formatBytes } from '@/utils/photos/photoDownload';
-
-const plural = (n, one, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
+import { pluralCount, pluralWord } from '@/utils/functions/plural';
 
 /**
  * What "Print or download" (PrintDownloadDialog) will give: how many photos and how big,
@@ -35,19 +34,19 @@ function PrintDownloadSummary({ list, parts, streamToDisk }) {
       <p className='grid grid-cols-reg items-center gap-2 font-travel text-lg uppercase leading-tight tracking-wide text-poster-brown'>
         <FaDownload aria-hidden='true' />
         <span>
-          {plural(files.length, 'photo')}
+          {pluralCount(files.length, 'photo')}
           {size}
         </span>
       </p>
       {originals ? (
         <p>
-          {prints ? plural(originals, 'photo is an original', 'photos are originals') : 'They’re the originals'}, as uploaded.
+          {prints ? pluralCount(originals, 'photo is an original', 'photos are originals') : 'They’re the originals'}, as uploaded.
           Originals still hold where each photo was taken, so think before passing the files on.
         </p>
       ) : null}
       {prints ? (
         <p>
-          {originals ? plural(prints, 'photo is a print copy', 'photos are print copies') : 'They’re print copies'}, as Economy
+          {originals ? pluralCount(prints, 'photo is a print copy', 'photos are print copies') : 'They’re print copies'}, as Economy
           keeps: sharp in prints up to about A4, with the location taken out.
           {upgrade.available ? (
             <>
@@ -59,8 +58,8 @@ function PrintDownloadSummary({ list, parts, streamToDisk }) {
           ) : null}
         </p>
       ) : null}
-      {videos ? <p>{plural(videos, 'video')} {videos === 1 ? 'isn’t' : 'aren’t'} included: videos play on the map but can’t be downloaded.</p> : null}
-      {missing ? <p>{plural(missing, 'photo has', 'photos have')} no copy kept to download.</p> : null}
+      {videos ? <p>{pluralCount(videos, 'video')} {pluralWord(videos, 'isn’t', 'aren’t')} included: videos play on the map but can’t be downloaded.</p> : null}
+      {missing ? <p>{pluralCount(missing, 'photo has', 'photos have')} no copy kept to download.</p> : null}
       <p className='opacity-80'>
         The zip is made on this device: the photos come straight from our storage to you.
         {streamToDisk

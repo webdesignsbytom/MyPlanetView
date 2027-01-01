@@ -23,7 +23,7 @@ export const ANALYTICS_EVENTS = Object.freeze({
   markCapital: 'mark_capital',
   // Something on a bucket list ticked off (10 Dec 2026, the user's wish)
   tickBucketList: 'tick_bucket_list',
-  // A friends challenge's result or thing ticked off, with its photo (docs/JOBS.md job 23)
+  // A friends challenge's result or thing ticked off, with its photo (docs/history/HISTORY.md job 23)
   postScore: 'post_score',
   redeemGift: 'redeem_gift',
   addToHomeScreen: 'add_to_home_screen',
@@ -40,6 +40,9 @@ export const ANALYTICS_EVENTS = Object.freeze({
   // The daily landmark (9 Dec 2026, job 16): GA4's own game events
   levelStart: 'level_start',
   levelEnd: 'level_end',
+  // How quickly each page loads and responds: sent by utils/seo/vitals.js, not from here, and
+  // listed so the privacy policy names it too (audit 4, L1, 26 Dec 2026)
+  pageSpeed: 'web_vital',
 });
 
 /** The daily landmark's first guess of the day. Never which landmark, or a country. */
@@ -173,11 +176,12 @@ export const trackUpgradeShown = (limit) =>
 
 /**
  * Our own card in a gallery's ad slot (utils/plans/houseCards.js): seen (half on screen for a
- * second), and pressed. `card` is which (`founding`); nothing about the map or its photos.
+ * second), and pressed. `card` is which (`founding`, `shop`, `passport`…); nothing about the map
+ * or its photos.
  */
 export const trackHouseCardShown = (card) => trackEvent(ANALYTICS_EVENTS.viewPromotion, { promotion_id: card, promotion_name: 'house_card' });
 export const trackHouseCardChosen = (card) =>
-  trackEvent(ANALYTICS_EVENTS.selectPromotion, { promotion_id: card, promotion_name: 'house_card', creative_slot: 'see_plans' });
+  trackEvent(ANALYTICS_EVENTS.selectPromotion, { promotion_id: card, promotion_name: 'house_card', creative_slot: 'open_card' });
 
 /** A button in it: `choice` try, choose or compare, and the plan when there is one. */
 export const trackUpgradeChosen = (limit, choice, plan = null) =>
@@ -190,7 +194,7 @@ export const trackUpgradeChosen = (limit, choice, plan = null) =>
 
 /**
  * A free trial started: the plan, where from (`method`: dialog, account or pricing), and whether
- * it then pays monthly or yearly (`interval`, MONTH or YEAR; docs/JOBS.md job 21).
+ * it then pays monthly or yearly (`interval`, MONTH or YEAR; docs/history/HISTORY.md job 21).
  */
 export const trackTrialStarted = (plan, method, interval = null) =>
   trackEvent(ANALYTICS_EVENTS.startTrial, { plan: planOf(plan).name, method, ...(interval ? { interval } : {}) });
@@ -220,5 +224,5 @@ export function trackTrialReturned() {
   if (started?.plan) trackTrialStarted(started.plan, started.method, started.interval ?? null);
 }
 
-/** A result added to a friends challenge, or a list's thing ticked off (docs/JOBS.md job 23): what it counts only, never the photo or what it shows. */
+/** A result added to a friends challenge, or a list's thing ticked off (docs/history/HISTORY.md job 23): what it counts only, never the photo or what it shows. */
 export const trackChallengeProof = (measure) => trackEvent(ANALYTICS_EVENTS.postScore, { content_type: String(measure || '').toLowerCase() });

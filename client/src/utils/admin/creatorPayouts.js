@@ -1,7 +1,8 @@
 // The admins' creator payouts page (docs/API.md "Creator payouts"): amounts in dollars, where
 // each bounty stands in words, and the file of what's due, one row per creator.
-import { formatDay } from '@/utils/functions/dates';
-import { planOf } from '@/utils/constants/plans';
+import { formatDay, toDateOnly } from '@/utils/functions/dates';
+import { formatPrice, planOf } from '@/utils/constants/plans';
+import { pluralCount } from '@/utils/functions/plural';
 
 export const BOUNTY_STATUS_LABELS = {
   EARNING: 'Earning',
@@ -12,25 +13,15 @@ export const BOUNTY_STATUS_LABELS = {
   CANCELLED: 'Cancelled',
 };
 
-/** 500 -> "$5", 1250 -> "$12.50" (the bounties are in dollars, whatever the plan's currency) */
-export function money(cents, currency = 'usd') {
-  const amount = Number(cents) || 0;
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: String(currency || 'usd').toUpperCase(),
-    minimumFractionDigits: amount % 100 ? 2 : 0,
-    maximumFractionDigits: 2,
-  }).format(amount / 100);
-}
-
-const plural = (n, one, many) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
+/** 500 -> "$5.00", 1250 -> "$12.50", as formatPrice writes every price (the bounties are in dollars, whatever the plan's currency) */
+export const money = (cents, currency = 'usd') => formatPrice(cents, currency || 'usd');
 
 /** The rule, as the page states it, from the server's numbers (`rules`) */
 export function payoutRuleWords(rules) {
   const { cents, currency, monthlyPayments, yearlyPayments, refundDays } = rules;
   return (
     `A creator earns ${money(cents.REGULAR, currency)} for each follower who pays for Business and ${money(cents.PREMIUM, currency)} for First Class, ` +
-    `once the follower has made ${plural(monthlyPayments, 'monthly payment', 'monthly payments')} or ${plural(yearlyPayments, 'yearly one', 'yearly ones')}. ` +
+    `once the follower has made ${pluralCount(monthlyPayments, 'monthly payment', 'monthly payments')} or ${pluralCount(yearlyPayments, 'yearly one', 'yearly ones')}. ` +
     `It’s payable ${refundDays} days after that payment, unless the payment is refunded first. One per follower, ever.`
   );
 }
@@ -59,7 +50,7 @@ export function bountyStatusWords(bounty, rules) {
   }
 }
 
-/** "Business, $5": the plan that earned it (or is earning it) and its amount */
+/** "Business, $5.00": the plan that earned it (or is earning it) and its amount */
 export const bountyPlanWords = (bounty) => `${planOf(bounty.plan).name}, ${money(bounty.amountCents, bounty.currency)}`;
 
 /** The creator's bounties payable now (paid together, with one reference) */
@@ -97,7 +88,7 @@ export function dueCsv(creators) {
   return `${[CSV_HEADER, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n')}\r\n`;
 }
 
-export const dueCsvName = (now = new Date()) => `creator-payouts-due-${now.toISOString().slice(0, 10)}.csv`;
+export const dueCsvName = (now = new Date()) => `creator-payouts-due-${toDateOnly(now)}.csv`;
 
 /** Hand the browser a CSV file to save. */
 export function downloadCsv(text, fileName) {

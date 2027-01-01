@@ -316,7 +316,7 @@ describe('PhotoUploader', () => {
     expect(await screen.findByText('No location in the file, so it’s under Unplaced photos until you choose a country.')).toBeTruthy();
   });
 
-  it('sends a video to Stream, saying it plays once prepared', async () => {
+  it('sends a video to Mux, saying it plays once prepared', async () => {
     uploadVideo.mockResolvedValue({ photo: { id: 'v', countryCode: 'FR', videoState: 'PROCESSING' } });
     renderUploader({ defaultCountryCode: 'FR', uploadRules: VIDEO_RULES, videoCounts: { FR: 2 } });
     fireEvent.change(fileInput(), { target: { files: [new File(['x'], 'clip.mp4', { type: 'video/mp4' })] } });

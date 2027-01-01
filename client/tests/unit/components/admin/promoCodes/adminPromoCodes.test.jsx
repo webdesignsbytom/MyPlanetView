@@ -75,6 +75,11 @@ describe('PromoCodeItem', () => {
     delete navigator.clipboard;
   });
 
+  it('says a limit of one sign-up in the singular', () => {
+    render(<PromoCodeItem promo={{ ...OWN, maxUses: 1 }} busy={false} onEdit={() => {}} onToggle={() => {}} />);
+    expect(screen.getByText('Up to 1 sign-up')).toBeTruthy();
+  });
+
   it('says a code for life’s offer, no limits, and Off', () => {
     render(<PromoCodeItem promo={OWN} busy={false} onEdit={() => {}} onToggle={() => {}} />);
     const card = document.querySelector('article');
@@ -188,12 +193,15 @@ describe('PromoCodeEditDialog', () => {
   it('changes or clears the creator’s account, and has none on a code for life', async () => {
     updatePromoCode.mockResolvedValue({ promoCode: { ...SAM, creator: null } });
     const { unmount } = render(<PromoCodeEditDialog promo={SAM} onSaved={() => {}} onClose={() => {}} />);
+    // Says what those who signed up keep, for each kind of code
+    expect(screen.getByText('People who already signed up with it keep their two free months.')).toBeTruthy();
     fireEvent.change(byId('edit-promo-creator-email'), { target: { value: '' } });
     await press(screen.getByText('Save changes'));
     expect(updatePromoCode).toHaveBeenCalledWith('p1', { label: SAM.label, maxUses: 500, creatorEmail: null });
     unmount();
     render(<PromoCodeEditDialog promo={OWN} onSaved={() => {}} onClose={() => {}} />);
     expect(byId('edit-promo-creator-email')).toBeNull();
+    expect(screen.getByText('People who already signed up with it keep their plan for life.')).toBeTruthy();
   });
 
   it('says what a field needs and shows a refusal', async () => {

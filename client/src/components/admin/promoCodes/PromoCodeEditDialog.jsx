@@ -10,7 +10,7 @@ import PromoCodeFields from './PromoCodeFields';
 import { promoBodyFrom, promoFormFrom } from '@/utils/plans/promoCodeForm';
 
 // Changing a code's label and limits (the code itself never changes: it's in people's
-// posts). Accounts that already signed up keep their free month.
+// posts). Accounts that already signed up keep what it gave them: a plan for life, or the two free months.
 // `onSaved` gets the code as the server answers it (without counts).
 function PromoCodeEditDialog({ promo, onSaved, onClose }) {
   const [form, setForm] = useState(() => promoFormFrom(promo));
@@ -43,7 +43,9 @@ function PromoCodeEditDialog({ promo, onSaved, onClose }) {
   return (
     <Modal title={`Change ${promo.code}`} onClose={onClose}>
       <form className='grid gap-3' onSubmit={submit} noValidate>
-        <p className='text-sm'>People who already signed up with it keep their free month.</p>
+        <p className='text-sm'>
+          People who already signed up with it keep {promo.freePlan ? 'their plan for life' : 'their two free months'}.
+        </p>
         <PromoCodeFields idPrefix='edit-promo' form={form} errors={errors} onChange={change} creatorField={!promo.freePlan} />
         <InlineAlert>{error}</InlineAlert>
         <div className='grid grid-row justify-end gap-2'>

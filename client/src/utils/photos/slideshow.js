@@ -100,6 +100,34 @@ export function buildSlides(photos, { titleCards = false, complete = false, mome
   return slides;
 }
 
+// A show's middle advert comes only in a show of this many photos or more: a shorter one has the end's only
+export const ADVERT_MIDDLE_FROM = 6;
+// The photos before an advert slide that say where the show is, for its card
+export const ADVERT_AROUND = 12;
+
+/**
+ * A show's two advert slides (docs/adverts/PLACEMENTS.md; 29 Dec 2026, the user: "we have a
+ * advert at the halfway point at normal time, and one at the end at twice the time"): one after
+ * its middle photo (half its `total`, once that's known; none in a show under
+ * ADVERT_MIDDLE_FROM), up for a photo's time, and one just before the end card, up for twice that
+ * (`double`). The end card itself has none ("the end card and the advert shouldnt be the same
+ * thing"). Each is slot 0 or 1 of the show's useGalleryOffers.
+ * -> the slides with `{ id: 'advert-middle', type: 'advert', slot: 0 }` and `{ id: 'advert-end', type: 'advert', slot: 1, double: true }` in them
+ */
+export function withAdvertSlides(slides, { total = null } = {}) {
+  const middle = Number.isInteger(total) && total >= ADVERT_MIDDLE_FROM ? Math.floor(total / 2) : null;
+  const out = [];
+  let photos = 0;
+  for (const slide of slides) {
+    if (slide.type === 'end') out.push({ id: 'advert-end', type: 'advert', slot: 1, double: true });
+    out.push(slide);
+    if (slide.type !== 'photo') continue;
+    photos += 1;
+    if (photos === middle) out.push({ id: 'advert-middle', type: 'advert', slot: 0 });
+  }
+  return out;
+}
+
 /** Where a photo was (its country and confirmed landmarks), for its caption line and alt text. */
 export function photoPlace(photo) {
   const landmarks = (photo.landmarks || []).filter((l) => l.confirmed).map((l) => l.name);

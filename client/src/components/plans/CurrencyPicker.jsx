@@ -5,7 +5,7 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import { CURRENCY_CHOICES } from '@/utils/plans/currency';
 
 /**
- * Which currency the prices are in (docs/API.md "Prices in your currency"; JOBS.md job 5): the
+ * Which currency the prices are in (docs/API.md "Prices in your currency"; HISTORY.md job 5): the
  * site's dropdown. An account already billed in one (Stripe keeps one currency per customer) gets
  * nothing: the prices are simply in its currency (19 Dec 2026, the user's wish: no line saying so on
  * the Pricing page). On the page's own ground, so its words use the ground's colours. Each choice

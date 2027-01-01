@@ -10,7 +10,7 @@ import '@/styles/stubTicket.css';
 // 21 Dec 2026), for the button colour lab. Its button does nothing here.
 
 const PHOTO_SIZES = '(min-width: 1024px) 40vw, 100vw';
-const NOTCH = 'absolute z-[2] size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute z-[2] size-5 rounded-full border border-atlas-gold atlas-navy';
 const BUTTON = 'grid-flow-col gap-2 [--btn-size:1rem]';
 const HEADING_ID = 'lab-back-to-map-heading';
 

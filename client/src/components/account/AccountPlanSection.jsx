@@ -1,14 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 // Api
-import { changePlan, getBilling, openBillingPortal, setExtraMaps, startCheckout, startTrial } from '@/api/plansApi';
+import { changePlan, getBilling, openBillingPortal, refundPlan, setExtraMaps, startCheckout, startTrial, syncBilling } from '@/api/plansApi';
 import { createMap } from '@/api/travelApi';
 // Auth
 import { useAuth } from '@/auth/AuthContext';
+import { goToAccountSection } from '@/hooks/useAccountSection';
 // Constants
 import { mapPath } from '@/utils/constants/routes';
 // Components
 import Button from '@/components/common/Button';
+import ConfirmModal from '@/components/modals/ConfirmModal';
+import useConfirmAction from '@/hooks/useConfirmAction';
 import InlineAlert from '@/components/common/InlineAlert';
 import AppLink from '@/components/common/AppLink';
 import PanelEmptyState from '@/components/map/PanelEmptyState';
@@ -36,9 +39,10 @@ import {
   readPendingMap,
 } from '@/utils/plans/billing';
 import { trackCheckoutPaid, trackCheckoutStarted, trackTrialCheckout, trackTrialReturned, trackTrialStarted } from '@/utils/analytics/siteActions';
-import { trialStartedText } from '@/utils/plans/trials';
+import { TRIAL_REFUSED_TEXT, trialStartedText } from '@/utils/plans/trials';
 import { economyAtOnce } from '@/utils/plans/downgrade';
 import { announcePlanChanged } from '@/utils/plans/planEvents';
+import { REFUND_BUTTON, REFUND_TITLE, refundConfirmText, refundOfferText, refundedText } from '@/utils/plans/planRefunds';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // After Stripe's checkout the plan arrives with its webhook: read it again a little later
@@ -81,15 +85,27 @@ function AccountPlanSection() {
 
   const reread = useCallback(() => getBilling().then((next) => alive.current && setBilling(next)), []);
 
+  // Back from Checkout or Stripe's billing page (`portal`), what was paid for or changed there is
+  // recorded first: the server asks Stripe for it rather than waiting for Stripe's notice (27 Dec
+  // 2026), and a plain read stands in if that fails
+  const [backFromCheckout] = useState(() => ['success', 'trial', 'portal'].includes(billingReturn));
+
+  // Back from Checkout, paid or not, or from Stripe's billing page, the page opens on this card,
+  // which says how it went (28 Dec 2026: it came back at the page's top, the plan far below)
+  const [arrivedFromCheckout] = useState(() => ['success', 'trial', 'cancelled', 'portal'].includes(billingReturn));
   useEffect(() => {
-    getBilling()
+    if (arrivedFromCheckout) goToAccountSection('plan', { instant: true });
+  }, [arrivedFromCheckout]);
+
+  useEffect(() => {
+    (backFromCheckout ? syncBilling().catch(() => getBilling()) : getBilling())
       .then((loaded) => {
         if (!alive.current) return;
         setBilling(loaded);
         if (loaded.interval) setChosenInterval(loaded.interval);
       })
       .catch((err) => alive.current && setLoadError(err.friendlyMessage || 'Your plan could not be loaded.'));
-  }, []);
+  }, [backFromCheckout]);
 
   // Back from a paid Checkout: the purchase, counted once (utils/analytics/siteActions.js)
   useEffect(() => {
@@ -130,8 +146,8 @@ function AccountPlanSection() {
 
   // The new map that was waiting for this payment
   useEffect(() => {
-    // A trial's Checkout is never the payment a new map waits on
-    if (!userId || !billingReturn || billingReturn === 'trial') return;
+    // A trial's Checkout is never the payment a new map waits on, nor is Stripe's billing page
+    if (!userId || !['success', 'cancelled'].includes(billingReturn)) return;
     const body = readPendingMap(userId);
     if (!body) return;
     if (billingReturn === 'success') makePendingMap(body);
@@ -172,7 +188,7 @@ function AccountPlanSection() {
       if (next) setBilling(next);
       else await reread();
       forgetMapLists();
-      if (doneText) setNotice(typeof doneText === 'function' ? doneText(next) : doneText);
+      if (doneText) setNotice(typeof doneText === 'function' ? doneText(next, answer) : doneText);
     } catch (err) {
       setError(err.friendlyMessage || 'That didn’t work. Please try again.');
     } finally {
@@ -227,6 +243,36 @@ function AccountPlanSection() {
 
   const manageBilling = () => act(() => openBillingPortal());
 
+  // "Cancel and refund" (28 Dec 2026, docs/API.md "Refunds"): asked first, as it can't be undone.
+  // A refusal (a card refunded on another account…) is said beside the button, which is far below
+  // the card's own notices; once done, the card scrolls up to its notice, and the thanks for the
+  // Checkout it refunded goes, so only the refund's notice is left
+  const { confirmAction, modalOpen, modalContent, handleModalConfirm, setModalOpen } = useConfirmAction();
+  const [refundDone, setRefundDone] = useState(false);
+  const [refundError, setRefundError] = useState(null);
+  const askRefund = () =>
+    confirmAction({
+      header: `${REFUND_BUTTON}?`,
+      message: refundConfirmText(billing),
+      action: () =>
+        act(
+          async () => {
+            setRefundError(null);
+            try {
+              const answer = await refundPlan();
+              setRefundDone(true);
+              announcePlanChanged();
+              goToAccountSection('plan');
+              return answer;
+            } catch (err) {
+              setRefundError(err.friendlyMessage || 'That didn’t work. Please try again.');
+              return null;
+            }
+          },
+          (next, answer) => (answer ? refundedText(answer.refunded) : null),
+        ),
+    });
+
   // Economy (24 Dec 2026, the user's wish), asked about first in PlanChoices: with extra maps paid
   // for, the plan line goes now and they carry on, on the interval they're paid on; else Stripe's
   // page cancels the subscription, which lasts to the end of the time paid for
@@ -235,18 +281,27 @@ function AccountPlanSection() {
       ? act(() => changePlan({ plan: 'FREE', interval: billing.interval || interval }), 'Done: you’re on Economy, and your extra maps carry on.')
       : act(() => openBillingPortal({ flow: 'cancel' }));
 
+  // A subscription that's running is on record
+  const recorded = ['active', 'trialing'].includes(billing?.status);
+
   return (
     <div className='grid gap-4'>
-      {billingReturn === 'success' ? (
+      {/* One free trial per card (26 Dec 2026): free days on a card that had a free trial on another
+          account were refused, so that's said instead of the thanks */}
+      {billing?.trialRefused ? <InlineAlert tone='info'>{TRIAL_REFUSED_TEXT}</InlineAlert> : null}
+      {/* Once the subscription is recorded (straight away, as the page asks Stripe for it), the
+          thanks no longer says it's on its way (28 Dec 2026) */}
+      {billingReturn === 'success' && !billing?.trialRefused && !refundDone ? (
         <InlineAlert tone='good'>
-          Thank you: checkout went through. Your plan shows here as soon as Stripe confirms it, usually within a few
-          seconds.
+          {recorded
+            ? 'Thank you: checkout went through, and it’s all in place below.'
+            : 'Thank you: checkout went through. Your plan shows here as soon as Stripe confirms it, usually within a few seconds.'}
         </InlineAlert>
       ) : null}
-      {billingReturn === 'trial' ? (
+      {billingReturn === 'trial' && !billing?.trialRefused && !refundDone ? (
         <InlineAlert tone='good'>
-          Your free trial has started: nothing is charged until it ends, and we email you a week before. It shows here as
-          soon as Stripe confirms it, usually within a few seconds.
+          Your free trial has started: nothing is charged until it ends, and we email you a week before.
+          {recorded ? null : ' It shows here as soon as Stripe confirms it, usually within a few seconds.'}
         </InlineAlert>
       ) : null}
       {billingReturn === 'cancelled' ? <InlineAlert tone='info'>Checkout was cancelled, so nothing was charged.</InlineAlert> : null}
@@ -333,7 +388,36 @@ function AccountPlanSection() {
               </AccountRow>
             </section>
           ) : null}
+
+          {billing.refund ? (
+            <section aria-labelledby='refund-plan-heading' data-plan-part='refund'>
+              <AccountRow
+                id='refund'
+                title={REFUND_TITLE}
+                headingId='refund-plan-heading'
+                action={
+                  <Button small danger busy={busy} disabled={!billing.paymentsEnabled} onClick={askRefund}>
+                    {REFUND_BUTTON}
+                  </Button>
+                }
+              >
+                <p>{refundOfferText(billing.refund)}</p>
+                {refundError ? <InlineAlert>{refundError}</InlineAlert> : null}
+              </AccountRow>
+            </section>
+          ) : null}
         </div>
+      ) : null}
+
+      {modalOpen ? (
+        <ConfirmModal
+          header={modalContent.header}
+          message={modalContent.message}
+          confirmLabel={REFUND_BUTTON}
+          danger
+          onConfirm={handleModalConfirm}
+          onClose={() => setModalOpen(false)}
+        />
       ) : null}
     </div>
   );

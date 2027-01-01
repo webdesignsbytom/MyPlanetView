@@ -70,7 +70,7 @@ describe('the challenges pages’ photos', () => {
 describe('the challenges pages’ words', () => {
   it('say what a challenge counts, as the form offers it', () => {
     expect(CHALLENGES_PAGE.title).toBe('Challenges');
-    // 20 Dec 2026 (docs/JOBS.md job 23), the user: "It can be anything"
+    // 20 Dec 2026 (docs/history/HISTORY.md job 23), the user: "It can be anything"
     expect(CHALLENGES_PAGE.tagline).toBe('Challenge your friends to anything.');
     expect(CHALLENGES_PAGE.intro).toContain('the Mongol Rally');
     expect(CHALLENGES_PAGE.intro).toContain('never your map');

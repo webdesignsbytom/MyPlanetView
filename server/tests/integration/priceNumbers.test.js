@@ -1,4 +1,4 @@
-// The numbers that show whether the prices are right (docs/JOBS.md job 21; 19 Dec 2026, the
+// The numbers that show whether the prices are right (docs/history/HISTORY.md job 21; 19 Dec 2026, the
 // user's wish: "Price numbers on the admin overview: members by plan, how free trials end, and
 // cancellations by month"): a trial's ending and each subscription's start, first payment and
 // end, written by the webhook (real signatures, a fake Stripe client, as trials.test.js does),
@@ -15,6 +15,8 @@ vi.mock('stripe', async (importOriginal) => {
     constructor() {
       this.subscriptions = {
         retrieve: async (id) => fake.subscriptions.get(id),
+        // A deleted account's customer: every subscription Stripe has for it is ended too
+        list: async ({ customer }) => ({ data: [...fake.subscriptions.values()].filter((s) => s.customer === customer) }),
         cancel: async (id) => {
           fake.cancelled.push(id);
           return { id, status: 'canceled' };

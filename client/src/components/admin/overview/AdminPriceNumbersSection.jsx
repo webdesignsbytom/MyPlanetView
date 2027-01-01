@@ -230,7 +230,7 @@ function MonthByMonth({ months, aim }) {
 }
 
 /**
- * The numbers that show whether the prices are right (docs/JOBS.md job 21; 19 Dec 2026, the
+ * The numbers that show whether the prices are right (docs/history/HISTORY.md job 21; 19 Dec 2026, the
  * user's wish: "Price numbers on the admin overview: members by plan, how free trials end, and
  * cancellations by month"): the paying members now by plan and by monthly or yearly, how free
  * trials ended (the last 30 days or all time), and each of the last 12 months' members joining

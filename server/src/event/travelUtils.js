@@ -28,6 +28,8 @@ export const createMomentEvent = mk(DOMAINS.moments);
 export const createCountryMapEvent = mk(DOMAINS.countryMaps);
 // Plans, payments and complimentary memberships (never an email address or a reason text)
 export const createBillingEvent = mk(DOMAINS.billing);
+// Resend's webhook (docs/API.md "Bounces"): the account's id only, never the address
+export const createEmailNoticeEvent = mk(DOMAINS.users);
 // Travel offers: ids and keys only (clicks are never events: OfferClickDaily counts them)
 export const createOfferEvent = mk(DOMAINS.offers);
 // Friends challenges: ids only, never a title or a name

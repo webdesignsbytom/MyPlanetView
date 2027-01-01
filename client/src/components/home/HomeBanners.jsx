@@ -10,6 +10,10 @@ import { homeShot } from '@/utils/home/homeShots';
 // Components
 import CallToAction from '@/components/common/CallToAction';
 
+// The celebration in its 3:2 screenshot: Thailand in its stars, its landmarks and the boarding pass,
+// drawn big from lg (26 Dec 2026, the user's wish: "less empty black space" round it)
+const CELEBRATION_FOCUS = Object.freeze({ aspect: 3 / 2, x: 150 / 640, y: 125 / 427, width: 360 / 640, height: 180 / 427 });
+
 /**
  * "Your map is free" between the features (21 Dec 2026, the user's wish: "stress the free map"):
  * the site's ticket banner (common/CallToAction) with a country's celebration on its right,
@@ -32,6 +36,7 @@ export function HomeFree() {
       picture={celebration ? { ...celebration, position: 'center' } : null}
       // As tall as its words, never its picture (24 Dec 2026, the user's wish: no empty space below the buttons)
       photoFitsWords
+      photoFocus={celebration ? CELEBRATION_FOCUS : null}
     />
   );
 }

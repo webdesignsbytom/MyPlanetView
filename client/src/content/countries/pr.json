@@ -1,8 +1,8 @@
 {
   "code": "PR",
   "slug": "puerto-rico",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["¡Wepa!", "Borinquen", "Bienvenidos"],
   "summary": "Old San Juan's forts and blue cobbles, a rainforest of singing frogs, bays that glow at night.",
   "overview": [
@@ -11,37 +11,37 @@
     "Getting around means driving: buses are few outside San Juan, though ferries and small planes link the main island to Vieques and Culebra. In the capital, Condado and Isla Verde have the hotel beaches, while Santurce and the La Placita market square are where locals go out at night."
   ],
   "whenToGo": {
-    "months": ["best", "best", "best", "best", "good", "good", "good", "good", "avoid", "good", "good", "best"],
+    "months": ["best", "best", "best", "best", "good", "good", "good", "good", "avoid", "avoid", "good", "best"],
     "seasons": [
       {
         "name": "Dry season",
         "months": [12, 1, 2, 3, 4],
-        "text": "Sunny and breezy, about 27–29°C by day in San Juan: the busiest months, with cruise ships in port most days. Winter swells bring surfers to Rincón, and the Christmas season runs on into January."
+        "text": "Sunny and breezy, about 28–30°C by day in San Juan. Winter swells bring surfers to Rincón, and the Christmas season runs on into January."
       },
       {
         "name": "Early rainy season",
         "months": [5, 6, 7, 8],
-        "text": "Hotter and more humid, with afternoon showers that usually clear quickly. July fills the beaches with Puerto Rican families on holiday, and the hurricane season begins in June."
+        "text": "Hotter and more humid, with afternoon showers that usually clear quickly. The hurricane season begins in June."
       },
       {
         "name": "Storm season",
         "months": [9, 10, 11],
-        "text": "September and October carry the highest risk of hurricanes and the heaviest rain. November is calmer, and the Christmas lights go up before its end."
+        "text": "August to October carry the highest risk of hurricanes, and the rain keeps up into November. November is calmer, and the Christmas lights go up before its end."
       }
     ],
-    "weather": "Warm all year: San Juan's highs run from about 28°C in January to 31°C in summer, and the sea stays between 26 and 29°C. The north coast catches the trade-wind showers, and El Yunque gets rain on almost every afternoon, while the south coast around Ponce and Guánica is much drier, with cactus scrub in Guánica's dry forest. Mountain towns in the interior are several degrees cooler. Most rain falls from May to November, and the hurricane season runs from June to November.",
+    "weather": "Warm all year: San Juan's highs run from about 28°C in January to 32°C in summer, and the sea stays between 26 and 29°C. The north coast catches the trade-wind showers, and El Yunque gets rain almost every day, while the south coast around Ponce and Guánica is much drier, with scrub in Guánica's dry forest. Mountain towns in the interior are several degrees cooler. Most rain falls from May to November, and the hurricane season runs from June to November.",
     "festivals": [
       {
         "name": "Christmas and Three Kings Day",
         "place": "Across the island",
-        "when": "From late November to mid-January; Three Kings Day is 6 January",
+        "when": "From late November to late January; Three Kings Day is 6 January",
         "months": [12, 1],
         "text": "Puerto Rico's Christmas is famously long. Friends turn up at night with guitars and güiros for a parranda, a musical surprise visit, and on the eve of Three Kings Day children leave grass in a shoebox for the kings' camels."
       },
       {
         "name": "Fiestas de la Calle San Sebastián",
         "place": "Old San Juan",
-        "when": "Usually the third weekend of January, over four days",
+        "when": "Usually the third weekend of January",
         "months": [1],
         "text": "The street party that closes the Christmas season: bands on every corner, craft stalls, and cabezudos, big-headed figures from island folklore, parading through the old town. Crowds are huge at night."
       },
@@ -57,7 +57,7 @@
         "place": "Beaches across the island",
         "when": "23 June",
         "months": [6],
-        "text": "On the eve of the feast of St John the Baptist, the island's patron saint, people gather on the beach and go into the sea backwards at midnight to wash away bad luck for the year ahead."
+        "text": "On the eve of the feast of St John the Baptist, after whom the island was first named, people gather on the beach and go into the sea backwards at midnight to wash away bad luck for the year ahead."
       },
       {
         "name": "Fiestas de Santiago Apóstol",
@@ -76,16 +76,15 @@
     ]
   },
   "culture": {
-    "greetings": "Warm and close: a handshake between men, and a kiss on the right cheek between women, and between men and women once introduced. Say \"Buenos días\" or simply \"Buenas\" when you walk into a shop or a lift, and leave time to chat. Puerto Ricans often call themselves boricuas, after Borinquen, the island's Taíno name.",
+    "greetings": "Warm and close: people stand closer than on the US mainland, and anyone greeting a woman usually kisses her on one cheek, though men never kiss each other. Puerto Ricans often call themselves boricuas, after Borinquen, the island's Taíno name.",
     "etiquette": [
-      "Puerto Ricans are US citizens with a strong identity of their own: the island's flag flies everywhere beside the US one, and Puerto Rico competes as its own team at the Olympics.",
-      "Bio bays are seen by kayak or boat on dark nights; swimming isn't allowed in most of them, and repellent and sunscreen harm the plankton that glow, so go without.",
+      "Puerto Ricans are US citizens with a strong identity of their own: the island's flag flies beside the US one, and Puerto Rico competes as its own team at the Olympics.",
+      "Bio bays are seen by kayak or boat on dark nights; swimming isn't allowed in Mosquito Bay, and repellent and sunscreen harm the plankton that glow, so go without.",
       "In Old San Juan, keep the noise down late at night: people live in those painted houses.",
-      "Lunch is often the main meal and dinner starts late; on weekend nights, restaurants fill after 8 pm.",
-      "Ask before photographing people, and before joining a bomba circle: the dancer leads the drums, and visitors are often invited to try."
+      "Ask before joining a bomba circle, where the dancer leads the drums."
     ],
-    "tipping": "As on the US mainland: 15–20% in restaurants (check the bill, as some tourist places add it as servicio), a dollar or two a drink at bars, and tips for taxi drivers, guides and hotel staff.",
-    "dress": "Casual by day, smart by night: Puerto Ricans dress up to go out, so pack something better for evenings in San Juan, and keep beachwear on the beach. Bring a rain jacket for El Yunque and long trousers for cool evenings in the mountains.",
+    "tipping": "As on the US mainland: 18–25% in restaurants (check the bill, as some add a service charge), a dollar or two a drink at bars, and tips for taxi drivers, guides and hotel staff.",
+    "dress": "Casual by day, smart by night: Puerto Ricans dress up to go out, so pack something better for evenings in San Juan, and keep beachwear on the beach. Bring a rain jacket for El Yunque and something warm for cool evenings.",
     "food": [
       {
         "name": "Mofongo",
@@ -93,7 +92,7 @@
       },
       {
         "name": "Lechón asado",
-        "text": "Whole pig roasted slowly over a fire until the skin crackles. On weekends, the lechoneras of Guavate, in the hills near Cayey, serve it with live music."
+        "text": "Whole pig roasted slowly over a fire until the skin crackles. The lechoneras of Guavate, in the hills of Cayey, are the best-known place to eat it."
       },
       {
         "name": "Arroz con gandules",
@@ -114,7 +113,7 @@
     ],
     "phrases": {
       "language": "Spanish (Puerto Rican)",
-      "intro": "Spanish is the everyday language, and many people speak English, especially in San Juan and in tourism. Puerto Rican Spanish is fast and often swallows the s at the end of a word.",
+      "intro": "Spanish is the everyday language; people working in tourism usually speak English, but elsewhere it is often limited. Puerto Rican Spanish is fast and often swallows the s at the end of a word.",
       "items": [
         { "phrase": "Buenos días", "say": "BWEH-nos DEE-as", "meaning": "Good morning" },
         { "phrase": "Buenas", "say": "BWEH-nas", "meaning": "Hi (at any time of day)" },
@@ -138,7 +137,7 @@
       },
       {
         "key": "languages",
-        "text": "Spanish and English, both official. Spanish is the everyday language; English is widely understood in San Juan and in tourism.",
+        "text": "Spanish and English, both official. Spanish is the everyday language; English is spoken in tourism, but often little elsewhere.",
         "sources": [{ "property": "P37", "values": ["Q1321", "Q1860"] }]
       },
       {

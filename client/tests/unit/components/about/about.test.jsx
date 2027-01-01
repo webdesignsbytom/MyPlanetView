@@ -14,7 +14,7 @@ import AboutWhoRuns from '@/components/about/AboutWhoRuns';
 import { aboutCta, aboutFeatures, aboutGroups, aboutHero, aboutPlans, aboutPrivacy, aboutSteps, aboutStory, aboutWhoRuns } from '@/utils/data/aboutData';
 import { ABOUT_HERO_PHOTOS } from '@/utils/about/aboutPictures';
 import { HAS_CHECKED_COUNTRY_PAGES } from '@/utils/countries/countryPages';
-import { CompanyName, OperatorName } from '@/utils/constants/constants';
+import { CompanyName, GUIDE_AUTHOR } from '@/utils/constants/constants';
 import { renderPage, signedIn } from '../../pages/renderPage';
 
 const texts = (container, selector) => [...container.querySelectorAll(selector)].map((el) => el.textContent.trim());
@@ -129,7 +129,7 @@ describe('AboutFeatures', () => {
       expect(stub.querySelector('.border-double svg')).toBeTruthy();
       expect(stub.textContent).toBe(`No. ${String(index + 1).padStart(2, '0')}`);
       expect(stub.querySelector('[data-barcode]')).toBeTruthy();
-      expect(stub.querySelectorAll('.atlas-leather')).toHaveLength(2);
+      expect(stub.querySelectorAll('.atlas-navy')).toHaveLength(2);
     });
   });
 
@@ -138,7 +138,7 @@ describe('AboutFeatures', () => {
     const links = container.querySelector('[data-about-feature="next"] [data-about-feature-links]');
     expect(linkNamed(links, 'Play the daily landmark').getAttribute('href')).toBe('/daily-landmark-game');
     const guides = linkNamed(links, 'Read the country guides');
-    if (HAS_CHECKED_COUNTRY_PAGES) expect(guides.getAttribute('href')).toBe('/countries');
+    if (HAS_CHECKED_COUNTRY_PAGES) expect(guides.getAttribute('href')).toBe('/travel');
     else expect(guides).toBeUndefined();
   });
 });
@@ -173,7 +173,7 @@ describe('AboutGroups', () => {
       const perforation = card.querySelector('[data-about-group-perforation]');
       expect(perforation.getAttribute('aria-hidden')).toBe('true');
       expect(perforation.className).toContain('border-dashed');
-      expect(perforation.querySelectorAll('.atlas-leather')).toHaveLength(2);
+      expect(perforation.querySelectorAll('.atlas-navy')).toHaveLength(2);
       // The photo above the perforation, the words below it; the photo straight in the ticket, no
       // padding round it, so the ticket's rounded corners cut it (20 Dec 2026, the user's wish)
       expect(perforation.previousElementSibling.matches('[data-about-group-photo]')).toBe(true);
@@ -249,7 +249,7 @@ describe('AboutPlansBanner', () => {
     expect(across.nextElementSibling.textContent).toContain(aboutPlans.text);
     const down = banner.querySelector('[data-about-plans-line="down"]');
     expect(down.className).toContain('lg:border-l-2');
-    expect(down.querySelectorAll('.atlas-leather')).toHaveLength(2);
+    expect(down.querySelectorAll('.atlas-navy')).toHaveLength(2);
     expect(down.querySelector('[data-about-plans-photo]')).not.toBeNull();
     // No padding round the photo, so the ticket's rounded corners cut it (20 Dec 2026, the user's
     // wish: set inside the dashed line, its corners missed the line's)
@@ -372,8 +372,24 @@ describe('AboutWhoRuns', () => {
   it('names who runs the site and links to the contact page', () => {
     const { container } = renderPage(<AboutWhoRuns />);
     expect(container.querySelector('h2#about-who').textContent).toBe(aboutWhoRuns.title);
-    expect(container.textContent).toContain(OperatorName);
+    expect(container.textContent).toContain(`${CompanyName} is built and run by ${GUIDE_AUTHOR}.`);
     expect(linkNamed(container, 'Send us a message').getAttribute('href')).toBe('/contact');
+  });
+
+  // The SEO review of 26 Dec 2026, section 2.4: each guide's byline links here (#guide-writer)
+  it('says who writes the country guides, after who runs it, linking the guides', () => {
+    const { container } = renderPage(<AboutWhoRuns />);
+    const writer = container.querySelector('#guide-writer');
+    expect(writer.tagName).toBe('P');
+    expect(writer.textContent).toBe(
+      "Tom Harrison writes and checks the country guides for My Planet View: when to go, what to eat, the customs worth knowing, the places to see and the practical facts for each country. Every guide is written from scratch, not copied from other guide books or websites, and checked line by line before it's published. The day of its last check is at the top of each guide.",
+    );
+    expect(linkNamed(container, 'country guides').getAttribute('href')).toBe('/travel');
+    // Clear of the page's top when a byline's link scrolls to it
+    expect(writer.className).toContain('scroll-mt-6');
+    const paragraphs = [...container.querySelectorAll('[data-about-who] p:not(header p)')];
+    expect(paragraphs.indexOf(writer)).toBe(1);
+    expect(paragraphs[0].textContent).toBe(aboutWhoRuns.paragraphs[0]);
   });
 });
 

@@ -11,16 +11,16 @@ beforeEach(() => {
 describe('keptCardDesign and keepCardDesign', () => {
   it('keeps each kind of card’s design and map style on the device', () => {
     expect(keptCardDesign('map')).toEqual({ design: null, mapStyle: null });
-    keepCardDesign('map', { design: 'ticketCream', mapStyle: 'sepia' });
+    keepCardDesign('map', { design: 'ticketCreamOpen', mapStyle: 'sepia' });
     keepCardDesign('trip', { design: 'tripRouteBurgundy' });
-    expect(keptCardDesign('map')).toEqual({ design: 'ticketCream', mapStyle: 'sepia' });
+    expect(keptCardDesign('map')).toEqual({ design: 'ticketCreamOpen', mapStyle: 'sepia' });
     expect(keptCardDesign('trip')).toEqual({ design: 'tripRouteBurgundy', mapStyle: null });
     expect(JSON.parse(window.localStorage.getItem(CARD_DESIGN_KEY))).toEqual({
-      map: { design: 'ticketCream', mapStyle: 'sepia' },
+      map: { design: 'ticketCreamOpen', mapStyle: 'sepia' },
       trip: { design: 'tripRouteBurgundy', mapStyle: null },
     });
     // The design's own map again
-    keepCardDesign('map', { design: 'ticketCream', mapStyle: null });
+    keepCardDesign('map', { design: 'ticketCreamOpen', mapStyle: null });
     expect(keptCardDesign('map').mapStyle).toBeNull();
   });
 
@@ -30,9 +30,9 @@ describe('keptCardDesign and keepCardDesign', () => {
     window.localStorage.setItem(CARD_DESIGN_KEY, JSON.stringify({ map: { design: 4, mapStyle: ['x'] } }));
     expect(keptCardDesign('map')).toEqual({ design: null, mapStyle: null });
     window.localStorage.setItem(CARD_DESIGN_KEY, '[]');
-    keepCardDesign('map', { design: 'ticketNavy' });
-    expect(keptCardDesign('map').design).toBe('ticketNavy');
-    keepCardDesign(undefined, { design: 'ticketNavy' });
+    keepCardDesign('map', { design: 'ticketNavyOpen' });
+    expect(keptCardDesign('map').design).toBe('ticketNavyOpen');
+    keepCardDesign(undefined, { design: 'ticketNavyOpen' });
     expect(Object.keys(JSON.parse(window.localStorage.getItem(CARD_DESIGN_KEY)))).toEqual(['map']);
   });
 
@@ -43,7 +43,7 @@ describe('keptCardDesign and keepCardDesign', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('off');
     });
-    expect(() => keepCardDesign('map', { design: 'ticketNavy' })).not.toThrow();
+    expect(() => keepCardDesign('map', { design: 'ticketNavyOpen' })).not.toThrow();
     expect(keptCardDesign('map')).toEqual({ design: null, mapStyle: null });
   });
 });

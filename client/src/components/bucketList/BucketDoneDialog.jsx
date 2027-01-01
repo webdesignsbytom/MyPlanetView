@@ -16,7 +16,7 @@ import { listNames, momentCompany } from '@/utils/moments/peopleMet';
 /**
  * A bucket list item ticked off (10 Dec 2026, the user's wish), over the panel (portalled): its
  * photos, when and where, who did it and the story, then "Share a picture" (`onShare`: "I
- * ticked something off my bucket list", the map's own people). The map's editors (`canEdit`)
+ * ticked something off my bucket list", the map's own people). The map's owner (`canEdit`)
  * change the tick (the moment form: `form`, MomentForm's props) or take it off (`onUntick`,
  * asked first: the moment goes, its photos stay on the map); one whose email isn't verified
  * yet (`locked`) is told why. `onChanged()` hears a change saved.

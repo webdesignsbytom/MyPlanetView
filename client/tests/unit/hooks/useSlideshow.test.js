@@ -43,6 +43,27 @@ describe('useSlideshowPhotos', () => {
     expect(getPhotoPage.mock.calls[1][0].cursor).toBe('c1');
   });
 
+  // For the show's middle advert (docs/adverts/PLACEMENTS.md, 29 Dec 2026)
+  it('says how many the whole show holds, from its first page', async () => {
+    getPhotoPage.mockResolvedValueOnce({ photos: [photo('p1')], nextCursor: 'c1', total: 40 });
+    const { result } = renderHook(() => useSlideshowPhotos({ mapId: 'm1', order: 'taken' }));
+    expect(result.current.total).toBe(null);
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.total).toBe(40);
+    // The next pages don't say: it stays
+    getPhotoPage.mockResolvedValueOnce({ photos: [photo('p2')], nextCursor: null });
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.complete).toBe(true));
+    expect(result.current.total).toBe(40);
+  });
+
+  it('has no total when the reply doesn’t say', async () => {
+    getPhotoPage.mockResolvedValueOnce({ photos: [photo('p1')], nextCursor: null });
+    const { result } = renderHook(() => useSlideshowPhotos({ mapId: 'm1', order: 'taken' }));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.total).toBe(null);
+  });
+
   // A year's look back (8 Dec 2026): the photos shot between two days
   it('asks for the photos shot between a show’s two days', async () => {
     getPhotoPage.mockResolvedValueOnce({ photos: [photo('p1')], nextCursor: null });
@@ -70,6 +91,7 @@ describe('useSlideshowPhotos', () => {
     const { result } = renderHook(() => useSlideshowPhotos({ mapId: 'm1', photos, order: 'taken' }));
     expect(result.current.photos.map((p) => p.id)).toEqual(['a', 'b']);
     expect(result.current.complete).toBe(true);
+    expect(result.current.total).toBe(2);
     expect(result.current.loading).toBe(false);
     expect(getPhotoPage).not.toHaveBeenCalled();
   });

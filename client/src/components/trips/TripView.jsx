@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 // Components
 import TripHeader from './TripHeader';
 import TravelDesk from '@/components/offers/TravelDesk';
@@ -29,6 +29,9 @@ import { mapTripsPath } from '@/utils/constants/routes';
 import { canEditRole } from '@/utils/sharing/shareRoles';
 import { isUpcomingPlannedTrip, placeCountries, todayString, tripPlace } from '@/utils/offers/offerContext';
 
+// Sending a copy, loaded when it opens: share links never download it
+const SendTripCopyDialog = lazy(() => import('./SendTripCopyDialog'));
+
 /**
  * One trip: header, the caller's own maps showing it (a group trip: "Add to my map"),
  * route map, stops, moments and photos, each a piece of travel paperwork laid
@@ -47,6 +50,7 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
   const locked = roleCanEdit && mustVerify;
   const canEdit = roleCanEdit && !locked;
   const [sharing, setSharing] = useState(false);
+  const [sendingCopy, setSendingCopy] = useState(false);
   // Counted up when a moment's form uploads photos, so the Photos card reads its list again
   const [photosVersion, setPhotosVersion] = useState(0);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -95,6 +99,7 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
         linkToMap={!shareCode}
         onChanged={onTripChange}
         onShare={currentUser && !shareCode ? () => setSharing(true) : null}
+        onSendCopy={currentUser && !shareCode && trip.canSendCopy && !mustVerify ? () => setSendingCopy(true) : null}
         onDelete={onDelete ? () => setConfirmingDelete(true) : null}
         tripsHref={tripsOnMap ? mapTripsPath(tripsOnMap) : null}
         travelDesk={<TravelDesk fill countryCodes={deskCountries} trip={deskTrip} />}
@@ -122,6 +127,11 @@ function TripView({ trip, onTripChange, shareCode = null, invite = null, styleId
         />
       ) : null}
       {deleteError ? <InlineAlert>{deleteError}</InlineAlert> : null}
+      {sendingCopy ? (
+        <Suspense fallback={null}>
+          <SendTripCopyDialog trip={trip} onClose={() => setSendingCopy(false)} />
+        </Suspense>
+      ) : null}
 
       <TripMiniMap trip={trip} styleId={styleId} showAntarctica={showAntarctica} />
       <TripStopList trip={trip} canEdit={canEdit} onChanged={onTripChange} />

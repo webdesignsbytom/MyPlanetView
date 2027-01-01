@@ -52,7 +52,7 @@ const LINK_CLASS = 'font-semibold underline underline-offset-2';
  * onto the plan; First Class gets the words alone. While the founding members' price applies to
  * the account (GET /billing's `founding.applies`: docs/API.md "Founding members' price"), each
  * plan shows it, the usual price struck through, and how many places are left; a special offer
- * the account was sent (GET /billing's `deal`, JOBS.md job 22) the same way, with its last day.
+ * the account was sent (GET /billing's `deal`, HISTORY.md job 22) the same way, with its last day.
  * Yearly or monthly is chosen above the plans, yearly to start with unless the account already
  * pays monthly, each price on it, a yearly one as its month (19 Dec 2026, the user's wish: the
  * yearly price first); the trial and Checkout follow it.
@@ -99,7 +99,7 @@ function UpgradeDialog({ reason, onClose }) {
   const subscribed = hasSubscription(billing);
   // The founding members' price, when the account's next plan would be at it
   const founding = billing?.founding?.applies ? billing.founding : null;
-  // A special offer (JOBS.md job 22), when it's what the next plan would be at
+  // A special offer (HISTORY.md job 22), when it's what the next plan would be at
   const deal = dealApplies(billing) ? billing.deal : null;
 
   const tryPlan = async (planId) => {

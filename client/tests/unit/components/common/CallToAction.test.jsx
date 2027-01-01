@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import CallToAction, { CTA_KICKER } from '@/components/common/CallToAction';
@@ -50,7 +50,7 @@ describe('CallToAction', () => {
     expect(down.className).toContain('lg:border-l-2');
     // On a phone the photo comes first, across the top
     expect(down.className).toContain('order-first');
-    expect(down.querySelectorAll('.atlas-leather')).toHaveLength(2);
+    expect(down.querySelectorAll('.atlas-navy')).toHaveLength(2);
     expect(section.querySelector('[data-barcode]').getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -63,7 +63,7 @@ describe('CallToAction', () => {
     expect(line.getAttribute('aria-hidden')).toBe('true');
     // After the photo's part, so painted over it
     expect(line.previousElementSibling.matches('[data-call-to-action-line="down"]')).toBe(true);
-    for (const notch of section.querySelectorAll('[data-call-to-action-line="down"] .atlas-leather')) expect(notch.className).toContain('z-[2]');
+    for (const notch of section.querySelectorAll('[data-call-to-action-line="down"] .atlas-navy')) expect(notch.className).toContain('z-[2]');
   });
 
   it('has the site’s own world map on its right unless given another photo, only decoration', () => {
@@ -100,6 +100,57 @@ describe('CallToAction', () => {
     expect(own.querySelector('img').getAttribute('class')).not.toContain('lg:absolute');
   });
 
+  // 26 Dec 2026, the user's wish on the home page's "Your map is free": its celebration "bigger so
+  // we have less empty black space"
+  it('from lg, zooms its cropped photo in on the part it’s told matters, whenever that part changes size', () => {
+    const picture = { key: 'bay', avif: 'bay-640.avif 640w', webp: 'bay-640.webp 640w', src: 'bay-640.webp' };
+    const photoFocus = { aspect: 1.5, x: 0.3, y: 0.3, width: 0.5, height: 0.4 };
+    const observed = [];
+    let wide = true;
+    const realMatchMedia = window.matchMedia;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(draw) {
+          this.draw = draw;
+        }
+        observe(el) {
+          observed.push([el, this.draw]);
+          this.draw();
+        }
+        disconnect() {}
+      },
+    );
+    window.matchMedia = () => ({
+      get matches() {
+        return wide;
+      },
+    });
+    try {
+      const part = show({ picture, photoFitsWords: true, photoFocus }).container.querySelector('[data-call-to-action-photo="bay"]');
+      const img = part.querySelector('img');
+      // Drawn over its own part only, clipped there
+      expect(part.getAttribute('class')).toContain('lg:overflow-hidden');
+      const [[el, draw]] = observed;
+      expect(el).toBe(part);
+      Object.defineProperties(part, { clientWidth: { value: 600, configurable: true }, clientHeight: { value: 400, configurable: true } });
+      draw();
+      expect([img.style.width, img.style.height, img.style.left, img.style.top, img.style.maxWidth]).toEqual(['960px', '640px', '-228px', '-120px', 'none']);
+      expect(img.hasAttribute('data-photo-focused')).toBe(true);
+      // Below lg, the photo as before
+      wide = false;
+      draw();
+      expect([img.style.width, img.style.left, img.style.maxWidth]).toEqual(['', '', '']);
+      expect(img.hasAttribute('data-photo-focused')).toBe(false);
+      // Only for a photo cropped to the words
+      show({ picture, photoFocus });
+      expect(observed).toHaveLength(1);
+    } finally {
+      vi.unstubAllGlobals();
+      window.matchMedia = realMatchMedia;
+    }
+  });
+
   it('takes a quieter second button beside the first', () => {
     const { container } = show({ secondLink: { to: '/pricing', label: 'Compare the plans' } });
     const links = [...container.querySelectorAll('a')];
@@ -109,9 +160,27 @@ describe('CallToAction', () => {
     ]);
     expect(links[0].className).toContain('btn-atlas');
     expect(links[1].className).toContain('btn-paper');
-    // The two share one cell beside the barcode
+    // The two share one cell
     expect(links[0].parentElement).toBe(links[1].parentElement);
     expect(links[0].parentElement.hasAttribute('data-cta-buttons')).toBe(true);
+  });
+
+  // 25 Dec 2026, the user: "i need these buttons to fit on one line, start by moving the barcode
+  // into the top part", then "the buttons might have to be in two rows"
+  it('puts its barcode at the top beside the title, and keeps each button’s words to one line', () => {
+    const { container } = show({ secondLink: { to: '/pricing', label: 'Compare plans' } });
+    const barcode = container.querySelector('[data-barcode]');
+    // In the top part with the kicker and title, at its right, none on a phone
+    expect(barcode.parentElement.contains(container.querySelector('#cta-heading'))).toBe(true);
+    expect(barcode.previousElementSibling.contains(container.querySelector('[data-cta-kicker]'))).toBe(true);
+    expect(barcode.parentElement.className.split(' ')).toEqual(expect.arrayContaining(['grid-cols-[minmax(0,1fr)_auto]', 'items-start']));
+    expect(barcode.className.split(' ')).toEqual(expect.arrayContaining(['hidden', 'sm:block']));
+    // Nothing beside the buttons now
+    const buttons = container.querySelector('[data-cta-buttons]');
+    expect(buttons.parentElement.querySelector('[data-barcode]')).toBeNull();
+    // Side by side where two fit, else stacked; the words on one line from sm
+    expect(buttons.className.split(' ')).toEqual(expect.arrayContaining(['sm:w-full', 'sm:grid-cols-[repeat(auto-fit,minmax(15.25rem,max-content))]']));
+    for (const link of buttons.querySelectorAll('a')) expect(link.className).toContain('sm:whitespace-nowrap');
   });
 
   it('starts both buttons’ words at one point, their arrows at the right, with one padding', () => {

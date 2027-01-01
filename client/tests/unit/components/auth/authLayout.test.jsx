@@ -24,7 +24,10 @@ describe('AuthPageLayout', () => {
     expect(mains[0].closest('[data-site-page]').querySelector('[data-site-bar]')).toBeTruthy();
     // its ticket is the atlas look's pass
     expect(mains[0].querySelector('[data-boarding-pass]')).toBeTruthy();
-    expect(document.querySelector('footer')).toBeNull();
+    // the slim footer line, never the footer band (26 Dec 2026, the user's pick)
+    const footers = document.querySelectorAll('footer');
+    expect(footers.length).toBe(1);
+    expect(footers[0].hasAttribute('data-slim-footer')).toBe(true);
   });
 });
 

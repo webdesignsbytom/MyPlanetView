@@ -1,21 +1,21 @@
 // @vitest-environment node
-// The capital cities checklist (src/utils/map/capitalRules.js; 10 Dec 2026, docs/JOBS.md job 19):
+// The capital cities checklist (src/utils/map/capitalRules.js; 10 Dec 2026, docs/history/HISTORY.md job 19):
 // the client's list and rules are copies of the server's, and the checklist's groups and search.
 import { describe, expect, it } from 'vitest';
 import SERVER_LIST from '../../../../../server/src/data/capitals.json';
 import * as server from '../../../../../server/src/utils/capitals.js';
 import {
   CAPITALS,
+  CAPITAL_TOTAL,
   capitalByKey,
+  capitalCountKey,
   capitalCountWords,
   capitalCounts,
   capitalGroups,
   capitalPlace,
   capitalsIn,
-  countsForUn,
-  unCapitalsToGo,
+  capitalsToGo,
 } from '@/utils/map/capitalRules';
-import { capitalSuggestions } from '@/dev/mock/capitals';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 
 const PARIS = 'Q90';
@@ -23,6 +23,8 @@ const LONDON = 'Q84';
 const EDINBURGH = 'Q23436';
 const CAPE_TOWN = 'Q5465';
 const PRETORIA = 'Q3926';
+const BLOEMFONTEIN = CAPITALS.find((c) => c.name === 'Bloemfontein').key;
+const NUUK = CAPITALS.find((c) => c.name === 'Nuuk').key;
 
 describe('the client’s copy of the server’s list', () => {
   it('is the same capitals in the same order', () => {
@@ -39,36 +41,32 @@ describe('the client’s copy of the server’s list', () => {
   it('counts, places and words each capital as the server does', () => {
     const keys = CAPITALS.map((capital) => capital.key);
     expect(capitalCounts(keys)).toEqual(server.capitalCounts(keys));
-    expect(capitalCounts([PARIS, LONDON, EDINBURGH, CAPE_TOWN, 'Q1'])).toEqual(server.capitalCounts([PARIS, LONDON, EDINBURGH, CAPE_TOWN, 'Q1']));
+    expect(capitalCounts([PARIS, LONDON, EDINBURGH, CAPE_TOWN, PRETORIA, 'Q1'])).toEqual(server.capitalCounts([PARIS, LONDON, EDINBURGH, CAPE_TOWN, PRETORIA, 'Q1']));
+    expect(CAPITAL_TOTAL).toBe(server.CAPITAL_TOTAL);
     for (const capital of CAPITALS) {
-      expect(countsForUn(capital)).toBe(server.countsForUn(capital));
+      expect(capitalCountKey(capital)).toBe(server.capitalCountKey(capital));
       expect(capitalPlace(capital, true)).toBe(server.capitalPlace(capital, true));
       expect(capitalPlace(capital, false)).toBe(server.capitalPlace(capital, false));
     }
   });
-
-  it('has the mock suggest what the server would', () => {
-    const squares = [
-      { countryCode: 'IT', lat: 41.9, lng: 12.5, photos: 3 },
-      { countryCode: 'CG', lat: -4.3, lng: 15.3, photos: 1 },
-      { countryCode: null, lat: 48.9, lng: 2.3, photos: 2 },
-      { countryCode: 'XC', lat: 55.9, lng: -3.2, photos: 4 },
-      { countryCode: 'FR', lat: 10, lng: 10, photos: 1 },
-    ];
-    expect(capitalSuggestions(squares, [])).toEqual(server.capitalSuggestions(squares, []));
-    expect(capitalSuggestions(squares, [PARIS])).toEqual(server.capitalSuggestions(squares, [PARIS]));
-  });
 });
 
+// 26 Dec 2026, the user's rule: every place once, however many of its capitals are ticked, the
+// UK's four nations apart, territories too: 229
 describe('capitalCounts and its words', () => {
-  it('counts the UN members’ main capitals apart from the rest', () => {
-    expect(capitalCounts([PARIS, LONDON, PRETORIA, CAPE_TOWN, EDINBURGH, PARIS])).toEqual({ capitals: 5, un: 3, unTotal: 193, more: 2 });
-    expect(capitalCounts()).toEqual({ capitals: 0, un: 0, unTotal: 193, more: 0 });
+  it('counts each place once, the UK’s nations apart, territories too, of 229', () => {
+    expect(CAPITAL_TOTAL).toBe(229);
+    expect(capitalCounts([PARIS, LONDON, PRETORIA, CAPE_TOWN, BLOEMFONTEIN, EDINBURGH, NUUK, PARIS])).toEqual({ capitals: 5, total: 229 });
+    // Any of South Africa's three counts it
+    expect(capitalCounts([CAPE_TOWN])).toEqual({ capitals: 1, total: 229 });
+    expect(capitalCounts(['Q1'])).toEqual({ capitals: 0, total: 229 });
+    expect(capitalCounts()).toEqual({ capitals: 0, total: 229 });
+    // Ticking every capital reaches the total
+    expect(capitalCounts(CAPITALS.map((c) => c.key)).capitals).toBe(229);
   });
 
-  it('says the count, with "and N more" only when there are more', () => {
-    expect(capitalCountWords({ un: 12, unTotal: 193, more: 3 })).toBe('12 of the UN’s 193 capitals, and 3 more');
-    expect(capitalCountWords({ un: 1, unTotal: 193, more: 0 })).toBe('1 of the UN’s 193 capitals');
+  it('says the count', () => {
+    expect(capitalCountWords({ capitals: 12, total: 229 })).toBe('12 of 229 capitals');
   });
 });
 
@@ -86,26 +84,34 @@ describe('capitalsIn', () => {
     expect(southAfrica.map((c) => c.name).sort()).toEqual(['Bloemfontein', 'Cape Town', 'Pretoria']);
   });
 
-  it('has none for the places held back', () => {
-    for (const code of ['IL', 'PS', 'EH']) expect(capitalsIn(code, false)).toEqual([]);
+  it('has Israel’s, Palestine’s two and Western Sahara’s (26 Dec 2026, the user’s choice)', () => {
+    expect(capitalsIn('IL', false).map((c) => c.name)).toEqual(['Jerusalem']);
+    expect(capitalsIn('PS', false).map((c) => c.name)).toEqual(['East Jerusalem', 'Ramallah']);
+    expect(capitalsIn('EH', false).map((c) => c.name)).toEqual(['Laayoune']);
   });
 });
 
-describe('unCapitalsToGo', () => {
-  it('lists the UN members’ main capitals not ticked, A–Z', () => {
-    const all = unCapitalsToGo();
-    expect(all.length).toBe(CAPITALS.filter(countsForUn).length);
+describe('capitalsToGo', () => {
+  it('lists the places not counted yet, one capital each (the main one), A–Z', () => {
+    const all = capitalsToGo();
+    expect(all).toHaveLength(229);
     expect(all.map((c) => c.name)).toEqual([...all.map((c) => c.name)].sort((a, b) => a.localeCompare(b, 'en-GB')));
-    const after = unCapitalsToGo([PARIS, CAPE_TOWN]);
-    expect(after).toHaveLength(all.length - 1);
-    expect(after.some((c) => c.key === PARIS)).toBe(false);
+    expect(all.some((c) => c.key === PRETORIA)).toBe(true);
+    expect(all.some((c) => c.key === CAPE_TOWN)).toBe(false);
+    // The UK's four, each its nation's
+    for (const key of [LONDON, EDINBURGH]) expect(all.some((c) => c.key === key)).toBe(true);
+    const after = capitalsToGo([PARIS, CAPE_TOWN]);
+    expect(after).toHaveLength(227);
+    expect(after.some((c) => c.key === PARIS || c.key === PRETORIA)).toBe(false);
   });
 });
 
 describe('capitalGroups', () => {
-  it('groups every capital by continent, A–Z, with the counts ticked', () => {
-    const groups = capitalGroups({ tickedKeys: [PARIS, LONDON] });
-    expect(groups.reduce((sum, group) => sum + group.total, 0)).toBe(CAPITALS.length);
+  it('groups every capital by continent, A–Z, with its places counted of its places', () => {
+    const groups = capitalGroups({ tickedKeys: [PARIS, LONDON, PRETORIA, CAPE_TOWN] });
+    expect(groups.reduce((sum, group) => sum + group.capitals.length, 0)).toBe(CAPITALS.length);
+    expect(groups.reduce((sum, group) => sum + group.total, 0)).toBe(229);
+    expect(groups.find((g) => g.continent === 'AFRICA').ticked).toBe(1);
     expect(groups.map((g) => g.label)).toEqual([...groups.map((g) => g.label)].sort((a, b) => a.localeCompare(b, 'en-GB')));
     const europe = groups.find((g) => g.continent === 'EUROPE');
     expect(europe.ticked).toBe(2);

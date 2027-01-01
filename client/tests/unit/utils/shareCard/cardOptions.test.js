@@ -195,7 +195,7 @@ describe('oneShotCardOptions', () => {
       highlight: ['US'],
       stats: [
         { value: 1, label: 'journey done' },
-        { value: 43, label: 'on the list' },
+        { value: 58, label: 'on the list' },
       ],
       splitUk: true,
       colours: null,
@@ -203,7 +203,7 @@ describe('oneShotCardOptions', () => {
       photo: COMMONS.webp,
       photoCredit: 'Photo: Dietmar Rabich, CC BY-SA 4.0',
       fileName: 'my-planet-view-one-shot-route-66.png',
-      shareText: 'Done it: Route 66, in United States! 1 of 43 journeys and feats on my Life’s One Shots.',
+      shareText: 'Done it: Route 66, in United States! 1 of 58 journeys and feats on my Life’s One Shots.',
       dialogTitle: 'Share your One Shot',
       dialogIntro: 'Share it on Instagram, WhatsApp or anywhere.',
     });
@@ -223,9 +223,9 @@ describe('oneShotCardOptions', () => {
     expect(card.photoCredit).toBe('');
     expect(card.stats).toEqual([
       { value: 2, label: 'animals seen' },
-      { value: 80, label: 'on the list' },
+      { value: 129, label: 'on the list' },
     ]);
-    expect(card.shareText).toBe('Seen it: Lion, in Kenya! 2 of 80 animals on my Life’s One Shots.');
+    expect(card.shareText).toBe('Seen it: Lion, in Kenya! 2 of 129 animals on my Life’s One Shots.');
   });
 
   it('with neither, is the place close up', () => {
@@ -404,6 +404,8 @@ describe('the ticket designs’ words', () => {
     expect(tripDates('2025-04-28', '2025-05-03')).toBe('28 April – 3 May 2025');
     expect(tripDates('2025-12-28', '2026-01-03')).toBe('28 Dec 2025 – 3 Jan 2026');
     expect(tripDates('2025-04-12', '2025-04-12')).toBe('12 April 2025');
+    expect(tripDates('2025-04-12', '2025-04-20', { us: true })).toBe('04/12/2025 – 04/20/2025');
+    expect(tripDates('2025-04-12', '2025-04-12', { us: true })).toBe('04/12/2025');
     expect(tripDates('2025-04-12T00:00:00.000Z', null)).toBe('12 April 2025');
     expect(tripDates(null, null)).toBe('');
   });

@@ -43,6 +43,15 @@ Options -Indexes
 
   RewriteRule ^(index|404|app-shell)\.html$ - [L]
 
+  # Any other page asked for by its file name, /about.html -> /about (one URL per page; the SEO
+  # review of 26 Dec 2026, section 2.6), on the request line like the rule above, so the rewrites
+  # to <route>.html below still work. Only a file that's there, and never a search engine's
+  # verification file (google<code>.html, yandex_<code>.html, pinterest-<code>.html).
+  RewriteCond %{THE_REQUEST} \s/+[^?\s]+\.html[\s?] [NC]
+  RewriteCond %{REQUEST_URI} !^/(google|yandex_|pinterest-)[0-9a-z]+\.html$ [NC]
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^(.+)\.html$ /$1 [R=301,L]
+
   # Public pages that moved, a 301 each (filled in at build from MOVED_PAGES), before the page
   # rules so an old page file left here by an earlier upload is never served in their place
   #__MOVED_PAGES__
@@ -71,30 +80,29 @@ ErrorDocument 404 /404.html
 # CSP: no inline script anywhere (the pages' only inline <script>s are JSON-LD, which is
 # data, not code), so script-src has no 'unsafe-inline'. style-src keeps it for React's
 # style attributes. Forms only post to this site (the app sends its data with fetch/XHR).
-# Outside hosts (17 Nov 2026, the live test; client/netlify.toml sends the same): the API
-# (my-planet-view.vercel.app until it moves to api.<domain>); the public bucket's r2.dev
-# address (posters, landmark and festival photos); the private bucket's R2 endpoint (signed
-# photo links and presigned uploads); Cloudflare Stream (video playback, thumbnails, tus
-# uploads). The bucket and Stream hosts are whole Cloudflare domains, as their exact names
-# live in the env files: narrow them to the real ones (docs/audits/AUDIT.md, D1). The site's own
-# subdomains (*.myplanetview.me) are allowed ahead of the launch, for the API on
-# api.myplanetview.me and the public bucket on its custom domain (todo 14 and 16; audit 2, E3):
-# once both have moved, take my-planet-view.vercel.app and *.r2.dev out, here and in
-# netlify.toml together (tests/unit/utils/seo/securityPolicy.test.js). worker-src allows blob: for hls.js. Google
+# Outside hosts (26 Dec 2026, the real addresses, checked by
+# tests/unit/utils/seo/securityPolicy.test.js): the API on api.myplanetview.me; the
+# public bucket on media.myplanetview.me (posters, landmark and festival photos, avatars; some
+# read with fetch()); the account's own R2 endpoint, EU, path-style (signed photo links and
+# presigned uploads to either bucket; the same host as the server's STORAGE_ENDPOINT and
+# STORAGE_PRIVATE_ENDPOINT); Mux (videos: playback from stream.mux.com and its delivery
+# networks' *.mux.com hosts, thumbnails from image.mux.com, uploads to Google Cloud Storage's
+# storage.googleapis.com, which Mux's upload links point at; the server refuses any other
+# upload host, services/stream/streamApi.js). worker-src allows blob: for hls.js. Google
 # Analytics' hosts are the ones Google's CSP guide lists for GA4, *.analytics.google.com included:
-# GA4 sends some regions' page views there (docs/audits/AUDIT-2026-11-26.md, A8).
+# GA4 sends some regions' page views there (the 26 Nov 2026 audit).
 <IfModule mod_headers.c>
   Header always set Content-Security-Policy "default-src 'self'; \
     script-src 'self' https://www.googletagmanager.com; \
     style-src  'self' 'unsafe-inline'; \
     font-src   'self'; \
-    img-src    'self' https://*.myplanetview.me https://*.r2.dev https://*.eu.r2.cloudflarestorage.com https://*.cloudflarestream.com https://*.google-analytics.com https://*.googletagmanager.com data: blob:; \
+    img-src    'self' https://media.myplanetview.me https://1c93ab2900e834f373429eb18b1e24cb.eu.r2.cloudflarestorage.com https://image.mux.com https://*.google-analytics.com https://*.googletagmanager.com data: blob:; \
     connect-src 'self' \
-      https://my-planet-view.vercel.app https://*.myplanetview.me \
-      https://*.r2.dev https://*.eu.r2.cloudflarestorage.com \
-      https://*.cloudflarestream.com https://upload.videodelivery.net \
+      https://api.myplanetview.me https://media.myplanetview.me \
+      https://1c93ab2900e834f373429eb18b1e24cb.eu.r2.cloudflarestorage.com \
+      https://*.mux.com https://storage.googleapis.com \
       https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; \
-    media-src  'self' https://*.myplanetview.me https://*.cloudflarestream.com https://*.eu.r2.cloudflarestorage.com blob: data:; \
+    media-src  'self' https://media.myplanetview.me https://*.mux.com https://1c93ab2900e834f373429eb18b1e24cb.eu.r2.cloudflarestorage.com blob: data:; \
     worker-src 'self' blob:; \
     form-action 'self'; \
     frame-ancestors 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests"
@@ -125,7 +133,8 @@ ErrorDocument 404 /404.html
 
 # 6) Compression (Brotli, Gzip fallback) + Vary
 # The types must match what section 8 serves: .js and .mjs go out as text/javascript, and
-# TravelFont is a .ttf (font/ttf), which compresses by about a third (woff2 is already compressed).
+# a .ttf (font/ttf) compresses by about a third; the fonts are all woff2 now (TravelFont since
+# 28 Dec 2026), already compressed, so font/ttf is only there in case one comes back.
 <IfModule mod_brotli.c>
   BrotliCompressionQuality 5
   AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/xml text/css application/javascript text/javascript application/json application/manifest+json image/svg+xml font/ttf

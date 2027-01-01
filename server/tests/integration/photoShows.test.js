@@ -185,8 +185,8 @@ describe('Photo slideshows', () => {
 
     // A map deleted takes its shows with it
     const spare = data(await owner.agent.post('/api/maps').send({ name: 'Spare map', groupType: 'SOLO', travellers: [{ name: 'Me' }] })).map;
-    // (A second map is on Economy, which keeps a print copy instead of the original)
-    const sparePhoto = data(await uploadPhoto(owner.agent, spare.id, { countryCode: 'GR' })).photo;
+    // (A second map is on the owner's First Class too, as all 3 free maps are: 25 Dec 2026)
+    const sparePhoto = await upload(owner.agent, spare.id, { countryCode: 'GR' });
     const spareShow = data(await owner.agent.post(`/api/maps/${spare.id}/photo-shows`).send({ photoIds: [sparePhoto.id] })).show;
     expect((await deleteMapForGood(owner.agent, spare.id)).status).toBe(200);
     expect(await prisma.photoShow.findUnique({ where: { id: spareShow.id } })).toBeNull();

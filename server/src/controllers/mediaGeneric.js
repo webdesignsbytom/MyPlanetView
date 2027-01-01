@@ -3,11 +3,16 @@ import { deleteOldShopDraftsInDB, forgetFinishedShopOrdersInDB } from '../domain
 import { resendPaidShopOrders } from '../services/shop/orders.js';
 import { SHOP_CLAIMS_DAYS, SHOP_DRAFT_DAYS } from '../utils/shop.js';
 import { GIFT_UNPAID_DAYS } from '../utils/gifts.js';
+import { LATE_PAYMENT_DAYS } from '../utils/checkoutPayments.js';
 import crypto from 'node:crypto';
 import { deleteOrphanStreamVideos } from '../services/stream/videos.js';
 import { continueApprovedCopies } from '../services/travel/travelCopies.js';
 import { purgeExpiredMapBin } from '../services/travel/mapBin.js';
 import { refreshChallenges } from '../services/travel/challenges.js';
+import { giveDueReferralRewards } from '../services/billing/referrals.js';
+import { syncRecentPlanChanges } from '../services/billing/extraMapsPrice.js';
+import { deleteLapsedDeactivatedAccounts } from '../services/system/deactivatedAccounts.js';
+import { settleDeactivatedRenewals } from '../services/billing/deactivationRenewal.js';
 import {
   mintUploadUrl,
   signDownloadUrl,
@@ -15,21 +20,24 @@ import {
   confirmUpload,
   deleteOrphanUploads,
 } from '../services/s3/mediaService.js';
-import { deleteExpiredRateLimits } from '../middleware/dbRateLimit.js';
+import { deleteExpiredAuthRateLimits, deleteExpiredRateLimits } from '../middleware/dbRateLimit.js';
 import { deleteOldEvents } from '../domain/events.js';
 import { deleteOldInvites } from '../domain/sharing.js';
+import { deleteOldTripOffers } from '../domain/tripOffers.js';
 import { deleteExpiredSessions, deleteExpiredVerifications } from '../domain/users.js';
 import { deleteOldStripeEvents } from '../domain/billing.js';
 import { deleteUnnamedGuessPlays } from '../domain/guessGames.js';
 import { UNNAMED_PLAY_DAYS } from '../utils/guessGames.js';
 import { deleteLapsedFoundingHoldsInDB } from '../domain/foundingPlaces.js';
-import { cleanupProblems } from '../utils/cronRuns.js';
+import { DATABASE_UNREACHABLE, cleanupProblems } from '../utils/cronRuns.js';
 import { recordCronRun } from '../services/system/cronRuns.js';
+import { waitForDatabase } from '../services/system/databaseReady.js';
 import { sendDueReminders } from '../services/system/reminders.js';
 import { sanitizeText } from '../utils/sanitize.js';
 import { logEvent } from '../utils/events/logEvent.js';
 import { ServerErrorEvent, createGenericErrorEvent } from '../event/errorUtils.js';
 import { DOMAINS, RESPONSE_MESSAGES, sendDataResponse, sendMessageResponse } from '../utils/responses/responses.js';
+import { DAY_MS } from '../utils/time.js';
 
 // A 4xx from the media service is meant for the client (fixed messages, no internals).
 // Anything else is logged, and the client only gets the generic 500 message.
@@ -76,11 +84,20 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
     return res.status(401).json({ status: 'fail', message: 'Unauthorized' });
   }
 
+  // The database first, with a few tries (services/system/databaseReady.js; 31 Dec 2026, the
+  // audit's LIVE-6). Still unreachable: nothing can run, so the run goes to Vercel's log and the
+  // alert by email to the contact address (the admins' addresses are in the database)
+  if (!(await waitForDatabase())) {
+    await recordCronRun({ job: 'cleanup', startedAt, problems: [DATABASE_UNREACHABLE], databaseDown: true });
+    return res.status(503).json({ status: 'error', message: 'Database unreachable.' });
+  }
+
   // The cheap purges run first, together and each on its own, so a slow orphan
-  // clean-up can't skip them: finished rate-limit windows, events older than 90 days
-  // (docs/audits/AUDIT.md B3), expired sessions and verifications, invites accepted or
+  // clean-up can't skip them: finished rate-limit windows (the site's own and, a day after
+  // their last request, better-auth's sign-in counters), events older than 90 days (the
+  // audit log keeps 90 days), expired sessions and verifications, invites accepted or
   // expired over 30 days ago, Stripe webhook event ids over 90 days old (Stripe
-  // retries for 3 days at most), and Cloudflare Stream videos no row points at (an upload
+  // retries for 3 days at most), and Mux videos no row points at (an upload
   // never saved, a video deleted with its map or account; services/stream/videos.js). Also
   // approved travel copies nobody's browser finished (docs/API.md "Travel copies"), and gifts
   // whose Checkout was never finished (docs/API.md "Gifts"), and "Guess where I was" plays never
@@ -90,33 +107,47 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
   // (docs/API.md "The print shop"): orders never paid, after two days; the address, gift note
   // and print file of orders finished 60 days ago; paid orders Printful doesn't have yet, sent again.
   // And maps deleted over 30 days ago, with their files (the bin: docs/API.md "Deleting a map"),
-  // and every friends challenge's board worked out again, the finished ones settled (docs/JOBS.md
-  // job 23: ranks move even when nobody looks)
-  const [expiredRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent, binnedMapsDeleted, challengesRefreshed] =
+  // and every friends challenge's board worked out again, the finished ones settled (docs/history/HISTORY.md
+  // job 23: ranks move even when nobody looks). And the invite months whose friend's first payment is
+  // past its 14 days, unrefunded (docs/API.md "Give a month, get a month"). And the extra maps of anyone
+  // whose free plan began or ended lately, at the price of the plan now in force (docs/API.md "Extra maps"). And
+  // the accounts deactivated more than 30 days ago, deleted as "Delete my account" does, and the plans of
+  // deactivated accounts set not to renew, or to renew again once back, where Stripe wasn't told at the
+  // time (docs/API.md "Accounts", deactivated accounts)
+  const [expiredRateLimits, expiredAuthRateLimits, oldEvents, expiredSessions, expiredVerifications, oldInvites, oldTripOffers, oldStripeEvents, orphanStreamVideos, travelCopiesFinished, unpaidGifts, unnamedGuessPlays, lapsedFoundingHolds, unpaidShopOrders, finishedShopOrders, shopOrdersResent, binnedMapsDeleted, challengesRefreshed, inviteMonthsGiven, extraMapsRepriced, deactivatedAccountsDeleted, deactivatedRenewalsSettled] =
     await Promise.all([
       purge('rate-limit', deleteExpiredRateLimits),
+      purge('auth-rate-limit', () => deleteExpiredAuthRateLimits()),
       purge('event', () => deleteOldEvents()),
       purge('session', deleteExpiredSessions),
       purge('verification', deleteExpiredVerifications),
       purge('invite', () => deleteOldInvites()),
+      purge('trip-offer', () => deleteOldTripOffers()),
       purge('stripe-event', () => deleteOldStripeEvents()),
       purge('stream-video', () => deleteOrphanStreamVideos({ budgetMs: 15000 })),
       purge('travel-copy', () => continueApprovedCopies({ budgetMs: 15000 })),
-      purge('gift', () => deleteUnpaidGiftsInDB(new Date(Date.now() - GIFT_UNPAID_DAYS * 24 * 60 * 60 * 1000))),
-      purge('guess-play', () => deleteUnnamedGuessPlays(new Date(Date.now() - UNNAMED_PLAY_DAYS * 24 * 60 * 60 * 1000))),
-      purge('founding-hold', () => deleteLapsedFoundingHoldsInDB(new Date(Date.now() - 24 * 60 * 60 * 1000))),
+      // A gift whose late payment is on its way waits for it (docs/API.md "Late payments")
+      purge('gift', () => deleteUnpaidGiftsInDB(new Date(Date.now() - GIFT_UNPAID_DAYS * DAY_MS), new Date(Date.now() - LATE_PAYMENT_DAYS * DAY_MS))),
+      purge('guess-play', () => deleteUnnamedGuessPlays(new Date(Date.now() - UNNAMED_PLAY_DAYS * DAY_MS))),
+      purge('founding-hold', () => deleteLapsedFoundingHoldsInDB(new Date(Date.now() - DAY_MS))),
       purge('shop-draft', () => deleteOldShopDraftsInDB({ olderThanDays: SHOP_DRAFT_DAYS })),
       purge('shop-finished', () => forgetFinishedShopOrdersInDB({ olderThanDays: SHOP_CLAIMS_DAYS })),
       purge('shop-resend', () => resendPaidShopOrders({ budgetMs: 15000 })),
       purge('map-bin', () => purgeExpiredMapBin({ budgetMs: 15000 })),
       purge('challenges', () => refreshChallenges({ budgetMs: 15000 })),
+      purge('invite-month', () => giveDueReferralRewards({ budgetMs: 15000 })),
+      purge('extra-maps-price', () => syncRecentPlanChanges({ budgetMs: 15000 })),
+      purge('deactivated-account', () => deleteLapsedDeactivatedAccounts({ budgetMs: 15000 })),
+      purge('deactivated-renewal', () => settleDeactivatedRenewals({ budgetMs: 10000 })),
     ]);
   const purged = {
     expiredRateLimits,
+    expiredAuthRateLimits,
     oldEvents,
     expiredSessions,
     expiredVerifications,
     oldInvites,
+    oldTripOffers,
     oldStripeEvents,
     orphanStreamVideos,
     travelCopiesFinished,
@@ -128,6 +159,10 @@ export const cleanupOrphanUploadsHandler = async (req, res) => {
     shopOrdersResent,
     binnedMapsDeleted,
     challengesRefreshed,
+    inviteMonthsGiven,
+    extraMapsRepriced,
+    deactivatedAccountsDeleted,
+    deactivatedRenewalsSettled,
   };
 
   // Each run recorded, and a failure emails the admins (services/system/cronRuns.js; the audit,

@@ -6,7 +6,11 @@ import useCountryGuides from '@/hooks/useCountryGuides';
 import { withProviders } from './helpers';
 
 vi.mock('@/hooks/useCountryGuides', () => ({ default: vi.fn() }));
-vi.mock('@/utils/countries/countryPages', () => ({ COUNTRY_PAGES: [{ code: 'JP' }, { code: 'IS' }, { code: 'EG' }, { code: 'NO' }] }));
+// The guides' own addresses (countryPagePath) as the real module has them
+vi.mock('@/utils/countries/countryPages', async (importOriginal) => ({
+  ...(await importOriginal()),
+  COUNTRY_PAGES: [{ code: 'JP' }, { code: 'IS' }, { code: 'EG' }, { code: 'NO' }],
+}));
 vi.mock('@/components/months/MonthLinks', () => ({
   default: ({ months, lead, look, columns }) => (
     <p data-month-links={months.join(',')} data-look={look} data-columns={columns}>
@@ -106,20 +110,20 @@ describe('WhereNextPanel', () => {
 
     const now = part(container, 'where-next-now');
     expect(codesIn(now)).toEqual(['JP', 'EG']);
-    expect(row(now.querySelector('[data-where-next="JP"]'))).toEqual({ name: 'Japan', when: 'Best now', heard: 'Best time now', tone: 'best', guide: '/countries/japan' });
-    expect(row(now.querySelector('[data-where-next="EG"]'))).toEqual({ name: 'Egypt', when: 'Good now', heard: 'Good time now', tone: 'good', guide: '/countries/egypt' });
+    expect(row(now.querySelector('[data-where-next="JP"]'))).toEqual({ name: 'Japan', when: 'Best now', heard: 'Best time now', tone: 'best', guide: '/travel/asia/japan' });
+    expect(row(now.querySelector('[data-where-next="EG"]'))).toEqual({ name: 'Egypt', when: 'Good now', heard: 'Good time now', tone: 'good', guide: '/travel/africa/egypt' });
     // In the guides' month colours
     expect(now.querySelector('[data-where-next="JP"] [data-where-next-when]').className).toContain('month-best');
     expect(now.querySelector('[data-where-next="EG"] [data-where-next-when]').className).toContain('month-good');
 
     const later = part(container, 'where-next-later');
-    expect(row(later.querySelector('[data-where-next="IS"]'))).toEqual({ name: 'Iceland', when: 'Jun', heard: 'Best time in June', tone: 'best', guide: '/countries/iceland' });
+    expect(row(later.querySelector('[data-where-next="IS"]'))).toEqual({ name: 'Iceland', when: 'Jun', heard: 'Best time in June', tone: 'best', guide: '/travel/europe/iceland' });
     expect(row(part(container, 'where-next-never').querySelector('[data-where-next="NO"]'))).toEqual({
       name: 'Norway',
       when: 'Any time',
       heard: 'Any time',
       tone: 'none',
-      guide: '/countries/norway',
+      guide: '/travel/europe/norway',
     });
     // No guide, so no book stamp
     expect(row(part(container, 'where-next-no-guide').querySelector('[data-where-next="PE"]'))).toEqual({ name: 'Peru', when: 'Soon', heard: 'No guide yet', tone: 'none', guide: null });
@@ -151,7 +155,7 @@ describe('WhereNextPanel', () => {
     const { container, onShowCountry } = open({ visits: visits(['JP']) });
     const guide = container.querySelector('[data-where-next="JP"] a');
     expect(guide.getAttribute('aria-label')).toBe('Read the guide to Japan');
-    expect(guide.getAttribute('href')).toBe('/countries/japan');
+    expect(guide.getAttribute('href')).toBe('/travel/asia/japan');
     fireEvent.click(screen.getByText('Japan'));
     expect(onShowCountry).toHaveBeenCalledWith('JP');
   });

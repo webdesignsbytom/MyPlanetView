@@ -38,6 +38,7 @@ vi.mock('stripe', async (importOriginal) => {
       };
       this.subscriptions = {
         retrieve: record('subscriptions.retrieve', (id) => fake.subscriptions.get(id)),
+        list: record('subscriptions.list', (params) => ({ data: [...fake.subscriptions.values()].filter((sub) => sub.customer === params.customer) })),
         update: record('subscriptions.update', update),
       };
     }
@@ -155,11 +156,11 @@ async function foundingMember(label, plan = 'REGULAR', interval = 'MONTH') {
 }
 
 describe('the offer as the Pricing page shows it', () => {
-  it('is counted for anyone, kept an hour, and off without all four founding prices', async () => {
+  it('is counted for anyone, kept a minute, and off without all four founding prices', async () => {
     const left = 250 - (await countTakenPlaces());
     const res = await anon().get('/api/billing/founding');
     expect(res.status).toBe(200);
-    expect(res.headers['cache-control']).toBe('public, max-age=3600');
+    expect(res.headers['cache-control']).toBe('public, max-age=60');
     // US dollars unless a currency is asked for (docs/API.md "Prices in your currency")
     expect(data(res).founding).toEqual({
       places: 250,
@@ -174,7 +175,7 @@ describe('the offer as the Pricing page shows it', () => {
       prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } },
     });
 
-    // Three more taken: the kept count stands for the hour, then the new one shows
+    // Three more taken: the kept count stands for its minute, then the new one shows
     await prisma.foundingPlace.createMany({ data: Array.from({ length: 3 }, () => ({ paidAt: new Date(), subscriptionRef: FILLER })) });
     expect(data(await anon().get('/api/billing/founding')).founding.left).toBe(left);
     forgetPlacesLeft();

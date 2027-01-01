@@ -79,7 +79,7 @@ describe('ChallengesPage', () => {
     );
     expect(main.textContent).not.toContain('theme photos');
     // The rest three quarters of its width from lg
-    expect(main.querySelector('[data-challenges-content]').className).toContain('lg:w-3/4');
+    expect(main.querySelector('[data-challenges-content]').className).toContain('lg:w-[calc(100%-4rem)] xl:w-3/4');
   });
 
   // 19 Dec 2026, the user's wish: "vs mode needs a bg vs mode stamp like our company stamp on the
@@ -89,7 +89,7 @@ describe('ChallengesPage', () => {
   it('ends with Vs mode: its stamp inside it, the ticket’s dashed lines, and a proper button to open it', () => {
     renderPage(<ChallengesPage />, { path: CHALLENGES_PAGE_URL, auth: signedIn() });
     const card = document.querySelector('main [data-vs-card]');
-    // Then two photos (21 Dec 2026), then "How challenges work" (docs/JOBS.md job 23)
+    // Then two photos (21 Dec 2026), then "How challenges work" (docs/history/HISTORY.md job 23)
     const content = document.querySelector('main [data-challenges-content]');
     expect(content.lastElementChild.matches('[data-challenge-questions]')).toBe(true);
     expect(content.lastElementChild.previousElementSibling.matches('[data-challenges-band-prints]')).toBe(true);

@@ -1,14 +1,14 @@
 {
   "code": "ZW",
   "slug": "zimbabwe",
-  "status": "draft",
-  "lastChecked": null,
-  "stamp": ["Mhoro", "Zimbabwe", "Mauya"],
+  "status": "checked",
+  "lastChecked": "2026-12-29",
+  "stamp": ["Mhoro", "Zimbabwe"],
   "summary": "The long face of Victoria Falls, Hwange's elephants and the stone walls of Great Zimbabwe.",
   "overview": [
-    "Zimbabwe looks straight at the long face of Victoria Falls. From the town of Victoria Falls, a path through the rainforest on the facing cliff passes some 16 viewpoints along most of the falls' 1.7 km width, from the Devil's Cataract to Danger Point, so there is falling water to see even in the driest months. Rafting, bungee jumps from the bridge and helicopter flights are all close by, and Hwange, the country's largest national park, with tens of thousands of elephants, is a couple of hours' drive to the south.",
-    "Beyond the falls, Mana Pools on the Zambezi is known for walking among elephants and wild dogs on open floodplain, and Lake Kariba, a huge reservoir, has houseboats and long sunsets. Great Zimbabwe, near Masvingo, is the ruin of a stone city built from about the 11th to the 15th centuries, its walls raised without mortar; it gave the country its name. The granite hills of Matobo, near Bulawayo, hold rock paintings and rhinos, and the Eastern Highlands around Nyanga, the Bvumba and Chimanimani are cool, green walking country.",
-    "Roads between the main sights are long and potholed in places, and fuel can be scarce in remote areas, so many visitors fly or travel with a tour operator; don't drive after dark. Money takes some thought: most prices are in US dollars, change is often short and cards don't always work, so carry plenty of small US notes. Most people speak good English and are glad to see visitors."
+    "Zimbabwe looks straight at the long face of Victoria Falls. From the town of Victoria Falls, a path winds through the rainforest past several viewpoints facing the falls, 1.7 km wide with the Devil's Cataract at the Zimbabwean end, and even in the driest months no more than about half of the rock face runs dry. Rafting, bungee jumps from the bridge and helicopter flights are all close by, and Hwange, the country's largest national park, with tens of thousands of elephants, lies to the south, reached by road.",
+    "Beyond the falls, Mana Pools on the Zambezi is known for walking among elephants and wild dogs on open floodplain, and Lake Kariba, a huge reservoir, has houseboats. Great Zimbabwe, near Masvingo, is the ruin of a stone city built from about the 11th to the 15th centuries, its walls raised without mortar; it gave the country its name. The granite hills of Matobo, near Bulawayo, hold rock paintings and rhinos, and the Eastern Highlands around Nyanga, the Bvumba and Chimanimani are cool, green walking country.",
+    "Roads between the main sights are long and potholed in places, and fuel can be scarce at times; don't drive after dark. Money takes some thought: most prices are in US dollars, change is often short and cards don't always work, so carry plenty of small US notes. Many people speak good English and are glad to see visitors."
   ],
   "whenToGo": {
     "stripLabel": "Victoria Falls, Hwange and the highveld. Mana Pools and the Zambezi Valley have a shorter season, shown in a strip of its own below.",
@@ -17,20 +17,20 @@
       {
         "name": "Cool, dry season",
         "months": [5, 6, 7, 8],
-        "text": "Sunny and mild, about 22–25°C by day, with cold nights; on the highveld and in Hwange it can fall below freezing at dawn in June and July. The falls are still high in May and June, and the bush dries out as the weeks pass."
+        "text": "Sunny and mild, about 21–25°C by day, with cold nights; on the highveld and in Hwange the coldest nights can bring frost. The falls are still high in May, and the bush dries out as the weeks pass."
       },
       {
         "name": "Hot, dry season",
         "months": [9, 10],
-        "text": "The best game viewing, as animals crowd the waterholes in Hwange and the banks of the Zambezi, but the heat climbs, past 35°C in the Zambezi Valley by October. The falls are at their lowest, though the Zimbabwean side still has water."
+        "text": "The best game viewing, as animals crowd the waterholes in Hwange and the banks of the Zambezi, but the heat climbs, past 35°C in the Zambezi Valley by October. The falls are low and dropping, with the least water in November."
       },
       {
         "name": "Rainy season",
         "months": [11, 12, 1, 2, 3, 4],
-        "text": "Afternoon thunderstorms, green landscapes and newborn animals. The highveld stays pleasant, but Mana Pools and some remote lodges close, and dirt roads become hard going. The falls rise again and reach full flood from about March to May."
+        "text": "Afternoon thunderstorms, green landscapes and newborn animals. The highveld stays pleasant, but dirt roads become hard going. The falls rise again and reach full flood from about March to May."
       }
     ],
-    "weather": "Much of Zimbabwe is highveld, 1,200–1,500 m above sea level, which keeps Harare and Bulawayo mild: Harare has summer days of about 26°C and winter days of about 21°C. The Zambezi Valley, Victoria Falls and the south-eastern lowveld lie lower and are much hotter. The rains fall from about November to March, mostly as afternoon storms, and the rest of the year is dry and sunny. The Eastern Highlands are the coolest and wettest part of the country.",
+    "weather": "Much of Zimbabwe is a plateau, 1,000–1,500 m above sea level, which keeps Harare and Bulawayo mild: Harare has summer days of about 27°C and winter days of about 21°C. The Zambezi Valley, Victoria Falls and the south-eastern lowveld lie lower and are much hotter. The rains fall from about November to March, mostly as afternoon storms, and the rest of the year is dry and sunny. The Eastern Highlands are the coolest and wettest part of the country.",
     "festivals": [
       {
         "name": "Victoria Falls in full flood",
@@ -44,88 +44,76 @@
         "place": "Across Zimbabwe",
         "when": "18 April",
         "months": [4],
-        "text": "Marks independence in 1980, with celebrations and speeches across the country."
+        "text": "Marks independence in 1980, with celebrations and parades."
       },
       {
         "name": "Heroes' Day and Defence Forces Day",
         "place": "Across Zimbabwe",
         "when": "The second Monday and Tuesday of August",
         "months": [8],
-        "text": "Two public holidays honouring those who fought for independence, with a ceremony at Heroes' Acre outside Harare."
+        "text": "Two public holidays; Heroes' Day remembers those who died in the liberation war and the national heroes buried at Heroes' Acre outside Harare."
       },
       {
         "name": "Unity Day",
         "place": "Across Zimbabwe",
         "when": "22 December",
         "months": [12],
-        "text": "Marks the unity agreement of 1987 between the two main parties of the liberation struggle, and starts the Christmas break."
+        "text": "Marks the unity agreement of 1987 between the two main parties of the liberation struggle."
       }
     ],
     "regions": [
       {
         "name": "Victoria Falls and Hwange",
-        "text": "There's water at the falls in every month, most from about March to May and least around October and November. Hwange is best from about July to October, when elephants gather at the pumped waterholes."
+        "text": "There's water at the falls in every month, most from about March to May and least around October and November. Hwange is best from about August to October, when elephants gather at the pumped waterholes."
       },
       {
         "name": "Mana Pools and the Zambezi Valley",
         "months": ["avoid", "avoid", "avoid", "good", "good", "best", "best", "best", "best", "good", "good", "avoid"],
-        "text": "Floodplain walks among elephants, canoe trips and dry-season game viewing, at its best from about June to September. October and November are very hot. Mana Pools is usually open only from about April to November, as the rains close the roads and most camps."
+        "text": "Floodplain walks among elephants, canoe trips and dry-season game viewing, at its best from about June to September. October and November are very hot."
       },
       {
         "name": "Great Zimbabwe and Matobo",
-        "text": "Fine to visit all year, and cooler and clearer in the dry season from May to October. Matobo has rhino tracking on foot and caves with rock paintings."
+        "text": "Fine to visit all year, and cooler and clearer in the dry winter from May to August. Matobo has white rhinos and caves with rock paintings."
       },
       {
         "name": "The Eastern Highlands",
-        "text": "Mountains, forest, waterfalls and trout streams around Nyanga, the Bvumba and Chimanimani. Misty and wet in summer and cold at night in winter, with the best walking from about April to October."
+        "text": "Mountains, forest, waterfalls and streams around Nyanga, the Bvumba and Chimanimani. Misty and wet in summer and cold at night in winter, with the best walking from about April to October."
       }
     ]
   },
   "culture": {
-    "greetings": "Greetings come first: ask how someone is, and wait to be asked in turn, before getting to business. A handshake is usual, and many people cup their hands together or clap softly to say thank you or to show respect when receiving something. Men are often addressed respectfully as \"Baba\" (father) and women as \"Amai\" (mother).",
+    "greetings": "Greetings come first: say hello and ask how someone is. A handshake is usual. Men are often addressed respectfully as \"Baba\" (father) and women as \"Amai\" (mother).",
     "etiquette": [
       "Avoid political talk with strangers; insulting the president is a criminal offence.",
-      "Keep cameras away from police, soldiers and government buildings, and ask people before you photograph them.",
+      "Keep cameras away from police, soldiers and government buildings.",
       "Expect police roadblocks: stay polite and keep your documents to hand.",
-      "Carry small US notes, as change is often short.",
-      "Mana Pools is one of the few parks where you may walk without a guide: keep well away from elephants and buffalo, and take a guide if you're unsure."
+      "Carry small US notes, as change is often short."
     ],
-    "tipping": "About 10% in restaurants, in US dollars. On safari, tip guides and camp staff by the day, often through a shared box. Car guards and petrol attendants expect a little.",
-    "dress": "Neutral colours for safari, warm layers for winter mornings and evenings, and a fleece for the Eastern Highlands in any month. At the falls in high water, a raincoat (they can be hired at the entrance) and a waterproof bag for your phone.",
+    "tipping": "About 10% in restaurants, in cash. Rounding up is enough for petrol attendants.",
+    "dress": "Warm layers for winter mornings and evenings, and for the cooler Eastern Highlands. At the falls in high water, a raincoat and a waterproof bag for your phone.",
     "food": [
       {
         "name": "Sadza ne nyama",
-        "text": "Sadza, the stiff white maize porridge, eaten with the right hand alongside a stew of beef, chicken or goat (nyama). Part of almost every meal."
+        "text": "Sadza, the stiff white maize porridge, eaten with the right hand alongside a stew of beef, chicken or goat (nyama). Eaten nearly every day, at lunch and supper."
       },
       {
         "name": "Muriwo une dovi",
-        "text": "Greens such as covo or pumpkin leaves, cooked with onion, tomato and peanut butter (dovi)."
+        "text": "Collard greens or pumpkin leaves cooked in a peanut sauce (dovi)."
       },
       {
-        "name": "Roadrunner",
-        "text": "Free-range village chicken, tougher and tastier than the farmed kind, stewed slowly."
-      },
-      {
-        "name": "Maheu",
-        "text": "A thick, slightly sour drink of fermented maize, made at home or sold in cartons."
+        "name": "Mahewu",
+        "text": "A slightly sour drink of fermented maize, made at home or sold in supermarkets."
       },
       {
         "name": "Chibuku and Zambezi",
-        "text": "Chibuku is a cloudy sorghum beer sold in plastic bottles known as scuds, shaken before drinking; Zambezi is the best-known lager."
+        "text": "Chibuku is a cloudy sorghum beer sold in plastic bottles known as skuds, shaken before drinking; Zambezi is a pilsner-style lager."
       }
     ],
     "phrases": {
       "language": "Shona (chiShona)",
-      "intro": "English is spoken almost everywhere, and Zimbabwe has 16 official languages. Shona is the most widely spoken; in Bulawayo and the west most people speak Ndebele, where hello is \"Sawubona\".",
+      "intro": "English is widely spoken, above all in the cities, and Zimbabwe has 16 official languages. Shona is the most widely spoken; in Bulawayo and the south-west most people speak Ndebele, where hello is \"Sawubona\".",
       "items": [
-        { "phrase": "Mhoro", "say": "MHOH-roh", "meaning": "Hi" },
-        { "phrase": "Mangwanani", "say": "mahn-gwah-NAH-nee", "meaning": "Good morning" },
-        { "phrase": "Makadii?", "say": "mah-kah-DEE-ee", "meaning": "How are you? (polite)" },
-        { "phrase": "Ndiripo", "say": "ndee-REE-poh", "meaning": "I'm fine" },
-        { "phrase": "Ndatenda", "say": "ndah-TEN-dah", "meaning": "Thank you" },
-        { "phrase": "Maita basa", "say": "mah-EE-tah BAH-sah", "meaning": "Thank you (for your work or help)" },
-        { "phrase": "Imarii?", "say": "ee-MAH-ree", "meaning": "How much is it?" },
-        { "phrase": "Famba zvakanaka", "say": "FAHM-bah zvah-kah-NAH-kah", "meaning": "Goodbye (\"go well\")" }
+        { "phrase": "Mhoro", "say": "MHOH-roh", "meaning": "Hi" }
       ]
     }
   },

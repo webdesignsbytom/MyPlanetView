@@ -22,7 +22,7 @@ export const BADGE_GROUPS = [
   { id: 'capitals', label: 'Capital cities' },
   // The bucket list ticked off (10 Dec 2026; utils/bucketList/), shown once the map has one
   { id: 'bucket', label: 'Bucket list' },
-  // Friends challenges won (20 Dec 2026, docs/JOBS.md job 23), shown once the map has counted in a finished one
+  // Friends challenges won (20 Dec 2026, docs/history/HISTORY.md job 23), shown once the map has counted in a finished one
   { id: 'challenges', label: 'Challenges won' },
   { id: 'photos', label: 'Photos' },
 ];

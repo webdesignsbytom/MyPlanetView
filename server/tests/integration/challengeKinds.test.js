@@ -1,4 +1,4 @@
-// Challenges for almost anything (docs/JOBS.md job 23; docs/API.md "Friends challenges"): the
+// Challenges for almost anything (docs/history/HISTORY.md job 23; docs/API.md "Friends challenges"): the
 // measures counted from the maps, all time, hand ticks with photos asked for, "since you last
 // looked", what people add with a photo as proof, settling, the win badges and the daily refresh.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -320,6 +320,13 @@ describe('challenges for almost anything', () => {
       expect(await board('CAPITALS')).toMatchObject({ count: 1, provedCount: 0 });
       await uploadPhoto(em.agent, emMap.id, { latitude: 48.86, longitude: 2.35, takenAt: at(-30) });
       expect(await board('CAPITALS')).toMatchObject({ count: 1, provedCount: 1 });
+    });
+
+    // 26 Dec 2026, the user's rule: a country with several capitals counts once
+    it('capitals: a country’s second and third capitals add nothing', async () => {
+      // Pretoria, Cape Town and Bloemfontein: South Africa, once
+      for (const key of ['Q3926', 'Q5465', 'Q37701']) expect((await em.agent.put(`/api/maps/${emMap.id}/capitals/${key}/been`)).status).toBe(200);
+      expect(await board('CAPITALS')).toMatchObject({ count: 2, provedCount: 1 });
     });
 
     it('One Shots: one list or all, backed by the tick’s photos', async () => {

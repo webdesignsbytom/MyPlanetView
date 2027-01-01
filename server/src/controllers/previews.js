@@ -1,6 +1,6 @@
 // Link previews (docs/API.md "Link previews"): the page a link-preview bot is answered, and its
-// picture. Reads only, so nothing is logged. The site's host sends only the bots here
-// (client/netlify/edge-functions/link-preview.js, and on Apache link-preview.php).
+// picture. Reads only, so nothing is logged. The site's host sends only the bots here (the
+// .htaccess rule and link-preview.php the client's build writes).
 import { DOMAINS } from '../utils/responses/responses.js';
 import { PREVIEW_KINDS, parsePreviewPath, previewImageToken, previewTokenMatches } from '../utils/linkPreviews.js';
 import { isUuid } from '../utils/travelValidation.js';
@@ -34,6 +34,9 @@ export const previewPageHandler = handler(D, 'Link preview', async (req, res) =>
   const html = parsed ? await previewPageFor(parsed, req.linkPreview) : null;
   if (!html) return noPreview(res);
   res.set('Cache-Control', PAGE_CACHE);
+  // The site's own app shell, under the site's own policy: not the API's, which allows nothing
+  // (utils/constants/apiCsp.js)
+  res.removeHeader('Content-Security-Policy');
   return res.type('html').send(html);
 });
 

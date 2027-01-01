@@ -15,6 +15,7 @@ import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { UK, isUkNation } from '@/utils/map/ukNations';
 import { countsAsVisited } from '@/utils/map/visitStatus';
 import { takenDay, wallClock } from '@/utils/photos/takenDay';
+import { DAY_MS } from '@/utils/functions/time';
 
 // When a photo was taken, as its camera wrote it (utils/photos/takenDay.js), here too for the scan's users
 export { takenDay, wallClock };
@@ -48,7 +49,7 @@ const pad = (n, width = 2) => String(n).padStart(width, '0');
 
 /** Tomorrow by this browser's calendar, `YYYY-MM-DD` (a first visit may be no later). */
 export function latestDay(now = new Date()) {
-  const d = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const d = new Date(now.getTime() + DAY_MS);
   return `${pad(d.getFullYear(), 4)}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 

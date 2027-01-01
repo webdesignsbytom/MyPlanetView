@@ -1,0 +1,125 @@
+/* The faint world across an advert drawn as a share card's ticket (components/plans/
+   HouseCardTicket.jsx; 29 Dec 2026, the user's wish: the share cards' three looks, "the world in
+   gold outline across its face"): the home page's every-country-edge picture (scripts/
+   generate-home-world.mjs) laid on as a mask, so its colour is a token the look's class gives. One
+   across the ground, one across the ticket's face, the same size and place, so their lines meet. */
+.house-world {
+  position: absolute;
+  pointer-events: none;
+  mask-image: url('../assets/home/world-edges.svg');
+  mask-repeat: no-repeat;
+  mask-position: center 40%;
+  /* On a phone the card is tall and narrow: the world bigger, its middle kept */
+  mask-size: 260% auto;
+}
+@media (width >= 40rem) {
+  .house-world {
+    mask-size: 150% auto;
+  }
+}
+
+/* Our advert filling its box (components/plans/HouseTicketFill.jsx; utils/plans/houseFit.js): its
+   lettering, room and button scale with the box (--fill-s, set from the box's size), never below
+   what reads; the world drawn bigger on a column, as on a phone */
+.house-fill .fill-pad {
+  padding: calc(var(--fill-s) * 1.25rem) calc(var(--fill-s) * 1.75rem);
+}
+/* It's measured as it's laid out, so nothing in it may move a frame late. With motion reduced, the
+   site gives everything a 0.01ms transition (index.css), and a part reused from the first layout kept
+   its old width for that frame: the words looked too long and parts were left out for good (30 Dec
+   2026: the computer's viewer dropped First Class's numbers and words). Its hover is instant there anyway */
+@media (prefers-reduced-motion: reduce) {
+  .house-fill,
+  .house-fill *,
+  .house-fill *::before,
+  .house-fill *::after {
+    transition-property: none !important;
+  }
+}
+.house-fill [data-fill-hook] {
+  font-size: max(1.125rem, calc(var(--fill-s) * 2.25rem));
+  line-height: 1.15;
+}
+.house-fill [data-fill-info] {
+  font-size: max(0.8125rem, calc(var(--fill-s) * 1.0625rem));
+  line-height: 1.5;
+}
+.house-fill [data-fill-points] {
+  font-size: max(0.75rem, calc(var(--fill-s) * 0.9375rem));
+}
+.house-fill [data-fill-kicker] {
+  font-size: max(0.625rem, calc(var(--fill-s) * 0.8125rem));
+}
+.house-fill [data-fill-corner] {
+  font-size: max(0.6875rem, calc(var(--fill-s) * 0.9375rem));
+}
+.house-fill [data-fill-figure] {
+  font-size: max(1.25rem, calc(var(--fill-s) * 2.75rem));
+}
+.house-fill .fill-prices [data-fill-figure] {
+  font-size: max(1.125rem, calc(var(--fill-s) * 2.25rem));
+}
+.house-fill [data-fill-label] {
+  font-size: max(0.625rem, calc(var(--fill-s) * 0.8125rem));
+}
+.house-fill .fill-stub {
+  padding: calc(var(--fill-s) * 1.1rem) calc(var(--fill-s) * 1.5rem) calc(var(--fill-s) * 1.4rem);
+}
+.house-fill [data-fill-cta] {
+  --btn-size: max(0.875rem, calc(var(--fill-s) * 1.0625rem));
+  --btn-leading: max(1.25rem, calc(var(--fill-s) * 1.4rem));
+  --btn-pad-x: max(1rem, calc(var(--fill-s) * 1.75rem));
+  --btn-pad-y: max(0.4rem, calc(var(--fill-s) * 0.55rem));
+}
+.house-fill .house-world {
+  mask-size: 200% auto;
+}
+.house-fill:is([data-fill-layout='row'], [data-fill-layout='strip'], [data-fill-layout='slim']) .house-world {
+  mask-size: 110% auto;
+}
+/* A slim one, one list item (about 90 tall; --fill-s 1 at 1000 × 90): its lettering, room and
+   button drawn for the row, the heading's lines closed up, its words clear of the ticket's dashed line */
+/* The tight fit: a box too narrow for the button (a phone's album card, 180 wide). Less room round
+   the words, a smaller button, its arrow nearer its words (HouseTicketFill's `tight`). */
+.house-fill[data-fill-tight] .fill-pad {
+  padding-inline: max(0.5rem, calc(var(--fill-s) * 0.75rem));
+}
+.house-fill[data-fill-tight] [data-fill-cta] {
+  --btn-size: 0.8125rem;
+  --btn-pad-x: 0.625rem;
+  gap: 0.25rem;
+}
+
+.house-fill[data-fill-layout='slim'] .fill-pad {
+  padding: max(0.625rem, calc(var(--fill-s) * 0.625rem)) calc(var(--fill-s) * 1.25rem);
+}
+.house-fill[data-fill-layout='slim'] [data-fill-heading] {
+  gap: calc(var(--fill-s) * 0.125rem);
+}
+.house-fill[data-fill-layout='slim'] [data-fill-hook] {
+  font-size: max(1rem, calc(var(--fill-s) * 1.25rem));
+}
+.house-fill[data-fill-layout='slim'] [data-fill-info] {
+  font-size: max(0.75rem, calc(var(--fill-s) * 0.8125rem));
+  line-height: 1.3;
+}
+.house-fill[data-fill-layout='slim'] [data-fill-kicker] {
+  font-size: max(0.5625rem, calc(var(--fill-s) * 0.625rem));
+  line-height: 1.2;
+}
+.house-fill[data-fill-layout='slim'] [data-fill-figure] {
+  font-size: max(0.9375rem, calc(var(--fill-s) * 1.25rem));
+}
+.house-fill[data-fill-layout='slim'] [data-fill-label] {
+  font-size: max(0.5625rem, calc(var(--fill-s) * 0.625rem));
+}
+.house-fill[data-fill-layout='slim'] [data-fill-cta] {
+  --btn-size: max(0.8125rem, calc(var(--fill-s) * 0.9375rem));
+  --btn-leading: max(1.125rem, calc(var(--fill-s) * 1.25rem));
+  --btn-pad-x: max(0.875rem, calc(var(--fill-s) * 1.25rem));
+  --btn-pad-y: max(0.375rem, calc(var(--fill-s) * 0.45rem));
+}
+/* Stacked numbers (a narrow box, a strip's stub): each name beside its number, smaller */
+.house-fill [data-fill-stack] [data-fill-figure] {
+  font-size: max(1rem, calc(var(--fill-s) * 1.5rem));
+}

@@ -1,12 +1,12 @@
-// The print shop's products (docs/API.md "The print shop", JOBS.md job 20; 11 Dec 2026, the
+// The print shop's products (docs/API.md "The print shop", HISTORY.md job 20; 11 Dec 2026, the
 // user's choice: posters, framed posters, canvases, mugs and postcards, each printed with the
 // customer's own picture and posted by Printful). Each product is one of Printful's catalogue
 // products; each variant one of its catalogue variants (`id`, never changed: an order keeps
 // it), with its size as people read it and its physical size, upright.
 //
 // `printFile` is the picture Printful prints, in pixels at 300 dpi, upright: used until
-// Printful's own print file sizes have been read (services/shop/catalogue.js, with the token),
-// and by mock mode. `fallbackCostPence` is Printful's US$ price of 11 Dec 2026 × 0.8, shown
+// Printful's own print file sizes have been read (services/shop/catalogue.js, with the token).
+// `fallbackCostPence` is Printful's US$ price of 11 Dec 2026 × 0.8, shown
 // only until its own GBP price has been read; what a buyer pays always comes from Printful's
 // quote for their order (utils/shop.js quoteFromCosts).
 //

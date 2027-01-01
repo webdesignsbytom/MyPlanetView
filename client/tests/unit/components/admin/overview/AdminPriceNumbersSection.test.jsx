@@ -1,11 +1,11 @@
-// The paying members and free trials, on the admin page (docs/JOBS.md job 21; 19 Dec 2026, the
+// The paying members and free trials, on the admin page (docs/history/HISTORY.md job 21; 19 Dec 2026, the
 // user's wish: "members by plan, how free trials end, and cancellations by month").
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import AdminPriceNumbersSection from '@/components/admin/overview/AdminPriceNumbersSection';
 import { getAdminPriceNumbers } from '@/api/adminApi';
-import { priceNumbersView } from '@/utils/admin/priceNumberRules';
+import { priceNumbersView } from '../../../../../../server/src/utils/priceNumbers.js';
 
 vi.mock('@/api/adminApi', () => ({ getAdminPriceNumbers: vi.fn() }));
 

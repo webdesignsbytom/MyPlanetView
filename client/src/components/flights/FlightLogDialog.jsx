@@ -23,8 +23,8 @@ import { distanceLike } from '@/utils/map/distanceComparisons';
 import useDistanceUnit from '@/hooks/useDistanceUnit';
 // Styles
 import '@/styles/stubTicket.css';
+import { formatDay } from '@/utils/functions/dates';
 
-const dayWords = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const word = (n, one, many) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 
 // The sections folded away (25 Nov 2026, the user's wish: the airports and the flights each fold
@@ -125,7 +125,7 @@ const NOTCH = 'stub-ticket-notch absolute left-[calc(var(--stub)-1px-0.625rem)] 
  */
 function FlightPass({ flight, from, to, unit, onDelete = null }) {
   const code = flightCode(flight);
-  const day = dayWords(flight.flownOn);
+  const day = formatDay(flight.flownOn);
   const fromCity = from?.city || flight.from;
   const toCity = to?.city || flight.to;
   const distance = distanceWords(flight.distanceKm, unit);
@@ -353,7 +353,7 @@ function FlightLogDialog({ mapId, trips = [], visitsByCode = {}, splitUk = false
                   <li key={airport.code} title={airport.name}>
                     <AirportStamp airport={airport} firstFlownOn={first} />
                     <span className='sr-only'>
-                      {airport.name || airport.code} ({airport.code}){first ? `, first flown ${dayWords(first)}` : ''}
+                      {airport.name || airport.code} ({airport.code}){first ? `, first flown ${formatDay(first)}` : ''}
                     </span>
                   </li>
                 );

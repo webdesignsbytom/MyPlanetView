@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import AccountPostcardsSection from '@/components/account/AccountPostcardsSection';
 import { deletePostcard, getMyPostcards, resetPostcardLink } from '@/api/postcardsApi';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
+import { sceneForPlace } from '@/utils/scrapbook/stampScenes';
 
 vi.mock('@/api/postcardsApi', () => ({ getMyPostcards: vi.fn(), resetPostcardLink: vi.fn(), deletePostcard: vi.fn() }));
 vi.mock('@/hooks/useMustVerifyEmail', () => ({ default: vi.fn(() => false) }));
@@ -32,6 +33,17 @@ describe('AccountPostcardsSection', () => {
     // Copied from an icon inside the field; only Share and Open it are buttons (20 Dec 2026, the user's wish)
     expect(row('pc-rome').querySelector('[data-share-link-field] [data-share-link-copy]').getAttribute('aria-label')).toBe('Copy the link to your postcard to Sam');
     expect([...row('pc-rome').querySelectorAll('[data-share-link-actions] button, [data-share-link-actions] a')].map((b) => b.textContent)).toEqual(['Share', 'Open it']);
+  });
+
+  // 25 Dec 2026, the user: "replace any stamps on the site with these"
+  it('sticks a decorative postage stamp on each card, its scene picked for the card’s country', async () => {
+    render(<AccountPostcardsSection />);
+    await waitFor(() => expect(row('pc-rome')).not.toBeNull());
+    for (const [id, code] of [['pc-rome', 'IT'], ['pc-france', 'FR']]) {
+      const stamp = row(id).querySelector('[data-postage-stamp]');
+      expect(stamp.getAttribute('aria-hidden')).toBe('true');
+      expect(stamp.querySelector(`[data-stamp-scene="${sceneForPlace(code)}"]`)).toBeTruthy();
+    }
   });
 
   it('gives a card a new link once asked', async () => {

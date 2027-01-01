@@ -21,11 +21,13 @@ import {
   findVisitedPlaceCodes,
   findVsGroupForPreview,
 } from '../../domain/previews.js';
+import { MINUTE_MS } from '../../utils/time.js';
+import { toDateOnly } from '../../utils/dates.js';
 
 const siteOrigin = () => (FRONTEND_ORIGINS[0] ?? FrontendUrl).replace(/\/+$/, '');
 const apiOrigin = () => (process.env.BETTER_AUTH_URL || siteOrigin()).replace(/\/+$/, '');
 const firstName = (name) => String(name || '').trim().split(/\s+/)[0] || null;
-const day = (value) => (value ? new Date(value).toISOString().slice(0, 10) : null);
+
 // A region (Hawaii) is drawn as part of its country, so it colours its country too
 const withParents = (codes) => [...new Set(codes.flatMap((code) => (REGION_PARENT[code] ? [code, REGION_PARENT[code]] : [code])))].sort();
 
@@ -46,7 +48,7 @@ async function sharedPreview(lookup) {
   return {
     kind: 'trip',
     id: row.id,
-    facts: { kind: 'trip', title: row.title, startDate: day(row.startDate), endDate: day(row.endDate), placeNames: await Promise.all(codes.map(countryNameOf)) },
+    facts: { kind: 'trip', title: row.title, startDate: toDateOnly(row.startDate), endDate: toDateOnly(row.endDate), placeNames: await Promise.all(codes.map(countryNameOf)) },
     highlight: withParents(codes),
   };
 }
@@ -57,7 +59,7 @@ async function groupPreview(kind, lookup) {
   const { memberCount, starterName } = await findEntriesForPreview(kind, row.id, row.createdById);
   const facts =
     kind === 'challenge'
-      ? { kind, title: row.title, startsOn: day(row.startsOn), endsOn: day(row.endsOn), memberCount, startedBy: firstName(starterName) }
+      ? { kind, title: row.title, startsOn: toDateOnly(row.startsOn), endsOn: toDateOnly(row.endsOn), memberCount, startedBy: firstName(starterName) }
       : { kind, title: row.title, memberCount, memberLimit: VS_LIMITS.members, startedBy: firstName(starterName) };
   return { kind, id: row.id, facts, highlight: [] };
 }
@@ -118,7 +120,7 @@ export const versionOf = (preview) => previewVersion({ facts: preview.facts, hig
 
 // The site's app shell, read from the site and kept ten minutes, so a person sent the
 // preview by mistake still gets the working page; without it, a page of the preview's own
-const SHELL_TTL_MS = 10 * 60 * 1000;
+const SHELL_TTL_MS = 10 * MINUTE_MS;
 const SHELL_TIMEOUT_MS = 2500;
 let shell = { at: 0, html: null };
 

@@ -14,6 +14,7 @@ import {
 import {
   businessEntity,
   businessRef,
+  guideAuthorEntity,
   pageSchema,
   websiteEntity,
 } from '@/utils/seo/schema';
@@ -32,6 +33,8 @@ export const homePageAdditionalMeta = pageImage('homePreview');
 
 // Main pages
 export const aboutPageStructuredData = pageSchema(ABOUT_PAGE_URL, { type: 'AboutPage', mainEntity: businessRef });
+// Who writes the country guides, as the page's words on them say (the SEO review of 26 Dec 2026, 2.4)
+export const guideAuthorStructuredData = guideAuthorEntity;
 export const aboutPageAdditionalMeta = pageImage('aboutPreview');
 
 // WebPage on purpose: FAQSchema emits the FAQPage from the visible questions

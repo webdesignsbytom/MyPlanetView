@@ -51,7 +51,7 @@ function BucketStats({ progress, yours, ownMap, mapHref, onAdd = null, onShowLis
     <div
       data-bucket-stats=''
       data-bucket-progress={progress?.done ?? 0}
-      className={`grid w-full gap-5 justify-self-center rounded-[1.25rem] border-[1.5px] border-atlas-gold px-6 py-5 shadow-[0_12px_32px_var(--atlas-shadow)] sm:px-8 lg:w-3/4 ${card}`}
+      className={`grid w-full gap-5 justify-self-center rounded-[1.25rem] border-[1.5px] border-atlas-gold px-6 py-5 shadow-[0_12px_32px_var(--atlas-shadow)] sm:px-8 lg:w-[calc(100%-4rem)] xl:w-3/4 ${card}`}
     >
       <ul aria-label='The list in numbers' className='grid gap-4 sm:grid-cols-3 sm:gap-0'>
         {stats.map((stat, index) => {

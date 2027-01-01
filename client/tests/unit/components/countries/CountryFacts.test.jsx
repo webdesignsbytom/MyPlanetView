@@ -1,9 +1,14 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render as renderBare, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import CountryFacts from '@/components/countries/CountryFacts';
 import { FACT_FIELDS } from '@/utils/countries/countryContent';
 import { GUIDE_AUTHOR } from '@/utils/constants/constants';
+import { GUIDE_AUTHOR_PAGE_URL } from '@/utils/constants/routes';
+
+// The byline links the About page: a router's link
+const render = (ui) => renderBare(ui, { wrapper: MemoryRouter });
 
 const facts = {
   wikidata: 'Q142',
@@ -100,6 +105,11 @@ describe('CountryFacts', () => {
       const byline = container.querySelector('[data-guide-facts] [data-guide-byline]');
       expect(byline.textContent).toBe('Written and checked by Tom Harrison.');
       expect(byline.querySelector('.font-semibold').textContent).toBe('Tom Harrison');
+      // Linked to the About page's words on them (the SEO review of 26 Dec 2026, section 2.4)
+      const link = byline.querySelector('a');
+      expect(link.textContent).toBe('Tom Harrison');
+      expect(link.getAttribute('href')).toBe(GUIDE_AUTHOR_PAGE_URL);
+      expect(GUIDE_AUTHOR_PAGE_URL).toBe('/about#guide-writer');
       expect(byline.nextElementSibling).toBeNull();
       expect(byline.previousElementSibling.matches(props.advice ? '[data-guide-advice]' : 'p')).toBe(true);
       unmount();

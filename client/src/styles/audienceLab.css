@@ -1,0 +1,42 @@
+/* The design lab's "Who it's for" (components/designLab/AudienceSample.jsx; 1 Jan 2027): a title
+   and three cards drawn in light mode and in dark mode one under the other, whatever the device
+   is set to. The dark one is the navy band (styles/index.css atlas-band) with cream tickets
+   (stubTicket.css stub-ticket-cream); these give each its mode's ground and tickets where the
+   device's own setting would turn them the other way. The values are atlas-page's and
+   stubTicket.css's own, each mode's. */
+
+/* Light mode: the cream paper, navy words on it, navy tickets */
+.atlas-page .audience-lab-light {
+  --ground-ink: var(--atlas-deep);
+  --ground-title: var(--atlas-deep);
+  --ground-gold: var(--atlas-gold-muted);
+  --ground-muted: color-mix(in srgb, var(--atlas-deep) 72%, var(--atlas-ground));
+  --ground-focus: var(--atlas-deep);
+  --ground-title-shadow: none;
+  --focus-ring: var(--ground-focus);
+  background-color: var(--atlas-ground);
+  color: var(--ground-ink);
+}
+.atlas-page .audience-lab-light .atlas-navy {
+  background-color: var(--atlas-ground);
+}
+.atlas-page .audience-lab-light .stub-ticket {
+  outline-color: color-mix(in srgb, var(--atlas-gold-muted) 70%, transparent);
+  background-color: var(--atlas-panel);
+  background-image: linear-gradient(165deg, var(--atlas-raised), var(--atlas-deep) 70%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--atlas-gold) 18%, transparent),
+    0 12px 30px color-mix(in srgb, var(--atlas-shadow) 45%, transparent);
+  color: var(--atlas-cream);
+}
+.atlas-page .audience-lab-light .stub-ticket h3 {
+  color: var(--atlas-title);
+}
+
+/* Dark mode: the punched half circles show the navy, the cream tickets' titles are navy */
+.atlas-page .audience-lab-dark .atlas-navy {
+  background-color: var(--atlas-night);
+}
+.atlas-page .audience-lab-dark .stub-ticket h3 {
+  color: var(--atlas-deep);
+}

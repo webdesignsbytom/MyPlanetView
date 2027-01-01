@@ -1,4 +1,5 @@
 import React from 'react';
+import { pluralCount } from '../../utils/functions/plural.js';
 
 /**
  * A shared slideshow's opening card (25 Nov 2026; docs/API.md "Photo slideshows"): its title,
@@ -13,7 +14,7 @@ function SlideIntroCard({ title, photoCount = null }) {
       </p>
       {photoCount ? (
         <p className='font-travel text-lg uppercase tracking-wide text-poster-brown'>
-          {photoCount.toLocaleString('en-GB')} {photoCount === 1 ? 'photo' : 'photos'}
+          {pluralCount(photoCount, 'photo')}
         </p>
       ) : null}
     </div>

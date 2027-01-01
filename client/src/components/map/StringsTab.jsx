@@ -19,6 +19,7 @@ import useConfirmAction from '@/hooks/useConfirmAction';
 import { countryName, countryOptionGroupsFor } from '@/utils/map/countries';
 import { stringEnds, stringLabel } from '@/utils/map/mapStrings';
 import { STRING_COLOUR_HELP, STRING_WORDS, STRINGS_LIST_CLOSED_KEYS } from '@/utils/map/stringWords';
+import { plural } from '@/utils/functions/plural';
 
 const failed = (err, fallback) => err?.friendlyMessage || fallback;
 
@@ -83,7 +84,7 @@ function StringsTab({ kind, strings, shown, onShow, locked = false, colours = nu
       'buttons',
       () => onTieAuto(kind),
       ({ added, full }) =>
-        full ? `Added ${added} — the map holds no more of these strings.` : added ? `Added ${added} ${added === 1 ? 'string' : 'strings'} from ${words.from}.` : words.nothingNew,
+        full ? `Added ${added} — the map holds no more of these strings.` : added ? `Added ${plural(added, 'string')} from ${words.from}.` : words.nothingNew,
     );
   const { confirmAction, modalOpen, modalContent, handleModalConfirm, setModalOpen } = useConfirmAction();
   const untieAll = () =>

@@ -3,13 +3,13 @@
 // (docs/business/SELLING-POINTS.md; the SEO playbook's C8): change the words when the site
 // changes, and never add something not built. The numbers are checked against the data by
 // tests/unit/utils/data/aboutData.test.js. It's a website, never called an app.
-import { CompanyName, OperatorName } from '../constants/constants.js';
+import { CompanyName, GUIDE_AUTHOR } from '../constants/constants.js';
 import { PLANS } from '../constants/plans.js';
 import { TRIAL_DAYS } from '../plans/trials.js';
 
 // Landmarks to stamp and World Heritage Sites among them, the things in Life's One Shots and the
 // most people on a family map (a test compares each with the data it counts)
-export const ABOUT_NUMBERS = Object.freeze({ landmarks: 1366, heritageSites: 1273, oneShots: 155, familyMax: 20 });
+export const ABOUT_NUMBERS = Object.freeze({ landmarks: 1366, heritageSites: 1273, oneShots: 237, familyMax: 20 });
 
 const count = (n) => n.toLocaleString('en-GB');
 
@@ -139,15 +139,25 @@ export const aboutPrivacy = {
   ],
 };
 
-// Who runs it (the SEO playbook's C7: who is behind the site): the studio's name only, never
-// where it is or what kind of business (17 Dec 2026, the user's wish)
+// Who runs it (the SEO playbook's C7: who is behind the site): a name only, never where it is
+// or what kind of business (17 Dec 2026, the user's wish). The stage name, GUIDE_AUTHOR, not the
+// real one the legal pages give (26 Dec 2026, the user's choice)
 export const aboutWhoRuns = {
   kicker: 'Who we are',
   title: 'Who runs it',
   paragraphs: [
-    `${CompanyName} is built and run by ${OperatorName}.`,
+    `${CompanyName} is built and run by ${GUIDE_AUTHOR}.`,
     'Questions, bug reports and ideas for the map are always welcome, through the contact page or the Feedback button on your map.',
   ],
+  // Who writes the country guides, after the first paragraph (the SEO playbook's C7; the SEO review
+  // of 26 Dec 2026, section 2.4): each guide's byline links here (GUIDE_AUTHOR_PAGE_URL). A simple
+  // bio (the same day, the user: "just write a simple bio"): what every guide covers (each shows all
+  // five parts) and how it's made, and nothing of their travels or life, which only the user knows.
+  guideWriter: {
+    before: `${GUIDE_AUTHOR} writes and checks the `,
+    link: 'country guides',
+    after: ` for ${CompanyName}: when to go, what to eat, the customs worth knowing, the places to see and the practical facts for each country. Every guide is written from scratch, not copied from other guide books or websites, and checked line by line before it's published. The day of its last check is at the top of each guide.`,
+  },
 };
 
 // The banner to the plans, after who it is for (19 Dec 2026, the user's wish): the plans' names

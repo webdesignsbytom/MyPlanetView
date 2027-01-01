@@ -14,7 +14,6 @@ import {
   DEFAULT_CURRENCY,
   EDITORS_PER_MAP,
   FREE_MAPS,
-  INCLUDED_MAPS,
   PLANS,
   currencyOf,
   extraMapPrice,
@@ -179,7 +178,7 @@ export const extraMapsFor = (currency = DEFAULT_CURRENCY) => ({
   title: 'Create extra maps',
   // The words in the intro drawn as a gold label, so they stand out (21 Dec 2026, the user's wish)
   highlight: `${FREE_MAPS} maps free`,
-  intro: `Every account has ${FREE_MAPS} maps free: your main map on your plan, and ${FREE_MAPS - INCLUDED_MAPS} more on Economy. Want another of them on your plan, or more maps? Each extra map you pay for is one more map with your plan’s full limits, and nothing is split between them.`,
+  intro: `Every account has ${FREE_MAPS} maps free, all on your plan: a solo map, a couple’s and a family one, say. Want more? Each extra map you pay for is one more map on your plan, with its full limits, and nothing is split between them.`,
   prices: [
     { plans: `${PLANS.FREE.name} and ${PLANS.REGULAR.name}`, month: extraPrice('REGULAR', 'MONTH', currency), year: extraPrice('REGULAR', 'YEAR', currency) },
     { plans: PLANS.PREMIUM.name, month: extraPrice('PREMIUM', 'MONTH', currency), year: extraPrice('PREMIUM', 'YEAR', currency), note: 'More, as it keeps videos' },
@@ -205,7 +204,7 @@ export const pricingNotesFor = (currency = DEFAULT_CURRENCY) => [
   { text: 'Invited to a Business or First Class map? Join within 7 days and that plan is half price for your first 3 months (or the same saving off a year). One welcome offer per account: not with a promo code.' },
   // Give a month, get a month (docs/API.md; 21 Nov 2026)
   { text: 'Give a month, get a month: send a friend your invite link from your account page. Their first month is free, and when they go on to pay, you get a month free too, up to 12 a year.' },
-  { text: `Payments go through Stripe. Cancel any time from your account page, and the plan runs to the end of the period you’ve paid for. Changed your mind? Tell us within ${REFUND_DAYS} days of your first payment for a full refund.` },
+  { text: `Payments go through Stripe. Cancel any time from your account page, and the plan runs to the end of the period you’ve paid for. Changed your mind? Within ${REFUND_DAYS} days of your first payment, “Cancel and refund” on your account page gives it all back.` },
   // "Download my data" is on the account page (docs/API.md, "Your data")
   { text: `Prices are in ${CURRENCY_NAMES[currencyOf(currency) ?? DEFAULT_CURRENCY]}. Getting a copy of all your data is free on every plan, as the law says it should be: it’s a button on your account page.` },
 ];
@@ -300,12 +299,12 @@ export const pricingQuestionsFor = (currency = DEFAULT_CURRENCY) => ({
     {
       id: 'maps',
       question: 'How many maps can I have?',
-      answer: `Every account has ${FREE_MAPS} maps free: your main map on your plan, and ${FREE_MAPS - INCLUDED_MAPS} more on Economy, for a solo map beside a family one. Want more, or another on your plan? Each extra map is ${extraPrice('REGULAR', 'MONTH', currency)} a month, or ${extraPrice('PREMIUM', 'MONTH', currency)} on ${PLANS.PREMIUM.name}.`,
+      answer: `Every account has ${FREE_MAPS} maps free, all on your plan, for a solo map beside a couple’s or a family one. Want more? Each extra map is ${extraPrice('REGULAR', 'MONTH', currency)} a month, or ${extraPrice('PREMIUM', 'MONTH', currency)} on ${PLANS.PREMIUM.name}, on your plan like the rest.`,
     },
     {
       id: 'cancel',
       question: 'Can I cancel at any time?',
-      answer: `Yes, from your account page, and your plan runs to the end of the period you’ve paid for. Change your mind within ${REFUND_DAYS} days of your first payment and we refund it in full.`,
+      answer: `Yes, from your account page, and your plan runs to the end of the period you’ve paid for. Change your mind within ${REFUND_DAYS} days of your first payment and “Cancel and refund” on your account page gives it back in full, straight away.`,
     },
   ],
 });

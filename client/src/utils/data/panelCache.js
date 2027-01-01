@@ -5,11 +5,13 @@
 // cleared whenever someone signs in or out (AuthProvider), so one account never sees
 // another's. An entry is { value, at } once it has arrived, plus { promise } while a fresh
 // copy is on its way (the old value stays showable meanwhile).
+import { MINUTE_MS } from '../functions/time.js';
+
 const entries = new Map();
 
 // Old enough to show while a fresh copy loads; a photo's signed links (signed at the start
 // of an hour, valid for two) outlast it
-const SHOW_FOR_MS = 20 * 60 * 1000;
+const SHOW_FOR_MS = 20 * MINUTE_MS;
 // Recent enough that a background fetch isn't worth making again: as long as it's shown (a
 // panel opened refreshes its own list quietly anyway). It was a minute, so coming back to
 // the map after one fetched every country's lists again (19 Nov 2026, the audit)

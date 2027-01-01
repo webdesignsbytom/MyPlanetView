@@ -6,12 +6,14 @@ import { fileURLToPath } from 'node:url';
 // Constants
 import { BusinessName } from '../../utils/constants/siteConstants.js';
 import { emailRef } from '../../utils/emailRef.js';
+import { fromAddressFor } from '../../utils/emailAddresses.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Email goes out through Resend (resend.com). It needs RESEND_API_KEY and EMAIL_FROM, an
-// address on a domain verified in Resend. Until myplanetview.me is verified there,
-// EMAIL_FROM=onboarding@resend.dev works, but only delivers to the Resend account's own address.
+// Email goes out through Resend (resend.com). It needs RESEND_API_KEY and EMAIL_FROM. With
+// EMAIL_FROM on the site's domain (support@myplanetview.me), each email leaves from its own
+// mailbox there (account@, sharing@, billing@...: utils/emailAddresses.js). Any other address
+// (Resend's test sender, before the domain is verified there) is used for every email as it is.
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const EMAIL_FROM = process.env.EMAIL_FROM;
 const canSend = Boolean(RESEND_API_KEY && EMAIL_FROM);
@@ -113,7 +115,7 @@ async function sendEmail(profileKey, recipient, subject, template, context = {},
   }
 
   const payload = {
-    from: `${BusinessName} <${EMAIL_FROM}>`,
+    from: `${BusinessName} <${fromAddressFor(template, EMAIL_FROM)}>`,
     to: recipient,
     subject,
     html,

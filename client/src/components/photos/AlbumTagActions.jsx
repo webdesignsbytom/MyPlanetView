@@ -12,7 +12,7 @@ import { PHOTO_TAG_MAX, photoCountWords } from '@/utils/photos/photoSearch';
 
 /**
  * The tag the album's search is showing, for the map's editors (docs/API.md "Photo tags and
- * search"; docs/JOBS.md job 11): "Rename tag" (on every photo that has it, whatever its capitals;
+ * search"; docs/history/HISTORY.md job 11): "Rename tag" (on every photo that has it, whatever its capitals;
  * a photo with the new name already keeps one) and "Delete tag" (taken off every photo, asked
  * first; the photos stay). `onChanged(reply, { renamed } | { removed: true })` has the map's tags
  * as they are now.

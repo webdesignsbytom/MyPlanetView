@@ -2,16 +2,14 @@
 // rules, copied (server/src/utils/photoShows.js; a test compares them), and what the maker
 // and the page say.
 import { showPath } from '@/utils/constants/routes';
-import { isTopPlan, planOf } from '@/utils/constants/plans';
+import { isTopPlan } from '@/utils/constants/plans';
+import { pluralCount } from '@/utils/functions/plural';
 
 export const SHOW_TITLE_MAX = 80;
 export const SHOW_PHOTOS_MAX = 500;
 export const SHOW_SECONDS = Object.freeze([3, 5, 8]);
 export const SHOW_DEFAULT_SECONDS = 5;
 export const SHOW_DEFAULT_TITLE = 'A slideshow';
-
-/** How many slideshows a map keeps saved on its plan: Economy 2, Business 25, First Class 100 (27 Nov 2026; 29 Nov 2026, the user's wish). */
-export const showsAllowed = (planId) => planOf(planId).limits.photoShows;
 
 /** The server's 409, word for word: "2 of 2 slideshows saved on this map. Delete one, or upgrade to save more." */
 export const showsFullMessage = ({ count, cap, planId }) =>
@@ -44,7 +42,7 @@ export function showOrder(chosen, order) {
 }
 
 /** "12 photos", "1 photo". */
-export const photoCountWords = (n) => `${Number(n).toLocaleString('en-GB')} ${n === 1 ? 'photo' : 'photos'}`;
+export const photoCountWords = (n) => pluralCount(n, 'photo');
 
 /** Can the chooser take this one? A hidden photo never goes in a show (the server refuses it). */
 export const choosable = (photo) => !photo.hidden;

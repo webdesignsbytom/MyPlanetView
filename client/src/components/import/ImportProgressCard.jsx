@@ -6,8 +6,8 @@ import Button from '@/components/common/Button';
 import ProgressBar from '@/components/common/ProgressBar';
 // Utils
 import { mapPath } from '@/utils/constants/routes';
+import { pluralCount } from '@/utils/functions/plural';
 
-const count = (n, one, many = `${one}s`) => `${Number(n).toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 const STAGES = { trips: 'Adding the trips…', photos: 'Bringing the photos…', stories: 'Adding the stories…', done: 'Done.' };
 
 // Importing from Polarsteps, step 3: how it's going (trips, photos, stories), any wait the
@@ -28,12 +28,12 @@ function ImportProgressCard({ progress, mapId, error, stoppedEarly, onStop }) {
         {progress ? (
           <ul className='grid gap-0.5 text-sm'>
             <li>
-              Trips: {count(progress.trips, 'trip')} of {progress.tripsTotal}
-              {progress.tripsNew !== progress.trips ? ` (${count(progress.trips - progress.tripsNew, 'was', 'were')} there already)` : ''}
+              Trips: {pluralCount(progress.trips, 'trip')} of {progress.tripsTotal}
+              {progress.tripsNew !== progress.trips ? ` (${pluralCount(progress.trips - progress.tripsNew, 'was', 'were')} there already)` : ''}
             </li>
             {progress.photosTotal ? (
               <li data-import-photos={progress.photos}>
-                Photos: {count(progress.photos, 'photo')} of {progress.photosTotal}
+                Photos: {pluralCount(progress.photos, 'photo')} of {progress.photosTotal}
                 {progress.already ? `, ${progress.already} there already` : ''}
                 {progress.full ? `, ${progress.full} left out (the plan’s photos per country are used)` : ''}
               </li>
@@ -43,7 +43,7 @@ function ImportProgressCard({ progress, mapId, error, stoppedEarly, onStop }) {
                 Stories: {progress.stories} of {progress.storiesTotal}
               </li>
             ) : null}
-            {progress.failed ? <li>{count(progress.failed, 'thing')} couldn’t be brought.</li> : null}
+            {progress.failed ? <li>{pluralCount(progress.failed, 'thing')} couldn’t be brought.</li> : null}
           </ul>
         ) : null}
         {progress?.waitingUntil ? (

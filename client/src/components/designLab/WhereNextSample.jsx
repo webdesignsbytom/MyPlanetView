@@ -12,7 +12,8 @@ import { TICKET_LABEL } from './shareDialog/labParts';
 // Hooks
 import useCountryGuides from '@/hooks/useCountryGuides';
 // Constants
-import { countryPagePath, monthPagePath } from '@/utils/constants/routes';
+import { monthPagePath } from '@/utils/constants/routes';
+import { countryPagePath } from '@/utils/countries/countryPages';
 // Utils
 import { MONTH_NAMES, MONTH_SHORT, bestMonthsText } from '@/utils/countries/countryContent';
 import { MONTH_TONES } from '@/utils/countries/monthTones';

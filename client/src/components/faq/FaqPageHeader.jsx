@@ -15,7 +15,7 @@ import FaqPostmarks from './FaqPostmarks';
  * 2026, the user's wish: "the text on the faq page hero needs to come down a 1/3"; level with
  * their top before, never centred); beside it four prints of the site itself (the user's wish:
  * "3 images ... photos of the website", then "4 photos"; the world map, the passport, a country's
- * own map and the whole world: utils/faq/faqPictures.js), four postmarks on them, the red "Travel guide" on the front one (FaqPostmarks; components/common/PrintsHero.jsx, the
+ * own map and the whole world: utils/faq/faqPictures.js), five stamps on them, each its own ink, "Travel guide" on the front one (FaqPostmarks; components/common/PrintsHero.jsx, the
  * bucket list's look, on the page's cream paper). On phones the words are centred (20 Dec 2026,
  * the user's wish).
  */

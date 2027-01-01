@@ -5,26 +5,21 @@ import { afterAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import app from '../../src/server.js';
 import { PASSWORD, cleanUp, data, prisma, sentEmails, signUp, testEmail, trackUser } from './helpers.js';
-import { addMissingAccounts } from '../../prisma/seed/liveAccounts.js';
+import { addMissingAccounts, resetSeedPassword, trimSeededExtraMaps } from '../../prisma/seed/liveAccounts.js';
 import { SPECIAL_ACCOUNTS } from '../../prisma/seed/data/specialAccounts.js';
+import { OWNER_ACCOUNT } from '../../prisma/seed/owner.js';
+import { DEFAULT_MAP_NAME } from '../../src/services/travel/maps.js';
+import { FOR_LIFE_ENDS_AT } from '../../src/utils/promoCodes.js';
 
 afterAll(cleanUp);
 
-const ownerAt = (email) => ({
-  email,
-  name: 'Tom',
-  role: 'DEVELOPER',
-  membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2, reason: 'Owner account, free for life' },
-  maps: [
-    { name: "Tom & Gigie's travels", groupType: 'COUPLE', travellers: ['Tom', 'Gigie'] },
-    { name: "Tom's travels", groupType: 'SOLO', travellers: ['Tom'] },
-  ],
-});
+// The owner's account as the seed has it, at a test address
+const ownerAt = (email) => ({ ...OWNER_ACCOUNT, email });
 
 const friendAt = (email, name = 'Chloe') => ({
   email,
   name,
-  membership: { plan: 'PREMIUM', forLife: true, extraMaps: 2, reason: 'Family' },
+  membership: { plan: 'PREMIUM', forLife: true, extraMaps: 0, reason: 'Family' },
   maps: [
     { name: `${name}'s travels`, groupType: 'SOLO', travellers: [name] },
     { name: `${name} & Vladana's travels`, groupType: 'COUPLE', travellers: [name, 'Vladana'] },
@@ -75,9 +70,9 @@ describe('adding your accounts to the live site', () => {
 
     expect(owner).toMatchObject({ name: 'Tom', role: 'DEVELOPER', emailVerified: true });
     expect(friend).toMatchObject({ name: 'Chloe', role: 'USER', emailVerified: true });
+    // The owner's is just the account: the one map a new sign-up gets, left to set up
     expect((await mapsOf(owner.id)).map((m) => [m.name, m.groupType, m.isDefault, m.travellers.map((t) => [t.name, t.userId])])).toEqual([
-      ["Tom & Gigie's travels", 'COUPLE', true, [['Tom', owner.id], ['Gigie', null]]],
-      ["Tom's travels", 'SOLO', false, [['Tom', owner.id]]],
+      [DEFAULT_MAP_NAME, 'SOLO', true, [['Tom', owner.id]]],
     ]);
 
     // Nobody is emailed
@@ -94,7 +89,7 @@ describe('adding your accounts to the live site', () => {
         plan: 'PREMIUM',
         source: 'COMPLIMENTARY',
         grant: { plan: 'PREMIUM', endsAt: '9999-12-31T00:00:00.000Z' },
-        extraMapsGiven: 2,
+        extraMapsGiven: 0,
         lockedMapIds: [],
       });
       for (const map of await mapsOf(user.id)) {
@@ -174,5 +169,118 @@ describe('adding your accounts to the live site', () => {
       ["Mandy's travels", 'SOLO', true, [['Mandy', user.id]]],
     ]);
     expect(data(await agent.get(`/api/maps/${maps[0].id}`)).map).toMatchObject({ plan: { id: 'REGULAR' }, tier: 'PLAN' });
+  });
+
+  it('adds Gigie First Class for life on every map, as written', async () => {
+    // Gigie's entry as the seed has it, at a test address
+    const email = testEmail('LiveGigie');
+    const written = { ...SPECIAL_ACCOUNTS.find((a) => a.email === 'gigie@myplanetview.me'), email };
+    const result = await addMissingAccounts({ owner: ownerAt(testEmail('LiveGigieOwner')), ownerPassword: null, accounts: [written] });
+    const user = await track(email);
+
+    const [{ password }] = result.created;
+    expect(user).toMatchObject({ name: 'Gigie', role: 'USER', emailVerified: true });
+
+    const { agent, status } = await signIn(email, password);
+    expect(status).toBe(200);
+    expect(data(await agent.get('/api/billing'))).toMatchObject({
+      plan: 'PREMIUM',
+      source: 'COMPLIMENTARY',
+      grant: { plan: 'PREMIUM', endsAt: '9999-12-31T00:00:00.000Z' },
+      extraMapsGiven: 0,
+      lockedMapIds: [],
+    });
+    const maps = await mapsOf(user.id);
+    expect(maps.map((m) => [m.name, m.groupType, m.isDefault, m.travellers.map((t) => [t.name, t.userId])])).toEqual([
+      ["Gigie's travels", 'SOLO', true, [['Gigie', user.id]]],
+    ]);
+    expect(data(await agent.get(`/api/maps/${maps[0].id}`)).map).toMatchObject({ plan: { id: 'PREMIUM' }, tier: 'PLAN' });
+  });
+});
+
+// 26 Dec 2026, the user's wish: the live site's seeded memberships from when they had 2 extra
+// maps (scripts/trim-seed-extra-maps.mjs)
+describe('trimming the seeded memberships’ extra maps', () => {
+  it('brings only the seed’s for-life grants down to its extra maps now, and only with apply', async () => {
+    const ownerEmail = testEmail('TrimOwner');
+    const friendEmail = testEmail('TrimFriend');
+    const owner = ownerAt(ownerEmail);
+    const friend = friendAt(friendEmail);
+    await addMissingAccounts({ owner, ownerPassword: PASSWORD, accounts: [friend] });
+    const [ownerUser, friendUser] = [await track(ownerEmail), await track(friendEmail)];
+    // As the old seed wrote them: 2 extra maps each
+    await prisma.planGrant.updateMany({ where: { userId: { in: [ownerUser.id, friendUser.id] } }, data: { extraMaps: 2 } });
+    // ...and what it must leave alone: an admin's grant to the friend, and someone not on the list
+    const admin = await signUp('TrimAdmin');
+    const adminGrant = await prisma.planGrant.create({
+      data: { userId: friendUser.id, plan: 'PREMIUM', endsAt: FOR_LIFE_ENDS_AT, extraMaps: 3, grantedById: admin.user.id },
+    });
+    const outsider = await signUp('TrimOutsider');
+    const outsiderGrant = await prisma.planGrant.create({ data: { userId: outsider.user.id, plan: 'PREMIUM', endsAt: FOR_LIFE_ENDS_AT, extraMaps: 2 } });
+    const extraMapsOf = async (userId) =>
+      (await prisma.planGrant.findMany({ where: { userId }, orderBy: { createdAt: 'asc' }, select: { extraMaps: true } })).map((g) => g.extraMaps);
+
+    const expected = [
+      { email: ownerEmail, plan: 'PREMIUM', from: 2, to: 0, ownedMaps: 1 },
+      { email: friendEmail, plan: 'PREMIUM', from: 2, to: 0, ownedMaps: 2 },
+    ];
+    const accounts = { owner, accounts: [friend] };
+    // Without apply it only says what it would change
+    expect(await trimSeededExtraMaps(accounts)).toEqual(expected);
+    expect(await extraMapsOf(ownerUser.id)).toEqual([2]);
+    expect(await extraMapsOf(friendUser.id)).toEqual([2, 3]);
+
+    expect(await trimSeededExtraMaps({ ...accounts, apply: true })).toEqual(expected);
+    expect(await extraMapsOf(ownerUser.id)).toEqual([0]);
+    expect(await extraMapsOf(friendUser.id)).toEqual([0, 3]);
+    expect((await prisma.planGrant.findUnique({ where: { id: adminGrant.id } })).extraMaps).toBe(3);
+    expect((await prisma.planGrant.findUnique({ where: { id: outsiderGrant.id } })).extraMaps).toBe(2);
+    // Done once: nothing more to change
+    expect(await trimSeededExtraMaps({ ...accounts, apply: true })).toEqual([]);
+  });
+
+  it('never raises a grant, and skips one on another plan', async () => {
+    const email = testEmail('TrimBusiness');
+    const friend = friendAt(email, 'Josh');
+    await addMissingAccounts({ owner: ownerAt(testEmail('TrimBusinessOwner')), ownerPassword: null, accounts: [friend] });
+    const user = await track(email);
+    // An admin later moved it to Business by hand, giving 4 extra
+    await prisma.planGrant.updateMany({ where: { userId: user.id }, data: { plan: 'REGULAR', extraMaps: 4 } });
+    expect(await trimSeededExtraMaps({ owner: ownerAt(testEmail('TrimNobody')), accounts: [friend], apply: true })).toEqual([]);
+    // Fewer than the seed's: left as it is too
+    const raised = { ...friend, membership: { ...friend.membership, plan: 'REGULAR', extraMaps: 6 } };
+    expect(await trimSeededExtraMaps({ owner: ownerAt(testEmail('TrimNobody')), accounts: [raised], apply: true })).toEqual([]);
+    expect((await prisma.planGrant.findFirst({ where: { userId: user.id } })).extraMaps).toBe(4);
+  });
+});
+
+// 26 Dec 2026, the user's wish: Gigie's printed password wasn't kept (scripts/reset-seed-password.mjs)
+describe('a new password for a special account', () => {
+  it('sets one that signs in, the old one no longer does, and signs out its sessions', async () => {
+    const email = testEmail('ResetFriend');
+    const friend = friendAt(email);
+    const { created } = await addMissingAccounts({ owner: ownerAt(testEmail('ResetOwner')), ownerPassword: null, accounts: [friend] });
+    const user = await track(email);
+    const [{ password: old }] = created;
+    expect((await signIn(email, old)).status).toBe(200);
+    // (its sign-up's session and this one)
+    expect(await prisma.session.count({ where: { userId: user.id } })).toBeGreaterThan(0);
+
+    const login = await resetSeedPassword(`  ${email.toUpperCase()} `, { accounts: [friend] });
+    expect(login.email).toBe(email);
+    expect(login.password).not.toBe(old);
+    expect(await prisma.session.count({ where: { userId: user.id } })).toBe(0);
+    expect((await signIn(email, old)).status).toBe(401);
+    expect((await signIn(email, login.password)).status).toBe(200);
+  });
+
+  it('changes no one else’s', async () => {
+    const outsider = await signUp('ResetOutsider');
+    await expect(resetSeedPassword(outsider.email, { accounts: [friendAt(testEmail('ResetListed'))] })).rejects.toThrow(/isn’t one of the special accounts/);
+    expect((await signIn(outsider.email, PASSWORD)).status).toBe(200);
+    // On the list, but not on the site yet
+    const missing = testEmail('ResetMissing');
+    await expect(resetSeedPassword(missing, { accounts: [friendAt(missing)] })).rejects.toThrow(/has no account yet/);
+    await expect(resetSeedPassword('', { accounts: [] })).rejects.toThrow(/No address/);
   });
 });

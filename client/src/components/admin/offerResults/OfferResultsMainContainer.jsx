@@ -38,7 +38,7 @@ function Total({ name, value, id }) {
 }
 
 /**
- * The travel offers' results (docs/API.md, "Travel offers"; docs/business/ADS-AND-AFFILIATES.md):
+ * The travel offers' results (docs/API.md, "Travel offers"; docs/adverts/ADS-AND-AFFILIATES.md):
  * for the last 7, 30 or 90 days or 12 months, how often the cards were seen and clicked, in all
  * and day by day, then where they showed and each offer, with spreadsheets of both. A view is a
  * card at least half on screen for a second; robots aren't counted.

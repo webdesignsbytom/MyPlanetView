@@ -5,11 +5,8 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3';
 
-const NEW_ORIGINS = [
-  'https://memento-somnia.netlify.app',
-  'https://memento-arcana.netlify.app',
-  'https://memento-astra.netlify.app'
-];
+// The site's own address (26 Dec 2026: both buckets allow only this one)
+const NEW_ORIGINS = ['https://myplanetview.me'];
 
 const DEFAULT_RULE = {
   AllowedHeaders: ['*'],

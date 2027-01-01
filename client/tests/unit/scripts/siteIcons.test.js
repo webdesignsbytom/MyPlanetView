@@ -125,4 +125,23 @@ describe('the site icons', () => {
     expect(svg).not.toMatch(/<image|<text|data:/);
     expect(svg.length).toBeLessThan(2048);
   });
+
+  // 26 Dec 2026, the user's word: the stamp is the logo, and the traveller artwork (480 × 320) is
+  // gone. brand/logo.png is the emails' logo and the structured data's
+  it('the logo is the stamp: 480 px square, opaque, gold ink on the navy ground', () => {
+    const buf = read('public/brand/logo.png');
+    expect(pngHeader(buf)).toEqual({ size: '480x480', colourType: 2 });
+    const { at } = pngPixels(buf);
+    const corner = at(2, 2);
+    expect(corner[2] > corner[0] + 30 && corner[2] < 120, `corner ${corner}`).toBe(true);
+    let gold = 0;
+    for (let y = 0; y < 480; y += 4) for (let x = 0; x < 480; x += 4) if (near(at(x, y), GOLD)) gold++;
+    expect(gold / (120 * 120)).toBeGreaterThan(0.02);
+  });
+
+  it('nothing is left of the old logo or the tool that made it', () => {
+    for (const file of ['src/assets/images/brand/logo-480.webp', 'src/assets/images/brand/emblem-256.webp', '../images/src/tools/brand-assets.mjs']) {
+      expect(has(file), file).toBe(false);
+    }
+  });
 });

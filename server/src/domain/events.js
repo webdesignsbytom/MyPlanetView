@@ -1,4 +1,5 @@
 import { prisma } from '../prisma.js';
+import { DAY_MS } from '../utils/time.js';
 
 // Actor/target as { id, name, email }
 const PERSON = { select: { id: true, name: true, email: true } };
@@ -17,8 +18,6 @@ const buildEventWhere = ({ level, domain, status, search } = {}) => {
   }
   return where;
 };
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Retention: deletes events older than `olderThanDays` (90 by default), for the
@@ -42,12 +41,6 @@ export const findEventsPage = async ({ skip = 0, take = 20, ...filters } = {}) =
   ]);
   return { events, total };
 };
-
-export const findEventById = (eventId) =>
-  prisma.appEvent.findUnique({
-    where: { id: eventId },
-    include: EVENT_INCLUDE,
-  });
 
 export const updateEventStatusById = (eventId, status) =>
   prisma.appEvent.update({

@@ -1,6 +1,7 @@
 // What happens to an account's maps and photos when it's deleted (docs/API.md,
 // "Leaving"). Pure: the routes and the deletion hook load the rows, these decide.
 import { LEAVING_PLAN_TTL_MINUTES } from './constants/plans.js';
+import { MINUTE_MS } from './time.js';
 
 export const LEAVING_ACTIONS = Object.freeze(['TRANSFER', 'DELETE']);
 
@@ -47,7 +48,7 @@ export function usableLeavingPlan(profile, now = new Date()) {
   const savedAt = profile?.leavingPlanAt ? new Date(profile.leavingPlanAt).getTime() : NaN;
   if (!isPlainObject(plan) || !Array.isArray(plan.maps) || !Number.isFinite(savedAt)) return null;
   const age = new Date(now).getTime() - savedAt;
-  if (age < 0 || age > LEAVING_PLAN_TTL_MINUTES * 60 * 1000) return null;
+  if (age < 0 || age > LEAVING_PLAN_TTL_MINUTES * MINUTE_MS) return null;
   return { maps: plan.maps, leavePhotos: plan.leavePhotos !== false };
 }
 

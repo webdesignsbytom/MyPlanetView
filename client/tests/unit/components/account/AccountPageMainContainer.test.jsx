@@ -15,6 +15,7 @@ vi.mock('@/components/account/AccountEmailsSection', () => stub('emails'));
 vi.mock('@/components/account/AccountEmailSection', () => stub('email'));
 vi.mock('@/components/forms/ChangePasswordForm', () => stub('password'));
 vi.mock('@/components/account/AccountSessionsSection', () => stub('sessions'));
+vi.mock('@/components/account/AccountTwoStepSection', () => stub('two-step'));
 vi.mock('@/components/account/AccountDataSection', () => stub('data'));
 vi.mock('@/components/account/AccountDeleteSection', () => stub('delete'));
 
@@ -27,6 +28,7 @@ describe('AccountPageMainContainer', () => {
       ['account-profile', 'account-profile-heading', 'Profile', 'profile'],
       ['account-email', 'account-email-heading', 'Email', 'email'],
       ['account-password', 'account-password-heading', 'Password', 'password'],
+      ['account-two-step', 'account-two-step-heading', 'Two-step sign-in', 'two-step'],
       ['account-sessions', 'account-sessions-heading', 'Devices', 'sessions'],
       ['account-plan', 'account-plan-heading', 'Your plan', 'plan'],
       ['account-gifts', 'account-gifts-heading', 'Gifts', 'gifts'],
@@ -43,8 +45,9 @@ describe('AccountPageMainContainer', () => {
     expect(cards[0].className).not.toContain('paper-danger');
     // Each headed by its group and a line saying what it's for (20 Dec 2026)
     expect(cards.map((card) => card.querySelector('[data-account-kicker]').textContent)).toEqual([
-      'Your', 'Your', 'Your', 'Your', 'Membership', 'Membership', 'Membership', 'Your travels', 'Your travels', 'Privacy', 'Privacy', 'Privacy',
+      'Your', 'Your', 'Your', 'Your', 'Your', 'Membership', 'Membership', 'Membership', 'Your travels', 'Your travels', 'Privacy', 'Privacy', 'Privacy',
     ]);
-    expect(cards[4].querySelector('[data-account-blurb]').textContent).toBe('Your travel class, your maps and how you pay.');
+    expect(cards[5].querySelector('[data-account-blurb]').textContent).toBe('Your travel class, your maps and how you pay.');
+    expect(cards[3].querySelector('[data-account-blurb]').textContent).toBe('A code from an app on your phone each time you sign in.');
   });
 });

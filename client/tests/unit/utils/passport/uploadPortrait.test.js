@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PORTRAIT_EDGE, preparePortrait, uploadPortrait } from '@/utils/passport/uploadPortrait';
 import { decode, encode } from '@/utils/photos/makePhotoCopies';
 import { putFile } from '@/utils/photos/putFile';
-import { presignTravellerPortrait } from '@/api/travelApi';
+import { presignPetPhoto, presignTravellerPortrait } from '@/api/travelApi';
 
 vi.mock('@/utils/photos/makePhotoCopies', () => ({ decode: vi.fn(), encode: vi.fn() }));
 vi.mock('@/utils/photos/putFile', () => ({ putFile: vi.fn() }));
-vi.mock('@/api/travelApi', () => ({ presignTravellerPortrait: vi.fn() }));
+vi.mock('@/api/travelApi', () => ({ presignPetPhoto: vi.fn(), presignTravellerPortrait: vi.fn() }));
 
 const bitmap = { width: 4000, height: 3000, close: vi.fn() };
 const drawn = new Blob(['webp'], { type: 'image/webp' });
@@ -57,5 +57,15 @@ describe('uploadPortrait', () => {
     presignTravellerPortrait.mockRejectedValue(Object.assign(new Error('x'), { friendlyMessage: 'Verify your email first.' }));
     await expect(uploadPortrait('m', 't', { blob: drawn, contentType: 'image/webp' })).rejects.toMatchObject({ friendlyMessage: 'Verify your email first.' });
     expect(putFile).not.toHaveBeenCalled();
+  });
+
+  // 1 Jan 2027: pets on the passport
+  it('presigns a pet’s through the pet’s own route', async () => {
+    presignPetPhoto.mockResolvedValue({ key: 'myplanetview/portraits/m/face-b.webp', upload: { url: 'https://bucket/pet' } });
+    const key = await uploadPortrait('m', 'pet-1', { blob: drawn, contentType: 'image/webp' }, { pet: true });
+    expect(presignPetPhoto).toHaveBeenCalledWith('m', 'pet-1', { contentType: 'image/webp', bytes: drawn.size });
+    expect(presignTravellerPortrait).not.toHaveBeenCalled();
+    expect(putFile).toHaveBeenCalledWith('https://bucket/pet', drawn, 'image/webp', undefined, drawn.size);
+    expect(key).toBe('myplanetview/portraits/m/face-b.webp');
   });
 });

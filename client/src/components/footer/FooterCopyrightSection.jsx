@@ -1,20 +1,14 @@
-/* global __BUILD_YEAR__ */
-import React, { useSyncExternalStore } from 'react';
+import React from 'react';
 // Constants
 import { CompanyName, DEVELOPER_NAME, DEVELOPER_URL } from '@/utils/constants/constants';
 // Components
 import AppAnchor from '@/components/common/AppAnchor';
 import { useAtlasLook } from '@/components/site/siteLook';
 import NewTabHint from '@/components/common/NewTabHint';
-
-// A pre-rendered page says the year it was built in, and hydration needs the first render
-// to say the same (__BUILD_YEAR__, vite.config.js); this year follows straight after
-const noSubscription = () => () => {};
-const thisYear = () => new Date().getFullYear();
-const buildYear = () => __BUILD_YEAR__;
+import useFooterYear from './useFooterYear';
 
 function FooterCopyrightSection() {
-  const year = useSyncExternalStore(noSubscription, thisYear, buildYear);
+  const year = useFooterYear();
   const atlas = useAtlasLook();
 
   const lines = (

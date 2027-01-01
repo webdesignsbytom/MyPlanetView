@@ -47,7 +47,7 @@ export const NAV_TRIAL_STYLES = [
     active: `rounded-md bg-poster-cream text-colour7 shadow-paper outline-2 -outline-offset-4 outline-colour7 ${KEEP_FOCUS_RING}`,
   },
   {
-    name: 'Stitched leather',
+    name: 'Stitched brown',
     base: `rounded-md bg-poster-brown text-poster-cream shadow-paper outline-2 -outline-offset-4 outline-dashed outline-poster-cream/70 hover:brightness-110 ${KEEP_FOCUS_RING}`,
     active: `rounded-md bg-poster-ink text-poster-gold-light shadow-paper outline-2 -outline-offset-4 outline-dashed outline-poster-gold-light ${KEEP_FOCUS_RING}`,
   },

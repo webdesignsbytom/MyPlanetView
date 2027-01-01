@@ -69,7 +69,7 @@ function holdInPlace(card, smooth) {
     const now = pageTop();
     if (Math.abs(now - top) < 1) return;
     top = now;
-    card.scrollIntoView?.({ behavior: moving ? 'smooth' : 'auto', block: 'start' });
+    card.scrollIntoView?.({ behavior: moving ? 'smooth' : 'instant', block: 'start' });
   });
   const timer = setTimeout(stop, HOLD_MS);
   const smoothTimer = smooth ? setTimeout(settled, SMOOTH_MS) : 0;
@@ -88,14 +88,16 @@ function holdInPlace(card, smooth) {
 }
 
 /**
- * Scrolls to a section's card (smoothly unless motion is reduced), focuses its heading, and keeps
- * the card there while the sections above it finish loading (holdInPlace).
+ * Scrolls to a section's card (smoothly unless motion is reduced, or at once with `instant`: a
+ * page arriving there, as back from Stripe's Checkout), focuses its heading, and keeps the card
+ * there while the sections above it finish loading (holdInPlace).
  */
-export function goToAccountSection(id) {
+export function goToAccountSection(id, { instant = false } = {}) {
   const card = document.getElementById(sectionId(id));
   if (!card) return;
-  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  card.scrollIntoView?.({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+  const still = instant || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  // "instant", not "auto": "auto" takes the page's own smooth scrolling (index.css)
+  card.scrollIntoView?.({ behavior: still ? 'instant' : 'smooth', block: 'start' });
   document.getElementById(sectionHeadingId(id))?.focus({ preventScroll: true });
   holdInPlace(card, !still);
 }

@@ -14,6 +14,7 @@ import { countBucketList, findBucketTicks } from '../../domain/bucketList.js';
 import { bucketYears } from '../../utils/bucketList.js';
 import { findChallengeWins, mapHasChallengeResults } from '../../domain/challenges.js';
 import { landmarkPlace } from '../../utils/ukNations.js';
+import { toDateOnly } from '../../utils/dates.js';
 
 /** continent -> the codes on it (special places included; the rules leave them out). */
 export async function countriesByContinent() {
@@ -93,7 +94,7 @@ export async function loadMapFacts(mapId, { includeHidden }) {
     // but its year, a detail of its day, only for those who may see it: a badge for each year)
     bucket: { ...bucket, years: bucketYears(bucketTicks, { includeHidden }) },
     // Friends challenges won on this map (`wins`, oldest first), and whether it has counted in a
-    // finished one at all (their badges show then: docs/JOBS.md job 23)
+    // finished one at all (their badges show then: docs/history/HISTORY.md job 23)
     challenges: { wins: challengeWins, results: challengeResults },
   };
 }
@@ -172,7 +173,7 @@ export function goalView(goal, progress) {
     target: goal.target,
     countryCodes: goal.countryCodes,
     region: goal.region,
-    deadline: goal.deadline ? new Date(goal.deadline).toISOString().slice(0, 10) : null,
+    deadline: toDateOnly(goal.deadline),
     achievedAt: goal.achievedAt,
     createdAt: goal.createdAt,
     progress,

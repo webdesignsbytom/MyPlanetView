@@ -1,5 +1,5 @@
-// Deleting files in bulk, the daily clean-up cron, and the cap on unconfirmed uploads
-// (docs/audits/AUDIT.md A9, B8, E). Both buckets are the fake one from setup.js.
+// Deleting files in bulk, the daily clean-up cron, and the cap on unconfirmed uploads.
+// Both buckets are the fake one from setup.js.
 import crypto from 'node:crypto';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { anon, cleanUp, data, deleteMapForGood, defaultMapOf, givePlan, inBucket, prisma, signUp, uploadPhoto } from './helpers.js';
@@ -226,6 +226,20 @@ describe('the clean-up cron', () => {
     expect(left).not.toContain(expiredLongAgo.id);
     expect(left).toEqual(expect.arrayContaining([expiredRecently.id, pending.id]));
   });
+
+  // 31 Dec 2026, the audit's DB-1: nothing else ever deleted them
+  it('purges better-auth’s sign-in counters a day after their last request', async () => {
+    const key = (name) => `it-${name}-${crypto.randomUUID()}`;
+    const old = await prisma.authRateLimit.create({ data: { key: key('old'), count: 3, lastRequest: BigInt(Date.now() - 2 * 24 * HOUR) } });
+    const recent = await prisma.authRateLimit.create({ data: { key: key('recent'), count: 1, lastRequest: BigInt(Date.now() - HOUR) } });
+
+    const res = await runCron();
+    expect(res.status).toBe(200);
+    expect(data(res).expiredAuthRateLimits).toBeGreaterThanOrEqual(1);
+    expect(await prisma.authRateLimit.findUnique({ where: { id: old.id } })).toBeNull();
+    expect(await prisma.authRateLimit.findUnique({ where: { id: recent.id } })).not.toBeNull();
+    await prisma.authRateLimit.delete({ where: { id: recent.id } });
+  });
 });
 
 describe('unconfirmed uploads', () => {
@@ -242,15 +256,17 @@ describe('unconfirmed uploads', () => {
       })),
     });
 
-  it('refuses a photo presign above 60 unfinished files a day (429)', async () => {
+  it('refuses a photo presign above 60 unfinished files within the save window (429)', async () => {
     const user = await signUp('Hoarder');
     const map = await defaultMapOf(user.agent);
     const presign = () =>
       user.agent.post(`/api/maps/${map.id}/photos/presign`).send({
         files: ['THUMB', 'DISPLAY', 'PRINT'].map((size) => ({ size, contentType: 'image/jpeg', bytes: 1000 })),
       });
-    // Older than a day: no longer counted
+    // Presigned over 50 minutes ago, so never to be saved: no longer counted (1 Jan 2027: a day of
+    // failed sends on bad Wi-Fi used to block every upload until the daily clean-up)
     await unconfirmedRows(user.user.id, 'photo', 50, ago(25 * HOUR));
+    await unconfirmedRows(user.user.id, 'photo', 60, ago(51 * 60 * 1000));
     await unconfirmedRows(user.user.id, 'photo', 57);
     expect((await presign()).status).toBe(200); // 57 + 3 = 60
     const refused = await presign();

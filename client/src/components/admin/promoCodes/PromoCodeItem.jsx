@@ -38,7 +38,7 @@ function PromoCodeItem({ promo, busy, onEdit, onToggle }) {
         <dt className='font-semibold text-colour9'>Offer</dt>
         <dd>{promoOfferWords(promo)}</dd>
         <dt className='font-semibold text-colour9'>Limit</dt>
-        <dd>{promo.maxUses == null ? 'No limit' : `Up to ${count(promo.maxUses)} sign-ups`}</dd>
+        <dd>{promo.maxUses == null ? 'No limit' : `Up to ${count(promo.maxUses)} sign-up${promo.maxUses === 1 ? '' : 's'}`}</dd>
         <dt className='font-semibold text-colour9'>Last day</dt>
         <dd>{promo.endsAt ? formatDay(promo.endsAt) : 'No end date'}</dd>
         {promo.freePlan ? null : (

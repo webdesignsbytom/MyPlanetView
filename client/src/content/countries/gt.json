@@ -1,14 +1,14 @@
 {
   "code": "GT",
   "slug": "guatemala",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["Buenos días", "Guatemala", "Bienvenidos"],
-  "summary": "Maya temples above the Petén forest, a volcano-ringed lake and the ruined churches of Antigua.",
+  "summary": "Maya ruins in the Petén forest, a volcano-ringed lake and the ruined churches of Antigua.",
   "overview": [
-    "Guatemala is the heart of the Maya world, past and present: around four in ten Guatemalans are Maya, many still wearing their village's handwoven clothes and speaking one of more than twenty Mayan languages. Antigua, the old Spanish capital, is the place most trips begin, a grid of cobbled streets, earthquake-ruined churches and coffee houses beneath the volcanoes Agua, Fuego and Acatenango. Fit walkers climb Acatenango overnight to watch Fuego, one of the most active volcanoes in the Americas, throw out lava in the dark.",
-    "West of Antigua, Lake Atitlán lies in a deep basin ringed by three volcanoes, with villages around its shore linked by small public boats: busy Panajachel, backpackers' San Pedro, the weavers of San Juan and the Tz'utujil town of Santiago Atitlán. Chichicastenango's market fills its plaza on Thursdays and Sundays. In the northern lowlands of Petén, the temples of Tikal rise above the rainforest canopy, with howler monkeys roaring at dawn; the island town of Flores is the base. Other trips lead to the turquoise limestone pools of Semuc Champey, and down the Río Dulce gorge to Livingston, a Garifuna town on the Caribbean reached only by boat.",
-    "Tourist shuttle vans link Guatemala City's airport, Antigua, Atitlán and Chichicastenango; colourful \"chicken buses\" go everywhere for much less, but are crowded and best avoided with luggage. Flores is a short flight or a long overnight bus from the capital. Petty theft is the main risk for visitors: use shuttles or registered taxis, and hike volcanoes with a guide."
+    "Guatemala is the heart of the Maya world, past and present: around four in ten Guatemalans are Maya, many still wearing their village's handwoven clothes and speaking one of more than twenty Mayan languages. Antigua, the old Spanish capital, is the travellers' hub, with churches ruined by earthquakes and street cafés beneath the volcanoes Agua, Fuego and Acatenango. Fit walkers climb Acatenango overnight to watch Fuego, one of the most active volcanoes in the world, throw out lava in the dark.",
+    "West of Antigua, Lake Atitlán lies in a deep basin ringed by three volcanoes, with villages around its shore linked by small public boats: busy Panajachel, backpackers' San Pedro and the Tz'utujil villages of the south shore. Chichicastenango's market fills its plaza on Thursdays and Sundays. In the northern lowlands of Petén, the ruins of Tikal stand in dense jungle full of howler monkeys; the island town of Flores is the base. Other trips lead to the turquoise limestone pools of Semuc Champey, and down the Río Dulce gorge to Livingston, a Garifuna town on the Caribbean reached only by boat.",
+    "Tourist shuttle vans link Guatemala City's airport, Antigua, Atitlán and Chichicastenango; colourful \"chicken buses\" go everywhere for much less, but are crowded. Flores is a short flight or a long overnight bus from the capital."
   ],
   "whenToGo": {
     "stripLabel": "The highlands (Antigua, Lake Atitlán, Chichicastenango) and the country taken together. Petén is hotter, and has its own strip below.",
@@ -17,62 +17,55 @@
       {
         "name": "Dry season",
         "months": [11, 12, 1, 2],
-        "text": "Clear blue skies, the best volcano views and dry trails. Days are warm, but highland nights can drop to near freezing in December and January. Christmas and New Year are busy."
+        "text": "The dry season: from December it hardly rains in the highlands, and it's the best time to visit them. Days are warm, but highland nights can fall to freezing or below, as in Quetzaltenango."
       },
       {
         "name": "Warm, dry spring",
         "months": [3, 4],
-        "text": "Warmer days and dusty, hazy views as farmers burn their fields. Holy Week brings Antigua's great processions, its busiest and dearest days of the year; Petén is at its hottest."
+        "text": "The warmest days of the year, before the rains. Holy Week brings Antigua's great processions; Petén is at its hottest."
       },
       {
         "name": "Rainy season",
         "months": [5, 6, 7, 8, 9, 10],
-        "text": "Mornings are usually bright, with heavy downpours in the afternoon and evening. The hills turn green and visitors thin out, but landslides can close mountain roads, and September and October are the wettest and stormiest months."
+        "text": "Mornings are usually bright, with heavy downpours in the afternoon and evening. Roads get worse in the rains, storms can bring landslides, and hurricanes are most likely from August to October."
       }
     ],
-    "weather": "Guatemala calls itself the land of eternal spring, which is true of its highlands. Antigua, at about 1,500 m, has days of 22–27°C all year and cool nights; Quetzaltenango, at about 2,300 m, sees frost on winter nights; the summit of Acatenango, nearly 4,000 m, is below freezing most nights. The Pacific lowlands, Petén and the Caribbean coast are hot and humid, often 30–35°C. November to April is the dry half of the year; May to October brings the rains. The Caribbean side and the cloud forests of Alta Verapaz get rain in most months.",
+    "weather": "The highlands have a spring-like climate all year. Antigua, at about 1,500 m, has days of about 24–27°C all year, like Guatemala City; Quetzaltenango, at about 2,300 m, can drop below freezing on winter nights; above 3,500 m, as on Acatenango, nearly 4,000 m high, it can freeze at night all year. The Pacific lowlands, Petén and the Caribbean coast are hot and humid, often 30–35°C or more. November to April is the dry half of the year; May to October brings the rains. The Caribbean side and the north of Alta Verapaz get rain in most months.",
     "festivals": [
       {
         "name": "Semana Santa (Holy Week)",
         "place": "Antigua, and towns across Guatemala",
         "when": "Every Sunday in Lent, building to Holy Week (Easter Sunday is 28 March in 2027)",
-        "months": [3, 4],
-        "text": "Antigua's processions are among the largest in the world: huge wooden floats carried for hours by men and women in purple robes, over carpets of dyed sawdust, flowers and fruit laid in the streets during the night. Rooms are booked months ahead."
+        "months": [2, 3, 4],
+        "text": "A parish of Antigua leads a procession through the streets every Sunday of Lent, over carpets of dyed sawdust, flowers, pine needles and fruit."
       },
       {
         "name": "Independence Day",
         "place": "Across Guatemala",
         "when": "15 September",
         "months": [9],
-        "text": "The 1821 break from Spanish rule is marked on the eve by relay runners carrying torches from town to town, and the next morning by school bands. A public holiday."
+        "text": "Marks the 1821 break from Spanish rule. A public holiday."
       },
       {
         "name": "Giant kites (Barriletes Gigantes)",
         "place": "Sumpango and Santiago Sacatepéquez, near Antigua",
         "when": "1 November",
         "months": [11],
-        "text": "On All Saints' Day, villages fly round kites of tissue paper and bamboo, the largest many metres across, in their cemeteries, to carry messages to the dead. Families eat fiambre at the graves, and in Todos Santos Cuchumatán, in the north-western mountains, the day brings a famous horse race."
-      },
-      {
-        "name": "La Quema del Diablo (Burning the Devil)",
-        "place": "Across Guatemala",
-        "when": "7 December, at 6 pm",
-        "months": [12],
-        "text": "Families burn rubbish and devil figures outside their homes to clear out the year's evils before the feast of the Immaculate Conception. Expect bonfires, fireworks and smoke in every street."
+        "text": "On All Saints' Day, people gather near the cemetery for a giant kite contest, with kites that take months to make, judged on their design and how they fly. Families eat fiambre, a salad born of the dishes once taken to the graves, and in Todos Santos Cuchumatán, high in the Cuchumatanes mountains, the festival brings a famous horse race."
       },
       {
         "name": "Fiesta de Santo Tomás",
         "place": "Chichicastenango",
-        "when": "Usually the week before 21 December",
+        "when": "From 13 to 22 December, the biggest day on 21 December",
         "months": [12],
-        "text": "The town's feast, with masked dances, processions and the palo volador, in which men swing on ropes from the top of a tall pole, circling to the ground."
+        "text": "The town's feast, with traditional dances, two processions a day and fireworks in the main square after dark."
       }
     ],
     "regions": [
       {
         "name": "Petén",
         "months": ["best", "best", "good", "good", "good", "good", "good", "good", "good", "good", "best", "best"],
-        "text": "Tikal, Yaxhá and the lakeside town of Flores, in lowland rainforest. Sticky heat all year, worst from March to May, often above 35°C; the rains from June to October turn forest paths to mud. Arrive at Tikal early, when the animals are about and the air is cooler."
+        "text": "Tikal, Yaxhá and the lakeside town of Flores, in lowland rainforest. Hot all year and hottest from March to May, often above 35°C; from June to October the heat turns sultry with the rains. Arrive at Tikal early, when the animals are about and the air is cooler."
       },
       {
         "name": "The Caribbean side",
@@ -81,29 +74,28 @@
     ]
   },
   "culture": {
-    "greetings": "Guatemalans greet with a gentle handshake and \"Buenos días\" or \"Buenas tardes\", and say it to everyone in a room, shop or minibus. Use \"usted\" with anyone you don't know. In Maya villages people can be reserved with strangers, and a smile and a greeting in Spanish go further than a camera. Passing someone who is eating, it's polite to say \"Buen provecho\".",
+    "greetings": "Guatemalans greet strangers formally: \"Buenos días\" by day and \"Buenas noches\" at night. Use \"usted\" with anyone you don't know. In some Spanish-speaking places \"Buen provecho\" is said not only to someone starting a meal but also on coming into a room where people are eating.",
     "etiquette": [
-      "Always ask before photographing people, and especially children and Maya ceremonies. Photography is not allowed inside the church of Santo Tomás in Chichicastenango.",
-      "Bargain at markets with a smile; prices in shops are fixed.",
+      "Always ask before photographing people, and especially children.",
+      "Bargain in the open-air markets; chain shops have fixed prices.",
       "Drink bottled or purified water (agua pura), not from the tap.",
-      "Most plumbing can't cope with paper: the small bin beside the toilet is for that.",
-      "Hike volcanoes and remote trails with a registered guide; Pacaya can only be climbed with one.",
-      "Speak quietly in churches, where incense, candles and Maya prayers often share the space with Catholic saints."
+      "Pacaya can only be climbed with a licensed local guide.",
+      "Speak quietly in churches, where Maya practices often share the space with Catholic worship."
     ],
-    "tipping": "Around 10% in restaurants; tourist restaurants often add it to the bill as \"propina\", so check first. Tip volcano guides, porters and shuttle drivers too.",
-    "dress": "Layers: warm days in the highlands, cold mornings and nights. For Acatenango bring (or rent in Antigua) a warm jacket, hat and gloves. Dress modestly in villages and churches; shorts are rarely worn by local adults outside the coast and Petén. Antigua's cobbles are hard on thin soles.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Layers: warm days in the highlands, cold mornings and nights. For Acatenango bring a warm jacket, hat and gloves.",
     "food": [
       {
         "name": "Pepián",
-        "text": "Often called the national dish: chicken or beef in a thick, smoky sauce of toasted squash and sesame seeds, dried chillies and tomatoes, served with rice and tortillas."
+        "text": "Often called the national dish: a thick stew of beef or chicken, thickened with gourd seeds, with tomato, tomatillo and chilli."
       },
       {
         "name": "Kak'ik",
-        "text": "A Q'eqchi' Maya turkey soup from Cobán, red with chillies and annatto, and fragrant with coriander and mint."
+        "text": "A turkey soup with a Q'eqchi' Maya name meaning red and spicy, coloured with annatto and flavoured with coriander and mint."
       },
       {
         "name": "Tamales and chuchitos",
-        "text": "Tamales of soft corn dough with a meat and tomato sauce, wrapped in banana leaves, are Saturday and Christmas Eve food; chuchitos are smaller and firmer, tied in corn husks."
+        "text": "Tamales of soft corn dough with a meat and tomato sauce, wrapped in banana leaves, are eaten on Sundays and at Christmas; chuchitos are smaller and firmer, tied in corn husks."
       },
       {
         "name": "Fiambre",
@@ -111,22 +103,21 @@
       },
       {
         "name": "Rellenitos",
-        "text": "Mashed plantain filled with sweet black beans and chocolate, fried and dusted with sugar."
+        "text": "Mashed plantain filled with sweet black beans, fried and dusted with sugar."
       },
       {
         "name": "Coffee",
-        "text": "Grown on volcanic slopes around Antigua and in the high valleys of Huehuetenango and Atitlán. Farms near Antigua show you from cherry to cup."
+        "text": "Grown round Antigua and Lake Atitlán among other places, and one of the country's leading exports."
       }
     ],
     "phrases": {
       "language": "Spanish (Guatemalan)",
-      "intro": "Spanish is understood almost everywhere, though for many Maya people it's a second language. English is spoken in Antigua and around tourist businesses.",
+      "intro": "Spanish is understood almost everywhere, though for many Maya people it's a second language.",
       "items": [
         { "phrase": "Buenos días", "say": "BWEH-nohs DEE-ahs", "meaning": "Good morning" },
         { "phrase": "Gracias", "say": "GRAH-see-ahs", "meaning": "Thank you" },
         { "phrase": "Con gusto", "say": "kohn GOOS-toh", "meaning": "You're welcome" },
         { "phrase": "¿Cuánto cuesta?", "say": "KWAHN-toh KWES-tah", "meaning": "How much is it?" },
-        { "phrase": "¿Me hace un descuento?", "say": "meh AH-seh oon des-KWEN-toh", "meaning": "Could you give me a discount?" },
         { "phrase": "Buen provecho", "say": "bwen proh-VEH-choh", "meaning": "Enjoy your meal" },
         { "phrase": "¡Qué chilero!", "say": "keh chee-LEH-roh", "meaning": "How cool! (Guatemalan slang)" }
       ]
@@ -138,7 +129,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Quetzal (Q, GTQ), named after the national bird. ATMs are easy to find in towns; US dollars are taken only in some tourist businesses.",
+        "text": "Quetzal (Q, GTQ), named after the national bird. ATMs are found in the major towns, though not in every tourist spot, and US dollars are widely accepted.",
         "sources": [{ "property": "P38", "values": ["Q207396"] }]
       },
       {
@@ -166,7 +157,7 @@
       },
       {
         "key": "emergency",
-        "text": "110 or 120 for police; 123 for the fire service; 128 for an ambulance",
+        "text": "110 for the police and 122 or 123 for the fire brigade; 120 for the police and 128 for an ambulance are also listed",
         "sources": [{ "property": "P2852", "values": ["Q25648823", "Q25648851", "Q25648825", "Q25648801"] }]
       },
       {

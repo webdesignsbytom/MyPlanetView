@@ -15,7 +15,5 @@ describe('the catalogue', () => {
 
   it('finds an item by its key', () => {
     expect(client.ONE_SHOT_BY_KEY.get('northern-lights').list).toBe('WONDERS');
-    expect(client.isOneShotKey('erupting-volcano')).toBe(true);
-    expect(client.isOneShotKey('earthquake')).toBe(false);
   });
 });

@@ -5,6 +5,7 @@ import { FaVolumeMute, FaVolumeUp } from 'react-icons/fa';
 import SlidePhoto from './SlidePhoto';
 // Hooks
 import useVideoSource from '@/hooks/useVideoSource';
+import { warnVideoFailure } from '@/utils/photos/videoFailure';
 
 /**
  * One video of a slideshow (docs/FEATURE-PLAN.md, "Videos": "in slideshows, playing
@@ -13,13 +14,17 @@ import useVideoSource from '@/hooks/useVideoSource';
  * calls `onEnded(id)` when it has played through, which moves the show on instead of
  * its timer. A video this browser can't play (an error, or sound with no picture, as
  * with HEVC where the device can't decode it) shows its poster frame as a photo for the
- * usual time instead: `onFailed(id)`. It plays from Cloudflare Stream's HLS link
+ * usual time instead: `onFailed(id)`. It plays from Mux's HLS link
  * (useVideoSource). Keyed by the photo by its parent.
  */
 function SlideVideo({ photo, alt, playing, muted, onMutedChange, reducedMotion, onReady, onEnded, onFailed }) {
   const videoRef = useRef(null);
   const [failed, setFailed] = useState(!photo.videoUrl);
-  const fail = () => setFailed(true);
+  // Why goes to the console; the show moves on with its poster frame
+  const fail = (why) => {
+    warnVideoFailure('Slideshow', why, videoRef.current);
+    setFailed(true);
+  };
   useVideoSource(videoRef, failed ? null : photo.videoUrl, fail);
 
   useEffect(() => {
@@ -61,7 +66,7 @@ function SlideVideo({ photo, alt, playing, muted, onMutedChange, reducedMotion, 
         onEnded={() => onEnded(photo.id)}
         onError={fail}
         onLoadedMetadata={(e) => {
-          if (!e.currentTarget.videoWidth) fail();
+          if (!e.currentTarget.videoWidth) fail('sound but no picture (a video codec this browser lacks)');
         }}
         // The whole stage, the picture its own shape in it, from the start, as the slides' photos
         // (21 Dec 2026): a video with no size is 300 by 150 until its first frame, then jumped

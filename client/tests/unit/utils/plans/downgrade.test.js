@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { downgradeLimitLines, downgradeWhenText, economyAtOnce, economyFareWords, isDowngrade } from '@/utils/plans/downgrade';
+import { downgradeLimitLines, downgradeWhenText, economyAtOnce, economyFareWords, isDowngrade, planChangeText } from '@/utils/plans/downgrade';
 
 const PAYING = { plan: 'PREMIUM', source: 'STRIPE', status: 'active', interval: 'YEAR', renewsAt: '2027-01-12T10:00:00.000Z', extraMapsPaid: 0 };
 
@@ -68,5 +68,36 @@ describe('downgrade', () => {
       'The full-size originals you’ve uploaded stay; new photos are kept as print copies, good up to A4.',
     ]);
     expect(downgradeLimitLines('REGULAR', 'PREMIUM')).toEqual([]);
+  });
+});
+
+// 28 Dec 2026, the user's wish: "add a confirm box for upgrades and downgrads"
+describe('a paying member’s change at once', () => {
+  const BUSINESS = { plan: 'REGULAR', source: 'STRIPE', status: 'active', interval: 'MONTH', renewsAt: '2027-01-12T10:00:00.000Z' };
+
+  // 28 Dec 2026, the user's decision: charged at once, not at the next payment
+  it('up, on the same interval: from now, the difference charged today', () => {
+    expect(planChangeText(BUSINESS, 'PREMIUM', 'MONTH', 799, 'GBP')).toBe(
+      'You’re on First Class from now, £7.99 a month. Stripe charges the difference today, for the time left until 12 Jan 2027.',
+    );
+    // No renewal day known: the time left alone
+    expect(planChangeText({ ...BUSINESS, renewsAt: null }, 'PREMIUM', 'MONTH', 799, 'USD')).toBe(
+      'You’re on First Class from now, $7.99 a month. Stripe charges the difference today, for the time left.',
+    );
+  });
+
+  it('to the other interval: charged today, less what’s left', () => {
+    expect(planChangeText(BUSINESS, 'REGULAR', 'YEAR', 4799, 'GBP')).toBe(
+      'You pay yearly from today, £47.99 a year. Stripe charges it today, less what’s left of your monthly payment.',
+    );
+    expect(planChangeText(BUSINESS, 'PREMIUM', 'YEAR', 6399, 'EUR')).toBe(
+      'You’re on First Class from now, paid yearly, €63.99 a year. Stripe charges it today, less what’s left of your monthly payment.',
+    );
+  });
+
+  it('in a free trial: a new plan ends it, the other interval keeps it', () => {
+    const trial = { ...BUSINESS, status: 'trialing' };
+    expect(planChangeText(trial, 'PREMIUM', 'MONTH', 799, 'GBP')).toBe('Your free trial of Business ends now, and you pay for First Class from today, £7.99 a month.');
+    expect(planChangeText(trial, 'REGULAR', 'YEAR', 4799, 'GBP')).toBe('Your free trial of Business carries on, and then you pay yearly, £47.99 a year.');
   });
 });

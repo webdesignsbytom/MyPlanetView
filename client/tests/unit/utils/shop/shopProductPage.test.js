@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { PRICE_NOTE, SHOP_PROMISES, SHOP_WIDTH, priceRows, productDetails, shopQuestions, sizesOf, sizesWords } from '@/utils/shop/shopProductPage';
 import { SHOP_PRODUCTS, shopProductFor } from '@/utils/shop/shopProducts';
 import { CLAIMS_WORDS } from '@/utils/shop/shopWords';
-import { mockCatalogue } from '@/dev/mock/shop';
+import { shopCatalogue } from '../../shopCatalogue.js';
 
-const catalogued = (key) => mockCatalogue().products.find((p) => p.key === key);
+const catalogued = (key) => shopCatalogue().products.find((p) => p.key === key);
 
 describe('the shop product page’s words', () => {
   it('is as wide as the bucket list page’s cards', () => {

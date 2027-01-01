@@ -1,4 +1,5 @@
 import { prisma } from '../prisma.js';
+import { toDateOnly } from '../utils/dates.js';
 
 // Badges and goals (docs/API.md, "Badges and goals"). Progress is counted from the map's
 // data (services/travel/achievements.js); only awards and goals are stored.
@@ -71,9 +72,9 @@ export async function findCompletedTripsForTravellers(mapId) {
     prisma.tripTraveller.findMany({ where: { trip: completed }, select: { tripId: true, travellerId: true } }),
     prisma.tripStop.findMany({ where: { trip: completed }, select: { tripId: true, countryCode: true }, orderBy: [{ position: 'asc' }, { id: 'asc' }] }),
   ]);
-  const day = (date) => (date ? new Date(date).toISOString().slice(0, 10) : null);
+
   const byTrip = new Map(
-    trips.map((t) => [t.id, { id: t.id, title: t.title, travellerIds: [], countryCodes: [], startDate: day(t.startDate), endDate: day(t.endDate) }])
+    trips.map((t) => [t.id, { id: t.id, title: t.title, travellerIds: [], countryCodes: [], startDate: toDateOnly(t.startDate), endDate: toDateOnly(t.endDate) }])
   );
   for (const t of travellers) byTrip.get(t.tripId)?.travellerIds.push(t.travellerId);
   for (const s of stops) byTrip.get(s.tripId)?.countryCodes.push(s.countryCode);

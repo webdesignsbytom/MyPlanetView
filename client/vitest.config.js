@@ -25,5 +25,14 @@ export default defineConfig({
     unstubGlobals: true,
     // Room for the 5 s waits in setup.js on a busy machine
     testTimeout: 15000,
+    // npm run test:coverage (CI too): the lines of src/ no test runs, as a total and an HTML
+    // report in coverage/. The /dev labs are left out: dev-only, and none of them gets tests
+    // (31 Dec 2026, the user's answer to the audit's TST-1; the report is TST-2)
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{js,jsx}'],
+      exclude: ['src/pages/dev/**', 'src/components/*Lab/**', 'src/utils/*Lab/**', 'src/components/bucketList/cardOptions/**'],
+      reporter: ['text-summary', 'html'],
+    },
   },
 });

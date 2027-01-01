@@ -5,6 +5,7 @@ import { FaShareAlt } from 'react-icons/fa';
 import CollectionMedal from './CollectionMedal';
 // Utils
 import { COLLECTION_TIER_LABELS, collectionPlaces } from '@/utils/achievements/collections';
+import { plural } from '@/utils/functions/plural';
 
 /**
  * The country collections on the suitcase (BadgeSuitcase; 24 Nov 2026, the user's wish): a
@@ -25,7 +26,7 @@ function CountryCollections({ badges, onShare = null, onOpen = null }) {
             <p className='grid leading-tight'>
               <span className='text-sm font-semibold'>{place.name}</span>
               <span className='text-2xs'>
-                {place.have} of {place.total} {place.total === 1 ? 'landmark' : 'landmarks'} stamped
+                {place.have} of {plural(place.total, 'landmark')} stamped
               </span>
             </p>
             {place.best && onShare ? (

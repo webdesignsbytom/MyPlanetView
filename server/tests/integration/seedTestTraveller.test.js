@@ -5,8 +5,8 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import app from '../../src/server.js';
-import { PASSWORD, cleanUp, data, prisma, sentEmails, signUp, testEmail, trackUser } from './helpers.js';
-import { addTestTraveller, TEST_TRAVELLER_ACCOUNT, testTravellerProblems } from '../../prisma/seed/liveTestTraveller.js';
+import { ORIGINAL_SIZES, PASSWORD, cleanUp, data, inBucket, prisma, sentEmails, signUp, testEmail, trackUser, uploadPhoto } from './helpers.js';
+import { addTestTraveller, removeTestTraveller, TEST_TRAVELLER_ACCOUNT, testTravellerProblems } from '../../prisma/seed/liveTestTraveller.js';
 import { specialAccountProblem } from '../../prisma/seed/specialAccountRules.js';
 
 afterAll(cleanUp);
@@ -214,5 +214,36 @@ describe('making her again (npm run seed:traveller -- --again)', () => {
     );
     expect(await prisma.user.findUnique({ where: { id: earlier.id } })).not.toBeNull();
     expect(await prisma.travelMap.count({ where: { ownerId: earlier.id } })).toBe(1);
+  });
+});
+
+describe('taking her off (npm run seed:traveller -- --remove)', () => {
+  it('removes the Maya this script made, her map and every photo’s files with her, touching nobody else', async () => {
+    const email = testEmail('MayaRemove');
+    const other = await signUp('SomeoneElseRemove');
+    const otherMaps = await prisma.travelMap.findMany({ where: { ownerId: other.user.id }, include: { travellers: true } });
+    const made = await addTestTraveller({ account: mayaAt(email), seed: standIn().seed, hasBucket: true });
+    const maya = await prisma.user.findUniqueOrThrow({ where: { email }, select: { id: true } });
+    const [map] = await prisma.travelMap.findMany({ where: { ownerId: maya.id }, select: { id: true } });
+    const { agent } = await signIn(email, made.password);
+    const photo = data(await uploadPhoto(agent, map.id, { countryCode: 'FR', sizes: ORIGINAL_SIZES })).photo;
+    const keys = (await prisma.photoVariant.findMany({ where: { photoId: photo.id }, select: { media: { select: { key: true } } } })).map((v) => v.media.key);
+    expect(keys.length).toBeGreaterThan(0);
+    expect(keys.every(inBucket)).toBe(true);
+
+    expect(await removeTestTraveller({ account: mayaAt(email) })).toEqual({ removed: true, email, maps: 1, photos: 1 });
+    expect(await prisma.user.findUnique({ where: { id: maya.id } })).toBeNull();
+    expect(await prisma.travelMap.count({ where: { id: map.id } })).toBe(0);
+    expect(keys.filter(inBucket)).toEqual([]);
+    expect(await prisma.travelMap.findMany({ where: { ownerId: other.user.id }, include: { travellers: true } })).toEqual(otherMaps);
+    // Run again, there's nothing left to take
+    expect(await removeTestTraveller({ account: mayaAt(email) })).toEqual({ removed: false, email, reason: 'none' });
+  });
+
+  it('never removes an account at her address that this script didn’t make', async () => {
+    const { user, email } = await signUp('NotMayaRemove');
+    expect(await removeTestTraveller({ account: mayaAt(email) })).toEqual({ removed: false, email, reason: 'not ours' });
+    expect(await prisma.user.findUnique({ where: { id: user.id } })).not.toBeNull();
+    expect((await signIn(email, PASSWORD)).status).toBe(200);
   });
 });

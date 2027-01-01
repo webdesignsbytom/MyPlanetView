@@ -1,0 +1,148 @@
+/* "Make a map like this of your own", our advert drawn as the map itself, filling its box
+   (components/plans/HouseOwnMapFill.jsx; utils/plans/houseFit.js fillFrame): the map page's sea to
+   the box's edges, the lighter shelves round the coasts, the whole world on it as the home page
+   draws it (scripts/generate-home-world.mjs: the land, the example's countries coloured in, every
+   country's edge), laid on as masks, so each colour is the map's own token, and the words written
+   on the sea, deepening under them (utils/plans/houseOwnMap.js ownMapSea). Its lettering, room and
+   button scale with the box (--fill-s, set from the box's size), never below what reads. */
+/* The words on the sea in its own ink, as the map page and the home page write on it, with a soft
+   edge of the deep sea round them */
+.own-map-fill .own-map-words {
+  text-shadow: 0 1px 3px var(--map-sea-deep);
+}
+.own-map-fill .own-map-layer {
+  position: absolute;
+  inset: 0;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+/* The shelves: the land again, blurred, in the map's open sea under it, lighter than the darker
+   sea round it (the map's sea depths, drawn from the same picture as the land so nothing more loads) */
+.own-map-fill .own-map-shelves {
+  position: absolute;
+  inset: 0;
+  filter: blur(var(--own-map-blur, 4px));
+  opacity: 0.75;
+}
+.own-map-fill .own-map-shelf {
+  mask-image: url('../assets/home/world-land.svg');
+  background-color: var(--map-sea);
+}
+/* The land not been to a dark green, not the map's cream (31 Dec 2026, the user: "change the
+   countries from white to a darker green") */
+.own-map-fill .own-map-land {
+  mask-image: url('../assets/home/world-land.svg');
+  background-color: var(--poster-green);
+}
+.own-map-fill .own-map-visit-1 {
+  mask-image: url('../assets/home/world-visit-1.svg');
+  background-color: var(--map-visit-1);
+}
+.own-map-fill .own-map-visit-2 {
+  mask-image: url('../assets/home/world-visit-2.svg');
+  background-color: var(--map-visit-2);
+}
+.own-map-fill .own-map-visit-3 {
+  mask-image: url('../assets/home/world-visit-3.svg');
+  background-color: var(--map-visit-3);
+}
+.own-map-fill .own-map-visit-4 {
+  mask-image: url('../assets/home/world-visit-4.svg');
+  background-color: var(--map-visit-4);
+}
+.own-map-fill .own-map-visit-5 {
+  mask-image: url('../assets/home/world-visit-5.svg');
+  background-color: var(--map-visit-5);
+}
+/* Mexico, the advert's own (scripts/generate-home-world.mjs OWN_MAP_MORE_VISITED) */
+.own-map-fill .own-map-visit-6 {
+  mask-image: url('../assets/home/own-map-visit-6.svg');
+  background-color: var(--map-visit-6);
+}
+.own-map-fill .own-map-visit-7 {
+  mask-image: url('../assets/home/world-visit-7.svg');
+  background-color: var(--map-visit-7);
+}
+.own-map-fill .own-map-edges {
+  mask-image: url('../assets/home/world-edges.svg');
+  background-color: var(--map-land-edge);
+}
+
+/* It's measured as it's laid out, so nothing in it may move a frame late (as houseTicket.css's
+   .house-fill: with motion reduced, the site's 0.01ms transitions left a part its old width) */
+@media (prefers-reduced-motion: reduce) {
+  .own-map-fill,
+  .own-map-fill *,
+  .own-map-fill *::before,
+  .own-map-fill *::after {
+    transition-property: none !important;
+  }
+}
+
+.own-map-fill .own-map-pad {
+  padding: calc(var(--fill-s) * 1.25rem) calc(var(--fill-s) * 1.75rem);
+}
+.own-map-fill [data-own-map-kicker] {
+  font-size: max(0.625rem, calc(var(--fill-s) * 0.8125rem));
+}
+.own-map-fill [data-fill-hook] {
+  font-size: max(1.125rem, calc(var(--fill-s) * 2.25rem));
+  line-height: 1.15;
+}
+.own-map-fill [data-fill-info] {
+  font-size: max(0.8125rem, calc(var(--fill-s) * 1.0625rem));
+  line-height: 1.5;
+}
+.own-map-fill [data-own-map-points] {
+  font-size: max(0.75rem, calc(var(--fill-s) * 0.9375rem));
+  line-height: 1.35;
+}
+.own-map-fill [data-own-map-points] [data-own-map-stub] {
+  font-size: 0.8em;
+}
+.own-map-fill [data-fill-cta] {
+  --btn-size: max(0.875rem, calc(var(--fill-s) * 1.0625rem));
+  --btn-leading: max(1.25rem, calc(var(--fill-s) * 1.4rem));
+  --btn-pad-x: max(1rem, calc(var(--fill-s) * 1.75rem));
+  --btn-pad-y: max(0.4rem, calc(var(--fill-s) * 0.55rem));
+}
+/* The tight fit: a box too narrow for the button (a phone's album card, 180 wide): the words out to
+   near the box's edges (the sea has no edge of its own to keep clear of), a smaller button, its
+   arrow nearer its words */
+.own-map-fill[data-fill-tight] {
+  padding-inline: 0;
+}
+.own-map-fill[data-fill-tight] .own-map-pad {
+  padding-inline: 0.5rem;
+}
+.own-map-fill[data-fill-tight] [data-fill-cta] {
+  --btn-size: 0.75rem;
+  --btn-pad-x: 0.5rem;
+  gap: 0.25rem;
+}
+
+/* A slim one, one list item (about 90 tall; --fill-s 1 at 1000 × 90): its lettering, room and
+   button drawn for the row */
+.own-map-fill[data-fill-layout='slim'] .own-map-pad {
+  padding: max(0.5rem, calc(var(--fill-s) * 0.5rem)) calc(var(--fill-s) * 1.25rem);
+}
+.own-map-fill[data-fill-layout='slim'] [data-fill-heading] {
+  gap: calc(var(--fill-s) * 0.125rem);
+}
+.own-map-fill[data-fill-layout='slim'] [data-own-map-kicker] {
+  font-size: max(0.5625rem, calc(var(--fill-s) * 0.625rem));
+  line-height: 1.2;
+}
+.own-map-fill[data-fill-layout='slim'] [data-fill-hook] {
+  font-size: max(1rem, calc(var(--fill-s) * 1.25rem));
+}
+.own-map-fill[data-fill-layout='slim'] [data-fill-info] {
+  font-size: max(0.75rem, calc(var(--fill-s) * 0.8125rem));
+  line-height: 1.3;
+}
+.own-map-fill[data-fill-layout='slim'] [data-fill-cta] {
+  --btn-size: max(0.8125rem, calc(var(--fill-s) * 0.9375rem));
+  --btn-leading: max(1.125rem, calc(var(--fill-s) * 1.25rem));
+  --btn-pad-x: max(0.875rem, calc(var(--fill-s) * 1.25rem));
+  --btn-pad-y: max(0.375rem, calc(var(--fill-s) * 0.45rem));
+}

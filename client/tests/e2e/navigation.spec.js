@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// The site's nav, on a page that has it: the home page has its own bar (29 Nov 2026; tested in
-// tests/e2e-app/home.spec.js)
+// The site's nav, on a page that has it: the home page has its own bar (29 Nov 2026)
 
 test.describe('Navbar', () => {
   test('skip-to-content link is the first focusable element and moves focus to main', async ({

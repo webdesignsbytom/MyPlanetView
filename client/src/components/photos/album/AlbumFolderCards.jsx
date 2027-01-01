@@ -1,6 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 // Icons
 import { FaFolderOpen } from 'react-icons/fa';
+// Hooks
+import useGalleryOffers from '@/hooks/useGalleryOffers';
+import useHouseSlotBox from '@/hooks/useHouseSlotBox';
+// Components
+import GallerySlot from '@/components/photos/GallerySlot';
+// Utils
+import { CARD_ADVERT_EVERY, cardSlotsAfter } from '@/utils/plans/houseSlotBox';
 
 /**
  * The photo album's country or trip albums as cards (17 Dec 2026, the user's redesign): each its
@@ -10,11 +17,28 @@ import { FaFolderOpen } from 'react-icons/fa';
  * pressed to open it (`onOpen(folder)`); a long name on two lines. Two across on a phone, as many
  * as fit elsewhere. `label` names the list; `folders` from utils/photos/photoFolders.js
  * (countryFolders, tripFolders: a trip's `cardLine`, its year, in place of its days).
+ * `adverts` (the map's `{ every, slotKey, mapId }`, or none): our advert among the cards, at the
+ * end of the second row, then every 12 cards (docs/adverts/PLACEMENTS.md; useHouseSlotBox 'cards'),
+ * `kind` ('country', 'trip') telling the slots apart.
  */
-function AlbumFolderCards({ folders, onOpen, label }) {
+function AlbumFolderCards({ folders, onOpen, label, adverts = null, kind = 'country' }) {
+  const offerSlots = useGalleryOffers({
+    every: adverts?.every ? CARD_ADVERT_EVERY : null,
+    slotKey: `${adverts?.slotKey ?? 'album'}:${kind}-cards`,
+    plannedTrip: null,
+    mapId: adverts?.mapId ?? null,
+    fill: true,
+  });
+  const [list, setList] = useState(null);
+  const box = useHouseSlotBox(list, 'cards', folders.length > 0);
+  const slotsAfter = offerSlots && box ? cardSlotsAfter({ count: folders.length, cols: box.cols, span: box.span }) : new Map();
+  const slotAfter = (count) => {
+    const slot = slotsAfter.get(count);
+    return slot === undefined ? null : <GallerySlot key={`slot-${slot}`} card={offerSlots.cardAt(slot, [])} slot={slot} slotKind='cards' box={box} />;
+  };
   return (
-    <ul aria-label={label} className='grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] content-start gap-3 phone:grid-cols-2 phone:gap-2.5' data-album-cards=''>
-      {folders.map((folder) => (
+    <ul ref={setList} aria-label={label} className='grid grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] content-start gap-3 phone:grid-cols-2 phone:gap-2.5' data-album-cards=''>
+      {folders.map((folder, index) => [
         <li key={folder.key} className='grid'>
           <button
             type='button'
@@ -34,8 +58,9 @@ function AlbumFolderCards({ folders, onOpen, label }) {
               <span className='truncate text-xs text-atlas-cream/85'>{folder.cardLine ?? folder.line}</span>
             </span>
           </button>
-        </li>
-      ))}
+        </li>,
+        slotAfter(index + 1),
+      ])}
     </ul>
   );
 }

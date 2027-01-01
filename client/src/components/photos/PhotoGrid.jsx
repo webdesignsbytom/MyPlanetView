@@ -6,28 +6,19 @@ import useLoadNearEnd, { canObserve } from '@/hooks/useLoadNearEnd';
 // Components
 import PhotoThumb from './PhotoThumb';
 import PhotoHeadedGrid from './PhotoHeadedGrid';
-import OfferTile from '@/components/offers/OfferTile';
-import NoAdsLink from '@/components/plans/NoAdsLink';
-import FoundingCardTile from '@/components/plans/FoundingCardTile';
+import GallerySlot from './GallerySlot';
 import ListLoading from '@/components/common/ListLoading';
+// Hooks (the box our own advert fills)
+import useHouseSlotBox from '@/hooks/useHouseSlotBox';
 // Utils
 import { photoGridGap } from '@/utils/photos/photoTile';
+import { photosAround } from '@/utils/photos/photosAround';
+import { photosBeside, slotsAtRowEnds } from '@/utils/plans/houseSlotBox';
 
 // The drag-to-rearrange grid (and dnd-kit) download only when an editor rearranges;
 // pointing at or focusing the button starts it early
 const loadSortableGrid = () => import('./SortablePhotoGrid');
 const SortablePhotoGrid = lazy(loadSortableGrid);
-
-// The photos around the slot after photos[index], nearest first: the one before it, the
-// one after, then outwards, up to `reach` each way
-function photosAround(photos, index, reach) {
-  const around = [];
-  for (let step = 0; step < reach; step++) {
-    if (photos[index - step]) around.push(photos[index - step]);
-    if (photos[index + 1 + step]) around.push(photos[index + 1 + step]);
-  }
-  return around;
-}
 
 // A grid of photos with "Show more" paging. `narrow` for narrow places (a map panel);
 // `wide` for the map's wide Photos panel (76% of a large screen; 16 Nov 2026, the user's
@@ -38,8 +29,12 @@ function photosAround(photos, index, reach) {
 // `offerSlots` (useGalleryOffers): a travel offer card after every `every` photos (docs/API.md,
 // "Travel offers"), each one grid cell like a photo, in reading and keyboard order, with "No ads
 // with Business" under it for someone signed in (NoAdsLink; 9 Dec 2026). Never while
-// rearranging, and the `photos` themselves never include them. While no offer is live, the first
-// slot may be our own card instead (`card.house`: FoundingCardTile, utils/plans/houseCards.js).
+// rearranging, and the `photos` themselves never include them. A slot no offer fits is our own card
+// instead (`card.house`: HouseSlotCard, utils/plans/houseCards.js), so no slot is empty.
+// `slotKind` ('country', 'trip', 'album'; 29 Dec 2026, the user's sizes, docs/adverts/PLACEMENTS.md):
+// our card fills a box of whole rows of photos measured for the gallery and the screen
+// (useHouseSlotBox), photos beside it where it takes part of the row; none where the gallery has
+// none (the album on a phone on its side). Without it, our card is a banner across the row.
 // `caption(photo)`: a line of text under each photo (the map's Photos panel: its country).
 // `heading(photo)`: the photos split under headings where it changes (the album by date taken:
 // "March 2015"; 15 Dec 2026), each its own list; no offer cards or rearranging then.
@@ -62,6 +57,7 @@ function PhotoGrid({
   onOpen,
   onMove,
   offerSlots = null,
+  slotKind = null,
   emptyText = 'No photos yet.',
   narrow = false,
   wide = false,
@@ -74,6 +70,8 @@ function PhotoGrid({
 }) {
   const [arranging, setArranging] = useState(false);
   const [moveError, setMoveError] = useState(null);
+  const [list, setList] = useState(null);
+  const slotBox = useHouseSlotBox(list, slotKind, photos.length > 0);
   const autoMore = loadOnScroll && canObserve();
   const nearEndRef = useLoadNearEnd({ enabled: autoMore && hasMore && !loading && !error, onLoad: onLoadMore });
   const columnsClass = wide
@@ -89,7 +87,13 @@ function PhotoGrid({
     onMove(photoId, afterId).catch((err) => setMoveError(err.friendlyMessage || 'That move could not be saved.'));
   };
 
-  // The plain grid, with its offer cards unless it stands in for the rearranging one
+  // The plain grid, with its offer cards unless it stands in for the rearranging one: a slot after
+  // every `every` photos, at a row's end; where our advert takes part of the row (`slotKind`), the
+  // photos beside it don't count towards the next (the user, 29 Dec 2026)
+  const every = showArranging || heading ? null : offerSlots?.every;
+  const cardFor = (slot, index) => offerSlots.cardAt(slot, photosAround(photos, index, every));
+  const besideOf = (slot, index) => (slotKind && cardFor(slot, index)?.house ? photosBeside(slotBox) : 0);
+  const slotsAfter = slotsAtRowEnds({ sizes: [photos.length], every, cols: slotKind ? slotBox?.cols : 0, besideOf });
   const tiles = [];
   const tilesBeforeArranging = [];
   photos.forEach((photo, index) => {
@@ -101,31 +105,17 @@ function PhotoGrid({
     );
     tiles.push(tile);
     tilesBeforeArranging.push(tile);
-    const every = showArranging || heading ? null : offerSlots?.every;
-    if (!every || (index + 1) % every !== 0) return;
-    const slot = (index + 1) / every - 1;
-    const card = offerSlots.cardAt(slot, photosAround(photos, index, every));
-    if (card?.house === 'founding') {
-      tiles.push(
-        <li key={`house-${slot}`} data-offer-slot={slot} className='grid content-start gap-1'>
-          <FoundingCardTile founding={card.founding} />
-        </li>,
-      );
-    } else if (card) {
-      tiles.push(
-        <li key={`offer-${slot}`} data-offer-slot={slot} className='grid content-start gap-1'>
-          <OfferTile offer={card.offer} href={card.href} placement={card.placement} />
-          <NoAdsLink className='justify-self-center text-center' />
-        </li>,
-      );
-    }
+    // An advert's slot (GallerySlot): our own advert filling its box, or a travel offer's cell
+    for (const slot of slotsAfter.get(index) ?? []) tiles.push(<GallerySlot key={`slot-${slot}`} card={cardFor(slot, index)} slot={slot} slotKind={slotKind} box={slotBox} />);
   });
 
   const gap = photoGridGap(plain);
   const plainGrid = heading ? (
     <PhotoHeadedGrid photos={photos} tiles={tiles} heading={heading} columnsClass={columnsClass} />
   ) : (
-    <ul className={`grid ${gap} ${columnsClass}`}>{tiles}</ul>
+    <ul ref={setList} className={`grid ${gap} ${columnsClass}`}>
+      {tiles}
+    </ul>
   );
   const arrangingFallback = <ul className={`grid ${gap} ${columnsClass}`}>{tilesBeforeArranging}</ul>;
 

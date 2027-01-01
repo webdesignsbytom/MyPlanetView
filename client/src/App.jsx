@@ -29,7 +29,7 @@ import {
   ADMIN_SHOP_PAGE_URL,
   ADMIN_USERS_PAGE_URL,
   CONTACT_PAGE_URL,
-  COUNTRIES_PAGE_URL,
+  TRAVEL_PAGE_URL,
   FAQ_PAGE_URL,
   PRICING_PAGE_URL,
   DAILY_LANDMARK_PAGE_URL,
@@ -53,6 +53,8 @@ import {
   DEV_PICTURE_LAB_PAGE_URL,
   DEV_STAMP_LAB_PAGE_URL,
   DEV_SCRAPBOOK_LAB_PAGE_URL,
+  DEV_POSTAGE_STAMP_LAB_PAGE_URL,
+  DEV_HOUSE_CARD_LAB_PAGE_URL,
   DEV_MAP_ERROR_SESSION_PAGE_URL,
   DEV_MAP_ERROR_NOT_FOUND_PAGE_URL,
   DEV_MAP_ERROR_OFFLINE_PAGE_URL,
@@ -60,6 +62,7 @@ import {
   MAP_BY_ID_PAGE_URL,
   TRIP_PAGE_URL,
   WELCOME_PAGE_URL,
+  WELCOME_PLAN_PAGE_URL,
   SHARED_PAGE_URL,
   EMBED_PAGE_URL,
   GUESS_PAGE_URL,
@@ -67,6 +70,7 @@ import {
   POSTCARD_PAGE_URL,
   isEmbedPath,
   INVITE_PAGE_URL,
+  SENT_TRIP_PAGE_URL,
   CHALLENGES_PAGE_URL,
   CHALLENGE_PAGE_URL,
   CHALLENGE_JOIN_PAGE_URL,
@@ -99,6 +103,7 @@ import { COOKIE_CONSENT_STYLE, COOKIE_TIMER } from './utils/constants/constants'
 import { initGA, sendPageView, stopGA, trackAddress } from './utils/analytics/initGA';
 import { onCookieSettings, readConsent } from './utils/analytics/consent';
 import { isAnalyticsExcluded } from './utils/analytics/privacy';
+import { markTriedPath } from './utils/plans/triedParts';
 // Guards
 import {
   AuthenticateAdmin,
@@ -143,17 +148,21 @@ import {
   PictureLabPage,
   StampLabPage,
   ScrapbookLabPage,
+  PostageStampLabPage,
+  HouseCardLabPage,
   MapErrorDraftPage,
   ButtonColourLabPage,
   MapPage,
   TripPage,
   WelcomePage,
+  WelcomePlanPage,
   SharedPage,
   EmbedPage,
   GuessPage,
   ShowPage,
   PostcardPage,
   InviteAcceptPage,
+  SentTripPage,
   ChallengesPage,
   ChallengePage,
   ChallengeJoinPage,
@@ -176,9 +185,12 @@ import {
   ScrapbookPage,
   MapTripsPage,
   CountriesIndexPage,
+  CONTINENT_GUIDE_PAGES,
   COUNTRY_GUIDE_PAGES,
   MONTH_GUIDE_PAGES,
 } from './utils/navigation/lazyPages';
+// Each guide's old address (/countries/<slug>), sent on to its new one
+import { COUNTRY_GUIDE_MOVES } from './utils/countries/countryPages';
 
 // Build-time pre-render: no cookie modal, no analytics
 const IS_PRERENDER = Boolean(window.__PRERENDER__);
@@ -282,6 +294,12 @@ function App() {
     sendPageView();
   }, [location.pathname, location.search]);
 
+  // A part of a map opened (the passport, the bucket list…): its gallery card to try it stops
+  // showing in this browser (utils/plans/triedParts.js)
+  useEffect(() => {
+    if (!IS_PRERENDER) markTriedPath(location.pathname);
+  }, [location.pathname]);
+
   // GA only after a yes, on idle, and never first loaded on a page with a secret address
   const excluded = isAnalyticsExcluded(location.pathname);
   useEffect(() => {
@@ -317,14 +335,18 @@ function App() {
             <Route path={PRICING_PAGE_URL} element={<PricingPage />} />
             <Route path={DAILY_LANDMARK_PAGE_URL} element={<DailyLandmarkPage />} />
             {/* Public pages that moved: on to the new address (the hosts send a 301 first) */}
-            {MOVED_PAGES.map(({ from, to }) => (
+            {[...MOVED_PAGES, ...COUNTRY_GUIDE_MOVES].map(({ from, to }) => (
               <Route key={from} path={from} element={<MovedPage to={to} />} />
             ))}
             <Route path={CONTACT_PAGE_URL} element={<ContactPage />} />
 
-            {/* Country guides: built from the checked content files (drafts too in development).
-                None checked: no index and no country routes, so those addresses are 404s */}
-            {CountriesIndexPage ? <Route path={COUNTRIES_PAGE_URL} element={<CountriesIndexPage />} /> : null}
+            {/* Travel guides: built from the checked content files (drafts too in development):
+                /travel, a page per continent and each guide under its continent's. None checked:
+                no index and no country routes, so those addresses are 404s */}
+            {CountriesIndexPage ? <Route path={TRAVEL_PAGE_URL} element={<CountriesIndexPage />} /> : null}
+            {CONTINENT_GUIDE_PAGES.map((continent) => (
+              <Route key={continent.continent} path={continent.path} element={<continent.Page />} />
+            ))}
             {COUNTRY_GUIDE_PAGES.map((guide) => (
               <Route key={guide.slug} path={guide.path} element={<guide.Page />} />
             ))}
@@ -442,6 +464,14 @@ function App() {
               }
             />
             <Route
+              path={WELCOME_PLAN_PAGE_URL}
+              element={
+                <AuthenticateUser>
+                  <WelcomePlanPage />
+                </AuthenticateUser>
+              }
+            />
+            <Route
               path={MAP_PASSPORT_PAGE_URL}
               element={
                 <AuthenticateUser>
@@ -517,6 +547,7 @@ function App() {
             <Route path={POSTCARD_PAGE_URL} element={<PostcardPage />} />
             <Route path={SHARED_PASSPORT_PAGE_URL} element={<PassportPage />} />
             <Route path={INVITE_PAGE_URL} element={<InviteAcceptPage />} />
+            <Route path={SENT_TRIP_PAGE_URL} element={<SentTripPage />} />
 
             {/* Friends challenges: yours (signed in), and a challenge's join link (anyone) */}
             <Route
@@ -683,6 +714,8 @@ function App() {
             {PictureLabPage ? <Route path={DEV_PICTURE_LAB_PAGE_URL} element={<PictureLabPage />} /> : null}
             {StampLabPage ? <Route path={DEV_STAMP_LAB_PAGE_URL} element={<StampLabPage />} /> : null}
             {ScrapbookLabPage ? <Route path={DEV_SCRAPBOOK_LAB_PAGE_URL} element={<ScrapbookLabPage />} /> : null}
+            {PostageStampLabPage ? <Route path={DEV_POSTAGE_STAMP_LAB_PAGE_URL} element={<PostageStampLabPage />} /> : null}
+            {HouseCardLabPage ? <Route path={DEV_HOUSE_CARD_LAB_PAGE_URL} element={<HouseCardLabPage />} /> : null}
             {ButtonColourLabPage ? <Route path={DEV_BUTTON_COLOUR_LAB_PAGE_URL} element={<ButtonColourLabPage />} /> : null}
             {MapErrorDraftPage ? (
               <>

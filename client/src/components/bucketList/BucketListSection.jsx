@@ -16,7 +16,7 @@ import { BUCKET_FILTER_OFF, BUCKET_FILTER_ON } from '@/utils/layout/tabStyles';
  * The bucket list page's list (16 Dec 2026, the user's design): no card round it, straight on
  * the page's ground (the user's wish: "dont have the list items inside that container"), "Your
  * bucket list" in the ground's colours with "All", "To do" and "Completed" (each with its count,
- * data-bucket-filter) on its right (both centred, one under the other, on a phone), then a BucketRow per thing shown. For the map's editors
+ * data-bucket-filter) on its right (both centred, one under the other, on a phone), then a BucketRow per thing shown. For the map's owner
  * (`editable`), each row moves up and down (in "All" only, as the order is the whole list's),
  * changes in place (BucketItemForm, on the atlas card as the add form's) and is deleted after
  * asking (ConfirmModal, in the middle of the screen; a done one's tick goes too, its photos stay

@@ -7,7 +7,7 @@ import { currencyParams } from '@/utils/plans/currency';
 // file, and whether orders are taken. Asked once a visit and shared by the shop's pages; a
 // failure is asked again next time a page wants it. Each print file comes with its front
 // (shopRules.js withFace), worked out once here so the pages' objects never change. Its prices
-// are in the visitor's currency (JOBS.md job 5), so it's kept for each account and currency
+// are in the visitor's currency (HISTORY.md job 5), so it's kept for each account and currency
 // asked: signing in, or another currency picked on the Pricing page, asks again.
 const kept = new Map();
 

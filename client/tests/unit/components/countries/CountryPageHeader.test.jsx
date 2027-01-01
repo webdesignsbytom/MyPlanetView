@@ -13,6 +13,8 @@ const page = (overrides = {}) => ({
   code: 'FR',
   slug: 'france',
   name: 'France',
+  continentSlug: 'europe',
+  continentName: 'Europe',
   summary: 'Cafés, castles and coast.',
   stamp: ['Bonjour', 'Paris'],
   lastChecked: '2026-11-16',
@@ -88,16 +90,25 @@ describe('CountryPageHeader', () => {
     expect(container.querySelector('h1 bdi')).toBeNull();
   });
 
-  it('leads back to the countries index in its breadcrumb trail, the country itself not a link', () => {
+  it('leads back to /travel and its continent in its breadcrumb trail, the country itself not a link', () => {
     const { container } = show();
     const nav = container.querySelector('nav[aria-label="Breadcrumb"]');
-    expect(nav.querySelector('a').getAttribute('href')).toBe('/countries');
-    expect(nav.querySelector('a').textContent).toBe('Travel');
+    expect([...nav.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Travel', '/travel'],
+      ['Europe', '/travel/europe'],
+    ]);
     expect(nav.querySelector('[aria-current="page"]').textContent).toBe('France');
     // The trail as structured data, from the same list
     const ld = JSON.parse(container.querySelector('script[type="application/ld+json"]').textContent);
     expect(ld['@type']).toBe('BreadcrumbList');
-    expect(ld.itemListElement.map((item) => item.name)).toEqual(['Travel', 'France']);
+    expect(ld.itemListElement.map((item) => item.name)).toEqual(['Travel', 'Europe', 'France']);
+  });
+
+  it('leads a guide that is its continent straight back to /travel (Antarctica’s)', () => {
+    const { container } = show({ code: 'AQ', slug: 'antarctica', name: 'Antarctica', continentSlug: 'antarctica', continentName: 'Antarctica', stamp: ['Antarctica', 'Pole'] });
+    const nav = container.querySelector('nav[aria-label="Breadcrumb"]');
+    expect([...nav.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual(['/travel']);
+    expect(nav.querySelector('[aria-current="page"]').textContent).toBe('Antarctica');
   });
 
   it('gives the best months in short and the day it was last checked', () => {

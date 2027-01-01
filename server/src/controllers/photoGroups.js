@@ -62,7 +62,7 @@ export async function photoGroupsView({ map, role }) {
  * each landmark `{ id, name, slug, countryCode, isUnesco, wikidataId, how, photoCount, photo }`,
  * each One Shot `{ itemKey, seenOn, datePrecision, countryCode, photo }` (`photo` a list item or null).
  */
-export async function tripSeenView({ tripId, role, today = new Date().toISOString().slice(0, 10) }) {
+export async function tripSeenView({ tripId, role, today = toDateOnly(new Date()) }) {
   const facts = await findTripSeenFacts(tripId, { includeHidden: canEdit(role) });
   if (!facts) return { landmarks: [], oneShots: [] };
   const { trip } = facts;

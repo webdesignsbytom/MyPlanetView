@@ -6,6 +6,7 @@ import { prisma } from '../prisma.js';
 import { sendMessageResponse } from '../utils/responses/responses.js';
 import { IPV6_SUBNET } from '../utils/constants/rateLimitConstants.js';
 import { rateLimitsOff } from './rateLimit.js';
+import { DAY_MS } from '../utils/time.js';
 
 export const TOO_MANY_REQUESTS_MESSAGE = 'Too many requests — please try again later.';
 
@@ -15,8 +16,11 @@ export const TOO_MANY_REQUESTS_MESSAGE = 'Too many requests — please try again
  */
 export const clientIpKey = (ip) => (ip ? ipKeyGenerator(ip, IPV6_SUBNET) : 'unknown');
 
-/** One fixed-window count: `{ ok, remaining, resetAt, retryAfterMs }`. Fails open. */
-export async function rateLimitShared({ key, windowMs, max }) {
+/**
+ * One fixed-window count: `{ ok, remaining, resetAt, retryAfterMs }`. Fails open. `cost` is how
+ * much this call uses up (1 by default): a report of 40 offer views costs 40 (26 Dec 2026).
+ */
+export async function rateLimitShared({ key, windowMs, max, cost = 1 }) {
   const now = Date.now();
   // resetAt is TIMESTAMP(3) holding UTC, like every Prisma DateTime; the casts keep
   // the comparison right whatever the connection's time zone
@@ -25,16 +29,16 @@ export async function rateLimitShared({ key, windowMs, max }) {
 
   let row;
   try {
-    // One statement, so it's atomic: a new key starts at 1, a key whose window has
-    // passed starts a new window at 1, anything else adds 1. Instances racing can't
+    // One statement, so it's atomic: a new key starts at its cost, a key whose window has
+    // passed starts a new window at it, anything else adds it. Instances racing can't
     // both start a window or lose a count.
     [row] = await prisma.$queryRaw`
       INSERT INTO "rate_limit" ("key", "count", "resetAt")
-      VALUES (${key}, 1, (${resetUtc}::timestamptz AT TIME ZONE 'UTC'))
+      VALUES (${key}, ${cost}, (${resetUtc}::timestamptz AT TIME ZONE 'UTC'))
       ON CONFLICT ("key") DO UPDATE SET
         "count" = CASE
-          WHEN "rate_limit"."resetAt" <= (${nowUtc}::timestamptz AT TIME ZONE 'UTC') THEN 1
-          ELSE "rate_limit"."count" + 1
+          WHEN "rate_limit"."resetAt" <= (${nowUtc}::timestamptz AT TIME ZONE 'UTC') THEN ${cost}
+          ELSE "rate_limit"."count" + ${cost}
         END,
         "resetAt" = CASE
           WHEN "rate_limit"."resetAt" <= (${nowUtc}::timestamptz AT TIME ZONE 'UTC') THEN EXCLUDED."resetAt"
@@ -74,9 +78,22 @@ export const createDbRateLimiter = ({ name, windowMs, max, keyFor = (req) => cli
     return sendMessageResponse(res, 429, TOO_MANY_REQUESTS_MESSAGE);
   };
 
+/** Forget one count now (a sign-in that opens a session clears its address's). Fails quietly. */
+export const clearSharedLimit = (key) =>
+  prisma.rateLimit.deleteMany({ where: { key } }).catch(() => undefined);
+
 /** Remove finished windows (run by the daily clean-up cron). */
 export const deleteExpiredRateLimits = () =>
   prisma.rateLimit.deleteMany({ where: { resetAt: { lt: new Date() } } });
+
+/**
+ * Remove better-auth's own counters (the AuthRateLimit model, src/auth.js) a day after their
+ * last request, by the daily clean-up too: their longest window is 15 minutes, and nothing else
+ * ever deleted them, so the table kept a row per address and auth path for ever (31 Dec 2026,
+ * the audit's DB-1). On the `lastRequest` index, which better-auth writes in milliseconds.
+ */
+export const deleteExpiredAuthRateLimits = (now = Date.now()) =>
+  prisma.authRateLimit.deleteMany({ where: { lastRequest: { lt: BigInt(now - DAY_MS) } } });
 
 /**
  * `keyFor` for a limit per signed-in user rather than per IP (mount it after

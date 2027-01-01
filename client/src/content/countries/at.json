@@ -1,13 +1,13 @@
 {
   "code": "AT",
   "slug": "austria",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-26",
   "stamp": ["Grüß Gott", "Österreich"],
   "summary": "Imperial Vienna, Mozart's Salzburg, and Alpine valleys for walking in summer and skiing in winter.",
   "overview": [
-    "Austria is mostly mountains: the Alps cover around two-thirds of the country, with ski resorts, glaciers and green valleys for summer walking. Vienna, once the capital of the Habsburg empire, has palaces, great art museums, opera and its famous coffee houses. Salzburg, Mozart's birthplace, has a baroque old town under a hilltop fortress, and the lakes of the Salzkammergut east of it draw crowds to their lakeside villages, Hallstatt above all.",
-    "Trains are fast, frequent and comfortable, and reach most valleys, with buses for the rest. Motorways and expressways need a vignette, a toll sticker or a digital one linked to your number plate, before you drive on them. Shops close on Sundays, cash is still common in cafés and mountain huts, and dinner starts earlier than in southern Europe."
+    "Austria is mostly mountains: the Alps cover around three-fifths of the country, with ski resorts, glaciers and green valleys for summer walking. Vienna, once the capital of the Habsburg empire, has palaces, great art museums, opera and its famous coffee houses. Salzburg, Mozart's birthplace, has a baroque old town under a hilltop fortress, and the lakes of the Salzkammergut east of it draw crowds to their lakeside villages, Hallstatt above all.",
+    "Trains are fast, frequent and comfortable, and reach most valleys, with buses for the rest. Motorways and expressways need a vignette, a digital toll pass linked to your number plate, before you drive on them. Shops close on Sundays, cash is still common in cafés and mountain huts, and dinner starts earlier than in southern Europe."
   ],
   "whenToGo": {
     "stripLabel": "Vienna, Salzburg and the lakes. The Alps have two seasons, summer and winter, and a strip of their own below.",
@@ -31,7 +31,7 @@
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Cold, around 0–5°C by day in Vienna and much colder in the mountains. The ski season usually runs from early or mid December to Easter, longer on the glaciers. Christmas markets fill the towns in Advent, and Vienna's ball season peaks in January and February."
+        "text": "Cold, around 0–5°C by day in Vienna and much colder in the mountains. The ski season usually runs from late November or early December to Easter, longer on the glaciers. Christmas markets fill the towns in Advent, and Vienna's ball season peaks in January and February."
       }
     ],
     "weather": "Warm summers and cold winters. Vienna and the east are the driest and warmest, with hot spells in summer; the Alps in the west are wetter and much colder, with snow on the heights from late autumn to spring and storms on summer afternoons. The higher you go, the cooler it gets, so take a warm layer up the mountains even in August.",
@@ -60,7 +60,7 @@
       {
         "name": "Almabtrieb",
         "place": "Alpine villages, above all in Tyrol and Salzburg",
-        "when": "Usually from mid-September to early October",
+        "when": "Usually from early September to early October",
         "months": [9, 10],
         "text": "Cows come down from their summer pastures wearing flower headdresses and big bells, followed by a village festival with music, food and drink."
       },
@@ -95,7 +95,7 @@
       },
       {
         "name": "The Danube and the Wachau",
-        "text": "Vineyards, apricot orchards and abbeys along the river west of Vienna, with Melk Abbey at one end. Best by bike or riverboat from April to October; the apricot trees blossom in early spring and the wine taverns open at harvest time."
+        "text": "Vineyards, apricot orchards and abbeys along the river west of Vienna, with Melk Abbey at one end. Best by bike or riverboat from April to October; the apricot trees blossom in early spring, and the wine taverns take turns to open through the year."
       }
     ]
   },
@@ -130,7 +130,7 @@
       },
       {
         "name": "Käsespätzle",
-        "text": "Small soft egg noodles baked with strong mountain cheese and topped with crisp onions, the dish of the ski lodges in Tyrol and Vorarlberg."
+        "text": "Small soft egg noodles baked with strong mountain cheese and topped with crisp onions, a speciality of Tyrol and Vorarlberg."
       },
       {
         "name": "Heuriger wine taverns",

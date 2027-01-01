@@ -1,8 +1,8 @@
 {
   "code": "GB",
   "slug": "united-kingdom",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-26",
   "stamp": ["Welcome", "United Kingdom"],
   "summary": "Free museums, castles and cathedrals, wild hills and coasts, and a pub in every village.",
   "overview": [
@@ -15,7 +15,7 @@
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Daffodils in March, bluebell woods from late April and lambs in the fields. Often bright but cool, with showers. Many castles, gardens and seasonal sights reopen around Easter, and May is one of the sunniest months."
+        "text": "Daffodils in March, bluebell woods from mid-April and lambs in the fields. Often bright but cool, with showers. Many castles, gardens and seasonal sights reopen around Easter, and May is one of the sunniest months."
       },
       {
         "name": "Summer",
@@ -25,7 +25,7 @@
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September is often settled and mild, and quieter once the schools go back. October brings autumn colour to woods and gardens, and more rain and wind. By late November it's dark soon after 4 pm."
+        "text": "September can be settled and mild, and it's quieter once the schools go back. October brings autumn colour to woods and gardens, and more rain and wind. By late November it's dark soon after 4 pm."
       },
       {
         "name": "Winter",
@@ -96,7 +96,7 @@
       },
       {
         "name": "Scotland",
-        "text": "Edinburgh and Glasgow suit any season. The Highlands and islands are best from May to September, with very long days, though tiny biting midges swarm on still, damp days on the west coast from June to August, so bring repellent. In winter some island ferries run less often and many rural hotels close."
+        "text": "Edinburgh and Glasgow suit any season. The Highlands and islands are best from May to September, with very long days, though tiny biting midges swarm on still, damp days on the west coast from June to August, so bring repellent. In winter some island ferries run less often and some rural hotels close."
       },
       {
         "name": "Wales",
@@ -104,7 +104,7 @@
       },
       {
         "name": "Northern Ireland",
-        "text": "Belfast, the Causeway Coast with the Giant's Causeway's stone columns, and the Mourne Mountains. Pounds and miles, as in the rest of the UK, and no checks at the land border with the Republic of Ireland."
+        "text": "Belfast, the Causeway Coast with the Giant's Causeway's stone columns, and the Mourne Mountains. Pounds and miles, as in the rest of the UK, and no checks at the land border with the Republic of Ireland, though visitors who need the UK's electronic travel authorisation (ETA) need it to cross."
       }
     ]
   },
@@ -114,15 +114,15 @@
       "Queue patiently, at bus stops, in shops and even at the bar, where the staff keep track of who's next. Pushing in is the quickest way to annoy people.",
       "In a pub, order and pay at the bar unless there's table service. In a group, people often take turns to buy a round for everyone.",
       "On escalators, stand on the right and walk on the left, especially on the London Underground.",
-      "Traffic drives on the left, so look right first when you cross the road; many London crossings have it painted on the kerb.",
+      "Traffic drives on the left, so look right first when you cross the road; many London crossings have it painted on the road.",
       "Don't call the whole country England, or a Scot or a Welsh person English: the four nations take their identities seriously.",
       "In England and Wales, large shops may open for only six hours on a Sunday, often 10 am to 4 pm or 11 am to 5 pm."
     ],
-    "tipping": "In restaurants with table service, 10 to 12.5% is usual, but many add a service charge to the bill, so check before you tip twice. Nobody tips for drinks at the bar in a pub. Taxi fares are often rounded up.",
+    "tipping": "Tipping isn't compulsory in England or anywhere else in the UK. In restaurants with table service, 10 to 12.5% is usual, but many add a service charge to the bill, so check before you tip twice. Tipping for drinks at the bar in a pub isn't expected. Taxi fares are often rounded up.",
     "dress": "Casual almost everywhere; smart casual in upmarket restaurants, though jeans are fine at most theatres. Bring layers and a waterproof in every season, and shoes that cope with wet grass, cobbles and muddy paths.",
     "food": [
       {
-        "name": "Full breakfast",
+        "name": "Full English breakfast",
         "text": "Bacon, sausages, eggs, beans, grilled tomato, mushrooms and toast, with black pudding in many places. Scotland adds haggis and potato scones; Northern Ireland's Ulster fry comes with soda bread and potato bread."
       },
       {
@@ -139,7 +139,7 @@
       },
       {
         "name": "Curry",
-        "text": "Every town has a curry house, and many Britons would call curry a national dish. Birmingham is known for its balti, cooked and served in a thin steel bowl."
+        "text": "Nearly every town has a curry house, and many Britons would call curry a national dish. Birmingham is known for its balti, cooked and served in a thin steel bowl."
       },
       {
         "name": "Haggis",
@@ -156,7 +156,7 @@
         { "phrase": "Iechyd da!", "say": "YEH-khid DAH", "meaning": "Cheers! (Welsh: \"good health\")" },
         { "phrase": "Araf", "say": "AH-rav", "meaning": "Slow (painted on Welsh roads)" },
         { "phrase": "Fàilte", "say": "FAAL-chuh", "meaning": "Welcome (Gaelic)" },
-        { "phrase": "Tapadh leat", "say": "TAH-pah let", "meaning": "Thank you (Gaelic)" },
+        { "phrase": "Tapadh leat", "say": "TAH-puh LYAHT", "meaning": "Thank you (Gaelic)" },
         { "phrase": "Slàinte mhath!", "say": "SLAAN-chuh VAH", "meaning": "Cheers! (Gaelic: \"good health\")" }
       ]
     }
@@ -167,12 +167,12 @@
     "items": [
       {
         "key": "currency",
-        "text": "Pound sterling (£). Scottish and Northern Irish banks print their own notes, which are pounds too and can be spent anywhere in the UK, though shops in England sometimes hesitate over them.",
+        "text": "Pound sterling (£). Scottish and Northern Irish banks print their own notes, which are legal currency anywhere in the UK, though shops in England sometimes refuse them.",
         "sources": [{ "property": "P38", "values": ["Q25224"] }]
       },
       {
         "key": "languages",
-        "text": "English. Welsh has equal status with English in Wales; Scottish Gaelic and Scots in Scotland, Irish and Ulster Scots in Northern Ireland, and Cornish in Cornwall are recognised too.",
+        "text": "English. Welsh has equal status with English in Wales, and Scottish Gaelic and Scots have been official languages in Scotland since 30 November 2025; Irish and Ulster Scots in Northern Ireland, and Cornish in Cornwall, are recognised too.",
         "sources": [{ "property": "P37", "values": ["Q1860", "Q9309", "Q9314", "Q14549", "Q9142", "Q201966", "Q25289"] }],
         "note": "Wikidata gives English with the qualifier \"de facto\" (no single law makes it official), and also lists British Sign Language, which the page leaves out."
       },

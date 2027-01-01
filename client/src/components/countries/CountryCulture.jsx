@@ -19,10 +19,13 @@ const CUSTOMS = [
  * and a star); and a few phrases as a phrase book
  * ruled in gold (a table: the phrase, how to say it, what it means; the middle column only when
  * the content gives pronunciations), its rows a size under the page's words (20 Dec 2026, the
- * user's wish: one size smaller, so the three columns fit a phone better).
+ * user's wish: one size smaller, so the three columns fit a phone better). A guide with no
+ * phrases two sources back (28 Dec 2026, the line-by-line fact checks) has no phrase book at all,
+ * never a heading over an empty table.
  */
 function CountryCulture({ culture, named = null }) {
   const { etiquette, food, phrases } = culture;
+  const hasPhrases = phrases.items.length > 0;
   const hasSay = phrases.items.some((item) => item.say);
 
   return (
@@ -100,43 +103,45 @@ function CountryCulture({ culture, named = null }) {
         </dl>
       </section>
 
-      <section aria-labelledby='country-phrases-heading' className='guide-subsection ground-inset grid gap-5'>
-        <h3 id='country-phrases-heading' className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 ${GUIDE_SUBHEADING}`}>
-          <span aria-hidden='true' className='guide-ring grid size-12 place-items-center rounded-full text-lg'>
-            <FaComments />
-          </span>
-          A few words of {phrases.language}
-        </h3>
-        {phrases.intro ? <p className='max-w-3xl text-lg leading-relaxed'>{phrases.intro}</p> : null}
-        <table className='guide-phrases w-full text-left'>
-          <thead className='guide-muted text-sm uppercase tracking-xl'>
-            <tr>
-              <th scope='col' className='py-3 pr-4 font-normal'>
-                {hasSay ? 'Phrase' : 'Word'}
-              </th>
-              {hasSay ? (
+      {hasPhrases ? (
+        <section aria-labelledby='country-phrases-heading' className='guide-subsection ground-inset grid gap-5'>
+          <h3 id='country-phrases-heading' className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 ${GUIDE_SUBHEADING}`}>
+            <span aria-hidden='true' className='guide-ring grid size-12 place-items-center rounded-full text-lg'>
+              <FaComments />
+            </span>
+            A few words of {phrases.language}
+          </h3>
+          {phrases.intro ? <p className='max-w-3xl text-lg leading-relaxed'>{phrases.intro}</p> : null}
+          <table className='guide-phrases w-full text-left'>
+            <thead className='guide-muted text-sm uppercase tracking-xl'>
+              <tr>
                 <th scope='col' className='py-3 pr-4 font-normal'>
-                  Say it
+                  {hasSay ? 'Phrase' : 'Word'}
                 </th>
-              ) : null}
-              <th scope='col' className='py-3 font-normal'>
-                Meaning
-              </th>
-            </tr>
-          </thead>
-          <tbody className='text-base'>
-            {phrases.items.map((item) => (
-              <tr key={item.phrase} className='align-top'>
-                <th scope='row' className='py-3 pr-4 font-bold'>
-                  {item.phrase}
+                {hasSay ? (
+                  <th scope='col' className='py-3 pr-4 font-normal'>
+                    Say it
+                  </th>
+                ) : null}
+                <th scope='col' className='py-3 font-normal'>
+                  Meaning
                 </th>
-                {hasSay ? <td className='guide-muted py-3 pr-4 italic'>{item.say}</td> : null}
-                <td className='py-3'>{item.meaning}</td>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+            </thead>
+            <tbody className='text-base'>
+              {phrases.items.map((item) => (
+                <tr key={item.phrase} className='align-top'>
+                  <th scope='row' className='py-3 pr-4 font-bold'>
+                    {item.phrase}
+                  </th>
+                  {hasSay ? <td className='guide-muted py-3 pr-4 italic'>{item.say}</td> : null}
+                  <td className='py-3'>{item.meaning}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ) : null}
     </GuideSection>
   );
 }

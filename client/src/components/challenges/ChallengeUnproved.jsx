@@ -30,7 +30,7 @@ function linkFor(ref, mapId) {
 const nameOf = (ref) => ref.name || (ref.code ? countryName(ref.code) : 'This one');
 
 /**
- * What of yours still has no photo (docs/JOBS.md job 23, the user's decision: "hand ticks count but
+ * What of yours still has no photo (docs/history/HISTORY.md job 23, the user's decision: "hand ticks count but
  * we should ask for a photo"): "3 of your landmarks have no photo yet", then each a link to where
  * its photo belongs on the map that counts for you, so the challenge picks it up by itself.
  */

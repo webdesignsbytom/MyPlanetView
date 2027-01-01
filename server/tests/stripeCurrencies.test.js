@@ -89,7 +89,7 @@ describe('stripeCurrencies', () => {
     const out = quiet();
     expect(await stripeCurrencies(stripe, { STRIPE_PRICE_EXTRA_MAP_MONTH: ENV.STRIPE_PRICE_EXTRA_MAP_MONTH }, { check: true, ...out })).toEqual({ changed: 0, problems: 0, created: [] });
     expect(stripe.calls.update).toEqual([]);
-    expect(out.lines.some((line) => line.startsWith('STRIPE_PRICE_EXTRA_MAP_MONTH (') && line.includes('add 4.99 USD'))).toBe(true);
+    expect(out.lines.some((line) => line.startsWith('STRIPE_PRICE_EXTRA_MAP_MONTH (') && line.includes('add 3.99 USD'))).toBe(true);
   });
 
   it('leaves a price at an old amount alone, and says so, without --create', async () => {

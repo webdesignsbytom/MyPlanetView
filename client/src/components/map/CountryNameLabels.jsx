@@ -8,6 +8,7 @@ import { badgeRadiusFor } from '@/utils/map/badges';
 import { isAntarctic } from '@/utils/map/specialPlaces';
 import { shownName } from '@/utils/map/countryLocalNames';
 import { nameWidthEms } from '@/utils/map/labelWidth';
+import { clamp } from '@/utils/functions/numbers';
 
 // A name too wide for its country shrinks to fit, down to this share of the usual size...
 const MIN_SHRINK = 0.65;
@@ -33,7 +34,7 @@ const OUTSIDE_PER_WIDTH = 6;
 const OUTSIDE_EARLIEST = 4;
 const OUTSIDE_LATEST = 10;
 const DOT_FROM = 6;
-const outsideFrom = (width) => (width ? Math.min(OUTSIDE_LATEST, Math.max(OUTSIDE_EARLIEST, OUTSIDE_PER_WIDTH / width)) : DOT_FROM);
+const outsideFrom = (width) => (width ? clamp(OUTSIDE_PER_WIDTH / width, OUTSIDE_EARLIEST, OUTSIDE_LATEST) : DOT_FROM);
 
 // Country names at their pins, sized to stay readable as the map zooms. A name is drawn
 // inside its country's main shape once it fits; a small country (Guatemala, Costa Rica)
@@ -47,7 +48,7 @@ const outsideFrom = (width) => (width ? Math.min(OUTSIDE_LATEST, Math.max(OUTSID
 // language so the browser draws it in the right type, and sized by its script (labelWidth.js).
 function CountryNameLabels({ zoom, visitsByCode, showAntarctica = true, splitUk = false, ownNames = false }) {
   const fontSize = 10 / Math.sqrt(zoom) / Math.max(zoom / 4, 1);
-  const minSize = Math.min(fontSize * ALWAYS_SHRINK, Math.max(fontSize * MIN_SHRINK, MIN_SCREEN_SIZE / zoom));
+  const minSize = clamp(MIN_SCREEN_SIZE / zoom, fontSize * MIN_SHRINK, fontSize * ALWAYS_SHRINK);
   return (
     <g className='pointer-events-none fill-map-names font-medium' fontSize={fontSize} textAnchor='middle' aria-hidden='true'>
       {COUNTRIES.map((country) => {

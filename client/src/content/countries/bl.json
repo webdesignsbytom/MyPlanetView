@@ -1,14 +1,14 @@
 {
   "code": "BL",
   "slug": "saint-barthelemy",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["Bonjour", "Saint-Barth"],
-  "summary": "A small French island with Swedish street names, superyachts and a runway ending on a beach.",
+  "summary": "A small French island with a Swedish past, superyachts and a runway ending on a beach.",
   "overview": [
-    "Saint Barthélemy, St Barth for short, is a small, hilly French island of about 25 km², known for white-sand coves, superyachts and some of the dearest hotels and restaurants in the Caribbean. It was Swedish from 1784 to 1878, which is why the capital is called Gustavia, after King Gustav III, and why some street signs still give a Swedish name beside the French one.",
-    "Gustavia wraps around a small harbour lined with red-roofed houses, boutiques and yachts, and Shell Beach is a short walk from the centre. Every beach is public by law, from busy Saint-Jean, beside the airport, to Gouverneur and Saline on the south coast, both left undeveloped, and Colombier in the north-west, reached only by boat or a footpath over the headland. On the east coast, reefs shelter the lagoon at Grand Cul-de-Sac, popular for paddling and kitesurfing.",
-    "Arriving is part of the show: the airport's short runway starts at the foot of a steep hill, so small planes drop low over a roundabout on the crest and land with Saint-Jean beach at the far end, and pilots need a special qualification to fly in. Others come by ferry from Saint Martin. There are no high-rise resorts, and most visitors hire a small car for the steep, twisting roads. English is widely spoken, and both euros and US dollars are taken."
+    "Saint Barthélemy, St Barth for short, is a small, hilly French island of about 25 km², known for its sandy coves, superyachts and expensive hotels and restaurants. It was Swedish from 1784 to 1878, which is why the capital is called Gustavia, after King Gustav III.",
+    "Gustavia wraps around a small harbour lined with low shops, restaurants and yachts, and Shell Beach is a short walk from the centre. The island has as many as 22 public beaches, from Saint-Jean, the most popular, facing the airport, to Gouverneur and Saline in the south and Colombier in the north-west, reached only by boat or on foot. At the eastern end of the north coast, the lagoon at Grand Cul-de-Sac, fringed by reefs, is popular for kitesurfing.",
+    "Arriving is part of the show: small planes make a steep descent over the roundabout on the hilltop onto a short runway that ends at Saint-Jean beach, and pilots need a special licence to land. Others come by ferry from Saint Martin. There are no high-rise resorts, and most visitors hire a small car for the steep, twisting roads. English is widely spoken."
   ],
   "whenToGo": {
     "months": ["best", "best", "best", "best", "best", "good", "good", "good", "avoid", "avoid", "good", "best"],
@@ -16,111 +16,102 @@
       {
         "name": "High season",
         "months": [12, 1, 2, 3, 4],
-        "text": "Little rain, steady breezes and days of about 27–29°C. Christmas and New Year are the busiest and dearest weeks of the year, with Gustavia's harbour packed with yachts."
+        "text": "Little rain, steady breezes and days of about 28–30°C. Christmas and New Year are the busiest and dearest weeks of the year, with Gustavia's harbour packed with yachts."
       },
       {
         "name": "Late spring",
         "months": [5, 6],
-        "text": "Mostly dry still, a little hotter, and much quieter, with the trade winds easing."
+        "text": "Mostly dry still, a little hotter, and much quieter."
       },
       {
         "name": "Summer",
         "months": [7, 8],
-        "text": "Hot and humid, with more showers as the hurricane season gets going, and lower rates at the hotels that stay open."
+        "text": "Hot and humid, with more showers as the hurricane season gets going, and lower rates at the hotels."
       },
       {
-        "name": "Closing season",
+        "name": "Hurricane season",
         "months": [9, 10],
-        "text": "The height of the hurricane season. Many hotels, restaurants and shops close for several weeks, usually from late August or September into October, for staff holidays and repairs."
+        "text": "The height of the hurricane season, and the wettest time of year."
       },
       {
-        "name": "Reopening",
+        "name": "Late rains",
         "months": [11],
-        "text": "The island wakes up: places reopen, the rain eases, and bookings build towards Christmas."
+        "text": "Still one of the wettest months, with about 120 mm of rain in intense but short showers, before the peak season of Christmas and New Year."
       }
     ],
-    "weather": "Drier than most Caribbean islands: St Barth is small and fairly low, with no rivers, and it makes its fresh water from the sea. Days are 27–31°C all year, with the trade winds taking the edge off the heat. Showers come mostly from about July to November, and the island lies in the hurricane belt: Hurricane Irma did great damage here in 2017.",
+    "weather": "A dry island: St Barth is small and fairly low, with no rivers, so its fresh water comes from the rain and from desalinated sea water. Days are about 28–32°C all year, with the trade winds taking the edge off the heat. Showers come mostly from about July to November, and the island lies in the hurricane belt: Hurricane Irma did great damage here in 2017.",
     "festivals": [
       {
         "name": "Carnival",
         "place": "Gustavia",
-        "when": "Mardi Gras and Ash Wednesday, in February or early March; in 2027, 9–10 February",
+        "when": "The two weeks before Ash Wednesday, in February or March; in 2027, ending on 10 February",
         "months": [2, 3],
-        "text": "Costumed parades through the streets on Mardi Gras, then on Ash Wednesday the burning of Vaval, the carnival king, to close the festivities."
+        "text": "It ends on Ash Wednesday with a black-and-white parade at Shell Beach and the burning of Vaval, the carnival king."
       },
       {
         "name": "St Barth Bucket",
         "place": "The waters around the island",
-        "when": "Usually in March",
+        "when": "Usually in late March",
         "months": [3],
-        "text": "A regatta for superyachts, most over 30 m long, racing round the island, with Gustavia harbour crowded with masts."
-      },
-      {
-        "name": "Les Voiles de Saint-Barth",
-        "place": "Gustavia",
-        "when": "Usually in April, over about a week",
-        "months": [4],
-        "text": "Racing yachts and big multihulls sail daily courses around the island, with parties on the quay at night."
+        "text": "A regatta for some of the largest sailing yachts in the world."
       },
       {
         "name": "Fête de la Saint-Barthélemy",
         "place": "Gustavia",
-        "when": "Around 24 August",
+        "when": "24 August",
         "months": [8],
-        "text": "The patron saint's day, with boat races, music, games and fireworks over the harbour. Other villages hold their own fêtes during the summer."
+        "text": "The patron saint's day, with church bells, the blessing of boats, a regatta, fireworks and a public ball. The Festival of Gustavia, also in August, brings dragnet fishing and parties."
       },
       {
         "name": "New Year's Eve",
         "place": "Gustavia harbour",
         "when": "31 December",
         "months": [12],
-        "text": "Yachts fill the bay and sound their horns at midnight, with fireworks over the harbour and parties on the quayside."
+        "text": "The peak of the season, with the harbour full of superyachts."
       }
     ]
   },
   "culture": {
-    "greetings": "French manners apply: \"Bonjour\" when you enter a shop, a restaurant or a taxi, \"Bonsoir\" in the evening, and \"Merci, au revoir\" on the way out. Islanders, many descended from settlers from Normandy and Brittany, are polite but reserved, and warm to visitors who start in French, even if the talk then moves to English.",
+    "greetings": "French manners apply: \"Bonjour\" when you enter a shop or a restaurant, \"Bonsoir\" in the evening, and \"Au revoir\" on the way out. Islanders, many descended from settlers from Normandy and Brittany, keep French manners: men shake hands, and women are greeted with a kiss on each cheek, once a day.",
     "etiquette": [
-      "Drive slowly: the roads are narrow and very steep, often without pavements, and scooters weave between the cars.",
+      "Drive slowly: the roads are narrow, very steep and winding.",
       "From Christmas to Easter, book restaurant tables well ahead, dinner especially.",
-      "Beachwear is for the beach: cover up in Gustavia's streets, shops and cafés.",
-      "The sea around the island is a nature reserve: keep off the coral and seagrass, and don't take shells or fish in its protected zones.",
-      "Many shops close for a long lunch, and Sunday afternoons are quiet."
+      "Much of the sea around the island is a nature reserve, protecting coral, seagrass and turtles: anchoring is banned, and in its red zones most activities are restricted."
     ],
-    "tipping": "Service is included in French bills (service compris), but leaving an extra 5–10% for good service is common here, where many visitors are American. Tip boat crews and drivers too.",
-    "dress": "Relaxed but polished: linen, sandals and sunglasses by day, and something smart for dinner, when the better restaurants expect it. Light clothes are all you need at any time of year.",
+    "tipping": "Most restaurants add a service charge of 10–15%; beyond that, a small tip for good service is a kind gesture.",
+    "dress": "Relaxed. Light clothes of natural fabric all year, with a light raincoat for the showers from August to December.",
     "food": [
       {
         "name": "French cooking",
-        "text": "Bakeries for croissants and baguettes in the morning, bistros at lunch, and restaurants run by chefs from mainland France, with cheese and wine shipped over from home."
+        "text": "More than 70 restaurants, many of them gourmet, with almost everything but the fish imported, much of it from France."
       },
       {
         "name": "Creole plates",
-        "text": "Salt-cod accras, spicy boudin créole and grilled fish with sauce chien, a sharp mix of lime, chilli, herbs and onion."
+        "text": "Creole dishes, which tend to be spicy, among them boudin créole, the French Caribbean's blood sausage, flavoured with spice or rum."
       },
       {
         "name": "Langouste",
-        "text": "Caribbean spiny lobster, grilled and served with butter or a Creole sauce, a favourite on the beach restaurants' menus."
+        "text": "Caribbean spiny lobster, served grilled."
       },
       {
         "name": "Fresh fish",
-        "text": "Tuna, mahi-mahi and snapper from the island's boats, often served raw as a French-style tartare or carpaccio."
+        "text": "The one food not imported: fish from the island's own waters, often served the West Indian way, with steamed vegetables."
       },
       {
-        "name": "Planteur",
-        "text": "The French Antilles' rum punch, mixed with tropical fruit juices and spice; ti-punch, white rum with lime and cane syrup, is the stronger choice."
+        "name": "Ti' punch",
+        "text": "The French Caribbean's rum drink: white rhum agricole, lime and cane syrup, usually taken before a meal, each drinker often mixing their own."
       }
     ],
     "phrases": {
       "language": "French",
-      "intro": "French is the island's language, and English is spoken in almost every hotel, shop and restaurant. The polite basics in French are still worth having.",
+      "intro": "French is the island's language, and English is understood in most hotels and restaurants. The polite basics in French are still worth having.",
       "items": [
         { "phrase": "Bonjour", "say": "bon-ZHOOR", "meaning": "Hello; good day" },
         { "phrase": "Merci, au revoir", "say": "mair-SEE oh ruh-VWAHR", "meaning": "Thank you, goodbye (as you leave)" },
         { "phrase": "Excusez-moi", "say": "ex-kew-zay-MWAH", "meaning": "Excuse me" },
-        { "phrase": "Une table pour deux, s'il vous plaît", "say": "ewn TAH-bluh poor DUH seel voo PLEH", "meaning": "A table for two, please" },
+        { "phrase": "Une table pour deux personnes, s'il vous plaît", "say": "ewn TAH-bluh poor duh pair-SON seel voo PLEH", "meaning": "A table for two, please" },
         { "phrase": "Où est la plage ?", "say": "oo eh lah PLAHZH", "meaning": "Where is the beach?" },
-        { "phrase": "C'est délicieux", "say": "say day-lee-SYUH", "meaning": "It's delicious" },
+        { "phrase": "C'était délicieux", "say": "say-tay day-lee-SYUH", "meaning": "It was delicious" },
         { "phrase": "Bonne journée", "say": "bon zhoor-NAY", "meaning": "Have a good day" },
         { "phrase": "À bientôt", "say": "ah byan-TOH", "meaning": "See you soon" }
       ]
@@ -132,7 +123,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Euro (€). US dollars are widely accepted.",
+        "text": "Euro (€).",
         "sources": [{ "property": "P38", "values": ["Q4916"] }]
       },
       {

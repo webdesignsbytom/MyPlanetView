@@ -5,7 +5,8 @@ import { logEvent } from '../utils/events/logEvent.js';
 import { createBillingEvent } from '../event/travelUtils.js';
 import { FRIEND_TRIAL_DAYS } from '../utils/promoCodes.js';
 import { REFERRAL_REWARDS_PER_YEAR, referralTotals } from '../utils/referrals.js';
-import { countReferralSignUps, findReferralCode, findReferralRewards } from '../domain/referrals.js';
+import { countFriendsWaiting, countReferralSignUps, findReferralCode, findReferralRewards } from '../domain/referrals.js';
+import { rewardsDueBefore } from '../utils/planRefunds.js';
 import { ensureReferralCode } from '../services/billing/referrals.js';
 import { handler } from './helpers/travel.js';
 
@@ -13,17 +14,23 @@ const D = DOMAINS.billing;
 
 /**
  * The member's invite: their code (null until they ask for one), friends who joined with it
- * (verified), friends who've paid (each a reward), the months earned and still to earn this
- * year. The browser makes the link (its own address, so a test site's link is the test site's).
+ * (verified, or paid), friends who've paid (each a reward, or a month on its way), the months
+ * earned, on their way (`monthsWaiting`: friends still in their first payment's 14 days, 28 Dec
+ * 2026) and still to earn this year. The browser makes the link (its own address, so a test site's link is the test site's).
  */
 async function referralView(userId, code) {
-  const rewards = await findReferralRewards(userId);
+  const [rewards, friendsJoined, monthsWaiting] = await Promise.all([
+    findReferralRewards(userId),
+    code ? countReferralSignUps(code.id) : 0,
+    code ? countFriendsWaiting(code.id, rewardsDueBefore()) : 0,
+  ]);
   return {
     code: code?.code ?? null,
     friendDays: FRIEND_TRIAL_DAYS,
     perYear: REFERRAL_REWARDS_PER_YEAR,
-    friendsJoined: code ? await countReferralSignUps(code.id) : 0,
-    friendsPaid: rewards.length,
+    friendsJoined,
+    friendsPaid: rewards.length + monthsWaiting,
+    monthsWaiting,
     ...referralTotals(rewards),
   };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { COASTLINE_TOLERANCE, countryAtPosition, distanceToCountry } from '@/utils/map/countryLookup';
-// The server's own lookup, which the mock's copies (from the same shapes)
+import { COASTLINE_TOLERANCE, countryAtPosition } from '@/utils/map/countryLookup';
+// The server's own lookup, which the site's copies (from the same shapes)
 import * as server from '../../../../../server/src/utils/countryLookup.js';
 
 // Known places: [name, latitude, longitude, the place they're in]
@@ -69,19 +69,7 @@ describe('countryAtPosition', () => {
   });
 });
 
-describe('distanceToCountry', () => {
-  it('is 0 inside the country and grows away from it', async () => {
-    expect(await distanceToCountry('FR', 48.8566, 2.3522)).toBe(0);
-    const offshore = await distanceToCountry('FR', 49.5, -3);
-    expect(offshore).toBeGreaterThan(0);
-    expect(await distanceToCountry('FR', 40, -30)).toBeGreaterThan(offshore);
-  });
-
-  it('is null for a code with no shape, or a position off the Earth', async () => {
-    expect(await distanceToCountry('ZZ', 48.8566, 2.3522)).toBeNull();
-    expect(await distanceToCountry('VA', 41.9029, 12.4534)).toBeNull();
-    expect(await distanceToCountry('FR', 95, 0)).toBeNull();
-  });
+describe('the coastline', () => {
 
   it('keeps the server’s coastline tolerance', () => {
     expect(COASTLINE_TOLERANCE).toBe(server.COASTLINE_TOLERANCE);
@@ -97,24 +85,10 @@ describe('the same answers as the server', () => {
   it('finds the same place for every point', { timeout: 30000 }, async () => {
     const differ = [];
     for (const [lat, lng] of points) {
-      const mock = await countryAtPosition(lat, lng);
+      const ours = await countryAtPosition(lat, lng);
       const real = server.countryAtPosition(lat, lng);
-      if (mock !== real) differ.push({ lat, lng, mock, real });
+      if (ours !== real) differ.push({ lat, lng, ours, real });
     }
     expect(differ).toEqual([]);
-  });
-
-  it('measures the same distances to a country', { timeout: 30000 }, async () => {
-    for (const [code, lat, lng] of [
-      ['FR', 49.5, -3],
-      ['GB', 52, 3],
-      ['JP', 30, 130],
-      ['AU', -45, 150],
-      ['ES', 40.4168, -3.7038],
-    ]) {
-      const mock = await distanceToCountry(code, lat, lng);
-      const real = server.distanceToCountry(code, lat, lng);
-      expect(mock).toBeCloseTo(real, 3);
-    }
   });
 });

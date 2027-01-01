@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 // Icons
 import { FaPen, FaPlus, FaShareAlt, FaTrashAlt } from 'react-icons/fa';
-import { FiCalendar, FiCheck, FiClock, FiGlobe, FiList, FiMapPin, FiNavigation, FiUsers } from 'react-icons/fi';
+import { FiCalendar, FiCheck, FiClock, FiGlobe, FiList, FiMapPin, FiNavigation, FiSend, FiUsers } from 'react-icons/fi';
 import { IoClose } from 'react-icons/io5';
 // Api
 import { putTripTravellers, updateTrip } from '@/api/travelApi';
@@ -41,7 +41,7 @@ const TOP_LINK = `${NAVY_PILL} px-4! py-2! text-sm!`;
 const TOP_ICON = `${NAVY_PILL_ICON} h-4!`;
 
 // A notch punched in the people ticket's edge where its perforation meets it
-const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold-muted atlas-leather';
+const NOTCH = 'absolute size-5 rounded-full border border-atlas-gold-muted atlas-navy';
 
 // The status's tag above the title, each with its mark
 const STATUS_ICONS = { PLANNED: FiClock, ACTIVE: FiNavigation, COMPLETED: FiCheck };
@@ -54,7 +54,7 @@ const STATUS_ICONS = { PLANNED: FiClock, ACTIVE: FiNavigation, COMPLETED: FiChec
 // far right; the status between gold lines (LinedKicker); the title (the page's h1) large in bold
 // capitals; the gold swash; the dates with a calendar; the notes; then, beside the title from sm
 // (under it on a phone), the Travel Desk and Share. Its words are the ground's: navy on light
-// mode's paper, cream on dark mode's leather. Under it, a ticket (`data-trip-people`; 20 Dec 2026,
+// mode's paper, cream on dark mode's navy. Under it, a ticket (`data-trip-people`; 20 Dec 2026,
 // the user's wish: "merge these two and style them better"): who's on it, in the trip's tense
 // ("Who went"), then beside it from lg (under it before), behind a dashed perforation punched at
 // both ends, `myMaps` (TripMyMaps: the trip on your own maps), each half headed by its icon on a
@@ -65,11 +65,12 @@ const STATUS_ICONS = { PLANNED: FiClock, ACTIVE: FiNavigation, COMPLETED: FiChec
 // Dec 2026, the user's wish: "a new page for all trips. That we go to if we click the button on the
 // individual trip page").
 // `locked`: an editor whose email address isn't verified yet; the note says why the buttons are missing.
-// `travelDesk`: the Travel Desk's button, for everyone (share-link visitors too).
+// `travelDesk`: the Travel Desk's button, for everyone (share-link visitors too); it draws nothing
+// while there are no partner offers for the trip, and the row goes with it when there's no Share.
 // `picture`: one of the trip's photos (hooks/useTripHeroPhoto.js), on a print beside the title from
 // lg, under it before (21 Dec 2026, the user's wish: "a image on the right in the hero taken from the
 // trips photo list, a random one each time"); none while it's editing or there's none.
-function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged, onShare, onDelete, tripsHref = null, travelDesk = null, myMaps = null, picture = null }) {
+function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged, onShare, onSendCopy = null, onDelete, tripsHref = null, travelDesk = null, myMaps = null, picture = null }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState(null);
   const [savingTravellers, setSavingTravellers] = useState(false);
@@ -209,7 +210,7 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
             {trip.description && !editing ? <p className='max-w-prose whitespace-pre-line'>{trip.description}</p> : null}
           </div>
           {shared ? (
-            <div className='grid grid-flow-col justify-start gap-2' data-trip-actions=''>
+            <div className='grid grid-flow-col justify-start gap-2 empty:hidden' data-trip-actions=''>
               {travelDesk}
               {onShare ? (
                 <Button quiet onClick={onShare}>
@@ -292,6 +293,14 @@ function TripHeader({ trip, canEdit, locked = false, linkToMap = true, onChanged
               </TripTravellerChips>
               {canEdit && addingCompanion ? (
                 <TripCompanionField id={companionFieldId} names={companions} onChange={changeCompanions} saving={savingTravellers} />
+              ) : null}
+              {/* A copy for someone who was there, for the map's owner and co-owners (docs/API.md
+                  "Sending a trip"; 25 Dec 2026, the user's wish) */}
+              {onSendCopy ? (
+                <Button small quiet onClick={onSendCopy} className='justify-self-start'>
+                  <FiSend aria-hidden='true' />
+                  Send a copy
+                </Button>
               ) : null}
               <InlineAlert>{error}</InlineAlert>
               {locked ? <VerifyFirstNote action='change this trip, its stops, moments or photos' /> : null}

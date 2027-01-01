@@ -1,4 +1,4 @@
-// Finding a guide on /countries (3 Dec 2026, the user's wish: a search, a pick by the first
+// Finding a guide on /travel and its continents' pages (3 Dec 2026, the user's wish: a search, a pick by the first
 // letter, and the countries good to visit now). Pure: the page and its tests share it.
 import { MONTH_NAMES } from './countryContent.js';
 
@@ -62,4 +62,9 @@ export function shownWords(shown, total) {
   if (!shown) return 'No country matches';
   if (shown === total) return total === 1 ? 'Showing 1 country' : `Showing all ${total} countries`;
   return `Showing ${shown} of ${total} countries`;
+}
+
+/** Before a filter on /travel, where none is listed yet: "226 countries to find". */
+export function toFindWords(total) {
+  return total === 1 ? '1 country to find' : `${total} countries to find`;
 }

@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   HOME_NUMBERS,
+  homeAudience,
   homeCollect,
   homeCta,
   homeFeatures,
@@ -14,7 +15,7 @@ import {
   homePlans,
   homeQuestions,
 } from '@/utils/data/homeData';
-import { LANDMARKS } from '@/dev/mock/data/landmarks';
+import { LANDMARKS } from '../../seedLandmarks.js';
 import { ONE_SHOTS } from '@/utils/oneShots/oneShotItems';
 import { GROUP_TYPES } from '@/utils/map/saveMapSetup';
 import { CUSTOM_CM_MAX } from '@/utils/poster/posterSizes';
@@ -35,6 +36,8 @@ const allWords = [
   homeIntroduction.kicker,
   homeIntroduction.title,
   ...homeIntroduction.paragraphs,
+  homeAudience.title,
+  ...homeAudience.cards.flatMap((card) => [card.title, card.text]),
   ...rows.flatMap((row) => [row.kicker, row.title, ...row.paragraphs, ...row.points.map((point) => point.text), ...row.shots.map((shot) => shot.alt)]),
   homeFeatures.find((row) => row.id === 'plan').guidesLink,
   homeCollect.kicker,
@@ -65,7 +68,7 @@ describe('the home page’s words', () => {
     expect(inList('WILDLIFE')).toBe(HOME_NUMBERS.wildlife);
     expect(inList('WONDERS')).toBe(HOME_NUMBERS.wonders);
     expect(inList('JOURNEYS')).toBe(HOME_NUMBERS.journeys);
-    expect(homeFeatures.find((row) => row.id === 'moments').paragraphs[0]).toContain('80 animals, 32 of nature’s wonders and 43 journeys');
+    expect(homeFeatures.find((row) => row.id === 'moments').paragraphs[0]).toContain('129 animals, 50 of nature’s wonders and 58 journeys');
   });
 
   it('gives the most people a family map takes, and the poster’s biggest size', () => {
@@ -85,6 +88,24 @@ describe('the home page’s words', () => {
     );
   });
 
+  // Who it's for, after "What it is" (1 Jan 2027, the user's wish: "a little section on the home
+  // page saying we do accounts for solo, couples and families")
+  it('gives a card for each kind of map, with the most a family map takes', () => {
+    const kinds = GROUP_TYPES.map((type) => type.value);
+    expect(kinds).toEqual(expect.arrayContaining(['SOLO', 'COUPLE', 'FAMILY']));
+    expect(homeAudience.title).toBe('However you travel');
+    expect(homeAudience.cards.map((card) => [card.id, card.title])).toEqual([
+      ['solo', 'Just you'],
+      ['couple', 'The two of you'],
+      ['family', 'Your family'],
+    ]);
+    for (const card of homeAudience.cards) expect(POINT_ICONS[card.icon], card.icon).toBeTruthy();
+    expect(homeAudience.cards[1].text).toContain('each with your own login');
+    expect(homeAudience.cards[2].text).toBe(
+      'Up to 20 people on one map. Each adult has their own login, children don’t need an account, and everyone shares one passport.',
+    );
+  });
+
   it('gives the free plan’s photos and the free trial’s days as the plans have them', () => {
     expect(homeQuestions.items.find((item) => item.id === 'free').answer).toContain(`add ${PLANS.FREE.limits.photosPerCountry} photos of each one`);
     expect(homeQuestions.items.find((item) => item.id === 'free').answer).toContain(`try either free for ${TRIAL_DAYS} days`);
@@ -94,12 +115,16 @@ describe('the home page’s words', () => {
 
   // The h1 says what the site is, for search (the user's agreement, 21 Dec 2026)
   it('says what the site is in its h1, and stresses the free map on the hero’s button', () => {
-    expect(`${homeHero.titleTop} ${homeHero.titleMain} ${homeHero.titleBottom}`).toBe('Your travel Photo Album on your own world map');
+    const h1 = `${homeHero.titleTop} ${homeHero.titleMain} ${homeHero.titleBottom}`;
+    expect(h1).toBe('Your travel photo album on your own world map');
+    // In one style of capitals, as search engines read it (the screen sets its capitals; the SEO
+    // review of 26 Dec 2026, section 5)
+    expect(h1).toBe(h1[0] + h1.slice(1).toLowerCase());
     expect(homeHero.cta).toBe('Start Your Free Map');
     expect(homeIntroduction.paragraphs[0]).toContain(CompanyName);
   });
 
-  // 24 Dec 2026, the user's pick from the hero lab (design 32): the site's tag line under the h1,
+  // 24 Dec 2026, the user's pick from the hero lab: the site's tag line under the h1,
   // and what it does on three tickets, each a claim the page makes again below
   it('gives the tag line, and the three tickets claims the page backs up', () => {
     expect(homeHero.tagline).toBe(CompanyTagLine);

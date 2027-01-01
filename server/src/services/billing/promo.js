@@ -2,12 +2,14 @@
 // the account (auth.js beforeHook) and recorded on the new account's profile once it
 // exists. Its offer, the follower's first two months free on the paid plan they choose (a
 // member's invite code: the first month), is a Stripe trial on the account's first paid
-// Checkout (controllers/billing.js): a card is needed and the address must be verified
-// (Checkout's own rules), so throwaway sign-ups get nothing. The webhook records when the free
-// days started (subscriptions.js).
+// Checkout (controllers/billing.js): a card is needed (Checkout's own rule; since 25 Dec 2026 no
+// verified address, so the plan page straight after sign-up can pay). The webhook records when the
+// free days started (subscriptions.js).
 import { normalisePromoCode, promoCodeUsable, promoTrialDays } from '../../utils/promoCodes.js';
 import { claimPromoCodeInDB, countPromoUses, findProfilePromo, findPromoCodeByCode, giveLifetimePlanInDB } from '../../domain/promoCodes.js';
 import { FOR_LIFE_ENDS_AT } from '../../utils/promoCodes.js';
+import { runAfterResponse } from '../../utils/background.js';
+import { syncExtraMapsPrice } from './extraMapsPrice.js';
 
 /** A code that a new account may sign up with now, or null. */
 export async function usablePromoCode(value, now = new Date()) {
@@ -46,11 +48,14 @@ export async function giveLifetimePlan(userId) {
   const promo = profile?.promoCode;
   if (!promo?.freePlan) return false;
   const reason = `Promo code ${promo.code}, for life`;
-  return giveLifetimePlanInDB({
+  const given = await giveLifetimePlanInDB({
     promoCodeId: promo.id,
     maxUses: promo.maxUses,
     grant: { userId, plan: promo.freePlan, endsAt: FOR_LIFE_ENDS_AT, reason, grantedById: promo.createdById ?? null },
   });
+  // Extra maps they pay for move to the plan's price (docs/API.md "An extra map's price")
+  if (given) runAfterResponse(syncExtraMapsPrice(userId));
+  return given;
 }
 
 /**

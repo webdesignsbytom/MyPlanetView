@@ -3,7 +3,7 @@
 // what was hit, what each higher plan gives, "Try … free" and "Choose …", the owner against
 // anyone else, the free Economy maps and First Class.
 import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import UpgradeDialogHost from '@/components/plans/UpgradeDialogHost';
 import useUpgradeDialog, { UpgradeMapContext, upgradeMapOf } from '@/hooks/useUpgradeDialog';
@@ -61,6 +61,12 @@ function open(limit, numbers = {}, { map = OWNER_MAP } = {}) {
 }
 const dialog = () => document.querySelector('[role="dialog"]');
 const plansShown = () => [...document.querySelectorAll('[data-upgrade-plan]')].map((el) => el.dataset.upgradePlan);
+
+// The host loads the dialog lazily: load it once first, so no test's wait pays for it (on a
+// busy machine its first load took past the waits: 26 Dec 2026, a full run)
+beforeAll(async () => {
+  await import('@/components/plans/UpgradeDialog');
+}, 60_000);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -333,7 +339,7 @@ describe('useUpgradeDialog', () => {
   });
 });
 
-// A special offer the account was sent (JOBS.md job 22)
+// A special offer the account was sent (HISTORY.md job 22)
 describe('an owner at a limit, with a special offer running', () => {
   const DEAL = { id: 'deal-1', percentOff: 25, endsAt: '2027-03-17T00:00:00.000Z', prices: { REGULAR: { MONTH: 449, YEAR: 3599 }, PREMIUM: { MONTH: 599, YEAR: 4799 } } };
 

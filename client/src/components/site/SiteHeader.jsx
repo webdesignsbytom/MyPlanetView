@@ -22,13 +22,13 @@ import { getNavLinkItemsArray } from '@/utils/data/navData';
 import { challengeNewsAtBuild, challengeNewsNow, subscribeChallengeNews } from '@/utils/challenges/challengeNews';
 import {
   BARS_ICON,
+  BOOK_OPEN_ICON,
   CHEVRON_RIGHT_ICON,
   CLIPBOARD_CHECK_ICON,
   ENVELOPE_ICON,
   FLAG_CHECKERED_ICON,
   GLOBE_ICON,
   HOME_ICON,
-  IMAGE_ICON,
   INFO_CIRCLE_ICON,
   MAP_MARKED_ICON,
   PASSPORT_ICON,
@@ -69,8 +69,8 @@ const NAV_ICONS = {
   [COUNTRIES_SECTION.href]: GLOBE_ICON,
   [FAQ_PAGE_URL]: QUESTION_CIRCLE_ICON,
   [PASSPORT_PAGE_URL]: PASSPORT_ICON,
-  // A photo for the scrapbook of your photos (24 Dec 2026)
-  [SCRAPBOOK_PAGE_URL]: IMAGE_ICON,
+  // An open book for the scrapbook, not a photo (25 Dec 2026, the user's wish)
+  [SCRAPBOOK_PAGE_URL]: BOOK_OPEN_ICON,
   [PRICING_PAGE_URL]: TAGS_ICON,
   [CONTACT_PAGE_URL]: ENVELOPE_ICON,
   [ACCOUNT_PAGE_URL]: USER_CIRCLE_ICON,
@@ -95,7 +95,7 @@ const NavArrow = () => <SvgIcon icon={CHEVRON_RIGHT_ICON} className='nav-arrow' 
 // `end`: the link is the page you're on only at its own address, not the pages under it (the
 // admin's Dashboard, /admin). `icon`: the menu's ring before its words (none for the Admin pages).
 // `news`: a gold dot after its words, "new" for screen readers (a friends challenge with news
-// since you last looked, docs/JOBS.md job 23)
+// since you last looked, docs/history/HISTORY.md job 23)
 function SiteNavLink({ path, label, current, end = false, icon = null, news = false, onChoose }) {
   const prefetch = () => prefetchRoute(path);
   return (

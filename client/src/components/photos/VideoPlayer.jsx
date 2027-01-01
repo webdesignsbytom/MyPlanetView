@@ -3,20 +3,31 @@ import React, { useRef, useState } from 'react';
 import { FaDownload, FaFilm } from 'react-icons/fa';
 // Components
 import Button from '@/components/common/Button';
+import VideoControls from '@/components/photos/VideoControls';
 // Hooks
 import useVideoSource, { isHlsUrl } from '@/hooks/useVideoSource';
 // Utils
 import { spokenVideoLength } from '@/utils/photos/videoLength';
+import { togglePlay } from '@/utils/photos/playPause';
+import { warnVideoFailure } from '@/utils/photos/videoFailure';
 import NewTabHint from '@/components/common/NewTabHint';
 
 // The album's full-screen viewer: on its black with no frame, as its photos are (21 Dec 2026, the
 // user's wish: no cream frame round a photo; it had one)
-const FRAME = 'max-h-[70vh] w-full bg-photo-stage object-contain';
+const FRAME = 'max-h-[70vh] w-full min-w-0 bg-photo-stage object-contain';
 // `fill` (the photo viewer's black photo area, a fixed size: 17 Dec 2026): as big as the area allows
-const FILL_FRAME = 'size-full min-h-0 object-contain';
+const FILL_FRAME = 'size-full min-h-0 min-w-0 object-contain';
+// The picture over its controls (VideoControls); in full screen, the whole screen on black. Never
+// wider or taller than its place, whatever the size of the video or its still (min-w-0, min-h-0)
+const BOX = 'grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] [&:fullscreen]:bg-photo-stage';
+const FILL_BOX = `${BOX} size-full min-h-0 min-w-0`;
+// Can't play: its still over the words saying so, the words always in sight (25 Dec 2026: a big
+// still pushed them out of the photo viewer's area)
+const FAILED_FILL_BOX = 'grid size-full min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] gap-2 p-3';
+const FULLSCREEN_PICTURE = '[:fullscreen>&]:size-full [:fullscreen>&]:max-h-none';
 const CARD = 'grid min-h-48 content-center justify-items-center gap-3 border-8 border-poster-cream bg-poster-cream p-6 text-center text-poster-ink shadow-paper';
 
-/** A video still being converted, or one Cloudflare couldn't convert (editors only see these). */
+/** A video still being converted, or one Mux couldn't convert (editors only see these). */
 function VideoStateCard({ state, checking, onRefresh }) {
   const failed = state === 'FAILED';
   return (
@@ -25,8 +36,8 @@ function VideoStateCard({ state, checking, onRefresh }) {
       <p className='font-travel text-xl'>{failed ? 'This video couldn’t be prepared' : 'Getting this video ready'}</p>
       <p className='max-w-prose text-sm'>
         {failed
-          ? 'Cloudflare couldn’t convert this file, so it can’t play. Delete it, then add the file again or another one.'
-          : 'Cloudflare is converting it so every browser can play it. This usually takes a minute or two, and this page checks again by itself.'}
+          ? 'Mux couldn’t convert this file, so it can’t play. Delete it, then add the file again or another one.'
+          : 'Mux is converting it so every browser can play it. This usually takes a minute or two, and this page checks again by itself.'}
       </p>
       {!failed && onRefresh ? (
         <Button quiet busy={checking} onClick={onRefresh}>
@@ -38,19 +49,24 @@ function VideoStateCard({ state, checking, onRefresh }) {
 }
 
 /**
- * A video in the photo viewer (docs/API.md, "Videos"). A ready one plays from Cloudflare
- * Stream's HLS link (useVideoSource: the browser's own HLS, else hls.js) over its poster
- * frame. One still converting, or that failed, shows a card saying so (`onRefresh` asks
- * again). If this browser can't play it after all, it says so; a plain file (mock mode)
+ * A video in the photo viewer (docs/API.md, "Videos"). A ready one plays from Mux's HLS
+ * link (useVideoSource: Apple's own HLS on Safari and iPhones, hls.js elsewhere) over its poster
+ * frame, with its own controls always on show under it (VideoControls). One still converting,
+ * or that failed, shows a card saying so (`onRefresh` asks
+ * again). If this browser can't play it after all, it says so; a plain file
  * is offered to download instead. `fill`: as big as the box it's in allows (the photo viewer's
  * photo area), on its black, with no frame.
  */
 function VideoPlayer({ photo, checking = false, onRefresh, fill = false }) {
   const frame = fill ? FILL_FRAME : FRAME;
   const videoRef = useRef(null);
+  const boxRef = useRef(null);
   const [failedUrl, setFailedUrl] = useState(null);
   const failed = !photo.videoUrl || failedUrl === photo.videoUrl;
-  const fail = () => setFailedUrl(photo.videoUrl);
+  const fail = (why) => {
+    warnVideoFailure('VideoPlayer', why, videoRef.current);
+    setFailedUrl(photo.videoUrl);
+  };
   useVideoSource(videoRef, failed ? null : photo.videoUrl, fail);
 
   if (photo.videoState === 'PROCESSING' || photo.videoState === 'FAILED') {
@@ -59,7 +75,7 @@ function VideoPlayer({ photo, checking = false, onRefresh, fill = false }) {
 
   if (failed) {
     return (
-      <figure className={fill ? 'grid size-full grid-rows-[minmax(0,1fr)_auto] gap-2 p-3' : 'grid gap-2'}>
+      <figure className={fill ? FAILED_FILL_BOX : 'grid gap-2'} data-video-failed=''>
         {photo.displayUrl ? <img src={photo.displayUrl} alt='' className={frame} /> : null}
         <figcaption role='status' className='grid justify-items-start gap-2 text-sm'>
           <span className='font-medium'>This browser can’t play this video.</span>
@@ -84,25 +100,29 @@ function VideoPlayer({ photo, checking = false, onRefresh, fill = false }) {
   }
 
   return (
-    <video
-      key={photo.videoUrl}
-      ref={videoRef}
-      poster={photo.displayUrl || undefined}
-      // Its own shape from the start, so its box doesn't change size as its poster and first
-      // frame arrive (a video with no size is 300 by 150 until then: 21 Dec 2026)
-      width={photo.width || undefined}
-      height={photo.height || undefined}
-      controls
-      playsInline
-      preload='metadata'
-      aria-label={photo.durationS ? `Video, ${spokenVideoLength(photo.durationS)}` : 'Video'}
-      onError={fail}
-      // Sound but no picture: a video codec this browser lacks
-      onLoadedMetadata={(e) => {
-        if (!e.currentTarget.videoWidth) fail();
-      }}
-      className={frame}
-    />
+    // Keyed to the link, so a new link makes a new player: the video and its controls together
+    <figure key={photo.videoUrl} ref={boxRef} className={fill ? FILL_BOX : BOX} data-video-box=''>
+      <video
+        ref={videoRef}
+        poster={photo.displayUrl || undefined}
+        // Its own shape from the start, so its box doesn't change size as its poster and first
+        // frame arrive (a video with no size is 300 by 150 until then: 21 Dec 2026)
+        width={photo.width || undefined}
+        height={photo.height || undefined}
+        playsInline
+        preload='metadata'
+        aria-label={photo.durationS ? `Video, ${spokenVideoLength(photo.durationS)}` : 'Video'}
+        onError={fail}
+        // Sound but no picture: a video codec this browser lacks
+        onLoadedMetadata={(e) => {
+          if (!e.currentTarget.videoWidth) fail('sound but no picture (a video codec this browser lacks)');
+        }}
+        // A click on the picture plays or pauses it, as the browser's own controls did
+        onClick={() => togglePlay(videoRef.current)}
+        className={`${frame} cursor-pointer ${FULLSCREEN_PICTURE}`}
+      />
+      <VideoControls videoRef={videoRef} boxRef={boxRef} durationS={photo.durationS} />
+    </figure>
   );
 }
 

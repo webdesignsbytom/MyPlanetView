@@ -8,6 +8,7 @@ import Button from '@/components/common/Button';
 import InlineAlert from '@/components/common/InlineAlert';
 import PanelEmptyState from '@/components/map/PanelEmptyState';
 import ShareLinkBox from '@/components/common/ShareLinkBox';
+import PostageStamp from '@/components/scrapbook/art/PostageStamp';
 import { FORM_BUTTONS, PART_NOTE } from './accountParts';
 // Icons
 import { FaStamp } from 'react-icons/fa';
@@ -15,6 +16,7 @@ import { FaStamp } from 'react-icons/fa';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 import { postcardLink, postcardTitle, sentOnWords } from '@/utils/postcards/postcardRules';
 import { postcardShare } from '@/utils/sharing/shareLinks';
+import { sceneForPlace } from '@/utils/scrapbook/stampScenes';
 
 const titleOf = (card) => postcardTitle(COUNTRY_BY_CODE[card.countryCode]?.name ?? card.countryCode, card.kind === 'LANDMARK' ? card.landmark?.name : null);
 
@@ -61,10 +63,10 @@ function PostcardRow({ card, locked, onChanged, onDeleted }) {
       data-postcard-row={card.id}
     >
       <div className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3'>
-        {/* A postage stamp: its icon in a dotted, perforated edge */}
-        <span aria-hidden='true' className='grid size-11 -rotate-6 place-items-center rounded-sm border-2 border-dotted border-atlas-gold text-lg text-atlas-gold'>
-          <FaStamp />
-        </span>
+        {/* A decorative postage stamp, its scene and shade picked for the card's country (25 Dec
+            2026, the user: "replace any stamps on the site with these"; it was an icon in a dotted
+            edge) */}
+        <PostageStamp code={card.countryCode} doodle={sceneForPlace(card.countryCode)} className='w-20' style={{ '--turn': '-6deg' }} />
         <p className='grid min-w-0'>
           <span className='break-words font-semibold'>{titleOf(card)}</span>
           <span className={PART_NOTE}>{[card.toName ? `To ${card.toName}` : null, `sent ${sentOnWords(card.sentAt)}`].filter(Boolean).join(' · ')}</span>

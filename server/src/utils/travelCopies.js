@@ -3,6 +3,7 @@
 import { planOf } from './constants/plans.js';
 import { UK, isUkNation, placeOnMap, ukNationAt } from './ukNations.js';
 import { isUuid } from './travelValidation.js';
+import { plural } from './plural.js';
 
 // One request's choice, at most (input bounds, not a limit on what can be taken: a bigger
 // family album goes in several requests)
@@ -96,9 +97,9 @@ export function parseCopyChoice(body) {
 /** "140 photos, 2 trips and 3 moments", for the emails. */
 export function copySummary({ photos, trips, moments }) {
   const parts = [
-    photos ? `${photos} ${photos === 1 ? 'photo' : 'photos'}` : null,
-    trips ? `${trips} ${trips === 1 ? 'trip' : 'trips'}` : null,
-    moments ? `${moments} ${moments === 1 ? 'moment' : 'moments'}` : null,
+    photos ? plural(photos, 'photo') : null,
+    trips ? plural(trips, 'trip') : null,
+    moments ? plural(moments, 'moment') : null,
   ].filter(Boolean);
   if (parts.length < 2) return parts[0] ?? 'nothing';
   return `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;

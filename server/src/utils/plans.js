@@ -61,3 +61,15 @@ export function effectivePlan({ subscription = null, grants = [], now = new Date
   const best = candidates.sort((a, b) => planOf(b.plan).rank - planOf(a.plan).rank)[0];
   return best ? { ...best, grant } : { plan: 'FREE', source: PLAN_SOURCES.FREE, grant };
 }
+
+/**
+ * The plan an account's extra maps are priced at: the one it's on once its subscription's plan is
+ * `plan`, its memberships, gifts and rewards (`grants`) counted, so an extra map costs the price
+ * set for that plan however the plan came (26 Dec 2026, the user: "2.99 for economy and business
+ * and 3.99 for first class"; 31 Dec 2026, the bug hunt: a free First Class was charged Economy's,
+ * as only the plan paid through Stripe was asked).
+ */
+export function extraMapsPlan(plan, grants = [], now = new Date()) {
+  const given = effectivePlan({ grants, now }).plan;
+  return planOf(given).rank > planOf(plan).rank ? given : planOf(plan).id;
+}

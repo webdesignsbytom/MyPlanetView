@@ -6,6 +6,7 @@ import Button from '@/components/common/Button';
 import { downloadCsv } from '@/utils/admin/creatorPayouts';
 import { kindLabel, offerCountryWords, placementLabel } from '@/utils/offers/offerAdmin';
 import { clickRate, count, offersWithResults, resultsCsv, resultsCsvName, spanWords } from '@/utils/offers/offerResultsView';
+import { pluralCount } from '@/utils/functions/plural';
 
 const HEAD = 'px-3 py-2 text-right';
 const CELL = 'px-3 py-2 text-right tabular-nums';
@@ -115,7 +116,7 @@ function ResultsTables({ results }) {
           )}
           <p className='text-sm'>
             Under each ad, its views and clicks where it showed (views / clicks).
-            {quiet ? ` ${count(quiet)} ${quiet === 1 ? 'ad had' : 'ads had'} no views or clicks.` : ''}
+            {quiet ? ` ${pluralCount(quiet, 'ad')} had no views or clicks.` : ''}
           </p>
           <Button small quiet className='justify-self-start' onClick={() => downloadCsv(resultsCsv(results), resultsCsvName(results))}>
             Download every ad (CSV)

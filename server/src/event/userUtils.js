@@ -73,17 +73,6 @@ export const createUserGetAllFailedEvent = async ({ user, error }) => {
   await mk('Get All Failed', user, {}, error?.status || 500, `error=${String(error?.message || error)}`);
 };
 
-// Get by id
-export const createUserGetByIdRequestedEvent = async ({ user, target }) => {
-  await mk('Get By Id Requested', user, { target }, 200);
-};
-export const createUserGetByIdSuccessEvent = async ({ user, target }) => {
-  await mk('Get By Id Success', user, { target }, 200);
-};
-export const createUserGetByIdFailedEvent = async ({ user, target, error }) => {
-  await mk('Get By Id Failed', user, { target }, error?.status || 500, `error=${String(error?.message || error)}`);
-};
-
 // Get logged in
 export const createUserGetLoggedInRequestedEvent = async ({ user }) => {
   await mk('Get Me Requested', user, {}, 200);
@@ -229,6 +218,32 @@ export const createUserReactivateRequestedEvent = async ({ user }) => {
 };
 export const createUserReactivateSuccessEvent = async ({ user, target }) => {
   await mk('Reactivate Success', user, { target }, 200);
+};
+// A deactivated account back by its own sign-in, within its days (utils/deactivation.js)
+export const createUserReactivateBySignInEvent = async ({ userId }) => {
+  await mk('Reactivate By Sign-In Success', { id: userId }, { target: { id: userId } }, 200);
+};
+// A deactivated account's plan set to end with the time paid for, and turned back on when the
+// account came back (services/billing/deactivationRenewal.js; 1 Jan 2027)
+export const createRenewalStoppedByDeactivationEvent = async ({ userId }) => {
+  await mk('Renewal Stopped By Deactivation', null, { target: { id: userId } }, 200);
+};
+export const createRenewalResumedOnReturnEvent = async ({ userId }) => {
+  await mk('Renewal Resumed On Return', null, { target: { id: userId } }, 200);
+};
+// The daily clean-up's deletion of an account deactivated past its days, as "Delete my account"
+// deletes it (services/system/deactivatedAccounts.js)
+export const createDeactivatedAccountDeleteSuccessEvent = async ({ target }) => {
+  await mk('Deactivated Delete Success', null, {
+    target,
+    linkTarget: false,
+    metadata: { deletedUserId: target?.id ?? null, role: target?.role ?? null },
+  }, 200);
+};
+
+// An admin's reset of a lost two-step app (signs the account out everywhere)
+export const createUserTwoStepResetSuccessEvent = async ({ user, target }) => {
+  await mk('Two-Step Reset Success', user, { target, metadata: { sessionsRevoked: true } }, 200);
 };
 export const createUserReactivateFailedEvent = async ({ user, error }) => {
   await mk('Reactivate Failed', user, {}, error?.status || 500, `error=${String(error?.message || error)}`);

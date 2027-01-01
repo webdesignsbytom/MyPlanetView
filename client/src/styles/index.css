@@ -201,7 +201,7 @@
      of the login page). Fixed, the same in light and dark mode, like the poster's. The home
      page's own stylesheet (styles/home.css) and its bar (styles/siteBar.css) read these too.
      Cream on the panel is 14:1, the gold 9:1, the muted gold 5.6:1 (4.9:1 on the page). ── */
-  --atlas-night: #04295b; /* the page: a royal navy, under atlas-page's leather */
+  --atlas-night: #04295b; /* the page: a royal navy (atlas-navy) */
   --atlas-panel: #05233f; /* cards, panels, dialogs, the open menu */
   --atlas-deep: #031d37; /* the darkest end of a panel's gradient */
   --atlas-bar: #031e37; /* the top bar's gradient, from it to the deep */
@@ -696,7 +696,7 @@
   --color-map-ice-edge: var(--map-ice-edge);
   /* What's drawn straight on a site page, not on a card (17 Dec 2026, light mode and dark mode:
      atlas-page sets them): its words, headings, gold lines and quieter words. Navy and the darker
-     gold on the light mode's paper, cream and gold on the dark mode's leather */
+     gold on the light mode's paper, cream and gold on the dark mode's navy */
   --color-ground-ink: var(--ground-ink, var(--atlas-cream));
   --color-ground-title: var(--ground-title, var(--atlas-title));
   --color-ground-gold: var(--ground-gold, var(--atlas-gold));
@@ -835,6 +835,12 @@
      on as a lamp does, and the plane jolting along its bumpy path, then flying level a while */
   --animate-sign-on: sign-on 0.9s linear 0.4s both;
   --animate-turbulence: turbulence 1.8s ease-in-out infinite;
+  /* A count going up by one (RollingCount, CountUpPill; 25 Dec 2026): the pill comes in with the
+     old number, its changing digits roll up to the new one, and it fades out by 2.6 s
+     (CountUpPill's SHOWN_MS). Not motion-safe: with reduced motion both jump to their end at once
+     (the base layer's 0.01 ms), so the new number still shows, then goes */
+  --animate-count-roll: count-roll 0.55s cubic-bezier(0.3, 1.35, 0.5, 1) 0.45s both;
+  --animate-count-pill: count-pill-in 0.25s ease-out both, count-pill-out 0.4s ease-in 2.2s forwards;
 
   /* font sizes */
   --text-2xs: 0.6875rem; /* 11px: captions, chips, field hints */
@@ -1042,6 +1048,33 @@
       transform: none;
     }
   }
+
+  /* The strip holds the old figure over the new one: half its height is one figure */
+  @keyframes count-roll {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  @keyframes count-pill-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.35rem) scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes count-pill-out {
+    to {
+      opacity: 0;
+    }
+  }
 }
 
 @media print {
@@ -1178,6 +1211,13 @@ textarea:-webkit-autofill {
   svg {
     display: block;
     max-width: 100%;
+  }
+
+  /* Pictures never take a text selection's highlight (26 Dec 2026, the user's wish), on every
+     page but the map's (<html data-map-open>, hooks/useMapPageDocument.js), which keeps its own */
+  :root:not([data-map-open]) :is(img, picture, video, canvas, svg) {
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   p,
@@ -1347,11 +1387,13 @@ textarea:-webkit-autofill {
 }
 
 /* Status styling. tone-* is a status hue as ink on a 10% wash of itself, with a border
-   in the same hue. solid-* is a filled control in the hue, inked in the page ground. */
+   in the same hue. solid-* is a filled control in the hue, inked in the page ground.
+   tone-danger's border is the full red (25 Dec 2026, the user: "give them a red border"),
+   as the 35% mix read grey on the navy cards. */
 @utility tone-danger {
   color: var(--status-critical);
   background-color: color-mix(in oklab, var(--status-critical) 10%, transparent);
-  border-color: color-mix(in oklab, var(--status-critical) 35%, transparent);
+  border-color: var(--status-critical);
 }
 @utility tone-warn {
   color: var(--status-warning);
@@ -1523,19 +1565,16 @@ textarea:-webkit-autofill {
 /* ── The atlas look (the home page's style, for the site's pages; 3 Dec 2026, the login page
    first: components/site/SitePage.jsx, components/auth/BoardingPass.jsx) ── */
 
-/* A page in the atlas look: the navy as dark leather (the user's design, 3 Dec 2026),
-   cream lettering in the book serif and a pale ring for the keyboard (its round corners and
-   the rest are atlas-paperwork's, below). The leather is the user's own tile (dark-leather.png,
-   398 × 484: a dark grey grain, partly see-through, so the navy is the token's), repeated over
-   the whole page; atlas-leather alone for what shows the page through it (the boarding pass's
-   punched notches). Not on the home page, whose picture and globe cover its ground */
-@utility atlas-leather {
+/* A page in the atlas look: navy (the user's design, 3 Dec 2026), cream lettering in the book
+   serif and a pale ring for the keyboard (its round corners and the rest are atlas-paperwork's,
+   below): dark mode's page, and alone what shows the page through it (the boarding pass's
+   punched notches) */
+@utility atlas-navy {
   background-color: var(--atlas-night);
-  background-image: url('../assets/site/dark-leather.png');
 }
-/* The navy leather in both modes, with what's drawn straight on it in the leather's colours (the
+/* The navy in both modes, with what's drawn straight on it in dark mode's colours (the
    --ground-* tokens as atlas-page sets them in dark mode): the home page's top (components/home/
-   HomeHero.jsx; 24 Dec 2026, the user's pick from the hero lab, design 32) */
+   HomeHero.jsx; 24 Dec 2026, the user's pick from the hero lab) */
 @utility atlas-band {
   --ground-ink: var(--atlas-cream);
   --ground-title: var(--atlas-title);
@@ -1545,17 +1584,16 @@ textarea:-webkit-autofill {
   --ground-title-shadow: 0 2px 8px var(--atlas-shadow);
   --focus-ring: var(--ground-focus);
   background-color: var(--atlas-night);
-  background-image: url('../assets/site/dark-leather.png');
   color: var(--ground-ink);
 }
 /* Light mode and dark mode (17 Dec 2026, the user's design: "the navy version is how we will
    design pages in dark mode, and the /bucket-list normal page is how we will design light mode
    pages"; every page but the map and the home page), by the device's own setting:
    - light: the cream paper (the bucket list's), its cards navy with cream words;
-   - dark: the navy leather, its cards cream with navy words (the bucket list's navy copy).
+   - dark: the navy, its cards cream with navy words (the bucket list's navy copy).
    What's drawn straight on the page (a page's title, a hero's words, a heading between cards)
    reads the --ground-* tokens (the ground-* colour utilities): navy and the darker gold on the
-   paper, cream, the headings' gold-cream and gold on the leather. The cards' colours are the
+   paper, cream, the headings' gold-cream and gold on the navy. The cards' colours are the
    paperwork's sets (atlas-tokens-navy and atlas-tokens-cream, below). The site's bar and footer
    are navy bands in both. */
 @utility atlas-page {
@@ -1570,9 +1608,8 @@ textarea:-webkit-autofill {
   color: var(--ground-ink);
   font-family: var(--font-atlas);
   /* What shows the page through it (a boarding pass's punched notches) shows the page's ground */
-  & .atlas-leather {
+  & .atlas-navy {
     background-color: var(--atlas-ground);
-    background-image: none;
   }
   @media (prefers-color-scheme: dark) {
     --ground-ink: var(--atlas-cream);
@@ -1581,9 +1618,9 @@ textarea:-webkit-autofill {
     --ground-muted: var(--atlas-muted);
     --ground-focus: var(--atlas-focus);
     --ground-title-shadow: 0 2px 8px var(--atlas-shadow);
-    @apply atlas-leather;
-    & .atlas-leather {
-      @apply atlas-leather;
+    @apply atlas-navy;
+    & .atlas-navy {
+      @apply atlas-navy;
     }
   }
   & :where(a, button, summary):focus-visible {
@@ -1648,17 +1685,17 @@ textarea:-webkit-autofill {
    (21 Dec 2026, the user's wish: "buttons in a row or group should be uniform anywhere"; the
    photo album's "Play my world" was 15.2px beside "Slideshows" at 13.7px). With no --btn-size
    it's 1.125rem, as before */
-/* A ticked Life's One Shot's seal on its card (OneShotCard; 9 Dec 2026, the user's wish): the
-   atlas button's burgundy, gold edge and rings as a small disc, its tick the look's gold */
+/* A ticked Life's One Shot's seal on its card (OneShotCard; 9 Dec 2026, the user's wish), and a
+   ticked photo's on the bucket list and the upload preview: the atlas button's burgundy as a
+   small disc, with its one thin line of muted gold and no rings inside (25 Dec 2026, the user's
+   report: it kept the old 2px edge and copper rings the buttons lost on 21 Dec), its tick the
+   look's gold */
 @utility atlas-seal {
-  border: 2px solid var(--atlas-red-edge);
+  border: 1px solid var(--atlas-gold-muted);
   border-radius: 999px;
   background-color: var(--atlas-red);
   background-image: linear-gradient(var(--atlas-red-top), var(--atlas-red) 65%, var(--atlas-red-deep));
-  box-shadow:
-    inset 0 0 0 2px var(--atlas-ring-dark),
-    inset 0 0 0 3px var(--atlas-ring),
-    0 3px 8px var(--atlas-shadow);
+  box-shadow: 0 3px 8px var(--atlas-shadow);
   color: var(--atlas-gold-bright);
 }
 

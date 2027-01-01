@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { BOOK_EXAMPLES, bookExample } from '@/utils/scrapbook/bookExamples';
 import { SCRAPBOOK_DESIGNS } from '@/utils/scrapbook/scrapbookDesigns';
 import { postersFor } from '@/utils/map/posterData';
-import { LANDMARKS } from '@/dev/mock/data/landmarks';
+import { LANDMARKS } from '../../seedLandmarks.js';
 
 const slugify = (name) =>
   name
@@ -53,6 +53,18 @@ describe('bookExample', () => {
     expect(photos[0].avif).toMatch(/landmarkPhotos\/colosseum-640\.avif$/);
     expect(photos[0].webp).toMatch(/landmarkPhotos\/colosseum-640\.webp$/);
     expect(note).toBe(BOOK_EXAMPLES.collage.note);
+  });
+
+  // 25 Dec 2026, the user's wish: "dont the landmark stamps have a photo in the center like they
+  // do on the passport page"
+  it('gives each stamp its landmark’s photo in its middle, as the passport’s, and none to those without', () => {
+    const { page } = bookExample('collage', ROWS, PHOTOS);
+    const bySight = Object.fromEntries(page.sights.map((s) => [s.landmarkId, s.photo]));
+    expect(bySight['lm-colosseum'].thumbUrl).toMatch(/landmarkPhotos\/colosseum-640\.webp$/);
+    expect(bySight['lm-amalfi-coast'].thumbUrl).toMatch(/landmarkPhotos\/amalfi-coast-640\.webp$/);
+    expect(bySight['lm-assisi']).toBeNull();
+    // None till the photos' credits come
+    expect(bookExample('collage', ROWS, null).page.sights.every((s) => s.photo === null)).toBe(true);
   });
 
   it('leaves out landmarks not loaded yet, and photos till their credits come', () => {

@@ -11,7 +11,7 @@ import { challengeName, countWords, ordinal, resultWords, wonTitle } from '@/uti
 const METAL = { GOLD: 'gold', SILVER: 'silver', BRONZE: 'bronze' };
 
 /**
- * A finished challenge's medal, shown once as you open it (docs/JOBS.md job 23): the celebration's
+ * A finished challenge's medal, shown once as you open it (docs/history/HISTORY.md job 23): the celebration's
  * own parts (CelebrationStars, the medal on its ribbon, MedalFace), as the map's CelebrationDialog
  * draws them, since that one reads the map page's own contexts. "Share" (`onShare`) a picture of
  * it; "Carry on" closes it.

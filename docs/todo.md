@@ -1,217 +1,56 @@
 # To do
 
-Everything still to do on My Planet View, in one list. Section 1 is going live, in order: each line is one task, and a task with several steps links to the doc that has them. Only open items are here; when one is done, it comes off.
+2. Guess a visitor's currency from their country (by address), not their time zone.
+3. Build a link-in-bio address: `myplanetview.me/@name` for a map shared by link.
+6. Join the print shop to the map: the map's poster as a print, printed postcards, a photo ordered from the map. When you say.
+8. **(Claude)** After the promo photos, put the map's own country colours back: `node scripts/swap-country-colours.mjs classic` in `client/` (the site wears "promo", 05f, only for the photos; 23 Dec 2026, the user: "we dont want it on the site for real yet").
 
-Tasks marked **(Claude)** are Claude's; the rest need you (your accounts, money, a legal answer or a real phone).
+## Plans
 
-The detail docs:
-- the test site: [launch/TEST-SITE.md](launch/TEST-SITE.md);
-- the legal review: [launch/LEGAL-REVIEW.md](launch/LEGAL-REVIEW.md);
-- every launch step in full: [launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md);
-- the launch and the year after: [launch/GO-LIVE.md](launch/GO-LIVE.md);
-- the promo material: [launch/PROMO-MATERIAL.md](launch/PROMO-MATERIAL.md), and the first 30 videos: [launch/LAUNCH-VIDEOS.md](launch/LAUNCH-VIDEOS.md);
-- each job's plan and tests: [JOBS.md](JOBS.md), by job number;
-- each idea's background: [feature-plan.md](feature-plan.md), "Ideas not built yet" and "Left from features already built";
-- the guides' doubtful facts: [WAITING-ON-YOU.md](WAITING-ON-YOU.md);
-- what's been built: [HISTORY.md](HISTORY.md).
+### 2. The visitor's currency from their country (job 5)
 
-Last updated: 20 Dec 2026.
+The plans, extra maps, gifts, offers, emails and the print shop are in five currencies (19 Dec 2026; HISTORY.md job 5). Left: the visitor's country from their address, a better first guess than the time zone: Vercel's `x-vercel-ip-country`, which works since the API went onto its own domain (26 Dec 2026). EU VAT, which decides whether the euro prices include it, is a going-live step.
 
-1. Special category of seen animals? nudibranch?  
+**Tests:** an end-to-end run with the `currency` fixture set to `USD` (Pricing, the account page, the upgrade dialog and the shop in dollars), and the country guess's own tests.
 
-## 1. Going live, in order
+### 3. A link-in-bio address (job 9)
 
-### The test site, now
-1. Finish setting up the test site, then try every payment with a test card: see [launch/TEST-SITE.md](launch/TEST-SITE.md).
+- **The address:** `myplanetview.me/@name` is a map's share link under a chosen name, for Instagram and TikTok bios.
+- **The table:** `PublicHandle` (`handle` unique, `mapId`, `userId`).
+- **The rules:** 3 to 30 letters, digits, dots and underscores; reserved words refused; one per map; the map's link access must be on, or the address finds nothing; a name given up is free again after 30 days.
+- **Looking it up:** `GET /api/handles/:handle` answers as the share link does, rate limited like share codes.
+- **The page:** the shared page, with the "Make your own map" tag and its own link preview.
 
-### The domain and the name
-2. Point myplanetview.me at InMotion (bought on 20 Dec 2026; already the domain in `constants.js` and `siteConstants.js`), with `www.` redirecting to it, and upload the coming-soon page there until launch, then verify the domain in Search Console and Bing: see [../coming-soon/README.md](../coming-soon/README.md).
-3. Reserve every social handle for My Planet View, the same everywhere if possible ([launch/GO-LIVE.md](launch/GO-LIVE.md) section 1).
-4. Decide whether to register "My Planet View" as a UK trade mark (classes 42 and 9, £220): see [business/TRADE-MARK.md](business/TRADE-MARK.md).
+**Tests:** the rules as unit tests; server integration for a name taken, a reserved word, and link access off (404); end to end, set a name and open `/@name`.
 
-### Legal, rights and content
-5. Have the terms and privacy policy reviewed and the open questions answered: see [launch/LEGAL-REVIEW.md](launch/LEGAL-REVIEW.md).
-6. Decide EU VAT with an accountant: see [business/VAT.md](business/VAT.md). It also decides whether the euro prices include VAT.
-7. Get a web licence for the travel font (SF Comic Script), or choose another face ([launch/LAUNCH-CHECKLIST.md](launch/LAUNCH-CHECKLIST.md) section 1).
-8. Confirm the posters, map style pictures and logo are yours to publish.
-9. Replace the home page's AI collage (also the print shop's sample picture): give Claude the new picture (LAUNCH-CHECKLIST section 1). Then build the rest of the home page, with words under the hero saying what the site is: the h1, sections and wording agreed on 21 Dec 2026 are in [business/SELLING-POINTS.md](business/SELLING-POINTS.md) "The home page" (the footer back, light and dark modes, the screenshots from the showcase account); see also [seo/reports/2026-12-19.md](seo/reports/2026-12-19.md) section 2.1.
-10. Check the operator details the legal page prints (`constants.js`).
-11. Check every claim on the Home, About, FAQ and Pricing pages is true, each page's description says what it answers, and `links.js` has your real profile links (or none).
+### 4. Emails that keep people, and pause instead of cancel (job 13)
 
-### The database and prices in every currency
-12. Done for the test site on 19 Dec 2026 (its database's migrations, and its Stripe prices made again at today's amounts in every currency). At launch, when the live Stripe account is set up: `DOTENV_CONFIG_PATH=/c/Users/User/Documents/WorkTop/Projects/ProjectWorld/server/.env.production npm run stripe:currencies -- --create` in `server/` with the live keys in that file (`--create --check` first), then the new `STRIPE_PRICE_*` ids it prints in Vercel and that file. The production database needs nothing extra: `npx prisma migrate deploy` runs every migration.
-13. Merge the 19 Dec 2026 changes into `master` so the test site runs the code these migrations and prices are for.
+The plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md) (7 Dec 2026, the user: "we need a doc with email plan to get people to stay"): the first fortnight of a new account; the trial's emails; members' monthly note, "your map misses you" and the year's summary before a yearly renewal; leaving: a page offering a pause or yearly before the cancel, one question why, and a "come back" email 30 days after. **Pause instead of cancel is agreed** (the user, 7 Dec 2026). Its "What to build" and order are this job's. Waits on the consent question the "On this day" emails share (the legal review).
 
-### The services on the domain
-14. Cloudflare R2: two buckets of the site's own, the public one on a custom domain (LAUNCH-CHECKLIST section 2).
-15. The production database: the pooled address for the site, the direct one for updates (LAUNCH-CHECKLIST section 3).
-16. Vercel: the API on `api.myplanetview.me`, and every production key set (LAUNCH-CHECKLIST section 3).
-17. Resend: the domain verified and the sending address set (LAUNCH-CHECKLIST section 3).
-18. Stripe, live: the products and prices (founding and other currencies included), the webhook and its events, the customer portal (with cancelling turned on: the account page's Economy ticket opens Stripe's cancel page), renewal reminders, failed payments ending in a cancel (LAUNCH-CHECKLIST section 3).
-19. Cloudflare Stream: turned on, with its keys, signing key and webhook (LAUNCH-CHECKLIST section 3).
-20. Cut the client's env example files down to `VITE_API_URL`, `VITE_MEDIA_CDN` and `VITE_ANALYTICS_ID` (Claude may not edit them).
+**Tests:** client unit for the switches and the leaving page; server unit and integration for each email's "not sent if" rule and its claim, the lists' unsubscribe links, and the pause; end to end, pause instead of cancel.
 
-### Code changes once the services exist
-21. **(Claude)** The security policy narrowed to the real addresses: the API, R2, the media domain and Stream.
-22. **(Claude)** The Netlify pass-through to the API dropped, and the login cookie switched to `sameSite: 'lax'`.
-23. **(Claude)** The travel font, or its replacement, as woff2, in both places it's kept.
+### 5. Reviews on Trustpilot (job 18)
 
-### Filling production
-24. Update the database, load the countries and landmarks, then add your account and the special accounts (LAUNCH-CHECKLIST section 3).
-25. Upload the posters and photos to the public bucket (`npm run media:upload`), and set CORS on both buckets (LAUNCH-CHECKLIST section 2).
-26. Check your own admin account is verified and active, so the daily jobs' failure emails reach you.
+Decided 9 Dec 2026 (the user): "we need to be set up on trustpilot for reviews". The business profile is set up (26 Dec 2026, [business/PROFILES.md](business/PROFILES.md)).
 
-### Build and host
-27. Build the site and upload all of `client/dist/`, `.htaccess` included (LAUNCH-CHECKLIST section 4).
-28. Check every subdomain opens over https.
-29. Run `npm run check:seo -- --live https://myplanetview.me` until it passes.
-30. While the site is on Netlify: turn off Netlify's HUD script (the live site's only console error), and check with `curl -I` that an `/embed/` address allows framing (`frame-ancestors *`).
+- **Asking, the same for everyone:** every paying member is asked at the same point, never only the ones who seem happy (Trustpilot's rules; UK law, the DMCC Act 2024, bans fake reviews and undisclosed rewards, so a review never earns a free month or a discount).
+  - A month after a member's first payment, one email with a "Review us on Trustpilot" button: one of job 13's emails, with its own switch and unsubscribe link, sent once.
+  - A "Review us on Trustpilot" link on the account page for anyone signed in.
+  - Our own email with Trustpilot's plain review link, so no member's address goes to Trustpilot. If Trustpilot ever sends its own invitations, the privacy policy needs a line first.
+- **Showing them:** "What members say" takes reviews: each one chosen goes in `client/src/utils/data/membersSayData.js`, linked to the review, with Trustpilot's rating and the month it was read. A plain "Read our reviews on Trustpilot" link on the Pricing page and in the footer once there are some. No Trustpilot widget (a script from another site: the CSP, the cookie consent and ad blockers), and no review markup for search (the SEO playbook's M4).
+- **Answering:** a reply to every review, good or bad, from Trustpilot's dashboard, with its email alerts on.
+- **Analytics:** a click on the review link is counted, nothing else.
 
-### Try it for real
-31. Try everything on real phones and computers, signed out, as a new account and in portrait (LAUNCH-CHECKLIST section 5).
-32. Check one of each email arrives: verification, password reset, share invite and contact form.
-33. Upload one video by hand and tell Claude which upload address it used ([WAITING-ON-YOU.md](WAITING-ON-YOU.md) section 4); then one from an iPhone and one from an Android phone.
-34. Bring in a real Polarsteps download on `/import`.
-35. R2 for real: an upload of the wrong size is refused, deleting many files at once works, and copying travels to another map works.
-36. Run Lighthouse on mobile on each public page.
+**Tests:** client unit for the account page's link, and the Pricing page's and footer's link showing only once it's set; server unit and integration for the review email's rule (once, a month after the first payment, never when switched off or unsubscribed); end to end, the account page's link.
 
-### Payments live
-37. Swap in Stripe's live keys and do one full round live: pay, add an extra map, switch to yearly, cancel, and refund yourself.
+### 6. The print shop joined to the map (job 20)
 
-### Measurement
-38. Set up GA4 (LAUNCH-CHECKLIST section 6).
-39. Add the site to Google Search Console and Bing Webmaster Tools, with the sitemap.
-40. Once live, send every page to IndexNow once: `npm run indexnow -- --all`.
-41. Record a launch-day baseline: indexed pages, Lighthouse scores, brand searches.
+The plan is [business/PRINT-SHOP.md](business/PRINT-SHOP.md). The store on its own pages was built 11 Dec 2026 (HISTORY.md "Job 20, the print shop's own pages"; docs/API.md "The print shop"): `/shop`, a product's page, the buyer's orders and `/admin/shop`, priced from Printful's quote, paid through Stripe's Checkout. Its decisions (10 and 11 Dec 2026, the user): our own previews, only sizes the picture prints well (greyed under 100 dpi, a warning under 150), gifts sent to any address with a note, MementoAstra's Printful code, 35% left after Printful's cost and Stripe's fee with postage on top, posters, framed posters, canvases, mugs and postcards, any signed-in member with a verified email, everywhere Printful posts, no samples.
 
-### Promo material and the weeks before launch
-42. Make the promo material: see [launch/PROMO-MATERIAL.md](launch/PROMO-MATERIAL.md). In the same session, take the pictures of the site that the site itself shows (the founding members' card's is a stand-in until then): see [design/SITE-PICTURES.md](design/SITE-PICTURES.md).
-43. Make the first 30 videos: see [launch/LAUNCH-VIDEOS.md](launch/LAUNCH-VIDEOS.md).
-44. Submit to BetaList 4 to 6 weeks before launch.
-45. Contact creator wave 1, 3 to 4 weeks before launch (PROMO-MATERIAL section 8), and link each creator's own account on their code (the admin's promo codes page, "Creator's account").
-46. Once the site is live on its domain, apply to the affiliate partners and import their offers: see [business/ADS-AND-AFFILIATES.md](business/ADS-AND-AFFILIATES.md). Affiliates fill the gallery's ad space until an advertiser books it (decided 19 Dec 2026). Card views are counted and shown on the admin's Ad Analytics page.
-47. (Optional) A beta group of 50 to 100 people with First Class free, four weeks before launch (section 5, "Getting the word out").
+Left, when you say:
+- **The map's poster** (the statistics panel's "Map Poster") as a poster or framed poster. A phone's browser can't draw 70 × 50 cm at 300 dpi (an iPhone's Safari stops at about 16.7 million pixels, about 175 dpi): the server could draw the print file, or phones get fewer sizes.
+- **Printed postcards from the postcard maker:** its card (3:2) as the front, 1800 × 1200 at 300 dpi.
+- **A photo on the map ordered from the map:** the photo viewer and a country's "Print or download" opening the shop with that photo (its original on a paid plan).
+- **Jigsaws**, not among the first products; **Printful alone, or Gelato too** (for photo books later).
 
-### Launch week
-48. Post on Product Hunt, Hacker News (Show HN), r/SideProject, Indie Hackers and AlternativeTo, and the daily landmark game on r/InternetIsBeautiful ([launch/GO-LIVE.md](launch/GO-LIVE.md) section 4).
-
-### After launch, every week, month or year
-- **Every Friday:** the admin overview's sign-ups by source; make more of what works (GO-LIVE section 5).
-- **Weekly for two months:** Search Console, and a plan for the first outside links.
-- **Every month:** pay creators: `/admin/creators`, "Download what's due", pay each in dollars by PayPal or Wise, then "Mark paid" with the payment's reference. Look at any follower held for the same card as another, and pay or cancel it.
-- **Every January:** move the magnetic poles' pins to that year's positions (the admin overview reminds you).
-- **(Claude) Every month:** `npm audit` on both sides. The client's 2 moderate issues (audit 3, S1) wait on the Tailwind typography plugin, which pins `postcss-selector-parser` at 6.0.10 (fixed in 6.1.6): update the plugin once a release moves past it. Build time only, never in the site.
-
-## 2. Your decisions
-
-None of these holds the launch up: each has a default in the code.
-
-- **What an offer link tells the partner:** keep sending a planned trip's first stop and dates (as built), or send only the country.
-- **The capital cities checklist's defaults** (job 19, built 10 Dec 2026 with them): each of a country's several capitals ticked on its own, territories and the UK nations' capitals counted apart from the UN's 193, nothing in the passport, and Israel's, Palestine's and Western Sahara's capitals held back until the guides' Israel and Palestine wording is read (so the count reaches 192 of 193 at most until then). Say if any should differ.
-- **Pressing through the landmark models on a country's map:** a press on a model's see-through parts goes to the state under it (the model itself still opens its card), or every press goes through and the card opens only from the list (WAITING-ON-YOU.md section 7). Until then, the whole picture opens the model's card.
-- **Models for the 99 places with only one** ([images/src/models-hq/THIN-PLACES.md](../images/src/models-hq/THIN-PLACES.md), 24 Dec 2026): say which of the suggestions to build. (The 12 places with none, the poles, Antarctica and the 7 regions, are being built as models only, without landmark rows, as agreed on 24 Dec.)
-- **Audit 2's defaults:** a 30-day life for the "On this day" photo links, the guides' poster share pictures, the security policy's new subdomains and the rest (WAITING-ON-YOU.md section 8). Until then, as built.
-
-## 3. Your proofreading
-
-- **The next 20 country guides:** United Kingdom, Belgium, Austria, Czechia, Poland, Hungary, Denmark, Norway, Sweden, Finland, Malta, Cyprus, India, Indonesia, South Korea, China, South Africa, Kenya, Brazil and Argentina. Read them in `npm run dev` at `/countries/<name>` and say which pass. The facts worth your eye are in WAITING-ON-YOU.md section 1.
-- **The other 186 guides,** batch by batch (WAITING-ON-YOU.md section 1b), including the Israel and Palestine wording, read for neutrality.
-- **Before those 186 are published:** Claude runs the festival photo search for them (`festival-photos.mjs` hasn't been run on them yet).
-
-## 4. Build after launch, or before if there's time
-
-1. **A link-in-bio address** (job 9): `myplanetview.me/@name` for a map shared by link. Waits on the domain being live.
-2. **Emails that keep people, and pause instead of cancel** (job 13; the plan is [business/EMAIL-PLAN.md](business/EMAIL-PLAN.md)). Waits on the legal review's email questions ([launch/LEGAL-REVIEW.md](launch/LEGAL-REVIEW.md) section 2).
-3. **Reviews on Trustpilot** (job 18): a free business account for the domain, every paying member asked the same way a month after their first payment (never only the happy ones, never for a reward), a review link on the account page, and the reviews on the Pricing page through "What members say". Waits on the domain being registered.
-4. **The print shop joined to the map** (job 20; its own pages, `/shop`, were built 11 Dec 2026): the map's poster as a print, printed postcards from the postcard maker, and a photo on the map ordered from the map. When you say.
-
-## 5. Ideas not built yet
-
-None of these is agreed or scheduled.
-
-**The map's look**
-- After the promo photos, put the map's own country colours back: `node scripts/swap-country-colours.mjs classic` (in `client/`). The site wears "promo" (05f, the user's pick) only for the photos (23 Dec 2026, the user: "we dont want it on the site for real yet").
-- Quick colour options for the map's countries: Scandi soft and Sunset first, picked in one press (FEATURE-PLAN.md "Quick colour options for the map's countries"; pictures in `Design Files/MyPlanetView/Quick map colours/`).
-
-**Selling and keeping members**
-- Count who reaches a limit: the admin overview counts the free accounts that hit a plan limit, and how many then paid.
-- More of our own cards in the gallery's empty ad slots (the founding members' card is built): "No ads with Business", a gift year, the print shop or the poster.
-- Selling the gallery's ad space to anyone who pays (affiliates kept for the Travel Desk): count how often each card is seen, a report for the advertiser, a page with the prices, and an agreement ([business/ADS-AND-AFFILIATES.md](business/ADS-AND-AFFILIATES.md) section 4).
-- The Pricing page saying "Business keeps your original photos, as you took them".
-- A creator's own page: their code's sign-ups, free months, paying followers and payouts.
-- R2's cheaper Infrequent Access storage for originals, which are rarely opened.
-- An unlimited plan above First Class, or First Class with no photo cap and storage sold as an add-on.
-- Gift codes in bulk for travel agents, tour operators and wedding planners.
-- One free trial per card (Stripe's card fingerprint), if people abuse trials.
-- Flight deals for your "want to go" countries, a monthly email through a flights affiliate.
-- Reviews collected on the site, every one shown, so review markup could earn stars in search ([feature-plan.md](feature-plan.md)).
-- Sponsored challenges paid for by tourism boards.
-- A honeymoon fund on a couple's planned trip.
-
-**Sharing**
-- Share links that stop working on a date, or ask for a password.
-- A travel goals card ("My travel goals for 2027") and a countdown card ("23 days until Japan"), in the story shape too.
-- Your life in travel by age ("20 countries by 30"), as a chart and a share card.
-- A fly-through video of a trip or a year.
-- The travel videos with the turning 3D models, and music.
-- A map made as a present: children build their parents' map, then hand it over.
-
-**The map**
-- The visited-country animation on the map itself (the country filling in, its star pressed on), and one summary screen after "Where have you been?".
-- The 3D models on the world map when zoomed in really far; the hidden ones on the country maps once zoomed in far enough not to overlap; perhaps on the landmark cards and passport stamps.
-- Christmas map extras: a bow instead of the star; the poster, share card and year recap in a Christmas look; snow "pillows" on each country, if they can be made fast; other seasons later.
-- Photos on the country maps: a photo's location marks its state, and shows as a dot (editors only).
-
-**Photos, trips and keepsakes**
-- Photo albums by place inside a country, so Bali's photos aren't just Indonesia's: by state or province, by town, or the pins as albums ([feature-plan.md](feature-plan.md)).
-- A pin's visit on a trip, its photos joining the trip.
-- "How your photos are organised" in the photo album's empty state or the tips (the FAQ answer is built).
-- A photo with no position taking the country of its trip's stop that day.
-- A note when a photo's trip never went to its country, offering to add the stop.
-- A trip's photos by day, beside its moments.
-- More in the "Plan a trip" panel (a panel of its own since 15 Dec 2026, with room to spare; it asks only the name, dates and who's going, then opens the trip page): the stops added there, so a trip is planned in one place, and under each place when to go, from its country guide's best months. Your call on these or others.
-- Copy or move photos between maps you own.
-- Picking photos from a gallery for a print order, and videos as MP4 downloads if people ask.
-- Time capsules: a note sealed on the map until a date.
-- Then and now: two photos of one spot years apart, with a slider between them.
-- Write my trip's story: an AI draft from the stops, dates and moments.
-- A legacy contact, and memorial maps.
-- A calendar feed of planned trips.
-- Life's One Shots: a photo per traveller on a family's map, and the lists' share picture using your own photos.
-- The passport's travellers page: countries per traveller, and a photo uploaded just for it.
-
-**Collecting and counting**
-- National parks as a collection, the US's 63 first.
-- The Travelers' Century Club's 330 and NomadMania's regions as counts, once they say we may.
-- The bucket list's maybe ideas (feature-plan.md, "A bucket list").
-- Vs mode: a family map's travellers against each other, inviting by email, and the starter removing someone.
-- Friends challenges: inviting by email, and the starter removing someone.
-- Editors seeing who else has access to a map.
-- Child logins a parent manages, with no email address, if asked for.
-
-**Bringing travels in**
-- Import from Google Maps Timeline.
-- Switch from other map apps: Visited, Been, or a pasted list of countries.
-- The photo scan of a whole photo library, beyond job 17's folder.
-- The photo scan on phones, once we've checked what each phone's photo picker keeps of the location.
-- The photo scan suggesting trips from photos close together in time.
-- Other languages: Spanish, French, German and Dutch.
-
-**The look**
-- The "This map can't be opened" screen's look for a map not found: the lost luggage tag, to judge (a dev page for each of its three reasons: `/dev/map-error/session`, `/not-found`, `/offline`; the boarding pass and the departures board are liked; more ideas in [feature-plan.md](feature-plan.md), "Left from features already built").
-- Ivory cards on the atlas pages, or your own direction: keep the blue page and change the bar's and footer's colours.
-- An animated world map on the home page (from before the globe; you mentioned "that humming bird").
-
-**Things to sell** ([business/PRINT-SHOP.md](business/PRINT-SHOP.md))
-- Later in the print shop (job 20, after the poster, postcards and photo products): prints of the country posters, photo books (Gelato), a child's travel book, and the map on a tote bag or fridge magnet.
-- A logo shop, which needs a simple one-colour mark first.
-- Scratch-off maps with no stock: an affiliate link, a dropshipper, or our own printed poster of your map.
-
-**Getting the word out** (GO-LIVE sections 8 and 10)
-- A beta group of 50 to 100 people with First Class free, four weeks before launch. It also gives the Pricing and home pages their quotes: each one's words, first name, where they're from and plan go in `client/src/utils/data/membersSayData.js` with the day and way they said yes (the file says how). Nothing shows until there's one.
-- Instagram's "Add Yours" sticker: "How many countries have you been to?" with the story card.
-- Free printable checklists for Pinterest: every country, the US states, the World Heritage Sites.
-- A yearly travel report from all maps, with nobody named (needs a line in the privacy policy first).
-- A short email each week to travel agents and wedding planners, once bulk gift codes are built.
-- Guest spots on travel podcasts and indie-founder podcasts.
-- Seasonal pushes: Valentine's Day, Mother's and Father's Day, World Heritage Day, Black Friday.
+**Tests:** as the store's: client unit, server unit and integration (the in-memory Printful, a fake Stripe, real webhook signatures), and end to end.

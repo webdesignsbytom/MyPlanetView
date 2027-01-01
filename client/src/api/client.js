@@ -54,7 +54,7 @@ const handleError = (error) => {
   return Promise.reject(error);
 };
 
-// Single Axios instance (exported only so dev mock mode can answer its requests)
+// Single Axios instance (exported so the unit tests can answer its requests)
 const http = axios.create({
   baseURL: host,
   timeout: API_TIMEOUT,

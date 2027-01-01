@@ -1,4 +1,4 @@
-// Prices in each visitor's currency (docs/API.md "Prices in your currency"; JOBS.md job 5): gives
+// Prices in each visitor's currency (docs/API.md "Prices in your currency"; HISTORY.md job 5): gives
 // every Stripe price the site sells (the twelve STRIPE_PRICE_* keys: the plans, the founding
 // members' prices and the extra maps) the other currencies as currency options, at the amounts
 // in src/utils/constants/plans.js PRICES. Each price's own currency must be pounds, at its pounds

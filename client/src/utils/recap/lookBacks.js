@@ -5,6 +5,7 @@
 // "Your year in travel" (YearRecapDialog) for it, once a year each (the map settings
 // `newYearReviewShown` and `birthdayReviewShown`), while its switch is on (`showNewYearReview`,
 // `showBirthdayReview`). Pure.
+import { DAY_MS } from '../functions/time.js';
 
 // The birthday's look back shows on the day and the six after it, so a birthday spent away from
 // the map isn't missed
@@ -13,7 +14,6 @@ export const BIRTHDAY_DAYS = 7;
 export const LOOK_BACK_SHOWN_KEY = 'mpv:lookBackShown';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const DAY_MS = 24 * 60 * 60 * 1000;
 const pad = (n) => String(n).padStart(2, '0');
 const partsOf = (day) => day.split('-').map(Number);
 const dayNumber = (day) => {

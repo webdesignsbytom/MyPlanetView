@@ -4,18 +4,28 @@ import { prisma } from '../../prisma.js';
 import {
   findSubscription,
   findSubscriptionByCustomer,
+  linkNewSubscriptionInDB,
   linkStripeCustomer,
   saveSubscriptionState,
 } from '../../domain/billing.js';
-import { hasLiveSubscription, isDuplicateSubscription, shouldApplySubscriptionEvent, stripeIdOf, subscriptionStateFrom } from '../../utils/stripeState.js';
+import {
+  hasLiveSubscription,
+  invoicePaymentIntentIds,
+  isDuplicateSubscription,
+  isEndedStatus,
+  liveStripeSubscription,
+  shouldApplySubscriptionEvent,
+  stripeIdOf,
+  subscriptionStateFrom,
+} from '../../utils/stripeState.js';
 import { markPromoTrialUsedInDB } from '../../domain/promoCodes.js';
 import { markInviteOfferUsedInDB } from './inviteOffer.js';
 import { markDealOfferTakenInDB } from '../../domain/dealOffers.js';
 import { paymentsEnabled, priceKind, stripeClient } from './stripe.js';
-import { rewardReferrerFor } from './referrals.js';
 import { closeTrialsFromStripe, recordTrialFromStripe } from './trials.js';
 import { endSubscriptionRun, recordSubscriptionRun } from './subscriptionRuns.js';
 import { syncFoundingPlaceFromStripe } from './founding.js';
+import { refuseRepeatTrial } from './trialCards.js';
 
 /**
  * Deleting an account ends its subscription at once, before anything is deleted (auth.js
@@ -24,27 +34,71 @@ import { syncFoundingPlaceFromStripe } from './founding.js';
  * longer exists. It throws when Stripe can't be told, so the account stays (and can be
  * deleted again) rather than leaving a subscription running. A subscription Stripe doesn't
  * have (already ended, or a seeded stand-in id) counts as ended. Stripe's notice that it
- * ended then finds no account and is ignored. -> true when one was cancelled
+ * ended then finds no account and is ignored. Besides the one on the row, every live one Stripe
+ * has for the account's customer is ended too: a Checkout paid whose news hasn't arrived yet left
+ * the row without it, and so the card charged on (27 Dec 2026, an account paid for and deleted
+ * before the webhook came). -> true when one was cancelled
  */
 export async function endSubscriptionOfDeletedAccount(userId) {
   const sub = await findSubscription(userId);
-  if (!hasLiveSubscription(sub)) return false;
+  const recorded = hasLiveSubscription(sub) ? sub.stripeSubscriptionId : null;
+  if (!recorded && !sub?.stripeCustomerId) return false;
   if (!paymentsEnabled()) {
     // Only where payments were never set up (development, tests): nothing to tell
-    console.warn('[billing] payments are off: subscription not cancelled for a deleted account', sub.stripeSubscriptionId);
+    if (recorded) console.warn('[billing] payments are off: subscription not cancelled for a deleted account', recorded);
     return false;
   }
   const stripe = await stripeClient();
+  const ids = new Set(recorded ? [recorded] : []);
+  if (sub?.stripeCustomerId) {
+    try {
+      const listed = await stripe.subscriptions.list({ customer: sub.stripeCustomerId, status: 'all', limit: 10 });
+      for (const live of listed?.data ?? []) {
+        if (typeof live?.id === 'string' && !isEndedStatus(live.status)) ids.add(live.id);
+      }
+    } catch (err) {
+      // A customer Stripe doesn't have (a seeded stand-in): nothing of its to end
+      if (err?.code !== 'resource_missing') throw err;
+    }
+  }
+  let cancelled = false;
+  for (const id of ids) {
+    try {
+      await stripe.subscriptions.cancel(id);
+    } catch (err) {
+      if (err?.code === 'resource_missing') continue;
+      throw err;
+    }
+    cancelled = true;
+    // A member leaving, for the admin's numbers (docs/history/HISTORY.md job 21): Stripe's notice
+    // that it ended finds no account to write it on
+    await endSubscriptionRun(id);
+  }
+  return cancelled;
+}
+
+/**
+ * Back from Checkout (POST /billing/sync; 27 Dec 2026): the live subscription Stripe has for the
+ * account's customer, recorded at once as its webhook event would be, so whoever has just paid
+ * sees their plan without waiting for Stripe's notice (late, or, on a laptop with no way in,
+ * never). Only a live one: an ending is left to the webhook. The webhook's own event, when it
+ * comes, finds it recorded already. -> applyStripeSubscription's answer, or null (no customer,
+ * payments off, or nothing live)
+ */
+export async function syncSubscriptionFromStripe(userId) {
+  const sub = await findSubscription(userId);
+  if (!sub?.stripeCustomerId || !paymentsEnabled()) return null;
+  const stripe = await stripeClient();
+  let listed;
   try {
-    await stripe.subscriptions.cancel(sub.stripeSubscriptionId);
+    listed = await stripe.subscriptions.list({ customer: sub.stripeCustomerId, status: 'all', limit: 10 });
   } catch (err) {
-    if (err?.code === 'resource_missing') return false;
+    // A customer Stripe doesn't have (a seeded stand-in): nothing to record
+    if (err?.code === 'resource_missing') return null;
     throw err;
   }
-  // A member leaving, for the admin's numbers (docs/JOBS.md job 21): Stripe's notice that it
-  // ended finds no account to write it on
-  await endSubscriptionRun(sub.stripeSubscriptionId);
-  return true;
+  const live = liveStripeSubscription(listed?.data);
+  return live ? applyStripeSubscription(live) : null;
 }
 
 /**
@@ -62,9 +116,11 @@ export async function latestSubscription(sub) {
 
 /**
  * A second live subscription for an account that already has one (two Checkouts completed
- * at once, from two tabs or a double click, before the first one's events arrived). The
- * newer one is cancelled at once, so only one ever charges; its first payment needs
- * refunding by hand (the event says which). -> true when it was cancelled
+ * at once, from two tabs or a double click, before the first one's events arrived; Checkout
+ * itself refuses one while Stripe has a live subscription, controllers/billing.js). The newer
+ * one is cancelled at once, so only one ever charges, and its first payment is refunded in full
+ * (26 Dec 2026: no refund by hand). One not paid yet has nothing to refund: cancelling it voids
+ * its invoice. -> `{ refunded }`, how many payments were refunded
  */
 async function cancelDuplicate(sub) {
   const stripe = await stripeClient();
@@ -73,7 +129,23 @@ async function cancelDuplicate(sub) {
   } catch (err) {
     if (err?.code !== 'resource_missing') throw err;
   }
-  return true;
+  return { refunded: await refundFirstPayment(stripe, sub) };
+}
+
+/** A cancelled duplicate's paid invoice, refunded (each event about it may ask again: once). */
+async function refundFirstPayment(stripe, sub) {
+  const invoiceId = stripeIdOf(sub.latest_invoice);
+  if (!invoiceId) return 0;
+  const invoice = await stripe.invoices.retrieve(invoiceId, { expand: ['payments'] });
+  const intents = invoicePaymentIntentIds(invoice);
+  for (const paymentIntent of intents) {
+    try {
+      await stripe.refunds.create({ payment_intent: paymentIntent }, { idempotencyKey: `duplicate-refund-${paymentIntent}` });
+    } catch (err) {
+      if (err?.code !== 'charge_already_refunded') throw err;
+    }
+  }
+  return intents.length;
 }
 
 const userExists = async (userId) =>
@@ -99,9 +171,12 @@ export async function linkCheckoutSession(session) {
   // A new subscription on the row takes it from the old one's status: a "canceled" left
   // there made every event about the new one look like a late one about the old (a returning
   // subscriber paid and stayed on Economy; 19 Nov 2026, the audit)
+  // That clearing is a guarded write: the new subscription's own event may record it between the
+  // read above and now, and its status must stand (31 Dec 2026, the bug hunt)
   const replacing = Boolean(newId) && tracked?.stripeSubscriptionId !== newId;
   try {
-    await linkStripeCustomer({ userId, stripeCustomerId, stripeSubscriptionId: newId, clearStatus: replacing });
+    if (replacing) await linkNewSubscriptionInDB({ userId, stripeCustomerId, stripeSubscriptionId: newId });
+    else await linkStripeCustomer({ userId, stripeCustomerId, stripeSubscriptionId: newId });
   } catch (err) {
     // The customer or subscription is already another account's: nothing to change here
     if (err?.code === 'P2002') return null;
@@ -119,7 +194,11 @@ export async function linkCheckoutSession(session) {
  * the account's free month as used, whatever the event (once; promoTrialUsedAt).
  * A subscription in its trial records the plan as tried (recordTrialFromStripe).
  * A second live one for an account that has a live subscription already is cancelled
- * instead (`{ userId, duplicate: id }`).
+ * instead, its payment refunded (`{ userId, duplicate: id, refunded }`).
+ * A Checkout's free days on a card that had them on another account are refused (trialCards.js:
+ * one free trial per card): the subscription is ended at once, before anything is charged, and
+ * nothing else on the account changes; no plan tried, no promo month used (`{ userId,
+ * trialRefused: id, founding }`).
  * Its founding members' place follows it (founding.js syncFoundingPlaceFromStripe): held while
  * a founding price isn't paid yet, counted for good once paid, given back when it ends unpaid,
  * and its price gone for good when it ends after paying (`founding`: what changed).
@@ -132,7 +211,7 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
   if (!row) {
     const userId = sub.metadata?.userId;
     if (!(await userExists(userId))) {
-      // Its account is gone: an ending still ends its record (docs/JOBS.md job 21)
+      // Its account is gone: an ending still ends its record (docs/history/HISTORY.md job 21)
       if (deleted) await endSubscriptionRun(sub.id);
       return null;
     }
@@ -142,8 +221,17 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
     row = hasLiveSubscription(tracked) ? tracked : await linkStripeCustomer({ userId, stripeCustomerId });
   }
   if (isDuplicateSubscription(row, sub, { deleted })) {
-    await cancelDuplicate(sub);
-    return { userId: row.userId, duplicate: sub.id };
+    const { refunded } = await cancelDuplicate(sub);
+    return { userId: row.userId, duplicate: sub.id, refunded };
+  }
+  const refused = await refuseRepeatTrial(row.userId, sub, { deleted });
+  if (refused) {
+    const ended = refused.subscription;
+    const state = subscriptionStateFrom(ended, priceKind, { deleted: true });
+    if (shouldApplySubscriptionEvent(row, ended, { deleted: true })) await saveSubscriptionState(row.userId, state);
+    // A founding members' place it held is given back
+    const founding = await syncFoundingPlaceFromStripe(row.userId, ended, state, { deleted: true });
+    return { userId: row.userId, trialRefused: sub.id, founding };
   }
   if (sub.trial_end && sub.metadata?.promoCode) await markPromoTrialUsedInDB(row.userId);
   // A Checkout with the invite offer (its coupon): used, once
@@ -154,12 +242,12 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
     return null;
   }
   const state = subscriptionStateFrom(sub, priceKind, { deleted });
-  // A Checkout with a special offer (JOBS.md job 22): taken, once, on the plan it started
+  // A Checkout with a special offer (HISTORY.md job 22): taken, once, on the plan it started
   if (!deleted && sub.metadata?.deal && state.plan !== 'FREE') {
     await markDealOfferTakenInDB({ id: String(sub.metadata.deal), userId: row.userId, plan: state.plan, subscriptionRef: sub.id });
   }
   const subscription = await saveSubscriptionState(row.userId, state);
-  // Its start, first payment and end, and how a trial on it ended (docs/JOBS.md job 21: the
+  // Its start, first payment and end, and how a trial on it ended (docs/history/HISTORY.md job 21: the
   // admin overview's price numbers)
   const now = new Date();
   await recordSubscriptionRun(row.userId, sub, state, { deleted, now });
@@ -168,16 +256,7 @@ export async function applyStripeSubscription(sub, { deleted = false } = {}) {
   // "Free trials"): its plan recorded as tried, and its end for the reminders
   if (!deleted) await recordTrialFromStripe(row.userId, sub, state);
   const founding = await syncFoundingPlaceFromStripe(row.userId, sub, state, { deleted });
-  // Paying now (after a friend's free month, its first payment): the month for whoever
-  // invited them, once (docs/API.md "Give a month, get a month"). It never holds up this
-  // account's own subscription: a credit Stripe didn't take is tried again on the account's
-  // next subscription event (its reward row waits with no `appliedAt`)
-  if (subscription?.status === 'active') {
-    try {
-      await rewardReferrerFor(row.userId);
-    } catch (err) {
-      console.error('[billing] referral reward failed (tried again on the next event):', err?.message);
-    }
-  }
+  // The month for whoever invited this account waits out its first payment's 14 days, so a
+  // refund earns nothing (28 Dec 2026): the daily job gives it (referrals.js giveDueReferralRewards)
   return { userId: row.userId, subscription, founding };
 }

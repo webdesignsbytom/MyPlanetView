@@ -9,7 +9,7 @@ import { formatVideoLength } from '@/utils/photos/videoLength';
 // and marks for a photo hidden from viewers and a landmark suggestion still waiting
 // for a yes. A video (First Class) has a play mark and its length ("1:30"); the tile's
 // own label says "Video, 1 minute 30 seconds" (photoLabel), so the marks are hidden from
-// screen readers. A video Cloudflare is still converting has no thumbnail yet: a film card
+// screen readers. A video Mux is still converting has no thumbnail yet: a film card
 // says "Preparing…" (or "Couldn't prepare" when it failed), as its label does. The
 // thumbnail can't be dragged out of the page as an image.
 const VIDEO_STATE_MARKS = { PROCESSING: 'Preparing…', FAILED: 'Couldn’t prepare' };

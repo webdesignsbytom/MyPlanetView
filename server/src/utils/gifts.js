@@ -45,8 +45,12 @@ export function parseGiftOrder(body) {
   return { plan: input.plan, toName: clean(input.toName, GIFT_TO_NAME_MAX), message: clean(input.message, GIFT_MESSAGE_MAX) };
 }
 
-/** Where a gift stands: UNPAID (Checkout not finished), READY, REDEEMED or REFUNDED. */
-export const giftStatus = (gift) => (gift.refundedAt ? 'REFUNDED' : gift.redeemedAt ? 'REDEEMED' : gift.paidAt ? 'READY' : 'UNPAID');
+/**
+ * Where a gift stands: UNPAID (Checkout not finished), PENDING (paid by a bank debit, its money
+ * still on its way: docs/API.md "Late payments"), READY, REDEEMED or REFUNDED.
+ */
+export const giftStatus = (gift) =>
+  gift.refundedAt ? 'REFUNDED' : gift.redeemedAt ? 'REDEEMED' : gift.paidAt ? 'READY' : gift.paymentPendingAt ? 'PENDING' : 'UNPAID';
 
 /**
  * Whether the account can't use this gift because it already pays for that plan or a better

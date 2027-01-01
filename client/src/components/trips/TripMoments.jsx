@@ -42,6 +42,8 @@ function TripMoments({ trip, canEdit, shareCode = null, onTripChange, onPhotosUp
       <MomentList
         list={list}
         canEdit={canEdit && !shareCode}
+        // A bucket list tick is the map owner's alone to change (trip roles never reach OWNER)
+        canEditTicks={trip.role === 'OWNER'}
         // The days are h3 under the card's h2, the moments under them h4
         headingLevel={byDay ? 4 : 3}
         groupMoments={byDay ? (moments) => tripMomentDays(trip, moments) : null}

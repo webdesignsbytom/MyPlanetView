@@ -162,7 +162,7 @@ vi.mock('@/components/map/lazyMapPanels', () => {
     'BadgesGoalsPanel', 'CelebrationDialog', 'OneShotsPanel', 'CountryListPanel', 'CountryMapView', 'CountryPanel', 'ExtraMapDialog', 'ShareCardDialog', 'MapPosterDialog',
     'QuickFillDialog', 'YearRecapDialog', 'MapSwitcher', 'MapTipsDialog', 'PhotoUploadPanel', 'PhotoViewer', 'SettingsPanel',
     'ShareDialog', 'Slideshow', 'StatsPanel', 'TimelinePanel', 'TripsPanel', 'WhereNextPanel', 'UnplacedPhotosPanel', 'MapPhotosPanel', 'PinPanel', 'StringsPanel',
-    'FeedbackPanel', 'ChristmasInviteDialog', 'ShortcutsDialog', 'GoToCountryDialog', 'WelcomeDialog',
+    'FeedbackPanel', 'ChristmasInviteDialog', 'ShortcutsDialog', 'GoToCountryDialog', 'WelcomeDialog', 'BucketListPanel',
   ];
   return { ...Object.fromEntries(names.map((name) => [name, stub(name)])), preloadTool: vi.fn(), preloadWhenIdle: vi.fn(() => () => {}) };
 });
@@ -720,6 +720,22 @@ describe('MapExperience', () => {
       }
     });
 
+    // 1 Jan 2027, the user's decision: the bucket list, and its ticks among a country's moments,
+    // are changed by the map's owner alone; its co-owners and editors read them
+    it('lets only the map’s owner change the bucket list and its ticks', async () => {
+      const toggle = (tool) => act(() => toolbar.props.onToggle(tool));
+      for (const [role, owns] of [['OWNER', true], ['CO_OWNER', false], ['EDITOR', false]]) {
+        const page = open({ role });
+        toggle('bucket');
+        await waitFor(() => expect(panelProps.BucketListPanel).toBeTruthy());
+        expect(panelProps.BucketListPanel.canEdit).toBe(owns);
+        page.click('pick France');
+        expect(panelProps.CountryPanel.canEditTicks).toBe(owns);
+        page.unmount();
+        for (const key of Object.keys(panelProps)) delete panelProps[key];
+      }
+    });
+
     // 24 Nov 2026, the user's wish: "Americans in miles always", and a choice; 25 Nov 2026: the UK too
     it('gives its panels miles for a map whose home is in the United States or the UK, unless the viewer chose', () => {
       const home = (code) => ({ ...MAP, stats: { ...MAP.stats, homeCountryCode: code } });
@@ -859,6 +875,17 @@ describe('MapExperience', () => {
       expect(panel('SettingsPanel')).toBeNull();
       expect(panel('ShareDialog')).not.toBeNull();
       expect(q('nav').getAttribute('data-open-panel')).toBe('share');
+    });
+
+    // 29 Dec 2026, the user's wish: the album fills a phone's screen, as a country's panel does
+    it('opens the photo album edge to edge on phones, the other panels with room round them', () => {
+      const { click, q } = open();
+      click('tool photos');
+      expect(q('[data-map-panels]').getAttribute('class').split(' ')).toContain('inset-0');
+      click('tool settings');
+      const classes = q('[data-map-panels]').getAttribute('class').split(' ');
+      expect(classes).toContain('inset-3');
+      expect(classes).not.toContain('inset-0');
     });
 
     // 24 Nov 2026, the user's wish: "Play my world" is in the photo album, not a stamp of its own

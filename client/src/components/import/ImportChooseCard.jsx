@@ -7,8 +7,7 @@ import FormField from '@/components/ui/FormField';
 import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 // Utils
 import { formatDayRange } from '@/utils/functions/dates';
-
-const count = (n, one, many = `${one}s`) => `${Number(n).toLocaleString('en-GB')} ${n === 1 ? one : many}`;
+import { pluralCount } from '@/utils/functions/plural';
 
 // Importing from Polarsteps, step 2: the map to bring them to (one you own or edit), which
 // trips, and whether their photos and each step's story come too. Says what can't come
@@ -51,9 +50,9 @@ function ImportChooseCard({ trips, chosen, onToggle, onAll, mapId, mapOptions, o
                   <span className='grid'>
                     <span className='font-medium'>{trip.title}</span>
                     <span className='text-sm opacity-80'>
-                      {trip.startDate ? formatDayRange(trip.startDate, trip.endDate) : 'No dates'} · {count(trip.countries.length, 'country', 'countries')} ·{' '}
-                      {count(trip.photos, 'photo')}
-                      {trip.stories ? ` · ${count(trip.stories, 'story', 'stories')}` : ''}
+                      {trip.startDate ? formatDayRange(trip.startDate, trip.endDate) : 'No dates'} · {pluralCount(trip.countries.length, 'country', 'countries')} ·{' '}
+                      {pluralCount(trip.photos, 'photo')}
+                      {trip.stories ? ` · ${pluralCount(trip.stories, 'story', 'stories')}` : ''}
                     </span>
                   </span>
                 }
@@ -64,12 +63,12 @@ function ImportChooseCard({ trips, chosen, onToggle, onAll, mapId, mapOptions, o
       </fieldset>
 
       <div className='grid gap-2'>
-        <CheckboxInput id={`${uid}-photos`} checked={withPhotos} onChange={(e) => onPhotos(e.target.checked)} label={`Their photos (${count(photos, 'photo')})`} />
+        <CheckboxInput id={`${uid}-photos`} checked={withPhotos} onChange={(e) => onPhotos(e.target.checked)} label={`Their photos (${pluralCount(photos, 'photo')})`} />
         <CheckboxInput
           id={`${uid}-stories`}
           checked={withStories}
           onChange={(e) => onStories(e.target.checked)}
-          label={`Each step’s story, as a moment on the map (${count(stories, 'story', 'stories')})`}
+          label={`Each step’s story, as a moment on the map (${pluralCount(stories, 'story', 'stories')})`}
         />
       </div>
 
@@ -80,8 +79,8 @@ function ImportChooseCard({ trips, chosen, onToggle, onAll, mapId, mapOptions, o
             left out and counted.
           </p>
         ) : null}
-        {videos ? <p>{count(videos, 'video')} can’t come: videos are added on the map itself.</p> : null}
-        {unreadable ? <p>{count(unreadable, 'HEIC photo')} can’t come: save them as JPEGs first.</p> : null}
+        {videos ? <p>{pluralCount(videos, 'video')} can’t come: videos are added on the map itself.</p> : null}
+        {unreadable ? <p>{pluralCount(unreadable, 'HEIC photo')} can’t come: save them as JPEGs first.</p> : null}
         <p>Keep this page open while it runs: a few hundred photos take a while. Run it again any time: nothing is brought twice.</p>
       </div>
 
@@ -89,7 +88,7 @@ function ImportChooseCard({ trips, chosen, onToggle, onAll, mapId, mapOptions, o
         <p className='text-sm'>Verify your email address to import. The link is in the email we sent you.</p>
       ) : (
         <Button disabled={!picked.length || !mapId} onClick={onStart}>
-          Bring {count(picked.length, 'trip')} to the map
+          Bring {pluralCount(picked.length, 'trip')} to the map
         </Button>
       )}
     </PaperCard>

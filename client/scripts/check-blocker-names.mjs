@@ -23,7 +23,7 @@ const CLIENT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = path.resolve(CLIENT, '..');
 const DEV = 'http://localhost:5173';
 const SITE = 'https://myplanetview.me';
-const MEDIA = 'https://pub-media.r2.dev';
+const MEDIA = 'https://media.myplanetview.me';
 
 const args = process.argv.slice(2);
 const distAt = args.indexOf('--dist');

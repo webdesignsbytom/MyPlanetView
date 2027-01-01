@@ -19,7 +19,7 @@ M['copperV'] = material('cupolaCopper', '#5b8a74', 0.5, vary='#669580', vary_sca
 M['platz'] = masonry('stephansplatz', '#c9c2b6', '#a8a195', scale=240, rough=0.8, vary='#bfb8ab')
 
 S = 0.021               # metres to the tile's units
-Z0 = G + 0.004
+Z0 = G + 0.0015         # the square's top a hair over the turf's, so the rim it lifts over the edge stays the wood's height
 
 
 def chevron_roof():

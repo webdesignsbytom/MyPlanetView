@@ -209,7 +209,7 @@ describe('the service’s items', () => {
   });
 });
 
-describe('a challenges won badge’s story (docs/JOBS.md job 23)', () => {
+describe('a challenges won badge’s story (docs/history/HISTORY.md job 23)', () => {
   const wins = challengeWinItems([
     { title: 'Summer', measure: 'COUNTRIES', endedOn: new Date('2025-09-07T00:00:00Z'), memberCount: 3 },
     { title: 'Ever', measure: 'LANDMARKS', endedOn: new Date('2026-12-20T00:00:00Z'), memberCount: 2 },

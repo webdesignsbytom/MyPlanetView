@@ -17,7 +17,10 @@ import {
 } from '../utils/responses/responses.js';
 // Constants
 import { ROLES } from '../utils/constants/userConstants.js';
+import { ADMIN_RATE_LIMIT } from '../utils/constants/rateLimitConstants.js';
 import { normalizeRole } from '../utils/userPermissions.js';
+import { passedSecondStep } from '../utils/twoFactor.js';
+import { createDbRateLimiter, keyByUserId } from './dbRateLimit.js';
 
 const reject = (res, errorEvent) => {
   logEvent(createGenericErrorEvent(errorEvent));
@@ -104,6 +107,22 @@ export const requireVerifiedEmailForAccountUploads = (req, res, next) => {
   return requireVerifiedEmail(req, res, next);
 };
 
+// Staff need two-step sign-in for the admin pages (31 Dec 2026, the user's yes to the audit's
+// SEC-3): an account with it on, in a session a code opened (utils/twoFactor.js). Off under test
+// unless STAFF_TWO_STEP_IN_TESTS=true, as the rate limits are, so the tests' staff accounts
+// needn't set an app up; tests/integration/twoFactor.test.js turns it on.
+export const staffTwoStepOff = () =>
+  process.env.NODE_ENV === 'test' && process.env.STAFF_TWO_STEP_IN_TESTS !== 'true';
+
+/** Why a staff request is refused for want of two-step sign-in, or null. */
+export const staffTwoStepRefusal = (user, session) => {
+  if (staffTwoStepOff() || passedSecondStep(user, session)) return null;
+  return user?.twoFactorEnabled === true ? EVENT_MESSAGES.staffTwoStepThisSignIn : EVENT_MESSAGES.staffTwoStepNeeded;
+};
+
+// Every admin and developer route, per signed-in user, in one count (rateLimitConstants.js)
+const adminLimiter = createDbRateLimiter({ ...ADMIN_RATE_LIMIT, keyFor: keyByUserId });
+
 // Admin role
 export async function validateAdminRole(req, res, next) {
   if (!req.user) {
@@ -116,7 +135,10 @@ export async function validateAdminRole(req, res, next) {
     return reject(res, new NoPermissionEvent(req.user, DOMAINS.auth, EVENT_MESSAGES.adminRoleRequired));
   }
 
-  return next();
+  const twoStep = staffTwoStepRefusal(req.user, req.session?.session);
+  if (twoStep) return reject(res, new NoPermissionEvent(req.user, DOMAINS.auth, twoStep));
+
+  return adminLimiter(req, res, next);
 }
 
 // Developer role
@@ -131,5 +153,8 @@ export async function validateDeveloperRole(req, res, next) {
     return reject(res, new NoPermissionEvent(req.user, DOMAINS.auth, EVENT_MESSAGES.developerRoleRequired));
   }
 
-  return next();
+  const twoStep = staffTwoStepRefusal(req.user, req.session?.session);
+  if (twoStep) return reject(res, new NoPermissionEvent(req.user, DOMAINS.auth, twoStep));
+
+  return adminLimiter(req, res, next);
 }

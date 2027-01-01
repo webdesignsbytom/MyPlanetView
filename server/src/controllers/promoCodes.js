@@ -17,6 +17,10 @@ import {
   updatePromoCodeInDB,
 } from '../domain/promoCodes.js';
 import { badRequest, conflict, handler, notFound } from './helpers/travel.js';
+import { namesAnyField } from '../utils/changeBody.js';
+
+// Every field this change reads: a change naming none of them is refused (utils/changeBody.js)
+const PROMO_CODE_CHANGE_FIELDS = ['code', 'label', 'maxUses', 'endsAt', 'freePlan', 'creatorEmail', 'active'];
 
 const D = DOMAINS.billing;
 
@@ -89,6 +93,7 @@ export const updatePromoCodeHandler = handler(D, 'Update promo code', async (req
   const existing = isUuid(req.params.promoCodeId) ? await findPromoCodeById(req.params.promoCodeId) : null;
   // A member's own invite code isn't the admins' to change
   if (!existing || existing.ownerId) return notFound(req, res, D, EVENT_MESSAGES.promoCodeNotFound);
+  if (!namesAnyField(req.body, PROMO_CODE_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
   const parsed = parsePromoCodeInput(req.body, { existing });
   if (!parsed.ok) return badRequest(req, res, D, EVENT_MESSAGES[parsed.message]);
   const resolved = await withCreator(parsed.data);

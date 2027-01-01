@@ -10,7 +10,7 @@ import usePromoCodeCheck from '@/hooks/usePromoCodeCheck';
 import { forgetMapLists } from '@/utils/map/mapListCache';
 import { PASSWORD_RULE } from '@/utils/regex/regex';
 import { PROMO_CODE_INVALID, promoOfferText } from '@/utils/plans/promoCodes';
-import { WELCOME_PAGE_URL, mapPath, tripPath } from '@/utils/constants/routes';
+import { PRIVACY_POLICIES_PAGE_URL, WELCOME_PLAN_PAGE_URL, mapPath, tripPath } from '@/utils/constants/routes';
 import { OFFER_EMAILS_SIGN_UP_LABEL } from '@/utils/account/offerEmails';
 
 const navigateToPage = vi.hoisted(() => vi.fn());
@@ -66,6 +66,17 @@ describe('RegisterForm', { timeout: 20000 }, () => {
     expect(field('country').value).toBe('United Kingdom');
   });
 
+  // 26 Dec 2026, the user's wish: the privacy notice where the details are asked for
+  it('links the privacy policy in a line under the button, as a notice, with no box to tick', () => {
+    open();
+    const line = document.querySelector('[data-sign-up-privacy]');
+    expect(line.textContent).toBe('Our privacy policy says how we look after your details.');
+    expect(line.querySelector('a').getAttribute('href')).toBe(PRIVACY_POLICIES_PAGE_URL);
+    expect(line.querySelector('input')).toBeNull();
+    const button = screen.getByLabelText('Register your account');
+    expect(button.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('refuses a weak password with the one wording of the rule, sending nothing', async () => {
     const { field, register } = open();
     fill(field, { password: 'short' });
@@ -91,7 +102,7 @@ describe('RegisterForm', { timeout: 20000 }, () => {
     expect(register).not.toHaveBeenCalled();
   });
 
-  it('signs up and goes on to set up the map', async () => {
+  it('signs up and goes on to pick a plan, before setting up the map', async () => {
     const { field, register } = open();
     fill(field);
     await submit();
@@ -105,8 +116,23 @@ describe('RegisterForm', { timeout: 20000 }, () => {
       promoCode: '',
       offerEmails: false,
       inviteToken: '',
+      tripOfferToken: '',
     });
-    expect(navigateToPage).toHaveBeenCalledWith(WELCOME_PAGE_URL);
+    expect(navigateToPage).toHaveBeenCalledWith(WELCOME_PLAN_PAGE_URL);
+  });
+
+  it('carries a plan picked on the Pricing page on to the plan page, and nothing else', async () => {
+    const { field } = open({ entry: '/sign-up?plan=first-class' });
+    fill(field);
+    await submit();
+    expect(navigateToPage).toHaveBeenCalledWith('/welcome/plan?plan=first-class');
+  });
+
+  it('drops a ?plan= that isn’t a paid plan', async () => {
+    const { field } = open({ entry: '/sign-up?plan=gold' });
+    fill(field);
+    await submit();
+    expect(navigateToPage).toHaveBeenCalledWith(WELCOME_PLAN_PAGE_URL);
   });
 
   it('has the special offers box unticked and optional, and sends a tick', async () => {
@@ -132,18 +158,29 @@ describe('RegisterForm', { timeout: 20000 }, () => {
     expect(register).toHaveBeenCalledWith(expect.objectContaining({ offerEmails: false }));
   });
 
-  it('goes back where a guarded page sent them from', async () => {
-    const register = vi.fn().mockResolvedValue({ ok: true });
+  const openFrom = (from, search = '') =>
     render(
-      <AuthContext.Provider value={{ register }}>
-        <MemoryRouter initialEntries={[{ pathname: '/sign-up', state: { from: '/gifts' } }]}>
+      <AuthContext.Provider value={{ register: vi.fn().mockResolvedValue({ ok: true }) }}>
+        <MemoryRouter initialEntries={[{ pathname: '/sign-up', search, state: { from } }]}>
           <RegisterForm />
         </MemoryRouter>
       </AuthContext.Provider>,
     );
+
+  it('goes back to a page it came for', async () => {
+    openFrom('/gifts');
     fill((id) => document.getElementById(id));
     await submit();
     expect(navigateToPage).toHaveBeenCalledWith('/gifts');
+  });
+
+  // 25 Dec 2026: "My Map" signed out, the login page, then "Sign up now!" brings the map's address
+  // along; a new account has no map yet, so the plan page and the map's setup come first
+  it('sent from the site’s own pages by the sign-in guard, goes on to pick a plan first', async () => {
+    openFrom('/map', '?plan=business');
+    fill((id) => document.getElementById(id));
+    await submit();
+    expect(navigateToPage).toHaveBeenCalledWith('/welcome/plan?plan=business');
   });
 
   it('shows the server’s refusal and stays', async () => {
@@ -244,6 +281,37 @@ describe('RegisterForm', { timeout: 20000 }, () => {
       fireEvent.click(document.getElementById('termsChecked'));
       await submit();
       expect(navigateToPage).toHaveBeenCalledWith(tripPath('t1'), { joinedByInvite: true });
+    });
+  });
+
+  // A sent trip's link (docs/API.md "Sending a trip"): its address kept, its token sent (which
+  // verifies the address), then back to the trip's page to save it
+  describe('from a sent trip', () => {
+    const openSent = () => {
+      const register = vi.fn().mockResolvedValue({ ok: true });
+      render(
+        <AuthContext.Provider value={{ register }}>
+          <MemoryRouter initialEntries={[{ pathname: '/sign-up', state: { from: '/sent-trip/tok-9', tripOffer: { token: 'tok-9', email: 'kit@example.com', name: 'Kit' } } }]}>
+            <RegisterForm />
+          </MemoryRouter>
+        </AuthContext.Provider>,
+      );
+      return register;
+    };
+
+    it('keeps the address, sends the token and comes back to the trip', async () => {
+      const register = openSent();
+      const email = document.getElementById('email');
+      expect(email.value).toBe('kit@example.com');
+      expect(email.readOnly).toBe(true);
+      expect(document.getElementById('email-hint').textContent).toBe('The address the trip was sent to.');
+      expect(document.getElementById('username').value).toBe('Kit');
+      fireEvent.change(document.getElementById('password'), { target: { name: 'password', value: GOOD } });
+      fireEvent.change(document.getElementById('confirmPassword'), { target: { name: 'confirmPassword', value: GOOD } });
+      fireEvent.click(document.getElementById('termsChecked'));
+      await submit();
+      expect(register.mock.calls[0][0]).toMatchObject({ email: 'kit@example.com', inviteToken: '', tripOfferToken: 'tok-9' });
+      expect(navigateToPage).toHaveBeenCalledWith('/sent-trip/tok-9');
     });
   });
 });

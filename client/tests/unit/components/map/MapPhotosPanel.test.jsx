@@ -137,6 +137,8 @@ describe('MapPhotosPanel: its header', () => {
     expect(container.querySelector('[data-stub-actions]').getAttribute('data-small')).toBe('true');
     expect(container.querySelector('[data-stub-search]').getAttribute('data-stub-search')).toBe('Search…');
     expect(screen.getByRole('heading', { name: 'Photo album' }).className).toContain('phone:text-xl');
+    // The whole screen, square-cornered (29 Dec 2026, the user's wish)
+    expect(container.querySelector('[data-map-panel]').className.split(' ')).toContain('phone:rounded-none');
   });
 
   it('plays the whole map and offers slideshows to its editors, once there are photos; an editor adds photos', () => {

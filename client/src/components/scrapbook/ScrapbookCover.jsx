@@ -7,6 +7,7 @@ import Postmark from './art/Postmark';
 import { countryName } from '@/utils/map/countries';
 import { modelForLandmark } from '@/utils/map/celebrationModels';
 import { modelPictures } from '@/utils/scrapbook/modelPictures';
+import { sceneForPlace } from '@/utils/scrapbook/stampScenes';
 import { stampDate } from '@/utils/passport/passportBook';
 
 // The models stuck on the cover: the first sights seen with one
@@ -47,7 +48,9 @@ function ScrapbookCover({ headingId, subtitle, seen = [], landmarkById, children
 
         <div className='scrap-cover-words'>
           <p className='scrap-cover-ribbon' aria-hidden='true'>
-            Travel memories
+            <span className='scrap-cover-ribbon-tail' data-end='start' />
+            <span className='scrap-cover-ribbon-tail' data-end='end' />
+            <span className='scrap-cover-ribbon-band'>Travel memories</span>
           </p>
           {React.createElement(titleAs, { id: headingId, className: 'scrap-cover-title' }, 'Scrapbook')}
           {subtitle ? <p className='scrap-cover-subtitle'>{subtitle}</p> : null}
@@ -57,7 +60,9 @@ function ScrapbookCover({ headingId, subtitle, seen = [], landmarkById, children
         <div className='scrap-cover-art' aria-hidden='true'>
           {first ? (
             <span className='scrap-cover-stamps'>
-              <PostageStamp code={first.countryCode} place={countryName(first.countryCode)} className='scrap-cover-postage' loading='eager' />
+              {/* A decorative stamp, its scene and shade picked for the country (25 Dec 2026, the user:
+                  "replace any stamps on the site with these") */}
+              <PostageStamp code={first.countryCode} doodle={sceneForPlace(first.countryCode)} place={countryName(first.countryCode)} className='scrap-cover-postage' />
               <Postmark place={countryName(first.countryCode)} day={stampDate(first.stampedOn)} className='scrap-cover-postmark' />
             </span>
           ) : null}

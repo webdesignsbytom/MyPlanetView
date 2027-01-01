@@ -94,7 +94,7 @@ function referrerSource(referrer, origin) {
 }
 
 /**
- * How a visit that starts on this page found us, in this order (docs/JOBS.md job 3): a share
+ * How a visit that starts on this page found us, in this order (docs/history/HISTORY.md job 3): a share
  * page's kind, else the address's `utm_source`, else the referring site, else `direct`.
  * `{ pathname, search, referrer, origin }`: the page's address and `document.referrer`.
  */

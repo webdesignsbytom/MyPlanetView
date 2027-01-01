@@ -98,7 +98,11 @@ function slideRow(kind, recap) {
  * Under md, the list goes under the photo. The map's name has no quotes here (the user's word).
  */
 function RecapCover({ recap, map, occasion = null, slides = [], onGo, onPlay = null, headingRef }) {
-  const coming = slides.map((kind, index) => ({ kind, index })).slice(1);
+  // Our advert isn't one of the year's slides to list
+  const coming = slides
+    .map((kind, index) => ({ kind, index }))
+    .slice(1)
+    .filter(({ kind }) => kind !== 'advert');
   const photo = recap.highlights?.[0] ?? null;
   const birthday = occasion?.kind === 'birthday' ? occasion : null;
   const inSlides = coming.length ? `, in ${SLIDE_WORDS[coming.length - 1] ?? count(coming.length)} ${word(coming.length, 'slide', 'slides')}` : '';

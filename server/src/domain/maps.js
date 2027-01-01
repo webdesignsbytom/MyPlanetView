@@ -5,6 +5,7 @@ import { UK, UK_NATION_CODES } from '../utils/ukNations.js';
 import { REGION_CODES } from '../utils/regionPlaces.js';
 import { canEdit } from '../utils/access.js';
 import { countPerParent, countPhotosPer } from './counts.js';
+import { toDateOnly } from '../utils/dates.js';
 
 // Maps, travellers, visits, map members
 
@@ -14,6 +15,14 @@ import { countPerParent, countPhotosPer } from './counts.js';
  * all at once ("not found", as a deleted map was)
  */
 export const LIVE_MAP = Object.freeze({ deletedAt: null });
+
+/**
+ * A map whose links open for anyone (its share link, embed, slideshows and games): not in the
+ * bin, and its owner's account not deactivated. Deactivating an account closes its maps'
+ * links until it's reactivated, the people on them keeping their own access (the user's
+ * choice, 1 Jan 2027).
+ */
+export const MAP_LINKS_OPEN = Object.freeze({ ...LIVE_MAP, owner: Object.freeze({ isActive: true }) });
 
 // Enough to decide the caller's role
 const MAP_ACCESS_SELECT = {
@@ -34,18 +43,20 @@ const MAP_ACCESS_SELECT = {
  * `userId: undefined` means no filter, and an anonymous caller would get the first
  * member's role. -> `{ ...map, members: [] | [{ role }] }`, or null
  */
-async function findMapWithMembership(mapWhere, userId) {
+async function findMapWithMembership(mapWhere, userId, { linkCheck = false } = {}) {
   const live = { ...mapWhere, ...LIVE_MAP };
-  const [map, member] = await Promise.all([
+  const [map, member, open] = await Promise.all([
     prisma.travelMap.findUnique({ where: live, select: MAP_ACCESS_SELECT }),
     userId ? prisma.mapMember.findFirst({ where: { userId, map: live }, select: { role: true } }) : null,
+    // By its link: whether that opens for anyone (MAP_LINKS_OPEN) -> `linksOpen`
+    linkCheck ? prisma.travelMap.count({ where: { ...mapWhere, ...MAP_LINKS_OPEN } }) : null,
   ]);
-  return map && { ...map, members: member ? [member] : [] };
+  return map && { ...map, members: member ? [member] : [], ...(linkCheck ? { linksOpen: open > 0 } : {}) };
 }
 
 export const findMapAccess = (mapId, userId) => findMapWithMembership({ id: mapId }, userId);
 
-export const findMapAccessByShareCode = (shareCode, userId) => findMapWithMembership({ shareCode }, userId);
+export const findMapAccessByShareCode = (shareCode, userId) => findMapWithMembership({ shareCode }, userId, { linkCheck: true });
 
 const mapSummarySelect = {
   id: true,
@@ -91,8 +102,8 @@ async function withMapCounts(maps, includeHidden) {
     countPhotosPer('mapId', ids, includeHidden),
     countPerParent('trip', 'mapId', ids),
     // Group trips added to these maps count too (their photos don't: they stay on the
-    // organiser's map)
-    countPerParent('tripMap', 'mapId', ids),
+    // organiser's map), but not one whose own map is in the bin: it's off these maps too
+    countPerParent('tripMap', 'mapId', ids, { trip: { map: LIVE_MAP } }),
   ]);
   return maps.map((m) => ({
     ...m,
@@ -402,7 +413,7 @@ export const markPhotoPlaceInDB = async (tx, mapId, place, day) => {
 export const setFirstVisitsIfEarlierInDB = (mapId, firstVisits, db = prisma) => {
   if (!firstVisits.size) return 0;
   const codes = [...firstVisits.keys()];
-  const days = [...firstVisits.values()].map((day) => day.toISOString().slice(0, 10));
+  const days = [...firstVisits.values()].map((day) => toDateOnly(day));
   // updatedAt as Prisma writes it: UTC, without a zone
   return db.$executeRaw`
     UPDATE "country_visit" AS v
@@ -581,7 +592,8 @@ export const findOwnedMapsWithMembers = (userId, { binned = false } = {}) =>
 /**
  * Make `toUserId` a map's owner, in one transaction: their member row goes, the map
  * stops being anyone's default (the new owner has their own), `graceUntil` is set (or
- * cleared), and with `keepOldOwnerAsEditor` the old owner becomes an EDITOR member.
+ * cleared), the old owner's choice to keep it on their plan (`upgradedAt`) goes, and with
+ * `keepOldOwnerAsEditor` the old owner becomes an EDITOR member.
  * -> `{ fromUserId, wasDefault }`, or null when the map doesn't exist
  */
 export const transferMapInDB = ({ mapId, toUserId, keepOldOwnerAsEditor = false, graceUntil = null }) =>
@@ -590,10 +602,13 @@ export const transferMapInDB = ({ mapId, toUserId, keepOldOwnerAsEditor = false,
     if (!map) return null;
     const before = await tx.mapMember.findUnique({ where: { mapId_userId: { mapId, userId: toUserId } }, select: { role: true } });
     await tx.mapMember.deleteMany({ where: { mapId, userId: toUserId } });
-    // isDefault and defaultForOwnerId change together (the travel_map_default_owner CHECK)
+    // isDefault and defaultForOwnerId change together (the travel_map_default_owner CHECK).
+    // The old owner's "on my plan" choice isn't the new owner's: kept, the map would jump
+    // ahead of the new owner's own maps once its grace is over (utils/mapSlots.js; the bug
+    // hunt, 1 Jan 2027)
     await tx.travelMap.update({
       where: { id: mapId },
-      data: { ownerId: toUserId, isDefault: false, defaultForOwnerId: null, graceUntil },
+      data: { ownerId: toUserId, isDefault: false, defaultForOwnerId: null, graceUntil, ...(map.ownerId !== toUserId ? { upgradedAt: null } : {}) },
     });
     if (keepOldOwnerAsEditor && map.ownerId !== toUserId) {
       // Handed to a co-owner, the two swap places when the old owner is one of the travellers
@@ -605,6 +620,9 @@ export const transferMapInDB = ({ mapId, toUserId, keepOldOwnerAsEditor = false,
         create: { mapId, userId: map.ownerId, role },
         update: { role },
       });
+      // Kept on as an editor, their traveller has no login again (only co-owners are travellers),
+      // so it can have a co-owner (the bug hunt, 1 Jan 2027)
+      if (role === 'EDITOR') await tx.traveller.updateMany({ where: { mapId, userId: map.ownerId }, data: { userId: null } });
     } else if (map.ownerId !== toUserId) {
       // Gone from the map: their traveller stays, with no login
       await tx.traveller.updateMany({ where: { mapId, userId: map.ownerId }, data: { userId: null } });

@@ -1,8 +1,7 @@
 // The site's chores that come round with the calendar and nothing else would remind anyone of
 // (26 Nov 2026, the user's wish: "can we notify the admins somehow?"): shown on the admin
 // overview while due (utils/adminViews.js), and emailed to the admins once a year by the nightly
-// job (services/system/reminders.js). Pure, so tested on its own (tests/reminders.test.js); the
-// mock's copy is client/src/utils/admin/reminders.js, compared by a test.
+// job (services/system/reminders.js). Pure, so tested on its own (tests/reminders.test.js).
 import { MAGNETIC_POLES_YEAR } from './specialPlaces.js';
 
 // Each reminder's audit-log action once emailed (one a year)

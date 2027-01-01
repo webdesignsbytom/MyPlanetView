@@ -39,7 +39,7 @@ export const PLANS = Object.freeze({
 });
 
 // ── Prices, in each currency ─────────────────────────────────────────────────
-// (docs/API.md "Prices in your currency"; JOBS.md job 5, built 19 Dec 2026.) Our own round
+// (docs/API.md "Prices in your currency"; HISTORY.md job 5, built 19 Dec 2026.) Our own round
 // prices in five currencies, never a conversion (7 Dec 2026, the user), the amounts approved
 // on 19 Dec 2026; the extra maps' the same day ("use whatever conversion"). Each in its
 // currency's smallest unit (pence, cents). Stripe holds the same amounts as each Price's
@@ -61,32 +61,34 @@ const amounts = (MONTH, YEAR) => Object.freeze({ MONTH, YEAR });
 // `plans`: Business and First Class (15 Dec 2026, the user: £5.99 and £7.99 a month, a year
 // about four months free). `founding`: the founding members' price, a quarter off each to the
 // penny below (docs/API.md "Founding members' price"). `extraMap`: each map beyond the
-// included one, `standard` on Economy and Business, `premium` on First Class (it keeps videos).
+// included one, `standard` on Economy and Business, `premium` on First Class (it keeps videos;
+// 26 Dec 2026, the user: "2.99 for economy and business and 3.99 for first class", a year ten
+// months, each other currency one step down the same way).
 export const PRICES = Object.freeze({
   GBP: Object.freeze({
     plans: Object.freeze({ REGULAR: amounts(599, 4799), PREMIUM: amounts(799, 6399) }),
     founding: Object.freeze({ REGULAR: amounts(449, 3599), PREMIUM: amounts(599, 4799) }),
-    extraMap: Object.freeze({ standard: amounts(399, 3900), premium: amounts(599, 5900) }),
+    extraMap: Object.freeze({ standard: amounts(299, 2900), premium: amounts(399, 3900) }),
   }),
   USD: Object.freeze({
     plans: Object.freeze({ REGULAR: amounts(799, 5999), PREMIUM: amounts(999, 7999) }),
     founding: Object.freeze({ REGULAR: amounts(599, 4499), PREMIUM: amounts(749, 5999) }),
-    extraMap: Object.freeze({ standard: amounts(499, 4900), premium: amounts(799, 7900) }),
+    extraMap: Object.freeze({ standard: amounts(399, 3900), premium: amounts(499, 4900) }),
   }),
   EUR: Object.freeze({
     plans: Object.freeze({ REGULAR: amounts(699, 5499), PREMIUM: amounts(899, 7499) }),
     founding: Object.freeze({ REGULAR: amounts(524, 4124), PREMIUM: amounts(674, 5624) }),
-    extraMap: Object.freeze({ standard: amounts(499, 4900), premium: amounts(699, 6900) }),
+    extraMap: Object.freeze({ standard: amounts(399, 3900), premium: amounts(499, 4900) }),
   }),
   CAD: Object.freeze({
     plans: Object.freeze({ REGULAR: amounts(999, 7999), PREMIUM: amounts(1399, 10999) }),
     founding: Object.freeze({ REGULAR: amounts(749, 5999), PREMIUM: amounts(1049, 8249) }),
-    extraMap: Object.freeze({ standard: amounts(699, 6900), premium: amounts(999, 9900) }),
+    extraMap: Object.freeze({ standard: amounts(599, 5900), premium: amounts(699, 6900) }),
   }),
   AUD: Object.freeze({
     plans: Object.freeze({ REGULAR: amounts(1199, 8999), PREMIUM: amounts(1599, 11999) }),
     founding: Object.freeze({ REGULAR: amounts(899, 6749), PREMIUM: amounts(1199, 8999) }),
-    extraMap: Object.freeze({ standard: amounts(799, 7900), premium: amounts(1199, 11900) }),
+    extraMap: Object.freeze({ standard: amounts(699, 6900), premium: amounts(799, 7900) }),
   }),
 });
 
@@ -123,20 +125,24 @@ export const extraMapPrice = (planId, interval, currency) =>
   isBillingInterval(interval) ? pricesIn(currency).extraMap[planOf(planId).id === 'PREMIUM' ? 'premium' : 'standard'][interval] : null;
 
 /**
- * An amount in a currency's smallest unit as people read it: "£3.99", "$49", "€6.99", "C$9.99",
- * "A$11.99"; whole amounts without pence.
+ * An amount in a currency's smallest unit as people read it, the same on every page and email:
+ * "£3.99", "$49.00", "€1,299.00", "C$9.99", "A$11.99" (26 Dec 2026, the user's wish: "use £12.00
+ * everywhere"; whole amounts had no pence). The client's copy is client/src/utils/constants/plans.js.
  */
 export function formatPrice(amount, currency) {
   const code = currencyOf(currency) ?? DEFAULT_CURRENCY;
-  const whole = amount / 100;
-  return `${CURRENCY_SYMBOLS[code]}${Number.isInteger(whole) ? whole : whole.toFixed(2)}`;
+  const value = (Number(amount) || 0) / 100;
+  const number = Math.abs(value).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${value < 0 ? '-' : ''}${CURRENCY_SYMBOLS[code]}${number}`;
 }
 
-// Maps every account owns without paying (19 Nov 2026, the user's wish: 3 free maps): the
-// main one on the account's plan, and FREE_ECONOMY_MAPS more on Economy's limits. Each extra
-// map paid for is one more on the plan (upgrading one of those, or a 4th map and on)
-export const INCLUDED_MAPS = 1;
+// Maps every account owns without paying (19 Nov 2026, the user's wish: 3 free maps), all on
+// the account's plan (25 Dec 2026, the user's wish: Business and First Class cover all three;
+// it was the main map only, the other two on Economy). Each extra map paid for, a 4th and on,
+// is one more on the plan, at its plan's extra-map price. None are on Economy now: the
+// ECONOMY tier (utils/mapSlots.js) is left for FREE_ECONOMY_MAPS 0 and never comes up.
 export const FREE_MAPS = 3;
+export const INCLUDED_MAPS = FREE_MAPS;
 export const FREE_ECONOMY_MAPS = FREE_MAPS - INCLUDED_MAPS;
 // On every plan: editors on a map (EDITOR members plus pending EDITOR invites; 5 since 19 Nov
 // 2026, was 10; co-owners are counted apart: utils/planLimits.js checkCoOwnerCap), and
@@ -175,7 +181,7 @@ export const planView = (planId) => {
 /** The highest plan: nothing to upgrade to. */
 export const isTopPlan = (planId) => planOf(planId).rank === Math.max(...Object.values(PLANS).map((p) => p.rank));
 
-/** "An extra map costs £3.99 a month or £39 a year." on this plan, in `currency`. */
+/** "An extra map costs £2.99 a month or £29.00 a year." on this plan, in `currency`. */
 export const extraMapPriceText = (planId, currency) =>
   `An extra map costs ${formatPrice(extraMapPrice(planId, 'MONTH', currency), currency)} a month or ${formatPrice(extraMapPrice(planId, 'YEAR', currency), currency)} a year.`;
 

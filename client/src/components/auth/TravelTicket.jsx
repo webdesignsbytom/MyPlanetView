@@ -11,7 +11,8 @@ import { useAtlasLook } from '@/components/site/siteLook';
  * header (kicker, the page's h1 in the travel face, a From → To route), the form on
  * cream paper (it follows light and dark mode), and a perforated stub with a stamp.
  * The edge is the shared `ticket-edge` (thin brown border, dashed printed line inside).
- * `widthClassName` caps its width (the sign-in pages' default); pass '' to fill.
+ * `widthClassName` caps its width (the sign-in pages' default); pass '' to fill. `stub={false}`
+ * leaves the stub off (the plan page after sign-up, 25 Dec 2026).
  * On a page in the atlas look (SitePage) it's the atlas look's pass, BoardingPass.
  */
 function TravelTicket(props) {
@@ -31,8 +32,9 @@ function PosterTicket({
   widthClassName = 'lg:max-w-2xl',
   children,
 }) {
+  const withStub = stub !== false;
   return (
-    <article className={`ticket-edge grid w-full overflow-hidden ${widthClassName} rounded-lg bg-paper-cream text-poster-ink sm:grid-cols-[minmax(0,1fr)_9rem]`}>
+    <article className={`ticket-edge grid w-full overflow-hidden ${widthClassName} rounded-lg bg-paper-cream text-poster-ink ${withStub ? 'sm:grid-cols-[minmax(0,1fr)_9rem]' : ''}`}>
       <div className='grid min-w-0'>
         <header className='paper-aged grid gap-2 border-b-2 border-dashed border-poster-brown px-7 pb-5 pt-6'>
           <p className='grid font-travel text-sm uppercase tracking-xl text-poster-brown'>
@@ -57,7 +59,7 @@ function PosterTicket({
         </header>
         <div className='grid bg-paper-cream px-7 pb-7 pt-6 text-colour4'>{children}</div>
       </div>
-      <TicketStub lines={stub} {...(stamp ? { stamp } : {})} />
+      {withStub ? <TicketStub lines={stub} {...(stamp ? { stamp } : {})} /> : null}
     </article>
   );
 }

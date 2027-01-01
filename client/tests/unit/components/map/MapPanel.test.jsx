@@ -180,6 +180,14 @@ describe('MapPanel: tall', () => {
 
   // 19 Dec 2026, the user's wishes: "Your maps" and Feedback "can just be the height it needs to
   // be and centered" on a phone too
+  it('with phoneFull has square corners on a phone, the whole screen there; without, its round ones', () => {
+    const { unmount } = render(<MapPanel title='Photo album' phoneFull onClose={() => {}} />);
+    expect(document.querySelector('[data-map-panel]').className.split(' ')).toContain('phone:rounded-none');
+    unmount();
+    render(<MapPanel title='Settings' onClose={() => {}} />);
+    expect(document.querySelector('[data-map-panel]').className).not.toContain('rounded-none');
+  });
+
   it('with fit is as tall as its content on a phone too, in the middle of the screen', () => {
     render(<MapPanel title='Your maps' fit onClose={() => {}} />);
     const classes = document.querySelector('[data-map-panel]').className.split(' ');

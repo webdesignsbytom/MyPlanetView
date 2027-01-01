@@ -1,8 +1,9 @@
 // The rate limits, counted in Postgres, with the limiters turned on for this file
 // only (they're off under test otherwise): better-auth's own, the contact form,
-// generic uploads, share-code lookups, map creation, postcards, and the counter itself.
+// generic uploads, share-code lookups, map creation, postcards, offer counts, and the counter itself.
 // Each run uses its own made-up client addresses (X-Forwarded-For, which Vercel
 // sets and `trust proxy` 1 reads), so runs don't share counts.
+import crypto from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 
@@ -12,6 +13,7 @@ process.env.RATE_LIMITS_IN_TESTS = 'true';
 const { ORIGIN, PASSWORD, cleanUp, data, givePlan, prisma, testEmail, trackUser } = await import('./helpers.js');
 const { default: app } = await import('../../src/server.js');
 const { rateLimitShared } = await import('../../src/middleware/dbRateLimit.js');
+const { signInLimitKey } = await import('../../src/services/system/signInLimit.js');
 const { generateShareCode } = await import('../../src/utils/shareCodes.js');
 
 // Per-run addresses: IPv4 in 10.a.b.0/24, IPv6 in 2001:db8:<a>:<b>::/64 and its neighbour
@@ -39,7 +41,7 @@ const usedKey = (key) => {
 async function signUpFrom(ip, label) {
   const email = testEmail(label);
   const agent = request.agent(app).set('Origin', ORIGIN).set('X-Forwarded-For', ip);
-  const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label });
+  const res = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name: label });
   if (res.status !== 200) throw new Error(`Sign-up failed (${res.status}): ${JSON.stringify(res.body)}`);
   // Verified, as adding content (new maps) needs it
   const user = await prisma.user.update({ where: { email }, data: { emailVerified: true } });
@@ -90,6 +92,53 @@ describe("better-auth's limiter", () => {
     });
     // The next /64 is someone else
     expect((await attempt(ipv6(1, b + 1))).status).toBe(401);
+  });
+});
+
+// 31 Dec 2026, the user's yes to the audit's SEC-1: better-auth counts per IP, so this counts per
+// account, from any IP (services/system/signInLimit.js)
+describe('the per-account sign-in limit', () => {
+  // Each try from its own address, so better-auth's 3 per 10 s per IP never answers first
+  let host = 100;
+  const signInFrom = (email, password) =>
+    from(ipv4(host++)).post('/api/auth/sign-in/email').send({ email, password });
+
+  it('refuses the 11th sign-in for one address in 15 minutes from any IP, right password or not', async () => {
+    const { email } = await signUpFrom(ipv4(99), 'Guarded');
+    const key = usedKey(signInLimitKey(email));
+
+    for (let i = 0; i < 10; i++) expect((await signInFrom(email, 'Wrong-Password-1')).status).toBe(401);
+    const paused = await signInFrom(email.toUpperCase(), PASSWORD);
+    expect(paused.status).toBe(429);
+    expect(paused.body.message).toBe("Too many sign-in tries for this account, so it's paused for up to 15 minutes. Please try again later.");
+    expect(Number(paused.headers['retry-after'])).toBeGreaterThan(0);
+    expect(Number(paused.headers['retry-after'])).toBeLessThanOrEqual(15 * 60);
+    expect(paused.headers['set-cookie']).toBeUndefined();
+    expect((await signInFrom(email, 'Wrong-Password-1')).status).toBe(429);
+
+    // Counted under the address's reference, never the address
+    const row = await prisma.rateLimit.findUnique({ where: { key } });
+    expect(row.count).toBeGreaterThanOrEqual(11);
+    expect(await prisma.rateLimit.count({ where: { key: { contains: email.split('@')[0] } } })).toBe(0);
+
+    // Another account isn't held up
+    const other = await signUpFrom(ipv4(98), 'Unguarded');
+    usedKey(signInLimitKey(other.email));
+    expect((await signInFrom(other.email, PASSWORD)).status).toBe(200);
+  });
+
+  it('clears the count when a sign-in opens a session, so only tries since then add up', async () => {
+    const { email } = await signUpFrom(ipv4(97), 'Forgetful');
+    const key = usedKey(signInLimitKey(email));
+
+    for (let i = 0; i < 9; i++) expect((await signInFrom(email, 'Wrong-Password-1')).status).toBe(401);
+    expect((await prisma.rateLimit.findUnique({ where: { key } })).count).toBe(9);
+    expect((await signInFrom(email, PASSWORD)).status).toBe(200);
+    expect(await prisma.rateLimit.findUnique({ where: { key } })).toBeNull();
+
+    // Ten more wrong ones before it pauses again
+    for (let i = 0; i < 10; i++) expect((await signInFrom(email, 'Wrong-Password-1')).status).toBe(401);
+    expect((await signInFrom(email, PASSWORD)).status).toBe(429);
   });
 });
 
@@ -215,6 +264,57 @@ describe('postcards', () => {
   });
 });
 
+// 26 Dec 2026, the test audit: what one address can add to an offer's tallies. Both caps are
+// counted in the database whether or not the limiters are on (src/controllers/offers.js).
+describe('offer counts', () => {
+  const BROWSER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  let offer;
+  const report = (ip, seen) => from(ip).post('/api/offers/seen').set('User-Agent', BROWSER).send({ seen });
+  const total = (rows) => rows.reduce((sum, row) => sum + row.count, 0);
+  const viewsOf = async () => total(await prisma.offerViewDaily.findMany({ where: { offerId: offer.id } }));
+  const clicksOf = async () => total(await prisma.offerClickDaily.findMany({ where: { offerId: offer.id } }));
+
+  beforeAll(async () => {
+    offer = await prisma.affiliateOffer.create({
+      data: { key: `it-offer-limits-${a}-${b}-${Math.random().toString(36).slice(2, 8)}`, partner: 'Example', kind: 'TOUR', title: 'Limits', url: 'https://example.com/tours', placements: ['GALLERY'] },
+    });
+  });
+  afterAll(() => prisma.affiliateOffer.deleteMany({ where: { id: offer.id } }));
+
+  it('counts 1,000 views from one address in 15 minutes, each report costing every view in it', async () => {
+    const ip = ipv4(70);
+    // A card counts 20 times a report at most: 50 such reports are the 1,000
+    for (let i = 0; i < 50; i++) expect((await report(ip, [{ offerId: offer.id, placement: 'GALLERY', count: 20 }])).status).toBe(204);
+    expect(await viewsOf()).toBe(1000);
+    // Past it the answer is the same, and nothing is counted
+    expect((await report(ip, [{ offerId: offer.id, placement: 'GALLERY' }])).status).toBe(204);
+    expect(await viewsOf()).toBe(1000);
+    // Another address has its own
+    expect((await report(ipv4(71), [{ offerId: offer.id, placement: 'GALLERY', count: 3 }])).status).toBe(204);
+    expect(await viewsOf()).toBe(1003);
+  });
+
+  it('charges a report padded with offers that don’t exist, before looking them up', async () => {
+    const ip = ipv4(72);
+    const padding = Array.from({ length: 50 }, () => ({ offerId: crypto.randomUUID(), placement: 'GALLERY', count: 20 }));
+    expect((await report(ip, padding)).status).toBe(204);
+    const before = await viewsOf();
+    expect((await report(ip, [{ offerId: offer.id, placement: 'GALLERY' }])).status).toBe(204);
+    expect(await viewsOf()).toBe(before);
+  });
+
+  it('counts 60 clicks from one address in 15 minutes, and still sends every click on', async () => {
+    const ip = ipv4(73);
+    const click = () => from(ip).get(`/go/${offer.id}?p=GALLERY`).set('User-Agent', BROWSER).redirects(0);
+    for (let i = 0; i < 60; i++) expect((await click()).status).toBe(302);
+    expect(await clicksOf()).toBe(60);
+    const past = await click();
+    expect(past.status).toBe(302);
+    expect(past.headers.location).toMatch(/^https:\/\/example\.com\/tours/);
+    expect(await clicksOf()).toBe(60);
+  });
+});
+
 describe('the counter', () => {
   const key = (label) => usedKey(`it-counter:${a}.${b}:${label}:${Math.random().toString(36).slice(2)}`);
 
@@ -237,6 +337,15 @@ describe('the counter', () => {
     const results = await Promise.all(Array.from({ length: 10 }, () => rateLimitShared({ key: k, windowMs: 60_000, max: 5 })));
     expect(results.filter((r) => r.ok)).toHaveLength(5);
     expect((await prisma.rateLimit.findUnique({ where: { key: k } })).count).toBe(10);
+  });
+
+  it('takes a cost: one call can use up more than one', async () => {
+    const k = key('cost');
+    expect(await rateLimitShared({ key: k, windowMs: 60_000, max: 10, cost: 6 })).toMatchObject({ ok: true, remaining: 4 });
+    expect(await rateLimitShared({ key: k, windowMs: 60_000, max: 10, cost: 5 })).toMatchObject({ ok: false, remaining: 0 });
+    // A refused call counts too, as every call does
+    expect((await prisma.rateLimit.findUnique({ where: { key: k } })).count).toBe(11);
+    expect((await rateLimitShared({ key: k, windowMs: 60_000, max: 10 })).ok).toBe(false);
   });
 
   it('starts exactly one new window when requests arrive together after one has passed', async () => {

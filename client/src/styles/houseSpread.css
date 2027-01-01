@@ -1,0 +1,147 @@
+/* The photo spread adverts (components/plans/HouseSpreadFill.jsx; 31 Dec 2026, the user: "this
+   screenshot i took looks amazing and would be a better ad", of the home page's top): the home
+   page's navy (atlas-band) with its faint world across it, the words on the left as the home
+   page's, the photo spread on the right. */
+
+/* The faint world (styles/home.css .home-world, the same pictures) across the advert from its top,
+   as the home page's: the whole width of a wide one, more than twice an upright one's, centred */
+.house-spread .hs-ground {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  width: 100%;
+  translate: -50% 0;
+  aspect-ratio: 2000 / 840;
+  pointer-events: none;
+  mask-position: top center;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+.house-spread[data-fill-layout='column'] .hs-ground {
+  width: 220%;
+}
+.house-spread .hs-ground-land {
+  mask-image: url('../assets/home/world-land.svg');
+  background-color: var(--atlas-deep);
+  opacity: 0.4;
+}
+.house-spread .hs-ground-visit {
+  opacity: 0.45;
+}
+.house-spread .hs-ground-visit-1 {
+  mask-image: url('../assets/home/world-visit-1.svg');
+  background-color: var(--map-visit-1);
+}
+.house-spread .hs-ground-visit-2 {
+  mask-image: url('../assets/home/world-visit-2.svg');
+  background-color: var(--map-visit-2);
+}
+.house-spread .hs-ground-visit-3 {
+  mask-image: url('../assets/home/world-visit-3.svg');
+  background-color: var(--map-visit-3);
+}
+.house-spread .hs-ground-visit-4 {
+  mask-image: url('../assets/home/world-visit-4.svg');
+  background-color: var(--map-visit-4);
+}
+.house-spread .hs-ground-visit-5 {
+  mask-image: url('../assets/home/world-visit-5.svg');
+  background-color: var(--map-visit-5);
+}
+.house-spread .hs-ground-visit-7 {
+  mask-image: url('../assets/home/world-visit-7.svg');
+  background-color: var(--map-visit-7);
+}
+.house-spread .hs-ground-edges {
+  mask-image: url('../assets/home/world-edges.svg');
+  background-color: var(--ground-ink);
+  opacity: 0.25;
+}
+
+/* The prints' white edge, the home page's 14 pixels on its 640-pixel spread, to the spread's size
+   (--hs-edge), its scallops with it; whatever the screen */
+.house-spread .deckle-print.hs-print.hs-print {
+  --bump: calc(var(--hs-edge) * 1.15);
+  --bump-depth: calc(var(--hs-edge) * 0.28);
+  padding: var(--hs-edge);
+}
+
+/* The words, the home page's top's, to the advert's size (--fill-s) */
+.house-spread .hs-pad {
+  padding: calc(var(--fill-s) * 1.5rem) calc(var(--fill-s) * 2rem);
+}
+.house-spread[data-fill-layout='slim'] .hs-pad {
+  padding: calc(var(--fill-s) * 0.4rem) calc(var(--fill-s) * 1rem);
+}
+.house-spread [data-fill-kicker] {
+  color: var(--ground-muted);
+  font-size: max(0.625rem, calc(var(--fill-s) * 0.875rem));
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+.house-spread .hs-rule {
+  height: 2px;
+  background-color: var(--ground-gold);
+}
+.house-spread [data-fill-hook] {
+  color: var(--ground-title);
+  font-size: max(1.125rem, calc(var(--fill-s) * 2.5rem));
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  line-height: 1.02;
+  text-transform: uppercase;
+}
+.house-spread[data-fill-layout='slim'] [data-fill-hook] {
+  font-size: max(0.9375rem, calc(var(--fill-s) * 1.5rem));
+}
+.house-spread .hs-swash {
+  width: calc(var(--fill-s) * 13rem);
+  height: calc(var(--fill-s) * 0.9rem);
+  color: var(--ground-gold);
+}
+.house-spread [data-fill-info] {
+  color: var(--ground-ink);
+  font-size: max(0.875rem, calc(var(--fill-s) * 1.2rem));
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* The tickets: the home page's slim navy ones */
+.house-spread .hs-ticket {
+  grid-template-columns: calc(var(--fill-s) * 5rem) minmax(0, 1fr);
+  min-height: calc(var(--fill-s) * 3.25rem);
+}
+.house-spread .hs-ticket-stub {
+  font-size: max(0.75rem, calc(var(--fill-s) * 1rem));
+}
+.house-spread .hs-ticket-line {
+  font-size: max(0.8125rem, calc(var(--fill-s) * 1rem));
+}
+.house-spread .hs-ticket-small {
+  font-size: max(0.5625rem, calc(var(--fill-s) * 0.6875rem));
+}
+.house-spread .hs-notch {
+  position: absolute;
+  left: calc(var(--fill-s) * 5rem - var(--fill-s) * 0.5rem - 1px);
+  width: calc(var(--fill-s) * 1rem);
+  height: calc(var(--fill-s) * 1rem);
+  border-radius: 9999px;
+  border: 1px solid var(--atlas-gold-muted);
+  background-color: var(--atlas-night);
+}
+
+/* The button, scaled as the other filled adverts' */
+.house-spread [data-fill-cta] {
+  --btn-size: max(0.875rem, calc(var(--fill-s) * 1.0625rem));
+  --btn-leading: max(1.25rem, calc(var(--fill-s) * 1.4rem));
+  --btn-pad-x: max(1rem, calc(var(--fill-s) * 1.75rem));
+  --btn-pad-y: max(0.4rem, calc(var(--fill-s) * 0.55rem));
+}
+.house-spread[data-fill-tight] .hs-pad {
+  padding-inline: max(0.5rem, calc(var(--fill-s) * 0.75rem));
+}
+.house-spread[data-fill-tight] [data-fill-cta] {
+  --btn-size: 0.8125rem;
+  --btn-pad-x: 0.625rem;
+  gap: 0.25rem;
+}

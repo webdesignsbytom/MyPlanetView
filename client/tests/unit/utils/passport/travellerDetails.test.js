@@ -9,12 +9,9 @@ import {
   SIGNATURE_HEIGHT,
   SIGNATURE_MAX_LENGTH,
   SIGNATURE_WIDTH,
-  checkPortraitPicture,
   dragFocus,
   fullName,
   machineLine,
-  parsePortrait,
-  parseSignature,
   passportNumber,
   portraitStyle,
   strokesToPath,
@@ -22,50 +19,15 @@ import {
 } from '@/utils/passport/travellerDetails';
 import * as server from '../../../../../server/src/utils/travellerPassport.js';
 
-const PHOTO = '0f0e8a8e-5a1b-4c3d-9e7f-1234567890ab';
-
 describe('the server’s rules, copied', () => {
   it('has the same limits', () => {
     expect([SIGNATURE_WIDTH, SIGNATURE_HEIGHT, SIGNATURE_MAX_LENGTH]).toEqual([server.SIGNATURE_WIDTH, server.SIGNATURE_HEIGHT, server.SIGNATURE_MAX_LENGTH]);
     expect([PORTRAIT_ZOOM_MIN, PORTRAIT_ZOOM_MAX]).toEqual([server.PORTRAIT_ZOOM_MIN, server.PORTRAIT_ZOOM_MAX]);
   });
 
-  it('has the same limits for an uploaded photo, and reads its presign alike (11 Dec 2026)', () => {
+  it('has the same limits for an uploaded photo (11 Dec 2026)', () => {
     expect(PORTRAIT_PICTURE_TYPES).toEqual(server.PORTRAIT_PICTURE_TYPES);
     expect(PORTRAIT_PICTURE_MAX_BYTES).toBe(server.PORTRAIT_PICTURE_MAX_BYTES);
-    const files = [
-      { contentType: 'image/webp', bytes: 1000 },
-      { contentType: 'image/heic', bytes: 1000 },
-      { contentType: 'image/jpeg', bytes: 0 },
-      { contentType: 'image/png', bytes: PORTRAIT_PICTURE_MAX_BYTES + 1 },
-    ];
-    for (const file of files) expect(checkPortraitPicture(file), JSON.stringify(file)).toBe(server.checkPortraitPicture(file));
-  });
-
-  it('reads the same photos and signatures alike', () => {
-    const key = 'myplanetview/portraits/m/face-abc.webp';
-    const portraits = [
-      null,
-      undefined,
-      'x',
-      { photoId: PHOTO },
-      { photoId: PHOTO, focusX: 0.123456, focusY: 0, zoom: 3.9999 },
-      { photoId: PHOTO, zoom: 5 },
-      { photoId: 'photo-eiffel' },
-      { key, focusX: 0.25 },
-      { key: '' },
-      { current: true, zoom: 2 },
-      { current: false },
-      { photoId: PHOTO, key },
-      {},
-    ];
-    for (const input of portraits) expect(parsePortrait(input), JSON.stringify(input)).toEqual(server.parsePortrait(input));
-    const signatures = [null, '', 'M1 1L2 2', 'M10 50 L 20.25 40.04 L30,45', 'L1 1', 'M1 1', 'M1 1L301 1', 'M1 1Q2 2 3 3', 7];
-    for (const input of signatures) expect(parseSignature(input), String(input)).toEqual(server.parseSignature(input));
-  });
-
-  it('lets the mock check its seed photos’ names as ids', () => {
-    expect(parsePortrait({ photoId: 'photo-eiffel' }, { isId: () => true })).toEqual({ value: { photoId: 'photo-eiffel', focusX: 0.5, focusY: 0.5, zoom: 1 } });
   });
 
   it('starts travelling on the first trip that isn’t planned', () => {

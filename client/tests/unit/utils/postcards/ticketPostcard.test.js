@@ -6,6 +6,7 @@ import { drawTicketBack, drawTicketFront, ticketLookOf } from '@/utils/postcards
 import { POSTCARD_TICKET_STYLES, isTicketStyle } from '@/utils/postcards/postcardRules';
 import { TICKET_PARTS } from '@/utils/shareCard/ticketCards';
 import { DISPLAY_BUSINESS_URL } from '@/utils/constants/constants';
+import { postcardStamp } from '@/utils/postcards/postcardStamp';
 import { FakePath2D, fakeContext, textsDrawn } from '../shareCard/fakeCanvas';
 
 const img = (w, h, name) => ({ naturalWidth: w, naturalHeight: h, name });
@@ -17,10 +18,10 @@ const ART = {
   cover: { url: '/c.webp', isPoster: false },
   poster: { url: '/p.webp', ratio: 2 / 3 },
   outline: OUTLINE,
-  stampModel: { id: 'eiffel-tower', url: '/m.webp', aspect: 0.6 },
+  postage: postcardStamp('FR'),
   credit: 'Photo: A. B., CC BY-SA 4.0',
 };
-const IMAGES = { cover: img(1200, 800, 'cover'), poster: img(800, 1200, 'poster'), stampModel: img(192, 320, 'model') };
+const IMAGES = { cover: img(1200, 800, 'cover'), postage: img(520, 600, 'scene') };
 const CARD = { kind: 'LANDMARK', countryCode: 'FR', style: 'ticket-navy', message: 'Bonjour Gran!', toName: 'Gran', fromName: 'Charlie', sentAt: '2026-11-26T10:00:00.000Z' };
 
 // Every canvas made while drawing (the sides', the stamp's sheet), in order
@@ -70,7 +71,9 @@ describe('the ticket styles', () => {
     expect(textsDrawn(frontCtx)).toEqual(expect.arrayContaining(['GREETINGS FROM', 'France', 'Eiffel Tower', '26 NOV 2026', DISPLAY_BUSINESS_URL.toUpperCase()]));
     expect(textsDrawn(frontCtx)).not.toContain('POST CARD');
     expect(textsDrawn(backCtx)).toEqual(expect.arrayContaining(['POST CARD', 'Bonjour Gran!', 'Gran', 'Charlie', 'TO']));
-    expect(textsDrawn(sheet)).toContain('FRANCE');
+    // The stamp's words, never the place's (the postmark names it)
+    expect(textsDrawn(sheet).join(' ')).toContain(ART.postage.words.toUpperCase().split(' ')[0]);
+    expect(textsDrawn(sheet)).not.toContain('FRANCE');
   });
 });
 
@@ -132,15 +135,15 @@ describe('the back', () => {
     expect(textsDrawn(back(CARD, { ...ART, credit: null }))).toContain(DISPLAY_BUSINESS_URL.toUpperCase());
   });
 
-  it('stamps the landmark’s model on a sky, else the place’s poster, else its outline on navy', () => {
-    back();
-    expect(pictures(contexts.at(-1))).toEqual(['model']);
-    expect(contexts.at(-1).calls.some((c) => c.name === 'fillRect' && c.fillStyle === TICKET_PARTS.INK.sky)).toBe(true);
-    back(CARD, ART, { cover: IMAGES.cover, poster: IMAGES.poster });
-    expect(pictures(contexts.at(-1))).toEqual(['poster']);
-    back(CARD, ART, {});
+  // 25 Dec 2026, the user: "replace any stamps on the site with these"
+  it('sticks on the decorative stamp picked for the place, its scene drawn on its sheet, the sheet on the card', () => {
+    const ctx = back();
+    expect(pictures(contexts.at(-1))).toEqual(['scene']);
+    expect(ctx.calls.some((c) => c.name === 'drawImage' && c.args[0] === contexts.at(-1).canvas)).toBe(true);
+    // Without its scene's picture: the field and the words still
+    back(CARD, ART, { cover: IMAGES.cover });
     expect(pictures(contexts.at(-1))).toEqual([]);
-    expect(contexts.at(-1).calls.some((c) => c.name === 'fillRect' && c.fillStyle === TICKET_PARTS.INK.navy)).toBe(true);
+    expect(contexts.at(-1).calls.some((c) => c.fillStyle === ART.postage.field)).toBe(true);
   });
 
   it('postmarks the day it was sent, none on a card not sent yet', () => {

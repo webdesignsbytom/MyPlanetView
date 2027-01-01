@@ -86,7 +86,7 @@ describe('ShowMakerDialog', () => {
     expect(hiddenWord.className).toContain('absolute');
   });
 
-  // docs/JOBS.md job 11: a slideshow of a tag's photos
+  // docs/history/HISTORY.md job 11: a slideshow of a tag's photos
   it('narrows the photos to one of the map’s tags, and shows no filter on a map without tags', () => {
     const { unmount } = render(
       <MemoryRouter>

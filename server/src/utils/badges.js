@@ -47,8 +47,9 @@ export const BADGES = Object.freeze([
   ...[1, 5, 15].map((need) => ({ key: `oneshots-wonders-${need}`, group: 'oneShots', measure: 'oneShotsWonders', need })),
   ...[1, 5, 15].map((need) => ({ key: `oneshots-journeys-${need}`, group: 'oneShots', measure: 'oneShotsJourneys', need })),
   { key: 'big-five', group: 'oneShots', measure: 'bigFive', need: 5 },
-  // Capital cities ticked "been here" (10 Dec 2026, docs/API.md "Capital cities"): every one
-  // ticked, a country's other capitals and territories' too
+  // Capital cities ticked "been here" (10 Dec 2026, docs/API.md "Capital cities"): each place
+  // once however many of its capitals are ticked, territories' too, the UK's four nations apart
+  // (26 Dec 2026, the user's rule)
   ...[5, 25, 50, 100].map((need) => ({ key: `capitals-${need}`, group: 'capitals', measure: 'capitals', need })),
   ...[100, 1000].map((need) => ({ key: `photos-${need}`, group: 'photos', measure: 'photos', need })),
   // The bucket list (docs/API.md "Bucket list"; 10 Dec 2026, the user's wish: "1st item done, half
@@ -58,7 +59,7 @@ export const BADGES = Object.freeze([
   ...[1, 5, 10, 25, 50, 100].map((need) => ({ key: `bucket-${need}`, group: 'bucket', measure: 'bucketDone', need })),
   { key: 'bucket-half', group: 'bucket', measure: 'bucketHalf', need: 1 },
   { key: 'bucket-all', group: 'bucket', measure: 'bucketAll', need: 1 },
-  // Friends challenges won (20 Dec 2026, docs/JOBS.md job 23, the user's wish: "badges for
+  // Friends challenges won (20 Dec 2026, docs/history/HISTORY.md job 23, the user's wish: "badges for
   // challenges won"): first place in a finished challenge, on the map that counted. Listed only
   // once the map has counted in a finished challenge (services/travel/achievements.js mapBadges)
   ...[1, 3, 10, 25].map((need) => ({ key: `challenge-wins-${need}`, group: 'challenges', measure: 'challengeWins', need })),

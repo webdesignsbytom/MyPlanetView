@@ -60,6 +60,13 @@ describe('links', () => {
   it('a link never lowers a member', () => {
     expect(higherRole('EDITOR', linkRoleFor('ANYONE_WITH_LINK'))).toBe('EDITOR');
   });
+
+  it("gives no one anything while its links are closed (the owner's account deactivated), members keeping theirs", () => {
+    expect(linkRoleFor('ANYONE_WITH_LINK', false)).toBeNull();
+    expect(linkRoleFor('ANYONE_WITH_LINK', true)).toBe('VIEWER');
+    expect(linkRoleFor('RESTRICTED', true)).toBeNull();
+    expect(higherRole('VIEWER', linkRoleFor('ANYONE_WITH_LINK', false))).toBe('VIEWER');
+  });
 });
 
 describe('permissions', () => {

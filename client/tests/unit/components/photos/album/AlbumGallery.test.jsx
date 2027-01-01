@@ -6,9 +6,25 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import AlbumGallery from '@/components/photos/album/AlbumGallery';
 import { AlbumPickContext } from '@/components/photos/album/albumPick';
 import usePhotoPage from '@/hooks/usePhotoPage';
+import useGalleryOffers from '@/hooks/useGalleryOffers';
 import { ALBUM_LAYOUT_KEY, ALBUM_SORT_KEY, addedHeading } from '@/utils/photos/albumLayout';
 
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
+// Our adverts: a slot every `every` photos where the map has them, each our gift advert
+vi.mock('@/hooks/useGalleryOffers', () => ({
+  default: vi.fn(({ every }) => (every ? { every, cardAt: (slot) => ({ house: 'gift', founding: null, href: '/gifts', audience: 'owner', placement: 'GALLERY', slot }) } : null)),
+}));
+// The box it fills (useHouseSlotBox's, measured from the grid; none until a test gives one), and the kind of box last asked for
+const slotBox = vi.hoisted(() => ({ current: undefined, kind: null }));
+vi.mock('@/hooks/useHouseSlotBox', () => ({
+  default: (list, kind) => {
+    slotBox.kind = kind;
+    return slotBox.current;
+  },
+}));
+vi.mock('@/components/plans/HouseSlotCard', () => ({
+  default: ({ card, fill }) => <a data-house-card={card.house} data-fill={fill ? '' : undefined} href={card.href} />,
+}));
 vi.mock('@/components/photos/PhotoAlbumViewer', () => ({
   default: (props) => (
     <div data-viewer={props.photos[props.index].id}>
@@ -219,5 +235,92 @@ describe('AlbumGallery', () => {
     fireEvent.click(tile('p1'));
     expect(toggle).toHaveBeenCalledWith(photos[0]);
     expect(container.querySelector('[data-viewer]')).toBeNull();
+  });
+});
+
+// 29 Dec 2026, the user's wish: the album "like the other galleries" (docs/adverts/PLACEMENTS.md)
+describe('AlbumGallery adverts', () => {
+  const many = Array.from({ length: 5 }, (_, i) => ({ id: `a${i + 1}`, kind: 'PHOTO', countryCode: 'FR', thumbUrl: `/a${i + 1}.jpg`, addedAt: i < 3 ? today : '2020-03-01T10:00:00Z', takenAt: null }));
+  const ADVERTS = { every: 2, slotKey: 'map:m1:album', mapId: 'm1' };
+  const slots = (root = document) => [...root.querySelectorAll('li[data-offer-slot]')];
+  const before = (slot) => slot.previousElementSibling.querySelector('[data-album-photo]').getAttribute('data-album-photo');
+
+  beforeEach(() => {
+    usePhotoPage.mockReturnValue(page({ photos: many }));
+    slotBox.current = { span: 3, full: false, rows: 4, height: 599 };
+  });
+
+  it('puts our advert after every so many photos, filling the album’s box, for the map’s adverts', () => {
+    render(<AlbumGallery filters={filters} adverts={ADVERTS} />);
+    expect(useGalleryOffers).toHaveBeenLastCalledWith(expect.objectContaining({ every: 2, slotKey: 'map:m1:album', mapId: 'm1', fill: true }));
+    const shown = slots();
+    expect(shown.map((li) => li.getAttribute('data-offer-slot'))).toEqual(['0', '1']);
+    expect(shown[0].getAttribute('data-house-slot')).toBe('album');
+    expect(shown[0].style.gridColumn).toBe('1 / span 3');
+    expect(shown[0].style.gridRow).toBe('span 4');
+    expect(shown[0].style.height).toBe('599px');
+    expect(shown[0].querySelector('[data-house-card="gift"]').hasAttribute('data-fill')).toBe(true);
+    // After the second photo and the fourth
+    expect(shown[0].previousElementSibling.querySelector('[data-album-photo]').getAttribute('data-album-photo')).toBe('a2');
+    expect(shown[1].previousElementSibling.querySelector('[data-album-photo]').getAttribute('data-album-photo')).toBe('a4');
+  });
+
+  it('counts along the whole gallery under its headings', () => {
+    const { container } = render(<AlbumGallery filters={filters} sortKind='added' headingFor={(sort, now) => (photo) => addedHeading(photo, now)} adverts={ADVERTS} />);
+    const sections = [...container.querySelectorAll('[data-photo-heading]')];
+    expect(sections.map((s) => s.getAttribute('data-photo-heading'))).toEqual(['Today', 'March 2020']);
+    // Today: a1, a2, the advert, a3; March 2020: a4, the advert, a5
+    expect(slots(sections[0])).toHaveLength(1);
+    expect(slots(sections[1])).toHaveLength(1);
+    expect(slots(sections[1])[0].previousElementSibling.querySelector('[data-album-photo]').getAttribute('data-album-photo')).toBe('a4');
+  });
+
+  it('puts the advert at the end of its photo’s row, so it starts a row (three across here)', () => {
+    slotBox.current = { span: 3, full: true, rows: 4, height: 576, cols: 3 };
+    render(<AlbumGallery filters={filters} adverts={ADVERTS} />);
+    // Due after a2 (the 2nd of the first row), so after a3; after a4 (the 1st of the second), so after a5, its last
+    const shown = slots();
+    expect(shown.map((li) => li.previousElementSibling.querySelector('[data-album-photo]').getAttribute('data-album-photo'))).toEqual(['a3', 'a5']);
+  });
+
+  // 29 Dec 2026, the user: adverts never one under another
+  it('counts the next advert from after the photos beside the last', () => {
+    const twelve = Array.from({ length: 12 }, (_, i) => ({ id: `b${i + 1}`, kind: 'PHOTO', countryCode: 'FR', thumbUrl: `/b${i + 1}.jpg`, addedAt: today, takenAt: null }));
+    usePhotoPage.mockReturnValue(page({ photos: twelve }));
+    // Two across, our advert one of them and two rows tall: two photos beside it
+    slotBox.current = { span: 1, full: false, rows: 2, height: 300, cols: 2 };
+    render(<AlbumGallery filters={filters} adverts={ADVERTS} />);
+    expect(slots().map(before)).toEqual(['b2', 'b6', 'b10']);
+  });
+
+  it('shows none while choosing photos, none without the map’s adverts, and none where the album has no box', () => {
+    const { unmount } = render(<AlbumGallery filters={filters} adverts={ADVERTS} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose photos' }));
+    expect(slots()).toHaveLength(0);
+    unmount();
+    const none = render(<AlbumGallery filters={filters} />);
+    expect(useGalleryOffers).toHaveBeenLastCalledWith(expect.objectContaining({ every: null }));
+    expect(slots()).toHaveLength(0);
+    none.unmount();
+    slotBox.current = null;
+    render(<AlbumGallery filters={filters} adverts={ADVERTS} />);
+    expect(slots()).toHaveLength(0);
+    expect(document.querySelectorAll('[data-album-photo]')).toHaveLength(5);
+  });
+
+  // 30 Dec 2026, the user's wish: as a list, "one as wide and tall as a list item"
+  it('as a list, asks for a list item\'s box and fills it, the full width and one row tall', () => {
+    render(<AlbumGallery filters={filters} adverts={ADVERTS} />);
+    expect(slotBox.kind).toBe('album');
+    slotBox.current = { span: 1, full: true, rows: 1, height: 90, cols: 1 };
+    fireEvent.click(screen.getByRole('button', { name: 'A list' }));
+    expect(slotBox.kind).toBe('list');
+    const shown = slots();
+    expect(shown.map(before)).toEqual(['a2', 'a4']);
+    expect(shown[0].getAttribute('data-house-slot')).toBe('list');
+    expect(shown[0].style.gridColumn).toBe('1 / span 1');
+    expect(shown[0].style.gridRow).toBe('');
+    expect(shown[0].style.height).toBe('90px');
+    expect(shown[0].querySelector('[data-house-card="gift"]').hasAttribute('data-fill')).toBe(true);
   });
 });

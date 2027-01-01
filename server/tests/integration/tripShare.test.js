@@ -115,7 +115,7 @@ describe('"Welcome home" emails', () => {
   });
 
   it('the account page reads and sets them, on to start with', async () => {
-    expect(data(await traveller.agent.get('/api/users/email-preferences'))).toEqual({ onThisDay: true, tripShare: true, offers: false });
+    expect(data(await traveller.agent.get('/api/users/email-preferences'))).toEqual({ onThisDay: true, tripShare: true, offers: false, addressBounced: false });
     expect((await traveller.agent.put('/api/users/email-preferences').send({})).status).toBe(400);
     expect((await traveller.agent.put('/api/users/email-preferences').send({ tripShare: 'yes' })).status).toBe(400);
     expect((await traveller.agent.put('/api/users/email-preferences').send({ onThisDay: true, tripShare: 1 })).status).toBe(400);
@@ -190,7 +190,7 @@ describe('"Welcome home" emails', () => {
       .send('List-Unsubscribe=One-Click');
     expect(res.status).toBe(200);
     expect(data(res)).toEqual({ tripShare: false });
-    expect(data(await traveller.agent.get('/api/users/email-preferences'))).toEqual({ onThisDay: true, tripShare: false, offers: false });
+    expect(data(await traveller.agent.get('/api/users/email-preferences'))).toEqual({ onThisDay: true, tripShare: false, offers: false, addressBounced: false });
     // The page's way: the same, in the body
     expect((await anon().post('/api/emails/unsubscribe').send({ u, t: tripsToken, l: 'trips' })).status).toBe(200);
 
@@ -210,5 +210,25 @@ describe('"Welcome home" emails', () => {
   it('"Your data" says whether they come', async () => {
     const file = data(await traveller.agent.get('/api/users/export'));
     expect(file.account.emails).toMatchObject({ onThisDay: true, tripShare: false, offers: false });
+  });
+
+  // 1 Jan 2027, the bug hunt: an email that didn't go (Resend down) kept its trips claimed, so it
+  // never came
+  it('one that doesn’t go is sent by the next day’s run', async () => {
+    const away = await signUp('WelcomeOutage');
+    const awayMap = await defaultMapOf(away.agent);
+    const lisbon = await tripOn(away, awayMap.id, { title: 'Lisbon', startDate: '2032-03-05', endDate: '2032-03-09' });
+    globalThis.__failEmailsTo = new Set([away.email]);
+    try {
+      await sendTripShareEmails({ now: new Date('2032-03-10T08:00:00Z') });
+    } finally {
+      delete globalThis.__failEmailsTo;
+    }
+    expect(welcomesTo(away.email)).toHaveLength(0);
+    expect(await sentAt(lisbon.id)).toBeNull();
+
+    await sendTripShareEmails({ now: new Date('2032-03-11T08:00:00Z') });
+    expect(welcomesTo(away.email).map((e) => e.subject)).toEqual(['Welcome home from Lisbon']);
+    expect(await sentAt(lisbon.id)).not.toBeNull();
   });
 });

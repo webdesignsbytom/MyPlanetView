@@ -1,25 +1,43 @@
 // Pages
 export const HOME_PAGE_URL = '/';
 export const ABOUT_PAGE_URL = '/about';
+// The About page's words on who writes the country guides: their id, and the address each guide's
+// byline links and its structured data gives as the author's (the SEO review of 26 Dec 2026, 2.4)
+export const GUIDE_AUTHOR_ANCHOR = 'guide-writer';
+export const GUIDE_AUTHOR_PAGE_URL = `${ABOUT_PAGE_URL}#${GUIDE_AUTHOR_ANCHOR}`;
 export const CONTACT_PAGE_URL = '/contact';
 export const FAQ_PAGE_URL = '/faq';
 export const PRICING_PAGE_URL = '/pricing';
-// The daily landmark game (docs/JOBS.md job 16): public, pre-rendered, played in the browser.
+// The daily landmark game (docs/history/HISTORY.md job 16): public, pre-rendered, played in the browser.
 // At /daily until 19 Dec 2026 (the user's wish: an address that says what the page is, for
 // search); MOVED_PAGES sends the old one on
 export const DAILY_LANDMARK_PAGE_URL = '/daily-landmark-game';
 export const OLD_DAILY_LANDMARK_PAGE_URL = '/daily';
 
+// The travel guides (public, pre-rendered). At /countries until 26 Dec 2026 (the user's wish:
+// "the link in the nav is travel and the hero and url should say that as well"): /travel, the
+// continents' cards; a page per continent with guides (/travel/europe), its guides' cards; and
+// each guide under its continent's (/travel/europe/france), but a guide that is its continent
+// (Antarctica's) at the continent's own address (/travel/antarctica). Not in
+// PUBLIC_STATIC_ROUTES: they're built from the checked files in src/content/countries/
+// (scripts/country-pages.mjs), and with none checked there's no page at all. A guide's address
+// from its slug alone is countryPagePath (utils/countries/countryPages.js), which knows each
+// guide's continent
+export const TRAVEL_PAGE_URL = '/travel';
+export const continentPagePath = (continent) => `${TRAVEL_PAGE_URL}/${continent}`;
+export const countryGuidePath = (continent, slug) =>
+  slug === continent ? continentPagePath(continent) : `${continentPagePath(continent)}/${slug}`;
+// The old index; each old guide address (/countries/<slug>) moves too (countryGuideMoves in
+// utils/countries/countryRoutes.js)
+export const OLD_COUNTRIES_PAGE_URL = '/countries';
+
 // Public pages that moved: each old address goes on to the new one with a permanent redirect,
 // from the hosts (utils/seo/movedPages.js, written into the build by scripts/prerender.mjs) and
 // in the app (App.jsx, as on the dev server). Every link of ours names the new one.
-export const MOVED_PAGES = Object.freeze([Object.freeze({ from: OLD_DAILY_LANDMARK_PAGE_URL, to: DAILY_LANDMARK_PAGE_URL })]);
-
-// Country guides (public, pre-rendered). Not in PUBLIC_STATIC_ROUTES: they're built from
-// the checked files in src/content/countries/ (scripts/country-pages.mjs), and with none
-// checked there's no index and no country page at all
-export const COUNTRIES_PAGE_URL = '/countries';
-export const countryPagePath = (slug) => `${COUNTRIES_PAGE_URL}/${slug}`;
+export const MOVED_PAGES = Object.freeze([
+  Object.freeze({ from: OLD_DAILY_LANDMARK_PAGE_URL, to: DAILY_LANDMARK_PAGE_URL }),
+  Object.freeze({ from: OLD_COUNTRIES_PAGE_URL, to: TRAVEL_PAGE_URL }),
+]);
 
 // "Where to go in <month>" (public, pre-rendered): built from the checked files in
 // src/content/months/ and the checked country guides (scripts/month-pages.mjs); a month
@@ -56,6 +74,9 @@ export const MAP_PAGE_URL = '/map'; // your default map
 export const MAP_BY_ID_PAGE_URL = '/maps/:mapId';
 export const TRIP_PAGE_URL = '/trips/:tripId';
 export const WELCOME_PAGE_URL = '/welcome'; // onboarding after sign-up
+// Straight after sign-up, before the map's setup (25 Dec 2026, the user's wish): pick a plan and
+// go on to pay, or carry on with Economy. Under /welcome, so browser-only with it.
+export const WELCOME_PLAN_PAGE_URL = '/welcome/plan';
 export const SHARED_PAGE_URL = '/shared/:code'; // a share link, no sign-in
 // A map with link access on, framed on someone's own website (23 Nov 2026): the map alone
 export const EMBED_PAGE_URL = '/embed/:code';
@@ -72,6 +93,9 @@ export const postcardPath = (code) => `/postcard/${encodeURIComponent(code)}`;
 /** Is this address a framed map? (App shows no cookie pop-up there: it's someone else's page.) */
 export const isEmbedPath = (pathname) => String(pathname).toLowerCase().startsWith(`${EMBED_PAGE_URL.split('/:')[0]}/`);
 export const INVITE_PAGE_URL = '/invite/:token'; // accept an emailed invite
+// A trip sent to someone who was there (docs/API.md "Sending a trip"): its emailed token, or its id
+// from "Sent to you" in Your maps
+export const SENT_TRIP_PAGE_URL = '/sent-trip/:key';
 
 export const mapPath = (mapId) => `/maps/${encodeURIComponent(mapId)}`;
 // The passport (landmark book) of a map, and of a map opened from its share link
@@ -99,6 +123,7 @@ export const mapTripsPath = (mapId) => `${mapPath(mapId)}/trips`;
 export const sharedPath = (code) => `/shared/${encodeURIComponent(code)}`;
 export const sharedPassportPath = (code) => `/shared/${encodeURIComponent(code)}/passport`;
 export const tripPath = (tripId) => `/trips/${encodeURIComponent(tripId)}`;
+export const sentTripPath = (key) => `/sent-trip/${encodeURIComponent(key)}`;
 // Friends challenges (signed in), and a challenge's join link (anyone; the code is a secret)
 export const CHALLENGES_PAGE_URL = '/challenges';
 export const CHALLENGE_PAGE_URL = '/challenges/:challengeId';
@@ -130,7 +155,7 @@ export function movedAppPath(pathname) {
 // Gifts of a year of a plan (docs/API.md "Gifts"): buying and yours (signed in), and a
 // gift's own page (anyone with its code)
 export const GIFTS_PAGE_URL = '/gifts';
-// The print shop (JOBS.md job 20; docs/API.md "The print shop"): the products and each one's
+// The print shop (HISTORY.md job 20; docs/API.md "The print shop"): the products and each one's
 // maker (anyone; ordering signed in), your orders and one order (signed in)
 export const SHOP_PAGE_URL = '/shop';
 export const SHOP_PRODUCT_PAGE_URL = '/shop/:productKey';
@@ -199,6 +224,11 @@ export const DEV_STAMP_LAB_PAGE_URL = '/dev/stamps';
 // The scrapbook's cover and pages, to design with: one look, its pages laid out several ways (24 Dec
 // 2026, the user's wish)
 export const DEV_SCRAPBOOK_LAB_PAGE_URL = '/dev/scrapbook-lab';
+// Every postage stamp the scrapbook sticks on, one for every country (25 Dec 2026, the user's wish)
+export const DEV_POSTAGE_STAMP_LAB_PAGE_URL = '/dev/postage-stamps';
+// Our own adverts, each as it shows, and the scenes their pictures are photographed from (29 Dec
+// 2026, the user: "just create a dev page and make them there so we can take a proper photo")
+export const DEV_HOUSE_CARD_LAB_PAGE_URL = '/dev/house-cards';
 // For site map
 export const PUBLIC_STATIC_ROUTES = [
   HOME_PAGE_URL,
@@ -234,6 +264,7 @@ export const CLIENT_ONLY_ROUTE_PREFIXES = [
   SHOW_PAGE_URL.split('/:')[0],
   POSTCARD_PAGE_URL.split('/:')[0],
   INVITE_PAGE_URL.split('/:')[0],
+  SENT_TRIP_PAGE_URL.split('/:')[0],
   CHALLENGES_PAGE_URL,
   VS_PAGE_URL,
   GIFTS_PAGE_URL,
@@ -287,6 +318,8 @@ export const ANALYTICS_EXCLUDED_PREFIXES = [
   // Its query is a signed link to someone's account
   UNSUBSCRIBE_PAGE_URL,
   INVITE_PAGE_URL.split('/:')[0],
+  // A sent trip's token
+  SENT_TRIP_PAGE_URL.split('/:')[0],
   RESET_PASS_PAGE_URL.split('/:')[0],
   VERIFY_EMAIL_PAGE_URL.split('/:')[0],
 ];
@@ -313,6 +346,7 @@ export const ANALYTICS_REDACTED_ROUTES = [
   SHOW_PAGE_URL,
   POSTCARD_PAGE_URL,
   INVITE_PAGE_URL,
+  SENT_TRIP_PAGE_URL,
   RESET_PASS_PAGE_URL,
   VERIFY_EMAIL_PAGE_URL,
   MAP_BY_ID_PAGE_URL,
@@ -324,12 +358,12 @@ export const ANALYTICS_REDACTED_ROUTES = [
 // the SEO review, from each page's history). The guides' index takes the later of its own date
 // and its newest guide's check (scripts/lib/sitemapEntries.mjs).
 export const ROUTE_SITEMAP_META = {
-  [HOME_PAGE_URL]: { lastmod: '2026-12-24' },
-  [ABOUT_PAGE_URL]: { lastmod: '2026-12-19' },
-  [FAQ_PAGE_URL]: { lastmod: '2026-12-19' },
-  [PRICING_PAGE_URL]: { lastmod: '2026-12-19' },
-  [DAILY_LANDMARK_PAGE_URL]: { lastmod: '2026-12-19' },
+  [HOME_PAGE_URL]: { lastmod: '2027-01-01' },
+  [ABOUT_PAGE_URL]: { lastmod: '2026-12-29' },
+  [FAQ_PAGE_URL]: { lastmod: '2026-12-26' },
+  [PRICING_PAGE_URL]: { lastmod: '2026-12-28' },
+  [DAILY_LANDMARK_PAGE_URL]: { lastmod: '2026-12-26' },
   [CONTACT_PAGE_URL]: { lastmod: '2026-11-16' },
-  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2026-12-21' },
-  [COUNTRIES_PAGE_URL]: { lastmod: '2026-12-19' },
+  [LEGAL_AGREEMENTS_PAGE_URL]: { lastmod: '2027-01-01' },
+  [TRAVEL_PAGE_URL]: { lastmod: '2026-12-26' },
 };

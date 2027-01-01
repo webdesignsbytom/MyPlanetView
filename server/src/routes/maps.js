@@ -53,6 +53,7 @@ import {
   updateTravellerPassportHandler,
   presignTravellerPortraitHandler,
 } from '../controllers/passport.js';
+import { createPetHandler, deletePetHandler, presignPetPhotoHandler, updatePetHandler } from '../controllers/pets.js';
 import { sharingHandlers } from '../controllers/sharing.js';
 import {
   createCopyHandler,
@@ -90,7 +91,8 @@ import {
 
 // Mounted at /api/maps. Everything needs a signed-in user; roles are checked per map.
 // `verified`: adding or changing content needs a verified email address. Setting up the
-// map (PATCH, travellers) doesn't, so the welcome page works straight after sign-up.
+// map (PATCH, travellers) doesn't, so the welcome page works straight after sign-up, nor does
+// putting a map on the plan (/upgrade), which is part of paying.
 const router = Router();
 const sharing = sharingHandlers('maps');
 const everydayPresignLimiter = createDbRateLimiter(PHOTO_PRESIGN_RATE_LIMIT);
@@ -174,9 +176,10 @@ router.put('/:mapId/design/picture', verified, saveDesignPictureHandler);
 router.delete('/:mapId/design/picture', deleteDesignPictureHandler);
 // Owner only: the included (main) map, and handing a map to someone on it
 router.post('/:mapId/main', verified, makeMainMapHandler);
-// Put a map on the owner's plan (a paid extra map's slot), or take it back (19 Nov 2026)
-router.post('/:mapId/upgrade', verified, upgradeMapHandler);
-router.delete('/:mapId/upgrade', verified, downgradeMapHandler);
+// Put a map on the owner's plan (a paid extra map's slot), or take it back (19 Nov 2026); part of
+// paying, so no verified email needed (26 Dec 2026, the user's decision)
+router.post('/:mapId/upgrade', upgradeMapHandler);
+router.delete('/:mapId/upgrade', downgradeMapHandler);
 // Counts as making a map: handing over your main map makes you a new one (17 Nov 2026)
 router.post('/:mapId/transfer', verified, mapCreateDailyLimiter, transferMapHandler);
 
@@ -212,7 +215,7 @@ router.get('/:mapId/photo-search', searchMapPhotosHandler);
 // Every country ticket's first pages of photos and moments, in one reply (the map's loading screen)
 router.get('/:mapId/country-lists', getCountryListsHandler);
 
-// First Class videos (Cloudflare Stream; docs/API.md "Videos"): start the upload, then save it
+// First Class videos (Mux; docs/API.md "Videos"): start the upload, then save it
 router.post('/:mapId/videos/upload', verified, photoPresignLimiter, startVideoUploadHandler);
 router.post('/:mapId/videos', verified, saveVideoHandler);
 
@@ -239,6 +242,12 @@ router.delete('/:mapId/passport/stamps/:landmarkId/photo', verified, clearStampP
 router.patch('/:mapId/travellers/:travellerId/passport', verified, updateTravellerPassportHandler);
 // One uploaded for it alone (11 Dec 2026): presigned, then saved with the PATCH above
 router.post('/:mapId/travellers/:travellerId/passport/photo/presign', verified, presignTravellerPortraitHandler);
+// Pets on the passport (1 Jan 2027; docs/API.md "Passport"): editors, verified. Its passport
+// photo is saved with the PATCH, one uploaded for it presigned first
+router.post('/:mapId/pets', verified, createPetHandler);
+router.patch('/:mapId/pets/:petId', verified, updatePetHandler);
+router.delete('/:mapId/pets/:petId', verified, deletePetHandler);
+router.post('/:mapId/pets/:petId/photo/presign', verified, presignPetPhotoHandler);
 router.get('/:mapId/badges', getBadgesHandler);
 // What earned a badge (27 Nov 2026): never awards
 router.get('/:mapId/badges/:badgeKey', getBadgeStoryHandler);

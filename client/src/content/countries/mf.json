@@ -1,97 +1,92 @@
 {
   "code": "MF",
   "slug": "saint-martin",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["Bonjour", "Saint-Martin", "Côté français"],
   "summary": "The French side of a shared island: Marigot's market, Grand Case's grills and Orient Bay.",
   "overview": [
-    "Saint Martin is the French half of an island shared with the Netherlands. The north, about 53 km², is a French overseas collectivity; the south is Sint Maarten, part of the Kingdom of the Netherlands. A treaty divided the island in 1648, and today you cross between the two sides with no checks at all, past a monument and a welcome sign.",
-    "Marigot, the capital, has a waterfront market, French cafés and the ruins of Fort Louis, built in 1789, on the hill above the bay; ferries leave from its harbour for Anguilla. Grand Case, a fishing village strung along one street, is the island's restaurant row, where French chefs' dining rooms stand beside lolos, open-air barbecue stalls. Orient Bay, on the windward coast, is a long beach of bars and water sports, with a naturist section at its southern end, and the islet of Pinel, a short boat ride from Cul-de-Sac, has calm water for snorkelling.",
-    "Inland, Pic Paradis, at 424 m the island's highest point, is reached by a steep road and trails through dry forest, and Loterie Farm, on its slopes, has zip lines and walks. Most visitors fly into Princess Juliana airport on the Dutch side and hire a car to explore the whole island; the French side's small airport, by Grand Case, has flights to the islands nearby. The euro is the currency, but US dollars are taken almost everywhere, and English is spoken as widely as French."
+    "Saint Martin is the French half of an island shared with the Netherlands. The north, about 53 km², is a French overseas collectivity; the south is Sint Maarten, part of the Kingdom of the Netherlands. A treaty divided the island in 1648, and today the border is open and crossed freely, past monuments and signs.",
+    "Marigot, the capital, has a waterfront market and Fort Louis, built in 1789 on the hill above the bay; ferries leave from its harbour for Anguilla. Grand Case, a fishing village strung along one street, is the island's restaurant row, where French chefs' dining rooms stand beside lolos, open-air barbecue stalls. Orient Bay, on the east coast, is the island's most popular beach, with water sports, a marine reserve for snorkelling and a naturist section at its southern end, and the islet of Pinel, a short boat ride from Cul-de-Sac, is ringed by shallow shoals of coral.",
+    "Inland, Pic Paradis, at 424 m the island's highest point, is reached by a steep road and trails through dry forest, and Loterie Farm, on its slopes, has zip lines and walks. Most visitors fly into Princess Juliana airport on the Dutch side, and minibuses and hire cars get round the island; the French side's small airport, by Grand Case, has flights to the islands nearby. The euro is the currency, but US dollars are taken almost everywhere, and English is spoken more widely than French."
   ],
   "whenToGo": {
-    "months": ["best", "best", "best", "best", "best", "good", "good", "good", "avoid", "good", "good", "best"],
+    "months": ["best", "best", "best", "best", "best", "good", "good", "good", "avoid", "avoid", "good", "best"],
     "seasons": [
       {
         "name": "Dry season",
         "months": [12, 1, 2, 3, 4, 5],
-        "text": "Sunny and breezy at about 27–29°C, with the most settled weather from February to April. This is high season, when prices and crowds peak, above all over Christmas and New Year."
+        "text": "Sunny and breezy, with days of about 29–30°C and the least rain in February and March. This is high season, when hotel prices are at their highest."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Showers become more frequent and the air steamier; the sea is at its warmest and often flat calm, and the island is quieter."
+        "text": "Hotter and more humid, with showers more frequent from July, the sea warming towards its peak of about 29°C in September and October, and lower hotel prices."
       },
       {
         "name": "Storm season",
         "months": [9, 10, 11],
-        "text": "Hurricane risk is highest in September and October, and some restaurants and hotels close for a few weeks. November brings the first visitors of the new season."
+        "text": "Hurricanes are most likely from August to October, and October and November are the wettest months."
       }
     ],
-    "weather": "Warm all year, around 25–31°C, and fairly dry: the hills are low, so the island catches less rain than its mountainous neighbours, and much of it is covered in dry scrub. What rain there is comes as short showers, mostly between August and November, when hurricanes are also most likely. Hurricane Irma did great damage to both sides of the island in 2017.",
+    "weather": "Warm all year, with days of about 29–32°C and nights of 23–26°C; the land is part of the Leeward Islands' dry scrub region, with dry forest on the hills. What rain there is comes as short showers, mostly from August to December, when hurricanes are also most likely. Hurricane Irma did great damage to both sides of the island in 2017.",
     "festivals": [
       {
         "name": "Carnival",
-        "place": "Marigot and Grand Case",
-        "when": "January to Ash Wednesday, with the biggest parades just before it; in 2027, Ash Wednesday is 10 February",
+        "place": "The French side",
+        "when": "From Epiphany in January to Ash Wednesday, which is 10 February in 2027",
         "months": [1, 2, 3],
-        "text": "The French side keeps carnival on the French calendar, before Lent, with costumed parades through the streets, while the Dutch side holds its own after Easter."
+        "text": "The French side keeps carnival before Lent, as the French West Indies do, while the Dutch side holds the island's bigger carnival in April and May."
       },
       {
         "name": "Tuesday nights in Grand Case",
         "place": "Grand Case",
-        "when": "Weekly in high season, usually from about January to April",
-        "months": [1, 2, 3, 4],
-        "text": "The main street closes to cars for an evening of live music, craft stalls and food, with the lolos and restaurants busy until late."
+        "when": "Every Tuesday in high season, from about January to March",
+        "months": [1, 2, 3],
+        "text": "The main street takes on a carnival mood and opens to street vendors, and the restaurants stay open until late."
       },
       {
         "name": "Bastille Day",
-        "place": "Marigot",
+        "place": "The French side",
         "when": "14 July",
         "months": [7],
-        "text": "France's national day, a public holiday, with an official ceremony, music and fireworks over the bay."
+        "text": "France's national day, a public holiday here as in the rest of France."
       },
       {
         "name": "St Martin's Day",
         "place": "Both sides of the island",
         "when": "11 November",
         "months": [11],
-        "text": "A holiday on both the French and Dutch sides, recalling the story that Columbus named the island on St Martin's Day in 1493, and celebrating its people as one."
+        "text": "A public holiday on both sides: Sint Maarten Day, the feast of St Martin of Tours, on the Dutch side, and Armistice Day on the French side. The story goes that Columbus named the island on this day in 1493."
       }
     ]
   },
   "culture": {
-    "greetings": "A \"Bonjour\" as you walk into a shop or restaurant sets the right tone on the French side, even though the talk usually carries on in English, the first language of most islanders. People greet each other warmly; a handshake suits a first meeting, and kisses on the cheek come with friendship.",
+    "greetings": "\"Bonjour\" (hello) is a polite start on the French side, though the talk usually carries on in English, the island's most spoken language.",
     "etiquette": [
       "The border is open, but the two sides have different currencies, phone networks and emergency numbers: check your phone's roaming before crossing back and forth.",
-      "Naturism is accepted only at the south end of Orient Bay; everywhere else, keep swimwear on, and keep it for the beach.",
+      "Nudity is allowed at the south end of Orient Bay, and topless sunbathing is accepted on the French side; away from the beach or a pool, cover your swimwear.",
       "Leave nothing in a parked car, at beaches and viewpoints above all.",
-      "Marigot keeps French hours: shops shut over lunch, and most stay closed on Sunday.",
-      "Lolos are casual: order at the grill, sit at a shared table and eat with your fingers."
+      "Marigot keeps French hours: shops shut over lunch, and most stay closed on Sunday."
     ],
-    "tipping": "Restaurant bills on the French side usually include service. On an island full of American visitors, leaving another 10% for good service is common, and some bills suggest an amount, so read yours before adding more.",
-    "dress": "Beachwear on the beach; a shirt or sarong over it for lunch at a beach bar, and smart-casual clothes for dinner in Grand Case. Light clothes all year, and walking shoes for the trail up Pic Paradis.",
+    "tipping": "Some restaurants add 15% to the bill as tax or a service charge (SC); the island has no dining tax, so that is in effect the tip: read yours before adding more.",
+    "dress": "Swimwear only at the beach or pool; dress codes are uncommon, though some high-end restaurants and night clubs have one. Light clothes all year, and walking shoes for the trail up Pic Paradis.",
     "food": [
       {
         "name": "Lolos",
-        "text": "Grand Case's open-air grills: ribs, chicken, lobster and fish, with rice and peas, plantain and coleslaw, eaten at plastic tables by the road."
+        "text": "Grand Case's open-air grills: local food straight off the grill, in generous portions and the cheapest on the boulevard."
       },
       {
         "name": "Conch and dumplings",
-        "text": "Conch stewed in a rich, peppery sauce with flour dumplings, a favourite of island home cooking."
+        "text": "A broth of conch served with dumplings: the island's national dish."
       },
       {
-        "name": "French bakeries",
-        "text": "Croissants, pains au chocolat and baguettes every morning in Marigot and Grand Case, and French cheeses and pâtés in the supermarkets."
-      },
-      {
-        "name": "Rhum arrangé",
-        "text": "Rum steeped for months with fruit, vanilla or spices in big glass jars, poured as a digestif in bars and sold in shops to take home."
+        "name": "Home-made rum",
+        "text": "Many of Grand Case's restaurants pour a free shot of their own rum after the meal, and the French side makes and bottles its own rum."
       },
       {
         "name": "Fresh seafood",
-        "text": "Spiny lobster, red snapper and mahi-mahi landed by local boats, grilled simply or cooked in a Creole sauce."
+        "text": "Fresh fish such as red snapper, roasted or grilled, in Creole cooking and in Grand Case's French restaurants."
       }
     ],
     "phrases": {
@@ -115,7 +110,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Euro (€). US dollars are accepted almost everywhere, at each shop's own rate.",
+        "text": "Euro (€). US dollars are accepted almost everywhere.",
         "sources": [{ "property": "P38", "values": ["Q4916"] }]
       },
       {
@@ -125,12 +120,12 @@
       },
       {
         "key": "plugs",
-        "text": "Types C and E (two round pins, as in France), 220 V. The Dutch side uses American plugs at 110 V.",
+        "text": "Types C and E (two round pins, as in France), 230 V. The Dutch side uses American plugs (Types A and B) at 110–127 V.",
         "sources": [
           { "property": "P2853", "values": ["Q1378312"] },
           { "property": "P2884", "values": ["220"] }
         ],
-        "note": "Wikidata also lists the Schuko (Type F) plug and 120 V; the page gives the French sockets at 220 V used on this side, and puts the lower voltage on the Dutch side, where it belongs."
+        "note": "Wikidata also lists the Schuko (Type F) plug and 120 V; the page gives the French sockets at 230 V used on this side, and puts the lower voltage on the Dutch side, where it belongs."
       },
       {
         "key": "driving",
@@ -144,9 +139,9 @@
       },
       {
         "key": "emergency",
-        "text": "112, or France's own numbers: 15 for an ambulance, 17 for police, 18 for fire. The Dutch side uses 911.",
+        "text": "France's numbers: 15 for an ambulance, 17 for police, 18 for fire. The Dutch side uses 911 for police, 912 for an ambulance and 919 for fire.",
         "sources": [],
-        "note": "Wikidata's item has no emergency-number statement; the French side of the island uses 112 and France's short numbers."
+        "note": "Wikidata's item has no emergency-number statement; the French side of the island uses France's short numbers."
       },
       {
         "key": "callingCode",

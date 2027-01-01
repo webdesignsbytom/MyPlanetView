@@ -3,6 +3,8 @@ import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import usePhotoPage from '@/hooks/usePhotoPage';
 import useLoadNearEnd, { canObserve } from '@/hooks/useLoadNearEnd';
 import useWiderThan from '@/hooks/useWiderThan';
+import useGalleryOffers from '@/hooks/useGalleryOffers';
+import useHouseSlotBox from '@/hooks/useHouseSlotBox';
 // Components
 import PhotoAlbumViewer from '@/components/photos/PhotoAlbumViewer';
 import AlbumLoading from '@/components/photos/AlbumLoading';
@@ -12,10 +14,13 @@ import AlbumGalleryBar from './AlbumGalleryBar';
 import AlbumSelectionBar from './AlbumSelectionBar';
 import AlbumPhotoTile from './AlbumPhotoTile';
 import AlbumPhotoRow, { AlbumRowHeadings } from './AlbumPhotoRow';
+import GallerySlot from '@/components/photos/GallerySlot';
 import { useAlbumPick } from './albumPick';
 // Utils
 import { ALBUM_CHOOSE_MAX, keepAlbumLayout, keepAlbumSort, keptAlbumLayout, keptAlbumSort, sortChoices, sortFilters } from '@/utils/photos/albumLayout';
 import { photoCountWords } from '@/utils/photos/photoSearch';
+import { photosAround } from '@/utils/photos/photosAround';
+import { photosBeside, slotsAtRowEnds } from '@/utils/plans/houseSlotBox';
 
 // The dialogs for the photos chosen come when they're first wanted
 const ShowMakerDialog = lazy(() => import('@/components/shows/ShowMakerDialog'));
@@ -48,6 +53,11 @@ const ROW_COLUMNS_FROM = 760;
  * columns' headings over them where the gallery is wide enough (`tripName(id)` names a row's
  * trip). In the album opened to choose photos (AlbumPickContext)
  * it's always choosing, the choice the dialog's, so it lasts from one view to the next.
+ * `adverts` (the map's `{ every, slotKey, mapId }`; 29 Dec 2026, the user's wish: the album "like the
+ * other galleries", docs/adverts/PLACEMENTS.md): an advert after every `every` photos, counted
+ * along the whole gallery, under its headings too, our own filling the album's box
+ * (useHouseSlotBox 'album': none on a phone on its side; as a list, 'list': one list item, a slim
+ * advert); never while choosing photos.
  */
 function AlbumGallery({
   filters,
@@ -71,6 +81,7 @@ function AlbumGallery({
   onTagged = null,
   headingRef = null,
   tripName = null,
+  adverts = null,
 }) {
   const [sort, setSort] = useState(() => keptAlbumSort(sortKind));
   const [layout, setLayout] = useState(keptAlbumLayout);
@@ -115,6 +126,13 @@ function AlbumGallery({
   const viewing = viewingId ? photos.photos.findIndex((photo) => photo.id === viewingId) : -1;
   const press = pick ? pick.toggle : selecting ? toggle : (photo) => setViewingId(photo.id);
   const choosing = Boolean(pick) || selecting;
+
+  // Our adverts among the photos: the box our own fills is measured from the first list of photos
+  const offerSlots = useGalleryOffers({ every: adverts?.every ?? null, slotKey: adverts?.slotKey ?? 'album', plannedTrip: null, mapId: adverts?.mapId ?? null, fill: true });
+  const [list, setList] = useState(null);
+  const slotKind = layout === 'list' ? 'list' : 'album';
+  const slotBox = useHouseSlotBox(list, slotKind, photos.photos.length > 0);
+  const every = choosing ? null : offerSlots?.every;
   const isChosen = (photo) => (pick ? pick.isChosen(photo.id) : chosen.has(photo.id));
 
   const autoMore = canObserve();
@@ -139,13 +157,24 @@ function AlbumGallery({
   // Split under its headings where they change, each a section with its own list
   const sections = [];
   if (heading) {
-    for (const photo of photos.photos) {
+    photos.photos.forEach((photo, index) => {
       const words = heading(photo);
       const last = sections[sections.length - 1];
-      if (last && last.title === words) last.photos.push(photo);
-      else sections.push({ title: words, key: `${words}-${sections.length}`, photos: [photo] });
-    }
+      if (last && last.title === words) last.photos.push({ photo, index });
+      else sections.push({ title: words, key: `${words}-${sections.length}`, photos: [{ photo, index }] });
+    });
   }
+  // The advert slots, each at the end of the row its photo is in, so it starts a row; the photos
+  // beside our advert don't count towards the next (the user, 29 Dec 2026)
+  const cardFor = (slot, index) => offerSlots.cardAt(slot, photosAround(photos.photos, index, every));
+  const besideOf = (slot, index) => (cardFor(slot, index)?.house ? photosBeside(slotBox) : 0);
+  const sizes = heading ? sections.map((section) => section.photos.length) : [photos.photos.length];
+  const slotsAfter = slotsAtRowEnds({ sizes, every, cols: slotBox?.cols, besideOf });
+  // A photo's cell, and the advert slots after it (`index`: its place in the whole gallery)
+  const cells = (photo, index) => [
+    item(photo),
+    ...(slotsAfter.get(index) ?? []).map((slot) => <GallerySlot key={`slot-${slot}`} card={cardFor(slot, index)} slot={slot} slotKind={slotKind} box={slotBox} />),
+  ];
 
   const changeSort = (id) => {
     setSort(id);
@@ -209,17 +238,21 @@ function AlbumGallery({
         ) : (
           <>
             {heading ? (
-              sections.map((section) => (
+              sections.map((section, at) => (
                 <section key={section.key} className='grid gap-3' data-photo-heading={section.title} aria-label={section.title}>
                   <h4 className='grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 text-xl leading-tight text-atlas-cream phone:text-lg'>
                     <span>{section.title}</span>
                     <span aria-hidden='true' className='atlas-rule h-px' />
                   </h4>
-                  <ul className={listClass}>{section.photos.map(item)}</ul>
+                  <ul ref={at ? undefined : setList} className={listClass}>
+                    {section.photos.flatMap(({ photo, index }) => cells(photo, index))}
+                  </ul>
                 </section>
               ))
             ) : (
-              <ul className={listClass}>{photos.photos.map(item)}</ul>
+              <ul ref={setList} className={listClass}>
+                {photos.photos.flatMap(cells)}
+              </ul>
             )}
             {photos.error ? (
               <p role='alert' className='text-sm text-status-critical'>
@@ -244,6 +277,7 @@ function AlbumGallery({
           photos={photos.photos}
           index={viewing}
           onIndex={(i) => setViewingId(photos.photos[i].id)}
+          adverts={offerSlots}
           hasMore={Boolean(photos.nextCursor)}
           total={photos.total}
           onLoadMore={photos.loadMore}

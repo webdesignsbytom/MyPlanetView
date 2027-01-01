@@ -1,13 +1,13 @@
 {
   "code": "SE",
   "slug": "sweden",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-26",
   "stamp": ["Välkommen", "Sverige"],
   "summary": "Stockholm's islands, lakes and red wooden cottages, and Lapland's snow and northern lights.",
   "overview": [
     "Sweden stretches from the farmland and beaches of Skåne, across the bridge from Copenhagen, to Lapland far above the Arctic Circle, and most of it is forest and lakes. Stockholm is built on islands where Lake Mälaren meets the Baltic, with a medieval old town, Gamla stan, and an archipelago of tens of thousands of islands beyond it. Gothenburg and the granite west coast are known for seafood, and the island of Gotland for its walled medieval town, Visby.",
-    "It's an easy country to travel in. Almost everyone speaks good English, trains link the cities, and a night train runs north to Lapland. Sweden is close to cashless: cards and phone payments work almost everywhere, and some places refuse cash. Prices are high, so look out for good-value set lunches (dagens lunch) on weekdays."
+    "It's an easy country to travel in. Most Swedes speak good English, trains link the cities, and a night train runs north to Lapland. Sweden is close to cashless: cards and phone payments work almost everywhere, and some places refuse cash. Prices are high, so look out for good-value set lunches (dagens lunch) on weekdays."
   ],
   "whenToGo": {
     "stripLabel": "Southern and central Sweden, from Skåne to Stockholm. Lapland, in the far north, differs a lot and has a strip of its own below.",
@@ -26,7 +26,7 @@
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "Crisp days and autumn colours in September, with berries and mushrooms in the forests and the first northern lights in Lapland. October cools quickly, and November is dark, grey and wet."
+        "text": "Crisp days in September bring berries and mushrooms to the forests, autumn colours to the mountains and the first northern lights to Lapland. In the south the leaves turn in October, which cools quickly, and November is dark, grey and wet."
       },
       {
         "name": "Winter",
@@ -69,7 +69,7 @@
         "place": "Across Sweden",
         "when": "August",
         "months": [8],
-        "text": "Late-summer parties outdoors, with paper lanterns and party hats, plates of boiled crayfish, snaps and songs."
+        "text": "Late-summer parties with paper lanterns and party hats, plates of boiled crayfish, snaps and songs."
       },
       {
         "name": "Lucia",
@@ -82,7 +82,7 @@
     "regions": [
       {
         "name": "Stockholm and the archipelago",
-        "text": "The city is good all year, with museums such as the Vasa, a 17th-century warship raised from the harbour. The archipelago is at its best from June to August, when ferries run often; outside summer, many island cafés and hotels close."
+        "text": "The city is good all year, with museums such as the Vasa, a 17th-century warship raised from the harbour. The archipelago is at its best from June to August, when ferries run often; outside summer, many island cafés and restaurants close."
       },
       {
         "name": "Gothenburg and the west coast",
@@ -99,7 +99,7 @@
       {
         "name": "Lapland and the far north",
         "months": ["good", "best", "best", "good", "avoid", "good", "best", "best", "best", "good", "good", "good"],
-        "text": "Winter here means snow from about November to May, dog-sledding and northern lights, especially around Abisko and Kiruna, and the ICEHOTEL at Jukkasjärvi, rebuilt from river ice each winter. The midnight sun lasts from about late May to mid-July around Kiruna, the season for hiking trails such as the Kungsleden; mosquitoes are fierce in June and July. In May the snow turns to slush and many places close between the seasons."
+        "text": "Winter here means snow from about October to May, dog-sledding and northern lights, especially around Abisko and Kiruna, and the ICEHOTEL at Jukkasjärvi, rebuilt from river ice each winter. The midnight sun lasts from about late May to mid-July around Kiruna, the season for hiking trails such as the Kungsleden; mosquitoes are fierce in June and July. In May the snow turns to slush and many places close between the seasons."
       }
     ]
   },
@@ -109,11 +109,11 @@
       "Fika, a coffee break with a bun or a pastry, is a daily ritual at work and with friends. Being invited to fika is a friendly gesture.",
       "Alcohol stronger than 3.5% is sold only at the state shops, Systembolaget, which close early on Saturdays and all day on Sundays. You must be 20 to buy there, though bars and restaurants serve from 18.",
       "In pharmacies, bakeries and some shops, take a queue number from the machine and wait to be called.",
-      "The right of public access (allemansrätten) lets you walk, pick berries and mushrooms and camp for a night in the countryside, as long as you keep away from homes and disturb nothing. Check for fire bans in dry summers.",
+      "The right of public access (allemansrätten) lets you walk, pick berries and mushrooms and camp for a night or two in the countryside, as long as you keep away from homes and disturb nothing. Check for fire bans in dry summers.",
       "Carry a card: some cafés, shops and city buses don't take cash at all.",
       "Take your shoes off when you go into someone's home."
     ],
-    "tipping": "Not expected: service is included in prices. In restaurants, rounding up or adding 5 to 10% for good service is common, and card machines may suggest a tip, but it's always optional.",
+    "tipping": "Not expected, and no one will be offended if you don't. In restaurants, people often round up the bill or add 5 to 10% for very good service, and card machines may suggest a tip, but it's always optional.",
     "dress": "Casual and neat, in simple, understated styles. Bring layers and a waterproof jacket in every season. In a Lapland winter, temperatures can fall below −30°C: wear thermal layers, and ask whether your tour lends warm overalls and boots, as many do.",
     "food": [
       {
@@ -134,7 +134,7 @@
       },
       {
         "name": "Semla",
-        "text": "A cardamom bun filled with almond paste and whipped cream, eaten in the weeks before Lent and above all on Shrove Tuesday."
+        "text": "A cardamom bun filled with almond paste and whipped cream, sold from soon after Christmas until Easter, and eaten above all on Shrove Tuesday."
       },
       {
         "name": "Kräftor",
@@ -143,13 +143,13 @@
     ],
     "phrases": {
       "language": "Swedish",
-      "intro": "Almost everyone speaks good English, especially younger people, but a few words of Swedish are always welcome.",
+      "intro": "Most Swedes speak good English, especially younger people, but a few words of Swedish are always welcome.",
       "items": [
         { "phrase": "Hej", "say": "hey", "meaning": "Hello" },
         { "phrase": "God morgon", "say": "goo MOR-on", "meaning": "Good morning" },
         { "phrase": "Tack", "say": "tahk", "meaning": "Thank you; also \"please\" after a request (en kaffe, tack)" },
         { "phrase": "Tack så mycket", "say": "tahk saw MEW-keh", "meaning": "Thank you very much" },
-        { "phrase": "Ursäkta", "say": "OOR-shek-tah", "meaning": "Excuse me; sorry" },
+        { "phrase": "Ursäkta", "say": "oo-SHEK-tah", "meaning": "Excuse me; sorry" },
         { "phrase": "Pratar du engelska?", "say": "PRAH-tar doo ENG-el-skah", "meaning": "Do you speak English?" },
         { "phrase": "Vad kostar det?", "say": "vah KOS-tar deh", "meaning": "How much is it?" },
         { "phrase": "Skål!", "say": "skawl", "meaning": "Cheers!" },
@@ -168,7 +168,7 @@
       },
       {
         "key": "languages",
-        "text": "Swedish. Finnish, Meänkieli, Sámi, Romani and Yiddish are recognised minority languages. Almost everyone speaks English.",
+        "text": "Swedish. Finnish, Meänkieli, Sámi, Romani and Yiddish are recognised minority languages. Most people speak English.",
         "sources": [{ "property": "P37", "values": ["Q9027", "Q1412", "Q13357", "Q56463", "Q13201", "Q8641"] }]
       },
       {

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 // A fake Stripe: records each call and keeps subscriptions in memory. Webhook signing
 // and checking stay the real SDK's.
-const fake = vi.hoisted(() => ({ calls: [], subscriptions: new Map(), openSessions: new Map(), next: 1, cancelFails: false }));
+const fake = vi.hoisted(() => ({ calls: [], subscriptions: new Map(), invoices: new Map(), openSessions: new Map(), next: 1, cancelFails: false, retrieveFails: null }));
 
 vi.mock('stripe', async (importOriginal) => {
   const actual = await importOriginal();
@@ -65,11 +65,19 @@ vi.mock('stripe', async (importOriginal) => {
           return params;
         }),
       };
+      // A duplicate subscription's first payment, refunded (services/billing/subscriptions.js)
+      this.invoices = { retrieve: record('invoices.retrieve', (id) => fake.invoices.get(id) ?? { id, status: 'draft', amount_paid: 0 }) };
+      this.refunds = { create: record('refunds.create', (params) => ({ id: `re_fake_${fake.next++}`, ...params })) };
       this.billingPortal = {
         sessions: { create: record('billingPortal.sessions.create', () => ({ url: 'https://billing.stripe.test/p/session' })) },
       };
       this.subscriptions = {
-        retrieve: record('subscriptions.retrieve', (id) => fake.subscriptions.get(id)),
+        retrieve: record('subscriptions.retrieve', (id) => {
+          if (fake.retrieveFails?.has(id)) throw Object.assign(new Error('An error occurred with our connection to Stripe.'), { type: 'StripeConnectionError' });
+          return fake.subscriptions.get(id);
+        }),
+        // A customer's, ended or not (`status: 'all'`), as Checkout asks before starting one
+        list: record('subscriptions.list', (params) => ({ data: [...fake.subscriptions.values()].filter((sub) => sub.customer === params.customer) })),
         update: record('subscriptions.update', update),
         // Ends it at once; Stripe's own error for one it doesn't have, or none reachable
         cancel: record('subscriptions.cancel', (id) => {
@@ -85,6 +93,13 @@ vi.mock('stripe', async (importOriginal) => {
   }
   FakeStripe.webhooks = actual.default.webhooks;
   return { default: FakeStripe };
+});
+
+// The billing queries as they are, the account's row read through a spy, so a test can land a
+// write between a read and the write that follows it (two of Stripe's events at once)
+vi.mock('../../src/domain/billing.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, findSubscription: vi.fn(actual.findSubscription) };
 });
 
 const PRICES = {
@@ -105,6 +120,9 @@ const { default: Stripe } = await import('stripe');
 const { default: app } = await import('../../src/server.js');
 const { PASSWORD, anon, cleanUp, data, defaultMapOf, givePlan, prisma, sentEmails, signUp, testEmail, trackUser } = await import('./helpers.js');
 const { FOR_LIFE_ENDS_AT } = await import('../../src/utils/promoCodes.js');
+const billingQueries = await import('../../src/domain/billing.js');
+const { syncRecentPlanChanges } = await import('../../src/services/billing/extraMapsPrice.js');
+const { giveLifetimePlan } = await import('../../src/services/billing/promo.js');
 
 const RUN = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const eventIds = [];
@@ -164,17 +182,22 @@ describe('GET /billing', () => {
       // Free trials (docs/API.md "Free trials"; 7 Dec 2026): Economy may try both
       trials: ['REGULAR', 'PREMIUM'],
       trial: null,
+      // One free trial per card (26 Dec 2026): none refused
+      trialRefused: null,
       subscriptionPlan: null,
       promoTrial: null,
       inviteOffer: null,
-      // A special offer (JOBS.md job 22): none sent, none kept
+      // A special offer (HISTORY.md job 22): none sent, none kept
       deal: null,
       dealKept: null,
+      // "Cancel and refund" (docs/API.md "Refunds"): nothing paid, nothing to give back
+      refund: null,
       // The founding members' price (docs/API.md "Founding members' price"): off here, as the
       // test settings have no founding prices
       founding: null,
-      includedMaps: 1,
-      freeEconomyMaps: 2,
+      // All 3 free maps on the plan (25 Dec 2026), none on Economy
+      includedMaps: 3,
+      freeEconomyMaps: 0,
       extraMapsPaid: 0,
       extraMapsGiven: 0,
       ownedMaps: 1,
@@ -187,7 +210,7 @@ describe('GET /billing', () => {
       prices: {
         currency: 'GBP',
         plans: { FREE: { MONTH: 0, YEAR: 0 }, REGULAR: { MONTH: 599, YEAR: 4799 }, PREMIUM: { MONTH: 799, YEAR: 6399 } },
-        extraMap: { FREE: { MONTH: 399, YEAR: 3900 }, REGULAR: { MONTH: 399, YEAR: 3900 }, PREMIUM: { MONTH: 599, YEAR: 5900 } },
+        extraMap: { FREE: { MONTH: 299, YEAR: 2900 }, REGULAR: { MONTH: 299, YEAR: 2900 }, PREMIUM: { MONTH: 399, YEAR: 3900 } },
       },
       paymentsEnabled: true,
     });
@@ -264,7 +287,7 @@ describe('checkout', () => {
     expect(fake.openSessions.get(customer)).toHaveLength(1);
   });
 
-  it('refuses bad input, nothing to buy, an unverified address and a second subscription', async () => {
+  it('refuses bad input, nothing to buy and a second subscription, but not an unverified address', async () => {
     const { agent, user } = await signUp('Picky Buyer');
     for (const body of [
       { plan: 'GOLD', interval: 'MONTH' },
@@ -284,9 +307,30 @@ describe('checkout', () => {
     expect((await agent.post('/api/billing/checkout').send({ plan: 'PREMIUM', interval: 'MONTH' })).status).toBe(200);
     expect(callsTo('checkout.sessions.create').at(-1).args[0]).toMatchObject({ customer: `cus_it_${user.id}` });
 
+    // Paying needs no verified address (25 Dec 2026, the user's decision: the plan page straight
+    // after sign-up goes on to payment before the email link is clicked)
     const unverified = await signUp('Unverified Buyer', { verified: false });
-    expect((await unverified.agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'MONTH' })).status).toBe(403);
-    expect(fake.calls.filter((c) => c.name === 'checkout.sessions.create')).toHaveLength(1);
+    expect((await unverified.agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'MONTH' })).status).toBe(200);
+    expect(fake.calls.filter((c) => c.name === 'checkout.sessions.create')).toHaveLength(2);
+    // So does Stripe's portal, so whoever paid can always cancel (a mistyped address is never
+    // verified), and changing plan and extra maps (26 Dec 2026: the map page pays for those); a
+    // gift still needs one, as it emails someone else
+    await givePlan(unverified.user.id, { plan: 'REGULAR' });
+    const stripeSub = subscriptionObject({ id: `sub_it_${unverified.user.id}`, customer: `cus_it_${unverified.user.id}`, userId: unverified.user.id, lines: [['price_it_regular_month', 1]] });
+    fake.subscriptions.set(stripeSub.id, stripeSub);
+    expect(data(await unverified.agent.post('/api/billing/portal').send({}))).toEqual({ url: 'https://billing.stripe.test/p/session' });
+    expect((await unverified.agent.post('/api/billing/extra-maps').send({ quantity: 1 })).status).toBe(200);
+    expect((await unverified.agent.post('/api/billing/change-plan').send({ plan: 'PREMIUM', interval: 'MONTH' })).status).toBe(200);
+    expect((await unverified.agent.post('/api/billing/gift-checkout').send({ plan: 'REGULAR' })).status).toBe(403);
+  });
+
+  it('from the plan page after sign-up, comes back to the map setup, or the plan page when cancelled', async () => {
+    const { agent } = await signUp('New Buyer', { verified: false });
+    expect((await agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'YEAR', from: 'sign-up' })).status).toBe(200);
+    expect(callsTo('checkout.sessions.create')[0].args[0]).toMatchObject({
+      success_url: 'http://localhost:5173/welcome?billing=success',
+      cancel_url: 'http://localhost:5173/welcome/plan?billing=cancelled',
+    });
   });
 });
 
@@ -334,7 +378,10 @@ describe("a promo code's free month", () => {
       line_items: [{ price: 'price_it_premium_month', quantity: 1 }],
       payment_method_collection: 'always',
       subscription_data: { metadata: { userId: user.id, promoCode: CODE }, trial_period_days: 60 },
+      // Nothing paid: it comes back as a trial, never "your payment went through"
+      success_url: 'http://localhost:5173/account?billing=trial',
     });
+    expect(extrasOnly.success_url).toBe('http://localhost:5173/account?billing=success');
 
     // Stripe makes the subscription in its trial: the plan counts, and the month is used
     const sub = {
@@ -391,22 +438,86 @@ describe('changing a subscription', () => {
     expect(data(res).billing).toMatchObject({ plan: 'PREMIUM', planName: 'First Class', source: 'STRIPE', interval: 'YEAR', extraMapsPaid: 2 });
     const [id, params] = callsTo('subscriptions.update')[0].args;
     expect(id).toBe(s.subscriptionId);
+    // A change on a paying subscription is charged now, less what's left of the old (28 Dec 2026)
     expect(params).toEqual({
       items: [
         { id: `si_${s.subscriptionId}_0`, price: 'price_it_premium_year', quantity: 1 },
         { id: `si_${s.subscriptionId}_1`, price: 'price_it_premium_extra_year', quantity: 2 },
       ],
-      proration_behavior: 'create_prorations',
+      proration_behavior: 'always_invoice',
     });
 
     // Down to Economy keeps the extra maps only
     const down = await s.agent.post('/api/billing/change-plan').send({ plan: 'FREE', interval: 'YEAR' });
     expect(down.status).toBe(200);
     expect(data(down).billing).toMatchObject({ plan: 'FREE', extraMapsPaid: 2 });
-    expect(callsTo('subscriptions.update')[1].args[1].items).toEqual([
-      { id: `si_${s.subscriptionId}_0`, deleted: true },
-      { id: `si_${s.subscriptionId}_1`, price: 'price_it_extra_year', quantity: 2 },
-    ]);
+    expect(callsTo('subscriptions.update')[1].args[1]).toEqual({
+      items: [
+        { id: `si_${s.subscriptionId}_0`, deleted: true },
+        { id: `si_${s.subscriptionId}_1`, price: 'price_it_extra_year', quantity: 2 },
+      ],
+      // Its credit is Stripe's to take off the next payment
+      proration_behavior: 'always_invoice',
+    });
+  });
+
+  // 28 Dec 2026, the user's decision: a yearly member moving up paid nothing until the renewal
+  it('charges a move up on the same interval at once, not at the next payment', async () => {
+    const s = await subscriber('SameInterval', [['price_it_regular_year', 1]], { plan: 'REGULAR', interval: 'YEAR' });
+    expect((await s.agent.post('/api/billing/change-plan').send({ plan: 'PREMIUM', interval: 'YEAR' })).status).toBe(200);
+    expect(callsTo('subscriptions.update').at(-1).args[1]).toEqual({
+      items: [{ id: `si_${s.subscriptionId}_0`, price: 'price_it_premium_year', quantity: 1 }],
+      proration_behavior: 'always_invoice',
+    });
+  });
+
+  // 31 Dec 2026, the bug hunt: the invite offer's coupon halves every bill for its 3 months, so a
+  // move to yearly halved a whole year
+  it('ends the invite offer’s half price on a change it doesn’t cover, and keeps it on one it does', async () => {
+    const s = await subscriber('HalfPrice', [['price_it_premium_month', 1]], { plan: 'PREMIUM' });
+    fake.subscriptions.set(s.subscriptionId, { ...fake.subscriptions.get(s.subscriptionId), metadata: { inviteOffer: 'PREMIUM' } });
+    // Down to Business, still monthly: the offer covers it
+    expect((await s.agent.post('/api/billing/change-plan').send({ plan: 'REGULAR', interval: 'MONTH' })).status).toBe(200);
+    expect(callsTo('subscriptions.update').at(-1).args[1]).not.toHaveProperty('discounts');
+    // To yearly: the half price goes, so the year is paid in full
+    expect((await s.agent.post('/api/billing/change-plan').send({ plan: 'REGULAR', interval: 'YEAR' })).status).toBe(200);
+    expect(callsTo('subscriptions.update').at(-1).args[1]).toEqual({
+      items: [{ id: `si_${s.subscriptionId}_0`, price: 'price_it_regular_year', quantity: 1 }],
+      discounts: '',
+      proration_behavior: 'always_invoice',
+    });
+
+    // A Business offer moving up to First Class loses it too
+    const up = await subscriber('HalfPriceUp', [['price_it_regular_month', 1]], { plan: 'REGULAR' });
+    fake.subscriptions.set(up.subscriptionId, { ...fake.subscriptions.get(up.subscriptionId), metadata: { inviteOffer: 'REGULAR' } });
+    expect((await up.agent.post('/api/billing/change-plan').send({ plan: 'PREMIUM', interval: 'MONTH' })).status).toBe(200);
+    expect(callsTo('subscriptions.update').at(-1).args[1]).toMatchObject({ discounts: '' });
+  });
+
+  // 28 Dec 2026, the user's decision: Stripe's billing page offered "Pause plan", which kept the
+  // plan with nothing paid
+  it('a paused plan isn’t in force, and nothing on it changes until it’s resumed', async () => {
+    const s = await subscriber('Paused', [['price_it_regular_year', 1], ['price_it_extra_year', 1]], { plan: 'REGULAR', extraMaps: 1, interval: 'YEAR' });
+    const paused = { ...fake.subscriptions.get(s.subscriptionId), pause_collection: { behavior: 'void', resumes_at: null } };
+    fake.subscriptions.set(s.subscriptionId, paused);
+    expect((await sendEvent('customer.subscription.updated', paused)).status).toBe(200);
+    expect(data(await s.agent.get('/api/billing'))).toMatchObject({ plan: 'FREE', source: 'FREE', status: 'paused', extraMapsPaid: 0 });
+
+    for (const [path, body] of [
+      ['/api/billing/change-plan', { plan: 'PREMIUM', interval: 'YEAR' }],
+      ['/api/billing/extra-maps', { quantity: 2 }],
+      ['/api/billing/checkout', { plan: 'PREMIUM', interval: 'YEAR' }],
+    ]) {
+      const res = await s.agent.post(path).send(body);
+      expect(res.status).toBe(409);
+      if (!path.endsWith('checkout')) expect(res.body.message).toBe('Your plan is paused. Resume it under Manage billing first.');
+    }
+    expect(callsTo('subscriptions.update')).toHaveLength(0);
+
+    const resumed = { ...paused, pause_collection: null };
+    fake.subscriptions.set(s.subscriptionId, resumed);
+    expect((await sendEvent('customer.subscription.updated', resumed)).status).toBe(200);
+    expect(data(await s.agent.get('/api/billing'))).toMatchObject({ plan: 'REGULAR', status: 'active', extraMapsPaid: 1 });
   });
 
   it('needs a subscription, and won’t drop the last line', async () => {
@@ -425,16 +536,17 @@ describe('changing a subscription', () => {
     expect(added.status).toBe(200);
     expect(Object.keys(data(added))).toEqual(['billing']);
     expect(data(added).billing).toMatchObject({ plan: 'REGULAR', extraMapsPaid: 3 });
-    expect(callsTo('subscriptions.update')[0].args[1].items).toEqual([{ price: 'price_it_extra_month', quantity: 3 }]);
-    // Five new maps fit now: two free, three paid for
+    // Charged at once for the time left, not at the next payment (28 Dec 2026)
+    expect(callsTo('subscriptions.update')[0].args[1]).toEqual({ items: [{ price: 'price_it_extra_month', quantity: 3 }], proration_behavior: 'always_invoice' });
+    // Five new maps fit now: the other two free ones, three paid for
     for (let i = 0; i < 5; i++) {
       expect((await s.agent.post('/api/maps').send({ name: `Extra ${i}`, groupType: 'SOLO', travellers: [{ name: 'Me' }] })).status).toBe(201);
     }
 
     const fewer = await s.agent.post('/api/billing/extra-maps').send({ quantity: 1 });
     expect(data(fewer).billing).toMatchObject({ extraMapsPaid: 1, ownedMaps: 6 });
-    // Fewer paid than in use: two run on Economy, two are locked, none deleted
-    expect(data(fewer).billing.economyMapIds).toHaveLength(2);
+    // Fewer paid than in use: four stay on the plan, two are locked, none deleted or on Economy
+    expect(data(fewer).billing.economyMapIds).toEqual([]);
     expect(data(fewer).billing.lockedMapIds).toHaveLength(2);
     const removed = await s.agent.post('/api/billing/extra-maps').send({ quantity: 0 });
     expect(data(removed).billing).toMatchObject({ extraMapsPaid: 0 });
@@ -449,6 +561,82 @@ describe('changing a subscription', () => {
     expect((await newcomer.agent.post('/api/billing/extra-maps').send({ quantity: 'lots' })).status).toBe(400);
   });
 
+  // 31 Dec 2026, the bug hunt: an extra map costs the price set for the plan the account is on
+  // (26 Dec 2026, the user: "2.99 for economy and business and 3.99 for first class"), a free one
+  // counted; Stripe was told the price of the plan paid through it alone
+  it('prices extra maps at the plan the account is on, a free First Class too, and keeps them in step', async () => {
+    const admin = await signUp('ExtraPriceAdmin');
+    await prisma.user.update({ where: { id: admin.user.id }, data: { role: 'ADMIN' } });
+    const updatesOf = (subscriptionId) => callsTo('subscriptions.update').filter((c) => c.args[0] === subscriptionId);
+
+    // Free First Class, buying an extra map alone: First Class's price
+    const given = await signUp('ExtraPriceGiven');
+    expect((await admin.agent.post(`/api/users/admin/plan-grants/${given.user.id}`).send({ plan: 'PREMIUM', months: 3 })).status).toBe(201);
+    expect((await given.agent.post('/api/billing/extra-maps').send({ quantity: 1 })).status).toBe(200);
+    expect(callsTo('checkout.sessions.create').at(-1).args[0].line_items).toEqual([{ price: 'price_it_premium_extra_month', quantity: 1 }]);
+
+    // Paying for Business with a year of First Class from a gift: extra maps at First Class's price
+    const gifted = await subscriber('ExtraPriceGifted', [['price_it_regular_month', 1]], { plan: 'REGULAR' });
+    await prisma.planGrant.create({ data: { userId: gifted.user.id, plan: 'PREMIUM', endsAt: new Date(Date.now() + 365 * 86400000), reason: 'A gift' } });
+    expect((await gifted.agent.post('/api/billing/extra-maps').send({ quantity: 2 })).status).toBe(200);
+    expect(updatesOf(gifted.subscriptionId).at(-1).args[1].items).toEqual([{ price: 'price_it_premium_extra_month', quantity: 2 }]);
+
+    // Paying for extra maps alone at Economy's price, then given First Class: its price, from the next bill
+    const payer = await subscriber('ExtraPriceLater', [['price_it_extra_month', 2]], { plan: 'FREE', extraMaps: 2 });
+    const grant = data(await admin.agent.post(`/api/users/admin/plan-grants/${payer.user.id}`).send({ plan: 'PREMIUM', months: 1 })).grant;
+    await vi.waitFor(() => expect(updatesOf(payer.subscriptionId)).toHaveLength(1));
+    expect(updatesOf(payer.subscriptionId)[0].args[1]).toEqual({
+      items: [{ id: expect.stringMatching(/^si_/), price: 'price_it_premium_extra_month', quantity: 2 }],
+      proration_behavior: 'none',
+    });
+    // Ended: back to Economy's price
+    expect((await admin.agent.patch(`/api/users/admin/end-plan-grant/${grant.id}`)).status).toBe(200);
+    await vi.waitFor(() => expect(fake.subscriptions.get(payer.subscriptionId).items.data[0].price.id).toBe('price_it_extra_month'));
+  });
+
+  it('a code’s First Class for life puts the extra maps already paid for at First Class’s price', async () => {
+    const payer = await subscriber('ExtraPriceLifetime', [['price_it_extra_month', 1]], { plan: 'FREE', extraMaps: 1 });
+    const promo = await prisma.promoCode.create({ data: { code: `LIFE${RUN}`.toUpperCase(), label: 'Friends and family', freePlan: 'PREMIUM' } });
+    await prisma.profile.upsert({ where: { userId: payer.user.id }, create: { userId: payer.user.id, promoCodeId: promo.id }, update: { promoCodeId: promo.id } });
+    try {
+      // Given when the account's email is checked (auth.js)
+      expect(await giveLifetimePlan(payer.user.id)).toBe(true);
+      await vi.waitFor(() => expect(fake.subscriptions.get(payer.subscriptionId).items.data[0].price.id).toBe('price_it_premium_extra_month'));
+      expect(callsTo('subscriptions.update').filter((c) => c.args[0] === payer.subscriptionId).at(-1).args[1].proration_behavior).toBe('none');
+    } finally {
+      await prisma.promoCode.delete({ where: { id: promo.id } });
+    }
+  });
+
+  it('the daily clean-up puts extra maps right when a free plan ends by itself, one failure stopping no other', async () => {
+    const extraPrice = (sub) => fake.subscriptions.get(sub.subscriptionId).items.data[0].price.id;
+    // Two months of First Class that ended an hour ago, their extra maps still at First Class's price
+    const unreachable = await subscriber('ExtraPriceUnreachable', [['price_it_premium_extra_month', 1]], { plan: 'FREE', extraMaps: 1 });
+    const payer = await subscriber('ExtraPriceDaily', [['price_it_premium_extra_month', 1]], { plan: 'FREE', extraMaps: 1 });
+    for (const { user } of [unreachable, payer]) {
+      await prisma.planGrant.create({
+        data: { userId: user.id, plan: 'PREMIUM', startsAt: new Date(Date.now() - 31 * 86400000), endsAt: new Date(Date.now() - 3600000), reason: 'A month' },
+      });
+    }
+
+    // Stripe out of reach for the first one. Its own secret, as cleanup.test.js does
+    fake.retrieveFails = new Set([unreachable.subscriptionId]);
+    vi.stubEnv('CRON_SECRET', 'it-cron-secret');
+    const res = await request(app).get('/api/media-services/cron/cleanup-orphans').set('Authorization', 'Bearer it-cron-secret');
+    vi.unstubAllEnvs();
+    fake.retrieveFails = null;
+    expect(res.status).toBe(200);
+    expect(data(res).extraMapsRepriced).toBeGreaterThanOrEqual(1);
+    expect(extraPrice(payer)).toBe('price_it_extra_month');
+    expect(callsTo('subscriptions.update').filter((c) => c.args[0] === payer.subscriptionId).at(-1).args[1].proration_behavior).toBe('none');
+    expect(extraPrice(unreachable)).toBe('price_it_premium_extra_month');
+
+    // The next day's run puts it right, and changes nothing done already
+    expect((await syncRecentPlanChanges()).count).toBeGreaterThanOrEqual(1);
+    expect(extraPrice(unreachable)).toBe('price_it_extra_month');
+    expect(callsTo('subscriptions.update').filter((c) => c.args[0] === payer.subscriptionId)).toHaveLength(1);
+  });
+
   it('a new plan ends a free month, and extra maps wait until it has ended', async () => {
     const s = await subscriber('Trialist', [['price_it_regular_month', 1]], { plan: 'REGULAR' });
     await prisma.subscription.update({ where: { userId: s.user.id }, data: { status: 'trialing' } });
@@ -461,6 +649,7 @@ describe('changing a subscription', () => {
 
     // Monthly to yearly on the same plan keeps the free month; another plan ends it
     expect((await s.agent.post('/api/billing/change-plan').send({ plan: 'REGULAR', interval: 'YEAR' })).status).toBe(200);
+    expect(callsTo('subscriptions.update').at(-1).args[1]).toMatchObject({ proration_behavior: 'create_prorations' });
     expect(callsTo('subscriptions.update').at(-1).args[1].trial_end).toBeUndefined();
     expect((await s.agent.post('/api/billing/change-plan').send({ plan: 'PREMIUM', interval: 'YEAR' })).status).toBe(200);
     expect(callsTo('subscriptions.update').at(-1).args[1].trial_end).toBe('now');
@@ -472,7 +661,7 @@ describe('changing a subscription', () => {
     expect(data(res)).toEqual({ url: 'https://billing.stripe.test/p/session' });
     expect(callsTo('billingPortal.sessions.create')[0].args[0]).toEqual({
       customer: `cus_it_${s.user.id}`,
-      return_url: 'http://localhost:5173/account',
+      return_url: 'http://localhost:5173/account?billing=portal',
     });
     const none = await signUp('NoCustomer');
     expect((await none.agent.post('/api/billing/portal')).status).toBe(409);
@@ -485,11 +674,11 @@ describe('changing a subscription', () => {
     expect(data(res)).toEqual({ url: 'https://billing.stripe.test/p/session' });
     expect(callsTo('billingPortal.sessions.create').at(-1).args[0]).toEqual({
       customer: `cus_it_${s.user.id}`,
-      return_url: 'http://localhost:5173/account',
+      return_url: 'http://localhost:5173/account?billing=portal',
       flow_data: {
         type: 'subscription_cancel',
         subscription_cancel: { subscription: s.subscriptionId },
-        after_completion: { type: 'redirect', redirect: { return_url: 'http://localhost:5173/account' } },
+        after_completion: { type: 'redirect', redirect: { return_url: 'http://localhost:5173/account?billing=portal' } },
       },
     });
 
@@ -507,6 +696,57 @@ describe('changing a subscription', () => {
     await prisma.subscription.update({ where: { userId: s.user.id }, data: { status: 'canceled', cancelAtPeriodEnd: false } });
     expect((await s.agent.post('/api/billing/portal').send({ flow: 'cancel' })).status).toBe(409);
     expect((await s.agent.post('/api/billing/portal')).status).toBe(200);
+  });
+});
+
+// 27 Dec 2026: back from Checkout, the plan paid for shows at once, without waiting for Stripe's
+// notice (late, or on a laptop never)
+describe('POST /billing/sync', () => {
+  it('records the subscription Stripe has for the account, as its notice would', async () => {
+    const { agent, user } = await signUp('Back from Stripe', { verified: false });
+    expect((await agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'MONTH' })).status).toBe(200);
+    const customer = (await prisma.subscription.findUnique({ where: { userId: user.id } })).stripeCustomerId;
+    expect(customer).toBeTruthy();
+    const paid = subscriptionObject({ id: `sub_sync_${user.id}`, customer, userId: user.id, lines: [['price_it_regular_month', 1]] });
+    fake.subscriptions.set(paid.id, paid);
+    expect(data(await agent.get('/api/billing')).plan).toBe('FREE');
+
+    const res = await agent.post('/api/billing/sync').send({});
+    expect(res.status).toBe(200);
+    expect(data(res).plan).toBe('REGULAR');
+    expect(callsTo('subscriptions.list')[0].args[0]).toMatchObject({ customer });
+    expect((await prisma.subscription.findUnique({ where: { userId: user.id } })).stripeSubscriptionId).toBe(paid.id);
+
+    // Stripe's own notice, when it comes, leaves it as it is
+    expect((await sendEvent('customer.subscription.created', paid)).status).toBe(200);
+    expect(data(await agent.get('/api/billing')).plan).toBe('REGULAR');
+  });
+
+  it('with no Stripe customer, or nothing live at Stripe, changes nothing', async () => {
+    const never = await signUp('Never paid');
+    const res = await never.agent.post('/api/billing/sync').send({});
+    expect(res.status).toBe(200);
+    expect(data(res).plan).toBe('FREE');
+    expect(callsTo('subscriptions.list')).toHaveLength(0);
+
+    const ended = await signUp('Ended at Stripe');
+    await prisma.subscription.create({ data: { userId: ended.user.id, stripeCustomerId: `cus_ended_${ended.user.id}` } });
+    fake.subscriptions.set(`sub_ended_${ended.user.id}`, subscriptionObject({ id: `sub_ended_${ended.user.id}`, customer: `cus_ended_${ended.user.id}`, status: 'canceled', lines: [['price_it_regular_month', 1]] }));
+    expect(data(await ended.agent.post('/api/billing/sync').send({})).plan).toBe('FREE');
+  });
+
+  it('reads only the caller’s own customer, never another account’s subscription', async () => {
+    const payer = await signUp('Other payer');
+    await prisma.subscription.create({ data: { userId: payer.user.id, stripeCustomerId: `cus_other_${payer.user.id}` } });
+    fake.subscriptions.set(`sub_other_${payer.user.id}`, subscriptionObject({ id: `sub_other_${payer.user.id}`, customer: `cus_other_${payer.user.id}`, userId: payer.user.id, lines: [['price_it_regular_month', 1]] }));
+    const caller = await signUp('Nosy caller');
+    await prisma.subscription.create({ data: { userId: caller.user.id, stripeCustomerId: `cus_nosy_${caller.user.id}` } });
+    expect(data(await caller.agent.post('/api/billing/sync').send({})).plan).toBe('FREE');
+    expect((await prisma.subscription.findUnique({ where: { userId: payer.user.id } })).stripeSubscriptionId).toBeNull();
+  });
+
+  it('needs a sign-in', async () => {
+    expect((await anon().post('/api/billing/sync').send({})).status).toBe(401);
   });
 });
 
@@ -556,6 +796,21 @@ describe('deleting an account', () => {
   it('goes ahead when Stripe no longer has the subscription', async () => {
     const leaver = await payer('Forgotten payer', { known: false });
     expect((await deleteOwn(leaver)).status).toBe(200);
+    expect(await userRow(leaver.user.id)).toBeNull();
+  });
+
+  // 27 Dec 2026: paid for, then deleted before Stripe's webhook came, so the row had only the
+  // customer: its subscription was left charging
+  it('cancels a subscription Stripe has for the account whose news hasn’t arrived yet', async () => {
+    const leaver = await signUp('Quick leaver');
+    await prisma.subscription.create({ data: { userId: leaver.user.id, stripeCustomerId: 'cus_quick_leaver' } });
+    fake.subscriptions.set('sub_quick_leaver', subscriptionObject({ id: 'sub_quick_leaver', customer: 'cus_quick_leaver', lines: [['price_it_regular_month', 1]] }));
+    fake.subscriptions.set('sub_quick_old', { ...subscriptionObject({ id: 'sub_quick_old', customer: 'cus_quick_leaver', lines: [['price_it_regular_month', 1]] }), status: 'canceled' });
+    expect((await deleteOwn(leaver)).status).toBe(200);
+    const cancelled = callsTo('subscriptions.cancel').map((c) => c.args[0]);
+    expect(cancelled).toContain('sub_quick_leaver');
+    expect(cancelled).not.toContain('sub_quick_old');
+    expect(fake.subscriptions.get('sub_quick_leaver').status).toBe('canceled');
     expect(await userRow(leaver.user.id)).toBeNull();
   });
 
@@ -663,6 +918,33 @@ describe('the webhook', () => {
     expect(data(await agent.get('/api/billing'))).toMatchObject({ plan: 'PREMIUM', source: 'STRIPE' });
   });
 
+  // 31 Dec 2026, the bug hunt: the checkout's event read the row, the subscription's own event
+  // recorded it as paid, and the checkout's write then wiped that status (the account on Economy)
+  it('never wipes a subscription its own event recorded while the checkout’s event was running', async () => {
+    const { user } = await signUp('RacedPayer');
+    const customer = `cus_it_race_${RUN}`;
+    const subId = `sub_it_race_${RUN}`;
+    await prisma.subscription.upsert({ where: { userId: user.id }, create: { userId: user.id, stripeCustomerId: customer }, update: { stripeCustomerId: customer } });
+    // The checkout's event reads the row; the subscription's event lands straight after
+    billingQueries.findSubscription.mockImplementationOnce(async (userId) => {
+      const before = await prisma.subscription.findUnique({ where: { userId } });
+      await prisma.subscription.update({ where: { userId }, data: { stripeSubscriptionId: subId, plan: 'REGULAR', status: 'active' } });
+      return before;
+    });
+    const completed = await sendEvent('checkout.session.completed', {
+      id: `cs_it_race_${RUN}`,
+      object: 'checkout.session',
+      mode: 'subscription',
+      client_reference_id: user.id,
+      metadata: { userId: user.id },
+      customer,
+      subscription: subId,
+    });
+    expect(completed.status).toBe(200);
+    expect(await prisma.subscription.findUnique({ where: { userId: user.id }, select: { stripeSubscriptionId: true, plan: true, status: true } }))
+      .toEqual({ stripeSubscriptionId: subId, plan: 'REGULAR', status: 'active' });
+  });
+
   it('finds the account by the subscription’s metadata when it comes before the checkout', async () => {
     const { user } = await signUp('EarlyEvent');
     const sub = subscriptionObject({
@@ -702,8 +984,10 @@ describe('the webhook', () => {
     const customer = `cus_it_dup_${RUN}`;
     const first = subscriptionObject({ id: `sub_it_dup1_${RUN}`, customer, userId: user.id, lines: [['price_it_regular_month', 1]] });
     await sendEvent('customer.subscription.created', first);
-    const second = subscriptionObject({ id: `sub_it_dup2_${RUN}`, customer, userId: user.id, lines: [['price_it_premium_month', 1]] });
+    // Its first payment went through (26 Dec 2026: refunded with it, not by hand)
+    const second = { ...subscriptionObject({ id: `sub_it_dup2_${RUN}`, customer, userId: user.id, lines: [['price_it_premium_month', 1]] }), latest_invoice: `in_it_dup2_${RUN}` };
     fake.subscriptions.set(second.id, second);
+    fake.invoices.set(second.latest_invoice, { id: second.latest_invoice, status: 'paid', amount_paid: 799, payments: { data: [{ payment: { payment_intent: `pi_it_dup2_${RUN}` } }] } });
 
     // Its checkout completing never replaces the one the account has
     await sendEvent('checkout.session.completed', {
@@ -717,6 +1001,7 @@ describe('the webhook', () => {
     });
     expect((await sendEvent('customer.subscription.created', second)).status).toBe(200);
     expect(callsTo('subscriptions.cancel').map((c) => c.args[0])).toEqual([second.id]);
+    expect(callsTo('refunds.create').map((c) => c.args)).toEqual([[{ payment_intent: `pi_it_dup2_${RUN}` }, { idempotencyKey: `duplicate-refund-pi_it_dup2_${RUN}` }]]);
     expect(await prisma.subscription.findUnique({ where: { userId: user.id } })).toMatchObject({
       stripeSubscriptionId: first.id,
       plan: 'REGULAR',
@@ -725,6 +1010,47 @@ describe('the webhook', () => {
     // Its end is a late event about another subscription: nothing changes
     await sendEvent('customer.subscription.deleted', { ...second, status: 'canceled' });
     expect(await prisma.subscription.findUnique({ where: { userId: user.id } })).toMatchObject({ stripeSubscriptionId: first.id, status: 'active' });
+  });
+
+  // 26 Dec 2026: Back from Stripe straight after paying, before Stripe's news arrived, then a plan
+  // chosen again: Stripe already has the subscription, so it's recorded and no second one starts
+  it('starts no second Checkout while Stripe has a subscription the account doesn’t know of yet', async () => {
+    // A trial's Checkout from the plan page, paid: Stripe has its subscription, the webhook hasn't come
+    const paidThenBack = async (label) => {
+      const account = await signUp(label, { verified: false });
+      expect((await account.agent.post('/api/billing/trials').send({ plan: 'PREMIUM', from: 'sign-up' })).status).toBe(200);
+      const customer = callsTo('checkout.sessions.create').at(-1).args[0].customer;
+      const paid = subscriptionObject({ id: `sub_it_${label.replace(/\W/g, '')}_${RUN}`, customer, userId: account.user.id, status: 'trialing', lines: [['price_it_premium_month', 1]] });
+      fake.subscriptions.set(paid.id, paid);
+      return { ...account, customer, paid };
+    };
+    for (const [label, path, body] of [
+      ['Paid Then Plan', '/api/billing/checkout', { plan: 'REGULAR', interval: 'YEAR', from: 'sign-up' }],
+      ['Paid Then Trial', '/api/billing/trials', { plan: 'REGULAR', from: 'sign-up' }],
+      ['Paid Then Maps', '/api/billing/extra-maps', { quantity: 2 }],
+    ]) {
+      const { agent, user, customer, paid } = await paidThenBack(label);
+      const made = callsTo('checkout.sessions.create').length;
+      const again = await agent.post(path).send(body);
+      expect(again.status, path).toBe(409);
+      expect(again.body.message).toBe('You already have a subscription. Change its plan or extra maps instead.');
+      expect(callsTo('checkout.sessions.create')).toHaveLength(made);
+      // Recorded at once, so the plan page and the account page show it
+      expect(data(await agent.get('/api/billing'))).toMatchObject({ plan: 'PREMIUM', status: 'trialing', source: 'STRIPE' });
+      expect(await prisma.subscription.findUnique({ where: { userId: user.id } })).toMatchObject({ stripeSubscriptionId: paid.id, stripeCustomerId: customer });
+    }
+
+    const { agent, paid } = await paidThenBack('Paid Then News');
+    expect((await agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'YEAR' })).status).toBe(409);
+    // Its own news, when it comes, changes nothing more and cancels nothing
+    await sendEvent('checkout.session.completed', { id: `cs_it_news_${RUN}`, object: 'checkout.session', mode: 'subscription', client_reference_id: paid.metadata.userId, metadata: { userId: paid.metadata.userId }, customer: paid.customer, subscription: paid.id });
+    await sendEvent('customer.subscription.created', paid);
+    expect(callsTo('subscriptions.cancel')).toHaveLength(0);
+    expect(data(await agent.get('/api/billing'))).toMatchObject({ plan: 'PREMIUM', status: 'trialing' });
+    // Once it has ended at Stripe, a new Checkout may start
+    fake.subscriptions.set(paid.id, { ...paid, status: 'canceled' });
+    await sendEvent('customer.subscription.deleted', { ...paid, status: 'canceled' });
+    expect((await agent.post('/api/billing/checkout').send({ plan: 'REGULAR', interval: 'YEAR' })).status).toBe(200);
   });
 
   it('refuses a bad signature, and a write from another site', async () => {
@@ -799,9 +1125,59 @@ describe('complimentary memberships', () => {
     expect(events.some((e) => e.message.includes('Travel creator'))).toBe(false);
   });
 
+  // 25 Dec 2026, the user's wish: admins they hire can't touch the owner's (a developer's) account
+  it("a developer's memberships only a developer gives or ends", async () => {
+    const admin = await signUp('GrantAdminNotDev');
+    await prisma.user.update({ where: { id: admin.user.id }, data: { role: 'ADMIN' } });
+    const developer = await signUp('GrantDeveloper');
+    await prisma.user.update({ where: { id: developer.user.id }, data: { role: 'DEVELOPER' } });
+    const otherDeveloper = await signUp('GrantOtherDeveloper');
+    await prisma.user.update({ where: { id: otherDeveloper.user.id }, data: { role: 'DEVELOPER' } });
+
+    const url = `/api/users/admin/plan-grants/${developer.user.id}`;
+    const given = await otherDeveloper.agent.post(url).send({ plan: 'PREMIUM', forLife: true, extraMaps: 2 });
+    expect(given.status).toBe(201);
+    const grant = data(given).grant;
+
+    const refused = await admin.agent.post(url).send({ plan: 'REGULAR', months: 1 });
+    expect(refused.status).toBe(403);
+    expect(refused.body.message).toBe('Only a developer can manage developer accounts.');
+    expect((await admin.agent.patch(`/api/users/admin/end-plan-grant/${grant.id}`)).status).toBe(403);
+    expect(await prisma.planGrant.count({ where: { userId: developer.user.id } })).toBe(1);
+    expect(data(await developer.agent.get('/api/billing'))).toMatchObject({ plan: 'PREMIUM', source: 'COMPLIMENTARY', grant: { endsAt: '9999-12-31T00:00:00.000Z' } });
+
+    // Another developer still can
+    expect((await otherDeveloper.agent.patch(`/api/users/admin/end-plan-grant/${grant.id}`)).status).toBe(200);
+  });
+
+  // 31 Dec 2026, the user's answer to the audit's SEC-2: admins manage members only
+  it("an admin's memberships only a developer gives or ends", async () => {
+    const admin = await signUp('GrantAdminNotAdmin');
+    const otherAdmin = await signUp('GrantOtherAdmin');
+    await prisma.user.updateMany({ where: { id: { in: [admin.user.id, otherAdmin.user.id] } }, data: { role: 'ADMIN' } });
+    const developer = await signUp('GrantAdminsDeveloper');
+    await prisma.user.update({ where: { id: developer.user.id }, data: { role: 'DEVELOPER' } });
+
+    const url = `/api/users/admin/plan-grants/${otherAdmin.user.id}`;
+    const refused = await admin.agent.post(url).send({ plan: 'PREMIUM', forLife: true });
+    expect(refused.status).toBe(403);
+    expect(refused.body.message).toBe('Only a developer can manage admin accounts.');
+    expect(await prisma.planGrant.count({ where: { userId: otherAdmin.user.id } })).toBe(0);
+
+    const given = await developer.agent.post(url).send({ plan: 'REGULAR', months: 3 });
+    expect(given.status).toBe(201);
+    const grant = data(given).grant;
+    const notEnded = await admin.agent.patch(`/api/users/admin/end-plan-grant/${grant.id}`);
+    expect(notEnded.status).toBe(403);
+    expect(notEnded.body.message).toBe('Only a developer can manage admin accounts.');
+    // Still running
+    expect((await prisma.planGrant.findUniqueOrThrow({ where: { id: grant.id } })).endsAt.getTime()).toBeGreaterThan(Date.now());
+    expect((await developer.agent.patch(`/api/users/admin/end-plan-grant/${grant.id}`)).status).toBe(200);
+  });
+
   // 3 Dec 2026, the user's wish: Business for life on one map for some people, First Class on
   // all three for others, each set on its own
-  it('gives a membership for life with extra maps: they go on its plan, the rest stay on Economy', async () => {
+  it('gives a membership for life with extra maps: the 3 free maps and its extra ones on its plan', async () => {
     const admin = await signUp('LifeAdmin');
     await prisma.user.update({ where: { id: admin.user.id }, data: { role: 'ADMIN' } });
     const friend = await signUp('LifeFriend');
@@ -825,21 +1201,21 @@ describe('complimentary memberships', () => {
     const tiers = async () => Object.fromEntries(data(await friend.agent.get('/api/maps')).maps.map((m) => [m.id, m.tier]));
     const planOfMap = async (mapId) => data(await friend.agent.get(`/api/maps/${mapId}`)).map;
 
-    // Business for life on one map: the main map is Business, the two free maps stay on Economy
+    // Business for life, no extra maps: all three free maps are Business (25 Dec 2026, the
+    // user's wish; it was the main map only, the other two on Economy)
     const business = await admin.agent.post(url).send({ plan: 'REGULAR', forLife: true, reason: 'A friend' });
     expect(business.status).toBe(201);
     expect(data(business).grant).toMatchObject({ plan: 'REGULAR', extraMaps: 0, endsAt: FOR_LIFE_ENDS_AT.toISOString(), active: true });
-    expect(await tiers()).toEqual({ [main.id]: 'PLAN', [second.id]: 'ECONOMY', [third.id]: 'ECONOMY' });
+    expect(await tiers()).toEqual({ [main.id]: 'PLAN', [second.id]: 'PLAN', [third.id]: 'PLAN' });
     expect(await planOfMap(second.id)).toMatchObject({
-      plan: { id: 'FREE' },
+      plan: { id: 'REGULAR' },
       accountPlan: { id: 'REGULAR' },
-      tier: 'ECONOMY',
-      // The upgrade dialog knows a trial wouldn't lift this map's limits
-      uploadRules: { plan: 'FREE', tier: 'ECONOMY' },
+      tier: 'PLAN',
+      uploadRules: { plan: 'REGULAR', tier: 'PLAN', keepsOriginals: true },
     });
-    expect(data(await friend.agent.get('/api/billing'))).toMatchObject({ plan: 'REGULAR', extraMapsPaid: 0, extraMapsGiven: 0 });
+    expect(data(await friend.agent.get('/api/billing'))).toMatchObject({ plan: 'REGULAR', extraMapsPaid: 0, extraMapsGiven: 0, economyMapIds: [] });
 
-    // First Class for life with 2 extra maps: all three maps are First Class
+    // First Class for life with 2 extra maps: the three are First Class, and two more maps can be
     const premium = data(await admin.agent.post(url).send({ plan: 'PREMIUM', forLife: true, extraMaps: 2 })).grant;
     expect(premium).toMatchObject({ plan: 'PREMIUM', extraMaps: 2, endsAt: FOR_LIFE_ENDS_AT.toISOString() });
     expect(await tiers()).toEqual({ [main.id]: 'PLAN', [second.id]: 'PLAN', [third.id]: 'PLAN' });
@@ -853,15 +1229,15 @@ describe('complimentary memberships', () => {
       economyMapIds: [],
       lockedMapIds: [],
     });
-    // A fourth map is one of the free ones, on Economy
+    // A fourth map is one of the extra ones, First Class too
     const fourth = await newMap('Fourth');
-    expect((await tiers())[fourth.id]).toBe('ECONOMY');
+    expect(await planOfMap(fourth.id)).toMatchObject({ plan: { id: 'PREMIUM' }, tier: 'PLAN' });
 
-    // Ending it takes its extra maps with it (nothing is deleted)
+    // Ending it takes its extra maps with it (nothing is deleted): back to Business on the
+    // three free maps, and the fourth locked
     expect((await admin.agent.patch(`/api/users/admin/end-plan-grant/${premium.id}`)).status).toBe(200);
     expect(data(await friend.agent.get('/api/billing'))).toMatchObject({ plan: 'REGULAR', extraMapsGiven: 0 });
-    expect((await tiers())[main.id]).toBe('PLAN');
-    expect(Object.values(await tiers()).filter((tier) => tier === 'PLAN')).toHaveLength(1);
+    expect(await tiers()).toEqual({ [main.id]: 'PLAN', [second.id]: 'PLAN', [third.id]: 'PLAN', [fourth.id]: 'LOCKED' });
 
     const detail = await vi.waitFor(async () => {
       const rows = await prisma.appEvent.findMany({ where: { domain: 'billing', targetId: friend.user.id, action: 'Grant Create Success' } });
@@ -910,7 +1286,7 @@ describe('the invite offer', () => {
     const token = mail.context.actionUrl.split('/').pop();
     expect(data(await anon().get(`/api/invites/${token}`)).invite.offer).toEqual({ plan: 'PREMIUM', planName: 'First Class' });
     const agent = anon();
-    const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label, inviteToken: token, currency: 'GBP' });
+    const res = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name: label, inviteToken: token, currency: 'GBP' });
     expect(res.status).toBe(200);
     const user = await prisma.user.findUniqueOrThrow({ where: { email } });
     trackUser(user.id);
@@ -974,7 +1350,7 @@ describe('prices in your currency', () => {
     expect(plain.prices.plans.REGULAR).toEqual({ MONTH: 799, YEAR: 5999 });
     expect(data(await none.agent.get('/api/billing?guess=AUD')).currency).toBe('AUD');
     const euros = data(await none.agent.get('/api/billing?currency=eur&guess=AUD'));
-    expect(euros).toMatchObject({ currency: 'EUR', prices: { currency: 'EUR', extraMap: { PREMIUM: { MONTH: 699, YEAR: 6900 } } } });
+    expect(euros).toMatchObject({ currency: 'EUR', prices: { currency: 'EUR', extraMap: { PREMIUM: { MONTH: 499, YEAR: 4900 } } } });
   });
 
   it('keeps a pick on the account, refusing one it doesn’t have', async () => {

@@ -43,6 +43,4 @@ export const SHOP_ADDRESS_LIMITS = Object.freeze({
 
 export const needsState = (countryCode) => Object.hasOwn(SHOP_STATES, countryCode);
 
-export const isStateOf = (countryCode, stateCode) => (SHOP_STATES[countryCode] ?? []).some(([code]) => code === stateCode);
-
 export const isPostalCountry = (code) => typeof code === 'string' && /^[A-Z]{2}$/.test(code) && !NOT_POSTAL_CODES.includes(code);

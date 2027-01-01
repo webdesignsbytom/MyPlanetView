@@ -72,6 +72,23 @@ describe('MomentList', () => {
     expect(container.querySelector('[data-moment-adding]').compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  // 1 Jan 2027, the user's decision: a bucket list tick is the map owner's alone to change
+  it('gives a bucket list tick its Edit and Delete only with `canEditTicks`, other moments with `canEdit`', () => {
+    const moments = [moment('a', 'A day out'), { ...moment('t', 'See the pyramids', 'BUCKET_LIST'), bucketItemId: 'item-1' }];
+    const { rerender } = render(<MomentList list={listOf(moments)} canEdit form={{}} />);
+    expect(screen.getByLabelText('Edit A day out')).toBeTruthy();
+    expect(screen.getByLabelText('Delete A day out')).toBeTruthy();
+    expect(screen.queryByLabelText('Edit See the pyramids')).toBeNull();
+    expect(screen.queryByLabelText('Delete See the pyramids')).toBeNull();
+    rerender(<MomentList list={listOf(moments)} canEdit canEditTicks form={{}} />);
+    expect(screen.getByLabelText('Edit See the pyramids')).toBeTruthy();
+    expect(screen.getByLabelText('Delete See the pyramids')).toBeTruthy();
+    // Nothing without `canEdit`, whatever the ticks
+    rerender(<MomentList list={listOf(moments)} canEditTicks form={{}} />);
+    expect(screen.queryByLabelText('Edit See the pyramids')).toBeNull();
+    expect(screen.queryByLabelText('Edit A day out')).toBeNull();
+  });
+
   it('is one plain list without groups, its titles at the level given', () => {
     const { container } = render(<MomentList list={listOf([moment('a', 'Lions')])} headingLevel={3} />);
     expect(container.querySelector('[data-moment-days]')).toBeNull();

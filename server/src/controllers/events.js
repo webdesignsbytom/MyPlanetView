@@ -11,7 +11,6 @@ import {
 import {
   deleteAllEventsFromDB,
   deleteEventId,
-  findEventById,
   findEventsPage,
   updateEventStatusById,
 } from '../domain/events.js';
@@ -70,19 +69,6 @@ export const getPaginatedEvents = async (req, res) => {
     return sendDataResponse(res, 200, { events, total, page, pageSize });
   } catch (err) {
     return failServer(req, res, `Get paginated events failed ${err.message}`);
-  }
-};
-
-export const getEventByIdHandler = async (req, res) => {
-  const { eventId } = req.params;
-
-  try {
-    const event = await findEventById(eventId);
-    if (!event) return fail(res, notFound(req));
-
-    return sendDataResponse(res, 200, { event });
-  } catch (err) {
-    return failServer(req, res, `Get event by ID failed ${err.message}`);
   }
 };
 

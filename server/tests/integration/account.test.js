@@ -144,7 +144,7 @@ describe('account names', () => {
     const email = testEmail('named');
     const res = await anon()
       .post('/api/auth/sign-up/email')
-      .send({ email, password: PASSWORD, name: `  Evil\r\nBcc: x@example.test\u{202E}${'y'.repeat(200)}` });
+      .send({ agreedToTerms: true, email, password: PASSWORD, name: `  Evil\r\nBcc: x@example.test\u{202E}${'y'.repeat(200)}` });
     expect(res.status).toBe(200);
     const user = await prisma.user.findUniqueOrThrow({ where: { email } });
     trackUser(user.id);
@@ -155,7 +155,7 @@ describe('account names', () => {
 
   it('refuses a sign-up whose name is only spaces or control characters', async () => {
     const email = testEmail('blank');
-    const res = await anon().post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: ' \r\n\t ' });
+    const res = await anon().post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name: ' \r\n\t ' });
     expect(res.status).toBe(400);
     expect(await prisma.user.findUnique({ where: { email } })).toBeNull();
   });
@@ -198,11 +198,46 @@ describe('changing the email address', () => {
     expect(await prisma.user.findUniqueOrThrow({ where: { id: user.user.id } })).toMatchObject({ email: newEmail, emailVerified: true });
   });
 
-  it('sends an unverified account straight to the new address', async () => {
+  // A mistyped address at sign-up, put right: it changes at once, and one click on the new
+  // address's link verifies it (1 Jan 2027: the click used to leave the account unverified)
+  it('changes an unverified account at once, and its link verifies the new address', async () => {
     const user = await signUp('NewMover', { verified: false });
     const newEmail = testEmail('fresh');
     expect((await user.agent.post('/api/auth/change-email').send({ newEmail })).status).toBe(200);
     await vi.waitFor(() => expect(emailsTo(newEmail, 'userVerificationEmail')).toHaveLength(1));
     expect(emailsTo(user.email, 'userChangeEmailConfirmation')).toEqual([]);
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: user.user.id } })).toMatchObject({ email: newEmail, emailVerified: false });
+
+    const [verify] = emailsTo(newEmail, 'userVerificationEmail');
+    expect(verify.context.confirmationUrl).not.toContain('?change=');
+    expect((await user.agent.get(`/api/auth/verify-email?token=${tokenOf(verify.context.confirmationUrl)}`)).status).toBe(200);
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: user.user.id } })).toMatchObject({ email: newEmail, emailVerified: true });
+    // The session says so too, so the banner goes and content can be added
+    expect(data(await user.agent.get('/api/users/user/get-logged-in-user')).user).toMatchObject({ email: newEmail, emailVerified: true });
+  });
+
+  it('leaves an unverified account as it was when the new address has an account', async () => {
+    const taken = await signUp('Taken Address');
+    const user = await signUp('Blocked Mover', { verified: false });
+    // Its own sign-up's email, already sent
+    const before = emailsTo(taken.email, 'userVerificationEmail').length;
+    expect((await user.agent.post('/api/auth/change-email').send({ newEmail: taken.email })).status).toBe(200);
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: user.user.id } })).toMatchObject({ email: user.email, emailVerified: false });
+    expect(emailsTo(taken.email, 'userVerificationEmail')).toHaveLength(before);
+  });
+
+  // Bug 2's server side: a change link opened while another account is signed in here is
+  // refused with INVALID_USER, which the verify page explains
+  it('refuses a change link opened in another account, saying why', async () => {
+    const user = await signUp('Linked Mover', { verified: true });
+    const other = await signUp('Other Browser');
+    const newEmail = testEmail('linked');
+    expect((await user.agent.post('/api/auth/change-email').send({ newEmail })).status).toBe(200);
+    await vi.waitFor(() => expect(emailsTo(user.email, 'userChangeEmailConfirmation')).toHaveLength(1));
+    const [confirm] = emailsTo(user.email, 'userChangeEmailConfirmation');
+    const res = await other.agent.get(`/api/auth/verify-email?token=${tokenOf(confirm.context.confirmationUrl)}`);
+    expect(res.status).toBe(401);
+    expect(res.body.code).toBe('INVALID_USER');
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: user.user.id } })).email).toBe(user.email);
   });
 });

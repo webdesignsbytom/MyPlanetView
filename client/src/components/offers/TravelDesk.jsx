@@ -5,6 +5,8 @@ import { FaPlane } from 'react-icons/fa';
 // Components
 import Button from '@/components/common/Button';
 import MapActionButton from '@/components/map/MapActionButton';
+// Hooks
+import useTravelDeskShown from '@/hooks/useTravelDeskShown';
 
 // The desk itself downloads when it's first wanted: pointing at or focusing the button
 // starts it early
@@ -18,16 +20,21 @@ const TravelDeskDialog = lazy(loadDialog);
  * the button sits in. `inMapPanel` for a map panel's button style; `fill` to fill its
  * cell (a row of actions). `onOpen` tells the page it's open (the map then works out where
  * a planned trip goes).
+ * Nothing at all while the desk would be empty: no partner offer for these places, nor a general
+ * one (useTravelDeskShown; none until real partners join, 29 Dec 2026, the user's wish).
  * The props are TravelDeskDialog's: `countryCodes`, `trip`, `guideOnPage`.
  */
 function TravelDesk({ countryCodes, trip = null, guideOnPage = null, inMapPanel = false, fill = false, onOpen }) {
   const [open, setOpen] = useState(false);
+  const shown = useTravelDeskShown(countryCodes);
   const ButtonKind = inMapPanel ? MapActionButton : Button;
 
   const show = () => {
     setOpen(true);
     onOpen?.();
   };
+
+  if (!shown && !open) return null;
 
   return (
     <>

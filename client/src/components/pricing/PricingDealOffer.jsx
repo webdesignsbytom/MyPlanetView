@@ -5,7 +5,7 @@ import { FaTag } from 'react-icons/fa';
 import { DEAL_NAME, dealLastDay, dealWhat } from '@/utils/plans/dealOffers';
 
 /**
- * A special offer the signed-in account was sent (GET /billing's `deal`, JOBS.md job 22) above the
+ * A special offer the signed-in account was sent (GET /billing's `deal`, HISTORY.md job 22) above the
  * plans, in the founding offer's look (PricingFoundingOffer): what it is and its last day.
  */
 function PricingDealOffer({ deal }) {

@@ -172,7 +172,10 @@ describe('pricingData', () => {
     ]);
     expect(pricing.extraMapsFor('GBP').prices[0].month).toBe(extraMap('REGULAR', 'MONTH', 'GBP'));
     expect(pricing.extraMaps.intro).toContain(`Every account has ${FREE_MAPS} maps free`);
-    expect(pricing.extraMaps.intro).toContain(`${FREE_MAPS - INCLUDED_MAPS} more on Economy`);
+    // All on your plan (25 Dec 2026), none on Economy
+    expect(pricing.extraMaps.intro).toContain(`Every account has ${FREE_MAPS} maps free, all on your plan`);
+    expect(pricing.extraMaps.intro).not.toContain('Economy');
+    expect(INCLUDED_MAPS).toBe(FREE_MAPS);
   });
 
   it('takes the yearly prices, the storage limits, the editors and the refund days from the constants', () => {
@@ -182,7 +185,7 @@ describe('pricingData', () => {
     const notes = pricing.pricingNotes.map((note) => note.text).join(' ');
     expect(notes).toContain(`${Math.round(PLANS.REGULAR.limits.storageCapBytes / GB)} GB`);
     expect(notes).toContain(`${Math.round(PLANS.PREMIUM.limits.storageCapBytes / GB)} GB`);
-    expect(notes).toContain(`within ${REFUND_DAYS} days`);
+    expect(notes).toContain(`Within ${REFUND_DAYS} days of your first payment, “Cancel and refund” on your account page gives it all back.`);
     expect(allText).toContain(`up to ${EDITORS_PER_MAP} editors on each map`);
   });
 
@@ -257,9 +260,25 @@ describe('termsData', () => {
 
   it('has its version and the day it changed', () => {
     expect(LEGAL_VERSION.version).toMatch(/^\d+\.\d+\.\d+$/);
-    expect(LEGAL_VERSION.version).toBe('1.21.0');
+    expect(LEGAL_VERSION.version).toBe('1.31.0');
     expect(LEGAL_VERSION.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(LEGAL_VERSION.lastUpdated))).toBe(false);
+  });
+
+  // 1.25.0 (26 Dec 2026): a sole trader, trading as the site's own name; Byte Toast Studio is only
+  // the developer credit, never who runs the site
+  it('names the sole trader who runs the site, as the data controller and in the address', () => {
+    expect(text('terms-overview')).toContain('My Planet View is the trading name of Tom Brockington, a sole trader in the United Kingdom.');
+    expect(text('imprint')).toBe('Tom Brockington, trading as My Planet View, 70 Monksmead, Tavistock, Devon, PL19 8ER, United Kingdom');
+    expect(text('data-controller')).toMatch(/^The data controller is Tom Brockington, trading as My Planet View\. Contact: hello@myplanetview\.me, or by post to Tom Brockington/);
+    expect(sections.map((section) => section.content.join(' ')).join(' ')).not.toContain('Byte Toast');
+  });
+
+  // 1.22.0 (25 Dec 2026): First Class videos moved from Cloudflare Stream to Mux
+  it('names Mux as the videos’ provider, and Cloudflare for photo storage only', () => {
+    const sharing = text('data-sharing');
+    expect(sharing).toContain('Cloudflare (photo storage, R2), Mux (First Class videos)');
+    expect(sharing).not.toContain('Stream');
   });
 
   // 1.21.0 (21 Dec 2026): the home page promises people's photos are never in our marketing, so the terms say it
@@ -274,6 +293,29 @@ describe('termsData', () => {
     const offers = text('travel-offers-privacy');
     expect(offers).toContain('adds one to a count of how often it was seen, for that offer, that day and where it was');
     expect(offers).toContain('nothing about you, your map or the page, and no cookie');
+  });
+
+  // 1.27.0 (26 Dec 2026): our own cards among the photos while no partner offer runs, and the
+  // parts opened remembered in the browser only (utils/plans/houseCards.js, triedParts.js)
+  // 1.29.0 (29 Dec 2026): in every place no partner offer fills, and on maps shared with you
+  it('says what our own cards among the photos show, and that the parts opened stay in the browser', () => {
+    const offers = text('travel-offers-privacy');
+    expect(offers).toContain('Where no partner offer fills a card’s place among photos or at the end of a slideshow, one of our own shows instead, marked as ours rather than “Ad”');
+    expect(offers).toContain('On your own map on the free plan: the shop’s prints, our plans, gifts, games, or a part of your map you haven’t opened yet');
+    expect(offers).toContain('On a map someone has shared with you: our plans, deals such as paying yearly or a free trial, and what the site can do');
+    expect(offers).toContain('remembered in your browser only and never sent to us');
+  });
+
+  // 1.31.0 (1 Jan 2027): a suspended account's 30 days (docs/API.md "Accounts", deactivated accounts)
+  it('says what happens to a suspended account, and how to bring it back', () => {
+    expect(text('acceptable-use')).toContain(
+      'A suspended account is signed out, its share links stop working and a paid plan on it stops renewing. Signing in within 30 days brings it back, and the plan renews again if its paid time hasn’t run out; otherwise we delete the account after 30 days, as if you had deleted it yourself (see “Closing your account”).',
+    );
+  });
+
+  // 1.30.0 (31 Dec 2026): two-step sign-in's key and backup codes (docs/API.md "Two-step sign-in")
+  it('says what two-step sign-in keeps, and that it is kept encrypted', () => {
+    expect(text('data-we-collect')).toContain('if you turn on two-step sign-in, the key your authenticator app shares with us and your backup codes, both stored encrypted');
   });
 
   // The newer kinds of data (the audit, 26 Nov 2026): flights, the passport's photos and
@@ -306,9 +348,10 @@ describe('termsData', () => {
     expect(others).toContain('earning a badge (which badge; for a country’s medal, only bronze, silver or gold, never the country)');
     // Job 8 (10 Dec 2026): a travel video is one kind more
     expect(others).toContain('making a poster, a postcard, a slideshow, a video or a guessing game (which kind, never what’s in it)');
-    // The print shop (11 Dec 2026): a print's payment too, never what was printed
-    expect(others).toContain('starting and completing a payment (the plan and whether monthly or yearly, or that it was a print from the print shop, its price and currency), and redeeming a gift (the plan).');
-    // A free trial says monthly or yearly too (JOBS.md job 21)
+    // The print shop (11 Dec 2026): a print's payment too, never what was printed; the page-speed
+    // reports (utils/seo/vitals.js) last, named since 1.26.0 (audit 4, L1, 26 Dec 2026)
+    expect(others).toContain('starting and completing a payment (the plan and whether monthly or yearly, or that it was a print from the print shop, its price and currency), redeeming a gift (the plan), and how quickly each page loads and responds.');
+    // A free trial says monthly or yearly too (HISTORY.md job 21)
     expect(others).toContain('starting a free trial (the plan, and whether it then pays monthly or yearly)');
     expect(others).toContain('such as a creator’s link on TikTok, that place');
     expect(others).toContain('Never your name, email address, map, photos, places, or any link or code.');
@@ -341,7 +384,14 @@ describe('termsData', () => {
   it('states the plans’ numbers as the constants have them', () => {
     expect(TermsSectionsArray.find((s) => s.id === 'refunds').title).toBe(`${REFUND_DAYS} days to change your mind`);
     // A creator's code (9 Dec 2026): two months, in place of the trial; a friend's invite: a month
-    expect(text('free-memberships-and-promo-codes')).toContain(`your first two months of Business and First Class free, once per account, in place of the ${TRIAL_DAYS}-day trial`);
+    expect(text('free-memberships-and-promo-codes')).toContain(`your first two months of Business and First Class free, once per account and once per card, in place of the ${TRIAL_DAYS}-day trial`);
+    // One free trial per card (26 Dec 2026): said where trials are, and the code kept for it
+    expect(text('free-memberships-and-promo-codes')).toMatch(/Each card has one free trial: .* is cancelled straight away, before anything is charged, and we email you to say so\./);
+    expect(text('retention')).toContain('The scrambled code of a card that started a free trial, or had a first payment refunded, is kept after you close your account');
+    // "Cancel and refund" (28 Dec 2026): the button, once per account and card; the invite's month after the friend's 14 days
+    expect(text('refunds')).toContain(`Within ${REFUND_DAYS} days of that first payment, press “Cancel and refund” on your account page`);
+    expect(text('refunds')).toContain('It is once per account and once per card.');
+    expect(text('invite-a-friend')).toContain(`once their ${REFUND_DAYS} days to change their mind are over (none if they took their refund)`);
     expect(text('free-memberships-and-promo-codes')).toContain(`within the ${CREATOR_TRIAL_DAYS} days`);
     expect(text('invite-a-friend')).toContain(`their first month of Business and First Class free (${FRIEND_TRIAL_DAYS} days, with a card at checkout`);
     // Free trials (7 Dec 2026): once per plan, with a card, charged when they end unless cancelled
@@ -352,7 +402,8 @@ describe('termsData', () => {
     expect(text('refunds')).toContain('After a free trial or a promo code’s free months');
     expect(text('free-memberships-and-promo-codes')).toContain(`your first ${INVITE_OFFER_MONTHS} monthly payments`);
     expect(text('free-memberships-and-promo-codes')).toContain(`within ${INVITE_OFFER_DAYS} days of creating your account`);
-    expect(text('changing-plans')).toContain(`Every account has ${FREE_MAPS} maps free`);
+    expect(text('changing-plans')).toContain(`Every account has ${FREE_MAPS} maps free, all on your plan.`);
+    expect(text('changing-plans')).not.toContain('two more on Economy');
     expect(text('changing-plans')).toContain(`for ${TRANSFER_GRACE_DAYS} days`);
   });
 
@@ -482,7 +533,7 @@ describe('footerData', () => {
 
   it('links the country guides once one is checked', () => {
     const explore = FooterLinkGroups.find((group) => group.id === 'footer-explore').links.map((link) => link.route);
-    expect(explore.includes(routes.COUNTRIES_PAGE_URL)).toBe(HAS_CHECKED_COUNTRY_PAGES);
+    expect(explore.includes(routes.TRAVEL_PAGE_URL)).toBe(HAS_CHECKED_COUNTRY_PAGES);
   });
 });
 
@@ -494,7 +545,7 @@ describe('navData', () => {
     expect(paths(items)).toEqual([
       '/',
       '/about',
-      ...(HAS_CHECKED_COUNTRY_PAGES ? ['/countries'] : []),
+      ...(HAS_CHECKED_COUNTRY_PAGES ? ['/travel'] : []),
       '/faq',
       '/pricing',
       '/contact',
@@ -553,8 +604,9 @@ describe('svgIcons and socialMediaData', () => {
     const all = Object.entries(icons);
     // Every page's six, the FAQ page's ten (17 Dec 2026), the site bar's menu's twelve (19 Dec 2026)
     // and its button's burger and cross (20 Dec 2026), the postmarks' ship and train (20 Dec 2026),
-    // the home page's eleven for its features' points and the founders' price tag (21 Dec 2026)
-    expect(all.length).toBe(44);
+    // the home page's eleven for its features' points and the founders' price tag (21 Dec 2026),
+    // and the site bar menu's open book for the scrapbook (25 Dec 2026)
+    expect(all.length).toBe(45);
     for (const [name, icon] of all) {
       expect(icon.viewBox, name).toMatch(/^0 0 \d+ \d+$/);
       expect(icon.paths.length, name).toBeGreaterThan(0);

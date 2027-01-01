@@ -13,6 +13,7 @@ const ADMIN = { id: 'me', name: 'Alex Byrne', email: 'tom@example.com', role: 'A
 const DEVELOPER = { ...ADMIN, role: 'DEVELOPER' };
 const SAM = { id: 'u1', name: 'Sam Carter', email: 'sam@example.com', role: 'USER', isActive: true, emailVerified: true };
 const PRIYA = { id: 'u2', name: 'Priya Nair', email: 'dev@example.com', role: 'DEVELOPER', isActive: true, emailVerified: true };
+const KIM = { id: 'u3', name: 'Kim Lee', email: 'kim@example.com', role: 'ADMIN', isActive: true, emailVerified: true };
 const ME = { ...ADMIN, isActive: true, emailVerified: true };
 
 const answer = (users, total = users.length) => ({ data: { data: { users, total } } });
@@ -76,9 +77,28 @@ describe('AdminUsersMainContainer', () => {
     expect(container.querySelector('#user-note-me').textContent).toBe('This is your account — manage it from your account page.');
     expect(container.querySelector('#user-note-u2').textContent).toBe('Only a developer can manage developer accounts.');
     expect(container.querySelector('#user-note-u1')).toBeNull();
-    // An admin can't make anyone a developer
-    expect([...container.querySelector('#user-role-u1').options].map((o) => o.value)).toEqual(['USER', 'ADMIN']);
+    // An admin can't make anyone a developer, or an admin (31 Dec 2026)
+    expect([...container.querySelector('#user-role-u1').options].map((o) => o.value)).toEqual(['USER']);
     expect([...container.querySelector('#user-role-u2').options].map((o) => o.value)).toEqual(['USER', 'ADMIN', 'DEVELOPER']);
+  });
+
+  // 31 Dec 2026, the user's answer to the audit's SEC-2: admins manage members only
+  it('locks another admin’s row for an admin, saying why, and opens it for a developer', async () => {
+    client.get.mockResolvedValue(answer([SAM, KIM, ME]));
+    const admin = page();
+    await screen.findByText('Kim Lee');
+    expect(admin.container.querySelector('#user-note-u3').textContent).toBe('Only a developer can manage admin accounts.');
+    expect(admin.button('Deactivate Kim Lee').disabled).toBe(true);
+    expect(admin.button('Delete user Kim Lee').disabled).toBe(true);
+    // Their own role still shows in the locked select
+    expect([...admin.container.querySelector('#user-role-u3').options].map((o) => o.value)).toEqual(['USER', 'ADMIN']);
+    expect(admin.container.querySelector('#user-role-u3').value).toBe('ADMIN');
+    admin.unmount();
+
+    const developer = page(DEVELOPER);
+    await screen.findByText('Kim Lee');
+    expect(developer.container.querySelector('#user-note-u3')).toBeNull();
+    expect(developer.button('Deactivate Kim Lee').disabled).toBe(false);
   });
 
   it('lets a developer manage developers and make them', async () => {
@@ -118,7 +138,7 @@ describe('AdminUsersMainContainer', () => {
 
   it('saves a new role and shows the server’s copy of the user', async () => {
     client.patch.mockResolvedValue({ data: { data: { user: { ...SAM, role: 'ADMIN' } } } });
-    const { container, button } = page();
+    const { container, button } = page(DEVELOPER);
     await screen.findByText('Sam Carter');
     fireEvent.change(container.querySelector('#user-role-u1'), { target: { value: 'ADMIN' } });
     fireEvent.click(button('Save role for Sam Carter'));
@@ -129,7 +149,7 @@ describe('AdminUsersMainContainer', () => {
 
   it('says why an action failed', async () => {
     client.patch.mockRejectedValue(Object.assign(new Error('no'), { friendlyMessage: 'Not allowed.' }));
-    const { container, button } = page();
+    const { container, button } = page(DEVELOPER);
     await screen.findByText('Sam Carter');
     fireEvent.change(container.querySelector('#user-role-u1'), { target: { value: 'ADMIN' } });
     fireEvent.click(button('Save role for Sam Carter'));
@@ -143,12 +163,32 @@ describe('AdminUsersMainContainer', () => {
     fireEvent.click(button('Deactivate Sam Carter'));
     const dialog = document.querySelector('[role="dialog"]');
     expect(dialog.textContent).toContain('Deactivate User');
-    expect(dialog.textContent).toContain("Deactivate Sam Carter? They will be signed out everywhere and can't sign in until reactivated.");
+    // What it does, in the 30 days the user chose (1 Jan 2027)
+    expect(dialog.textContent).toContain(
+      'Deactivate Sam Carter? They will be signed out everywhere, their share links stop working and a paid plan stops renewing. Signing in within 30 days brings the account back, renewal too; after that it is deleted, as Delete my account does.',
+    );
     expect(client.patch).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Confirm'));
     expect(await screen.findByText('Sam Carter has been deactivated.')).toBeTruthy();
     expect(client.patch).toHaveBeenCalledWith('/api/users/admin/deactivate-user/u1', {}, true);
     expect(button('Reactivate Sam Carter')).toBeTruthy();
+  });
+
+  // 31 Dec 2026, SEC-3: for someone who lost their app and their backup codes
+  it('asks before resetting two-step sign-in, then shows it off', async () => {
+    client.get.mockResolvedValue(answer([{ ...SAM, twoFactorEnabled: true }, ME]));
+    client.patch.mockResolvedValue({ data: { data: { user: { ...SAM, twoFactorEnabled: false } } } });
+    const { button } = page();
+    await screen.findByText('Sam Carter');
+    fireEvent.click(button('Reset two-step sign-in for Sam Carter'));
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog.textContent).toContain('Reset Two-Step Sign-In');
+    expect(dialog.textContent).toContain("Their app and backup codes stop working, they're signed out everywhere");
+    expect(client.patch).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Confirm'));
+    expect(await screen.findByText('Two-step sign-in is off for Sam Carter.')).toBeTruthy();
+    expect(client.patch).toHaveBeenCalledWith('/api/users/admin/reset-two-step/u1', {}, true);
+    expect(button('Reset two-step sign-in for Sam Carter')).toBeNull();
   });
 
   it('reactivates without asking', async () => {

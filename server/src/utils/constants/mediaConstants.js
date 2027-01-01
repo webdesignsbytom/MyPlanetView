@@ -1,8 +1,9 @@
 // S3 key prefix per project (buckets can be shared)
+import { MB } from '../sizes.js';
+
 export const BucketNamespace = 'myplanetview';
 
 // Max upload size per MediaKind (bytes)
-const MB = 1024 * 1024;
 export const MAX_UPLOAD_BYTES = {
   IMAGE: 5 * MB,
   VIDEO: 20 * MB,
@@ -47,6 +48,11 @@ export const VIDEO_MAX_BYTES = 500 * MB;
 // Signed photo URLs: signed at the start of the hour, valid for two, so a file
 // keeps the same URL for at least an hour and the browser cache works
 export const PHOTO_URL_TTL_SECONDS = 2 * 60 * 60;
+// The answer to a signed photo URL tells the browser to keep the file for as long as
+// the URL lives (26 Dec 2026, the user's wish), so a photo seen again within the hour
+// isn't fetched (and counted by R2) again; `private`, so no shared cache keeps it. Safe
+// as a photo's file is never rewritten at its key (a copy gets a key of its own)
+export const PHOTO_CACHE_CONTROL = `private, max-age=${PHOTO_URL_TTL_SECONDS}`;
 
 // Presigned upload URLs
 export const PHOTO_UPLOAD_URL_TTL_SECONDS = 10 * 60;
@@ -61,8 +67,9 @@ export const PHOTO_SAVE_WINDOW_MINUTES = 50;
 export const ORPHAN_PHOTO_AGE_MINUTES = 60;
 export const ORPHAN_AGE_HOURS = 24;
 
-// Uploads a user may have started and not confirmed, counted over the last day: a
-// presign above this answers 429. The uploader sends two photos (six files) at a time.
+// Uploads a user may have started and not confirmed, counted over the last day (photo files:
+// over PHOTO_SAVE_WINDOW_MINUTES, as an older one can't be saved; 1 Jan 2027): a presign above
+// this answers 429. The uploader sends two photos (six files) at a time.
 export const UNCONFIRMED_UPLOAD_WINDOW_HOURS = 24;
 export const UNCONFIRMED_UPLOAD_LIMIT = Object.freeze({
   photo: 60, // files (three per photo at most)

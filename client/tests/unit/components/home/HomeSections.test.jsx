@@ -9,6 +9,7 @@ import { HAS_CHECKED_COUNTRY_PAGES } from '@/utils/countries/countryPages';
 import { authValue, renderPage, signedIn } from '../../pages/renderPage';
 import { getFoundingOffer } from '@/api/plansApi';
 import { forgetFoundingOffer } from '@/utils/plans/houseCards';
+import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
 
 // The founding members' offer (GET /billing/founding), asked after the first render: none unless a
 // test says
@@ -33,6 +34,7 @@ describe('HomeSections', () => {
     open();
     expect(h2s()).toEqual([
       'A travel photo album for everyone',
+      'However you travel',
       'Your travel album, organised by your map',
       'Share it privately, with the people you choose',
       'Your map is free',
@@ -48,6 +50,24 @@ describe('HomeSections', () => {
     // user's wish, 21 Dec 2026), in the ground's gold
     const introduction = sections().querySelector('[data-home-introduction]');
     expect(introduction.querySelector('[data-home-stamp] [data-passport-office-stamp]').getAttribute('class')).toContain('text-ground-gold');
+    // Who it's for, straight after it (1 Jan 2027, the user's wish: "we just need the cards and a
+    // short title"): the title alone, no kicker, then a card for each kind of map, each one of the
+    // home page's tickets with a half circle punched half way down each side
+    const audience = sections().querySelector('[data-home-audience]');
+    expect(introduction.nextElementSibling).toBe(audience);
+    expect(audience.tagName).toBe('SECTION');
+    expect(document.getElementById(audience.getAttribute('aria-labelledby')).textContent).toBe('However you travel');
+    expect(audience.querySelector('header').children).toHaveLength(2);
+    const cards = [...audience.querySelectorAll('[data-home-audience-card]')];
+    expect(cards.map((card) => card.getAttribute('data-home-audience-card'))).toEqual(['solo', 'couple', 'family']);
+    expect(cards.map((card) => card.querySelector('h3').textContent)).toEqual(['Just you', 'The two of you', 'Your family']);
+    for (const card of cards) {
+      expect(card.className).toContain('stub-ticket');
+      expect(card.querySelectorAll('[data-ticket-notch]')).toHaveLength(2);
+      expect(card.querySelector('svg')).not.toBeNull();
+      expect(card.querySelector('[data-home-audience-words]').className).toContain('text-[calc(1em-1px)]');
+    }
+    expect(audience.querySelector('ul').className).toContain('md:grid-cols-3');
     // Every feature's points in a ticket (21 Dec 2026, the user's wishes), tilted up a little on
     // its right, a half circle punched half way down each side
     const tickets = [...sections().querySelectorAll('[data-home-points-ticket]')];
@@ -57,6 +77,11 @@ describe('HomeSections', () => {
       expect(ticket.className).toContain('-rotate-1');
       expect(ticket.querySelectorAll('[data-ticket-notch]')).toHaveLength(2);
       expect(ticket.querySelectorAll('[data-home-point]').length).toBeGreaterThanOrEqual(3);
+      // The words 1px under the page's size at every width (25 Dec 2026, the user: "make the text
+      // in these containers on the home page 1px smaller for all page sizes")
+      for (const point of ticket.querySelectorAll('[data-home-point]')) {
+        expect(point.querySelector('[data-home-point-words]').className).toBe('text-[calc(1em-1px)]');
+      }
     }
     // On the site's own ground, light and dark (styles/index.css atlas-page)
     expect(sections().className).toContain('atlas-page');
@@ -137,6 +162,20 @@ describe('HomeSections', () => {
     expect(kids[1].hasAttribute('data-home-questions')).toBe(true);
     expect(band.getAttribute('class')).toContain('gap-10 sm:gap-12 lg:gap-14');
     expect(band.parentElement.getAttribute('class')).toContain('gap-20 sm:gap-24 lg:gap-28');
+  });
+
+  // 25 Dec 2026, the user: "on lg to xl screen sizes we need the home page content to take up all
+  // the space available"
+  it('takes the page’s whole width up to xl, then three quarters of it', () => {
+    open();
+    const width = sections().querySelector('[data-home-width]');
+    expect(width.contains(sections().querySelector('[data-home-introduction]'))).toBe(true);
+    const classes = width.className.split(' ');
+    // All but 2rem a side there (the user: "add just a little more x padding"), the width every
+    // page's content now has (common/PrintsHero UNDER_HERO_WIDTH; "all the other pages need to match")
+    expect(classes).toEqual(expect.arrayContaining(['w-full', 'justify-self-center', 'lg:w-[calc(100%-4rem)]', 'xl:w-3/4']));
+    expect(classes).not.toContain('lg:w-3/4');
+    expect(width.className).toBe(`grid gap-20 sm:gap-24 lg:gap-28 ${UNDER_HERO_WIDTH}`);
   });
 
   it('shows Thailand’s celebration on the free banner, cropped to its words’ height', () => {

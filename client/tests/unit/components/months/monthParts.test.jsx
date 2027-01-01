@@ -33,7 +33,7 @@ describe('MonthBestList', () => {
     );
     expect(container.querySelector('#month-best-heading').textContent).toBe('At their best in May');
     const france = within(container).getByText('France');
-    expect(france.closest('a').getAttribute('href')).toBe('/countries/france');
+    expect(france.closest('a').getAttribute('href')).toBe('/travel/europe/france');
     expect(container.textContent).toContain('Spring: mild days and fewer crowds.');
     const festivals = container.querySelector('[aria-label="Festivals in France in May"]');
     const lines = [...festivals.querySelectorAll('li')].map((li) => li.textContent);
@@ -48,7 +48,7 @@ describe('MonthBestList', () => {
     expect(container.querySelector('section[data-month-best]').getAttribute('aria-labelledby')).toBe('month-best-heading');
     const [france, nowhere] = container.querySelectorAll('li[data-month-country]');
     expect(france.className).toContain('stub-ticket');
-    expect(france.querySelector('h3 a').getAttribute('href')).toBe('/countries/france');
+    expect(france.querySelector('h3 a').getAttribute('href')).toBe('/travel/europe/france');
     expect(france.querySelector('h3 a').className).toContain('after:absolute');
     // The poster on the stub, hidden from screen readers; a blank card where there's none
     expect(france.querySelector('[data-month-poster="poster"] img')).toBeTruthy();
@@ -70,7 +70,7 @@ describe('MonthMoreList', () => {
     expect(container.querySelector('#month-good-heading').textContent).toBe('Also good in May');
     expect(container.textContent).toContain('Worth the trip too');
     const link = within(container).getByText('Italy').closest('a');
-    expect(link.getAttribute('href')).toBe('/countries/italy');
+    expect(link.getAttribute('href')).toBe('/travel/europe/italy');
     expect(container.textContent).toContain('Warm.');
     const ticket = container.querySelector('li[data-month-country="IT"]');
     expect(ticket.className).toContain('stub-ticket-slim');
@@ -92,8 +92,8 @@ describe('MonthMoreList', () => {
     );
     const links = [...container.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')]);
     expect(links).toEqual([
-      ['Hawaii, United States', '/countries/united-states'],
-      ['Alaska, United States', '/countries/united-states'],
+      ['Hawaii, United States', '/travel/north-america/united-states'],
+      ['Alaska, United States', '/travel/north-america/united-states'],
     ]);
     expect(container.textContent).toContain('Dry and sunny.');
     expect(container.textContent).toContain('Long days.');
@@ -179,7 +179,7 @@ describe('MonthPageHeader', () => {
   it('has a trail back to the countries and to itself', () => {
     const { container } = inRouter(<MonthPageHeader page={page()} />);
     const hrefs = [...container.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
-    expect(hrefs).toContain('/countries');
+    expect(hrefs).toContain('/travel');
   });
 
   it('says one country in the singular, leaves out "Also good" with none, and "Not yet" with no check date', () => {

@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import { API_CSP_DIRECTIVES, PAGE_CSP } from './utils/constants/apiCsp.js';
 import { toNodeHandler } from 'better-auth/node';
 import { requestLogger } from './utils/requestLog.js';
 
@@ -40,10 +41,12 @@ import { shopRouter } from './routes/shop.js';
 import previewRouter from './routes/previews.js';
 import sharedRouter from './routes/shared.js';
 import inviteRouter from './routes/invites.js';
+import tripOfferRouter from './routes/tripOffers.js';
 // Plans and payments
 import billingRouter from './routes/billing.js';
 import { stripeWebhookHandler } from './controllers/billing.js';
 import { streamWebhookHandler } from './controllers/videos.js';
+import { resendWebhookHandler } from './controllers/emailWebhook.js';
 import {
   EVENT_MESSAGES,
   RESPONSE_MESSAGES,
@@ -55,6 +58,8 @@ import { BODY_LIMIT, LARGE_BODY_LIMIT, takesLargeBody } from './utils/bodyLimits
 import { createAppEvent } from './event/events.js';
 import { globalRateLimiter } from './middleware/rateLimit.js';
 import { originCheck } from './middleware/originCheck.js';
+import { findCronCursorTimes } from './domain/cronCursors.js';
+import { CRON_JOB_IDS, cronRanKey, dailyJobsHealth } from './utils/cronRuns.js';
 
 const app = express();
 
@@ -68,13 +73,13 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 
 // Global middleware
 
-// Security headers (CSP off: status page uses Google Fonts)
-app.use(helmet({ contentSecurityPolicy: false }));
+// Security headers. The CSP allows nothing on the API's JSON; the status and 404 pages set their
+// own, and the link preview page none (utils/constants/apiCsp.js; 31 Dec 2026, the audit's SEC-6)
+app.use(helmet({ contentSecurityPolicy: { useDefaults: false, directives: API_CSP_DIRECTIVES } }));
 
 // The API (and its status page) never belongs in search results, and no reply is kept by a
-// cache unless its route says so (countries and landmarks, offers set their own):
-// the Netlify site passes /api and /go through to here (client/scripts/prerender.mjs,
-// 17 Nov 2026), and its CDN must never keep one person's reply for another
+// cache unless its route says so (countries and landmarks, offers set their own), so no cache
+// on the way ever keeps one person's reply for another
 app.use((_req, res, next) => {
   res.set('X-Robots-Tag', 'noindex, nofollow');
   res.set('Cache-Control', 'no-store');
@@ -120,12 +125,20 @@ app.post(
   express.raw({ type: 'application/json', limit: '1mb' }),
   stripeWebhookHandler,
 );
-// Cloudflare Stream's notices (a video converted, or failed): raw body for the signature
+// Mux's notices (a video converted, or failed): raw body for the signature
 app.post(
   '/api/videos/stream-webhook',
   globalRateLimiter,
   express.raw({ type: 'application/json', limit: '1mb' }),
   streamWebhookHandler,
+);
+// Resend's notices (an email bounced for good, or was reported as spam): raw body for the
+// signature (docs/API.md "Bounces")
+app.post(
+  '/api/emails/resend-webhook',
+  globalRateLimiter,
+  express.raw({ type: 'application/json', limit: '1mb' }),
+  resendWebhookHandler,
 );
 
 // JSON only, and no urlencoded parser: every client sends JSON, while a plain HTML
@@ -190,9 +203,11 @@ app.use('/api/shop', shopRouter);
 app.use('/go', offerClickRouter);
 app.use('/api/shared', sharedRouter);
 app.use('/api/invites', inviteRouter);
+app.use('/api/trip-offers', tripOfferRouter);
 app.use('/api/billing', billingRouter);
 
 app.get('/', (_req, res) => {
+  res.set('Content-Security-Policy', PAGE_CSP);
   res.sendFile('index.html', { root: join(__dirname, 'views') });
 });
 
@@ -203,12 +218,12 @@ app.get('/', (_req, res) => {
 // Error details go to the logs only, never to the public response.
 const HEALTH_DB_TIMEOUT_MS = 5000;
 
-app.get('/health', async (_req, res) => {
-  res.set('Cache-Control', 'no-store');
+/** `query()`'s answer, or an error once HEALTH_DB_TIMEOUT_MS has passed. */
+async function withinHealthTimeout(query) {
   let timer;
   try {
-    await Promise.race([
-      prisma.$queryRaw`SELECT 1`,
+    return await Promise.race([
+      query(),
       new Promise((_resolve, reject) => {
         timer = setTimeout(
           () => reject(new Error(`timed out after ${HEALTH_DB_TIMEOUT_MS} ms`)),
@@ -216,14 +231,38 @@ app.get('/health', async (_req, res) => {
         );
       }),
     ]);
-    res.json({ ok: true, db: 'ok' });
-  } catch (error) {
-    // Prisma's messages span several lines; squash to one for the logs.
-    const reason = String(error.message).replace(/\s+/g, ' ').trim();
-    console.error('[HEALTH] database check failed:', reason);
-    res.status(503).json({ ok: false, db: 'unreachable' });
   } finally {
     clearTimeout(timer);
+  }
+}
+
+// Prisma's messages span several lines; squash to one for the logs.
+const oneLine = (error) => String(error?.message ?? error).replace(/\s+/g, ' ').trim();
+
+app.get('/health', async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    await withinHealthTimeout(() => prisma.$queryRaw`SELECT 1`);
+    res.json({ ok: true, db: 'ok' });
+  } catch (error) {
+    console.error('[HEALTH] database check failed:', oneLine(error));
+    res.status(503).json({ ok: false, db: 'unreachable' });
+  }
+});
+
+// A second uptime monitor calls this (1 Jan 2027, the bug hunt): it fails (503) when either
+// daily job hasn't run in 26 hours, as a cron that never starts, is refused (CRON_SECRET missing
+// or wrong on Vercel) or is cut off at 60 seconds tells nobody otherwise. Each run notes its time
+// (services/system/cronRuns.js); this reads the two notes by their keys. Says only ok or late.
+app.get('/health/daily-jobs', async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const times = await withinHealthTimeout(() => findCronCursorTimes(CRON_JOB_IDS.map(cronRanKey)));
+    const health = dailyJobsHealth(Object.fromEntries(CRON_JOB_IDS.map((job) => [job, times[cronRanKey(job)]])));
+    res.status(health.ok ? 200 : 503).json(health);
+  } catch (error) {
+    console.error('[HEALTH] daily jobs check failed:', oneLine(error));
+    res.status(503).json({ ok: false, db: 'unreachable' });
   }
 });
 
@@ -235,6 +274,7 @@ app.use((req, res) => {
   if (req.path === '/api' || req.path.startsWith('/api/')) {
     sendMessageResponse(res, 404, '404 Not Found');
   } else if (req.accepts('html')) {
+    res.set('Content-Security-Policy', PAGE_CSP);
     res.sendFile(join(__dirname, 'views', '404.html'));
   } else if (req.accepts('json')) {
     sendMessageResponse(res, 404, '404 Not Found');

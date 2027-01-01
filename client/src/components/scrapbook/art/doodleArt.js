@@ -50,7 +50,40 @@ function petals(cx, cy, count, len, width, turn = 0) {
   return Array.from({ length: count }, (_, i) => leaf(cx, cy, turn + (360 / count) * i, len, width));
 }
 
+// A flower's petals standing off a middle `from` across (a daisy's, round its middle ring)
+function ringPetals(cx, cy, count, from, len, width, turn = 0) {
+  return Array.from({ length: count }, (_, i) => {
+    const a = ((turn + (360 / count) * i) * Math.PI) / 180;
+    return leaf(cx + Math.cos(a) * from, cy + Math.sin(a) * from, turn + (360 / count) * i, len, width);
+  });
+}
+
+// One band of a rainbow round (cx, cy), from `outer` to `inner`
+const arcBand = (cx, cy, outer, inner) => `M${cx - outer} ${cy} A${outer} ${outer} 0 0 1 ${cx + outer} ${cy} L${cx + inner} ${cy} A${inner} ${inner} 0 0 0 ${cx - inner} ${cy} Z`;
+
+// A small puff of cloud at (cx, cy), `s` times its size
+function puff(cx, cy, s) {
+  const r = (n) => Math.round(n * 10) / 10;
+  return `M${r(cx - 14 * s)} ${r(cy + 6 * s)} C${r(cx - 21 * s)} ${r(cy + 6 * s)} ${r(cx - 20 * s)} ${r(cy - 4 * s)} ${r(cx - 12 * s)} ${r(cy - 3 * s)} C${r(cx - 10 * s)} ${r(cy - 12 * s)} ${r(cx + 4 * s)} ${r(cy - 13 * s)} ${r(cx + 6 * s)} ${r(cy - 4 * s)} C${r(cx + 14 * s)} ${r(cy - 7 * s)} ${r(cx + 21 * s)} ${r(cy + 2 * s)} ${r(cx + 14 * s)} ${r(cy + 6 * s)} Z`;
+}
+
+// A sun's burst of `count` points round (cx, cy)
+function burst(cx, cy, outer, inner, count) {
+  const points = [];
+  for (let i = 0; i < count * 2; i += 1) {
+    const r = i % 2 ? inner : outer;
+    const a = (Math.PI / count) * i - Math.PI / 2;
+    points.push(`${Math.round((cx + Math.cos(a) * r) * 10) / 10} ${Math.round((cy + Math.sin(a) * r) * 10) / 10}`);
+  }
+  return `M${points.join(' L')} Z`;
+}
+
+// A round at (cx, cy)
+const round = (cx, cy, r) => `M${cx - r} ${cy} a${r} ${r} 0 1 0 ${r * 2} 0 a${r} ${r} 0 1 0 ${-r * 2} 0 Z`;
+
 const HEART = 'M50 84 C24 64 8 48 10 30 C12 14 30 8 42 18 C46 22 48 26 50 30 C52 26 54 22 58 18 C70 8 88 14 90 30 C92 48 76 64 50 84 Z';
+const CRESCENT = 'M60 12 C36 14 20 36 24 60 C28 82 50 94 72 88 C56 84 44 70 42 54 C40 36 48 20 60 12 Z';
+const CLOUD = 'M26 60 C12 60 8 46 18 40 C14 26 32 18 42 26 C48 10 74 8 82 24 C94 18 110 28 104 42 C116 46 114 60 100 60 Z';
 
 export const DOODLES = Object.freeze({
   butterfly: {
@@ -248,6 +281,193 @@ export const DOODLES = Object.freeze({
   clip: {
     box: '0 0 36 100',
     accents: [{ d: 'M12 88 V20 C12 8 28 8 28 20 V76 C28 86 18 86 18 76 V28', tone: 'metal' }],
+  },
+
+  // The little things round a page's edges (25 Dec 2026, the user's wish: "all the pages need more
+  // of this fluff ... you can make new things"; PageFluff.jsx). Pen doodles first.
+  moon: {
+    box: '0 0 100 100',
+    lines: [CRESCENT, sparkle(78, 30, 9)],
+    dots: [
+      [86, 58, 2.2],
+      [66, 74, 1.6],
+    ],
+  },
+  cloud: {
+    box: '0 0 120 76',
+    lines: [CLOUD, 'M30 70 H58', 'M66 70 H80'],
+  },
+  birds: {
+    box: '0 0 120 64',
+    lines: ['M6 34 Q16 22 26 33 Q36 22 46 34', 'M56 16 Q63 7 70 15 Q77 7 84 16', 'M80 46 Q86 39 92 45 Q98 39 104 46'],
+  },
+  waves: {
+    box: '0 0 130 54',
+    lines: ['M4 14 Q16 4 28 14 T52 14 T76 14 T100 14 T124 14', 'M14 30 Q26 20 38 30 T62 30 T86 30 T110 30', 'M28 46 Q40 36 52 46 T76 46 T100 46'],
+  },
+  swirl: {
+    box: '0 0 130 60',
+    lines: ['M6 46 C24 48 32 16 52 16 C68 16 68 40 54 40 C42 40 44 20 62 18 C84 16 92 46 124 30'],
+    dots: [
+      [16, 30, 1.8],
+      [110, 14, 2],
+    ],
+  },
+  globe: {
+    box: '0 0 100 100',
+    rings: [[50, 46, 34]],
+    lines: ['M50 12 C32 24 32 68 50 80', 'M50 12 C68 24 68 68 50 80', 'M16 46 H84', 'M22 28 Q50 36 78 28', 'M22 64 Q50 56 78 64', 'M50 80 V90', 'M34 94 H66'],
+  },
+  daisy: {
+    box: '0 0 100 100',
+    lines: [...ringPetals(50, 44, 8, 9, 26, 8, 22.5), 'M50 53 C51 68 49 84 46 98', leaf(48, 84, -140, 15, 5)],
+    rings: [[50, 44, 8]],
+  },
+  route: {
+    box: '0 0 150 64',
+    dashed: ['M6 54 C28 22 56 60 84 34 C98 22 110 24 122 30'],
+    lines: ['M124 16 L138 30 M138 16 L124 30'],
+    dots: [[6, 54, 2.6]],
+  },
+  ticket: {
+    box: '0 0 124 64',
+    lines: ['M8 8 H116 V24 A8 8 0 0 0 116 40 V56 H8 V40 A8 8 0 0 0 8 24 Z', 'M22 24 H66', 'M22 34 H58', 'M22 44 H46'],
+    dashed: ['M88 12 V52'],
+  },
+  stars: {
+    box: '0 0 100 100',
+    lines: [star(32, 32, 20, 8.5), star(72, 58, 13, 5.5), star(36, 78, 8, 3.4)],
+    dots: [
+      [80, 22, 2],
+      [60, 88, 1.6],
+      [12, 60, 1.8],
+    ],
+  },
+  sailboat: {
+    box: '0 0 100 92',
+    lines: ['M14 64 H86 L74 80 H26 Z', 'M50 64 V10', 'M50 12 L82 56 H50', 'M48 20 L24 56 H48', 'M50 10 L60 14 L50 18', 'M8 88 Q20 82 32 88 T56 88 T80 88 T104 88'],
+  },
+  pin: {
+    box: '0 0 70 100',
+    lines: ['M35 94 C20 70 8 56 8 38 C8 20 20 8 35 8 C50 8 62 20 62 38 C62 56 50 70 35 94 Z'],
+    rings: [[35, 37, 11]],
+  },
+  envelope: {
+    box: '0 0 110 76',
+    lines: ['M8 10 H102 V68 H8 Z', 'M8 10 L55 44 L102 10', 'M8 68 L42 36', 'M102 68 L68 36'],
+  },
+  umbrella: {
+    box: '0 0 100 100',
+    lines: [
+      'M8 46 C14 20 36 8 54 8 C72 8 90 20 96 46 Q85 38 74 46 Q63 38 52 46 Q41 38 30 46 Q19 38 8 46 Z',
+      'M54 8 C46 20 42 32 41 42',
+      'M54 8 C62 20 66 32 63 42',
+      'M52 46 L46 94',
+      'M18 94 Q48 86 84 94',
+    ],
+  },
+  shell: {
+    box: '0 0 100 92',
+    lines: [
+      'M50 82 L22 70 C8 56 6 34 20 20 C34 6 66 6 80 20 C94 34 92 56 78 70 Z',
+      'M50 80 L24 26',
+      'M50 80 L38 14',
+      'M50 80 L50 10',
+      'M50 80 L62 14',
+      'M50 80 L76 26',
+      'M40 82 H60 L56 90 H44 Z',
+    ],
+  },
+  key: {
+    box: '0 0 120 50',
+    rings: [
+      [20, 25, 13],
+      [20, 25, 5],
+    ],
+    lines: ['M33 25 H108', 'M92 25 V38 H100 V25', 'M80 25 V34 H86 V25'],
+  },
+  // And stickers, cut out with a white edge
+  sunny: {
+    box: '0 0 100 100',
+    shapes: [
+      { d: burst(50, 50, 46, 33, 12), tone: 'gold' },
+      { d: round(50, 50, 24), tone: 'sun-middle' },
+    ],
+    accents: [
+      { d: 'M40 54 Q50 62 60 54', tone: 'sun-face' },
+      { d: 'M41 44 L41 45 M59 44 L59 45', tone: 'sun-face' },
+    ],
+  },
+  lemon: {
+    box: '0 0 100 80',
+    shapes: [
+      { d: 'M14 44 C10 40 12 36 16 34 C22 20 38 12 54 12 C70 12 82 20 86 32 C92 34 94 40 90 44 C88 58 74 70 54 70 C36 70 20 62 16 52 C12 50 12 46 14 44 Z', tone: 'lemon' },
+      { d: leaf(70, 14, -35, 24, 8), tone: 'leaf-cut' },
+    ],
+    accents: [{ d: 'M30 32 C34 26 40 22 46 21', tone: 'shine' }],
+  },
+  cherries: {
+    box: '0 0 100 100',
+    shapes: [
+      { d: 'M32 60 C36 40 50 24 64 14', tone: 'stem' },
+      { d: 'M68 64 C66 44 64 28 64 14', tone: 'stem' },
+      { d: round(32, 74, 16), tone: 'heart' },
+      { d: round(68, 78, 16), tone: 'heart' },
+      { d: leaf(64, 14, 10, 28, 9), tone: 'leaf-cut' },
+    ],
+    accents: [
+      { d: 'M24 68 L27 64', tone: 'shine' },
+      { d: 'M60 72 L63 68', tone: 'shine' },
+    ],
+  },
+  crescent: {
+    box: '0 0 100 100',
+    shapes: [{ d: CRESCENT, tone: 'gold' }],
+    accents: [{ d: 'M42 24 C35 32 32 42 33 52', tone: 'shine' }],
+  },
+  puff: {
+    box: '0 0 120 76',
+    shapes: [{ d: CLOUD, tone: 'cloud' }],
+    accents: [{ d: 'M24 52 C18 50 18 42 24 40', tone: 'cloud-line' }],
+  },
+  bow: {
+    box: '0 0 120 84',
+    shapes: [
+      { d: 'M56 44 L40 78 L50 74 L56 80 L61 46 Z', tone: 'bow' },
+      { d: 'M64 44 L80 78 L70 74 L64 80 L59 46 Z', tone: 'bow' },
+      { d: 'M58 40 C44 22 18 12 12 26 C6 40 22 56 58 44 Z', tone: 'bow' },
+      { d: 'M62 40 C76 22 102 12 108 26 C114 40 98 56 62 44 Z', tone: 'bow' },
+      { d: 'M52 36 C52 32 68 32 68 36 V48 C68 52 52 52 52 48 Z', tone: 'bow-knot' },
+    ],
+    accents: [
+      { d: 'M20 30 C30 30 44 36 52 40', tone: 'bow-fold' },
+      { d: 'M100 30 C90 30 76 36 68 40', tone: 'bow-fold' },
+    ],
+  },
+  rainbow: {
+    box: '0 0 120 72',
+    shapes: [
+      { d: arcBand(60, 60, 52, 12), tone: 'rainbow-base' },
+      { d: arcBand(60, 60, 52, 42), tone: 'rainbow-blush' },
+      { d: arcBand(60, 60, 42, 32), tone: 'rainbow-mustard' },
+      { d: arcBand(60, 60, 32, 22), tone: 'rainbow-mint' },
+      { d: arcBand(60, 60, 22, 12), tone: 'rainbow-sky' },
+      { d: puff(14, 60, 0.75), tone: 'cloud' },
+      { d: puff(106, 60, 0.75), tone: 'cloud' },
+    ],
+  },
+  leafy: {
+    box: '0 0 100 90',
+    shapes: [
+      { d: leaf(48, 84, -150, 50, 16), tone: 'leaf-cut' },
+      { d: leaf(52, 84, -40, 46, 15), tone: 'leaf-cut-light' },
+      { d: leaf(50, 84, -110, 70, 22), tone: 'leaf-cut' },
+    ],
+    accents: [
+      { d: 'M48 84 L14 64', tone: 'leaf-deep' },
+      { d: 'M52 84 L80 61', tone: 'leaf-deep' },
+      { d: 'M50 84 L30 28', tone: 'leaf-deep' },
+    ],
   },
 });
 

@@ -19,7 +19,7 @@ export const countUnconfirmedUploads = ({ ownerId, resources, since }) =>
 /**
  * The next uploads nothing uses, oldest first: no PhotoVariant, no avatar, no map design's
  * picture, no feedback report's screenshot, no postcard's photo, no print shop order's print file,
- * no traveller's uploaded passport photo,
+ * no traveller's or pet's uploaded passport photo,
  * and no contact form names the key (a form refers to its image by key, not by a relation,
  * hence the raw query). Photo files are taken once older than `photoCutoff`, everything
  * else once older than `cutoff`. `after` (`{ createdAt, id }` of the previous batch's
@@ -40,6 +40,7 @@ export const findOrphanUploads = ({ cutoff, photoCutoff, after = null, take }) =
       AND NOT EXISTS (SELECT 1 FROM "postcard" p WHERE p."pictureId" = m."id")
       AND NOT EXISTS (SELECT 1 FROM "shop_order" o WHERE o."printFileId" = m."id")
       AND NOT EXISTS (SELECT 1 FROM "traveller" t WHERE t."portraitPictureId" = m."id")
+      AND NOT EXISTS (SELECT 1 FROM "map_pet" pet WHERE pet."portraitPictureId" = m."id")
       AND NOT EXISTS (SELECT 1 FROM "contact_form" c WHERE c."imageKey" = m."key")
     ORDER BY m."createdAt" ASC, m."id" ASC
     LIMIT ${take}`;
@@ -47,8 +48,8 @@ export const findOrphanUploads = ({ cutoff, photoCutoff, after = null, take }) =
 
 /**
  * Delete the MediaItem rows of these keys, but never one a photo, an avatar, a map design, a
- * feedback report, a postcard, a print shop order or a traveller's passport photo uses
- * (a row that became used meanwhile stays). -> `{ count }`
+ * feedback report, a postcard, a print shop order or a traveller's or a pet's passport photo
+ * uses (a row that became used meanwhile stays). -> `{ count }`
  */
 export const deleteUnusedMediaItems = (keys) =>
   prisma.mediaItem.deleteMany({
@@ -61,5 +62,6 @@ export const deleteUnusedMediaItems = (keys) =>
       usedAsPostcardPicture: { is: null },
       usedAsShopPrintFile: { is: null },
       usedAsPortrait: { is: null },
+      usedAsPetPortrait: { is: null },
     },
   });

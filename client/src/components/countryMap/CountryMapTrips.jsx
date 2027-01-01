@@ -7,6 +7,7 @@ import CloseStamp from '@/components/common/CloseStamp';
 // Utils
 import { tripPath } from '@/utils/constants/routes';
 import { tripMonthsOf } from '@/utils/trips/tripDates';
+import { pluralWord } from '@/utils/functions/plural';
 
 // Each trip's photo a print with a white edge, tilted a little one way then the other, standing
 // straight under the pointer
@@ -37,7 +38,7 @@ const CountryMapTrips = forwardRef(function CountryMapTrips({ name, trips, noLin
           <FaSuitcaseRolling />
         </span>
         <h3 id={headingId} className='font-travel text-base uppercase leading-tight tracking-wide text-colour6'>
-          {trips.length === 1 ? 'Trip' : 'Trips'} to {name}
+          {pluralWord(trips.length, 'Trip')} to {name}
         </h3>
         <span aria-hidden='true' data-trip-count='' className='rounded-full border border-atlas-gold-muted px-2 text-xs font-semibold tabular-nums text-colour6'>
           {trips.length}

@@ -10,10 +10,11 @@ import { currencyOf } from '../../utils/constants/plans.js';
 import { shopRate } from './exchangeRates.js';
 import { getPrintFiles, getVariantCosts } from './printfulApi.js';
 import { printfulConfig, printfulEnabled, shopOpen } from './printfulConfig.js';
+import { HOUR_MS, MINUTE_MS } from '../../utils/time.js';
 
-const FRESH_MS = 6 * 60 * 60 * 1000;
+const FRESH_MS = 6 * HOUR_MS;
 // A read that failed is tried again sooner
-const RETRY_MS = 10 * 60 * 1000;
+const RETRY_MS = 10 * MINUTE_MS;
 
 let kept = null;
 let inFlight = null;
@@ -64,7 +65,7 @@ async function catalogueData() {
 
 /**
  * The products as the shop's pages show them: each variant's price for one (a UK buyer's,
- * before postage) in `currency` (19 Dec 2026, JOBS.md job 5: its price in pounds at the day's
+ * before postage) in `currency` (19 Dec 2026, HISTORY.md job 5: its price in pounds at the day's
  * rate, utils/shopCurrency.js), its print file, whether it can be had, and whether the prices are Printful's
  * own today. Once Printful has answered, a variant it gave no price for isn't offered
  * (`available: false`, no price): Printful no longer makes it, or not for this store (its oak

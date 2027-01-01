@@ -42,7 +42,7 @@ export function recapTagParts(recap, year) {
 }
 
 /** The slides, in order: only those with something to show, the share card last. */
-export function recapSlides(recap) {
+export function recapSlides(recap, { advert = false } = {}) {
   if (!recapHasAnything(recap)) return [];
   const slides = ['cover'];
   if (recap.places.length) slides.push('places');
@@ -51,6 +51,9 @@ export function recapSlides(recap) {
   if (recap.trips.length || recap.moments) slides.push('trips');
   // The year in numbers (22 Dec 2026, the user's wish), when there are two or more to show
   if (recapStats(recap).length > 1) slides.push('stats');
+  // Our advert, a slide of its own just before the share card, where the map shows them
+  // (`advert`; docs/adverts/PLACEMENTS.md, 29 Dec 2026, the user: "i agree with 3")
+  if (advert) slides.push('advert');
   slides.push('share');
   return slides;
 }

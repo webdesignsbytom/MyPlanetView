@@ -1,13 +1,13 @@
 {
   "code": "LR",
   "slug": "liberia",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["Hello", "Liberia"],
   "summary": "Surf at Robertsport, deep rainforest at Sapo and a capital founded by settlers from America.",
   "overview": [
-    "Liberia is Africa's oldest republic. Free-born and formerly enslaved Black Americans began settling this coast in 1822, and the country declared its independence in 1847. The link with the United States still shows: in the single-starred flag, the English spoken, the US dollars in circulation and the names of towns and counties. For visitors it's a country of surf beaches and rainforest. Robertsport, near the Sierra Leone border, has long point breaks and a lagoon, Lake Piso, behind it; Sapo National Park, in the south-east, protects the country's largest stretch of rainforest, with forest elephants, chimpanzees and pygmy hippos; and Liberia holds much of what's left of West Africa's Upper Guinean forest.",
-    "Monrovia, the capital, sits on a cape between the Atlantic and the Mesurado River. Providence Island, where the first settlers landed, lies at the river's mouth, and the gutted Ducor Hotel, once one of Africa's grandest, looks over the city from its hilltop. Outside the capital most roads are unpaved, and many are cut in the rainy season, so travel upcountry in the dry months and by 4×4. Electricity is unreliable away from the bigger hotels, so a torch and a power bank are worth packing."
+    "Liberia is Africa's oldest republic. Free-born and formerly enslaved Black Americans began settling this coast in 1822, and the country declared its independence in 1847. The link with the United States still shows: in the single-starred flag, the English spoken, the US dollars in circulation and the names of towns and counties. For visitors it's a country of surf beaches and rainforest. Robertsport, near the Sierra Leone border, has five point breaks and a lagoon, Lake Piso, behind it; Sapo National Park, in Sinoe County, is the country's largest protected rainforest, with forest elephants, chimpanzees and pygmy hippos; and Liberia holds about 40% of what's left of West Africa's Upper Guinean rainforest.",
+    "Monrovia, the capital, sits on a cape between the Atlantic and the Mesurado River. Providence Island, where the first settlers landed, lies at the river's mouth, and the abandoned Ducor Hotel, once one of the few five-star hotels in Africa, looks over the city from its hilltop. Outside the capital most roads are unpaved, and many are cut in the rainy season, so travel upcountry in the dry months and by 4×4. The public grid barely reaches beyond Greater Monrovia, and most power comes from private generators, so a torch and a power bank are worth packing."
   ],
   "whenToGo": {
     "months": ["best", "best", "best", "good", "avoid", "avoid", "avoid", "avoid", "avoid", "avoid", "good", "best"],
@@ -15,46 +15,46 @@
       {
         "name": "Dry season",
         "months": [12, 1, 2, 3],
-        "text": "The time to travel: sunny, about 30°C on the coast, and the dirt roads into the interior are open. The harmattan can bring dusty, hazy skies in December and January."
+        "text": "The time to travel: the least rainy and sunniest months, 30–32°C by day on the coast, and the dirt roads into the interior are open. The harmattan, a dusty wind from the Sahara, can bring hazy skies from December to March."
       },
       {
         "name": "Rains approach",
         "months": [4],
-        "text": "Hot and sticky, with storms building in the afternoons and the first heavy showers on the coast."
+        "text": "Hot and humid, and the showers grow more frequent; in Monrovia the rain is already heavy."
       },
       {
         "name": "Rainy season",
         "months": [5, 6, 7, 8, 9, 10],
-        "text": "Monrovia is often named the wettest capital city in the world, with around 4,500 mm of rain a year, nearly all of it in these months and the most in June and July. Downpours can last for hours, roads upcountry become impassable, and plans slip."
+        "text": "Monrovia is often named the wettest capital city in the world, with around 4,600 mm of rain a year, most of it in these months and the heaviest in June and July. Downpours can last for hours, roads upcountry become impassable, and plans slip."
       },
       {
         "name": "Rains ending",
         "months": [11],
-        "text": "Showers grow fewer and lighter, the forest is at its greenest, and the roads begin to dry."
+        "text": "The rains drop sharply, though November is still a rainy month and roads upcountry can still be hard going."
       }
     ],
-    "weather": "Hot and humid all year, with daytime highs in the high 20s to low 30s°C on the coast and little difference between the months. What changes is the rain. The coast, and Monrovia most of all, gets some of the heaviest rainfall on Earth, from about May to October; the interior, towards Guinea, gets less. The dry season runs from about December to March or April, with the harmattan's haze at its start.",
+    "weather": "Hot and humid all year, with daytime highs in the high 20s to low 30s°C on the coast and little difference between the months. What changes is the rain. The coast gets over 3,000 mm of rain a year and Monrovia far more, mostly from about May to October; the interior gets less, under 2,000 mm in places. The short dry season runs from about December to February or March, when the harmattan can bring dusty haze.",
     "festivals": [
       {
         "name": "Armed Forces Day",
         "place": "Across Liberia",
         "when": "11 February",
         "months": [2],
-        "text": "A public holiday honouring the army, with a parade in Monrovia."
+        "text": "A public holiday honouring the Armed Forces of Liberia."
       },
       {
         "name": "Decoration Day",
         "place": "Across Liberia",
         "when": "The second Wednesday in March",
         "months": [3],
-        "text": "Families go to the cemeteries to clean, paint and decorate the graves of their relatives, then spend the day together. Offices close."
+        "text": "Families go to the cemeteries to clean, paint and decorate the graves of their relatives, cutting the grass, laying wreaths and whitewashing or repainting the concrete. Offices close."
       },
       {
         "name": "Independence Day",
         "place": "Across Liberia",
         "when": "26 July",
         "months": [7],
-        "text": "The national day, marking the declaration of independence in 1847, with speeches, parades and parties, and a festive mood in Monrovia."
+        "text": "The national day, marking the declaration of independence on 26 July 1847."
       },
       {
         "name": "Flag Day",
@@ -68,52 +68,42 @@
         "place": "Across Liberia",
         "when": "The first Thursday in November",
         "months": [11],
-        "text": "Liberia's own Thanksgiving, a public holiday brought over by the settlers, kept with church services and family meals."
+        "text": "Liberia's own Thanksgiving, a national holiday since 1883 and a day of prayer to thank God for being born in a free country; some families have a feast or a cook-out, but no dish goes with it."
       }
     ]
   },
   "culture": {
-    "greetings": "Liberians shake hands with a twist: as the hands slide apart, each person catches the other's middle finger and pulls it to make a snap. Nobody minds if you fumble it, and someone will happily show you how. Always greet people before asking them anything, shopkeepers and drivers included.",
+    "greetings": "Liberians shake hands with a twist: the handshake ends with the two people pressing their fingers together to make a snap. Always greet people before asking them anything, shopkeepers and drivers included.",
     "etiquette": [
-      "The Atlantic along much of the coast has powerful rip currents: swim only where local people do, and never alone.",
-      "Liberian English is fast and drops word endings. Ask people to say it again, and they'll slow down for you.",
-      "Food is shared: if you're offered some, at least taste it.",
+      "Beaches can have rip tides and other dangerous currents: swim only where local people do, and never alone.",
+      "Liberian English often drops the sounds at the ends of words. Ask people to say it again, and they'll slow down for you.",
       "In Monrovia after dark, use a car you know or a driver your hotel recommends rather than walking."
     ],
-    "tipping": "Liberians tip little among themselves, but around 10% is usual in Monrovia's restaurants, and drivers, guides and anyone who carries your bags will be glad of something.",
-    "dress": "Light, smart-casual clothes; Liberians dress up for church on Sunday and for the office. A good rain jacket is essential in the wet season, and long sleeves and repellent help in the evenings.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Light clothes of natural fibres for the heat. A light raincoat helps in the wet season, and long sleeves and repellent help against mosquitoes.",
     "food": [
       {
         "name": "Palm butter",
-        "text": "A thick, rich stew made from the pulp of palm nuts, cooked with fish, chicken or beef and eaten over rice."
+        "text": "One of Liberia's stews, made from oil palm fruit and poured over rice."
       },
       {
         "name": "Potato greens and cassava leaf",
-        "text": "Sweet potato leaves or cassava leaves, chopped fine and stewed with palm oil, pepper and meat or fish. Rice is the base of nearly every Liberian meal."
+        "text": "Two popular stews, one of sweet potato leaves and the other of ground cassava leaves. Rice is the base of nearly every Liberian meal."
       },
       {
         "name": "Dumboy and pepper soup",
-        "text": "Dumboy is boiled cassava pounded into a soft, stretchy ball, swallowed in pieces with a fiery soup of meat or fish. Liberian food doesn't hold back on hot pepper."
+        "text": "Dumboy is boiled cassava pounded into a starchy dough (fufu is made the same way from dried cassava), and pepper soup is eaten with fufu or rice. Liberian food doesn't hold back on hot pepper."
       },
       {
         "name": "Rice bread",
-        "text": "A moist cake of rice flour and mashed ripe bananas, eaten as a snack or at breakfast."
-      },
-      {
-        "name": "Kanyah",
-        "text": "A sweet made from roasted rice, peanuts and sugar pounded together, sold in markets and by roadside sellers."
+        "text": "Made with rice flour, mashed ripe plantains, eggs, sugar and grated ginger."
       }
     ],
     "phrases": {
       "language": "Liberian English",
-      "intro": "English is the official language, but on the street you'll hear Liberian English, sometimes called Koloqua: quick, musical and full of its own expressions. A few you'll meet straight away:",
+      "intro": "English is the official language, but on the street you'll hear Liberian English, now widely called Kolokwa. One you'll meet straight away:",
       "items": [
-        { "phrase": "I there", "meaning": "I'm fine (the answer to \"How are you?\")" },
-        { "phrase": "Small-small", "meaning": "Little by little; slowly" },
-        { "phrase": "I coming", "meaning": "I'll be back (said when leaving, even for a long while)" },
-        { "phrase": "Carry me to …", "meaning": "Take me to … (to a driver)" },
-        { "phrase": "Pehn-pehn", "say": "PEN-pen", "meaning": "Motorbike taxi" },
-        { "phrase": "My man", "meaning": "My friend" }
+        { "phrase": "Pein-pein", "meaning": "Motorbike taxi" }
       ]
     }
   },
@@ -123,17 +113,17 @@
     "items": [
       {
         "key": "currency",
-        "text": "Liberian dollar (L$, LRD) and the US dollar, both in everyday use: rooms, cars and larger bills are often priced in US dollars, and small change is in Liberian dollars. Clean, recent US notes are the easiest to use.",
+        "text": "Liberian dollar (L$, LRD) and the US dollar, both in everyday use: rooms, cars and larger bills are often priced in US dollars, and small change is in Liberian dollars.",
         "sources": [{ "property": "P38", "values": ["Q242988", "Q4917"] }]
       },
       {
         "key": "languages",
-        "text": "English, the official language. Most people speak Liberian English day to day, as well as languages of their own such as Kpelle, Bassa or Grebo.",
+        "text": "English, the official language. Liberians also speak Liberian English and many languages of their own, such as Kpelle, Bassa or Grebo.",
         "sources": [{ "property": "P37", "values": ["Q1860"] }]
       },
       {
         "key": "plugs",
-        "text": "A mix: Types A and B (flat pins, as in the US) and Types C, E and F (two round pins). Both 120 V and 220 V are found, so check before you plug anything in.",
+        "text": "Types A and B (flat pins, as in the US), and possibly Types C, E and F (two round pins). The voltage is given as 120 V, 220 V or 230 V, so check before you plug anything in.",
         "sources": [
           { "property": "P2853", "values": ["Q24288454", "Q24288456", "Q1378312", "Q2335536", "Q1123613"] },
           { "property": "P2884", "values": ["120", "220"] }
@@ -151,7 +141,7 @@
       },
       {
         "key": "emergency",
-        "text": "911; 114 for the fire service",
+        "text": "911; 114 is also listed",
         "sources": [{ "property": "P2852", "values": ["Q533806", "Q2945964"] }]
       },
       {

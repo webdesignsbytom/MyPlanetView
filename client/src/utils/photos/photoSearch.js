@@ -1,8 +1,10 @@
 // The photo album's search (docs/API.md "Photo tags and search"; 15 Dec 2026, the user's wish: "a
-// search by tag button" in the album, and the rest of docs/JOBS.md job 11): what a search finds
+// search by tag button" in the album, and the rest of docs/history/HISTORY.md job 11): what a search finds
 // becomes a filter on the album's list, several at once ("France" and "sunset"), one of each kind.
 // The server's rules are server/src/utils/photoSearch.js; the numbers here are copies of its
-// (compared by a test), and the mock's copy of the rules is dev/mock/photoSearch.js.
+// (compared by a test).
+import { pluralCount } from '../functions/plural.js';
+
 export { PHOTO_TAG_MAX } from './photoTags';
 
 // The words searched for: at most 60 characters
@@ -37,7 +39,7 @@ const KIND_NAMES = Object.freeze({
 });
 
 /** "1 photo", "12 photos". */
-export const photoCountWords = (count) => `${count.toLocaleString('en-GB')} ${count === 1 ? 'photo' : 'photos'}`;
+export const photoCountWords = (count) => pluralCount(count, 'photo');
 
 /** A search result's words in the list: a caption's search says what it is. */
 export const resultWords = (result) => (result.kind === 'caption' ? `“${result.label}” in a caption` : result.label);

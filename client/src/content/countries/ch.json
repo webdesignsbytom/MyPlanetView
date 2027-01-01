@@ -1,13 +1,13 @@
 {
   "code": "CH",
   "slug": "switzerland",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["Grüezi", "Helvetia"],
   "summary": "Glacier-cut valleys, lakeside cities and mountain railways that climb almost to the summits.",
   "overview": [
-    "Mountains make up most of Switzerland. The Alps fill the south and centre, the lower ridges of the Jura run along the north-west, and between them a rolling plateau holds most of the people, the cities and the big lakes. In the Bernese Oberland, Interlaken sits between two lakes below the Eiger, Mönch and Jungfrau; the Lauterbrunnen valley is lined with waterfalls, and a cog railway climbs to the Jungfraujoch at 3,454 m. Car-free Zermatt lies below the Matterhorn (4,478 m), the Aletsch, the longest glacier in the Alps, flows south from the Jungfrau massif, and St Moritz and the Engadine valley spread out in the south-east, in Graubünden.",
-    "Zürich, the largest city, sits at the end of its lake. Geneva, at the far end of Lake Geneva, has the European offices of the United Nations and the headquarters of the Red Cross; Bern, the federal city, has a medieval old town of arcaded streets; and Lucerne has covered wooden bridges and paddle steamers. Above Lake Geneva the Lavaux vineyards climb in terraces, and south of the Alps, Ticino's lakes Lugano and Maggiore have palm trees and an Italian feel.",
+    "Mountains make up most of Switzerland. The Alps fill the south and centre, the lower ridges of the Jura run along the north-west, and between them a rolling plateau holds most of the people, the cities and the big lakes. In the Bernese Oberland, Interlaken sits between two lakes below the Eiger, Mönch and Jungfrau; the Lauterbrunnen valley is lined with waterfalls, and a cog railway climbs to the Jungfraujoch at 3,454 m. Car-free Zermatt lies below the Matterhorn (4,478 m), the Aletsch, the largest glacier in the Alps, flows south from the Jungfrau massif, and St Moritz and the Engadine valley spread out in the south-east, in Graubünden.",
+    "Zürich, the largest city, sits at the north-western tip of its lake. Geneva, at the south-western end of Lake Geneva, has the headquarters of many United Nations agencies and of the Red Cross; Bern, the federal city, has a medieval old town of arcaded streets; and Lucerne has covered wooden bridges and paddle steamers. Above Lake Geneva the Lavaux vineyards climb in terraces, and south of the Alps, Ticino's lakes Lugano and Maggiore have palm trees and an Italian feel.",
     "Trains, buses, boats and mountain railways run to connected timetables, and passes for visitors cover most of them. Scenic lines such as the Glacier Express, between Zermatt and St Moritz, and the Bernina line, over the Alps to Tirano in Italy, are journeys in themselves. Switzerland is one of Europe's most expensive countries; it isn't in the European Union, and it has its own currency, the franc."
   ],
   "whenToGo": {
@@ -17,25 +17,25 @@
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "The ski season runs at most resorts from about mid-December to April. Cities on the plateau are cold, around 0–5°C, and often grey under low cloud while the mountains above are sunny. Christmas markets light up Basel, Zürich and Montreux in December."
+        "text": "The ski season runs at most resorts from about December to April. Cities on the plateau are cold, around 0–5°C, and often grey under low cloud while the mountains above are sunny. In December, Christmas markets open in towns across the country, Basel and Zürich among them."
       },
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Spring skiing in March and April, and fruit blossom on the plateau. After Easter many mountain lifts and hotels close until June, and the high passes stay shut by snow until about late May or June. Ticino warms and flowers early."
+        "text": "Spring skiing in March and April, while the snow melts lower down. Ticino, south of the Alps, is the mildest part of the country."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Warm in the valleys, 25–30°C, and cooler higher up, with afternoon thunderstorms. Mountain trails and passes open, lakes and rivers are warm enough to swim in, and people in Basel float down the Rhine. The busiest season in the mountains."
+        "text": "Warm in the valleys, about 24–27°C by day, and cooler higher up, with afternoon thunderstorms. It is the season for mountain walks and for swimming in the lakes, and in Basel people float down the Rhine. The busiest season in the mountains."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September and early October are often clear and calm; the cows come down from the high pastures, and the larches of Valais and the Engadine turn gold in October. From late October to early December the mountain resorts go quiet, and the plateau is often foggy."
+        "text": "September and early October are often dry and colourful, and the cows come down from the high pastures. The plateau is often foggy, and most ski resorts open only in December."
       }
     ],
-    "weather": "The weather depends on height. On the plateau, Zürich and Bern have summer days of about 24–26°C and winter days around 3°C; temperatures drop roughly 6°C for every 1,000 m you climb, so summits stay cold all year and snow lies at resort height from about December to April. South of the Alps, Ticino is sunnier and milder. Rain is spread through the year, heaviest in summer thunderstorms, and the föhn, a warm, dry wind from the south, can raise temperatures suddenly on the northern side of the Alps.",
+    "weather": "The weather depends on height. On the plateau, Zürich and Bern have summer days of about 24–25°C and winter days of about 3–4°C; temperatures drop roughly 6°C for every 1,000 m you climb, so summits stay cold all year and snow lies at resort height from about December to April. South of the Alps, Ticino is sunnier and milder. Rain is spread through the year, heaviest in summer thunderstorms, and the föhn, a warm, dry wind from the south, can raise temperatures suddenly on the northern side of the Alps.",
     "festivals": [
       {
         "name": "Basler Fasnacht",
@@ -56,39 +56,39 @@
         "place": "Montreux",
         "when": "Usually the first two weeks of July",
         "months": [7],
-        "text": "Concerts by Lake Geneva since 1967, from jazz to rock and pop, with free stages along the waterfront."
+        "text": "Concerts by Lake Geneva since 1967, from jazz to rock and pop."
       },
       {
         "name": "Swiss National Day",
         "place": "Across Switzerland",
         "when": "1 August",
         "months": [8],
-        "text": "Bonfires on the hills, fireworks, lanterns and speeches across the country, marking the alliance of the first cantons in 1291."
+        "text": "Bonfires, fireworks and lantern parades across the country, marking the alliance of the first cantons in 1291."
       },
       {
         "name": "Désalpe (Alpabzug)",
-        "place": "Alpine villages, such as in Valais, Fribourg and Appenzell",
-        "when": "Usually in September and early October",
+        "place": "Alpine villages",
+        "when": "Usually late September or early October",
         "months": [9, 10],
-        "text": "Cows wearing flower headdresses and great bells are walked down from the summer pastures by herders in traditional dress, with cheese stalls and music in the villages."
+        "text": "The cattle, decorated for the day, are walked down from the summer pastures, with music and feasts in the villages."
       },
       {
         "name": "Zibelemärit",
         "place": "Bern",
         "when": "The fourth Monday in November",
         "months": [11],
-        "text": "Bern's onion market: stalls of braided onions and garlic, onion tart and soup, and confetti battles in the streets from early morning."
+        "text": "Bern's onion market: stalls of braided onions, onion tart and soup from early morning, and a confetti battle in the afternoon."
       }
     ],
     "regions": [
       {
         "name": "The Alps",
         "months": ["best", "best", "best", "good", "good", "good", "best", "best", "best", "good", "avoid", "good"],
-        "text": "Resorts such as Zermatt, Grindelwald, Davos and St Moritz have two seasons: winter sports from about mid-December to April, and walking from about late June to mid-October, when the high trails are clear of snow. In between, many lifts, hotels and restaurants close, above all in November. The railways to the Jungfraujoch and the Gornergrat run all year."
+        "text": "Resorts such as Zermatt, Grindelwald, Davos and St Moritz have two seasons: winter sports from about December to April, and walking and climbing in summer. The railways to the Jungfraujoch and the Gornergrat run all year."
       },
       {
         "name": "Ticino",
-        "text": "Switzerland's Italian-speaking south, around Lugano, Locarno and Lake Maggiore. Spring comes early, with camellias in March; summers are hot, around 28°C, with thunderstorms; and autumn stays warm into October, the season for chestnuts."
+        "text": "Switzerland's Italian-speaking south, around Lugano, Locarno and Lake Maggiore. Winters are mild; summers are warm, about 27°C by day, with thunderstorms; and autumn, the wettest season, is the time for chestnuts."
       },
       {
         "name": "The plateau and the cities",
@@ -97,15 +97,15 @@
     ]
   },
   "culture": {
-    "greetings": "Shake hands on meeting and again when you leave; friends greet with three kisses on alternate cheeks. The greeting changes with the language: “Grüezi” in most German-speaking areas (“Grüessech” in Bern), “Bonjour” in the French-speaking west, “Buongiorno” in Ticino and “Allegra” in Romansh villages.",
+    "greetings": "Shake hands on meeting; friends greet each other with three kisses on alternate cheeks. In most German-speaking areas the polite greeting is “Grüezi” (“Grüessech” in Bern).",
     "etiquette": [
       "Be punctual: trains leave to the minute, and people arrive on time.",
-      "Sundays and late evenings are kept quiet: no noisy chores, and no dropping bottles in the recycling bins on a Sunday.",
-      "Rubbish is sorted carefully, and litter is frowned on.",
-      "Tap water and most village fountains are safe to drink, unless a sign says “Kein Trinkwasser” or “Eau non potable”.",
-      "Paths are marked by colour: yellow for walking paths, white-red-white for mountain trails that need sure feet, and white-blue-white for alpine routes that need experience and equipment."
+      "Sundays and late evenings are kept quiet: keep the noise down, and some recycling bins may only be used at set times.",
+      "Recycling goes in the right bin, and littering is frowned on, with fines in some cantons.",
+      "Tap water and most village fountains are safe to drink, unless a sign says “Kein Trinkwasser” or “Non potable”.",
+      "Walking paths are marked in yellow, and mountain trails with white and coloured stripes."
     ],
-    "tipping": "Prices include service, so tipping isn't expected; a few francs left for good service is usual.",
+    "tipping": "Service is included in the bill by law, so tipping isn't expected, though rounding up or adding a few francs for good service is welcome.",
     "dress": "Neat and practical. Layers and a waterproof for the mountains, where it can snow even in summer; sunglasses and sun cream for the strong sun at height; and proper boots on mountain trails.",
     "food": [
       {
@@ -114,11 +114,11 @@
       },
       {
         "name": "Raclette",
-        "text": "A wheel of Valais cheese, melted and scraped onto boiled potatoes, with pickled onions and gherkins."
+        "text": "Cheese heated and scraped off as it melts, eaten with boiled potatoes, pickled onions and gherkins, as in Valais."
       },
       {
         "name": "Rösti",
-        "text": "Grated potato fried into a crisp golden cake, from Bern. The language line between German and French Switzerland is jokingly called the Röstigraben, the “rösti ditch”."
+        "text": "Grated potato fried into a flat cake, first a farmers' breakfast around Bern. The language line between German and French Switzerland is jokingly called the Röstigraben, the “rösti ditch”."
       },
       {
         "name": "Zürcher Geschnetzeltes",
@@ -126,7 +126,7 @@
       },
       {
         "name": "Chocolate",
-        "text": "Milk chocolate was first made in Vevey in the 1870s, and the Swiss still eat more chocolate per head than almost anyone. Every town has a chocolatier."
+        "text": "Solid milk chocolate was first made in Vevey in 1875, and the Swiss eat more chocolate than anyone."
       },
       {
         "name": "Birchermüesli",
@@ -138,13 +138,11 @@
       "intro": "These words are Swiss German, spoken in the north, centre and east. Signs and menus there use standard German, which everyone understands; French is the language of the west, and Italian of Ticino. Most Swiss speak good English.",
       "items": [
         { "phrase": "Grüezi", "say": "GROO-ets-ee", "meaning": "Hello (polite)" },
-        { "phrase": "Merci vielmal", "say": "MAIR-see FEEL-mahl", "meaning": "Thank you very much" },
+        { "phrase": "Merci", "say": "MAIR-see", "meaning": "Thank you" },
         { "phrase": "Bitte", "say": "BIT-teh", "meaning": "Please" },
-        { "phrase": "Exgüsi", "say": "EKS-goo-zee", "meaning": "Excuse me" },
-        { "phrase": "Was choschtet das?", "say": "vahs KHOSH-tet dahs", "meaning": "How much is it?" },
+        { "phrase": "Wieviel choschtet …?", "say": "VEE-feel KHOSH-tet", "meaning": "How much does … cost?" },
         { "phrase": "En Guete!", "say": "en GOO-eh-teh", "meaning": "Enjoy your meal" },
-        { "phrase": "Proscht!", "say": "PROSHT", "meaning": "Cheers!" },
-        { "phrase": "Uf Widerluege", "say": "oof VEE-der-loo-eh-geh", "meaning": "Goodbye" }
+        { "phrase": "Proscht!", "say": "PROSHT", "meaning": "Cheers!" }
       ]
     }
   },
@@ -154,7 +152,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Swiss franc (CHF, Fr.). Some shops and stations take euros, giving change in francs.",
+        "text": "Swiss franc (CHF, Fr.). Euros are widely accepted too, and many price lists show both currencies.",
         "sources": [{ "property": "P38", "values": ["Q25344"] }]
       },
       {
@@ -164,7 +162,7 @@
       },
       {
         "key": "plugs",
-        "text": "Type J (Switzerland's own, three round pins) and Type C (two round pins), 230 V. Slim two-pin Europlugs fit Swiss sockets; thicker two-pin plugs from Germany or France don't.",
+        "text": "Type J (Switzerland's own, three round pins) and Type C (two round pins), 230 V.",
         "sources": [
           { "property": "P2853", "values": ["Q2335530", "Q1378312"] },
           { "property": "P2884", "values": ["230"] }

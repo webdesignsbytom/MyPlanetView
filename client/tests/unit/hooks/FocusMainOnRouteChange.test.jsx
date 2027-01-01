@@ -78,7 +78,7 @@ describe('useFocusMainOnRouteChange', () => {
     vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => scrollY);
     vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(5000);
     open('/');
-    act(() => go('/countries'));
+    act(() => go('/travel'));
     await waitFor(() => expect(window.scrollTo).toHaveBeenCalledWith(0, 0));
     scrollY = 1200;
     window.dispatchEvent(new Event('scroll'));

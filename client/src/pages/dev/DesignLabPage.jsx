@@ -46,6 +46,7 @@ import PlanTripSample from '@/components/designLab/PlanTripSample';
 import YearRecapSample from '@/components/designLab/YearRecapSample';
 import PostcardMakerSample from '@/components/designLab/PostcardMakerSample';
 import { POSTCARD_MAKER_DESIGNS } from '@/utils/designLab/postcardMakerOptions';
+import AudienceSample from '@/components/designLab/AudienceSample';
 import BackToTop from '@/components/designLab/BackToTop';
 import {
   ShareLinkChatSample,
@@ -65,6 +66,7 @@ const NOTHING = () => {};
 // (22 Dec 2026, the user's wish: "add some selector buttons at the top of the dev page so i dont
 // have to keep scrolling to sections"). A new section goes here too
 const SECTIONS = Object.freeze([
+  { id: 'lab-audience', name: 'Who it’s for' },
   { id: 'lab-postcard-maker', name: 'Postcard maker' },
   { id: 'lab-year-recap', name: 'Year in travel' },
   { id: 'lab-flight-log', name: 'Flight log' },
@@ -217,6 +219,24 @@ function DesignLabPage() {
           </ul>
         </nav>
       </header>
+
+      {/* 1 Jan 2027, the user's wish: "a little section on the home page saying we do accounts for
+          solo, couples and families", then "we just need the cards and a short title". Drawn in
+          light mode, then dark mode, whatever the device is set to */}
+      <section className='grid gap-4' aria-labelledby='lab-audience'>
+        <h2 id='lab-audience' className='font-atlas text-2xl text-ground-title'>
+          Who it’s for
+        </h2>
+        <p className='max-w-2xl text-sm'>
+          A short section for the home page: a title and three cards, one for each kind of map (just you, the two of you, or a family of up to 20). Drawn in light mode and then dark mode, whatever your device is set to. The words are the home page’s own. Make the window narrow to see it on a phone.
+        </p>
+        <div className='grid gap-8' data-lab-audience=''>
+          <AudienceSample mode='light' />
+          <AudienceSample mode='dark' />
+        </div>
+      </section>
+
+      {divider()}
 
       {/* 22 Dec 2026, the user's wish: "need some redesign for the postcard creation page .. do them
           in the dev page as usual". Each drawn as its dialog, one to a row */}

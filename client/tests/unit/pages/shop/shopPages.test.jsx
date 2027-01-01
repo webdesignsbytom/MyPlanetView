@@ -8,7 +8,7 @@ import ShopOrderPage from '@/pages/shop/ShopOrderPage';
 import { getMyShopOrder, getMyShopOrders, getShopProducts } from '@/api/shopApi';
 import { forgetShopCatalogue } from '@/hooks/useShopCatalogue';
 import { trackCheckoutPaid } from '@/utils/analytics/siteActions';
-import { mockCatalogue } from '@/dev/mock/shop';
+import { shopCatalogue } from '../../shopCatalogue.js';
 import { SHOP_PRODUCT_KEYS } from '@/utils/shop/shopProducts';
 import { SHOP_ORDERS_PAGE_URL, SHOP_ORDER_PAGE_URL, SHOP_PAGE_URL } from '@/utils/constants/routes';
 import { authValue, headings, onlyMain, renderPage, signedIn } from '../renderPage';
@@ -46,7 +46,7 @@ const ORDER = {
 beforeEach(() => {
   vi.clearAllMocks();
   forgetShopCatalogue();
-  getShopProducts.mockResolvedValue(mockCatalogue());
+  getShopProducts.mockResolvedValue(shopCatalogue());
 });
 
 describe('ShopPage', () => {
@@ -101,7 +101,7 @@ describe('ShopPage', () => {
       expect(notches).toHaveLength(2);
       for (const notch of notches) {
         expect(notch.getAttribute('aria-hidden')).toBe('true');
-        expect(notch.className).toContain('atlas-leather');
+        expect(notch.className).toContain('atlas-navy');
       }
       expect(stub.querySelector('[data-barcode]').getAttribute('aria-hidden')).toBe('true');
       // "From" in gold over the price, read as one: "From £11.99"
@@ -112,7 +112,7 @@ describe('ShopPage', () => {
   });
 
   it('links a member to their orders, and says when the shop is closed', async () => {
-    getShopProducts.mockResolvedValue({ ...mockCatalogue(), open: false });
+    getShopProducts.mockResolvedValue({ ...shopCatalogue(), open: false });
     renderPage(<ShopPage />, { path: SHOP_PAGE_URL, auth: signedIn() });
     expect(await screen.findByText(/isn’t taking orders yet/)).toBeTruthy();
     expect(screen.getByText('Your orders').getAttribute('href')).toBe('/shop/orders');
@@ -178,6 +178,22 @@ describe('ShopOrderPage', () => {
       await vi.waitFor(() => expect(document.querySelector('[data-shop-status="PAID"]')).toBeTruthy());
       await vi.advanceTimersByTimeAsync(30000);
       expect(getMyShopOrder).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // A bank debit's money on its way (docs/API.md "Late payments", 31 Dec 2026): days, so no checking
+  it('says a bank payment takes a few days, and doesn’t keep checking', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      getMyShopOrder.mockResolvedValue({ order: { ...ORDER, status: 'PENDING', paidAt: null } });
+      renderPage(<ShopOrderPage />, { path: SHOP_ORDER_PAGE_URL, at: '/shop/orders/o1?paid=1', auth: signedIn() });
+      await vi.waitFor(() => expect(document.querySelector('[data-shop-status="PENDING"]')).toBeTruthy());
+      expect(document.querySelector('[data-shop-thanks]').textContent).toBe('Thank you. Bank payments take a few days to clear: we’ll email you once yours has.');
+      expect(document.querySelector('[data-shop-status="PENDING"]').textContent).toContain('Payment on its way');
+      await vi.advanceTimersByTimeAsync(60000);
+      expect(getMyShopOrder).toHaveBeenCalledTimes(1);
     } finally {
       vi.useRealTimers();
     }

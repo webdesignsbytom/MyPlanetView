@@ -51,6 +51,23 @@ describe('useAccountCurrency', () => {
     expect(saveCurrency).not.toHaveBeenCalled();
   });
 
+  it('signed in, this browser follows the account’s currency, so the next page shows it from the start', async () => {
+    signedInAs('u1');
+    getBilling.mockResolvedValue({ currency: 'GBP', currencyFixed: true });
+    // A browser with no pick (tests/unit/setup.js gives each test one)
+    localStorage.removeItem(CURRENCY_KEY);
+    const { result } = renderHook(() => useAccountCurrency());
+    await waitFor(() => expect(result.current).toMatchObject({ currency: 'GBP', fixed: true }));
+    expect(localStorage.getItem(CURRENCY_KEY)).toBe('GBP');
+    // The account's saved pick: the same
+    localStorage.setItem(CURRENCY_KEY, 'USD');
+    getBilling.mockResolvedValue({ currency: 'CAD', currencyFixed: false });
+    const again = renderHook(() => useAccountCurrency());
+    await waitFor(() => expect(again.result.current.currency).toBe('CAD'));
+    expect(localStorage.getItem(CURRENCY_KEY)).toBe('CAD');
+    expect(saveCurrency).not.toHaveBeenCalled();
+  });
+
   it('keeps this browser’s currency when GET /billing doesn’t answer', async () => {
     signedInAs('u1');
     getBilling.mockRejectedValue(new Error('offline'));

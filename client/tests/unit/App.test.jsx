@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '@/App';
 import { AuthContext } from '@/auth/AuthContext';
@@ -55,19 +55,23 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
     'PictureLabPage',
     'StampLabPage',
     'ScrapbookLabPage',
+    'PostageStampLabPage',
     'HeroLabPage',
     'CelebrationLabPage',
     'MapErrorDraftPage',
+    'HouseCardLabPage',
     'MapPage',
     'TripPage',
     'MapTripsPage',
     'WelcomePage',
+    'WelcomePlanPage',
     'SharedPage',
     'EmbedPage',
     'GuessPage',
     'ShowPage',
     'PostcardPage',
     'InviteAcceptPage',
+    'SentTripPage',
     'ChallengesPage',
     'ChallengePage',
     'ChallengeJoinPage',
@@ -92,7 +96,8 @@ vi.mock('@/utils/navigation/lazyPages', async () => {
   ];
   return {
     ...Object.fromEntries(names.map((name) => [name, stub(name)])),
-    COUNTRY_GUIDE_PAGES: [{ slug: 'france', path: '/countries/france', Page: stub('CountryPage:france') }],
+    CONTINENT_GUIDE_PAGES: [{ continent: 'europe', path: '/travel/europe', Page: stub('ContinentPage:europe') }],
+    COUNTRY_GUIDE_PAGES: [{ slug: 'france', path: '/travel/europe/france', Page: stub('CountryPage:france') }],
     MONTH_GUIDE_PAGES: [{ slug: 'january', path: '/where-to-go/january', Page: stub('MonthPage:january') }],
   };
 });
@@ -108,7 +113,7 @@ vi.mock('@/hooks/useRememberVisitSource', () => ({ default: () => {} }));
 vi.mock('@/hooks/useSignedInPreloads', () => ({ default: vi.fn() }));
 vi.mock('@/utils/analytics/initGA', () => ({ initGA: vi.fn(), sendPageView: vi.fn(), stopGA: vi.fn(), trackAddress: vi.fn() }));
 // A "no" from an earlier visit: no cookie pop-up is ever opened
-vi.mock('@/utils/analytics/consent', () => ({ readConsent: () => 'denied', onCookieSettings: () => () => {} }));
+vi.mock('@/utils/analytics/consent', () => ({ readConsent: () => 'denied', onCookieSettings: () => () => {}, openCookieSettings: () => {} }));
 
 const visit = (at, auth = authValue()) =>
   render(
@@ -118,6 +123,9 @@ const visit = (at, auth = authValue()) =>
       </MemoryRouter>
     </AuthContext.Provider>,
   );
+
+// Staff signed in with two-step sign-in, as the admin pages need (31 Dec 2026, SEC-3)
+const staff = (role) => signedIn({ role, twoFactorEnabled: true, twoFactorVerified: true });
 
 const shown = () => {
   const page = document.querySelector('[data-page]');
@@ -133,6 +141,10 @@ const PUBLIC = [
   // Its old address (until 19 Dec 2026), sent on
   ['/daily', 'DailyLandmarkPage'],
   ['/contact', 'ContactPage'],
+  ['/travel', 'CountriesIndexPage'],
+  ['/travel/europe', 'ContinentPage:europe'],
+  ['/travel/europe/france', 'CountryPage:france'],
+  // The old addresses (until 26 Dec 2026), sent on
   ['/countries', 'CountriesIndexPage'],
   ['/countries/france', 'CountryPage:france'],
   ['/where-to-go/january', 'MonthPage:january'],
@@ -150,6 +162,7 @@ const PUBLIC = [
   ['/postcard/ABCD-EFGH-JKMN', 'PostcardPage'],
   ['/shared/ABCD-EFGH-JKMN/passport', 'PassportPage'],
   ['/invite/tok-1', 'InviteAcceptPage'],
+  ['/sent-trip/tok-1', 'SentTripPage'],
   ['/challenges/join/CHA2-YR5R-DTRP', 'ChallengeJoinPage'],
   ['/travel-showdown/join/VS22-FRND-8MAX', 'VsJoinPage'],
   // Its old address (until 19 Dec 2026), sent on
@@ -180,6 +193,7 @@ const SIGNED_IN = [
   ['/maps/map-1/trips', 'MapTripsPage'],
   ['/trips', 'MapTripsPage'],
   ['/welcome', 'WelcomePage'],
+  ['/welcome/plan', 'WelcomePlanPage'],
   ['/challenges', 'ChallengesPage'],
   ['/challenges/ch-1', 'ChallengePage'],
   ['/travel-showdown', 'VsPage'],
@@ -246,11 +260,21 @@ describe('App: the route table', () => {
   });
 
   it.each(ADMIN)('%s opens %s for an admin and a developer', (at, page) => {
-    const admin = visit(at, signedIn({ role: 'ADMIN' }));
+    const admin = visit(at, staff('ADMIN'));
     expect(shown().page).toBe(page);
     admin.unmount();
-    visit(at, signedIn({ role: 'DEVELOPER' }));
+    visit(at, staff('DEVELOPER'));
     expect(shown().page).toBe(page);
+  });
+
+  // 31 Dec 2026 (SEC-3): staff without two-step sign-in, or whose code didn't open this session,
+  // are asked for it instead
+  it.each(ADMIN)('%s is kept from staff not signed in with two-step sign-in', (at) => {
+    const none = visit(at, signedIn({ role: 'ADMIN' }));
+    expect(shown()).toBeNull();
+    none.unmount();
+    visit(at, signedIn({ role: 'DEVELOPER', twoFactorEnabled: true, twoFactorVerified: false }));
+    expect(shown()).toBeNull();
   });
 
   it.each(ADMIN)('%s sends an ordinary user home and a signed-out one to sign in', (at) => {
@@ -277,10 +301,10 @@ describe('App: the route table', () => {
   });
 
   it('opens the events page for developers only', () => {
-    const developer = visit('/admin/events', signedIn({ role: 'DEVELOPER' }));
+    const developer = visit('/admin/events', staff('DEVELOPER'));
     expect(shown().page).toBe('AdminEventsPage');
     developer.unmount();
-    const admin = visit('/admin/events', signedIn({ role: 'ADMIN' }));
+    const admin = visit('/admin/events', staff('ADMIN'));
     expect(shown().page).toBe('HomePage');
     admin.unmount();
     visit('/admin/events');
@@ -302,11 +326,18 @@ describe('App: the route table', () => {
     expect(document.querySelector('[role="status"]')).toBeNull();
   });
 
-  it.each(['/map', '/maps/map-1'])('%s shows the map’s own loading screen, not the app’s, while the map page’s code downloads', (at) => {
+  // A page whose code is still downloading suspends, so its render is awaited (React warned of
+  // an act that wasn't; 31 Dec 2026, the audit's TST-4)
+  const visitWhileDownloading = (at, auth) =>
+    act(async () => {
+      visit(at, auth);
+    });
+
+  it.each(['/map', '/maps/map-1'])('%s shows the map’s own loading screen, not the app’s, while the map page’s code downloads', async (at) => {
     downloading.page = 'MapPage';
     downloading.promise = new Promise(() => {});
     try {
-      visit(at, signedIn());
+      await visitWhileDownloading(at, signedIn());
       expect(shown()).toBeNull();
       expect(document.querySelector('[data-map-loading-screen]')).toBeTruthy();
       expect(document.querySelector('[data-loading-screen]')).toBeNull();
@@ -315,11 +346,11 @@ describe('App: the route table', () => {
     }
   });
 
-  it('keeps the app’s loading screen for any other page whose code is downloading', () => {
+  it('keeps the app’s loading screen for any other page whose code is downloading', async () => {
     downloading.page = 'AccountPage';
     downloading.promise = new Promise(() => {});
     try {
-      visit('/account', signedIn());
+      await visitWhileDownloading('/account', signedIn());
       expect(document.querySelector('[data-loading-screen]')).toBeTruthy();
       expect(document.querySelector('[data-map-loading-screen]')).toBeNull();
     } finally {

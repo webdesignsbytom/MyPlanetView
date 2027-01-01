@@ -51,11 +51,6 @@ export const HERO_DESIGNS = Object.freeze([
     about: 'The words in the middle, then five prints fanned out like a hand of cards, the real world map in the middle of them and two travel photos either side, a postmark and stamps over them.',
   },
   {
-    id: 'collage',
-    name: 'Words beside a collage',
-    about: 'The words on the left as in 3; on the right the real world map with three travel photos tucked over its corners, as 7 lays them, a postmark and stamps on top.',
-  },
-  {
     id: 'mirror',
     name: 'Your map on the left',
     about: '3 the other way round: the map print and its photo on the left, the words and the four things on the right.',
@@ -102,20 +97,13 @@ export const HERO_DESIGNS = Object.freeze([
     name: 'Blue: prints fanned out',
     about: 'The fan of prints (8) on the navy.',
   },
-  {
-    id: 'collage-navy',
-    hero: 'collage',
-    navy: true,
-    name: 'Blue: words beside a collage',
-    about: 'The words beside the map and its photos (9) on the navy.',
-  },
   // Each built a new way, still from the site's own parts (23 Dec 2026, the user's wish: "those are
   // kinda just the same thing but in blue. add some more. go a bit different. try some new things")
   {
     id: 'halves',
     bleed: true,
     name: 'Navy and paper, side by side',
-    about: 'The top split down the middle: the words on the navy leather on the left, the prints on the paper on the right, the map print reaching across onto the navy.',
+    about: 'The top split down the middle: the words on the navy on the left, the prints on the paper on the right, the map print reaching across onto the navy.',
   },
   {
     id: 'bigmap',
@@ -154,64 +142,11 @@ export const HERO_DESIGNS = Object.freeze([
     name: 'Photos between the words',
     about: 'The tag line huge, with travel photos set in between its words (“Picture [Fuji] your [Railay] travel.”), then the title, the swash, the words and the buttons smaller under it.',
   },
-  // 24 Dec 2026, the user's wish: "use the design from 17, the background map outline from 21, add
-  // more stamps around the images"
-  {
-    id: 'collage-atlas',
-    navy: true,
-    name: 'Blue collage over the faint world, stamped',
-    about: '17’s words beside the map and its photos on the navy, with 21’s faint world map behind the whole top and eight stamps round the photos: four postmarks and four city stamps (Tokyo, Kyoto, Cusco, Chiang Mai), each its own shape.',
-  },
-  // 24 Dec 2026, the user's wish: "copy that and make another one. try and write some stuff on
-  // tickets like this [the year in travel's slim tickets]. not the titles but little stuff. or have
-  // the buttons on them. then have the map going to the top of the page"
-  {
-    id: 'collage-tickets',
-    navy: true,
-    name: 'Blue collage, the little things on tickets',
-    about: '26 with its faint world map from the very top, under the bar, and the words under the title in pieces on three of the site’s slim navy tickets (Sort, Share, Free on their stubs).',
-  },
-  // 24 Dec 2026, the user's words: "make anoher one with these in their normal blue colour and then
-  // one with them in the cream /white colour" and "dont llike the red" (the burgundy stubs, gone)
-  {
-    id: 'collage-buttons',
-    navy: true,
-    name: 'Blue collage, the buttons on navy tickets',
-    about: '26 with its faint world map from the very top, under the bar, and each button on a slim ticket of its own in the site’s navy (Start, Tour on their stubs), a little line over it.',
-  },
-  {
-    id: 'collage-buttons-cream',
-    navy: true,
-    name: 'Blue collage, the buttons on cream tickets',
-    about: '28 with the tickets in the cream the site’s cards take in dark mode.',
-  },
-  // 24 Dec 2026, the user's words: "love 27 can i see with a dark outline around the map and one
-  // with a light but faded outline around the map"
-  {
-    id: 'collage-tickets-dark-edge',
-    navy: true,
-    name: '27, the faint map with a dark outline',
-    about: '27 with every country of the faint world map behind it edged in a dark navy line.',
-  },
-  {
-    id: 'collage-tickets-light-edge',
-    navy: true,
-    name: '27, the faint map with a light, faded outline',
-    about: '27 with every country of the faint world map behind it edged in a faded cream line.',
-  },
-  // 24 Dec 2026, the user's words: "love 31 but can we have the countries a little darker. the light
-  // outline makes it a bit too brigh. do a new one"
-  {
-    id: 'collage-tickets-dark-land',
-    navy: true,
-    name: '31, the countries a little darker',
-    about: '31 with the countries filled a shade darker than the navy, not lighter, under the same faded cream outline.',
-  },
 ]);
 
-// The navy the blue designs stand on, in light and dark mode alike (the hero lab's frame draws it,
-// with the leather's grain): the ground's colours set to the leather's, as dark mode sets them on a
-// page (styles/index.css atlas-page), so the words drawn on it are gold and cream
+// The navy the blue designs stand on, in light and dark mode alike (the hero lab's frame draws it):
+// the ground's colours set as dark mode sets them on a page (styles/index.css atlas-page), so the
+// words drawn on it are gold and cream
 export const NAVY_BAND =
   'bg-(--atlas-night) [--ground-ink:var(--atlas-cream)] [--ground-title:var(--atlas-title)] [--ground-gold:var(--atlas-gold)] [--ground-muted:var(--atlas-muted)] text-ground-ink';
 

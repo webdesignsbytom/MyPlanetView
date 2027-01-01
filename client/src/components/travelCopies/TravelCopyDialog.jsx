@@ -18,6 +18,7 @@ import { IoMap } from 'react-icons/io5';
 import { countryName } from '@/utils/map/countries';
 import { copyContents, copyPlaceName } from '@/utils/travelCopies/travelCopyWords';
 import { tripDatesOf } from '@/utils/trips/tripDates';
+import { plural, pluralWord } from '@/utils/functions/plural';
 
 const NOTHING = { tripIds: [], momentIds: [], countryCodes: [], photoIds: [] };
 const flip = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -32,7 +33,7 @@ const tripLine = (trip) =>
   [
     tripDatesOf(trip) || null,
     trip.countries.map(countryName).join(', ') || null,
-    `${trip.photos} ${trip.photos === 1 ? 'photo' : 'photos'}`,
+    plural(trip.photos, 'photo'),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -220,7 +221,7 @@ function TravelCopyDialog({ toMap, onClose, onRequested }) {
                       <span className='grid'>
                         <span className='font-medium'>{m.title}</span>
                         <span className='text-xs opacity-80'>
-                          {[countryName(m.countryCode), m.photoIds.length ? `${m.photoIds.length} ${m.photoIds.length === 1 ? 'photo' : 'photos'}` : null]
+                          {[countryName(m.countryCode), m.photoIds.length ? plural(m.photoIds.length, 'photo') : null]
                             .filter(Boolean)
                             .join(' · ')}
                         </span>
@@ -266,7 +267,7 @@ function TravelCopyDialog({ toMap, onClose, onRequested }) {
                   </p>
                   {preview.alreadyCopied ? (
                     <p>
-                      {preview.alreadyCopied} of these photos {preview.alreadyCopied === 1 ? 'is' : 'are'} already on your map, and won’t be
+                      {preview.alreadyCopied} of these photos {pluralWord(preview.alreadyCopied, 'is', 'are')} already on your map, and won’t be
                       copied again.
                     </p>
                   ) : null}

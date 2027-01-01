@@ -14,7 +14,7 @@ vi.mock('@/api/communityApi', () => ({ getCommunityCounts: () => Promise.resolve
 vi.mock('@/api/plansApi', () => ({ getFoundingOffer: () => Promise.resolve({ founding: null }) }));
 
 // The home page: the site's bar, its top (since 24 Dec 2026, the user's pick from the hero lab,
-// design 32: components/home/HomeHero.jsx, tested in components/home/home.test.jsx), the sections
+// components/home/HomeHero.jsx, tested in components/home/home.test.jsx), the sections
 // and the footer
 const open = (auth = authValue()) => renderPage(<HomePage />, { path: HOME_PAGE_URL, auth });
 const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));
@@ -29,7 +29,7 @@ describe('HomePage', () => {
     expect(main.getAttribute('tabindex')).toBe('-1');
     expect(main.getAttribute('aria-labelledby')).toBe('home-heading');
     // Since 21 Dec 2026 (the user's message): what the site is, for search, in three lines
-    expect(headings()).toEqual(['Your travel Photo Album on your own world map']);
+    expect(headings()).toEqual(['Your travel photo album on your own world map']);
     expect(main.textContent).toContain('Picture your travel.');
     expect(main.textContent).toContain('Every photo on its country and trip');
   });
@@ -37,13 +37,13 @@ describe('HomePage', () => {
   it('uses the full home title and its structured data, indexed', async () => {
     open();
     await waitFor(() => expect(document.title).toMatch(/Your Travel Photo Album on a World Map/));
-    expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow');
+    expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow,max-image-preview:large');
     // Two schemas: the home page and the website
     expect(document.querySelectorAll('script[type="application/ld+json"]').length).toBeGreaterThanOrEqual(2);
   });
 
-  // 24 Dec 2026: your world map on a print the page's first paint, fetched first; the travel
-  // collage behind the words (picture 19), preloaded, before
+  // 24 Dec 2026: your world map on a print the page's first paint, fetched first, and no picture
+  // preloaded
   it('fetches the world map on its print first, decorative, and preloads no picture', () => {
     open();
     const main = onlyMain().main;
@@ -51,7 +51,8 @@ describe('HomePage', () => {
     expect(map.getAttribute('alt')).toBe('');
     expect(map.getAttribute('fetchpriority')).toBe('high');
     expect(main.querySelector('[data-hero-picture]')).toBeNull();
-    expect(document.head.querySelector('link[rel="preload"][as="image"]')).toBeNull();
+    const preloads = [...document.head.querySelectorAll('link[rel="preload"][as="image"]')];
+    expect(preloads).toHaveLength(0);
   });
 
   it('has the site’s real links in its own bar, signed out, Home the page you’re on', () => {

@@ -44,7 +44,7 @@ const YEAR = {
 
 describe('cardDesigns', () => {
   it('offers each kind of card its designs, a map card’s with a map', () => {
-    expect(cardDesigns(MAP_CARD).map((design) => design.id)).toEqual(['ticketNavy', 'ticketCream', 'ticketWindow', 'ticketNavyOpen', 'ticketCreamOpen', 'ticketWindowOpen']);
+    expect(cardDesigns(MAP_CARD).map((design) => design.id)).toEqual(['ticketNavyOpen', 'ticketCreamOpen', 'ticketWindowOpen']);
     expect(cardDesigns(MAP_CARD).every((design) => design.map)).toBe(true);
     expect(cardDesigns({ kind: 'medal' }).some((design) => design.map)).toBe(false);
     expect(cardDesigns({ kind: 'trip' }).map((design) => design.id)).toEqual(['tripRouteNavy', 'tripRouteCream', 'tripRouteBurgundy']);
@@ -85,8 +85,21 @@ describe('drawTicketCard', () => {
     await expect(drawTicketCard({ ...MAP_CARD, design: 'nothing' })).rejects.toThrow('That design couldn’t be drawn.');
   });
 
+  // 29 Dec 2026, the user's wish: "dont use the orginals anywhere and delete them": the map card
+  // only on the bigger map, the boxed map's three gone
+  it('offers the map card only with the bigger map, the boxed map’s designs gone', async () => {
+    expect(CARD_DESIGNS.map.map((design) => [design.id, design.name])).toEqual([
+      ['ticketNavyOpen', 'Navy ticket'],
+      ['ticketCreamOpen', 'Cream ticket'],
+      ['ticketWindowOpen', 'Admit one ticket'],
+    ]);
+    for (const design of ['ticketNavy', 'ticketCream', 'ticketWindow']) {
+      await expect(drawTicketCard({ ...MAP_CARD, design })).rejects.toThrow('That design couldn’t be drawn.');
+    }
+  });
+
   it('draws a map card as a post or a story, its words and the site', async () => {
-    const blob = await drawTicketCard({ ...MAP_CARD, design: 'ticketNavy' });
+    const blob = await drawTicketCard({ ...MAP_CARD, design: 'ticketNavyOpen' });
     expect(blob.type).toBe('image/png');
     expect(cardContext().canvas.height).toBe(1350);
     expect(texts()).toEqual(expect.arrayContaining(['MY TRAVEL MAP', 'Our map', '1 COUNTRY', 'MYPLANETVIEW.ME']));
@@ -97,10 +110,10 @@ describe('drawTicketCard', () => {
 
   it('draws the map in the map style chosen, else the design’s own', async () => {
     const sea = '#8fbcd9';
-    await drawTicketCard({ ...MAP_CARD, design: 'ticketNavy', mapStyle: 'blue-classic' });
+    await drawTicketCard({ ...MAP_CARD, design: 'ticketNavyOpen', mapStyle: 'blue-classic' });
     expect(cardContext().calls.some((call) => call.name === 'fillRect' && call.fillStyle === sea)).toBe(true);
     contexts = [];
-    await drawTicketCard({ ...MAP_CARD, design: 'ticketNavy' });
+    await drawTicketCard({ ...MAP_CARD, design: 'ticketNavyOpen' });
     expect(cardContext().calls.some((call) => call.name === 'fillRect' && call.fillStyle === sea)).toBe(false);
   });
 

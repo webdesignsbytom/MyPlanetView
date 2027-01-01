@@ -247,12 +247,14 @@ describe('ChangeEmailForm', () => {
     expect(byId('newEmail').value).toBe('');
   });
 
-  it('an unverified account goes straight to the new address', async () => {
+  it('an unverified account changes at once, and the link verifies the new address', async () => {
     open({ user: { email: 'sam@example.com', emailVerified: false } });
     expect(byId('newEmail-hint').textContent).toBe("We'll send a link to the new address to confirm it.");
     type('newEmail', 'new@example.com');
     await press(screen.getByText('Change email'));
-    expect(formAlert().textContent).toBe("If no other account uses new@example.com, we've sent a link to it. Your email changes once you click it.");
+    expect(formAlert().textContent).toBe(
+      "If no other account uses new@example.com, your email is now new@example.com and we've sent a link to it. Click it to verify your address.",
+    );
   });
 
   it('shows the server’s refusal', async () => {

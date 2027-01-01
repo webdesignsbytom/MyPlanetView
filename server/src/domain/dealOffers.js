@@ -1,4 +1,4 @@
-// Special offers for free members (JOBS.md job 22; docs/API.md "Special offers"): thin queries.
+// Special offers for free members (HISTORY.md job 22; docs/API.md "Special offers"): thin queries.
 // The rules are utils/dealOffers.js's.
 import { prisma } from '../prisma.js';
 
@@ -14,6 +14,7 @@ export const findDealCandidates = ({ now, signedUpBefore, gapStart, limit = 500 
     FROM "user" u
     JOIN "profile" pr ON pr."userId" = u."id" AND pr."offerEmails" = true
     WHERE u."emailVerified" = true AND u."isActive" = true AND u."createdAt" <= ${signedUpBefore}
+      AND (u."bouncedEmail" IS NULL OR lower(u."bouncedEmail") <> lower(u."email"))
       AND NOT EXISTS (SELECT 1 FROM "subscription" s WHERE s."userId" = u."id" AND s."stripeSubscriptionId" IS NOT NULL)
       AND NOT EXISTS (SELECT 1 FROM "plan_grant" g WHERE g."userId" = u."id" AND g."startsAt" <= ${now} AND g."endsAt" > ${now})
       AND NOT EXISTS (SELECT 1 FROM "deal_offer" d WHERE d."userId" = u."id" AND d."sentAt" > ${gapStart})
@@ -56,3 +57,7 @@ export const findKeptDealOffer = (userId, subscriptionRef) =>
   subscriptionRef
     ? prisma.dealOffer.findFirst({ where: { userId, subscriptionRef, takenAt: { not: null } }, select: { percentOff: true, takenAt: true } })
     : null;
+
+/** The offers these accounts' subscriptions took, for the trial reminders: `[{ userId, subscriptionRef, percentOff }]`. */
+export const findTakenDealOffers = (userIds) =>
+  prisma.dealOffer.findMany({ where: { userId: { in: userIds }, takenAt: { not: null } }, select: { userId: true, subscriptionRef: true, percentOff: true } });

@@ -22,7 +22,8 @@ vi.mock('resend', () => ({
   },
 }));
 
-const { sendContactEmail, sendUserChangeEmailConfirmation, sendUserEmail } = await import('../src/services/email/emailHandler.js');
+const { sendBillingEmail, sendContactEmail, sendUserChangeEmailConfirmation, sendUserEmail } = await import('../src/services/email/emailHandler.js');
+const { trialRefusedEmail } = await import('../src/services/billing/trialCards.js');
 
 const CONTACT = {
   title: 'New Contact Form Received',
@@ -65,6 +66,20 @@ describe('emailHandler: real templates, faked Resend', () => {
     expect(sent.html).toContain('Test Co');
     // The footer links the site with its scheme (a bare host is a relative link in a mail client)
     expect(sent.html).toContain('href="https://example.test">example.test</a>');
+    expect(sent.html).not.toContain('Attached picture');
+  });
+
+  it('names an attached picture with a link to the admin page, never the picture itself', async () => {
+    await sendContactEmail('admin@example.test', 'x', 'contactFormNotification', {
+      ...CONTACT,
+      hasImage: true,
+      adminUrl: 'https://example.test/admin/contact-forms',
+    });
+    const [sent] = fake.sent;
+    expect(sent.html).toContain('Attached picture');
+    expect(sent.html).toContain('href="https://example.test/admin/contact-forms"');
+    // The picture is in the private bucket: no link to it, and no <img> of it
+    expect(sent.html).not.toMatch(/<img[^>]*contact/i);
   });
 
   it('sets reply-to on a contact notification to the person who sent the form', async () => {
@@ -75,6 +90,18 @@ describe('emailHandler: real templates, faked Resend', () => {
   it('omits the image block when no image was attached (handlebars {{#if}})', async () => {
     await sendContactEmail('admin@example.test', 'x', 'contactFormNotification', { ...CONTACT, message: 'no image attached' });
     expect(fake.sent[0].html).not.toContain('<img');
+  });
+
+  // 26 Dec 2026: one free trial per card (services/billing/trialCards.js)
+  it('renders trialRefusedEmail.handlebars: nothing charged, the plan unchanged, a link to the plans', async () => {
+    const email = trialRefusedEmail({ name: 'Hannah' });
+    expect(await sendBillingEmail('hannah@example.test', email.subject, 'trialRefusedEmail', email.context)).toBe(true);
+    const [sent] = fake.sent;
+    expect(sent.subject).toBe('Your free trial wasn’t started');
+    expect(sent.html).toContain('Hello Hannah,');
+    expect(sent.html).toMatch(/wasn’t\s+started and nothing was charged/);
+    expect(sent.html).toContain('Business or First Class');
+    expect(sent.html).toMatch(/href=["'][^"']*\/account#account-plan-heading["']/);
   });
 
   it('returns false (does not throw) for a template that does not exist', async () => {

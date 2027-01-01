@@ -1,19 +1,18 @@
 // Mocks for the integration tests: only the private bucket's network calls, email
-// sending and Cloudflare Stream's API. Presigned URLs and Stream's playback tokens are
-// still signed for real (that's local maths).
+// sending and Mux's video API. Presigned URLs and Mux's playback tokens are still signed
+// for real (that's local maths).
 import crypto from 'node:crypto';
 import { vi } from 'vitest';
 
-// Stream's settings: placeholders, and a signing key made for this run (tokens are signed
+// Mux's settings: placeholders, and a signing key made for this run (tokens are signed
 // locally with it, as in production)
-if (!process.env.CLOUDFLARE_STREAM_SIGNING_KEY_PEM) {
+if (!process.env.MUX_SIGNING_KEY_PRIVATE) {
   const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
-  process.env.CLOUDFLARE_ACCOUNT_ID = 'it-account';
-  process.env.CLOUDFLARE_STREAM_API_TOKEN = 'it-token';
-  process.env.CLOUDFLARE_STREAM_CUSTOMER_CODE = 'itcustomer';
-  process.env.CLOUDFLARE_STREAM_SIGNING_KEY_ID = 'it-signing-key';
-  process.env.CLOUDFLARE_STREAM_SIGNING_KEY_PEM = Buffer.from(privateKey.export({ type: 'pkcs8', format: 'pem' })).toString('base64');
-  process.env.CLOUDFLARE_STREAM_WEBHOOK_SECRET = 'it-stream-webhook-secret';
+  process.env.MUX_TOKEN_ID = 'it-token-id';
+  process.env.MUX_TOKEN_SECRET = 'it-token-secret';
+  process.env.MUX_SIGNING_KEY_ID = 'it-signing-key';
+  process.env.MUX_SIGNING_KEY_PRIVATE = Buffer.from(privateKey.export({ type: 'pkcs8', format: 'pem' })).toString('base64');
+  process.env.MUX_WEBHOOK_SECRET = 'it-mux-webhook-secret';
 }
 
 // What the "browser" has put in the private bucket: key -> { bytes, contentType }
@@ -90,8 +89,14 @@ vi.mock('../../src/services/s3/s3private.js', async (importOriginal) => {
 vi.mock('../../src/services/email/emailHandler.js', () => {
   // `options` carries an email's headers (List-Unsubscribe on "On this day"). Memory emails
   // stand in for Resend's quota too: with `globalThis.__memoryQuotaLeft` a number, that many
-  // more go, then each answers daily_quota_exceeded through its `report`, as Resend would.
+  // more go, then each answers daily_quota_exceeded through its `report`, as Resend would. And for
+  // Resend being down: every email to an address in the Set `globalThis.__failEmailsTo` fails
+  // (application_error through its `report`), whatever its kind.
   const record = (kind) => async (to, subject, template, context, options) => {
+    if (globalThis.__failEmailsTo?.has(to)) {
+      if (options?.report) options.report.error = 'application_error';
+      return false;
+    }
     if (kind === 'memory' && typeof globalThis.__memoryQuotaLeft === 'number') {
       if (globalThis.__memoryQuotaLeft <= 0) {
         if (options?.report) options.report.error = 'daily_quota_exceeded';
@@ -114,45 +119,64 @@ vi.mock('../../src/services/email/emailHandler.js', () => {
   };
 });
 
-// Cloudflare Stream: an in-memory account. `__fakeStream` is uid -> the video as Stream
-// describes it; a test "finishes the upload" with `__fakeStreamUploaded(uid)` and "finishes
-// converting" with `__fakeStreamReady(uid)`.
+// Mux: an in-memory environment. `__fakeMux` holds its direct uploads and its videos
+// (assets) by id, as Mux describes them; a test "finishes the upload" with
+// `__fakeMuxUploaded(uploadId)` (-> the new video's id) and "finishes converting" with
+// `__fakeMuxReady(assetId)`.
 vi.hoisted(() => {
-  globalThis.__fakeStream ??= new Map();
-  globalThis.__fakeStreamUploaded = (uid, { duration = -1 } = {}) => {
-    const video = globalThis.__fakeStream.get(uid);
-    Object.assign(video, { size: video.uploadLength, duration, status: { state: 'queued' } });
+  globalThis.__fakeMux ??= { uploads: new Map(), assets: new Map() };
+  const newId = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  globalThis.__fakeMuxMakeAsset = (settings = {}) => {
+    const id = newId();
+    const asset = {
+      id,
+      status: 'preparing',
+      passthrough: settings.passthrough,
+      playback_ids: [{ id: `pb${newId()}`, policy: 'signed' }],
+      tracks: [],
+      created_at: String(Math.floor(Date.now() / 1000)),
+      settings,
+    };
+    globalThis.__fakeMux.assets.set(id, asset);
+    return asset;
   };
-  globalThis.__fakeStreamReady = (uid, { duration = 42 } = {}) => {
-    const video = globalThis.__fakeStream.get(uid);
-    Object.assign(video, { duration, readyToStream: true, status: { state: 'ready' }, input: { width: 1920, height: 1080 } });
+  globalThis.__fakeMuxUploaded = (uploadId) => {
+    const upload = globalThis.__fakeMux.uploads.get(uploadId);
+    const asset = globalThis.__fakeMuxMakeAsset(upload.new_asset_settings);
+    Object.assign(upload, { status: 'asset_created', asset_id: asset.id });
+    return asset.id;
+  };
+  globalThis.__fakeMuxReady = (assetId, { duration = 42 } = {}) => {
+    const asset = globalThis.__fakeMux.assets.get(assetId);
+    Object.assign(asset, { status: 'ready', duration, tracks: [{ type: 'video', max_width: 1920, max_height: 1080 }] });
   };
 });
 
 vi.mock('../../src/services/stream/streamApi.js', () => {
-  const store = () => globalThis.__fakeStream;
-  const make = (fields) => {
-    const uid = crypto.randomBytes(16).toString('hex');
-    const video = { uid, readyToStream: false, status: { state: 'pendingupload' }, size: 0, duration: -1, meta: {}, created: new Date().toISOString(), input: {}, ...fields };
-    store().set(uid, video);
-    return video;
-  };
+  const mux = () => globalThis.__fakeMux;
+  const copy = (value) => (value ? structuredClone(value) : null);
   return {
-    createDirectUpload: async ({ bytes, maxDurationSeconds, name }) => {
-      const video = make({ uploadLength: bytes, maxDurationSeconds, meta: { name } });
-      return { uid: video.uid, uploadUrl: `https://upload.fake-stream.test/${video.uid}` };
+    createDirectUpload: async ({ passthrough, corsOrigin, timeoutS }) => {
+      const id = `up${Math.random().toString(36).slice(2)}`;
+      mux().uploads.set(id, {
+        id,
+        status: 'waiting',
+        cors_origin: corsOrigin,
+        timeout: timeoutS,
+        new_asset_settings: { playback_policies: ['signed'], video_quality: 'basic', max_resolution_tier: '1080p', passthrough },
+      });
+      return { uploadId: id, uploadUrl: `https://storage.googleapis.com/fake-mux-uploads/${id}` };
     },
-    getVideo: async (uid) => (store().has(uid) ? structuredClone(store().get(uid)) : null),
-    updateVideo: async (uid, { meta }) => {
-      const video = store().get(uid);
-      if (!video) return null;
-      video.meta = { ...video.meta, ...meta };
-      return structuredClone(video);
+    getUpload: async (id) => copy(mux().uploads.get(id)),
+    getAsset: async (id) => copy(mux().assets.get(id)),
+    deleteAsset: async (id) => mux().assets.delete(id) || true,
+    listAssets: async ({ cursor } = {}) => {
+      const all = [...mux().assets.values()].sort((a, b) => Number(b.created_at) - Number(a.created_at));
+      const from = cursor ? Number(cursor) : 0;
+      const next = from + 100 < all.length ? String(from + 100) : null;
+      return { assets: all.slice(from, from + 100).map(copy), nextCursor: next };
     },
-    deleteVideo: async (uid) => store().delete(uid) || true,
-    listVideos: async ({ before }) =>
-      [...store().values()].filter((v) => new Date(v.created) < before).sort((a, b) => b.created.localeCompare(a.created)),
-    uploadFile: async ({ buffer, name }) => structuredClone(make({ size: buffer.length, uploadLength: buffer.length, meta: { name }, status: { state: 'queued' } })),
+    uploadFile: async ({ passthrough }) => copy(globalThis.__fakeMuxMakeAsset({ passthrough, playback_policies: ['signed'] })),
   };
 });
 
@@ -160,12 +184,13 @@ vi.mock('../../src/services/stream/streamApi.js', () => {
 // holds its orders by our id (`external_id`), every call made (`calls`), and switches a test
 // flips: `refuseAddress` (a quote's 400 with Printful's words), `keepDraft` (an order left a
 // draft, as when the wallet can't pay), `failCreate` (the order call fails), `inProduction`
-// (cancelling refused). `__fakePrintfulReset()` empties it.
+// (cancelling refused), `failFind` (Printful can't be asked about an order), `onCreate` (run
+// while an order is being made, before it's answered). `__fakePrintfulReset()` empties it.
 vi.hoisted(() => {
   globalThis.__fakePrintfulReset = () => {
     // Printful's order ids never repeat, as the real ones don't (ours are unique)
     const next = globalThis.__fakePrintful?.next ?? 5000 + Math.floor(Math.random() * 1e6) * 100;
-    globalThis.__fakePrintful = { orders: new Map(), calls: [], next, refuseAddress: null, keepDraft: false, failCreate: null, inProduction: false };
+    globalThis.__fakePrintful = { orders: new Map(), calls: [], next, refuseAddress: null, keepDraft: false, failCreate: null, inProduction: false, failFind: null, onCreate: null };
   };
   if (!globalThis.__fakePrintful) globalThis.__fakePrintfulReset();
 });
@@ -201,6 +226,7 @@ vi.mock('../../src/services/shop/printfulApi.js', () => {
     },
     findOrder: async (externalId) => {
       call('findOrder', { externalId });
+      if (pf().failFind) throw new PrintfulError(pf().failFind, 503);
       const order = pf().orders.get(externalId);
       return order ? { id: order.id, status: order.status } : null;
     },
@@ -210,6 +236,7 @@ vi.mock('../../src/services/shop/printfulApi.js', () => {
       if (pf().orders.has(body.external_id)) throw new PrintfulError('External ID already exists', 400);
       const order = { id: String(pf().next++), status: !confirm || pf().keepDraft ? 'draft' : 'pending', confirmed: confirm, body };
       pf().orders.set(body.external_id, order);
+      if (pf().onCreate) await pf().onCreate(body);
       if (confirm && order.status === 'draft') throw new PrintfulError(`Printful kept order ${order.id} as a draft`, 402);
       return { id: order.id, status: order.status };
     },
@@ -230,7 +257,7 @@ vi.mock('../../src/services/shop/printfulApi.js', () => {
   };
 });
 
-// The day's exchange rates for the print shop's prices in other currencies (JOBS.md job 5):
+// The day's exchange rates for the print shop's prices in other currencies (HISTORY.md job 5):
 // fixed, never the European Central Bank's over the network (services/shop/exchangeRates.js has
 // its own test with a fake fetch)
 vi.mock('../../src/services/shop/exchangeRates.js', async () => {

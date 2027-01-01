@@ -55,14 +55,23 @@
           <p>Order {{reference}}.</p>
         {{/if}}
 
-        <p>
-          <a {{#unless trackingUrl}}class='btn' {{/unless}}href='{{orderUrl}}' target='_blank' rel='noreferrer'>See the order</a>
-        </p>
-        <p class='url'>
-          Something wrong with it when it arrives? Tell us through
-          <a href='{{contactUrl}}' target='_blank' rel='noreferrer'>the contact form</a> within
-          {{claimsDays}} days, with a photo, and we'll put it right.
-        </p>
+        {{#if orderUrl}}
+          <p>
+            <a {{#unless trackingUrl}}class='btn' {{/unless}}href='{{orderUrl}}' target='_blank' rel='noreferrer'>See the order</a>
+          </p>
+        {{/if}}
+        {{#if shopUrl}}
+          <p>
+            <a class='btn' href='{{shopUrl}}' target='_blank' rel='noreferrer'>Back to the shop</a>
+          </p>
+        {{/if}}
+        {{#if claimsDays}}
+          <p class='url'>
+            Something wrong with it when it arrives? Tell us through
+            <a href='{{contactUrl}}' target='_blank' rel='noreferrer'>the contact form</a> within
+            {{claimsDays}} days, with a photo, and we'll put it right.
+          </p>
+        {{/if}}
       </div>
 
       <footer>

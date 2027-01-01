@@ -11,7 +11,6 @@ for (const [name, opts] of [
   await page.goto('http://localhost:5231/passport', { timeout: 90000 });
   const hero = page.locator('[data-passport-hero]');
   await hero.waitFor({ timeout: 90000 });
-  await page.addStyleTag({ content: 'aside[aria-label="Mock mode"]{display:none!important}' });
   await page.waitForTimeout(3000);
   await (name === 'phone' ? page.locator('[data-passport-prints]') : hero).screenshot({ path: `${out}/pass-${name}-${tag}.png`, timeout: 60000 });
   await page.close();

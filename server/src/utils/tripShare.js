@@ -4,8 +4,10 @@
 // (tests/tripShare.test.js). The client's tag on the map has its own copy of the day sums
 // (client/src/utils/trips/tripHome.js).
 import { inCountry } from './onThisDay.js';
+import { DAY_MS } from './time.js';
+import { dayStartOf } from './dates.js';
+import { plural } from './plural.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 // A trip that ended up to a week ago: the day after, as a rule, but a missed run or a trip
 // logged on the way home still gets its email
 export const TRIP_SHARE_WINDOW_DAYS = 7;
@@ -14,7 +16,7 @@ export const TRIP_SHARE_WINDOW_DAYS = 7;
 export const TRIP_SHARE_MAX_EMAILS = 300;
 export const TRIP_SHARE_BUDGET_MS = 12_000;
 
-const startOfDay = (date) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+const startOfDay = (date) => new Date(dayStartOf(date));
 
 /**
  * The trips a run looks for, by their end date (a UTC day): `{ from, to }`, both included:
@@ -46,8 +48,6 @@ export function pickTripToShare(candidates) {
       new Date(b.endDate) - new Date(a.endDate) || String(a.title).localeCompare(String(b.title)) || String(a.tripId).localeCompare(String(b.tripId))
   )[0];
 }
-
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * The email's words: `{ subject, headline, caption }`: "Welcome home from Japan in spring",

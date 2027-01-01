@@ -13,7 +13,7 @@ const PROMISE_ICONS = { made: FiPrinter, posted: FiGlobe, private: FiLock };
 
 // A punched half-circle where the header's tear line meets the card's edge, showing the page's
 // ground with a gold rim, as the shop page's cards and the pricing tickets; the card clips it
-const NOTCH = 'absolute -bottom-2.5 z-10 size-5 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute -bottom-2.5 z-10 size-5 rounded-full border border-atlas-gold atlas-navy';
 
 /**
  * A product's buying card (19 Dec 2026, the user's wish: "the style of these item pages needs

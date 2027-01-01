@@ -1,14 +1,14 @@
 {
   "code": "CO",
   "slug": "colombia",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["¡Hola!", "Colombia", "¡Bienvenidos!"],
   "summary": "Walled Cartagena, green coffee hills and the Caribbean beaches of Tayrona.",
   "overview": [
     "Colombia has coasts on both the Caribbean and the Pacific, three ranges of the Andes, and a slice of the Amazon, and most first trips join the cities of the mountains to the Caribbean shore. Bogotá, the capital, sits on a cool plateau at about 2,600 m: its Gold Museum holds tens of thousands of pre-Hispanic gold pieces, and the colonial streets of La Candelaria climb towards the hill of Monserrate. Medellín, lower and warmer, has cable cars that carry its metro up the steep hillsides, and the outdoor escalators and murals of Comuna 13. Between them, the coffee region around Salento has green hills, coffee farms that show visitors round, and the Cocora Valley, where wax palms, the tallest palms in the world, stand above the pastures.",
-    "On the Caribbean, Cartagena's walled old town is a maze of balconied colonial houses and squares, with day trips to the Rosario Islands. Further east, Santa Marta is the base for Tayrona National Park, where forested hills come down to the sea, and for the four- to five-day trek to Ciudad Perdida, a city of stone terraces in the jungle older than Machu Picchu. Beyond lie the desert peninsula of La Guajira, home of the Wayuu people, and, far out to sea, the islands of San Andrés and Providencia. The Pacific coast around Nuquí sees humpback whales from about July to October, and Leticia is the gateway to the Amazon.",
-    "Mountains make road journeys slow, so many visitors take cheap domestic flights between regions and buses for shorter hops. Colombia has changed greatly in recent decades, and its main cities and tourist areas see millions of visitors a year. Theft is the usual problem: Colombians say \"no dar papaya\", don't make yourself an easy target, so keep phones out of sight and call a taxi through an app at night. Some rural and border areas are still affected by armed groups, and many governments advise against travel to parts of the country, so check your own government's current advice."
+    "On the Caribbean, Cartagena's walled old town is a maze of balconied colonial houses and squares, with day trips to the Rosario Islands. Further east, Santa Marta is the base for Tayrona National Park, where forested hills come down to the sea, and for the four- to six-day trek to Ciudad Perdida, a city of stone terraces in the jungle older than Machu Picchu. Beyond lie the desert peninsula of La Guajira, home of the Wayuu people, and, far out to sea, the islands of San Andrés and Providencia. The Pacific coast around Nuquí sees humpback whales from about June to November, and Leticia is the gateway to the Amazon.",
+    "Mountains make road journeys slow, so many visitors take cheap domestic flights between regions and buses for shorter hops. Colombia has changed greatly in recent decades, and its main cities and tourist areas see millions of visitors a year."
   ],
   "whenToGo": {
     "stripLabel": "The Andes (Bogotá, Medellín, the coffee region) and the country taken together. The Caribbean coast has a single long dry season, and its own strip below.",
@@ -17,25 +17,25 @@
       {
         "name": "Main dry season",
         "months": [12, 1, 2, 3],
-        "text": "The sunniest months in the Andes and on the Caribbean coast, where a steady breeze takes the edge off the heat. From mid-December to mid-January Colombians are on holiday too, and beaches, flights and hotels fill and rise in price."
+        "text": "The driest months in the Andes and on the Caribbean coast. December and January are holiday time for Colombians too, so beaches, flights and hotels fill up."
       },
       {
         "name": "First rains",
         "months": [4, 5, 6],
-        "text": "Afternoon downpours in the mountains, heaviest in April and May; the Caribbean coast stays mostly dry until May. Holy Week, in March or April, is a busy holiday. Fewer visitors and lower prices otherwise."
+        "text": "Rain returns to the mountains, heaviest in April and May; the Caribbean coast stays mostly dry until May. Holy Week, in March or April, is a busy holiday. Fewer visitors and lower prices otherwise."
       },
       {
         "name": "Mid-year dry spell",
         "months": [7, 8],
-        "text": "Drier, sunnier weather returns to the Andes, with Medellín's flower fair in August and whales off the Pacific coast. Colombian school holidays make late June and July busy."
+        "text": "Bogotá has a second, drier spell, though often under grey skies, with Medellín's flower fair in August and whales off the Pacific coast. Colombian holidays make July and August busy."
       },
       {
         "name": "Second rains",
         "months": [9, 10, 11],
-        "text": "The wettest time in the mountains, especially October and November, with landslides on some roads. The Caribbean coast is at its rainiest and most humid, though showers come in short bursts, and storms can reach San Andrés and Providencia."
+        "text": "The wettest time in the mountains, especially October and November, with landslides on some roads. The Caribbean coast is at its rainiest, and hurricanes, though rare, can reach San Andrés and Providencia."
       }
     ],
-    "weather": "Colombia lies just north of the equator, so the temperature depends on height, not the month. Cartagena and the coasts are hot and humid, about 30–32°C by day; Medellín, at about 1,500 m, is mild, 22–28°C, all year; Bogotá, at about 2,600 m, has cool days around 18°C and chilly nights, often with drizzle. Above about 3,000 m, the páramo moorland is cold and misty. The Andes get two rainy seasons, roughly April to May and October to November; the Caribbean coast has one, from about May to November. The Pacific coast is one of the wettest places on earth.",
+    "weather": "Colombia lies on the equator, so the temperature depends on height, not the month. Cartagena and the coasts are hot and humid, about 31–33°C by day; Medellín, at about 1,500 m, is mild all year, about 28°C by day and 18°C at night; Bogotá, at about 2,600 m, has cool days around 19–20°C and chilly nights of 7–10°C. Above about 3,000 m, the páramo moorland is cold and misty. The Andes get two rainy seasons, roughly April to May and October to November; the Caribbean coast has one, from about May to November. The Pacific coast is one of the wettest places on earth.",
     "festivals": [
       {
         "name": "Carnaval de Negros y Blancos",
@@ -49,7 +49,7 @@
         "place": "Barranquilla",
         "when": "Saturday to Shrove Tuesday (6–9 February in 2027)",
         "months": [2, 3],
-        "text": "One of the largest carnivals in the world: parades of dancers in costumes from African, indigenous and Spanish traditions, cumbia and champeta music, and the burial of Joselito, who \"dies\" of exhaustion at the end."
+        "text": "One of the largest carnivals in the world: parades of dancers in costumes from African, indigenous and Spanish traditions, cumbia and champeta music, and the burial of Joselito, the carnival's spirit, who \"dies\" tired and drunk on the last day."
       },
       {
         "name": "Semana Santa in Popayán",
@@ -61,53 +61,52 @@
       {
         "name": "Festival de la Leyenda Vallenata",
         "place": "Valledupar",
-        "when": "Usually late April or early May",
-        "months": [4, 5],
-        "text": "The home of vallenato, the accordion-led folk music of the Caribbean plains, crowns its best accordionists, singers and songwriters in a week of concerts and parties."
+        "when": "Usually in April",
+        "months": [4],
+        "text": "The home of vallenato, the accordion-led music of the northern Caribbean coast, holds contests for the best accordionists, verse duels and songs."
       },
       {
         "name": "Feria de las Flores",
         "place": "Medellín",
-        "when": "Usually early August, for about ten days",
+        "when": "In August",
         "months": [8],
-        "text": "Flower growers from the village of Santa Elena carry enormous wooden frames of flowers, the silletas, on their backs in a parade through the city."
+        "text": "Flower growers from the village of Santa Elena carry great arrangements of flowers, the silletas, on their backs in a parade through the city."
       },
       {
         "name": "Feria de Cali",
         "place": "Cali",
         "when": "25–30 December",
         "months": [12],
-        "text": "The salsa capital's fair opens with the Salsódromo, a parade of hundreds of salsa dancers, followed by concerts and dancing until New Year."
+        "text": "The salsa capital's fair opens with the Salsódromo, a parade of more than a thousand salsa dancers, followed by salsa concerts and dance parties."
       }
     ],
     "regions": [
       {
         "name": "The Caribbean coast",
         "months": ["best", "best", "best", "best", "good", "good", "good", "good", "good", "good", "good", "best"],
-        "text": "Cartagena, Santa Marta, Tayrona and La Guajira. Hot, with a dry, breezy season from about December to April and humid, rainy months from May to November, wettest in October. Tayrona closes for a couple of weeks several times a year to let the land rest and for indigenous ceremonies, so check before you go."
+        "text": "Cartagena, Santa Marta, Tayrona and La Guajira. Hot, with a dry, breezy season from about December to April and humid, rainy months from May to November, wettest in October. Tayrona closes for about a month each year, from February or June, for cultural and ecological restoration, so check before you go."
       },
       {
         "name": "The Amazon",
-        "text": "Leticia and the river, hot and humid all year. From about December to May the river rises and boats glide into the flooded forest; from about July to October it falls, opening sandbanks and forest trails."
+        "text": "Leticia and the river, hot and humid all year."
       },
       {
         "name": "The Pacific coast",
-        "text": "Nuquí and Bahía Solano in the Chocó, reached by small plane: rainforest down to black-sand beaches, rain in every month, and humpback whales from about July to October, when they come to calve."
+        "text": "Nuquí and Bahía Solano in the Chocó, reached by plane: rainforest down to dark-sand beaches, rain on most days of the year, and humpback whales from about June to November, calving from August to October."
       }
     ]
   },
   "culture": {
-    "greetings": "Colombians are warm and courteous, and greetings take their time: \"Buenos días, ¿cómo está?\" before any question. Men shake hands; women, and men greeting women, kiss once on the right cheek. In Bogotá and Medellín many people use the polite \"usted\" even with friends and children. Shopkeepers call out \"¿A la orden?\", \"at your service\", as you pass.",
+    "greetings": "Colombians are more formal than most other Latin Americans: say \"por favor\" and \"muchas gracias\" for anything, to anyone. In Bogotá many people use the polite \"usted\" even with friends and family, while Medellín and Cali often use \"vos\".",
     "etiquette": [
       "Keep phones and cameras out of sight in busy streets, and order taxis through an app or your hotel, especially at night.",
-      "Many Colombians find tours and souvenirs built around drug lords offensive; their country has moved on.",
+      "Colombians know their country's bad reputation well, and tactless remarks about the drug trade or past violence can end a conversation.",
       "Bogotá, Medellín and most big cities have drinkable tap water; on the coast and in the countryside, buy bottled.",
-      "Ciudad Perdida can only be walked with a licensed tour, and parts of Tayrona are sacred to its indigenous peoples: keep to the paths.",
-      "Wayuu, Arhuaco and other indigenous people may not want their picture taken: always ask.",
-      "A \"tinto\" is a small black coffee, offered everywhere; accepting one is part of being polite."
+      "Ciudad Perdida can only be visited on a tour with one of the authorised companies.",
+      "A \"tinto\" is a black coffee, not a glass of red wine."
     ],
-    "tipping": "Restaurants usually add a voluntary 10% service charge to the bill and ask whether you'd like to keep it. Tip guides and drivers on tours; taxis don't expect it.",
-    "dress": "Bogotá needs a warm jacket and an umbrella, Medellín lighter clothes, and the Caribbean light cotton. City Colombians dress neatly, and shorts are rarely seen in Bogotá. Bring good walking shoes for the coffee hills and boots for the Ciudad Perdida trek.",
+    "tipping": "Nice restaurants usually add a 10% service charge to the bill. Private guides are often tipped if you liked them; taxi drivers don't expect it.",
+    "dress": "Bogotá needs a warm jacket and an umbrella, Medellín lighter clothes, and the Caribbean light cotton. Bring good walking shoes for the coffee hills and boots for the Ciudad Perdida trek.",
     "food": [
       {
         "name": "Bandeja paisa",
@@ -119,19 +118,19 @@
       },
       {
         "name": "Arepas",
-        "text": "Corn cakes eaten across the country, plain with cheese in the Andes, and on the coast deep-fried with an egg cooked inside: the arepa de huevo."
+        "text": "Corn cakes eaten across the country, often made with cheese, and on the Caribbean coast split, filled with a raw egg and fried: the arepa con huevo."
       },
       {
         "name": "Fried fish and coconut rice",
-        "text": "The Caribbean coast's lunch: a whole fried fish with rice cooked in coconut, fried green plantain (patacón) and salad, best at a beach shack."
+        "text": "The Caribbean coast's usual meal: fish, often fried, with rice cooked in coconut and patacones, fried plantain patties."
       },
       {
         "name": "Fruit juices",
-        "text": "Colombia grows dozens of fruits rarely seen abroad, such as lulo, guanábana, maracuyá and mora, blended with water or milk into fresh juices at every lunch."
+        "text": "Colombia grows dozens of fruits rarely seen abroad, such as lulo, guanábana, maracuyá and mora, blended with water or milk into fresh juices sold everywhere."
       },
       {
         "name": "Coffee and aguardiente",
-        "text": "Coffee from the hills, drunk black and small as tinto through the day. Aguardiente, an anise-flavoured cane spirit, is passed round in shot glasses at every party."
+        "text": "Coffee from the hills, drunk black as tinto, or with plenty of milk at breakfast. Aguardiente, an anise-flavoured cane spirit, is drunk in shots."
       }
     ],
     "phrases": {
@@ -139,13 +138,11 @@
       "intro": "Colombian Spanish, especially in Bogotá, is often said to be among the clearest to learn from. Outside hotels and tourist areas, few people speak English.",
       "items": [
         { "phrase": "Buenos días", "say": "BWEH-nohs DEE-ahs", "meaning": "Good morning" },
-        { "phrase": "¿Qué más?", "say": "keh MAHS", "meaning": "How's it going?" },
         { "phrase": "Muchas gracias", "say": "MOO-chahs GRAH-see-ahs", "meaning": "Thank you very much" },
-        { "phrase": "¿Cuánto vale?", "say": "KWAHN-toh VAH-leh", "meaning": "How much is it?" },
-        { "phrase": "Un tinto, por favor", "say": "oon TEEN-toh por fah-VOR", "meaning": "A small black coffee, please" },
-        { "phrase": "A la orden", "say": "ah lah OR-den", "meaning": "At your service; you're welcome" },
+        { "phrase": "¿Cuánto cuesta?", "say": "KWAHN-toh KWEHS-tah", "meaning": "How much is it?" },
+        { "phrase": "Un tinto, por favor", "say": "oon TEEN-toh por fah-VOR", "meaning": "A black coffee, please" },
         { "phrase": "¡Qué chévere!", "say": "keh CHEH-veh-reh", "meaning": "How great! Cool!" },
-        { "phrase": "Parce", "say": "PAR-seh", "meaning": "Mate; friend (slang, from Medellín)" }
+        { "phrase": "Parce", "say": "PAR-seh", "meaning": "Friend, mate (Colombian slang)" }
       ]
     }
   },
@@ -165,7 +162,7 @@
       },
       {
         "key": "plugs",
-        "text": "Types A and B (two flat pins, as in the US), 110 V",
+        "text": "Types A and B (two flat pins, as in the US), 120 V",
         "sources": [
           { "property": "P2853", "values": ["Q24288454", "Q24288456"] },
           { "property": "P2884", "values": ["110"] }

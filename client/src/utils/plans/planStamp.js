@@ -33,6 +33,7 @@ export function mapPlanLine(map) {
   const account = planOf(map.accountPlan?.id || 'FREE').name;
   if (map.tier === 'LOCKED') return 'This map is locked: pay for an extra map and you can add to it again.';
   if (map.isDefault) return `Your main map, so it travels on your ${account} plan.`;
-  if (map.tier === 'PLAN') return `One of your extra maps, so it travels on your ${account} plan.`;
+  // All of an account's maps are on its plan (25 Dec 2026): its 3 free maps and any extra ones
+  if (map.tier === 'PLAN') return `Like all your maps, it travels on your ${account} plan.`;
   return 'One of your free maps, so it travels Economy.';
 }

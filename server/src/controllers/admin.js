@@ -35,7 +35,7 @@ export const getAdminSignupSourcesHandler = handler(D, 'Admin sign-up sources', 
 
 // GET /api/users/admin/price-numbers -> { priceNumbers: { members, trials, months, leavingAim } }:
 // the paying members now by plan and by monthly or yearly, how free trials ended (the last 30
-// days and all time), and each of the last 12 months' members joining and leaving (docs/JOBS.md
+// days and all time), and each of the last 12 months' members joining and leaving (docs/history/HISTORY.md
 // job 21; utils/priceNumbers.js)
 export const getAdminPriceNumbersHandler = handler(D, 'Admin price numbers', async (req, res) => {
   const now = new Date();

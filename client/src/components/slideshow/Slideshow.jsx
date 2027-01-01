@@ -7,6 +7,8 @@ import useWakeLock from '@/hooks/useWakeLock';
 import usePrefersReducedMotion from '@/hooks/usePrefersReducedMotion';
 import useSlideshowPhotos from '@/hooks/useSlideshowPhotos';
 import useSlideshowMoments from '@/hooks/useSlideshowMoments';
+import useGalleryOffers from '@/hooks/useGalleryOffers';
+import usePlannedTripPlace from '@/hooks/usePlannedTripPlace';
 // Components
 import PaperStripHeader from '@/components/common/PaperStripHeader';
 import InlineAlert from '@/components/common/InlineAlert';
@@ -23,6 +25,7 @@ import SlideshowOffer from './SlideshowOffer';
 // Utils
 import { getStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
 import {
+  ADVERT_AROUND,
   DEFAULT_SLIDE_SPEED,
   SLIDE_FETCH_AHEAD,
   SLIDE_SPEEDS,
@@ -32,6 +35,7 @@ import {
   buildSlides,
   newShuffleSeed,
   photoPlace,
+  withAdvertSlides,
 } from '@/utils/photos/slideshow';
 import { formatDay } from '@/utils/functions/dates';
 import { photoCaption } from '@/utils/photos/photoCaption';
@@ -80,8 +84,10 @@ const ownsKey = (target) => Boolean(target?.closest?.('input, textarea, select, 
  * - **Videos** (First Class): a video plays through (muted until its sound button is
  *   pressed), then the show moves on, instead of on the timer; one this browser can't
  *   play shows its poster frame for the usual time (SlideVideo).
- * - **A travel offer** (docs/API.md, "Travel offers"): where the map's galleries show
- *   cards (`adEvery` set), one comes on the end card, never mid-show (SlideshowOffer).
+ * - **Adverts** (docs/adverts/PLACEMENTS.md, docs/API.md "Travel offers"): where the map's
+ *   galleries show cards (`adEvery` set), two slides of their own: one halfway, up for a photo's
+ *   time, and one just before the end card, up for twice that (withAdvertSlides; 29 Dec 2026), a
+ *   travel offer or our own (SlideshowOffer). The end card has none.
  *   `nextTrip`, `canFetchTrips` and `mapKey` are as for CountryPanel's.
  * - **A shared slideshow** (`source` `{ showCode }`, docs/API.md "Photo slideshows"; 25 Nov
  *   2026): its own photos in its own order, no moments, opening on a card with its title
@@ -158,10 +164,14 @@ function Slideshow({
   // A shared slideshow has none: only the photos chosen for it; nor the album's search ("Play
   // these"), whose photos are a tag's or a landmark's, not the map's story
   const moments = useSlideshowMoments({ source, country, enabled: !shuffle && !source.showCode && !source.search && !source.photos });
-  const slides = useMemo(
-    () => (moments.ready ? buildSlides(list.photos, { titleCards, complete: list.complete, moments: moments.moments, intro }) : []),
-    [list.photos, titleCards, list.complete, moments, intro],
-  );
+  // How many the whole show holds, for its middle advert: the first page's count, a shared show's
+  // own, or once every page is in
+  const showTotal = list.total ?? photoCount ?? (list.complete ? list.photos.length : null);
+  const slides = useMemo(() => {
+    if (!moments.ready) return [];
+    const built = buildSlides(list.photos, { titleCards, complete: list.complete, moments: moments.moments, intro });
+    return adEvery ? withAdvertSlides(built, { total: showTotal }) : built;
+  }, [list.photos, titleCards, list.complete, moments, intro, adEvery, showTotal]);
   const slide = slides[index] || null;
   // The show's first photo, which its end card shows again (19 Dec 2026, the user's design)
   const firstPhoto = useMemo(() => slides.find((s) => s.type === 'photo')?.photo ?? null, [slides]);
@@ -204,8 +214,26 @@ function Slideshow({
     restart(true);
   }, [list.stale, restart]);
 
+  // The show's adverts: the same cards whichever slide they're on
+  const plannedTrip = usePlannedTripPlace(nextTrip, { canFetch: canFetchTrips && Boolean(adEvery) });
+  const adverts = useGalleryOffers({
+    every: adEvery,
+    slotKey: `${mapKey}:show:${country || source.tripId || 'all'}`,
+    placement: 'SLIDESHOW',
+    country,
+    plannedTrip,
+    mapId: source.mapId ?? null,
+    fill: true,
+  });
+  const advertCard = useMemo(() => {
+    if (slide?.type !== 'advert' || !adverts) return null;
+    const before = slides.slice(0, index).filter((s) => s.type === 'photo').slice(-ADVERT_AROUND);
+    return adverts.cardAt(slide.slot, before.reverse().map((s) => s.photo));
+  }, [slide, adverts, slides, index]);
+
   const slideId = slide?.id ?? null;
   const slideType = slide?.type ?? null;
+  const slideDouble = Boolean(slide?.double);
   // A video that can play moves the show on when it ends, not on the timer
   const playsThrough = slideType === 'photo' && slide.photo.kind === 'VIDEO' && videoFailedId !== slideId;
   // A slide with no picture to wait for is ready at once. (By its id and kind: the list of
@@ -229,14 +257,16 @@ function Slideshow({
     if (playsThrough && videoEndedId !== slideId) return undefined;
     const seconds = playsThrough
       ? 0
-      : slideType === 'card' || slideType === 'intro'
+      : slideType === 'advert'
+        ? (slideDouble ? 2 : 1) * speed
+        : slideType === 'card' || slideType === 'intro'
         ? Math.min(speed, TITLE_CARD_SECONDS)
         : slideType === 'moment'
           ? Math.max(speed, MOMENT_CARD_SECONDS)
           : speed;
     const timer = window.setTimeout(() => setIndex((i) => i + 1), seconds * 1000);
     return () => window.clearTimeout(timer);
-  }, [playing, slideId, slideType, readyId, speed, hasNext, playsThrough, videoEndedId]);
+  }, [playing, slideId, slideType, slideDouble, readyId, speed, hasNext, playsThrough, videoEndedId]);
 
   // A video played through: on to the next slide (while the show plays)
   const videoEnded = (id) => {
@@ -369,9 +399,15 @@ function Slideshow({
   const empty = !list.loading && !list.error && list.complete && !list.photos.length;
   const counter = slide?.type === 'photo' ? `Photo ${photoNumber}${list.complete ? ` of ${list.photos.length}` : ''}` : '';
 
+  // On a phone, either way up, the show fills the screen and a photo its whole stage, with no
+  // margin or padding round either; on its side the bars above and below are half height
+  // (29 Dec 2026, the user's wishes: "its not filling the screen", "no padding at all around the
+  // images", "make the top and bottom rows wiht the buttons half the height")
+  const bareStage = slide?.type === 'photo' || slide?.type === 'advert';
+
   return (
     <>
-    <div className={`fixed inset-0 z-50 grid bg-scrim ${filled ? '' : 'sm:p-4'}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className={`fixed inset-0 z-50 grid bg-scrim ${filled ? '' : 'nophone:p-4'}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={dialogRef}
         role='dialog'
@@ -387,7 +423,7 @@ function Slideshow({
           filled ? '' : 'sm:mx-auto sm:max-w-6xl'
         }`}
       >
-        <PaperStripHeader titleId={titleId} title={title} onClose={onClose} closeLabel='Close the slideshow' />
+        <PaperStripHeader titleId={titleId} title={title} onClose={onClose} closeLabel='Close the slideshow' slimSideways />
 
         <div
           {...swipeHandlers}
@@ -395,7 +431,8 @@ function Slideshow({
           data-slide-kind={slide?.type ?? ''}
           data-slide-index={index}
           // One fixed cell, so the photo's max-h-full and max-w-full have a size to keep to
-          className='paper-aged relative grid min-h-0 touch-pan-y grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden p-3 text-poster-ink sm:p-6'
+          className={`paper-aged relative grid min-h-0 touch-pan-y grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden p-3 text-poster-ink sm:p-6 ${bareStage ? 'phone:p-0' : ''}`}
+          data-slide-bare={bareStage ? '' : undefined}
         >
           {list.error ? (
             <InlineAlert>{list.error}</InlineAlert>
@@ -429,6 +466,8 @@ function Slideshow({
             <SlideTitleCard key={slide.id} countryCode={slide.countryCode} first={!slides.slice(0, index).some((s) => s.type === 'card')} />
           ) : slide.type === 'moment' ? (
             <SlideMomentCard key={slide.id} moment={slide.moment} />
+          ) : slide.type === 'advert' ? (
+            <SlideshowOffer key={slide.id} card={advertCard} onLeave={onClose} />
           ) : (
             <SlideEndCard
               photo={firstPhoto}
@@ -437,22 +476,11 @@ function Slideshow({
               onShare={canShare ? openShare : null}
             >
               {endNote}
-              {adEvery ? (
-                <SlideshowOffer
-                  every={adEvery}
-                  slotKey={`${mapKey}:show:${country || source.tripId || 'all'}`}
-                  country={country}
-                  photos={list.photos}
-                  nextTrip={nextTrip}
-                  canFetchTrips={canFetchTrips}
-                  onLeave={onClose}
-                />
-              ) : null}
             </SlideEndCard>
           )}
         </div>
 
-        <footer className='grid gap-3 border-t-2 border-dashed border-poster-brown px-4 py-3 sm:px-6'>
+        <footer className='grid gap-3 border-t-2 border-dashed border-poster-brown px-4 py-3 sm:px-6 sideways:gap-1 sideways:py-0.5'>
           {/* Only the controls show here (16 Nov 2026, the user's wish: no caption or count
               under the slide). What's on screen is for screen readers, read out when the
               show is moved by hand (not while it plays by itself) */}

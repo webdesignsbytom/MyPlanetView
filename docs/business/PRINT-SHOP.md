@@ -2,7 +2,7 @@
 
 Written 29 Nov 2026 at the user's request. Printful's features and prices are as of mid-2026: check them in its API documentation when building.
 
-**The store on its own pages was built 11 Dec 2026** ([JOBS.md](../JOBS.md) job 20): where it differs from this plan (prices with 35% left, postage at Printful's rate on top, everywhere Printful posts, the routes under `/api/shop`), [docs/API.md](../API.md) "The print shop" is how it works. Joining it to the map is still to do.
+**The store on its own pages was built 11 Dec 2026** ([HISTORY.md](../history/HISTORY.md) job 20): where it differs from this plan (prices with 35% left, postage at Printful's rate on top, everywhere Printful posts, the routes under `/api/shop`), [docs/API.md](../API.md) "The print shop" is how it works. Joining it to the map is still to do.
 
 ## The idea
 
@@ -97,10 +97,6 @@ Photo books and a child's travel book need a book printer. Printful has none, bu
   - deletes a delivered order's print file once the claims window has passed (60 days).
 - **"Your data"** lists the orders. The admin page is `/admin/print-orders`.
 
-### Mock mode
-
-`dev/mock/handlers/printShop.js`: the products; Checkout paid at once; the order shipped a few seconds later. The previews are the same browser drawing as on the live site.
-
 ## Rules and words to write
 
 - **The terms:**
@@ -136,7 +132,6 @@ As every change gets:
 - **client unit tests:** the product list compared with the server's, the picture-size warning, the maker's steps;
 - **server unit tests:** prices, postage zones, the order sent to Printful;
 - **integration tests:** a fake Printful and Stripe, with real webhook signatures; paid means ordered exactly once; retries; Printful's webhooks; a refund;
-- **mock-mode e2e tests:** choose, preview, pay, then "Your orders".
 
 ## Decided (10 Dec 2026, the user)
 

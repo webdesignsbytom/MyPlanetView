@@ -20,7 +20,7 @@ describe('promo codes', () => {
   const signUpWith = async (label, promoCode) => {
     const email = testEmail(label);
     const agent = anon();
-    const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label, promoCode });
+    const res = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name: label, promoCode });
     const user = await prisma.user.findUnique({ where: { email } });
     if (user) trackUser(user.id);
     return { res, agent, email, user };
@@ -120,6 +120,24 @@ describe('promo codes', () => {
     // Every account is made (the code was usable when each was checked), but only one has it
     expect(results.every((r) => r.res.status === 200)).toBe(true);
     expect(await prisma.profile.count({ where: { promoCodeId: one.id } })).toBe(1);
+  });
+
+  // 25 Dec 2026: a trial may start before the email link is clicked; past the day's hold, an
+  // unverified account counts only once its free days have started
+  it('count an unverified account whose free days started, after the day’s hold too', async () => {
+    const made = await admin.agent.post('/api/users/admin/promo-codes').send({ code: `it-hold-${Date.now() % 100000}`, label: 'Held', maxUses: 1 });
+    const held = data(made).promoCode;
+    promoIds.push(held.id);
+    const first = await signUpWith('PromoHeldA', held.code);
+    expect(first.res.status).toBe(200);
+    const dayAgo = new Date(Date.now() - 25 * 60 * 60 * 1000);
+    await prisma.user.update({ where: { id: first.user.id }, data: { createdAt: dayAgo } });
+    // Unverified, a day old, no free days: the place is free again
+    expect(data(await anon().get(`/api/promo-codes/${held.code}`)).promoCode).toMatchObject({ code: held.code });
+    // Its free days started: the code is used up
+    await prisma.profile.update({ where: { userId: first.user.id }, data: { promoTrialUsedAt: new Date() } });
+    expect((await anon().get(`/api/promo-codes/${held.code}`)).status).toBe(404);
+    expect((await signUpWith('PromoHeldB', held.code)).res.status).toBe(400);
   });
 
   it('stop at their limit, and when turned off', async () => {

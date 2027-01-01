@@ -2,18 +2,28 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }));
 vi.mock('@/utils/photos/putFile', () => ({ putFile: vi.fn() }));
+// The canvas redraw (jsdom has none): a picture comes back as a small WebP
+const redraw = vi.hoisted(() => ({ bitmap: { close: () => {} }, decode: null, encode: null }));
+vi.mock('@/utils/photos/makePhotoCopies', () => ({
+  decode: (...args) => redraw.decode(...args),
+  encode: (...args) => redraw.encode(...args),
+}));
 
 import client from '@/api/client';
 import { putFile } from '@/utils/photos/putFile';
 import { deleteMediaObject } from '@/utils/media/deleteMediaObject';
 import { getSignedViewUrl } from '@/utils/media/getSignedViewUrl';
-import { presignAndUpload } from '@/utils/media/uploadViaMediaService';
+import { PICTURE_EDGE, presignAndUpload } from '@/utils/media/uploadViaMediaService';
 import { IMAGE_ACCEPT, MAX_IMAGE_SIZE_MB, UPLOAD_IMAGE_TYPES, VIDEO_ACCEPT } from '@/utils/media/mediaConstants';
 import { CONFIRM_UPLOAD_API, DELETE_MEDIA_OBJECT_API, GET_MEDIA_URL_API, PRESIGN_UPLOAD_API } from '@/utils/constants/apiRoutes';
 // The server's rules for the generic uploads
 import { UPLOAD_IMAGE_TYPES as SERVER_IMAGE_TYPES } from '../../../../../server/src/utils/media/uploadRules.js';
 
+const redrawn = new Blob(['abcd'], { type: 'image/webp' });
 beforeEach(() => {
+  redraw.bitmap = { close: vi.fn() };
+  redraw.decode = vi.fn(async () => redraw.bitmap);
+  redraw.encode = vi.fn(async () => ({ blob: redrawn, width: 10, height: 10, contentType: 'image/webp' }));
   vi.mocked(client.get).mockReset();
   vi.mocked(client.post).mockReset();
   vi.mocked(client.delete).mockReset();
@@ -72,28 +82,44 @@ describe('getSignedViewUrl', () => {
 describe('presignAndUpload', () => {
   const file = new File(['12345678'], 'me.png', { type: 'image/png' });
 
-  it('presigns the exact type and size, puts the file as declared, then confirms it', async () => {
-    client.post.mockResolvedValueOnce({ data: { status: 'success', data: { url: 'https://bucket/put', key: 'myplanetview/avatars/k.png', maxBytes: 5242880, publicUrl: 'https://cdn/k.png' } } });
-    client.post.mockResolvedValueOnce({ data: { status: 'success', data: { bytes: 8 } } });
-    putFile.mockImplementation(async (url, blob, type, onLoaded) => onLoaded?.(4));
+  it('draws the picture again, presigns that copy’s type and size, puts it as declared, then confirms it', async () => {
+    client.post.mockResolvedValueOnce({ data: { status: 'success', data: { url: 'https://bucket/put', key: 'myplanetview/avatars/2027/01/avatar-k.webp', maxBytes: 5242880, publicUrl: 'https://cdn/k.webp' } } });
+    client.post.mockResolvedValueOnce({ data: { status: 'success', data: { bytes: 4 } } });
+    putFile.mockImplementation(async (url, blob, type, onLoaded) => onLoaded?.(2));
     const progress = vi.fn();
 
     const result = await presignAndUpload({ resource: 'avatar', file, onProgress: progress });
 
-    expect(client.post).toHaveBeenNthCalledWith(1, PRESIGN_UPLOAD_API, { resource: 'avatar', filename: 'me.png', contentType: 'image/png', bytes: 8 }, true);
-    expect(putFile).toHaveBeenCalledWith('https://bucket/put', file, 'image/png', expect.any(Function), 8);
+    // Drawn again at the avatar's size: the photo's hidden data (its location) stays behind
+    expect(redraw.decode).toHaveBeenCalledWith(file);
+    expect(redraw.encode).toHaveBeenCalledWith(redraw.bitmap, PICTURE_EDGE.avatar, 0.85);
+    expect(redraw.bitmap.close).toHaveBeenCalled();
+    expect(client.post).toHaveBeenNthCalledWith(1, PRESIGN_UPLOAD_API, { resource: 'avatar', filename: 'me.png', contentType: 'image/webp', bytes: 4 }, true);
+    expect(putFile).toHaveBeenCalledWith('https://bucket/put', redrawn, 'image/webp', expect.any(Function), 4);
     expect(progress).toHaveBeenCalledWith(50);
-    expect(client.post).toHaveBeenNthCalledWith(2, CONFIRM_UPLOAD_API, { key: 'myplanetview/avatars/k.png' }, true);
-    expect(result).toEqual({ key: 'myplanetview/avatars/k.png', mimeType: 'image/png', sizeBytes: 8, publicUrl: 'https://cdn/k.png', maxBytes: 5242880 });
+    expect(client.post).toHaveBeenNthCalledWith(2, CONFIRM_UPLOAD_API, { key: 'myplanetview/avatars/2027/01/avatar-k.webp' }, true);
+    expect(result).toEqual({ key: 'myplanetview/avatars/2027/01/avatar-k.webp', mimeType: 'image/webp', sizeBytes: 4, publicUrl: 'https://cdn/k.webp', maxBytes: 5242880 });
   });
 
-  it('takes a given type and name, and falls back to the declared size and nulls', async () => {
+  it('draws a contact picture larger, keeps its name, and falls back to the declared size and nulls', async () => {
     client.post.mockResolvedValueOnce({ data: { status: 'success', data: { url: 'https://bucket/put', key: 'k' } } });
     client.post.mockResolvedValueOnce({});
-    const result = await presignAndUpload({ resource: 'contact', file, filename: 'shot.png', contentType: 'image/webp' });
-    expect(client.post.mock.calls[0][1]).toMatchObject({ filename: 'shot.png', contentType: 'image/webp' });
+    // A given type can't stand for the redrawn copy's
+    const result = await presignAndUpload({ resource: 'contact', file, filename: 'shot.png', contentType: 'image/png' });
+    expect(redraw.encode).toHaveBeenCalledWith(redraw.bitmap, PICTURE_EDGE.contact, 0.85);
+    expect(client.post.mock.calls[0][1]).toMatchObject({ filename: 'shot.png', contentType: 'image/webp', bytes: 4 });
+    expect(putFile.mock.calls[0][1]).toBe(redrawn);
     expect(putFile.mock.calls[0][3]).toBeUndefined();
-    expect(result).toEqual({ key: 'k', mimeType: 'image/webp', sizeBytes: 8, publicUrl: null, maxBytes: null });
+    expect(result).toEqual({ key: 'k', mimeType: 'image/webp', sizeBytes: 4, publicUrl: null, maxBytes: null });
+  });
+
+  it('sends nothing when the browser can’t read the picture', async () => {
+    redraw.decode = vi.fn(async () => {
+      throw new Error('This browser can’t read that file as a photo.');
+    });
+    await expect(presignAndUpload({ resource: 'avatar', file })).rejects.toThrow('This browser can’t read that file as a photo.');
+    expect(client.post).not.toHaveBeenCalled();
+    expect(putFile).not.toHaveBeenCalled();
   });
 
   it('refuses without a file or a resource, and when the presign gives no link', async () => {

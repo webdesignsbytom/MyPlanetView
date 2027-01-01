@@ -1,14 +1,13 @@
 {
   "code": "TJ",
   "slug": "tajikistan",
-  "status": "draft",
-  "lastChecked": null,
-  "stamp": ["Salom", "Tojikiston", "Khush omaded"],
+  "status": "checked",
+  "lastChecked": "2026-12-29",
+  "stamp": ["Salom", "Tojikiston"],
   "summary": "The Pamir Highway, turquoise lakes in the Fann Mountains and Wakhan villages facing Afghanistan.",
   "overview": [
-    "Tajikistan is the most mountainous country in Central Asia: more than nine tenths of it is mountains, and the Pamirs in the east rise above 7,000 m. The great journey is the Pamir Highway, a mostly paved but often broken road from Dushanbe to Khorog and across the high plateau to Murghab, on into Kyrgyzstan over passes of more than 4,000 m. The Wakhan valley is the favourite detour: the Panj River, with Afghan villages on the far bank, ruined fortresses, rock carvings and hot springs. Family homestays are the usual places to sleep.",
-    "Closer to Dushanbe, the Fann Mountains have the lake of Iskanderkul and the Seven Lakes (Haft Kul), each a different shade of blue and green, with treks between them. Penjikent, near the Uzbek border, has the ruins of a Sogdian city from the 5th to the 8th centuries, and Khujand, in the north, has the busy Panjshanbe bazaar. Dushanbe itself has wide avenues, parks and new monumental buildings. Outside the cities, shared taxis and 4×4s do most of the work, and the drive from Dushanbe to Khorog alone takes a long day or more.",
-    "Check your government's current advice before travelling, especially for the areas along the border with Afghanistan, which the Pamir Highway follows for hundreds of kilometres."
+    "Mountains cover more than nine tenths of Tajikistan, and the Pamirs in the east rise above 7,000 m. The great journey is the Pamir Highway, a mostly paved but often broken road from Dushanbe to Khorog and across the high plateau to Murghab, on into Kyrgyzstan over passes of more than 4,000 m. The Wakhan valley is the favourite detour: the Panj River, with Afghan villages on the far bank, ruined fortresses and hot springs. Family homestays are the usual places to sleep.",
+    "Closer to Dushanbe, the Fann Mountains have the lake of Iskanderkul and the Seven Lakes (Haft Kul), known for their changing colours, with treks between them. Penjikent, near the Uzbek border, has the ruins of a Sogdian city from the 5th to the 8th centuries, and Khujand, in the north, has the Panjshanbe bazaar, its main market. Dushanbe itself has wide avenues, parks and new monumental buildings. Outside the cities, shared taxis and 4×4s do most of the work, and the drive from Dushanbe to Khorog alone takes a long day or more."
   ],
   "whenToGo": {
     "stripLabel": "The mountains, the Pamirs and the Fanns, which are what most visitors come for. Dushanbe and the lowlands have a strip of their own below.",
@@ -17,7 +16,7 @@
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "The wettest time of year in Dushanbe, with Navruz in March and orchards in flower in April. Landslides and snow still block mountain roads, and the high passes usually open only in late May or June."
+        "text": "The wettest time of year in Dushanbe, with Navruz in March. Landslides and snow can still block mountain roads."
       },
       {
         "name": "Summer",
@@ -27,15 +26,15 @@
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September is clear and cooler, one of the best months for the Pamir Highway, and in October the poplars of the Wakhan turn gold. Snow returns to the passes by November."
+        "text": "September is dry and cooler, and still good for the Pamir Highway. Snow returns to the passes by November."
       },
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "The Pamirs are among the coldest inhabited places in Central Asia, with nights around −30°C on the plateau. Mountain roads can close for days after snow or avalanches. Dushanbe is cool and damp, near freezing at night."
+        "text": "The Pamirs are bitterly cold, with nights below −20°C on the plateau. Snow and avalanches can close mountain roads. Dushanbe is cool and damp, near freezing at night."
       }
     ],
-    "weather": "Huge differences in height decide the weather in this dry, continental country. Dushanbe, at about 800 m, has long, rainless summers, often 35–40°C, and mild winters with rain and the odd snowfall; most of its rain falls from about December to May. The eastern Pamir plateau, around Murghab at about 3,600 m, is a high, cold desert with summer days near 20°C, frost at night in most months and bitter winters. The Fann Mountains and the western valleys sit between the two.",
+    "weather": "Huge differences in height decide the weather in this dry, continental country. Dushanbe, at about 800 m, has long, nearly rainless summers, often 35–40°C, and chilly winters with rain and some snow; most of its rain falls from about November to May. The eastern Pamir plateau, around Murghab at about 3,600 m, is a high, cold desert with mild summer days, frost at night in most months and bitter winters. The Fann Mountains and the western valleys sit between the two.",
     "festivals": [
       {
         "name": "Ramadan and Idi Ramazon (Eid al-Fitr)",
@@ -49,7 +48,7 @@
         "place": "Across Tajikistan",
         "when": "Usually 21–24 March",
         "months": [3],
-        "text": "Tajikistan's biggest holiday, with several days off at the spring equinox. Families cook sumanak, a sweet paste of sprouted wheat, and there are concerts, wrestling and buzkashi, the rough horseback game played with a goat carcass."
+        "text": "The largest of Tajikistan's celebrations from before Islam, with several days off at the spring equinox. Families cook sumanak, a sweet paste of sprouted wheat, visit relatives and play field games."
       },
       {
         "name": "Idi Qurbon (Eid al-Adha)",
@@ -70,14 +69,14 @@
         "place": "Across Tajikistan",
         "when": "9 September",
         "months": [9],
-        "text": "Tajikistan's break from the Soviet Union in 1991, marked with concerts, parades and fireworks in Dushanbe."
+        "text": "Tajikistan's break from the Soviet Union in 1991; a public holiday."
       }
     ],
     "regions": [
       {
         "name": "Dushanbe and the lowlands",
         "months": ["good", "good", "good", "best", "best", "good", "avoid", "avoid", "best", "best", "good", "good"],
-        "text": "Dushanbe, Khujand and the valleys of the west and north. April, May, September and October are warm and pleasant; July and August are scorching. Winters are mild and grey, with some rain."
+        "text": "Dushanbe, Khujand and the valleys of the west and north. April, May, September and October are warm and pleasant; July and August are scorching. Winters are cool and grey, with some rain."
       },
       {
         "name": "The Pamirs",
@@ -90,40 +89,35 @@
     ]
   },
   "culture": {
-    "greetings": "\"Assalomu alaykum\" (peace be upon you), or simply \"Salom\", with the right hand on the heart. Men shake hands, and greetings run on for a while as each asks after the other's health, family and work. A man greeting a woman usually puts his hand on his heart and nods, unless she offers her hand.",
+    "greetings": "\"Assalomu alaykum\" (peace be upon you), or simply \"Salom\"; with older people, put your right hand on your heart.",
     "etiquette": [
-      "Guests are served tea, flatbread (non), sweets and fruit before anything else, and often a full meal after. Accept bread and tea with your right hand, or with both.",
-      "Meals are eaten sitting on padded mats (kurpacha) around a cloth on the floor. Don't step over the cloth or point the soles of your feet at it.",
+      "Guests are served tea, flatbread (non), sweets and dried fruit before anything else, and often a full meal after.",
       "Bread is never put upside down or left on the ground.",
-      "Most people in the Pamirs are Ismaili Muslims, with their own customs and prayer houses; Pamiri houses are built round five wooden pillars, standing for the Prophet and four of his family. Take off your shoes inside.",
-      "Get a nod before you take someone's picture. Soldiers, border posts and the Afghan bank of the river are never to be photographed."
+      "Many people in the Pamirs are Ismaili Muslims, with their own customs; Pamiri houses are built of wood round five pillars, one of them standing for the Prophet.",
+      "It's against the law to photograph anything to do with the military or security, such as border posts, and some buildings too."
     ],
-    "tipping": "Not expected, but welcome. Homestays charge an agreed price, and a small tip or gift for the family on top is a kind thank-you. Tip drivers and guides at the end of a trip.",
-    "dress": "Modest, especially outside Dushanbe: long trousers for men, and long skirts or loose trousers with covered shoulders for women. Bring warm layers and sun protection for the Pamirs, and a scarf against the dust on the roads.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Modest, even in Dushanbe: long trousers for men, and long skirts or trousers for women. Bring warm layers and sun protection for the Pamirs, and a scarf against the wind.",
     "food": [
       {
         "name": "Qurutob",
-        "text": "The national dish: torn layers of flaky flatbread soaked in a sauce of dried yoghurt (qurut) dissolved in water, topped with fried onions, tomatoes and herbs, and eaten by hand from a shared wooden dish."
+        "text": "The national dish: torn layers of flaky flatbread soaked in a sauce of dried cheese (qurut) dissolved in water, topped with fried onions, tomatoes and herbs, and eaten by hand from a shared plate."
       },
       {
         "name": "Osh",
-        "text": "Tajik plov: rice cooked with mutton, yellow carrots, onions and chickpeas in a big iron pot, the dish of weddings and Friday lunches."
+        "text": "Tajik plov: rice cooked with mutton or beef and yellow or orange carrots in a big cauldron, the dish of weddings."
       },
       {
         "name": "Non",
-        "text": "Round flatbread baked on the walls of a clay oven, stamped with patterns in the middle. Every meal starts with bread broken and shared by the host."
+        "text": "Round flatbread baked on the walls of a clay oven, stamped with patterns in the middle. Meals are almost always served with it."
       },
       {
         "name": "Sambusa",
-        "text": "Triangular pastries of minced meat and onion, sometimes pumpkin, baked in the clay oven and sold hot in markets."
-      },
-      {
-        "name": "Shirchoy",
-        "text": "The Pamirs' tea: black tea with milk, a pinch of salt and butter, often with bread broken into it. Warming on a cold morning."
+        "text": "Triangular pastries of minced meat and onion, sometimes pumpkin, baked in the clay oven."
       },
       {
         "name": "Fruit",
-        "text": "Apricots, cherries, melons, grapes and pomegranates in summer and autumn, and dried apricots and mulberries all year."
+        "text": "Apricots, grapes, melons, peaches and pomegranates in summer, and dried fruit at the start of meals."
       }
     ],
     "phrases": {
@@ -133,10 +127,8 @@
         { "phrase": "Salom (Салом)", "say": "sah-LOHM", "meaning": "Hello" },
         { "phrase": "Chi khel shumo? (Чӣ хел шумо?)", "say": "CHEE khel shoo-MOH", "meaning": "How are you?" },
         { "phrase": "Rahmat (Раҳмат)", "say": "rah-MAHT", "meaning": "Thank you" },
-        { "phrase": "Marhamat (Марҳамат)", "say": "mar-hah-MAHT", "meaning": "Please; here you are" },
         { "phrase": "Ha / Ne (Ҳа / Не)", "say": "HAH / NEH", "meaning": "Yes / No" },
         { "phrase": "Chand pul? (Чанд пул?)", "say": "CHAND pool", "meaning": "How much?" },
-        { "phrase": "Bisyor bomaza (Бисёр бомаза)", "say": "bis-YOR boh-mah-ZAH", "meaning": "Very tasty" },
         { "phrase": "Khayr (Хайр)", "say": "KHIRE", "meaning": "Goodbye" }
       ]
     }
@@ -147,7 +139,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Tajikistani somoni (TJS). Carry cash: cards are taken only in some Dushanbe hotels and shops, and cash machines are rare in the Pamirs.",
+        "text": "Tajikistani somoni (TJS). Tajikistan runs mainly on cash: very few businesses take cards, and cash machines are mostly in Dushanbe and the larger towns.",
         "sources": [{ "property": "P38", "values": ["Q199886"] }]
       },
       {

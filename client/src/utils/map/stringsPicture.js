@@ -5,6 +5,7 @@
 // Pure, so it's tested without drawing.
 import { MAP_WIDTH } from './projection';
 import { pinOf } from './mapStrings';
+import { clamp } from '../functions/numbers.js';
 
 // The places joined, and the strings between them: a journey from Iceland to the Cape, with a
 // turn to Morocco, tall enough to fill a column beside the panel's controls
@@ -36,7 +37,7 @@ const round = (n) => Math.round(n * 10) / 10;
 // centred on it (a picture wider than the world has sea at its sides)
 function placeAlong(centre, size, from, room) {
   if (size >= room) return from + (room - size) / 2;
-  return Math.min(Math.max(centre - size / 2, from), from + room - size);
+  return clamp(centre - size / 2, from, from + room - size);
 }
 
 /**

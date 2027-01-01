@@ -10,6 +10,7 @@ vi.mock('@/pages/contact/ContactPage', () => {
 });
 vi.mock('@/pages/countries/CountryPage', () => ({ default: ({ page }) => createElement('p', null, `Guide to ${page.code}`) }));
 vi.mock('@/pages/countries/CountriesIndexPage', () => ({ default: ({ pages }) => createElement('p', null, `${pages.length} guides`) }));
+vi.mock('@/pages/countries/ContinentPage', () => ({ default: ({ pages }) => createElement('p', null, `${pages[0].continent}: ${pages.length} guides`) }));
 vi.mock('@/pages/months/MonthPage', () => ({ default: ({ page }) => createElement('p', null, `Month ${page.slug}`) }));
 vi.mock('@/pages/map/MapPage', () => ({ default: () => createElement('p', null, 'Map page') }));
 vi.mock('@/pages/trips/TripPage', () => ({ default: () => createElement('p', null, 'Trip page') }));
@@ -30,6 +31,7 @@ import {
   ShopOrdersPage,
   ShopProductPage,
   isMapPagePath,
+  CONTINENT_GUIDE_PAGES,
   COUNTRY_GUIDE_PAGES,
   CountriesIndexPage,
   MONTH_GUIDE_PAGES,
@@ -38,6 +40,7 @@ import {
   preloadPage,
 } from '@/utils/navigation/lazyPages';
 import { COUNTRY_PAGES } from '@/utils/countries/countryPages';
+import { continentsWithPages, guidePathOf } from '@/utils/countries/countryRoutes';
 import { MONTH_PAGES } from '@/utils/months/monthPages';
 
 const inSuspense = (Page) => createElement(Suspense, { fallback: createElement('p', null, 'Loading…') }, createElement(Page));
@@ -135,7 +138,8 @@ describe('lazyPages', () => {
   });
 
   it('routes one guide page per country page, with its content handed in', { timeout: 20000 }, async () => {
-    expect(COUNTRY_GUIDE_PAGES.map(({ slug, path }) => [slug, path])).toEqual(COUNTRY_PAGES.map(({ slug }) => [slug, `/countries/${slug}`]));
+    expect(COUNTRY_GUIDE_PAGES.map(({ slug, path }) => [slug, path])).toEqual(COUNTRY_PAGES.map((page) => [page.slug, guidePathOf(page)]));
+    expect(COUNTRY_GUIDE_PAGES.find(({ slug }) => slug === 'france').path).toBe('/travel/europe/france');
     const first = COUNTRY_GUIDE_PAGES[0];
     await act(async () => {
       render(inSuspense(first.Page));
@@ -150,6 +154,19 @@ describe('lazyPages', () => {
       render(inSuspense(CountriesIndexPage));
     });
     await waitFor(() => expect(screen.getByText(`${COUNTRY_PAGES.length} guides`)).toBeTruthy());
+  });
+
+  // 26 Dec 2026, the user's wish: a page per continent, handed only its own guides
+  it('routes one page per continent with guides, with its rows handed in', { timeout: 20000 }, async () => {
+    expect(CONTINENT_GUIDE_PAGES.map(({ continent, path }) => [continent, path])).toEqual(
+      continentsWithPages(COUNTRY_PAGES).map((continent) => [continent, `/travel/${continent}`]),
+    );
+    const europe = CONTINENT_GUIDE_PAGES.find(({ continent }) => continent === 'europe');
+    await act(async () => {
+      render(inSuspense(europe.Page));
+    });
+    const count = COUNTRY_PAGES.filter((page) => page.continentSlug === 'europe').length;
+    await waitFor(() => expect(screen.getByText(`Europe: ${count} guides`)).toBeTruthy());
   });
 
   it('routes one page per month page', { timeout: 20000 }, async () => {
@@ -167,5 +184,37 @@ describe('lazyPages', () => {
 
   it('has the map’s “can’t be opened” screen on its own in development only', () => {
     expect(MapErrorDraftPage === null).toBe(!import.meta.env.DEV);
+  });
+});
+
+// A build's two stylesheets (31 Dec 2026, the audit's SPD-3; utils/navigation/fullSheet.js): an app
+// page's code is ready only once the full one has loaded, while a public page draws with the public
+// pages' one alone
+describe('lazyPages and the stylesheets', () => {
+  it('has an app page wait for the full stylesheet, and never a public page', async () => {
+    const root = document.documentElement;
+    const publicSheet = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/assets/s-public.css' });
+    publicSheet.dataset.siteSheet = 'public';
+    document.head.append(publicSheet);
+    root.dataset.fullSheet = '/assets/s-full.css';
+    const fullSheet = () => document.querySelector('link[data-site-sheet="full"]');
+    try {
+      await preloadPage('/about');
+      await preloadPage(COUNTRY_GUIDE_PAGES[0]?.path ?? '/faq');
+      expect(fullSheet()).toBeNull();
+
+      const mapCode = MapPage.preload();
+      const link = await vi.waitFor(() => {
+        if (!fullSheet()) throw new Error('no full sheet yet');
+        return fullSheet();
+      });
+      expect(link.previousElementSibling).toBe(publicSheet);
+      link.dispatchEvent(new Event('load'));
+      await expect(mapCode).resolves.toBeTruthy();
+    } finally {
+      delete root.dataset.fullSheet;
+      publicSheet.remove();
+      fullSheet()?.remove();
+    }
   });
 });

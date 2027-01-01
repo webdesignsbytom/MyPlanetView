@@ -12,7 +12,9 @@ import AccountSectionNav from '@/components/account/AccountSectionNav';
 // Hooks
 import useAccountSection from '@/hooks/useAccountSection';
 
-const ACCOUNT_WIDTH = 'w-full justify-self-center xl:w-3/4';
+// All the page's width but 2rem a side from lg to xl, as every page's content (common/PrintsHero
+// UNDER_HERO_WIDTH; 25 Dec 2026, the user: "all the other pages need to match these width changes to the main content on the home page"), then three quarters
+const ACCOUNT_WIDTH = 'w-full justify-self-center lg:w-[calc(100%-4rem)] xl:w-3/4';
 
 /**
  * The account page (19 Dec 2026, the user's wish: "a full redesign to match the cool styles we have

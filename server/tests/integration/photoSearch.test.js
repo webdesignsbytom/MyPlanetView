@@ -1,5 +1,5 @@
 // A map's photo tags and search (docs/API.md "Photo tags and search"; 15 Dec 2026, the user's
-// wish: "a search by tag button" in the photo album, docs/JOBS.md job 11): the map's tags with
+// wish: "a search by tag button" in the photo album, docs/history/HISTORY.md job 11): the map's tags with
 // counts, the photo lists filtered by a tag, words, a moment's kind or a One Shot, what a search
 // finds, and an editor tagging many photos at once, renaming and deleting a tag. As the caller
 // sees the map: never a hidden photo (or a hidden moment's) below editor, share links too.

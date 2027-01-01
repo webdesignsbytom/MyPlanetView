@@ -50,10 +50,12 @@ describe('GET /api/users/user/get-logged-in-user', () => {
     const res = await me.agent.get(ME);
     expect(res.status).toBe(200);
     const { user } = data(res);
+    // Two-step sign-in's two flags (31 Dec 2026): whether it's on, and whether a code opened this
+    // session; never the app's secret or backup codes
     expect(Object.keys(user).sort()).toEqual(
-      ['createdAt', 'email', 'emailVerified', 'id', 'image', 'isActive', 'name', 'role', 'updatedAt'].sort()
+      ['createdAt', 'email', 'emailVerified', 'id', 'image', 'isActive', 'name', 'role', 'twoFactorEnabled', 'twoFactorVerified', 'updatedAt'].sort()
     );
-    expect(user).toMatchObject({ id: me.user.id, email: me.email, name: 'Myself', role: 'USER', emailVerified: true, isActive: true, image: null });
+    expect(user).toMatchObject({ id: me.user.id, email: me.email, name: 'Myself', role: 'USER', emailVerified: true, isActive: true, image: null, twoFactorEnabled: false, twoFactorVerified: false });
   });
 
   it('works for an unverified account too', async () => {
@@ -114,45 +116,15 @@ describe('DELETE /api/users/user/remove-avatar', () => {
   });
 });
 
-describe('GET /api/users/admin/get-user-by-id/:userId', () => {
-  const byId = (id) => `/api/users/admin/get-user-by-id/${id}`;
-
-  it('shows an admin or a developer the safe view of a user', async () => {
-    const admin = await withRole('Lookup admin', 'ADMIN');
-    const developer = await withRole('Lookup developer', 'DEVELOPER');
-    const target = await withRole('Looked up');
-    for (const viewer of [admin, developer]) {
-      const res = await viewer.agent.get(byId(target.user.id));
-      expect(res.status).toBe(200);
-      const { user } = data(res);
-      expect(user).toMatchObject({ id: target.user.id, email: target.email, role: 'USER', isActive: true });
-      // No sessions, accounts or password hashes
-      expect(Object.keys(user).sort()).toEqual(
-        ['createdAt', 'email', 'emailVerified', 'id', 'image', 'isActive', 'name', 'role', 'updatedAt'].sort()
-      );
-    }
-  });
-
-  it('refuses a visitor (401) and a plain user (403), and answers an unknown id with 404', async () => {
-    const admin = await withRole('Lookup admin 2', 'ADMIN');
-    const user = await withRole('Nosy');
-    expect((await anon().get(byId(admin.user.id))).status).toBe(401);
-    const refused = await user.agent.get(byId(admin.user.id));
-    expect(refused.status).toBe(403);
-    expect(refused.body.message).toBe('This action requires an admin or developer role.');
-    expect((await admin.agent.get(byId('00000000-0000-4000-8000-000000000000'))).status).toBe(404);
-  });
-});
-
 describe('PATCH /api/users/admin/change-user-role', () => {
   const change = (agent, body) => agent.patch('/api/users/admin/change-user-role').send(body);
 
-  it('lets an admin promote a user (any casing), at once', async () => {
-    const admin = await withRole('Role admin', 'ADMIN');
+  it('lets a developer make a user an admin (any casing), at once', async () => {
+    const developer = await withRole('Role maker', 'DEVELOPER');
     const target = await withRole('Promoted');
     expect((await target.agent.get('/api/users/admin/get-all-users')).status).toBe(403);
 
-    const res = await change(admin.agent, { userId: target.user.id, newRole: 'admin' });
+    const res = await change(developer.agent, { userId: target.user.id, newRole: 'admin' });
     expect(res.status).toBe(200);
     expect(data(res).user).toMatchObject({ id: target.user.id, role: 'ADMIN' });
     expect((await prisma.user.findUniqueOrThrow({ where: { id: target.user.id } })).role).toBe('ADMIN');
@@ -160,8 +132,29 @@ describe('PATCH /api/users/admin/change-user-role', () => {
     expect((await target.agent.get('/api/users/admin/get-all-users')).status).toBe(200);
 
     // And back
-    expect((await change(admin.agent, { userId: target.user.id, newRole: 'USER' })).status).toBe(200);
+    expect((await change(developer.agent, { userId: target.user.id, newRole: 'USER' })).status).toBe(200);
     expect((await target.agent.get('/api/users/admin/get-all-users')).status).toBe(403);
+  });
+
+  // 31 Dec 2026, the user's answer to the audit's SEC-2: admins manage members only
+  it('keeps admin accounts and the admin role to developers', async () => {
+    const admin = await withRole('Role admin 4', 'ADMIN');
+    const otherAdmin = await withRole('Role admin 5', 'ADMIN');
+    const developer = await withRole('Role developer 2', 'DEVELOPER');
+    const target = await withRole('Role target 3');
+
+    const make = await change(admin.agent, { userId: target.user.id, newRole: 'ADMIN' });
+    expect(make.status).toBe(403);
+    expect(make.body.message).toBe('Only a developer can make someone an admin.');
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: target.user.id } })).role).toBe('USER');
+
+    const demote = await change(admin.agent, { userId: otherAdmin.user.id, newRole: 'USER' });
+    expect(demote.status).toBe(403);
+    expect(demote.body.message).toBe('Only a developer can manage admin accounts.');
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: otherAdmin.user.id } })).role).toBe('ADMIN');
+
+    // A developer may
+    expect(data(await change(developer.agent, { userId: otherAdmin.user.id, newRole: 'USER' })).user.role).toBe('USER');
   });
 
   it('refuses missing or unknown fields with 400 and an unknown user with 404', async () => {
@@ -205,11 +198,34 @@ describe('PATCH /api/users/admin/change-user-role', () => {
   });
 });
 
+// The role is an enum in the database (25 Dec 2026, the user's wish): only the three roles
+describe('the role column', () => {
+  it('holds only USER, ADMIN or DEVELOPER, USER by default', async () => {
+    const person = await withRole('EnumRole');
+    expect(person.user.role).toBe('USER');
+    await expect(prisma.user.update({ where: { id: person.user.id }, data: { role: 'SUPERADMIN' } })).rejects.toThrow();
+    await expect(prisma.$executeRaw`UPDATE "user" SET role = 'SUPERADMIN' WHERE id = ${person.user.id}`).rejects.toThrow();
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: person.user.id } })).role).toBe('USER');
+  });
+
+  it("the admin list's role filter takes any casing, and refuses a role that isn't one", async () => {
+    const admin = await withRole('EnumFilterAdmin', 'ADMIN');
+    const developer = await withRole('EnumFilterDeveloper', 'DEVELOPER');
+    const list = (role) => admin.agent.get('/api/users/admin/get-all-users').query({ role, pageSize: 100, search: 'EnumFilter' });
+    const developers = data(await list('developer')).users;
+    expect(developers.map((u) => u.id)).toEqual([developer.user.id]);
+    expect(data(await list(' Admin ')).users.map((u) => u.id)).toEqual([admin.user.id]);
+    expect((await list('SUPERADMIN')).status).toBe(400);
+  });
+});
+
 describe('deactivating and reactivating a user', () => {
   const deactivate = (agent, id) => agent.patch(`/api/users/admin/deactivate-user/${id}`);
   const reactivate = (agent, id) => agent.patch(`/api/users/admin/reactivate-user/${id}`);
 
-  it('ends every session of the account, and it can no longer sign in until reactivated', async () => {
+  // Signing in within 30 days brings it back (docs/API.md "Deactivated accounts"; 1 Jan 2027, the
+  // user's choice); after that, or with no day kept, it can't
+  it('ends every session of the account, which comes back by signing in within its 30 days, or by an admin', async () => {
     const admin = await withRole('Status admin', 'ADMIN');
     const target = await withRole('Deactivated');
     // A second session, from another device
@@ -218,25 +234,43 @@ describe('deactivating and reactivating a user', () => {
 
     const res = await deactivate(admin.agent, target.user.id);
     expect(res.status).toBe(200);
-    expect(data(res).user).toMatchObject({ id: target.user.id, isActive: false });
+    expect(data(res).user).toMatchObject({ id: target.user.id, isActive: false, deactivatedAt: expect.any(String) });
     expect(await prisma.session.count({ where: { userId: target.user.id } })).toBe(0);
     // The old cookie leads nowhere
     expect((await target.agent.get('/api/maps')).status).toBe(401);
 
-    const refused = await signIn(target.email);
-    expect(refused.status).toBe(403);
-    expect(refused.body.message).toMatch(/deactivated/i);
+    // Past its days, or deactivated before the days were kept: refused
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    for (const deactivatedAt of [new Date(Date.now() - 31 * DAY_MS), null]) {
+      await prisma.user.update({ where: { id: target.user.id }, data: { deactivatedAt } });
+      const refused = await signIn(target.email);
+      expect(refused.status).toBe(403);
+      expect(refused.body.message).toMatch(/deactivated/i);
+    }
     expect(await prisma.session.count({ where: { userId: target.user.id } })).toBe(0);
 
+    // Within them, signing in brings it back
+    await prisma.user.update({ where: { id: target.user.id }, data: { deactivatedAt: new Date(Date.now() - 29 * DAY_MS) } });
+    // The sign-in's own session works at once: the account is active for its first request
+    const returning = anon();
+    expect((await returning.post('/api/auth/sign-in/email').send({ email: target.email, password: PASSWORD })).status).toBe(200);
+    expect(data(await returning.get('/api/users/user/get-logged-in-user')).user).toMatchObject({ id: target.user.id, isActive: true });
+    expect((await returning.get('/api/maps')).status).toBe(200);
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: target.user.id }, select: { isActive: true, deactivatedAt: true } })).toEqual({ isActive: true, deactivatedAt: null });
+    await vi.waitFor(async () => expect(await prisma.appEvent.count({ where: { action: 'Reactivate By Sign-In Success', actorId: target.user.id } })).toBe(1));
+
+    // And an admin can bring one back
+    expect((await deactivate(admin.agent, target.user.id)).status).toBe(200);
     const back = await reactivate(admin.agent, target.user.id);
     expect(back.status).toBe(200);
-    expect(data(back).user.isActive).toBe(true);
+    expect(data(back).user).toMatchObject({ isActive: true, deactivatedAt: null });
     expect((await signIn(target.email)).status).toBe(200);
     expect(await prisma.session.count({ where: { userId: target.user.id } })).toBe(1);
   });
 
-  it('follows the admin rules: not yourself, a developer only by a developer, an unknown id 404', async () => {
+  it('follows the admin rules: not yourself, staff only by a developer, an unknown id 404', async () => {
     const admin = await withRole('Status admin 2', 'ADMIN');
+    const otherAdmin = await withRole('Status admin 3', 'ADMIN');
     const developer = await withRole('Status developer', 'DEVELOPER');
     const otherDeveloper = await withRole('Status developer 2', 'DEVELOPER');
 
@@ -246,9 +280,18 @@ describe('deactivating and reactivating a user', () => {
     expect((await deactivate(admin.agent, developer.user.id)).status).toBe(403);
     expect((await reactivate(admin.agent, developer.user.id)).status).toBe(403);
     expect((await prisma.user.findUniqueOrThrow({ where: { id: developer.user.id } })).isActive).toBe(true);
+    // Nor another admin (31 Dec 2026): one stolen admin account can't lock the others out
+    const lockOut = await deactivate(admin.agent, otherAdmin.user.id);
+    expect(lockOut.status).toBe(403);
+    expect(lockOut.body.message).toBe('Only a developer can manage admin accounts.');
+    expect((await reactivate(admin.agent, otherAdmin.user.id)).status).toBe(403);
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: otherAdmin.user.id } })).isActive).toBe(true);
+    expect(await prisma.session.count({ where: { userId: otherAdmin.user.id } })).toBe(1);
 
     expect((await deactivate(developer.agent, otherDeveloper.user.id)).status).toBe(200);
     expect((await reactivate(developer.agent, otherDeveloper.user.id)).status).toBe(200);
+    expect((await deactivate(developer.agent, otherAdmin.user.id)).status).toBe(200);
+    expect((await reactivate(developer.agent, otherAdmin.user.id)).status).toBe(200);
 
     expect((await deactivate(admin.agent, '00000000-0000-4000-8000-000000000000')).status).toBe(404);
     expect((await reactivate(admin.agent, '00000000-0000-4000-8000-000000000000')).status).toBe(404);

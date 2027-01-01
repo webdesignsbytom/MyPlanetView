@@ -1,4 +1,6 @@
 // Input checks for the travel routes. Pure, so they're unit-tested.
+import { DAY_MS } from './time.js';
+import { DATE_ONLY, toDateOnly } from './dates.js';
 
 export const GROUP_TYPES = Object.freeze(['SOLO', 'COUPLE', 'FAMILY']);
 export const VISIT_STATUSES = Object.freeze(['VISITED', 'LIVED', 'WANT_TO_GO']);
@@ -22,7 +24,7 @@ export const GROUP_MAX_TRAVELLERS = Object.freeze({ SOLO: 1, COUPLE: 2, FAMILY: 
 export const maxTravellersFor = (groupType) => GROUP_MAX_TRAVELLERS[groupType] ?? MAX_TRAVELLERS;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
 // Deliberately loose: one @, something either side, a dot in the domain
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -66,8 +68,8 @@ export function parseDateTime(input) {
 /** End on or after start, when both are set. */
 export const datesInOrder = (start, end) => !start || !end || end.getTime() >= start.getTime();
 
-/** Date -> "YYYY-MM-DD" (null stays null). */
-export const toDateOnly = (date) => (date ? new Date(date).toISOString().slice(0, 10) : null);
+/** Date -> "YYYY-MM-DD" (null stays null): utils/dates.js's, for the code that takes it from here. */
+export { toDateOnly };
 
 // A traveller's date of birth, from 1900 (CHECK traveller_birth_date)
 export const BIRTH_DATE_MIN = '1900-01-01';
@@ -80,7 +82,7 @@ export const BIRTH_DATE_MIN = '1900-01-01';
 export function parseBirthDate(input, today = new Date()) {
   const parsed = parseDateOnly(input);
   if (!parsed.ok || !parsed.value) return parsed;
-  const latest = toDateOnly(new Date(today.getTime() + 24 * 60 * 60 * 1000));
+  const latest = toDateOnly(new Date(today.getTime() + DAY_MS));
   const day = toDateOnly(parsed.value);
   return day >= BIRTH_DATE_MIN && day <= latest ? parsed : { ok: false };
 }

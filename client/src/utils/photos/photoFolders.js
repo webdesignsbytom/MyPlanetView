@@ -5,6 +5,7 @@
 // folder, its trip's. Pure: the counts come from GET …/photo-groups (hooks/usePhotoGroups.js).
 import { countryName } from '@/utils/map/countries';
 import { tripDatesOf } from '@/utils/trips/tripDates';
+import { plural } from '@/utils/functions/plural';
 
 export const ALBUM_VIEWS = Object.freeze([
   { id: 'added', label: 'Newest added' },
@@ -92,7 +93,7 @@ export function folderYears(folder) {
   return first === last || !last ? first : `${first} to ${last}`;
 }
 
-export const photoCountWords = (count) => `${count} ${count === 1 ? 'photo' : 'photos'}`;
+export const photoCountWords = (count) => plural(count, 'photo');
 
 /** A folder's line under its name: "12 photos · 2015". */
 export function folderLine(folder, when = folderYears(folder)) {

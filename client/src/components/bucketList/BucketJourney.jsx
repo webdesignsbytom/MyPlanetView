@@ -37,7 +37,7 @@ function BucketJourney({ progress, yours, ownMap, mapHref, onAdd = null, onShowL
       data-bucket-stats=''
       data-bucket-journey=''
       data-bucket-progress={progress?.done ?? 0}
-      className='atlas-card grid w-full gap-8 justify-self-center px-6 py-7 text-atlas-cream sm:px-10 lg:w-3/4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-0'
+      className='atlas-card grid w-full gap-8 justify-self-center px-6 py-7 text-atlas-cream sm:px-10 lg:w-[calc(100%-4rem)] xl:w-3/4 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-0'
     >
       <div className='grid content-center gap-7 lg:pr-10'>
         <ul aria-label='The list in numbers' className='grid grid-cols-3 gap-3 sm:gap-6'>

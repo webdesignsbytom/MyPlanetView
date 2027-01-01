@@ -47,7 +47,7 @@ describe('PlanSummary', () => {
       interval: 'YEAR',
       prices: { plans: { PREMIUM: { MONTH: 999, YEAR: 9500 } } },
     });
-    expect(lines[1]).toBe('Paid yearly, £95 a year');
+    expect(lines[1]).toBe('Paid yearly, £95.00 a year');
     expect(lines.at(-1)).toContain('1,000 photos of each country');
   });
 
@@ -65,9 +65,21 @@ describe('PlanSummary', () => {
     );
   });
 
-  it('warns about a failed payment', () => {
+  it('warns about a failed payment, with no renewal day', () => {
     const lines = textOf({ plan: 'REGULAR', source: 'STRIPE', status: 'past_due', interval: 'MONTH', renewsAt: '2026-12-05' });
     expect(lines).toContain('Your last payment didn’t go through. Stripe will try again; check your card under Manage billing.');
+    expect(lines.some((line) => line.includes('Renews'))).toBe(false);
+  });
+
+  // 28 Dec 2026, the user's decision: a paused plan charges nothing, so it isn't in force
+  it('says a paused plan is on Economy until it’s resumed, with no renewal line', () => {
+    const lines = textOf({ plan: 'FREE', source: 'FREE', status: 'paused', interval: 'YEAR', renewsAt: '2027-12-05' });
+    expect(lines).toEqual([
+      'Economy',
+      'Free',
+      'Your plan is paused, so nothing is charged and you’re on Economy. Resume it under Manage billing to have it back.',
+      'Your plan keeps 30 photos of each country on each map and a print-quality copy of each photo (good up to A4).',
+    ]);
   });
 
   it('has no renewal line for an ended subscription', () => {
@@ -185,7 +197,7 @@ describe('PlanSummary: a free trial', () => {
     }
   });
 
-  // A special offer the subscription took (JOBS.md job 22)
+  // A special offer the subscription took (HISTORY.md job 22)
   it('a special offer taken is the price paid, and says so', () => {
     const lines = textOf({ plan: 'PREMIUM', source: 'STRIPE', status: 'active', interval: 'YEAR', renewsAt: '2027-12-05', dealKept: { percentOff: 25, since: '2027-03-12T09:00:00.000Z' } });
     expect(lines[1]).toBe('Paid yearly, £47.99 a year');

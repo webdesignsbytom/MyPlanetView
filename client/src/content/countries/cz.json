@@ -1,8 +1,8 @@
 {
   "code": "CZ",
   "slug": "czechia",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-26",
   "stamp": ["Dobrý den", "Česko"],
   "summary": "Prague's spires and bridges, castle towns, grand old spas and a beer culture like no other.",
   "overview": [
@@ -30,7 +30,7 @@
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Cold, around 0–3°C by day in Prague and below freezing at night, with snow in the mountains for skiing. Christmas markets fill December; January and February are the quietest and cheapest months, and Prague looks its best under snow."
+        "text": "Cold, around 2–5°C by day in Prague and below freezing at night, with snow in the mountains for skiing. Christmas markets fill December; January and February are the quietest and cheapest months, and Prague looks its best under snow."
       }
     ],
     "weather": "Warm summers, cold winters and rain spread through the year, much of it in summer storms. The lowlands around Prague and in South Moravia are the warmest and driest; the mountains along the borders, such as the Krkonoše and the Šumava, are cooler, with snow from December to March.",
@@ -104,7 +104,7 @@
       "Look people in the eye when you clink glasses, and say \"na zdraví\" (cheers).",
       "Take your shoes off when you go into someone's home; you'll often be offered slippers.",
       "In Prague, a paper ticket must be stamped when you first board a tram or bus or enter the metro. Plain-clothes inspectors check, and fines are given on the spot.",
-      "Drivers may not drink any alcohol at all, headlights stay on day and night all year, and motorways need an electronic vignette, bought online before you drive on one.",
+      "Drivers may not drink any alcohol at all, headlights stay on day and night all year, and motorways need an electronic vignette, bought online or at a post office or petrol station before you drive on one.",
       "Large shops close by law on several public holidays, including Christmas Day and New Year's Day."
     ],
     "tipping": "Round up, or add about 10% in restaurants for good service. Tell the waiter the total you want to pay as you hand over the money, rather than leaving coins on the table. Check the bill first: some tourist places in Prague add a service charge, or charge for bread and extras you didn't order.",
@@ -137,13 +137,13 @@
     ],
     "phrases": {
       "language": "Czech",
-      "intro": "English is common in Prague and among younger people, less so in the countryside. The stress always falls on the first syllable. Č is \"ch\", š is \"sh\", ž is like the \"s\" in \"pleasure\", c is \"ts\", j is \"y\", and ř is a sound of its own, a rolled r and a \"zh\" at once.",
+      "intro": "English is common in Prague and among younger people, less so in the countryside. The stress always falls on the first syllable. Č is \"ch\", š is \"sh\", ž is like the \"s\" in \"pleasure\", c is \"ts\", j is \"y\", ň is \"ny\" as in \"canyon\", and ř is a sound of its own, a rolled r and a \"zh\" at once.",
       "items": [
         { "phrase": "Dobrý den", "say": "DOH-bree den", "meaning": "Hello; good day" },
         { "phrase": "Ahoj", "say": "AH-hoy", "meaning": "Hi; bye (informal)" },
         { "phrase": "Prosím", "say": "PROH-seem", "meaning": "Please; you're welcome; here you are" },
-        { "phrase": "Děkuji", "say": "DYEH-koo-yee", "meaning": "Thank you" },
-        { "phrase": "Promiňte", "say": "PROH-meen-teh", "meaning": "Excuse me; sorry" },
+        { "phrase": "Děkuji", "say": "DYEH-koo-yih", "meaning": "Thank you" },
+        { "phrase": "Promiňte", "say": "PROH-mihny-teh", "meaning": "Excuse me; sorry" },
         { "phrase": "Mluvíte anglicky?", "say": "MLOO-vee-teh AHN-glits-kee", "meaning": "Do you speak English?" },
         { "phrase": "Na zdraví!", "say": "NAH zdrah-vee", "meaning": "Cheers!" },
         { "phrase": "Zaplatím, prosím", "say": "ZAH-plah-teem PROH-seem", "meaning": "The bill, please (\"I'll pay\")" }

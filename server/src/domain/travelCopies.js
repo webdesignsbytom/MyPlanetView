@@ -4,7 +4,7 @@
 import { prisma } from '../prisma.js';
 
 // What a traveller can take: never a hidden photo or moment, never a video (its file is in
-// Cloudflare Stream, not R2: it stays on the family map)
+// Mux, not R2: it stays on the family map)
 const COPYABLE_PHOTO = { kind: 'PHOTO', hidden: false };
 
 // Choosing

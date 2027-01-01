@@ -37,20 +37,13 @@ A private travel map of the world. People mark the countries they've been to, ad
    ```
    The first time on a machine, run `npx playwright install chromium` in `client/`; pre-rendering and the e2e tests need it.
 
-   **Mock mode** (no server needed):
-   - `npm run dev:mock` runs the site with no API at all. You're signed in as a test user, and a demo couple's map, trips, photos and shares are answered in the browser (saved in localStorage). With `npm run dev`, add `?api=mock` to the site's address (remembered in that browser; `?api=real` goes back).
-   - The "Mock mode" tab on the left edge switches role (user, admin, developer), resets the demo data, and has **Use real API**. `?mockRole=ADMIN` works too.
-   - Open `/invite/demo-invite` to try accepting an invite.
-   - None of it is in production builds.
-
 ## Commands
 
 **client/**
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Vite dev server on :5173, against the real API unless you've chosen `?api=mock` |
-| `npm run dev:mock` | Always mock mode: signed in as a test user, the API answered in the browser from demo data |
+| `npm run dev` | Vite dev server on :5173, against the real API |
 | `npm run build` | Checks page meta and the house rules, builds, pre-renders the public pages, writes the sitemap and robots.txt, then runs the SEO check |
 | `npm run preview` | Serves `dist/` the way the host will |
 | `npm run lint` | ESLint |
@@ -68,7 +61,7 @@ A private travel map of the world. People mark the countries they've been to, ad
 | `npm run dev` | API with restart on change |
 | `npm start` | API without watching |
 | `npm test` | Vitest unit tests (no database) |
-| `npm run test:integration` | The API end to end against a real Postgres. Needs `DATABASE_URL` pointing at a migrated database whose name ends in `_test` (e.g. `DATABASE_URL=postgresql://…/projectworld_test npm run test:integration`); it refuses any other. Creates its own users and deletes only them. S3 and email are mocked. |
+| `npm run test:integration` | The API end to end against a real Postgres. Needs `DATABASE_URL` pointing at a migrated database whose name ends in `_test` (e.g. `DATABASE_URL=postgresql://…/myplanetview_test npm run test:integration`); it refuses any other. Creates its own users and deletes only them. S3 and email are mocked. |
 | `npm run env:check` | Compares `.env` against `.env.example`, by key name only |
 | `npm run media:cleanup` | Deletes uploads nothing uses |
 | `npm run db:reference` | Creates or updates the countries and landmarks without deleting anything (the way to load them on production) |
@@ -79,7 +72,7 @@ A private travel map of the world. People mark the countries they've been to, ad
 
 - **Storage: Cloudflare R2.**
   - Create two buckets for My Planet View: a public one (avatars, contact images) and a private one (travel photos, only ever served through signed URLs).
-  - Give the public bucket a custom domain (`r2.dev` addresses are rate-limited and meant for development). Set it as `STORAGE_PUBLIC_HOST` on the server and `VITE_MEDIA_CDN` on the client.
+  - Give the public bucket its custom domain, `media.myplanetview.me` (`r2.dev` addresses are rate-limited and meant for development). Set it as `STORAGE_PUBLIC_HOST` on the server and `VITE_MEDIA_CDN` on the client.
   - Browsers upload photos straight to the private bucket, so it needs CORS for the site's origin. Run `node ./src/services/s3/setPrivateBucketCors.js` from `server/` (it prints bucket details, so run it yourself).
 - **API → Vercel.**
   - Set the env vars from `server/.env.example`, with `NODE_ENV=production` and `IS_PRODUCTION_DATABASE=true`.

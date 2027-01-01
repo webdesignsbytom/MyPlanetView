@@ -64,7 +64,7 @@ function ScrapbookPrints({ mapId, sight, country = null, near, look = 'kraft', t
           {error}
         </p>
       ) : (
-        <ul className='scrap-print-list'>
+        <ul className='scrap-print-list' data-count={frames.length}>
           {frames.map((photo, i) => {
             const style = { '--tilt': `${TILTED.has(look) ? printTilt(id, i) : 0}deg` };
             const tape = tapes[i % Math.max(tapes.length, 1)] || { tone: 'mustard', pattern: 'plain' };

@@ -37,6 +37,7 @@ import {
 import { postcardShare } from '@/utils/sharing/shareLinks';
 import { photoItems } from '@/utils/postcards/postcardPhotoItems';
 import { trackKeepsakeMade } from '@/utils/analytics/siteActions';
+import { toDateOnly } from '@/utils/functions/dates';
 
 // The preview waits this long after the last key before it's drawn again
 const PREVIEW_DELAY_MS = 400;
@@ -147,7 +148,7 @@ function PostcardMakerDialog({ countryCode, placeName, photoFilters = null, onCl
       message: words.message.trim() || 'Your message goes here.',
       toName: words.toName.trim() || null,
       fromName: words.fromName.trim() || null,
-      sentAt: new Date().toISOString().slice(0, 10),
+      sentAt: toDateOnly(new Date()),
     }),
     [kind, countryCode, choice.landmark, picture, style, frontFont, messageFont, ownLines, words.message, words.toName, words.fromName],
   );

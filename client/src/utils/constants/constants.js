@@ -4,18 +4,22 @@ import { BRAND_RED, BRAND_GROUND, BRAND_GROUND_DARK } from './brandColours.js';
 // Site identity
 export const CompanyName = 'My Planet View';
 export const CompanyShortName = 'My Planet View'; // app name under a home-screen icon
-export const CompanyEmailAddress = 'hello@myplanetview.me'; // the domain isn't registered yet
+export const CompanyEmailAddress = 'hello@myplanetview.me';
 export const SITE_LANGUAGE = 'en-GB'; // <html lang>, og:locale, structured data
 
-// Who runs the site (legal pages, structured data)
-export const OperatorName = 'Byte Toast Studio';
-export const DirectorName = 'Tom Brockington';
+// Who runs the site (the legal pages): a sole trader, trading under the site's own name
+// (26 Dec 2026, the user: not a limited company, and Byte Toast Studio is only the
+// developer credit below). The real name is on the legal pages only; the About page
+// gives GUIDE_AUTHOR, the stage name, instead.
+export const OwnerName = 'Tom Brockington';
+export const OperatorName = `${OwnerName}, trading as ${CompanyName}`;
 export const LocationCity = 'Tavistock';
 export const LocationCountry = 'United Kingdom';
 export const LocationCountryCode = 'GB'; // ISO 3166 code
 
 // Who writes and checks the country guides (19 Dec 2026, the user's wish): named on each guide
-// and in its structured data, as the guides' author (SEO playbook C7)
+// and in its structured data, as the guides' author (SEO playbook C7); the About page says who
+// they are (GUIDE_AUTHOR_PAGE_URL in routes.js)
 export const GUIDE_AUTHOR = 'Tom Harrison';
 
 // Browser bar and installed-app colours (light mode)
@@ -45,6 +49,8 @@ export const ADDRESS_LINES = [OperatorName, AddressLine1, AddressLine2, AddressL
 export const FULL_BUSINESS_URL = 'https://myplanetview.me';
 export const SHORT_BUSINESS_URL = 'myplanetview.me';
 export const DISPLAY_BUSINESS_URL = 'myplanetview.me';
+// The API's own address (26 Dec 2026: on Vercel at api.<domain>), when a build has no VITE_API_URL
+export const API_URL = `https://api.${SHORT_BUSINESS_URL}`;
 
 // Cookie settings
 // Pop-up: 'banner' (analytics yes/no) | 'notice' (essential cookies only, no analytics) | 'modal' (must agree to enter)

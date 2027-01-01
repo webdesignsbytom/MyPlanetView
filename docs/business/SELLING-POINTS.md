@@ -84,7 +84,7 @@ Agreed 21 Dec 2026:
    *Links to the country guides and to the current month's "Where to go". Never give a number of guides: only the checked ones are published.*
 
 5. **The moments you only get once**
-   Tick off a lion on safari, the northern lights or crossing the equator from Life's One Shots: 80 animals, 32 of nature's wonders and 43 journeys. Add the big days too, a wedding, a new baby, a move abroad, each in its place on your map.
+   Tick off a lion on safari, the northern lights or crossing the equator from Life's One Shots: 129 animals, 50 of nature's wonders and 58 journeys. Add the big days too, a wedding, a new baby, a move abroad, each in its place on your map.
 
 6. **Collect the world as you go**
    Every country stamps your passport, and so does every landmark you visit: 1,366 of them, every World Heritage Site among them, many standing on the country maps as little 3D models. Your flights fill a page of airport stamps, and your stats count the countries, continents, days away and distance travelled.
@@ -192,7 +192,7 @@ These are strong too, roughly strongest first.
 ### 10. Things to collect
 
 - **Landmarks:** 1,366 of them, including all 1,273 UNESCO World Heritage Sites, each a passport stamp. Bronze, silver and gold medals for collecting a country's landmarks.
-- **Life's One Shots:** 155 things to see or do once in a life: 80 animals (the Big Five among them), 32 of nature's wonders and 43 journeys and feats.
+- **Life's One Shots:** 237 things to see or do once in a life: 129 animals (the Big Five among them), 50 of nature's wonders and 58 journeys and feats.
 - **Badges and goals,** each with a celebration.
 - **Counts:** the UN's 193 countries counted on their own, distance travelled ("you've been to the Moon and back"), and days away.
 - **The flight log:** reads a boarding pass's barcode and gives every airport a rubber stamp.
@@ -276,7 +276,7 @@ Checked up to 7 Dec 2026. Check again before quoting a rival in public.
 | Polarsteps | Records trips as you go, with GPS; printed travel books; about 20 million travellers; Plus is €8.99 a month or €29.99 a year | The whole life's map; couples and families; the passport, postcards and models. We don't compete on recording trips. |
 | been | A countries-visited counter; about $9.99 a year | Every place and its states; looks, keepsakes, sharing |
 | Visited | A countries map; sells cities as a paid add-on | Country maps and pins on every plan |
-| Globe | A map made for a link in your bio | A link-in-bio address is planned (`docs/JOBS.md`) |
+| Globe | A map made for a link in your bio | A link-in-bio address is planned (`docs/todo.md`) |
 | mapchart.net | A free site for colouring in maps; about 1.6 million visits a month (Semrush, Dec 2025) | None planned: a free colour-in page was dropped (10 Dec 2026, your choice) |
 
 ## What we never say

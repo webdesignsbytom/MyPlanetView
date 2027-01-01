@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { ALPHABET, findCountries, firstLetter, foldText, lettersIn, shownWords, suitsMonth, whenLabel } from '@/utils/countries/countryFinder';
+import { ALPHABET, findCountries, firstLetter, foldText, lettersIn, shownWords, suitsMonth, toFindWords, whenLabel } from '@/utils/countries/countryFinder';
 
 // January best, February good, March avoid, the rest good
 const MONTHS = ['best', 'good', 'avoid', ...Array(9).fill('good')];
@@ -103,5 +103,8 @@ describe('words', () => {
     expect(shownWords(14, 226)).toBe('Showing 14 of 226 countries');
     expect(shownWords(1, 1)).toBe('Showing 1 country');
     expect(shownWords(0, 226)).toBe('No country matches');
+    // On /travel, before a filter lists any
+    expect(toFindWords(226)).toBe('226 countries to find');
+    expect(toFindWords(1)).toBe('1 country to find');
   });
 });

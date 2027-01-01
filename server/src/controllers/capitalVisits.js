@@ -1,5 +1,5 @@
 // The capital cities checklist (docs/API.md "Capital cities"; 10 Dec 2026, the user's idea,
-// docs/JOBS.md job 19): an editor ticks a capital "been here", which marks its place visited,
+// docs/history/HISTORY.md job 19): an editor ticks a capital "been here", which marks its place visited,
 // as a landmark's tick does. Everyone who can see the map sees the ticks (its reply's
 // `tickedCapitalKeys`); only editors get the photos' suggestions.
 import { DOMAINS, EVENT_MESSAGES, sendDataResponse } from '../utils/responses/responses.js';

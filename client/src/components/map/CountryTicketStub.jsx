@@ -9,7 +9,7 @@ import { useAtlasLook } from '@/components/site/siteLook';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
 // Utils
 import { countsAsVisited } from '@/utils/map/visitStatus';
-import { countryPagePath } from '@/utils/constants/routes';
+import { countryPagePath } from '@/utils/countries/countryPages';
 import { countryOf } from '@/utils/map/ukNations';
 import { formatDay } from '@/utils/functions/dates';
 
@@ -20,7 +20,7 @@ import { formatDay } from '@/utils/functions/dates';
 // when they first went (hidden from screen readers: they repeat the ticket's own line).
 // With the controls the poster shrinks on a short window so they still fit under it, and
 // the top part scrolls should it still not fit, so they're never cut off. At the
-// bottom, a link to the country's guide, `/countries/<slug>` (a UK nation's is the UK's),
+// bottom, a link to the country's guide, `/travel/<continent>/<slug>` (a UK nation's is the UK's),
 // on every ticket: the guides are being written, and a guide not in this build yet opens
 // the site's "not found" page (the guides use the country list's slugs). A tap on the
 // poster shows it full screen (CountryTicketPoster). `tag`, straight under the poster: a

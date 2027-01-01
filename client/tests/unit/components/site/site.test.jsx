@@ -5,6 +5,7 @@ import SiteHeader from '@/components/site/SiteHeader';
 import SitePage from '@/components/site/SitePage';
 import { useAtlasDocument, useAtlasLook } from '@/components/site/siteLook';
 import { ABOUT_PAGE_URL, ADMIN_OFFERS_PAGE_URL, ADMIN_PAGE_URL, HOME_PAGE_URL, LOGIN_PAGE_URL } from '@/utils/constants/routes';
+import { BOOK_OPEN_ICON, IMAGE_ICON } from '@/utils/data/svgIcons';
 import { renderPage, signedIn } from '../../pages/renderPage';
 
 // The atlas look's page pieces (3 Dec 2026): the site's top bar (the home page's, which
@@ -107,6 +108,15 @@ describe('SiteHeader’s stamp and menu', () => {
     expect(logout.querySelector('.nav-arrow')).toBeNull();
   });
 
+  // 25 Dec 2026, the user's wish: the scrapbook's icon an open book, not the photo
+  it('gives the Scrapbook an open book for its icon, not a photo', () => {
+    renderPage(<SiteHeader />, { path: ABOUT_PAGE_URL, auth: signedIn() });
+    const icon = item('Scrapbook').querySelector('.nav-icon svg');
+    expect(icon.getAttribute('viewBox')).toBe(BOOK_OPEN_ICON.viewBox);
+    expect(icon.querySelector('path').getAttribute('d')).toBe(BOOK_OPEN_ICON.paths[0]);
+    expect(icon.querySelector('path').getAttribute('d')).not.toBe(IMAGE_ICON.paths[0]);
+  });
+
   // 20 Dec 2026, the user's wish: "i want the menu button like the selected button in the menu.
   // and i dont want it to say menu or close. i want a burger icon and a cross icon"
   it('opens the menu with a burger and shuts it with a cross, no words, named Menu', () => {
@@ -149,7 +159,7 @@ describe('SitePage', () => {
   });
 
   // 17 Dec 2026, the user's wish: one look for light mode (the cream paper, navy cards) and one
-  // for dark (the navy leather, cream cards), by the device's setting in the stylesheet, so a
+  // for dark (the navy, cream cards), by the device's setting in the stylesheet, so a
   // page has no ground of its own to choose; <html> is marked while one shows, for its dialogs
   it('has no ground of its own, and marks <html> as a site page while it’s open', () => {
     const { unmount } = renderPage(
@@ -204,6 +214,20 @@ describe('SitePage', () => {
     );
     expect(document.querySelector('main').className).toContain('max-w-6xl');
     expect(document.querySelector('footer[data-atlas-footer]')).toBeTruthy();
+  });
+
+  // 26 Dec 2026, the user's pick: the sign-in pages get one line, not the footer band
+  it('draws only the slim footer line, after the main, with the slim footer', () => {
+    renderPage(
+      <SitePage footer='slim'>
+        <p>Body</p>
+      </SitePage>,
+    );
+    const footers = document.querySelectorAll('footer');
+    expect(footers.length).toBe(1);
+    expect(footers[0].hasAttribute('data-slim-footer')).toBe(true);
+    expect(document.querySelector('footer[data-atlas-footer]')).toBeNull();
+    expect(document.querySelector('main').nextElementSibling).toBe(footers[0]);
   });
 
   it('tells what it holds that it’s in the atlas look, and marks <html> while it’s open', () => {

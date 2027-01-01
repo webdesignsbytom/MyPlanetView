@@ -71,6 +71,8 @@ export function specialAccountProblem(account) {
   }
   const membership = membershipProblem(account.membership);
   if (membership) return `${account.email}: ${membership}`;
+  // `maps` left out: just the account, with the one map every sign-up gets, left to set up
+  if (account.maps === undefined) return null;
   if (!Array.isArray(account.maps) || !account.maps.length) return `${account.email} needs at least one map`;
   for (const map of account.maps) {
     if (!isText(map?.name)) return `${account.email}: every map needs a name`;

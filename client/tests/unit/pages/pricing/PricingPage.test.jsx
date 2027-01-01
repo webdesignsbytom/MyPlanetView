@@ -65,7 +65,7 @@ describe('PricingPage', () => {
 
   it('is indexed, with the pricing structured data', async () => {
     renderPage(<PricingPage />, { path: PRICING_PAGE_URL });
-    await waitFor(() => expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow'));
+    await waitFor(() => expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow,max-image-preview:large'));
     expect(document.querySelectorAll('script[type="application/ld+json"]').length).toBeGreaterThan(0);
   });
 });

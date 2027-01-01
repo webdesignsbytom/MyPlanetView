@@ -38,12 +38,13 @@ import { POSTCARD_DEFAULT_FRONT_FONT, POSTCARD_DEFAULT_MESSAGE_FONT } from '../.
 import { generateShareCode } from '../../src/utils/shareCodes.js';
 import { isUkNation, ukNationAt, UK } from '../../src/utils/ukNations.js';
 import { day } from './travel.js';
+import { DAY_MS, HOUR_MS, MINUTE_MS } from '../../src/utils/time.js';
+import { toDateOnly } from '../../src/utils/dates.js';
 
 const MEDIA_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../assets/media');
 /** The repo's pictures: the postcards' photos and the landmark list's. */
 export const MEDIA_PICTURE_DIRS = { postcard: path.join(MEDIA_DIR, 'postcardPhotos'), landmark: path.join(MEDIA_DIR, 'landmarkPhotos') };
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const UPLOAD_AT_ONCE = 8;
 const ROWS_AT_ONCE = 500;
 const CONTENT_TYPE = 'image/webp';
@@ -88,6 +89,8 @@ export async function thumbnailOf(picture) {
 // its photo in the landmark list), and that same picture made small for the thumbnail
 // (thumbnailOf); a photo of people, its own two (`dirs.people`: <name>-thumb.webp and
 // <name>-display.webp, made by images/src/tools/showcase-photos.mjs). Read once each.
+// A landmark with its own place picture (`dirs.places`, the showcase's: <slug>-thumb.webp and
+// <slug>-display.webp, made by the same tool; 26 Dec 2026) has that in place of its Commons one.
 // The thumbnail was the landmark list's photo until 21 Dec 2026 (the user's report: photos
 // "keep seeming to try to resize after loading … blurry or cropped or load a smaller version
 // over the top"): a different crop and shape from the postcard photo, so the viewers showed
@@ -95,6 +98,7 @@ export async function thumbnailOf(picture) {
 export async function picturesFinder(dirs) {
   const landmarkFiles = await fs.readdir(dirs.landmark);
   const postcardFiles = new Set(await fs.readdir(dirs.postcard));
+  const placeFiles = new Set(dirs.places ? await fs.readdir(dirs.places).catch(() => []) : []);
   const cache = new Map();
   const read = async (file) => {
     const body = await fs.readFile(file);
@@ -110,6 +114,10 @@ export async function picturesFinder(dirs) {
     if (!cache.has(slug)) {
       if (isPeoplePicture(slug)) {
         cache.set(slug, await people(slug.slice(PEOPLE.length)));
+        return cache.get(slug);
+      }
+      if (placeFiles.has(`${slug}-display.webp`) && placeFiles.has(`${slug}-thumb.webp`)) {
+        cache.set(slug, { thumb: await read(path.join(dirs.places, `${slug}-thumb.webp`)), display: await read(path.join(dirs.places, `${slug}-display.webp`)) });
         return cache.get(slug);
       }
       const listed = landmarkFiles
@@ -206,7 +214,7 @@ export function plannedHistoryPhotos({ trips, loose = [], seed = 1988 }) {
       const n = seen.get(photo.day) ?? 0;
       seen.set(photo.day, n + 1);
       const minutes = 8 * 60 + Math.round(((n + random()) / byDay.get(photo.day)) * 11 * 60);
-      return { ...photo, trip: trip.key, takenAt: new Date(photo.day + minutes * 60 * 1000) };
+      return { ...photo, trip: trip.key, takenAt: new Date(photo.day + minutes * MINUTE_MS) };
     });
     taken.sort((a, b) => a.takenAt - b.takenAt);
     if (trip.hidden) {
@@ -214,16 +222,16 @@ export function plannedHistoryPhotos({ trips, loose = [], seed = 1988 }) {
       if (last) last.hidden = true;
     }
     // Uploaded the day after the trip ended, in the order taken (the active trip's as it goes)
-    const uploaded = trip.status === 'ACTIVE' ? null : day(trip.endDate).getTime() + DAY_MS + 18 * 60 * 60 * 1000;
+    const uploaded = trip.status === 'ACTIVE' ? null : day(trip.endDate).getTime() + DAY_MS + 18 * HOUR_MS;
     taken.forEach((photo, i) => {
-      photo.uploadAt = new Date((uploaded ?? photo.takenAt.getTime() + 60 * 60 * 1000) + i * 1000);
+      photo.uploadAt = new Date((uploaded ?? photo.takenAt.getTime() + HOUR_MS) + i * 1000);
     });
     photos.push(...taken);
   }
   for (const set of loose) {
     const days = daysBetween(set.on, set.on);
     for (let i = 0; i < set.count; i += 1) {
-      const takenAt = new Date(days[0] + Math.floor(i / 3) * DAY_MS + (10 * 60 + i * 47 + Math.round(random() * 30)) * 60 * 1000);
+      const takenAt = new Date(days[0] + Math.floor(i / 3) * DAY_MS + (10 * 60 + i * 47 + Math.round(random() * 30)) * MINUTE_MS);
       const slug = set.landmark ?? set.look;
       photos.push({
         landmark: set.landmark ?? null,
@@ -315,12 +323,30 @@ const stringRow = (mapId, kind, [a, b], createdById) => {
 };
 
 /**
+ * The planned photos whose picture `keepPicture` keeps (the showcase's demo map, 26 Dec 2026),
+ * and a tick "been here" for each landmark the rest leave with no photo, on the day its first
+ * was taken, so the passport keeps it. -> `{ photos, ticks }`
+ */
+export function keptHistoryPhotos(planned, keepPicture) {
+  const photos = planned.filter((p) => keepPicture(p.slug));
+  const keptAt = new Set(photos.map((p) => p.landmark).filter(Boolean));
+  const ticks = new Map();
+  for (const p of planned) {
+    if (p.landmark && !keptAt.has(p.landmark) && !ticks.has(p.landmark)) ticks.set(p.landmark, { landmark: p.landmark, on: p.takenAt.toISOString().slice(0, 10) });
+  }
+  return { photos, ticks: [...ticks.values()] };
+}
+
+/**
  * Makes `history` into rows on the map `mapId`, by `userId`. `travellerIds` maps the history's
  * people (keys) to the map's travellers, the first the map's own person; trips, moments and
  * One Shots without `who` have them all. `pictureDirs` is where the pictures are (`people` for
- * the showcase's photos of people). `seeds` keep every run the same. `label` names the history
- * in the messages. -> counts of what was made (`photos: 0` when the photos were skipped), and
- * `made`: the photos, each with its `id`, in the order taken.
+ * the showcase's photos of people, `places` for its own pictures of landmarks). `keepPicture`,
+ * when given, keeps only the photos whose picture it says yes to (keptHistoryPhotos). `seeds`
+ * keep every run the same. `label` names the history in the messages. `bestCopy` is the photos' best
+ * copy: ORIGINAL, or PRINT on an Economy map (which keeps no original). -> counts of what was
+ * made (`photos: 0` when the photos were skipped), and `made`: the photos, each with its `id`,
+ * in the order taken, and `gameLandmarks`: the guess game's rounds, those of its landmarks with a photo.
  */
 export async function seedTravelHistory({
   history,
@@ -329,8 +355,10 @@ export async function seedTravelHistory({
   travellerIds,
   splitUk = false,
   pictureDirs = MEDIA_PICTURE_DIRS,
+  keepPicture = null,
   seeds = { photos: 1988, positions: 312 },
   label = 'the history',
+  bestCopy = 'ORIGINAL',
 }) {
   const random = seededRandom(seeds.positions);
   const everyone = Object.values(travellerIds);
@@ -338,7 +366,8 @@ export async function seedTravelHistory({
   const trips = history.trips;
 
   // Every landmark the history names, read once
-  const photos = plannedHistoryPhotos({ trips, loose: history.loosePhotos, seed: seeds.photos });
+  const planned = plannedHistoryPhotos({ trips, loose: history.loosePhotos, seed: seeds.photos });
+  const { photos, ticks: leftOutTicks } = keepPicture ? keptHistoryPhotos(planned, keepPicture) : { photos: planned, ticks: [] };
   const slugs = historyLandmarkSlugs(history, photos);
   const landmarkRows = await prisma.landmark.findMany({ select: { id: true, slug: true, name: true, latitude: true, longitude: true, matchRadiusM: true, countryCode: true } });
   const landmarks = new Map(landmarkRows.map((row) => [row.slug, row]));
@@ -391,7 +420,7 @@ export async function seedTravelHistory({
   for (const trip of trips.filter((t) => t.status === 'COMPLETED')) {
     for (const stop of trip.stops) markVisit(stop.countryCode, stop.arriveOn ?? trip.startDate, 'TRIP');
   }
-  for (const photo of photos) markVisit(photo.countryCode, photo.takenAt.toISOString().slice(0, 10), 'PHOTO');
+  for (const photo of photos) markVisit(photo.countryCode, toDateOnly(photo.takenAt), 'PHOTO');
   for (const visit of history.visits ?? []) {
     visits.set(visit.countryCode, {
       countryCode: visit.countryCode,
@@ -423,10 +452,12 @@ export async function seedTravelHistory({
   );
   await prisma.flight.createMany({ data: flights });
 
-  // Landmarks ticked "been here": the trips' ticked stops and the rest
+  // Landmarks ticked "been here": the trips' ticked stops, the rest, and those whose photos
+  // were left out
   const ticks = [
     ...trips.flatMap((trip) => trip.stops.filter((s) => s.tick).map((s) => ({ landmark: s.landmark, on: s.arriveOn }))),
     ...(history.ticks ?? []),
+    ...leftOutTicks,
   ];
   await prisma.landmarkVisit.createMany({
     data: ticks.map((t) => ({ mapId, landmarkId: landmarkId(t.landmark), createdById: userId, createdAt: new Date(`${t.on}T12:00:00.000Z`) })),
@@ -474,7 +505,7 @@ export async function seedTravelHistory({
   // The photos
   let made = [];
   if (process.env.STORAGE_PRIVATE_BUCKET) {
-    made = await seedPhotos({ mapId, userId, photos, landmarks, tripIds, pictureDirs, random, splitUk, photoTags: history.photoTags, label });
+    made = await seedPhotos({ mapId, userId, photos, landmarks, tripIds, pictureDirs, random, splitUk, photoTags: history.photoTags, label, bestCopy });
   } else {
     console.log(`⏭️  ${label}: the photos skipped, as STORAGE_PRIVATE_BUCKET isn’t set, so there is nowhere to put them`);
   }
@@ -593,6 +624,7 @@ export async function seedTravelHistory({
   let shows = 0;
   let games = 0;
   let gameId = null;
+  let gameLandmarks = [];
   if (made.length) {
     const visible = made.filter((p) => !p.hidden);
     for (const show of history.shows ?? []) {
@@ -605,7 +637,12 @@ export async function seedTravelHistory({
       shows += 1;
     }
     const game = history.guessGame;
-    const gamePhotos = (game?.landmarks ?? []).map((slug) => visible.find((p) => p.landmark === slug)?.id).filter(Boolean);
+    // Its rounds: the landmarks with a photo to show (a map keeping only some pictures may lack
+    // one), its fill-ins taking the place of those that do, as far as they go
+    const shown = (slug) => visible.some((p) => p.landmark === slug);
+    gameLandmarks = (game?.landmarks ?? []).filter(shown);
+    for (const slug of game?.fillIns ?? []) if (gameLandmarks.length < game.landmarks.length && shown(slug) && !gameLandmarks.includes(slug)) gameLandmarks.push(slug);
+    const gamePhotos = gameLandmarks.map((slug) => visible.find((p) => p.landmark === slug).id);
     if (gamePhotos.length >= 3) {
       const created = await prisma.guessGame.create({ data: { mapId, code: game.code ?? generateShareCode(), title: game.title, photoIds: gamePhotos, createdById: userId }, select: { id: true } });
       gameId = created.id;
@@ -644,13 +681,14 @@ export async function seedTravelHistory({
     games,
     covers,
     gameId,
+    gameLandmarks,
     tripIds,
     made,
   };
 }
 
 // The photos' files and rows. -> the photos made, each with its `id`, in the order taken
-async function seedPhotos({ mapId, userId, photos, landmarks, tripIds, pictureDirs, random, splitUk, photoTags, label }) {
+async function seedPhotos({ mapId, userId, photos, landmarks, tripIds, pictureDirs, random, splitUk, photoTags, label, bestCopy = 'ORIGINAL' }) {
   const pictures = await picturesFinder(pictureDirs);
   const candidates = [...landmarks.values()];
   const now = Date.now();
@@ -671,7 +709,7 @@ async function seedPhotos({ mapId, userId, photos, landmarks, tripIds, pictureDi
   const variants = [];
   await inBatches(made, UPLOAD_AT_ONCE, async (photo) => {
     const { thumb, display } = await pictures(photo.slug);
-    const files = { THUMB: thumb, DISPLAY: display, ORIGINAL: display };
+    const files = { THUMB: thumb, DISPLAY: display, [bestCopy]: display };
     for (const [size, file] of Object.entries(files)) {
       const key = buildPhotoKey({ mapId, photoId: photo.id, size, contentType: CONTENT_TYPE });
       await putPrivateObject({ key, body: file.body, contentType: CONTENT_TYPE });
@@ -725,6 +763,6 @@ async function seedPhotos({ mapId, userId, photos, landmarks, tripIds, pictureDi
   });
   await createManyInChunks(prisma.photoLandmark, matches);
 
-  console.log(`✅ ${label}: ${made.length} photos (THUMB, DISPLAY, ORIGINAL; files in the private bucket under ${PHOTO_PREFIX}${mapId}/)`);
+  console.log(`✅ ${label}: ${made.length} photos (THUMB, DISPLAY, ${bestCopy}; files in the private bucket under ${PHOTO_PREFIX}${mapId}/)`);
   return made;
 }

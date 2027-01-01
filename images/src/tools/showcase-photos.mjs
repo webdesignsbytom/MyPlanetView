@@ -4,10 +4,13 @@
 // (server/prisma/seed/showcase.js). The pictures stay outside the repo (the repo is public and
 // their rights aren't sorted yet): in the user's Design Files, `showcase-photos/`, with
 //   people/<name>.jpg        photos from travels (the seed's data names them `people/<name>`)
+//   places/<slug>.jpg        the demo map's own pictures of landmarks, by the landmark's slug,
+//                            each public domain or CC0 (26 Dec 2026: in place of the Commons
+//                            pictures that need a credit; the seed's SHOWCASE_PLACE_PICTURES)
 //   passport/<name>.jpg|png  passport photos: hannah, ben, joel, claire (optional)
 // From the repo root (reads no env file):
 //   node images/src/tools/showcase-photos.mjs "<showcase-photos folder>"
-// It writes, beside them, people/web/<name>-thumb.webp (400 wide), <name>-display.webp (its
+// It writes, beside them, people/web/ and places/web/ <name>-thumb.webp (400 wide), <name>-display.webp (its
 // own width, at most 2,400: the seed keeps it as the display copy and the original, sharp on
 // a 2x screenshot) and passport/web/<name>.webp (900 × 1,200, cut to a passport photo's shape
 // round the face). A picture already made is made again only when its source is newer.
@@ -37,8 +40,9 @@ async function pictures(folder) {
   }
 }
 
-async function people(root) {
-  const folder = join(root, 'people');
+// The photos of people or the place pictures (`kind`: their folder's name)
+async function travelPhotos(root, kind) {
+  const folder = join(root, kind);
   const out = join(folder, 'web');
   await mkdir(out, { recursive: true });
   let made = 0;
@@ -76,9 +80,11 @@ async function passports(root) {
 async function main() {
   const root = process.argv[2];
   if (!root) throw new Error('Give the folder: node images/src/tools/showcase-photos.mjs "<showcase-photos folder>"');
-  const madePeople = await people(root);
+  const madePeople = await travelPhotos(root, 'people');
+  const madePlaces = await travelPhotos(root, 'places');
   const madePassports = await passports(root);
-  console.log(`Made ${madePeople} people photo${madePeople === 1 ? '' : 's'} and ${madePassports} passport photo${madePassports === 1 ? '' : 's'} (the rest were up to date)`);
+  const count = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
+  console.log(`Made ${count(madePeople, 'people photo')}, ${count(madePlaces, 'place picture')} and ${count(madePassports, 'passport photo')} (the rest were up to date)`);
 }
 
 main().catch((err) => {

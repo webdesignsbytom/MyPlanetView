@@ -3,8 +3,7 @@
 //
 // LOADED since 16 Nov 2026 (with the passport): prisma/seed/landmarks.js `landmarkRows()`
 // joins it to landmarks.js for the seed and `npm run db:reference`, setting
-// `Landmark.isUnesco`; the client's mock copy is made by
-// client/scripts/generate-mock-landmarks.mjs.
+// `Landmark.isUnesco`.
 //
 // SOURCE: Wikidata (CC0), queried on 16 Nov 2026 at query.wikidata.org: items with a World
 // Heritage Site ID (P757) or heritage designation (P1435) World Heritage Site (Q9259), with

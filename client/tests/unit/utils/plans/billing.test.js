@@ -36,7 +36,7 @@ describe('hasSubscription', () => {
 describe('prices', () => {
   it('words a price and its interval', () => {
     expect(priceText(499, 'MONTH', 'GBP')).toBe('£4.99 a month');
-    expect(priceText(4900, 'YEAR', 'GBP')).toBe('£49 a year');
+    expect(priceText(4900, 'YEAR', 'GBP')).toBe('£49.00 a year');
     expect(priceText(399, undefined, 'GBP')).toBe('£3.99');
     expect(priceText(1049, 'MONTH', 'CAD')).toBe('C$10.49 a month');
     expect(REFUND_DAYS).toBe(14);
@@ -61,9 +61,9 @@ describe('prices', () => {
   it('takes the server’s prices when it sent them, else the constants', () => {
     expect(planPrice(null, 'REGULAR', 'MONTH')).toBe(599);
     expect(planPrice({ prices: { plans: { REGULAR: { MONTH: 550 } } } }, 'REGULAR', 'MONTH')).toBe(550);
-    expect(extraMapPrice({ plan: 'PREMIUM' }, 'YEAR')).toBe(5900);
+    expect(extraMapPrice({ plan: 'PREMIUM' }, 'YEAR')).toBe(3900);
     expect(extraMapPrice({ plan: 'PREMIUM', prices: { extraMap: { PREMIUM: { YEAR: 6000 } } } }, 'YEAR')).toBe(6000);
-    expect(extraMapPrice(null, 'MONTH')).toBe(399);
+    expect(extraMapPrice(null, 'MONTH')).toBe(299);
   });
 
   // 15 Dec 2026, the user: a plan's year four months free; an extra map's still about two
@@ -72,7 +72,7 @@ describe('prices', () => {
     expect(monthsFreeWords({ MONTH: 799, YEAR: 6399 })).toBe('about four months free');
     expect(monthsFreeWords({ MONTH: 449, YEAR: 3599 })).toBe('about four months free');
     expect(monthsFreeWords({ MONTH: 399, YEAR: 3900 })).toBe('about two months free');
-    expect(monthsFreeWords({ MONTH: 599, YEAR: 5900 })).toBe('about two months free');
+    expect(monthsFreeWords({ MONTH: 299, YEAR: 2900 })).toBe('about two months free');
     expect(monthsFreeWords({ MONTH: 1000, YEAR: 11000 })).toBe('about one month free');
     expect(monthsFreeWords({ MONTH: 1000, YEAR: 11800 })).toBeNull();
     expect(monthsFreeWords({ MONTH: 0, YEAR: 0 })).toBeNull();
@@ -88,8 +88,8 @@ describe('prices', () => {
   });
 
   it('says what an extra map costs on the account’s plan', () => {
-    expect(extraMapSentence({ plan: 'FREE' })).toBe('An extra map is £3.99 a month or £39 a year.');
-    expect(extraMapSentence({ plan: 'PREMIUM' })).toBe('An extra map is £5.99 a month or £59 a year.');
+    expect(extraMapSentence({ plan: 'FREE' })).toBe('An extra map is £2.99 a month or £29.00 a year.');
+    expect(extraMapSentence({ plan: 'PREMIUM' })).toBe('An extra map is £3.99 a month or £39.00 a year.');
   });
 
   it('takes the new billing from an answer, else null', () => {

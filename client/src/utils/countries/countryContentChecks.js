@@ -3,10 +3,10 @@
 // pages' code never carries the country list.
 import { COUNTRY_BY_CODE } from '../map/countries.js';
 import { CONTENT_STATUSES, FACT_FIELDS, RATINGS } from './countryContent.js';
+import { isDay } from '../functions/dates.js';
 
 const isText = (value) => typeof value === 'string' && value.trim().length > 0;
-const isDay = (value) =>
-  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+
 const isMonthNumbers = (value) =>
   Array.isArray(value) && value.length > 0 && value.every((n) => Number.isInteger(n) && n >= 1 && n <= 12);
 const isRatings = (value) => Array.isArray(value) && value.length === 12 && value.every((r) => RATINGS.includes(r));
@@ -82,7 +82,7 @@ export function countryContentProblems(content) {
   listProblems('culture.phrases.items', culture.phrases?.items, (item, where) => {
     need(isText(item?.phrase) && isText(item?.meaning), `${where}: needs phrase and meaning`);
     need(item?.say === undefined || isText(item.say), `${where}: say must be text`);
-  }, problems);
+  }, problems, { min: 0 });
 
   const facts = content.facts || {};
   need(/^Q\d+$/.test(String(facts.wikidata || '')), 'facts.wikidata: the country\'s Wikidata item (Q…)');

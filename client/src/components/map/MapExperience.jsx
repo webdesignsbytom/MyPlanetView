@@ -167,7 +167,7 @@ const warmCountryPanel = () => CountryPanel.preload().catch(() => {});
 // 2026, the user's wish: "Play my world" played over the open photo album). A country's
 // slideshow plays over its ticket, leaving it there for when it closes.
 // `photo` is the open photo as its list had it (shown at once, before its own reply) and
-// `photoList` the list it came from ({ filters } or { photos }), for stepping through it.
+// `photoList` the list it came from ({ filters } or { photos }, with its gallery's `adverts`), for stepping through it.
 // countryMap: a country opened on its own (its code), in the world map's place; pin: the pin
 // panel's pin there ({ id }, or { draft } for a new one)
 const initialUi = {
@@ -485,7 +485,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // to the photo album (its "My photos", 16 Dec 2026), and the email about a map deleted opens
   // Your maps (`/map?open=maps`, its "Recently deleted"; 14 Dec 2026): the panel opens once the
   // loading screen lifts, once (the address loses its `?open`). A friends challenge's "Add a photo
-  // of these" (docs/JOBS.md job 23) opens a place's ticket (`openPanel: 'country'`, its `code`,
+  // of these" (docs/history/HISTORY.md job 23) opens a place's ticket (`openPanel: 'country'`, its `code`,
   // and a landmark's card with `landmarkId`) or Life's One Shots at an item (`itemKey`)
   const location = useLocation();
   const [openLandmarkId, setOpenLandmarkId] = useState(null);
@@ -1480,7 +1480,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               forgetLastMap(map.id);
               navigate(MAP_PAGE_URL, { replace: true });
             }}
-            onUpgradePay={isOwner && !mustVerify ? () => setPayingForMap('upgrade') : null}
+            // Paying needs no verified address (26 Dec 2026, the user's decision)
+            onUpgradePay={isOwner ? () => setPayingForMap('upgrade') : null}
             // The tips, any time (the toolbar's own stamp until 24 Nov 2026, the user's wish)
             onShowTips={() => handleToggle('tips')}
             // The keyboard shortcuts' list, over Settings (13 Dec 2026)
@@ -1597,11 +1598,12 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
           />
         );
       case 'bucket':
-        // The map's bucket list (docs/API.md "Bucket list"; 10 Dec 2026): never through a share link
+        // The map's bucket list (docs/API.md "Bucket list"; 10 Dec 2026): never through a share
+        // link. Its owner alone changes it (1 Jan 2027, the user's decision): everyone else reads it
         return shareCode ? null : (
           <BucketListPanel
             mapId={map.id}
-            canEdit={canEdit}
+            canEdit={canEdit && isOwner}
             locked={locked}
             travellers={map.travellers}
             trips={ownTrips}
@@ -1654,6 +1656,8 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             showMapId={canEdit ? map.id : null}
             // The album's trip folders are named from the map's own trips (15 Dec 2026)
             trips={ownTrips}
+            // Our adverts among its photos, as in the country galleries (docs/adverts/PLACEMENTS.md)
+            adverts={adEvery ? { every: adEvery, slotKey: `map:${map.id}:album`, mapId: map.id } : null}
             onClose={close}
           />
         );
@@ -1666,6 +1670,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
             visit={visitFor(ui.selectedCode)}
             visitOf={visitFor}
             canEdit={canChange}
+            canEditTicks={isOwner}
             locked={locked}
             onSetVisit={setVisit}
             onVisitMarked={visitMarked}
@@ -1959,7 +1964,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               graceUntil={map.graceUntil}
               isOwner={isOwner}
               // Paying needs a verified address (the verify banner above says so)
-              onPay={isOwner && !mustVerify ? () => setPayingForMap('locked') : null}
+              onPay={isOwner ? () => setPayingForMap('locked') : null}
             />
           ) : null}
           {/* Someone asks for copies of their travels from this map (docs/API.md, "Travel copies") */}
@@ -1977,10 +1982,10 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               {/* A free trial running, on the maps the viewer owns: days left, and keeping it
                   (docs/API.md "Free trials"; 7 Dec 2026) */}
               {isOwner && signedIn ? <TrialTag key='trial' /> : null}
-              {/* A special offer the account was sent, while it runs (JOBS.md job 22) */}
+              {/* A special offer the account was sent, while it runs (HISTORY.md job 22) */}
               {isOwner && signedIn ? <DealTag key='deal' /> : null}
               {/* A friends challenge with news since the viewer last looked: their place, new
-                  results (docs/JOBS.md job 23) */}
+                  results (docs/history/HISTORY.md job 23) */}
               {signedIn ? <ChallengeNewsTag key='challenge' /> : null}
               {/* The day after a trip ends, for two weeks: "Welcome home", share it (23 Nov
                   2026, the user's wish: word of mouth). Its editors only; the map's link for
@@ -2126,13 +2131,14 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
         ) : null}
         {/* One column as wide as the room between the screen's sides (beside the toolbar), so a
             panel asking for more (Settings' 68rem on a smaller screen) is held to it rather than
-            running off the screen: 19 Dec 2026 */}
+            running off the screen: 19 Dec 2026. On a phone the country's panel and the photo album
+            fill the screen (the album: 29 Dec 2026, the user's wish), the rest have room round them */}
         {panel ? (
           <SlideAway
             measure='[data-map-panel]'
             data-map-panels=''
             className={`pointer-events-none absolute z-30 grid grid-rows-[minmax(0,1fr)] nophone:inset-x-24 nophone:z-10 nophone:grid-cols-[minmax(0,1fr)] nophone:place-items-center ${
-              ui.panel === 'country' ? 'inset-0' : 'inset-3'
+              ui.panel === 'country' || ui.panel === 'photos' ? 'inset-0' : 'inset-3'
             } ${ROOMY_PANELS.has(ui.panel) ? 'nophone:inset-y-9' : 'nophone:inset-y-18'}`}
           >
             {/* A panel whose code failed to arrive says so; the next panel tries afresh */}
@@ -2266,6 +2272,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               map={map}
               design={design}
               year={recapYear}
+              adEvery={adEvery}
               // "Share my map's link": the year closed, the map's own sharing dialog open
               onShareLink={
                 canShare
@@ -2287,6 +2294,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
               map={map}
               design={design}
               lookBack={lookBackOpen}
+              adEvery={adEvery}
               onShareLink={
                 canShare
                   ? () => {

@@ -23,14 +23,18 @@ describe('PUBLIC_STATIC_ROUTES', () => {
 });
 
 describe('MOVED_PAGES', () => {
-  it('sends the daily landmark’s old address on to its new one', () => {
-    expect(routes.MOVED_PAGES).toEqual([{ from: '/daily', to: '/daily-landmark-game' }]);
+  it('sends the daily landmark’s and the guides’ index’s old addresses on to their new ones', () => {
+    expect(routes.MOVED_PAGES).toEqual([
+      { from: '/daily', to: '/daily-landmark-game' },
+      { from: '/countries', to: '/travel' },
+    ]);
     expect(routes.DAILY_LANDMARK_PAGE_URL).toBe('/daily-landmark-game');
   });
 
   it('moves only to an indexed page, never from one', () => {
     for (const { from, to } of routes.MOVED_PAGES) {
-      expect(PUBLIC_STATIC_ROUTES, to).toContain(to);
+      // The guides' index is built from their content, not a static route
+      expect([...PUBLIC_STATIC_ROUTES, routes.TRAVEL_PAGE_URL], to).toContain(to);
       expect(PUBLIC_STATIC_ROUTES, from).not.toContain(from);
       expect(CLIENT_ONLY_ROUTE_PREFIXES.some((prefix) => startsUnder(from, prefix)), from).toBe(false);
     }
@@ -65,7 +69,7 @@ describe('CLIENT_ONLY_ROUTE_PREFIXES', () => {
     expect([...CLIENT_ONLY_ROUTE_PREFIXES].sort()).toEqual(
       [
         '/admin', '/account', '/login', '/sign-up', '/forgot-password', '/verify-email-address', '/reset-password',
-        '/down-for-maintenance', '/map', '/maps', '/passport', '/trips', '/welcome', '/shared', '/invite', '/challenges', '/gifts',
+        '/down-for-maintenance', '/map', '/maps', '/passport', '/trips', '/welcome', '/shared', '/invite', '/sent-trip', '/challenges', '/gifts',
         '/gift', '/import', '/scan', '/unsubscribe', '/compare', '/embed', '/guess', '/show', '/postcard', '/travel-showdown',
         '/bucket-list', '/scrapbook', '/shop', '/credits',
       ].sort(),
@@ -88,7 +92,7 @@ describe('CLIENT_ONLY_ROUTE_PREFIXES', () => {
 describe('the analytics lists', () => {
   it('pauses analytics on the pages whose address holds a secret', () => {
     expect([...ANALYTICS_EXCLUDED_PREFIXES].sort()).toEqual(
-      ['/shared', '/embed', '/guess', '/show', '/postcard', '/challenges/join', '/travel-showdown/join', '/gift', '/unsubscribe', '/invite', '/reset-password', '/verify-email-address'].sort(),
+      ['/shared', '/embed', '/guess', '/show', '/postcard', '/challenges/join', '/travel-showdown/join', '/gift', '/unsubscribe', '/invite', '/sent-trip', '/reset-password', '/verify-email-address'].sort(),
     );
   });
 
@@ -132,7 +136,10 @@ describe('the path helpers', () => {
     expect(routes.vsJoinPath('VS22-FRND')).toBe('/travel-showdown/join/VS22-FRND');
     expect(routes.giftPath('ABCD EFGH')).toBe('/gift/ABCD%20EFGH');
     expect(routes.comparePath('m&1')).toBe('/compare?a=m%261');
-    expect(routes.countryPagePath('spain')).toBe('/countries/spain');
+    expect(routes.continentPagePath('europe')).toBe('/travel/europe');
+    expect(routes.countryGuidePath('europe', 'spain')).toBe('/travel/europe/spain');
+    // A guide that is its continent: at the continent's own address
+    expect(routes.countryGuidePath('antarctica', 'antarctica')).toBe('/travel/antarctica');
     expect(routes.monthPagePath('june')).toBe('/where-to-go/june');
   });
 

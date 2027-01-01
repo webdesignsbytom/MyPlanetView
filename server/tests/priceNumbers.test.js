@@ -1,4 +1,4 @@
-// The price numbers' rules (docs/JOBS.md job 21): how a trial ended, a subscription's own
+// The price numbers' rules (docs/history/HISTORY.md job 21): how a trial ended, a subscription's own
 // record, and the overview's counts.
 import { describe, expect, it } from 'vitest';
 import {
@@ -46,21 +46,24 @@ describe('how a trial ended', () => {
 
 describe('a subscription’s own record', () => {
   it('starts with its plan, and is paid from the first time it’s active on a paid plan', () => {
-    expect(runAfterEvent(null, state({ status: 'trialing' }), { now: NOW })).toEqual({ plan: 'REGULAR', interval: 'MONTH', paidAt: null, endedAt: null });
-    expect(runAfterEvent(null, state(), { now: NOW })).toEqual({ plan: 'REGULAR', interval: 'MONTH', paidAt: NOW, endedAt: null });
+    expect(runAfterEvent(null, state({ status: 'trialing' }), { now: NOW })).toEqual({ plan: 'REGULAR', interval: 'MONTH', paidAt: null, chargedAt: null, endedAt: null });
+    expect(runAfterEvent(null, state(), { now: NOW })).toEqual({ plan: 'REGULAR', interval: 'MONTH', paidAt: NOW, chargedAt: NOW, endedAt: null });
     const paid = new Date('2026-11-01T00:00:00Z');
-    expect(runAfterEvent({ plan: 'REGULAR', interval: 'MONTH', paidAt: paid, endedAt: null }, state({ plan: 'PREMIUM', interval: 'YEAR' }), { now: NOW })).toEqual({
+    expect(runAfterEvent({ plan: 'REGULAR', interval: 'MONTH', paidAt: paid, chargedAt: paid, endedAt: null }, state({ plan: 'PREMIUM', interval: 'YEAR' }), { now: NOW })).toEqual({
       plan: 'PREMIUM',
       interval: 'YEAR',
       paidAt: paid,
+      chargedAt: paid,
       endedAt: null,
     });
-    // Extra maps alone are no plan paid for
-    expect(runAfterEvent(null, state({ plan: 'FREE' }), { now: NOW }).paidAt).toBeNull();
+    // Extra maps alone are no plan paid for, but they were charged
+    expect(runAfterEvent(null, state({ plan: 'FREE' }), { now: NOW })).toMatchObject({ paidAt: null, chargedAt: NOW });
+    // A payment that failed after the free days charged nothing
+    expect(runAfterEvent(null, state({ status: 'past_due' }), { now: NOW }).chargedAt).toBeNull();
   });
 
   it('ends once, keeping the plan it ended on, and Stripe’s own end when it gives one', () => {
-    const run = { plan: 'PREMIUM', interval: 'YEAR', paidAt: new Date('2026-10-01T00:00:00Z'), endedAt: null };
+    const run = { plan: 'PREMIUM', interval: 'YEAR', paidAt: new Date('2026-10-01T00:00:00Z'), chargedAt: new Date('2026-10-01T00:00:00Z'), endedAt: null };
     // A deleted subscription's state says FREE: the record keeps First Class
     expect(runAfterEvent(run, state({ plan: 'FREE', interval: null, status: 'canceled' }), { deleted: true, now: NOW })).toEqual({ ...run, endedAt: NOW });
     const stripeEnd = new Date('2026-12-18T00:00:00Z');

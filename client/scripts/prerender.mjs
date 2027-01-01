@@ -8,18 +8,22 @@ import { dirname, resolve } from 'node:path';
 import { preview, loadEnv } from 'vite';
 import { chromium } from '@playwright/test';
 // Constants
-import { FULL_BUSINESS_URL } from '../src/utils/constants/constants.js';
+import { API_URL, FULL_BUSINESS_URL } from '../src/utils/constants/constants.js';
 import {
   CLIENT_ONLY_ROUTE_PREFIXES,
   PUBLIC_STATIC_ROUTES,
 } from '../src/utils/constants/routes.js';
 // Country guides: the checked ones only, as the build has (none checked: none at all)
-import { publishedCountryRoutes } from './country-pages.mjs';
+import { publishedCountryContent, publishedCountryRoutes } from './country-pages.mjs';
+import { countryGuideMoves } from '../src/utils/countries/countryRoutes.js';
 import { publishedMonthRoutes } from './month-pages.mjs';
+import { apiFailureProblem, apiProblemsNote, apiStatusProblem } from './lib/prerenderApiProblems.mjs';
+import { appShellSheets } from './lib/siteSheets.mjs';
 // Link previews: the chat apps' bots on a share link get its own title and picture
-import { htaccessPreviewRules } from '../src/utils/seo/linkPreviewBots.js';
-// Public pages that moved: a permanent redirect from each old address (/daily, 19 Dec 2026)
-import { htaccessMoveRules, netlifyMoveRules } from '../src/utils/seo/movedPages.js';
+import { htaccessPreviewRules, linkPreviewApiOrigin } from '../src/utils/seo/linkPreviewBots.js';
+// Public pages that moved: a permanent redirect from each old address (/daily, 19 Dec 2026; /countries
+// and each guide's /countries/<slug>, 26 Dec 2026)
+import { ALL_MOVES, htaccessMoveRules } from '../src/utils/seo/movedPages.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
@@ -30,16 +34,6 @@ const APP_SHELL = 'app-shell.html';
 const HTACCESS_MARKER = '#__CLIENT_ONLY_REWRITES__';
 const HTACCESS_MOVED_MARKER = '#__MOVED_PAGES__';
 const LINK_PREVIEW_PHP = 'link-preview.php';
-
-// The API, passed through by the Netlify site at its own /api and /go (the first rules in
-// _redirects; 17 Nov 2026). Called at its own address (my-planet-view.vercel.app), another
-// site, its sign-in cookie is third-party, which Safari and many phone browsers never keep:
-// signing in on a phone ended in "No valid session found". With VITE_API_URL set to the
-// site's own address, the browser only ever talks to the site, so the cookie is the site's.
-// Not needed once the API is on api.<domain>. Apache (.htaccess) has no such rule.
-const API_PROXY_TARGET = 'https://my-planet-view.vercel.app';
-const API_PROXY_PATHS = ['/api', '/go'];
-const isProxiedPath = (pathname) => API_PROXY_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
 // Head tags react-head owns; marked so it swaps them for its own when the page loads
 const HEAD_TAGS = [
@@ -54,22 +48,12 @@ const HEAD_TAGS = [
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// Netlify (_redirects) and Apache (.htaccess) rules for pages that aren't files. On Apache a
-// share link's page sends the chat apps' preview bots to link-preview.php first (docs/API.md
-// "Link previews"; Netlify's twin is netlify/edge-functions/link-preview.js), which asks
-// `apiOrigin` (the build's VITE_API_URL, else the API's own address) for the page
-async function writeHostingRules(shell, apiOrigin = API_PROXY_TARGET) {
+// The host's (Apache's .htaccess) rules for pages that aren't files. A share link's page sends
+// the chat apps' preview bots to link-preview.php first (docs/API.md "Link previews"), which
+// asks `apiUrl` (the build's VITE_API_URL, else the API's own address) for the page
+async function writeHostingRules(shell, apiUrl) {
   const prefixes = CLIENT_ONLY_ROUTE_PREFIXES.map((prefix) => prefix.replace(/^\//, ''));
   const spaOnly = shell === 'index.html';
-
-  // The API first (forced: these paths are never files), then the pages that moved (no file
-  // answers an old address), then the pages
-  const proxies = API_PROXY_PATHS.map((path) => `${path}/*  ${API_PROXY_TARGET}${path}/:splat  200!`);
-  const pages = spaOnly
-    ? ['/*  /index.html  200']
-    : prefixes.flatMap((prefix) => [`/${prefix}  /${shell}  200`, `/${prefix}/*  /${shell}  200`]);
-  const redirects = [...proxies, ...netlifyMoveRules(), ...pages];
-  await writeFile(resolve(dist, '_redirects'), `# Written by scripts/prerender.mjs\n${redirects.join('\n')}\n`);
 
   const htaccessPath = resolve(dist, '.htaccess');
   if (!existsSync(htaccessPath)) return;
@@ -81,10 +65,10 @@ async function writeHostingRules(shell, apiOrigin = API_PROXY_TARGET) {
     : `${htaccessPreviewRules(LINK_PREVIEW_PHP)}\n\n  RewriteRule ^(${prefixes.map(escapeRegex).join('|')})(/.*)?$ /${shell} [L]`;
   // The moved pages' 301s go before the page rules, so an old page file left on the host by an
   // earlier upload (cPanel keeps what isn't replaced) is never served in their place
-  await writeFile(htaccessPath, htaccess.replace(HTACCESS_MOVED_MARKER, htaccessMoveRules() || '# (none)').replace(HTACCESS_MARKER, rule));
+  await writeFile(htaccessPath, htaccess.replace(HTACCESS_MOVED_MARKER, htaccessMoveRules([...ALL_MOVES, ...countryGuideMoves(publishedCountryContent())]) || '# (none)').replace(HTACCESS_MARKER, rule));
   if (!spaOnly) {
     const php = await readFile(resolve(root, 'scripts', LINK_PREVIEW_PHP), 'utf8');
-    await writeFile(resolve(dist, LINK_PREVIEW_PHP), php.replace('__API_ORIGIN__', (apiOrigin || API_PROXY_TARGET).replace(/\/+$/, '').replace(/'/g, '')));
+    await writeFile(resolve(dist, LINK_PREVIEW_PHP), php.replace('__API_ORIGIN__', linkPreviewApiOrigin(apiUrl, API_URL)));
   }
 }
 
@@ -146,11 +130,12 @@ async function run() {
     return;
   }
 
-  // App shell for browser-only pages: the built index.html, kept out of search
+  // App shell for browser-only pages: the built index.html, kept out of search, with the full
+  // stylesheet in the public pages' one's place (lib/siteSheets.mjs)
   const shell = await readFile(resolve(dist, 'index.html'), 'utf8');
   await writeFile(
     resolve(dist, APP_SHELL),
-    shell.replace('</head>', '<meta data-rh="" name="robots" content="noindex,nofollow"></head>')
+    appShellSheets(shell).replace('</head>', '<meta data-rh="" name="robots" content="noindex,nofollow"></head>')
   );
 
   // Production API, for pages that fetch data while they are captured
@@ -173,6 +158,8 @@ async function run() {
 
     // API calls go through Node so the production API's CORS doesn't block the build origin
     let apiOrigin = null;
+    // Why the build's own fetch of a call failed, for the page's note (the browser only sees it aborted)
+    const fetchErrors = new WeakMap();
     try {
       apiOrigin = apiUrl ? new URL(apiUrl).origin : null;
     } catch {
@@ -188,12 +175,10 @@ async function run() {
       await context.route((url) => url.origin === apiOrigin, async (route) => {
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
         try {
-          // The site's own /api and /go are the API's (passed through): asked of the API
-          // itself, so the build never depends on what the deployed site has
-          const { pathname, search } = new URL(route.request().url());
-          const response = await route.fetch(isProxiedPath(pathname) ? { url: `${API_PROXY_TARGET}${pathname}${search}` } : undefined);
+          const response = await route.fetch();
           return route.fulfill({ response, headers: { ...response.headers(), ...cors } });
-        } catch {
+        } catch (err) {
+          fetchErrors.set(route.request(), err?.message);
           return route.abort();
         }
       });
@@ -206,10 +191,14 @@ async function run() {
     for (const route of routes) {
       const apiProblems = [];
       const onResponse = (response) => {
-        if (apiOrigin && response.url().startsWith(apiOrigin) && response.status() >= 400) apiProblems.push(response.status());
+        if (apiOrigin && response.url().startsWith(apiOrigin) && response.status() >= 400) {
+          apiProblems.push(apiStatusProblem(response.request().method(), response.url(), response.status(), response.statusText()));
+        }
       };
       const onFailed = (request) => {
-        if (apiOrigin && request.url().startsWith(apiOrigin)) apiProblems.push('failed');
+        if (apiOrigin && request.url().startsWith(apiOrigin)) {
+          apiProblems.push(apiFailureProblem(request.method(), request.url(), fetchErrors.get(request) || request.failure()?.errorText));
+        }
       };
       page.on('response', onResponse);
       page.on('requestfailed', onFailed);
@@ -220,7 +209,8 @@ async function run() {
         if (!/<title[^>]*>[^<]+<\/title>/.test(html)) throw new Error('no <title> (check its HelmetItem)');
         rendered.push({ route, html });
         const notes = [];
-        if (apiProblems.length) notes.push(`${apiProblems.length} API request(s) failed, check the saved page`);
+        const apiNote = apiProblemsNote(apiProblems);
+        if (apiNote) notes.push(apiNote);
         if (firstRenderText < settledText * 0.9) {
           notes.push(`the first render has ${firstRenderText} characters of text, the settled page ${settledText}: content shown after an effect isn't pre-rendered`);
         }

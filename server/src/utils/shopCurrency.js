@@ -1,11 +1,10 @@
-// The print shop's prices in the buyer's currency (docs/JOBS.md job 5, its second part; 19 Dec
+// The print shop's prices in the buyer's currency (docs/history/HISTORY.md job 5, its second part; 19 Dec
 // 2026, the user's wish: "The print shop's prices in each visitor's currency"; docs/API.md "The
 // print shop"). Printful charges us in pounds (the store's currency, SHOP_CURRENCY), so a price
 // in another of our currencies is its price in pounds (utils/shop.js, 35% left after Printful
 // and Stripe) at the day's rate, with a cushion for Stripe's 2% conversion fee, so the 35% stays
 // 35%: an item's rounded up to .99, postage up to the cent. Pure: the day's rates are
-// services/shop/exchangeRates.js's. The mock's copy is client/src/utils/shop/shopCurrency.js
-// (compared by a test).
+// services/shop/exchangeRates.js's.
 import { CURRENCIES, currencyOf } from './constants/plans.js';
 import { tidyPrice } from './shop.js';
 

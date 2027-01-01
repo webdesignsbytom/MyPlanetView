@@ -15,7 +15,7 @@
  * `</script><img src=x onerror=...>`, reply to a thread, and run script for
  * every visitor who opened it. Every site and template now writes JSON-LD
  * through this same helper. See item 13 of SECURITY-BASELINE.md (here in
- * docs/audits/).
+ * docs/design/).
  *
  * ── WHY IT MATTERS HERE EVEN THOUGH REACT ESCAPES TEXT ──
  *

@@ -1,13 +1,13 @@
 {
   "code": "VA",
   "slug": "vatican-city",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-29",
   "stamp": ["Salve", "Città del", "Vaticano"],
   "summary": "St Peter's, the Sistine Chapel and papal audiences, all inside Rome.",
   "overview": [
-    "About 44 hectares behind high walls on the west bank of the Tiber, inside Rome, make up the smallest country in the world. Vatican City is the seat of the Pope and of the Holy See, which governs the Catholic Church, and became a state of its own under the Lateran Treaty of 1929. Bernini's colonnades curve round St Peter's Square like open arms, leading to St Peter's Basilica, built over what is believed to be the tomb of St Peter. Inside are Michelangelo's Pietà, Bernini's bronze canopy over the high altar and, below, the grottoes where many popes are buried; a climb, partly by lift, reaches the top of the dome.",
-    "The Vatican Museums hold the popes' collections, from ancient statues and Egyptian mummies to the rooms painted by Raphael, and lead to the Sistine Chapel, with Michelangelo's ceiling and his Last Judgement on the altar wall. It is here that the cardinals meet in conclave to elect a new pope. The museums are among the busiest in the world, and a timed ticket booked ahead saves hours of queuing. The Vatican Gardens, which cover much of the state, are seen only on guided tours, and the Swiss Guard, in striped Renaissance uniforms, keep the gates.",
+    "About 44–49 hectares behind high walls on the west bank of the Tiber, inside Rome, make up the smallest country in the world. Vatican City is the seat of the Pope and of the Holy See, which governs the Catholic Church, and became a state of its own under the Lateran Treaty of 1929. Bernini's colonnades curve round St Peter's Square like open arms, leading to St Peter's Basilica, built over what is believed to be the tomb of St Peter. Inside are Michelangelo's Pietà, Bernini's bronze canopy over the high altar and, below, the grottoes where many popes are buried; a climb, partly by lift, reaches the top of the dome.",
+    "The Vatican Museums hold the popes' collections, from ancient statues and Egyptian mummies to the rooms painted by Raphael, and lead to the Sistine Chapel, with Michelangelo's ceiling and his Last Judgement on the altar wall. It is here that the cardinals meet in conclave to elect a new pope. The museums are among the busiest in the world, and a timed ticket booked ahead skips the long queues. The Vatican Gardens, which cover much of the state, are seen only on guided tours, and the Swiss Guard, in striped Renaissance uniforms, keep the gates.",
     "When the Pope is in Rome, he usually holds a general audience in St Peter's Square on Wednesday mornings, moving indoors to the Paul VI Hall in cold weather, and leads a short prayer from a window of the Apostolic Palace at noon on Sundays; audience tickets are free. There are no border checks: you simply walk in from Rome, by Metro Line A to Ottaviano or Cipro, or on foot over the Tiber from Castel Sant'Angelo."
   ],
   "whenToGo": {
@@ -16,32 +16,32 @@
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Mild, with days of 12–14°C, cold nights and rain. January and February have the shortest queues, apart from the Christmas holidays, when a nativity scene and a tall tree stand in St Peter's Square."
+        "text": "Mild, with days of about 12–13°C, cold nights and rain. Over the Christmas holidays, a life-size nativity scene and a Christmas tree stand in St Peter's Square."
       },
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Warm and bright, with days of 18–25°C, but Holy Week and Easter bring the biggest crowds of the year, and school groups fill the museums."
+        "text": "Mild to warm, with days of about 16–23°C and some rain until early May."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Hot, often 32–35°C, with long queues in the sun on a square with no shade. The Pope usually takes a summer break in July, when the general audiences pause."
+        "text": "Hot, with days of about 28–32°C and sometimes over 35°C. The Pope often spends part of the summer at Castel Gandolfo, his summer residence outside Rome."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "Settled, warm weather usually lasts through September and into October, though the crowds stay. Rain returns in October and November, the wettest month, and the crowds thin."
+        "text": "Warm weather usually lasts through September and into October. Rain returns in October and November, the wettest month."
       }
     ],
-    "weather": "Rome's Mediterranean climate: hot, dry summers, with days of 30–33°C and heatwaves near 40°C, and mild, wet winters, with days around 12–13°C and nights a few degrees above freezing. October to December is the rainy stretch, with sudden heavy downpours. The queues for the museums and the basilica are mostly outdoors, so both heat and rain matter.",
+    "weather": "Rome's Mediterranean climate: hot, dry summers, with days of about 30–32°C and heatwaves over 35°C, and mild, wet winters, with days around 12–13°C and nights a few degrees above freezing. October to December is the rainy stretch. The queues for the museums and the basilica are mostly outdoors, so both heat and rain matter.",
     "festivals": [
       {
         "name": "Epiphany",
-        "place": "St Peter's Basilica",
+        "place": "Vatican City",
         "when": "6 January",
         "months": [1],
-        "text": "The Pope celebrates Mass in the basilica for the feast of the Three Kings, and outside a costumed parade usually walks down Via della Conciliazione towards the square."
+        "text": "The feast of the Three Kings is a public holiday in Vatican City."
       },
       {
         "name": "Holy Week and Easter",
@@ -55,48 +55,47 @@
         "place": "St Peter's Basilica",
         "when": "29 June",
         "months": [6],
-        "text": "Rome's two patron saints share this feast day. The Pope celebrates Mass in St Peter's, and the basilica's old bronze statue of St Peter is dressed for the day in a red cope and the papal tiara."
+        "text": "Rome's two patron saints share this feast day."
       },
       {
         "name": "Papal general audience",
         "place": "St Peter's Square, or the Paul VI Hall in winter",
-        "when": "Most Wednesday mornings, usually paused in July",
+        "when": "Most Wednesday mornings",
         "months": [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12],
-        "text": "The Pope speaks to pilgrims from around the world, greets groups in many languages and gives his blessing. Tickets are free."
+        "text": "The Pope speaks to pilgrims from around the world and gives his blessing. Tickets are free."
       },
       {
         "name": "Christmas",
         "place": "St Peter's Basilica and Square",
         "when": "24–25 December",
         "months": [12],
-        "text": "Mass in the basilica on Christmas Eve; on Christmas Day the Pope gives the Urbi et Orbi blessing from the central balcony to a crowd that fills the square."
+        "text": "Mass in the basilica on Christmas Eve; on Christmas Day the Pope gives the Urbi et Orbi blessing from the central balcony."
       }
     ]
   },
   "culture": {
-    "greetings": "Life inside the walls runs in Italian, and a “Buongiorno” to guards, staff and shopkeepers goes a long way. Priests are addressed as “Padre” (Father), and the Pope as “Santo Padre” (Holy Father). At an audience, the crowd greets him with applause, cheers and the flags of many nations.",
+    "greetings": "Life inside the walls runs in Italian, and a “Buongiorno” to guards, staff and shopkeepers goes a long way. Priests are addressed as “Padre” (Father), and the Pope as “Santo Padre” (Holy Father).",
     "etiquette": [
-      "Shoulders and knees must be covered to enter the basilica and the museums, and staff turn people away at the door. Take hats off inside.",
+      "Shoulders and knees must be covered to enter the basilica and the museums, and staff turn people away at the door.",
       "The Sistine Chapel is kept quiet, and no photographs or filming are allowed there; guards enforce both.",
       "Where Mass is being said, and in the chapels set aside for prayer, don't walk about or take photos.",
-      "Security at the basilica is like an airport's, and big bags aren't allowed in; the museums have a cloakroom.",
-      "Touts in the streets outside sell queue-jumping tickets: buy from the museums' own website or a known agency.",
-      "Watch for pickpockets in the crowds of the square, on Metro Line A and on the buses to the Vatican."
+      "Everyone passes through metal detectors and bag checks at the basilica; the museums have a cloakroom.",
+      "Touts in the streets outside sell tours: buy from the museums' own website."
     ],
-    "tipping": "Inside the walls there's little to tip for beyond a guide. In the cafés and restaurants of the streets around, it's as in Rome: a cover charge (coperto) is common, and rounding up or leaving 5–10% for good service is plenty.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
     "dress": "Covered shoulders and knees, as above; a light scarf or shawl helps in summer. The museums mean a long walk and the dome a steep climb, so wear shoes you can stand in all day, and bring water and a hat for queues in the sun.",
     "food": [
       {
         "name": "Prati, next door",
-        "text": "The Vatican has few places to eat beyond the museums' cafés. The Prati district alongside, in Rome, is full of bars, pizzerias and trattorias."
+        "text": "The Vatican has few places to eat beyond the museums' cafés. The Prati district alongside, in Rome, has more."
       },
       {
         "name": "Supplì",
-        "text": "Fried rice balls with a string of molten mozzarella in the middle, Rome's favourite snack."
+        "text": "Fried rice balls with a string of molten mozzarella in the middle, a Roman snack."
       },
       {
         "name": "Pizza al taglio",
-        "text": "Pizza by the slice, cut from big trays and sold by weight: a quick lunch near the museums."
+        "text": "Pizza by the slice, cut from big trays and sold by weight, to eat on the go."
       },
       {
         "name": "Carbonara and cacio e pepe",
@@ -104,12 +103,12 @@
       },
       {
         "name": "Maritozzo",
-        "text": "A soft, sweet bun split and filled with whipped cream, eaten with a cappuccino for breakfast."
+        "text": "A soft, sweet bun filled with whipped cream."
       }
     ],
     "phrases": {
       "language": "Italian",
-      "intro": "Italian is the everyday language inside the walls. Latin, the Holy See's official language, is seen on inscriptions and coins, and the Swiss Guard works in German. Staff at the basilica and museums speak English.",
+      "intro": "Italian is the everyday language inside the walls. Latin is the language of the Holy See's documents, and the Swiss Guard works in German. Staff at the basilica and museums speak English.",
       "items": [
         { "phrase": "Salve", "say": "SAHL-veh", "meaning": "Hello (polite, any time of day)" },
         { "phrase": "Grazie mille", "say": "GRAHT-see-eh MEEL-leh", "meaning": "Thanks very much" },

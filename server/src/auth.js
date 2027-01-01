@@ -18,6 +18,12 @@ import {
   IPV6_SUBNET,
 } from './utils/constants/rateLimitConstants.js';
 import { rateLimitsOff } from './middleware/rateLimit.js';
+import { clearSignIns, countSignIn } from './services/system/signInLimit.js';
+import { twoFactor } from 'better-auth/plugins';
+import { TWO_FACTOR_BACKUP_CODE_COUNT, TWO_FACTOR_SESSION_FIELDS, markSecondStep, openedByCode } from './utils/twoFactor.js';
+// A deactivated account signing in within its days comes back (utils/deactivation.js)
+import { signInOutcome } from './utils/deactivation.js';
+import { endCodelessEmailSignIn, forgetPasswordOnlySessions, guardTwoFactorEndpoint } from './services/system/twoFactor.js';
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -33,7 +39,7 @@ import { runAfterResponse } from './utils/background.js';
 import { cleanDisplayName } from './utils/displayName.js';
 // Account media cleanup
 import { hardDeleteObject } from './services/s3/mediaService.js';
-import { clearUserAvatar, findOwnedAvatarKeys, findUserStatusById } from './domain/users.js';
+import { clearUserAvatar, findOwnedAvatarKeys, findUserStatusById, reactivateUserInDB } from './domain/users.js';
 // Travel data that follows the account
 import { ensureDefaultMap } from './services/travel/maps.js';
 import {
@@ -42,14 +48,18 @@ import {
 } from './services/travel/accounts.js';
 // Signing up from an invite's link verifies the address (the link only went to that inbox)
 import { findUsableInviteByHash } from './domain/sharing.js';
+import { findOfferByHash } from './domain/tripOffers.js';
+import { isOfferOpen } from './utils/tripOffers.js';
 import { hashInviteToken } from './utils/shareCodes.js';
 // Promo codes: checked before sign-up, recorded after (a code for life gives its membership then)
 import { giveLifetimePlan, recordSignUpPromoCode, usablePromoCode } from './services/billing/promo.js';
 import { cleanSignupSource } from './utils/signupSources.js';
-import { saveOfferEmails, saveProfileCurrency, saveSignupSource } from './domain/profiles.js';
+import { saveOfferEmails, saveProfileCurrency, saveSignupSource, saveTermsAgreement } from './domain/profiles.js';
+import { agreedToTermsIn, termsVersionIn } from './utils/termsAgreement.js';
 import { currencyOf } from './utils/constants/plans.js';
 import { OFFER_EMAILS_VIA, offerEmailsIn } from './utils/offerEmails.js';
 import { endSubscriptionOfDeletedAccount } from './services/billing/subscriptions.js';
+import { resumeRenewalOfReactivatedAccount } from './services/billing/deactivationRenewal.js';
 import { dropInviteOffer } from './services/billing/inviteOffer.js';
 // Responses
 import { EVENT_MESSAGES } from './utils/responses/responses.js';
@@ -65,11 +75,12 @@ import {
   createUserUpdateRequestedEvent,
   createUserUpdateSuccessEvent,
   createUserDeleteSuccessEvent,
+  createUserReactivateBySignInEvent,
 } from './event/userUtils.js';
 
 const isProd = process.env.NODE_ENV === 'production';
 
-const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL; // https://bytetoast-studio.vercel.app
+const BETTER_AUTH_URL = process.env.BETTER_AUTH_URL; // https://api.myplanetview.me
 
 // Reset/verification link lifetimes
 const RESET_PASSWORD_EXPIRES_IN_SECONDS = 60 * 60; // 1 hour
@@ -91,18 +102,15 @@ export const disableAuthEmails = () => {
   authEmailsEnabled = false;
 };
 
-// Production keeps SameSite=None for now, because the API's host isn't decided and
-// may be a different site from the client's (middleware/originCheck.js refuses
-// cross-site writes meanwhile). Switch to 'lax' once the API is on api.<domain>.
-// The browser must see these cookies as the site's own: called on another site
-// (my-planet-view.vercel.app from the Netlify site), they're third-party, which Safari and
-// many phone browsers never keep, and every request after signing in got "No valid
-// session found" (17 Nov 2026). So the Netlify site passes /api through to here
-// (client/scripts/prerender.mjs), and the client calls its own address (VITE_API_URL).
+// SameSite=Lax everywhere (26 Dec 2026): the API is on api.<domain>, the same site as the
+// pages, so the browser sends these cookies with the site's own calls and keeps them as the
+// site's (a cookie on another site is third-party, which Safari and many phone browsers never
+// keep: "No valid session found", 17 Nov 2026). Lax also keeps them off another site's cross-site posts, beside
+// middleware/originCheck.js.
 const cookieAttributes = {
   httpOnly: true,
   secure: isProd,
-  sameSite: isProd ? 'none' : 'lax',
+  sameSite: 'lax',
   path: '/',
 };
 
@@ -145,17 +153,24 @@ const AUDITED_PATHS = {
 // fields it doesn't know). 19 Nov 2026, the user's wish: the link was emailed to that address
 // alone, which is what a verification email proves, so an account made with the invite's own
 // address starts verified, and its invites are accepted at once (create.after). Any other
-// address, or a used or expired token, signs up as usual.
-const inviteTokenIn = (body) =>
-  body && typeof body === 'object' && typeof body.inviteToken === 'string' && body.inviteToken.length >= 20 && body.inviteToken.length <= 200
-    ? body.inviteToken
-    : null;
+// address, or a used or expired token, signs up as usual. A sent trip's link (`tripOfferToken`;
+// docs/API.md "Sending a trip", 25 Dec 2026) proves its address the same way, so the person it
+// was sent to can save it straight after signing up.
+const tokenIn = (body, field) =>
+  body && typeof body === 'object' && typeof body[field] === 'string' && body[field].length >= 20 && body[field].length <= 200 ? body[field] : null;
 
 async function verifiedByInvite(user, context) {
-  const token = context?.path === '/sign-up/email' ? inviteTokenIn(context.body) : null;
-  if (!token || !user?.email) return false;
-  const invite = await findUsableInviteByHash(hashInviteToken(token));
-  return Boolean(invite) && invite.email === String(user.email).toLowerCase();
+  if (context?.path !== '/sign-up/email' || !user?.email) return false;
+  const email = String(user.email).toLowerCase();
+  const inviteToken = tokenIn(context.body, 'inviteToken');
+  if (inviteToken) {
+    const invite = await findUsableInviteByHash(hashInviteToken(inviteToken));
+    if (invite?.email === email) return true;
+  }
+  const offerToken = tokenIn(context.body, 'tripOfferToken');
+  if (!offerToken) return false;
+  const offer = await findOfferByHash(hashInviteToken(offerToken));
+  return Boolean(offer) && isOfferOpen(offer) && offer.email === email;
 }
 
 // A sign-up's promo code (optional; better-auth ignores fields it doesn't know)
@@ -163,6 +178,16 @@ const promoCodeIn = (body) =>
   body && typeof body === 'object' && typeof body.promoCode === 'string' && body.promoCode.trim() ? body.promoCode : null;
 
 const auditAfterHook = createAuthMiddleware(async (ctx) => {
+  // A sign-in that opened a session clears its address's count (services/system/signInLimit.js)
+  if (ctx.path === '/sign-in/email' && ctx.request && ctx.context.newSession) {
+    await clearSignIns(ctx.body?.email);
+  }
+  // A two-step code accepted: the account's sessions no code opened end; an email link's sign-in
+  // to an account with the app on ends too, so it signs in with its code (services/system/twoFactor.js)
+  if (!(ctx.context.returned instanceof Error)) {
+    await forgetPasswordOnlySessions(ctx);
+    await endCodelessEmailSignIn(ctx);
+  }
   const audit = AUDITED_PATHS[ctx.path];
   if (!audit || ctx.context.returned instanceof Error) return;
   const user = ctx.context.newSession?.user ?? ctx.context.session?.user ?? null;
@@ -185,6 +210,13 @@ const auditAfterHook = createAuthMiddleware(async (ctx) => {
   }
   // The sign-up form's "special offers" box, ticked (utils/offerEmails.js): kept with when and
   // where. Unticked leaves the account's default, no
+  // The record of the terms box (beforeHook refused a sign-up without it): when, and the version
+  // of the terms its page showed
+  if (ctx.path === '/sign-up/email' && newUser && agreedToTermsIn(ctx.body)) {
+    await saveTermsAgreement(newUser.id, termsVersionIn(ctx.body)).catch((err) =>
+      console.error('[AUTH] terms agreement not recorded:', err.message)
+    );
+  }
   if (ctx.path === '/sign-up/email' && newUser && offerEmailsIn(ctx.body)) {
     await saveOfferEmails(newUser.id, true, OFFER_EMAILS_VIA.signUp).catch((err) =>
       console.error('[AUTH] special offers answer not recorded:', err.message)
@@ -221,6 +253,24 @@ const beforeHook = createAuthMiddleware(async (ctx) => {
     return undefined;
   }
 
+  // Two-step sign-in's rules, before the plugin's own (utils/twoFactor.js twoFactorRefusal)
+  if (ctx.path?.startsWith('/two-factor/')) {
+    await guardTwoFactorEndpoint(ctx);
+    return undefined;
+  }
+
+  // Past 10 email sign-ins for one address in 15 minutes, from any IP, that address waits for
+  // the window to end, right password or not (services/system/signInLimit.js; 31 Dec 2026, the
+  // audit's SEC-1). Over HTTP only, as the password rule below.
+  if (ctx.path === '/sign-in/email' && ctx.request) {
+    const { ok, retryAfterMs } = await countSignIn(ctx.body?.email);
+    if (!ok) {
+      const retryAfter = String(Math.max(1, Math.ceil(retryAfterMs / 1000)));
+      throw new APIError('TOO_MANY_REQUESTS', { message: EVENT_MESSAGES.signInPaused }, { 'Retry-After': retryAfter });
+    }
+    return undefined;
+  }
+
   // A new password follows the client's rules (utils/passwordRules.js). Only for
   // requests over HTTP: the seed's sign-ups (auth.api, no request) keep their
   // simple test passwords. A missing password is left to better-auth (400).
@@ -230,6 +280,13 @@ const beforeHook = createAuthMiddleware(async (ctx) => {
     if (typeof password === 'string' && !isValidPassword(password)) {
       throw new APIError('BAD_REQUEST', { message: PASSWORD_RULES_MESSAGE });
     }
+  }
+
+  // The sign-up form's "I'm 13 or over and agree to the terms" box, ticked (utils/termsAgreement.js;
+  // 1 Jan 2027, the user's wish): no account without it. Over HTTP only, as the password rule:
+  // the seed's sign-ups agree to nothing
+  if (ctx.path === '/sign-up/email' && ctx.request && !agreedToTermsIn(ctx.body)) {
+    throw new APIError('BAD_REQUEST', { message: EVENT_MESSAGES.termsRequired });
   }
 
   // A promo code that can't be used is refused before the account is made, so the
@@ -275,10 +332,25 @@ export const auth = betterAuth({
   },
 
   // Every request reads the session and its user from the database (no cookie
-  // cache), so a changed role or a deactivation applies at once (middleware/auth.js)
+  // cache), so a changed role or a deactivation applies at once (middleware/auth.js).
+  // Whether a two-step code opened the session is stamped when it's written (markSecondStep,
+  // below): what the admin pages check (utils/twoFactor.js)
   session: {
     cookieCache: { enabled: false },
+    additionalFields: TWO_FACTOR_SESSION_FIELDS,
   },
+
+  // Two-step sign-in with an authenticator app (31 Dec 2026, the audit's SEC-3): staff need it
+  // for the admin pages, members may turn it on (utils/twoFactor.js). Once it's on, a password
+  // sign-in stops at a code (or a one-time backup code) before any session starts; the secret
+  // and the backup codes are stored encrypted with BETTER_AUTH_SECRET. The app lists the account
+  // under the site's name. Every /two-factor/ route passes guardTwoFactorEndpoint first.
+  plugins: [
+    twoFactor({
+      issuer: BusinessName,
+      backupCodeOptions: { amount: TWO_FACTOR_BACKUP_CODE_COUNT },
+    }),
+  ],
 
   // Email/password auth (callbacks only send the emails)
   emailAndPassword: {
@@ -355,12 +427,16 @@ export const auth = betterAuth({
     },
     // A verified account confirms from its current address first; that link
     // (through /verify-email) then sends the usual verification to the new address,
-    // and the email changes once that one is clicked. An unverified account skips
-    // the first step: the link goes straight to the new address. An address that
-    // already has an account gets the same 200 and no email (better-auth 1.5+), so
-    // the answer doesn't say whether it's taken.
+    // and the email changes once that one is clicked. An unverified account (most often a
+    // mistyped address at sign-up) changes at once, and the new address gets the usual
+    // verification link, so one click verifies it. Without `updateEmailWithoutVerification`,
+    // better-auth sent that account a change link that kept it unverified, while the page
+    // said "verified" (1 Jan 2027, the accounts bug hunt). An address that already has an
+    // account gets the same 200, no change and no email (better-auth 1.5+), so the answer
+    // doesn't say whether it's taken.
     changeEmail: {
       enabled: true,
+      updateEmailWithoutVerification: true,
       sendChangeEmailConfirmation: async ({ user, newEmail, token }) => {
         if (!authEmailsEnabled) return;
         // `?change=confirm` lets the client page say what happens next
@@ -429,14 +505,25 @@ export const auth = betterAuth({
         },
       },
     },
-    // Deactivated users can't sign in (403 + message for the login form)
+    // A deactivated account (utils/deactivation.js signInOutcome; 1 Jan 2027, the user's choice):
+    // signing in within its days brings it back, one with two-step sign-in on only with its code;
+    // past its days, or deactivated with no date, it can't (403 + message for the login form).
+    // Every session is written stamped with whether a two-step code opened it (utils/twoFactor.js
+    // markSecondStep)
     session: {
       create: {
-        before: async (session) => {
+        before: async (session, context) => {
           const user = await findUserStatusById(session.userId);
-          if (user?.isActive === false) {
+          const outcome = signInOutcome(user, { openedByCode: openedByCode(session, context) });
+          if (outcome === 'refuse') {
             throw new APIError('FORBIDDEN', { message: EVENT_MESSAGES.accountDeactivated });
           }
+          if (outcome === 'reactivate' && (await reactivateUserInDB(user.id)).count > 0) {
+            logEvent(createUserReactivateBySignInEvent({ userId: user.id }));
+            // Its plan renews again, where the deactivation stopped it (services/billing/deactivationRenewal.js)
+            runAfterResponse(resumeRenewalOfReactivatedAccount(user.id));
+          }
+          return { data: markSecondStep(session, context) };
         },
       },
     },

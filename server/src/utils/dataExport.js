@@ -9,6 +9,9 @@ import { effectivePlan } from './plans.js';
 import { isUuid } from './travelValidation.js';
 import { storedColours } from './mapDesigns.js';
 import { capitalByKey } from './capitals.js';
+import { DAY_MS } from './time.js';
+import { toDateOnly } from './dates.js';
+import { addressBounced } from './emailBounces.js';
 
 export const EXPORT_FORMAT = 'my-planet-view-data';
 export const EXPORT_VERSION = 1;
@@ -18,7 +21,7 @@ export const EXPORT_LINK_DAYS = 7;
 
 const iso = (date) => (date ? new Date(date).toISOString() : null);
 // A calendar date (a @db.Date column) as YYYY-MM-DD
-const day = (date) => (date ? new Date(date).toISOString().slice(0, 10) : null);
+
 const place = (row) => ({ landmarkId: row.landmarkId ?? null, landmarkName: row.landmark?.name ?? null, placeName: row.placeName ?? null });
 const groupBy = (rows, key) => {
   const out = new Map();
@@ -79,7 +82,7 @@ export function exportAccountView({
     version: EXPORT_VERSION,
     site: BusinessName,
     exportedAt: iso(now),
-    linksWorkUntil: iso(new Date(now.getTime() + EXPORT_LINK_DAYS * 86400000)),
+    linksWorkUntil: iso(new Date(now.getTime() + EXPORT_LINK_DAYS * DAY_MS)),
     account: {
       id: user.id,
       name: user.name,
@@ -98,7 +101,12 @@ export function exportAccountView({
         offers: profile?.offerEmails ?? false,
         offersAnsweredAt: iso(profile?.offerEmailsAt),
         offersAnsweredVia: profile?.offerEmailsVia ?? null,
+        // When Resend said their address bounces for good, while it's still theirs (docs/API.md "Bounces")
+        addressBouncedAt: addressBounced(user) ? iso(user.bouncedEmailAt) : null,
       },
+      // The sign-up's terms box: when it was ticked, and the terms' version (utils/termsAgreement.js)
+      agreedToTermsAt: iso(profile?.termsAgreedAt),
+      agreedToTermsVersion: profile?.termsVersion ?? null,
       signedUpWithPromoCode: profile?.promoCode?.code ?? null,
       promoFreeMonthUsedAt: iso(profile?.promoTrialUsedAt),
       // Give a month, get a month: their own invite code and each month a friend brought
@@ -106,7 +114,7 @@ export function exportAccountView({
       friendRewards: referralRewards.map((r) => ({ kind: r.kind, amountPence: r.amountPence ?? null, currency: currencyOf(r.currency), given: iso(r.appliedAt), at: iso(r.createdAt) })),
       // The currency they see prices in until they're billed (docs/API.md "Prices in your currency")
       pricesShownIn: currencyOf(profile?.currency),
-      // Special offers they were sent (JOBS.md job 22), and the one they took
+      // Special offers they were sent (HISTORY.md job 22), and the one they took
       specialOffers: dealOffers.map((d) => ({ percentOff: d.percentOff, sent: iso(d.sentAt), ends: iso(d.endsAt), taken: iso(d.takenAt), plan: d.plan ?? null })),
     },
     plan: {
@@ -212,7 +220,7 @@ export function exportMapView(rows, { userId }) {
     // A seasonal style chosen in its place, its season's last day, and the Christmas map switched
     // round (docs/API.md "Seasonal map styles")
     seasonStyle: map.seasonStyle ?? null,
-    seasonStyleUntil: map.seasonStyleUntil instanceof Date ? map.seasonStyleUntil.toISOString().slice(0, 10) : null,
+    seasonStyleUntil: map.seasonStyleUntil instanceof Date ? toDateOnly(map.seasonStyleUntil) : null,
     christmasSwapped: Boolean(map.christmasSwapped),
     // Its passport's cover colour and lettering (null: the plan's own)
     passportColour: map.passportColour ?? null,
@@ -266,7 +274,7 @@ export function exportMapView(rows, { userId }) {
     // Life's One Shots ticked (the item's key names it: utils/constants/oneShots.js)
     oneShots: (map.oneShots ?? []).map((o) => ({
       item: o.itemKey,
-      seenOn: day(o.seenOn),
+      seenOn: toDateOnly(o.seenOn),
       datePrecision: o.datePrecision,
       countryCode: o.countryCode,
       notes: o.notes,
@@ -305,7 +313,7 @@ export function exportMapView(rows, { userId }) {
       // Where they live, their passport's Home (11 Dec 2026)
       homeCountryCode: t.homeCountryCode ?? null,
       // "YYYY-MM-DD" or null (23 Nov 2026)
-      birthDate: t.birthDate ? new Date(t.birthDate).toISOString().slice(0, 10) : null,
+      birthDate: toDateOnly(t.birthDate),
       // Their passport page (25 Nov 2026): the map photo chosen for it, or one uploaded for it alone
       // (`uploaded`, 11 Dec 2026), with its crop, and their signature
       passportPhoto:
@@ -321,11 +329,32 @@ export function exportMapView(rows, { userId }) {
       signature: t.signature ?? null,
       addedAt: iso(t.createdAt),
     })),
+    // Its pets on the passport (1 Jan 2027), as the travellers are
+    pets: (rows.pets ?? []).map((p) => ({
+      id: p.id,
+      name: p.name,
+      animal: p.animal,
+      breed: p.breed ?? null,
+      birthDate: toDateOnly(p.birthDate),
+      birthCountryCode: p.birthCountryCode ?? null,
+      homeCountryCode: p.homeCountryCode ?? null,
+      passportPhoto:
+        p.portraitPhotoId || p.portraitPictureId
+          ? {
+              photoId: p.portraitPhotoId ?? null,
+              uploaded: Boolean(p.portraitPictureId),
+              focusX: p.portraitFocusX ?? null,
+              focusY: p.portraitFocusY ?? null,
+              zoom: p.portraitZoom ?? null,
+            }
+          : null,
+      addedAt: iso(p.createdAt),
+    })),
     countries: rows.visits.map((v) => ({
       countryCode: v.countryCode,
       status: v.status,
       source: v.source,
-      firstVisitedOn: day(v.firstVisitedOn),
+      firstVisitedOn: toDateOnly(v.firstVisitedOn),
       notes: v.notes ?? null,
       addedAt: iso(v.createdAt),
       updatedAt: iso(v.updatedAt),
@@ -338,8 +367,8 @@ export function exportMapView(rows, { userId }) {
       description: t.description ?? null,
       companions: t.companions ?? [],
       status: t.status,
-      startDate: day(t.startDate),
-      endDate: day(t.endDate),
+      startDate: toDateOnly(t.startDate),
+      endDate: toDateOnly(t.endDate),
       linkAccess: t.linkAccess,
       shareCode: t.shareCode,
       coverPhotoId: t.coverPhotoId ?? null,
@@ -351,8 +380,8 @@ export function exportMapView(rows, { userId }) {
         position: s.position,
         countryCode: s.countryCode,
         ...place(s),
-        arriveOn: day(s.arriveOn),
-        leaveOn: day(s.leaveOn),
+        arriveOn: toDateOnly(s.arriveOn),
+        leaveOn: toDateOnly(s.leaveOn),
         notes: s.notes ?? null,
       })),
       sharedWith: (membersByTrip.get(t.id) ?? []).map(memberView),
@@ -364,7 +393,7 @@ export function exportMapView(rows, { userId }) {
       kind: m.kind,
       title: m.title,
       text: m.text ?? null,
-      happenedOn: day(m.happenedOn),
+      happenedOn: toDateOnly(m.happenedOn),
       datePrecision: m.datePrecision ?? null,
       countryCode: m.countryCode,
       ...place(m),
@@ -398,7 +427,7 @@ export function exportMapView(rows, { userId }) {
       hidden: p.hidden,
       visits: (visitsByPin.get(p.id) ?? []).map((v) => ({
         id: v.id,
-        visitedOn: day(v.visitedOn),
+        visitedOn: toDateOnly(v.visitedOn),
         datePrecision: v.datePrecision ?? null,
         notes: v.notes ?? null,
         photoIds: (photosByPinVisit.get(v.id) ?? []).map((r) => r.photoId),
@@ -414,7 +443,7 @@ export function exportMapView(rows, { userId }) {
       target: g.target ?? null,
       countryCodes: g.countryCodes ?? [],
       region: g.region ?? null,
-      deadline: day(g.deadline),
+      deadline: toDateOnly(g.deadline),
       achievedAt: iso(g.achievedAt),
       createdAt: iso(g.createdAt),
     })),
@@ -430,7 +459,7 @@ export function exportMapView(rows, { userId }) {
 const FILE_SIZES = ['ORIGINAL', 'PRINT', 'DISPLAY'];
 const EXTENSION = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
-/** The copy a photo's download link is for, or null (a video: Stream keeps no file to hand back). */
+/** The copy a photo's download link is for, or null (a video: Mux keeps no file to hand back). */
 export function exportFileOf(photo) {
   if (photo.kind === 'VIDEO') return null;
   for (const size of FILE_SIZES) {
@@ -445,7 +474,7 @@ export function exportFileOf(photo) {
  * uploaded). The export's links and the photo viewer's download use it.
  */
 export function photoFileName(photo, ext) {
-  const date = day(photo.takenAt ?? photo.createdAt) ?? 'undated';
+  const date = toDateOnly(photo.takenAt ?? photo.createdAt) ?? 'undated';
   return `photo-${date}-${photo.id.slice(0, 8)}.${ext || 'jpg'}`;
 }
 
@@ -485,7 +514,7 @@ export function exportPhotoView(photo, { userId, fileUrl = null }) {
       variant && fileUrl
         ? { copy: variant.size, contentType: variant.media.contentType, bytes: variant.media.bytes ?? null, width: variant.width, height: variant.height, url: fileUrl }
         : null,
-    ...(video ? { fileNote: 'Videos are kept by Cloudflare Stream, which keeps no original file to download. It plays on the site.' } : {}),
+    ...(video ? { fileNote: 'Videos are kept by Mux, which keeps no original file to download. It plays on the site.' } : {}),
   };
 }
 

@@ -24,7 +24,7 @@ const readClosed = () => {
 };
 
 /**
- * A special offer running (JOBS.md job 22; docs/API.md "Special offers"): on the maps the viewer
+ * A special offer running (HISTORY.md job 22; docs/API.md "Special offers"): on the maps the viewer
  * owns, a luggage tag in the map's notes, "25% off, just for you", what it is and its last day,
  * and "See my offer", to the account page's plan card. It asks for the account's offer once (GET
  * /billing/deal), and again when the plan changes in this tab. Closed, it stays away for the day.

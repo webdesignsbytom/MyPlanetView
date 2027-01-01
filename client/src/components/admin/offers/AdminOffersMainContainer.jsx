@@ -18,6 +18,7 @@ import { ADMIN_OFFER_RESULTS_PAGE_URL } from '@/utils/constants/routes';
 // Utils
 import { formatDay } from '@/utils/functions/dates';
 import { emptyOfferFilters, offerCountryOptions, offerMatches, offerState, sortOffers } from '@/utils/offers/offerAdmin';
+import { pluralCount } from '@/utils/functions/plural';
 
 const NO_CLICKS = Object.freeze({ total: 0, byPlacement: {}, byDay: [] });
 
@@ -145,7 +146,7 @@ function AdminOffersMainContainer() {
               <p className='text-center text-sm font-semibold' id='admin-offers-count'>
                 {filtered
                   ? `Showing ${shown.length.toLocaleString('en-GB')} of ${offers.length.toLocaleString('en-GB')} offers`
-                  : `${offers.length.toLocaleString('en-GB')} ${offers.length === 1 ? 'offer' : 'offers'}`}
+                  : pluralCount(offers.length, 'offer')}
               </p>
               {offers.length === 0 ? (
                 <p className='text-center'>No offers yet. Make one, or import a file.</p>

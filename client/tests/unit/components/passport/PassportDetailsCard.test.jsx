@@ -118,10 +118,17 @@ describe('PassportDetailsCard', () => {
     expect(byId('traveller-0-name').value).toBe('');
   });
 
-  it('waits for a verified address, and says why', () => {
-    open({ locked: true });
-    expect(saveButton().disabled).toBe(true);
-    expect(screen.getByText(/Verify your email address to change these details/)).toBeTruthy();
+  // 1 Jan 2027, the bug hunt: Settings save travellers' details before the email link is clicked,
+  // and so does the server (setting up a map never needs it); only photos and signatures wait
+  it('saves before the address is verified, as Settings do', async () => {
+    const { onSaved } = open({ locked: true });
+    expect(saveButton().disabled).toBe(false);
+    // Nothing here waits for the link, so no note
+    expect(screen.queryByText(/Verify your email address/)).toBeNull();
+    fireEvent.change(byId('traveller-0-lastname'), { target: { value: 'Reid' } });
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(saveTravellerDetails.mock.calls[0][2][0]).toMatchObject({ id: 't1', lastName: 'Reid' });
   });
 
   // 11 Dec 2026, the user's report: Home was the map's, else the owner's birthplace, the same for everyone
@@ -163,9 +170,12 @@ describe('PassportDetailsCard', () => {
       expect(screen.getByLabelText('Add Alex’s passport photo').textContent).toBe('Add a photo');
     });
 
-    it('is locked with the rest until the address is verified, and not there without the dialog', () => {
+    it('waits for a verified address, with a note saying why, while the details save', () => {
       open({ travellers: withPhotos, onEditPhoto: vi.fn(), locked: true });
       expect(screen.getByLabelText('Change Charlie’s passport photo').disabled).toBe(true);
+      expect(screen.getByLabelText('Add Alex’s passport photo').disabled).toBe(true);
+      expect(screen.getByText(/Verify your email address to add or change passport photos and signatures/)).toBeTruthy();
+      expect(saveButton().disabled).toBe(false);
     });
 
     it('is left out without the photo dialog', () => {
@@ -196,9 +206,12 @@ describe('PassportDetailsCard', () => {
       expect(document.querySelector('[data-details-photo]')).toBeNull();
     });
 
-    it('is locked with the rest until the address is verified', () => {
+    it('waits for a verified address, with a note saying why, while the details save', () => {
       open({ travellers: signed, onEditSignature: vi.fn(), locked: true });
       expect(screen.getByLabelText('Sign again as Charlie').disabled).toBe(true);
+      expect(screen.getByLabelText('Sign as Alex').disabled).toBe(true);
+      expect(screen.getByText(/Verify your email address to add or change passport photos and signatures/)).toBeTruthy();
+      expect(saveButton().disabled).toBe(false);
     });
   });
 });

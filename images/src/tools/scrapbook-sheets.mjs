@@ -14,8 +14,8 @@
 //   - client/src/utils/scrapbook/scrapbookSheets.js, the sheets and each landmark's spot on them.
 // One model per landmark: the one the page shows as its picture (utils/map/celebrationModels.js
 // modelForLandmark, the list's last for that landmark). The landmarks' names come from the
-// client's copy of the server's list (client/src/dev/mock/data/landmarks.js, generated from the
-// seed's data files), as the page sorts by the names the server gives. A landmark with no model
+// server's seed (server/prisma/seed/data/landmarks.js, then landmarksUnesco.js), as the page sorts
+// by the names the server gives. A landmark with no model
 // yet has no spot: the page draws it an empty slot.
 // Every model is drawn from its picture with no shadow (24 Dec 2026, the user's wish: "all the
 // landmark models we use in the scrapbook have to come from this folder with no shadow",
@@ -30,7 +30,8 @@ import sharp from 'sharp';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const modelsList = resolve(root, 'client/src/utils/map/landmarkModels.js');
-const landmarksList = resolve(root, 'client/src/dev/mock/data/landmarks.js');
+const seedLandmarks = resolve(root, 'server/prisma/seed/data/landmarks.js');
+const seedUnesco = resolve(root, 'server/prisma/seed/data/landmarksUnesco.js');
 const sheetsDir = resolve(root, 'client/src/assets/scrapbook');
 const target = resolve(root, 'client/src/utils/scrapbook/scrapbookSheets.js');
 const plainDir = resolve(root, 'client/src/assets/map/landmarkModelsNoShadow');
@@ -46,7 +47,9 @@ const AVIF_QUALITY = 50;
 const WEBP_QUALITY = 75;
 
 const { LANDMARK_MODELS, LANDMARK_MODEL_HEIGHTS } = await import(pathToFileURL(modelsList).href);
-const { LANDMARKS } = await import(pathToFileURL(landmarksList).href);
+const { LANDMARKS: SEED_LANDMARKS } = await import(pathToFileURL(seedLandmarks).href);
+const { UNESCO_LANDMARKS } = await import(pathToFileURL(seedUnesco).href);
+const LANDMARKS = [...SEED_LANDMARKS, ...UNESCO_LANDMARKS];
 
 // The model the page shows for each landmark: the list's last, as modelForLandmark's Map keeps
 const modelByLandmark = new Map(LANDMARK_MODELS.map((model) => [model.landmark, model]));

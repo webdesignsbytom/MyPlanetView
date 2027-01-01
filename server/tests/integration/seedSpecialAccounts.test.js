@@ -39,7 +39,7 @@ describe("the seed's special accounts", () => {
     expect(printed.filter((line) => line.includes(password))).toHaveLength(2);
     expect(user).toMatchObject({ name: 'Chloe', emailVerified: true, role: 'USER' });
     const grants = await prisma.planGrant.findMany({ where: { userId: user.id } });
-    expect(grants).toEqual([expect.objectContaining({ plan: 'PREMIUM', extraMaps: 2 })]);
+    expect(grants).toEqual([expect.objectContaining({ plan: 'PREMIUM', extraMaps: 0 })]);
     expect(grants[0].endsAt.toISOString()).toBe('9999-12-31T00:00:00.000Z');
 
     const maps = await mapsOf(user.id);
@@ -62,7 +62,7 @@ describe("the seed's special accounts", () => {
       source: 'COMPLIMENTARY',
       grant: { plan: 'PREMIUM', endsAt: '9999-12-31T00:00:00.000Z' },
       extraMapsPaid: 0,
-      extraMapsGiven: 2,
+      extraMapsGiven: 0,
       economyMapIds: [],
       lockedMapIds: [],
     });
@@ -99,7 +99,7 @@ describe("the seed's special accounts", () => {
     expect(data(await agent.get(`/api/maps/${data(family).map.id}`)).map).toMatchObject({ plan: { id: 'PREMIUM' }, tier: 'PLAN' });
   });
 
-  it('seeds Business for life on the main map only, and memberships for some months', async () => {
+  it('seeds Business for life on all three free maps, and memberships for some months', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     const business = testEmail('BusinessFriend');
     const promoter = testEmail('Promoter');
@@ -129,7 +129,7 @@ describe("the seed's special accounts", () => {
     expect(main.travellers[0].birthDate.toISOString()).toBe('1990-04-02T00:00:00.000Z');
     const samAgent = await signIn(business, samLogin.password);
     expect(data(await samAgent.get(`/api/maps/${main.id}`)).map).toMatchObject({ plan: { id: 'REGULAR' }, tier: 'PLAN' });
-    expect(data(await samAgent.get(`/api/maps/${second.id}`)).map).toMatchObject({ plan: { id: 'FREE' }, accountPlan: { id: 'REGULAR' }, tier: 'ECONOMY' });
+    expect(data(await samAgent.get(`/api/maps/${second.id}`)).map).toMatchObject({ plan: { id: 'REGULAR' }, accountPlan: { id: 'REGULAR' }, tier: 'PLAN' });
 
     const [patGrant] = await prisma.planGrant.findMany({ where: { userId: pat.id } });
     expect(patGrant).toMatchObject({ plan: 'PREMIUM', extraMaps: 1 });

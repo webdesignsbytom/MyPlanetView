@@ -224,6 +224,11 @@ describe('ScrapbookPage', () => {
   describe('the book', () => {
     const books = () => [...document.querySelectorAll('[data-scrap-picker-book]')].map((b) => b.getAttribute('data-scrap-picker-book'));
     const chooseButton = (id) => document.querySelector(`[data-scrap-choose="${id}"]`);
+    let scrollTo;
+    beforeEach(() => {
+      scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    });
+    afterEach(() => scrollTo.mockRestore());
 
     it('shows whoever can choose it the four books, each with a filled page, before any is picked', async () => {
       getPassport.mockResolvedValue(choosing());
@@ -253,10 +258,14 @@ describe('ScrapbookPage', () => {
       updateMap.mockResolvedValue({});
       openMap();
       await waitFor(() => expect(chooseButton('journal')).toBeTruthy());
+      expect(scrollTo).not.toHaveBeenCalled();
       fireEvent.click(chooseButton('journal'));
       expect(updateMap).toHaveBeenCalledWith('map-1', { scrapbookDesign: 'JOURNAL' });
       await waitFor(() => expect(cards()).toEqual(ALL_CARDS));
       expect(document.querySelector('[data-scrap-book-picker]')).toBeNull();
+      // Back at the top of the page, the book opening from its cover, focus there too
+      expect(scrollTo).toHaveBeenCalledWith(0, 0);
+      expect(document.activeElement).toBe(document.getElementById('main-content'));
       expect(document.querySelector('[data-scrapbook-seen]').getAttribute('data-scrap-design')).toBe('journal');
       expect(document.querySelector('[data-scrapbook-cover]').getAttribute('data-design')).toBe('journal');
       // The pages in its paper, one way then the other
@@ -275,6 +284,8 @@ describe('ScrapbookPage', () => {
       expect(await screen.findByText('Only the map’s owners can choose its scrapbook.')).toBeTruthy();
       expect(books()).toHaveLength(4);
       expect(cards()).toEqual([]);
+      // Still picking: the page stays where it was
+      expect(scrollTo).not.toHaveBeenCalled();
     });
 
     it('opens the picker again with “Change the book”, the book chosen marked, and keeps it', async () => {
@@ -286,8 +297,11 @@ describe('ScrapbookPage', () => {
       expect(screen.getByText('Change your scrapbook')).toBeTruthy();
       expect(chooseButton('night').getAttribute('aria-pressed')).toBe('true');
       expect(chooseButton('collage').getAttribute('aria-pressed')).toBe('false');
+      expect(scrollTo).not.toHaveBeenCalled();
       fireEvent.click(document.querySelector('[data-scrap-picker-close]'));
       expect(cards()).toHaveLength(6);
+      // "Keep this book" goes back to the top too
+      expect(scrollTo).toHaveBeenCalledWith(0, 0);
       // The same book again: nothing saved
       fireEvent.click(document.querySelector('[data-scrap-change-book]'));
       fireEvent.click(chooseButton('night'));

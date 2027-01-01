@@ -30,20 +30,21 @@ import {
 import { loadMapPlan } from '../services/travel/plans.js';
 import { emailCopyDeclined, emailCopyRequested, runTravelCopy } from '../services/travel/travelCopies.js';
 import { badRequest, conflict, denyUnless, forbidden, handler, loadMap, notFound } from './helpers/travel.js';
+import { toDateOnly } from '../utils/dates.js';
 
 const D = DOMAINS.maps;
 
-const day = (date) => (date ? date.toISOString().slice(0, 10) : null);
-
 // Views
 
-function copyView(r, userId, { canDecide = false } = {}) {
+// Also a sent trip's copy (controllers/tripOffers.js), which has no traveller
+export function copyView(r, userId, { canDecide = false } = {}) {
   return {
     id: r.id,
     status: r.status,
     fromMap: { id: r.fromMap.id, name: r.fromMap.name },
     toMap: { id: r.toMap.id, name: r.toMap.name },
-    traveller: { id: r.traveller.id, name: r.traveller.name },
+    traveller: r.traveller ? { id: r.traveller.id, name: r.traveller.name } : null,
+    sent: !r.travellerId,
     requestedBy: { id: r.requestedBy.id, name: r.requestedBy.name },
     trips: r.tripIds.length,
     moments: r.momentIds.length,
@@ -93,8 +94,8 @@ export const getCopyChoicesHandler = handler(D, 'Travel copy choices', async (re
       id: t.id,
       title: t.title,
       status: t.status,
-      startDate: day(t.startDate),
-      endDate: day(t.endDate),
+      startDate: toDateOnly(t.startDate),
+      endDate: toDateOnly(t.endDate),
       countries: [...new Set(t.stops.map((s) => s.countryCode))],
       photos: t.photos,
     })),
@@ -102,7 +103,7 @@ export const getCopyChoicesHandler = handler(D, 'Travel copy choices', async (re
       id: m.id,
       kind: m.kind,
       title: m.title,
-      happenedOn: day(m.happenedOn),
+      happenedOn: toDateOnly(m.happenedOn),
       datePrecision: m.datePrecision,
       countryCode: m.countryCode,
       photoIds: m.photos.map((p) => p.photoId),
@@ -279,8 +280,8 @@ export const getCopyHandler = handler(D, 'Travel copy', async (req, res) => {
   return sendDataResponse(res, 200, {
     request: {
       ...copyView(request, req.user.id, { canDecide }),
-      tripList: trips.map((t) => ({ id: t.id, title: t.title, startDate: day(t.startDate) })),
-      momentList: moments.map((m) => ({ id: m.id, title: m.title, happenedOn: day(m.happenedOn) })),
+      tripList: trips.map((t) => ({ id: t.id, title: t.title, startDate: toDateOnly(t.startDate) })),
+      momentList: moments.map((m) => ({ id: m.id, title: m.title, happenedOn: toDateOnly(m.happenedOn) })),
       countries,
     },
   });

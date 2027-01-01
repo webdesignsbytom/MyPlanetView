@@ -1,10 +1,11 @@
 import React from 'react';
 // Utils
 import { countryPageMeta, nameInSentence } from '@/utils/countries/countryMeta';
-import { countryPageSchema } from '@/utils/countries/countrySchema';
+import { countryPageSchema, guideDates } from '@/utils/countries/countrySchema';
+import { countrySharePicture, countrySharePictureAlt } from '@/utils/seo/sharePictures';
+import { hasPoster } from '@/utils/map/posterData';
 // Components
 import { HelmetItem } from '@/components/utils/HelmetItem';
-import { countrySharePicture } from '@/utils/seo/sharePictures';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
 import { UNDER_HERO_WIDTH } from '@/components/common/PrintsHero';
 import CountryPageHeader from '@/components/countries/CountryPageHeader';
@@ -20,7 +21,7 @@ import CountryTravelOffers from '@/components/countries/CountryTravelOffers';
 import '@/styles/countryGuide.css';
 
 /**
- * A country guide, /countries/<slug> (public, pre-rendered, indexed once checked). In the site's
+ * A country guide, /travel/<continent>/<slug> (/countries/<slug> until 26 Dec 2026; public, pre-rendered, indexed once checked). In the site's
  * new look since 19 Dec 2026 (the user's wish: "a full on glow up ... a cross between the about
  * page and bucket list page. with cool stylings on important things. but lots of text just laid
  * out on the page"), as wide as About: the bucket list's top (CountryPageHeader: the name, the
@@ -40,6 +41,16 @@ function CountryPage({ page }) {
   const meta = countryPageMeta(page, page.name);
   const named = nameInSentence(page.name);
   const isDraft = page.status !== 'checked';
+  // A published guide is shared as an article, dated the day it was last checked (the SEO review
+  // of 26 Dec 2026, section 2.3; its structured data says the same)
+  const dates = isDraft ? null : guideDates(page);
+  const articleMeta = dates
+    ? [
+        { property: 'og:type', content: 'article' },
+        { property: 'article:published_time', content: dates.published },
+        { property: 'article:modified_time', content: dates.modified },
+      ]
+    : [];
 
   return (
     <>
@@ -48,7 +59,9 @@ function CountryPage({ page }) {
         title={meta.title}
         desc={meta.desc}
         indexing={isDraft ? 'noindex,nofollow' : 'index,follow'}
-        ogImage={isDraft ? undefined : countrySharePicture(page.slug)}
+        ogImage={isDraft ? undefined : countrySharePicture(page.slug, hasPoster(page.code))}
+        ogImageAlt={isDraft ? undefined : countrySharePictureAlt(page.name, hasPoster(page.code))}
+        additionalMeta={articleMeta}
         structuredData={[countryPageSchema(page, meta)]}
         canonicalPath={meta.path}
       />

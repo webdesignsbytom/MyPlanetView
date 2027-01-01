@@ -2,12 +2,12 @@
 // involved): Business paid monthly, First Class yearly. The plan in force is computed from
 // it (src/utils/plans.js), so signing in as each account shows that plan's rules. The fake
 // Stripe ids only make the rows valid; the billing portal won't open for them. Each also gets
-// its subscription's record (docs/JOBS.md job 21), as the webhook would make it, paid from now,
+// its subscription's record (docs/history/HISTORY.md job 21), as the webhook would make it, paid from now,
 // so the admin overview's price numbers count it.
 import { prisma } from '../../src/prisma.js';
 import { seedAccounts } from './users.js';
+import { DAY_MS } from '../../src/utils/time.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const INTERVAL_DAYS = { MONTH: 30, YEAR: 365 };
 const INTERVALS = { REGULAR: 'MONTH', PREMIUM: 'YEAR' };
 

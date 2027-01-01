@@ -70,7 +70,7 @@ function ChallengeMedal({ medal, where }) {
 // the visit's copy (fetched in the background once signed in), and checked again quietly; its
 // loading stamp only when there's no copy yet. In none, a blank ticket (ChallengeEmptyTicket),
 // whose button (`onStart`) goes to the start form.
-// Since 20 Dec 2026 (docs/JOBS.md job 23): what changed since you last looked ("You’re up to 2nd",
+// Since 20 Dec 2026 (docs/history/HISTORY.md job 23): what changed since you last looked ("You’re up to 2nd",
 // "New results"), your place, and a finished one's medal; distance in your own unit.
 function ChallengeListCard({ onStart = null }) {
   const { challenges, error } = useMyChallenges();

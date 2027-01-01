@@ -1,15 +1,14 @@
 {
   "code": "CD",
   "slug": "democratic-republic-of-the-congo",
-  "status": "draft",
-  "lastChecked": null,
-  "stamp": ["Mbote", "RD Congo", "Karibu"],
+  "status": "checked",
+  "lastChecked": "2026-12-28",
+  "stamp": ["Mbote", "RD Congo"],
   "summary": "Mountain gorillas, a lava-lake volcano, bonobos and Kinshasa's rumba.",
   "overview": [
-    "The DR Congo is Africa's second-largest country, almost all of it in the basin of the Congo River, with the world's second-largest rainforest at its heart. Few travellers come and getting about is hard, but those who do find wildlife seen nowhere else. Kinshasa, across the river from Brazzaville, is one of Africa's biggest cities and the home of Congolese rumba and its faster offshoots, soukous and ndombolo; live bands play the bars of Matonge, above all at weekends. On the city's edge, the Lola ya Bonobo sanctuary cares for orphaned bonobos, apes found only in this country.",
-    "The east, along the borders with Uganda, Rwanda and Burundi, is green volcanic highland and deep lakes. Virunga National Park, founded in 1925 and the oldest in Africa, has mountain gorillas and Nyiragongo, a volcano with a lake of molten lava in its crater, which hikers climb to watch through the night. Near Bukavu, Kahuzi-Biega shelters Grauer's gorillas, the largest gorillas of all, and Lake Kivu lies between the two cities.",
-    "Distances are huge and roads few: many towns are linked only by air or by boat on the river. US dollars are used alongside Congolese francs. Cameras draw attention from police and soldiers, so keep yours away near anything official.",
-    "Many governments advise against all travel to the eastern provinces, Virunga and Kahuzi-Biega among them, and against travel to other parts of the country too. Conditions change, sometimes quickly, so check your own government's current advice before planning a trip."
+    "The DR Congo is Africa's second-largest country, most of it in the basin of the Congo River, with the world's second-largest rainforest at its heart. Getting about is hard, but the country has wildlife seen nowhere else. Kinshasa, across the river from Brazzaville, is one of Africa's biggest cities and the home of Congolese rumba and soukous, the dance music that grew out of it; for live music, try the bars of Matonge and Bandal. On the city's edge, the Lola ya Bonobo sanctuary cares for orphaned bonobos, apes found in the wild only in this country.",
+    "The east, along the borders with Uganda, Rwanda and Burundi, is green volcanic highland and deep lakes. Virunga National Park, founded in 1925 as the Congo's first national park, has mountain gorillas and Nyiragongo, a volcano with a lake of molten lava in its crater. Near Bukavu, Kahuzi-Biega shelters Grauer's gorillas, the largest gorillas of all, and Lake Kivu lies between the two cities.",
+    "Distances are huge and roads few: many towns are linked only by air or by boat on the river. US dollars are used alongside Congolese francs. Cameras draw attention from police and soldiers, so keep yours away near anything official."
   ],
   "whenToGo": {
     "stripLabel": "Kinshasa and the eastern highlands taken together. The country spans the equator, so its regions differ; each has its own line below.",
@@ -18,7 +17,7 @@
       {
         "name": "Southern dry season",
         "months": [6, 7, 8],
-        "text": "Kinshasa is dry and slightly cooler, about 27°C by day under grey skies, and Lubumbashi has sunny days and cold nights. In the east it's the main dry spell, the easiest time for gorilla treks and the climb up Nyiragongo."
+        "text": "Kinshasa is dry and slightly cooler, about 28–29°C by day, and Lubumbashi has dry days and cool nights, around 8°C. In the east it's the main dry spell, between the long rains and the short rains."
       },
       {
         "name": "Rains return",
@@ -31,10 +30,10 @@
         "text": "Hot and wet in Kinshasa, heaviest in March and April, when dirt roads outside the cities turn to deep mud. North of the equator, December to February is the driest time; in the east, January and February bring a short break before the long rains of March to May."
       }
     ],
-    "weather": "The equator runs through the middle of the country, so the seasons in the north and south are the reverse of each other. Kinshasa, in the south-west, is hot and humid, about 30°C by day, with rain from October to May and a dry, cloudier spell from June to September. The central basin is steamy and rainy in every month. The eastern highlands, at 1,500 m and more around Goma and Bukavu, are mild, in the low to mid-20s °C by day, with two rainy seasons; Lubumbashi, on a plateau in the south-east, has a long dry winter from about May to September with cool nights.",
+    "weather": "The equator runs through the middle of the country, so the seasons in the north and south are the reverse of each other. Kinshasa, in the south-west, is hot and humid, about 30°C by day, with rain from October to May and a dry spell from June to September. The central basin, under rainforest, is the hottest and rainiest part, with days of 30–35°C. The eastern highlands, at 1,500 m and more around Goma and Bukavu, are mild, about 25°C by day, with two rainy seasons; Lubumbashi, at about 1,200 m in the south-east, has a long dry winter from about May to September with cool nights.",
     "festivals": [
       {
-        "name": "Heroes' Days",
+        "name": "Remembering Kabila and Lumumba",
         "place": "Across the country",
         "when": "16 and 17 January",
         "months": [1],
@@ -43,61 +42,59 @@
       {
         "name": "Amani Festival",
         "place": "Goma",
-        "when": "Usually in February, in the years it goes ahead",
+        "when": "Usually in February, though recent editions have moved",
         "months": [2],
-        "text": "A music festival by Lake Kivu with Congolese and East African bands, started to bring the region's people together; amani means peace in Swahili."
+        "text": "A festival of music and dance for peace, with artists from across the Great Lakes region and beyond; amani means peace in Swahili. After the M23 rebels took Goma in 2025, the 2026 edition moved to Lubumbashi."
       },
       {
         "name": "Independence Day",
         "place": "Across the country",
         "when": "30 June",
         "months": [6],
-        "text": "Kinshasa celebrates the end of Belgian rule in 1960 with parades, speeches and concerts."
+        "text": "Marks the end of Belgian rule on 30 June 1960."
       },
       {
         "name": "Christmas and New Year",
         "place": "Across the country",
         "when": "25 December and 1 January",
         "months": [12, 1],
-        "text": "Most Congolese are Christian, and churches overflow with choirs at Christmas. In Kinshasa, the New Year is seen in with music that goes on until morning."
+        "text": "Most Congolese are Christian, and both days are public holidays."
       }
     ],
     "regions": [
       {
         "name": "Kinshasa and the west",
         "months": ["good", "good", "good", "good", "good", "best", "best", "best", "best", "good", "good", "good"],
-        "text": "Hot and humid, with rain from October to May, heaviest in November and in March and April, and a dry, overcast season from June to September. The short Atlantic coast at Moanda, the country's only stretch of sea, is a weekend escape."
+        "text": "Hot and humid, with rain from October to May, heaviest in November and in March and April, and a dry season from June to September. The short Atlantic coast, the country's only outlet to the sea, has the beaches of Moanda."
       },
       {
         "name": "Goma, Bukavu and the east",
         "months": ["best", "best", "good", "good", "good", "best", "best", "best", "good", "good", "good", "good"],
-        "text": "Highland weather: warm days and cool nights all year. Drier from about June to August and in January and February; the long rains, March to May, and the short rains, about September to November, turn forest trails into steep mud."
+        "text": "Highland weather: warm days and cool nights all year. Drier from about June to August and in January and February; the long rains, March to May, and the short rains, about September to November, turn the roads to mud."
       },
       {
         "name": "Lubumbashi and the south-east",
-        "text": "A high plateau with a clear dry season from about May to September, sunny by day and chilly at night in June and July. The rains, from about November to March, come mostly as afternoon storms."
+        "text": "High ground with a long, dry season from about May to September and nights of about 8°C in June and July. The rains fall in the warm summer, from about November to March."
       }
     ]
   },
   "culture": {
-    "greetings": "Nobody rushes a greeting: shake hands with each person in a group, and ask after their family before getting to business. \"Mbote\" is hello in Kinshasa, \"Jambo\" or \"Habari\" in the Swahili-speaking east, and French works everywhere. Friends call each other \"ndeko\", brother or sister, and strangers often do the same once they've shared a joke.",
+    "greetings": "Show respect to elders and to anyone in authority, and use Monsieur or Madame, not first names, until you're asked to. \"Mbote\" is hello in Lingala, the language of the streets of Kinshasa, \"Jambo\" or \"Habari\" in the Swahili-speaking east, and French works almost everywhere. \"Ndeko\" means friend, or brother or sister.",
     "etiquette": [
       "Cameras worry officials here: keep yours away from soldiers, police, bridges, airports and government buildings, and ask people before you take their picture. Even street scenes can draw questions.",
-      "Carry your passport, or a good copy, and stay calm and polite at checkpoints.",
-      "Agree the fare before you get into a taxi or onto a motorbike taxi.",
-      "The left hand counts as unclean, so offer money, food and gifts with the right.",
-      "At Lola ya Bonobo and in the gorilla parks, the rangers decide how close you go; speak softly, and put on a mask if they hand you one."
+      "Keep a copy of your passport apart from the original, and be very polite at checkpoints.",
+      "In the gorilla parks, keep your distance and follow the rangers: gorillas can catch human illnesses."
     ],
-    "tipping": "A tip is a \"matabiche\", a word you may also hear when someone in uniform hints at a payment; politely decline those. In restaurants, 10% is generous. On gorilla treks and volcano hikes, rangers, trackers and porters are tipped at the end, usually in dollars.",
-    "dress": "Kinshasa dresses smartly, from the sapeurs' suits to bright wax-print outfits made to measure, and neat clothes go a long way. Evenings in the east are cool, so pack a fleece. For gorilla treks, bring sturdy boots, garden gloves for grabbing nettles and vines, and a rain jacket; for Nyiragongo, warm layers too, as the crater rim is cold and windy at night.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Kinshasa dresses smartly, from the sapeurs' designer clothes to wax-print fabrics, and neat clothes go a long way. Nights in the eastern highlands are cool, so pack a warm layer. For gorilla treks, bring sturdy boots and a rain jacket; for Nyiragongo, warm layers too, as its summit is about 3,470 m up.",
     "food": [
       {
         "name": "Moambe chicken",
-        "text": "Chicken stewed in a rich sauce of palm-nut pulp, often called the national dish, served with rice, fufu or plantain."
+        "text": "Chicken stewed in a rich sauce of palm-nut pulp, often called the national dish, served with rice or fufu."
       },
       {
         "name": "Pondu",
-        "text": "Cassava leaves pounded to a pulp and cooked down with onion, palm oil and sometimes aubergine or smoked fish. Every family has its own way of making it."
+        "text": "Cassava leaves, boiled, pounded and cooked; in Goma, as sombe, they are cooked in a peanut sauce."
       },
       {
         "name": "Fufu",
@@ -105,22 +102,21 @@
       },
       {
         "name": "Mbinzo",
-        "text": "Caterpillars, fried crisp or stewed with tomato and chilli, sold by the bowl in markets when they're in season. A delicacy, not a dare."
+        "text": "Caterpillars, sold in the markets when they're in season, with a nutty flavour. A delicacy, not a dare."
       },
       {
-        "name": "Primus and Simba",
-        "text": "The country's two best-known beers, sold in big bottles and drunk slowly with music. Simba comes from Lubumbashi, and Primus is everywhere."
+        "name": "Primus and Tembo",
+        "text": "Primus is one of the most common local beers, sold in big 75 cl bottles; Tembo, a dark beer, comes from the Simba brewery in Lubumbashi."
       }
     ],
     "phrases": {
       "language": "Lingala",
-      "intro": "French is the official language and works across the country. Lingala is the language of Kinshasa, the army and most of the songs; in the east, Goma and Bukavu included, Swahili takes its place.",
+      "intro": "French is the official language and works across the country. Lingala is the language of Kinshasa, the army and soukous music; in the east, Goma and Bukavu included, Swahili takes its place.",
       "items": [
         { "phrase": "Mbote", "say": "MBOH-teh", "meaning": "Hello" },
         { "phrase": "Sango nini?", "say": "SAHN-goh NEE-nee", "meaning": "What's new? (How are you?)" },
-        { "phrase": "Malamu", "say": "mah-LAH-moo", "meaning": "Good; fine" },
-        { "phrase": "Matondo", "say": "mah-TOHN-doh", "meaning": "Thank you" },
-        { "phrase": "Iyo / Te", "say": "EE-yoh / TEH", "meaning": "Yes / No" },
+        { "phrase": "Malamu", "say": "mah-LAH-moo", "meaning": "Good" },
+        { "phrase": "Te", "say": "TEH", "meaning": "No; not" },
         { "phrase": "Ntalo boni?", "say": "NTAH-loh BOH-nee", "meaning": "How much is it?" },
         { "phrase": "Ndeko", "say": "NDEH-koh", "meaning": "Brother or sister; friend" },
         { "phrase": "Tikala malamu", "say": "tee-KAH-lah mah-LAH-moo", "meaning": "Goodbye (to someone staying: \"stay well\")" }
@@ -143,12 +139,12 @@
       },
       {
         "key": "plugs",
-        "text": "Types C and E (two round pins), and type D (three large round pins) in places; 220 V",
+        "text": "Types C and E (two round pins); 220 V",
         "sources": [
           { "property": "P2853", "values": ["Q1378312", "Q2335536", "Q60740126"] },
           { "property": "P2884", "values": ["220"] }
         ],
-        "note": "Wikidata gives \"British and related types\" as one of the plugs; the page names type D, the one of those usually listed for the country."
+        "note": "Wikidata also gives \"British and related types\", but Wikipedia's list of plugs gives only types C and E, so the page names those."
       },
       {
         "key": "driving",
@@ -162,8 +158,9 @@
       },
       {
         "key": "emergency",
-        "text": "113 for fire; 114 or 118 for police",
-        "sources": [{ "property": "P2852", "values": ["Q25648804", "Q2945964", "Q11185210"] }]
+        "text": "112 for police and 118 for fire, though some lists give 113 for fire and 114 for police",
+        "sources": [{ "property": "P2852", "values": ["Q25648804", "Q2945964", "Q11185210"] }],
+        "note": "Wikipedia's list of emergency numbers gives 112 for police and 118 for fire; Wikidata gives 113 for fire and 114 or 118 for police."
       },
       {
         "key": "callingCode",

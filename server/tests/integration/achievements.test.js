@@ -151,3 +151,39 @@ describe('travellers’ badges', () => {
     expect(await of(ann, 'photos-100')).toBeUndefined();
   });
 });
+
+// 26 Dec 2026, the test audit: the badges through a map's link (GET /api/shared/:code/badges)
+describe('badges through a share link', () => {
+  it('shows the progress to anyone with the link, never awards one, and finds nothing for a link off or a wrong code', async () => {
+    const owner = await signUp('LinkBadges');
+    const map = await defaultMapOf(owner.agent);
+    for (const code of ['FR', 'JP']) expect((await owner.agent.put(`/api/maps/${map.id}/visits/${code}`).send({ status: 'VISITED' })).status).toBe(200);
+    const { shareCode } = data(await owner.agent.get(`/api/maps/${map.id}/sharing`));
+    const url = `/api/shared/${shareCode}/badges`;
+
+    // The link is off until its owner turns it on
+    expect((await anon().get(url)).status).toBe(404);
+    expect((await owner.agent.patch(`/api/maps/${map.id}/sharing`).send({ linkAccess: 'ANYONE_WITH_LINK' })).status).toBe(200);
+
+    const seen = await anon().get(url);
+    expect(seen.status).toBe(200);
+    const asia = data(seen).badges.find((b) => b.key === 'continent-asia');
+    expect(asia).toMatchObject({ earnedAt: null });
+    expect(data(seen).newlyEarned).toEqual([]);
+    // A signed-in stranger through the link is a viewer too: still nothing awarded
+    const stranger = await signUp('LinkBadgesStranger');
+    expect(data(await stranger.agent.get(url)).newlyEarned).toEqual([]);
+    expect(await prisma.badgeAward.count({ where: { mapId: map.id } })).toBe(0);
+    // The owner's own load awards them, and the link then shows them earned
+    expect(data(await owner.agent.get(`/api/maps/${map.id}/badges`)).newlyEarned).toEqual(expect.arrayContaining(['continent-asia']));
+    expect(data(await anon().get(url)).badges.find((b) => b.key === 'continent-asia').earnedAt).toEqual(expect.any(String));
+
+    // Written lower case, or without its dashes, it's the same link
+    expect((await anon().get(`/api/shared/${shareCode.replace(/-/g, '').toLowerCase()}/badges`)).status).toBe(200);
+    expect((await anon().get('/api/shared/ZZZZ-ZZZZ-ZZZZ/badges')).status).toBe(404);
+    expect((await anon().get('/api/shared/not-a-code/badges')).status).toBe(404);
+    // Turned off again, it finds nothing
+    expect((await owner.agent.patch(`/api/maps/${map.id}/sharing`).send({ linkAccess: 'RESTRICTED' })).status).toBe(200);
+    expect((await anon().get(url)).status).toBe(404);
+  });
+});

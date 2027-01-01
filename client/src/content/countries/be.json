@@ -1,8 +1,8 @@
 {
   "code": "BE",
   "slug": "belgium",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-26",
   "stamp": ["Welkom", "Bienvenue", "Belgium"],
   "summary": "Medieval squares, Flemish masters and comic strips, with serious beer, chocolate and frites.",
   "overview": [
@@ -30,7 +30,7 @@
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Cold and damp, usually a few degrees above freezing by day, with some snow, more of it in the Ardennes. Christmas markets brighten December in Brussels, Bruges and Ghent, and carnival fills a few towns before Lent."
+        "text": "Cold and damp, usually about 6 or 7°C by day, with some snow, more of it in the Ardennes. Christmas markets brighten December in Brussels, Bruges and Ghent, and carnival fills a few towns before Lent."
       }
     ],
     "weather": "Mild and damp, with rain spread through the year and plenty of grey skies. The coast is breezy and rarely very hot or cold. The Ardennes in the south-east are higher, cooler in summer and colder in winter, with snow in most years.",
@@ -47,7 +47,7 @@
         "place": "Bruges",
         "when": "Ascension Day, in May or early June",
         "months": [5, 6],
-        "text": "A relic said to hold drops of Christ's blood is carried through the old centre, with scenes from the Bible acted out along the way by hundreds of townspeople."
+        "text": "A relic said to hold drops of Christ's blood is carried through the old centre, with scenes from the Bible and the city's history acted out along the way by some 1,700 townspeople."
       },
       {
         "name": "Ommegang",
@@ -68,7 +68,7 @@
         "place": "Brussels, on the Grand-Place",
         "when": "Usually a few days around 15 August, in even-numbered years",
         "months": [8],
-        "text": "Hundreds of thousands of begonias laid out as a huge patterned carpet across the square, best seen from the town hall's balcony."
+        "text": "Hundreds of thousands of flowers, traditionally begonias (dahlias in 2026), laid out as a huge patterned carpet across the square, best seen from the town hall's balcony."
       },
       {
         "name": "Christmas markets",
@@ -85,7 +85,7 @@
       },
       {
         "name": "Bruges, Ghent and Antwerp",
-        "text": "The Flemish cities, an hour or less apart by train. Bruges is best early in the morning or in the evening, once the day-trippers have gone. Ghent is livelier and less crowded, and Antwerp has the cathedral's Rubens paintings, the diamond quarter and the best shopping."
+        "text": "The Flemish cities, an hour and a half or less apart by train. Bruges is best early in the morning or in the evening, once the day-trippers have gone. Ghent is livelier and less crowded, and Antwerp has the cathedral's Rubens paintings, the diamond quarter and the best shopping."
       },
       {
         "name": "The coast",
@@ -108,9 +108,9 @@
       "At a junction with no signs or road markings, cars coming from the right have priority, even from a small side street. Belgians stick to it, so drive with care.",
       "Each beer is served in its brewery's own glass, chosen to suit it. Many abbey and Trappist beers are 8% alcohol or stronger, so take them slowly.",
       "Most shops close on Sundays, apart from bakeries in the morning and shops in the tourist centres.",
-      "Cycle paths run beside most roads in Flanders: don't walk on them, and look out for bikes before you step off the pavement."
+      "Cycle paths run beside many roads in Flanders: don't walk on them, and look out for bikes before you step off the pavement."
     ],
-    "tipping": "Service is included in restaurant prices, so a tip isn't expected. Rounding up, or adding 5 to 10% for very good service, is a kind extra. Taxi fares are often rounded up.",
+    "tipping": "Service is included in restaurant prices, so a tip isn't compulsory, though many people leave 5 to 10% for good service and round up in bars and cafés. Taxi fares are often rounded up.",
     "dress": "Casual and neat; people dress well in the cities. Bring a rain jacket and layers in every season, and comfortable shoes for cobbles. Cover your shoulders in churches.",
     "food": [
       {
@@ -142,12 +142,12 @@
       "language": "Dutch and French",
       "intro": "Dutch (often called Flemish here) is spoken in the north, French in the south and most of Brussels, and English is widely spoken, especially in Flanders. Each line gives the Dutch first, then the French. People in Flanders often say \"merci\" too, and Belgian French counts \"septante\" and \"nonante\" for 70 and 90.",
       "items": [
-        { "phrase": "Goeiedag / Bonjour", "say": "KHOO-yuh-dahkh / bohn-ZHOOR", "meaning": "Hello; good day" },
+        { "phrase": "Goeiedag / Bonjour", "say": "khoo-yuh-DAHKH / bohn-ZHOOR", "meaning": "Hello; good day" },
         { "phrase": "Alstublieft / S'il vous plaît", "say": "ahl-stew-BLEEFT / seel voo PLEH", "meaning": "Please; here you are" },
         { "phrase": "Dank u / Merci", "say": "dahnk ew / mair-SEE", "meaning": "Thank you" },
         { "phrase": "Sorry / Pardon", "say": "SOR-ee / par-DOHN", "meaning": "Sorry; excuse me" },
         { "phrase": "Spreekt u Engels? / Parlez-vous anglais?", "say": "spraykt ew ENG-uls / par-lay voo ahn-GLEH", "meaning": "Do you speak English?" },
-        { "phrase": "Hoeveel kost het? / C'est combien?", "say": "HOO-vayl kost ut / say kohm-BYAN", "meaning": "How much is it?" },
+        { "phrase": "Hoeveel kost het? / C'est combien?", "say": "hoo-VAYL kost ut / say kohm-BYAN", "meaning": "How much is it?" },
         { "phrase": "De rekening, alstublieft / L'addition, s'il vous plaît", "say": "duh RAY-kuh-ning ahl-stew-BLEEFT / lah-dee-SYOHN seel voo PLEH", "meaning": "The bill, please" },
         { "phrase": "Schol! / Santé!", "say": "skhol / sahn-TAY", "meaning": "Cheers!" }
       ]

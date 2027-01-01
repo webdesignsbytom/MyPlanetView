@@ -1,15 +1,14 @@
 {
   "code": "ET",
   "slug": "ethiopia",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["Selam", "ኢትዮጵያ", "Ityop'ya"],
   "summary": "Lalibela's rock-cut churches, the Simien peaks, coffee ceremonies and a calendar of its own.",
   "overview": [
     "Ethiopia is a land of high plateaus split by deep gorges, with one of the world's oldest Christian churches and a history all its own: apart from five years of Italian occupation, it was never colonised. Most first visits follow the historic route in the north. At Lalibela, eleven churches were carved down into the solid rock some 800 years ago and are still in use; Gondar has the castles of 17th-century emperors; Aksum's granite stelae mark an ancient kingdom; and Bahir Dar is the base for the island monasteries of Lake Tana and the Blue Nile Falls.",
-    "The Simien Mountains, north of Gondar, have some of Africa's finest trekking, with troops of gelada monkeys grazing along the cliff edges, and the Bale Mountains in the south shelter the rare Ethiopian wolf. To the east, the walled Muslim city of Harar packs dozens of mosques into its old town, and at night men feed wild hyenas by hand outside the walls. The Danakil Depression, in the far north-east, is one of the hottest places on earth, with the yellow and green sulphur springs of Dallol, and the Omo Valley in the south-west is home to peoples such as the Hamar and the Mursi.",
-    "Ethiopia keeps its own calendar, seven to eight years behind the Western one, with twelve months of 30 days and a short thirteenth. Many people also count the hours from dawn, so 7 a.m. is \"one o'clock\": check which a time is given in. Addis Ababa, the capital, stands at about 2,350 m and is the seat of the African Union, and domestic flights save long days on the road.",
-    "Parts of Ethiopia have seen armed conflict, and many governments advise against travel to some regions, which can include places on the usual routes. Since conditions change, look at your own government's current advice when you start planning."
+    "The Simien Mountains, north-east of Gondar, have some of Africa's finest trekking, with troops of gelada monkeys grazing the grassland above the cliffs they sleep on, and the Bale Mountains in the south shelter the rare Ethiopian wolf. To the east, the walled Muslim city of Harar packs dozens of mosques into its old town, and after dark you can watch wild hyenas being fed, and feed them yourself. The Danakil Depression, in the far north-east, is one of the hottest places on earth, with the brightly coloured sulphur springs of Dallol, and the Omo Valley in the south-west is home to peoples such as the Hamar and the Mursi.",
+    "Ethiopia keeps its own calendar, seven to eight years behind the Western one, with twelve months of 30 days and a short thirteenth. Many people also count the hours from dawn, so 7 a.m. is \"one o'clock\": check which a time is given in. Addis Ababa, the capital, stands at about 2,350 m and is the seat of the African Union, and domestic flights save long days on the road."
   ],
   "whenToGo": {
     "stripLabel": "The highlands and the historic route, where most trips go. The Danakil and the Omo Valley follow other seasons; see below.",
@@ -18,20 +17,20 @@
       {
         "name": "Bega (dry season)",
         "months": [10, 11, 12, 1, 2],
-        "text": "Sunny and dry in the highlands, about 22–25°C by day in Addis Ababa, with cold nights in the mountains. October is fresh and green after the rains, with yellow Meskel daisies on the hillsides; Genna and Timkat bring crowds to Lalibela and Gondar."
+        "text": "Sunny and dry in the highlands, about 22–25°C by day in Addis Ababa, with cold nights in the mountains. Genna and Timkat bring crowds to Lalibela and Gondar."
       },
       {
         "name": "Belg (small rains)",
         "months": [3, 4, 5],
-        "text": "Warmer, with showers on some afternoons. The highlands are dry and brown, and it's a quieter time to visit."
+        "text": "Warmer, with showers on some afternoons."
       },
       {
         "name": "Kiremt (main rains)",
         "months": [6, 7, 8, 9],
-        "text": "Heavy rain in the highlands, almost daily and often for hours in July and August. Roads turn to mud, trekking trails are slippery and views misty, and nights are cool. The rains end around Meskel, late in September."
+        "text": "Heavy rain in the highlands, on most days in July and August. Swollen rivers can cut roads, skies are often cloudy, and nights are cool. The rains end around Meskel, late in September."
       }
     ],
-    "weather": "Height matters more than the time of year. The highlands, where most people live and most visitors go, are mild all year: Addis Ababa has days of about 20–25°C and cool nights, and above 3,000 m the nights can be freezing. The main rains, the kiremt, fall from about June to September, heaviest in July and August, with lighter rains in spring. The lowlands are another world: the Danakil is ferociously hot, often well over 40°C in summer, and the south-west and east are hot and dry, with rains mostly from about March to May.",
+    "weather": "Height matters more than the time of year. The highlands, where most people live and most visitors go, are mild all year: Addis Ababa has days of about 20–25°C and cool nights, and above 3,000 m the nights can be freezing. The main rains, the kiremt, fall from about June to September, heaviest in July and August, with lighter rains in spring. The lowlands are another world: the Danakil is ferociously hot, often well over 40°C in summer, and the far south and south-east are hot and dry, with rains mostly in two spells, about March to May and October to November.",
     "festivals": [
       {
         "name": "Genna (Christmas)",
@@ -45,64 +44,64 @@
         "place": "Gondar, Lalibela, Addis Ababa and across the country",
         "when": "19 January (20 January in a leap year, as in 2028)",
         "months": [1],
-        "text": "The feast of Christ's baptism. Priests carry the tabots, covered replicas of the Ark of the Covenant, in procession to water on the eve; in Gondar, crowds leap into the pool at Fasilides' Bath once it's blessed the next morning."
+        "text": "The feast of Christ's baptism. Priests carry the tabots, cloth-wrapped replicas of the Ark of the Covenant, in procession to a stream or pool, which is blessed towards dawn; in Gondar, tens of thousands come to bathe in the pool at Fasilides' Bath."
       },
       {
         "name": "Fasika (Easter)",
         "place": "Across the country",
         "when": "Orthodox Easter, usually in April or early May: in 2027, 2 May",
         "months": [4, 5],
-        "text": "The end of the 55-day Lenten fast, broken after a midnight service with doro wat, meat and celebrations at home."
+        "text": "The end of the 55-day Lenten fast, broken at home after a service that ends at midnight, with chicken and then a sheep for the Easter Sunday feast."
       },
       {
         "name": "Enkutatash (New Year)",
         "place": "Across the country",
         "when": "11 September (12 September in the year before a leap year, as in 2027)",
         "months": [9],
-        "text": "The Ethiopian New Year comes as the rains end: girls go from house to house singing, and the hills are yellow with daisies."
+        "text": "The Ethiopian New Year comes as the rains end: girls go from door to door singing and give bouquets of daisies (adey abeba)."
       },
       {
         "name": "Meskel",
         "place": "Meskel Square, Addis Ababa, and across the country",
         "when": "27 September (28 September in the year before a leap year, as in 2027)",
         "months": [9],
-        "text": "The Finding of the True Cross. On the eve, towering bonfires (demera) topped with crosses are lit across the country, the biggest in the capital's Meskel Square."
+        "text": "The Finding of the True Cross. Bonfires (demera) decorated with daisies are lit on the eve or the day itself, and the main celebration is in the capital's Meskel Square."
       },
       {
         "name": "Irreecha",
         "place": "Bishoftu and Addis Ababa",
         "when": "Usually on a weekend in early October",
         "months": [10],
-        "text": "The Oromo thanksgiving at the end of the rains: huge crowds, many in white, gather by Lake Hora Arsadi carrying fresh grass and flowers."
+        "text": "The Oromo thanksgiving at the end of the rains: huge crowds gather by Lake Hora carrying freshly cut grass and flowers."
       }
     ],
     "regions": [
       {
         "name": "The Danakil Depression",
         "months": ["best", "best", "good", "avoid", "avoid", "avoid", "avoid", "avoid", "avoid", "good", "best", "best"],
-        "text": "Below sea level and one of the hottest places on earth. Trips run in the cooler months, roughly November to March, when days are a mere mid-30s °C, and always as organised group tours."
+        "text": "Below sea level and one of the hottest places on earth. Trips run in the cooler months, roughly November to February, when it is a mere 30°C or so in the shade, and always as organised tours with a guide and an armed guard."
       },
       {
         "name": "The Omo Valley",
-        "text": "Hot lowlands, with rains from about March to May and a shorter spell around October and November, when tracks can be cut. The drier months, roughly December to February and June to September, are the usual time to go."
+        "text": "Hot lowlands, with rains from about March to May and a shorter spell around October and November. The drier months, roughly December to February and June to September, are the usual time to go."
       },
       {
         "name": "The Simien and Bale Mountains",
-        "text": "The trekking season runs from October to March, greenest at the start. High camps drop below freezing at night, and from June to September rain makes trails slippery and hides the views."
+        "text": "The dry months, about October to March, are the trekking season, though in the Bale Mountains the rains can last from May to November. High camps drop below freezing at night, and the main rains fall from June to September."
       }
     ]
   },
   "culture": {
-    "greetings": "Greetings are courteous and repeated: Ethiopians ask after your health, your family and your night, more than once. Men who know each other shake hands and bump right shoulders, and friends kiss on alternate cheeks, often three times. \"Selam\" is hello for anyone; \"tenayistilign\" is the formal greeting for elders and first meetings.",
+    "greetings": "Greetings are courteous and change with the person: there are different forms for a man, a woman and an elder. \"Selam\" is the everyday hello; \"tenayistilign\" is the formal one.",
     "etiquette": [
-      "Food is shared from one large tray of injera: eat with your right hand from the part in front of you. A host may feed you a mouthful by hand, a gursha, as a sign of friendship.",
-      "Orthodox Christians fast on most Wednesdays and Fridays and through Lent, eating no meat, eggs or dairy, so \"fasting food\" (yetsom migib), all vegan, is easy to find.",
-      "Take off your shoes at churches, and women cover their hair; some monasteries admit men only.",
-      "Ask before photographing people, priests included, who may ask for a tip; in the Omo Valley, a fee per photograph is usual.",
+      "Food is shared from one large tray of injera: eat with your right hand. A host may feed you a mouthful by hand, a gursha.",
+      "Orthodox Christians fast on most Wednesdays and Fridays and through Lent, eating no meat, eggs or dairy, so fasting food, all vegan, is easy to find.",
+      "Take off your shoes at churches, and women cover their hair.",
+      "Ask before photographing people; in the Omo Valley, each village charges an entrance fee, and a local guide is a good idea.",
       "When arranging a time, check whether it's in Ethiopian or Western hours."
     ],
-    "tipping": "Usual and appreciated: about 10% in restaurants, small notes for porters and anyone who helps, and more for guides, drivers, scouts and mule handlers at the end of a trek. Priests who unveil a church's treasures may expect a little too.",
-    "dress": "Modest clothes that cover shoulders and knees are respected, especially at churches and in Harar. Highland nights are cold, so bring a warm jacket, and for the Simien or Bale, a hat, gloves and a sleeping bag rated below freezing. For the Danakil, light, loose clothes, sturdy shoes and serious sun protection.",
+    "tipping": "Usual in hotels, restaurants and bars, and car park attendants expect a little too.",
+    "dress": "Many Ethiopians dress conservatively, so modest clothes are best, especially at churches. Highland nights are cool, so bring a jacket, and for the Simien or Bale, warm clothes, gloves and a good sleeping bag, as nights there drop below freezing. For the Danakil, light, loose clothes, sturdy shoes and serious sun protection.",
     "food": [
       {
         "name": "Injera",
@@ -110,15 +109,15 @@
       },
       {
         "name": "Doro wat",
-        "text": "Chicken stewed for hours with mounds of onion, spiced butter and berbere, with hard-boiled eggs: the dish for feasts such as Genna and Fasika."
+        "text": "Chicken stewed for hours with mounds of onion, spiced butter and berbere, with hard-boiled eggs: a dish for special occasions."
       },
       {
         "name": "Kitfo",
-        "text": "Minced beef warmed in spiced butter and hot mitmita chilli, eaten raw or lightly cooked (leb leb), with fresh cheese (ayib) and greens."
+        "text": "Minced beef mixed with spiced butter and hot mitmita chilli, eaten raw or lightly cooked (leb leb), with fresh cheese (ayib) and greens."
       },
       {
         "name": "Beyaynetu",
-        "text": "The fasting platter: small heaps of lentils, chickpea shiro, split peas, cabbage, beetroot and greens arranged on injera, every one vegan."
+        "text": "An assortment arranged on injera; the fasting version (yetsom beyaynetu), with lentils, chickpea shiro, split peas and greens, is all vegan."
       },
       {
         "name": "Tej",
@@ -131,10 +130,10 @@
     ],
     "phrases": {
       "language": "Amharic",
-      "intro": "Amharic, written in the Ge'ez script, is understood across most of the country; in the south and east, Oromo is more widely spoken. English is common in hotels and among young people in the cities. Some phrases change when you speak to a woman.",
+      "intro": "Amharic, written in the Ge'ez script, is the most widely spoken language and is understood across most of the country; Oromo, written in the Latin alphabet, has the most native speakers. English is common in hotels and among young people in the cities. Some phrases change when you speak to a woman.",
       "items": [
         { "phrase": "Selam (ሰላም)", "say": "SEH-lahm", "meaning": "Hello" },
-        { "phrase": "Tenayistilign (ጤና ይስጥልኝ)", "say": "teh-nah-yis-TIL-lin", "meaning": "Hello (formal: \"may God give you health\")" },
+        { "phrase": "Tenayistilign (ጤና ይስጥልኝ)", "say": "teh-nah-yis-TIL-lin", "meaning": "Hello (formal; tena means \"health\")" },
         { "phrase": "Indemin neh? (እንደምን ነህ)", "say": "in-deh-MIN neh", "meaning": "How are you? (to a man; to a woman, indemin nesh)" },
         { "phrase": "Dehna (ደህና)", "say": "DEH-nah", "meaning": "Fine; well" },
         { "phrase": "Amesegnalehu (አመሰግናለሁ)", "say": "ah-meh-seg-NAH-leh-hu", "meaning": "Thank you" },
@@ -155,12 +154,12 @@
       },
       {
         "key": "languages",
-        "text": "Amharic, the federal government's working language. Oromo, the most widely spoken first language, Tigrinya, Somali, Afar and dozens more are used in their own regions, and English is taught in schools.",
+        "text": "Amharic, long the federal government's working language, now shares that role with Oromo, Somali, Afar and Tigrinya. Oromo is the most widely spoken first language, and dozens more are used in their own regions, and English is taught in schools.",
         "sources": [{ "property": "P37", "values": ["Q28244"] }]
       },
       {
         "key": "plugs",
-        "text": "Mixed: types C, E and F (two round pins) are the most common, with type L (three pins in a row, as in Italy) in places; 220 V. A universal adapter helps.",
+        "text": "Mixed: types C and F (two round pins) and type L (three pins in a row, as in Italy), with type E rare; 220 V. A universal adapter helps.",
         "sources": [
           { "property": "P2853", "values": ["Q1378312", "Q2335536", "Q1123613", "Q1520890"] },
           { "property": "P2884", "values": ["220"] }

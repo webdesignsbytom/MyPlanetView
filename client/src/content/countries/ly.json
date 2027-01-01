@@ -1,63 +1,62 @@
 {
   "code": "LY",
   "slug": "libya",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["Marhba", "Lībiyā"],
   "summary": "Leptis Magna and Sabratha on the Mediterranean, and old Ghadames in the desert.",
   "overview": [
-    "Libya is about nine-tenths desert, and nearly all its people live along the Mediterranean. That coast holds some of the finest Roman and Greek ruins anywhere: Leptis Magna, east of Tripoli, with its market, theatre and the arch of Septimius Severus, the emperor born there; Sabratha, whose tall stage wall stands beside the sea to the west; and, in the green hills of the east, the Greek city of Cyrene and its harbour town, Apollonia.",
-    "Tripoli's walled old town and the Red Castle museum at its edge are where most visits begin. Inland, the oasis of Ghadames, close to the borders with Tunisia and Algeria, has an old town of whitewashed mud-brick houses joined by covered lanes that stay shaded in the midday heat. Far to the south-west, the Acacus Mountains near Ghat hold rock paintings and engravings thousands of years old, and lakes ringed with palms lie among the dunes of the Ubari sand sea.",
-    "Tourism has been very limited for years, and there are few services for visitors. Those who go usually travel with a Libyan tour company, which arranges the paperwork, drivers and guides. Libya runs on cash, and alcohol is banned.",
-    "Many governments currently advise their citizens against all travel to Libya. The situation can change quickly, and your own government's travel advice has the latest."
+    "Libya is mostly desert, and about nine in ten of its people live along the Mediterranean coast. That coast holds some of the best-preserved Roman and Greek ruins in the Mediterranean: Leptis Magna, east of Tripoli, with its theatre, baths and the arch of Septimius Severus, the emperor born there; Sabratha, whose tall stage wall stands beside the sea to the west; and, in the green hills of the east, the Greek city of Cyrene and its harbour town, Apollonia.",
+    "In Tripoli, the walled old town has the Red Castle, Libya's national museum, at its edge. Inland, the oasis of Ghadames, close to the borders with Tunisia and Algeria, has a walled old town of houses joined by white, covered lanes that stay dark and cool in the heat. Far to the south-west, the Acacus Mountains near Ghat hold rock paintings and carvings thousands of years old, and lakes ringed by dunes lie in the Ubari sand sea.",
+    "Tourism has been hit hard by years of war and instability, and there is little infrastructure for visitors. Those who go usually travel with a local travel agency, which usually registers them with the police, as every visitor must within a week of arriving. Libya runs on cash, and alcohol is banned."
   ],
   "whenToGo": {
     "stripLabel": "The coast: Tripoli, Leptis Magna, Sabratha and Cyrene. The desert's season runs the other way, and has a strip of its own below.",
-    "months": ["good", "good", "best", "best", "best", "good", "good", "good", "good", "best", "best", "good"],
+    "months": ["good", "good", "best", "best", "good", "good", "good", "good", "good", "best", "best", "good"],
     "seasons": [
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Tripoli's winter days reach about 18°C, with most of the year's few rainy days and chilly nights. The best time for the Sahara, where days are warm and nights fall close to freezing."
+        "text": "Tripoli's winter days reach about 18–19°C, with chilly nights, and this is the wettest time of the year. The best time for the Sahara, where days are warm and nights fall close to freezing."
       },
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Warm and clear, the best time for the ruins. The ghibli, a hot, dusty wind off the desert, blows on some days and can push the coast above 40°C in a few hours."
+        "text": "Warm and mostly dry, and from mid-March to mid-April the best time for the coast and its ruins. The ghibli, a hot, dusty wind off the desert, blows for a day or a few at a time and can push the coast above 40°C."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Hot and humid on the coast, about 32°C, with no rain at all. The desert is fiercely hot, often above 45°C. Ruins are best seen in the early morning."
+        "text": "Hot and humid on the coast, about 30–36°C by day, with almost no rain. The desert is fiercely hot, about 40–42°C by day. Ruins are best seen in the early morning."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September is still hot; October and November are warm and settled, with the sea at its warmest early in the season and the first rains usually in November."
+        "text": "September is still hot, and October and November are warm, with the sea at its warmest early in the season and the first rains in October."
       }
     ],
-    "weather": "Only a narrow band along the coast gets regular rain, mostly from October to March, and the wettest, coolest part of the country is the Jebel Akhdar (Green Mountain) in the north-east, which rises to almost 900 m above Cyrene. Tripoli and Benghazi have mild winters and long, hot summers. Everywhere else is Sahara: dry all year, with very hot summers and cold desert nights in winter.",
+    "weather": "Only a narrow band along the coast gets regular rain, mostly from October to March, and the wettest part of the country is the Jebel Akhdar (Green Mountain) in the north-east, an upland around Cyrene that rises to about 900 m. Tripoli and Benghazi have mild winters and long, hot summers. Inland is Sahara: dry all year, with very hot summers and cold desert nights in winter.",
     "festivals": [
       {
         "name": "Ramadan and Eid al-Fitr",
         "place": "Across Libya",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "Working hours shorten while Libyans fast from dawn to sunset, and the day's life moves into the evening. The fast is broken each night with sharba, a spiced lamb and pasta soup. Eid al-Fitr, at the end, brings family visits and sweets."
+        "text": "Libyans fast by day, so check the opening hours of shops and restaurants. The fast is usually broken with a glass of milk, a few dates and then sharba, a thick, spiced soup. Eid al-Fitr, at the end, brings family visits and sweets."
       },
       {
         "name": "Eid al-Adha",
         "place": "Across Libya",
         "when": "About ten weeks after Ramadan ends: in 2027, in May",
         "months": [5],
-        "text": "Sheep are bought weeks ahead and slaughtered on the first morning of the feast, and the meat is shared with relatives and the poor. Most businesses close for several days."
+        "text": "Sheep are slaughtered on the first morning, after the Eid prayer, and the meat is shared with relatives and the poor. Arafat Day, the eve, and the three days of the feast are public holidays."
       },
       {
         "name": "Mawlid (the Prophet's Birthday)",
         "place": "Across Libya",
         "when": "About 11 days earlier each year: in 2027, about mid-August",
         "months": [8],
-        "text": "A public holiday. Families eat asida, a thick wheat pudding with date syrup, for breakfast, and children carry lanterns and candles through the streets in the evening."
+        "text": "A public holiday. Families eat asida, a wheat-flour pudding with date syrup, for breakfast."
       },
       {
         "name": "Independence Day",
@@ -71,26 +70,26 @@
       {
         "name": "The Sahara",
         "months": ["best", "best", "best", "good", "avoid", "avoid", "avoid", "avoid", "avoid", "good", "best", "best"],
-        "text": "Ghadames, Ghat, the Acacus Mountains and the Ubari lakes are for the cooler months, November to March, when days are sunny and about 20 to 25°C and nights are cold. October and April are hot by midday; from May to September the heat is too much for most visitors."
+        "text": "Ghadames, Ghat, the Acacus Mountains and the Ubari lakes are for the cooler months, November to March, when days are sunny and about 18–29°C and nights are cold. October and April are hot by midday; from May to September the heat is too much for most visitors."
       },
       {
         "name": "The Jebel Akhdar",
-        "text": "The hills behind Cyrene, Al Bayda and Shahhat are cooler and greener than anywhere else in Libya, with juniper and pine on the slopes. Winters are wet and chilly; summers are warm rather than scorching, which makes it a pleasant escape from the coast in June."
+        "text": "The hills behind Cyrene, Al Bayda and Shahhat are greener and wetter than anywhere else in Libya, with juniper and pine on the slopes. Winters are wet and chilly; summers are warm rather than scorching, which makes it a pleasant escape from the coast in June."
       }
     ]
   },
   "culture": {
-    "greetings": "\"Salam alaykum\" is the usual first word, and \"Marhba\" (welcome) is heard everywhere. Greetings go on for a while, with questions about health and family before any business. Men shake hands and friends kiss on the cheeks; a man greeting a woman waits to see whether she offers her hand, and many women won't.",
+    "greetings": "The formal greeting is \"As-salaam alaykum\" (peace be with you), and \"Marhba\" (hello) the everyday one. Greet the elders first, stand up to greet the senior person at a meeting, and shake hands with your right hand.",
     "etiquette": [
-      "Alcohol is banned, and bringing any into the country is an offence.",
-      "Expect checkpoints on the roads, and keep your passport and your tour company's papers to hand.",
-      "Cameras make people nervous: keep yours away from anything military, armed men, oil installations and government buildings, and ask before you photograph anyone.",
-      "Eating or drinking in the street during a Ramadan day would cause offence: wait until you're indoors.",
+      "Alcohol is illegal, and you can be punished for drinking or carrying any.",
+      "Expect security checkpoints, and carry your passport at all times: it is the law, and foreigners have been arrested for not having the right papers.",
+      "Libya has strict rules on photography: you need permission to take pictures at or near military sites, and photographing soldiers, police or their buildings is a quick way into trouble.",
+      "In Ramadan, don't eat, drink, smoke or chew gum in public in the daytime, even in a car.",
       "Libyans are generous hosts. Tea is offered often, and it's polite to accept at least one glass.",
-      "Bazeen and couscous are eaten by hand from a shared bowl: use only your right hand, and wait to be invited to start."
+      "Bazeen is eaten by hand from a shared dish: use only your right hand, as the left is thought unclean."
     ],
-    "tipping": "Not expected in most places. Round up taxi fares and leave small change in cafés. Desert drivers and guides count on something extra when you part.",
-    "dress": "Conservative: long trousers and sleeves for men, and loose clothes covering arms and legs for women, who may want a scarf to hand. In the desert, a wide hat or head scarf, sunglasses and a warm layer for the nights.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Conservative: loose clothes with long sleeves and long trousers, and for women nothing short, with a light scarf to hand. In the desert, a wide hat or head scarf, sunglasses and a warm layer for the nights.",
     "food": [
       {
         "name": "Bazeen",
@@ -98,36 +97,32 @@
       },
       {
         "name": "Sharba libiya",
-        "text": "Libyan soup: lamb, tomato, chickpeas and tiny pasta, finished with mint and lemon. It starts every evening meal in Ramadan."
+        "text": "Libyan soup: a thick, spiced soup of lamb or chicken with tomato, chickpeas and mint. In Ramadan the fast is usually broken with it, after a glass of milk and a few dates."
       },
       {
         "name": "Macarona imbakbaka",
-        "text": "Pasta cooked in a spicy tomato sauce with lamb or chicken, all in one pot so it soaks up the sauce. Pasta came with the Italians, who ruled Libya from 1911 to the Second World War."
+        "text": "Pasta cooked in a spiced tomato sauce with meat, all in one pot. Pasta came with the Italians, who ruled Libya from 1911 to the Second World War."
       },
       {
         "name": "Usban",
-        "text": "A sausage of lamb's tripe stuffed with rice, herbs, meat and liver, then steamed and often served with couscous on feast days."
+        "text": "A sausage of sheep's intestine stuffed with rice, herbs, lamb and liver, cooked in a pot and then browned, and served with couscous on special occasions."
       },
       {
         "name": "Asida",
-        "text": "A smooth wheat-flour pudding shaped in a mound, with a well of date syrup and butter or olive oil in the middle. Made for the Prophet's Birthday and to celebrate a new baby."
+        "text": "A smooth mound of cooked wheat-flour dough, served with date syrup and melted butter. Made for the Prophet's Birthday and to celebrate a new baby."
       },
       {
         "name": "Tea and coffee",
-        "text": "Libyan tea is strong and sweet, poured back and forth until a thick foam forms, and sometimes served with roasted peanuts or almonds. Espresso and macchiato, another Italian legacy, are drunk all day in the cafés."
+        "text": "Libyan tea is strong and sweet, poured back and forth until a thick foam forms, and sometimes served with roasted peanuts or almonds. Coffee is traditionally Turkish style, strong and in small cups, but most cafés in the cities make espresso and cappuccino too."
       }
     ],
     "phrases": {
       "language": "Libyan Arabic",
-      "intro": "English is spoken by some in business and the oil industry, and older people may know Italian. Arabic spellings in Latin letters vary.",
+      "intro": "English is used in business and in the cities, though rarely outside Tripoli and Benghazi, and older people may know Italian. Arabic spellings in Latin letters vary.",
       "items": [
         { "phrase": "Marhba (مرحبا)", "say": "MAR-ha-ba", "meaning": "Hello; welcome" },
-        { "phrase": "Shlonak? (شلونك)", "say": "SHLOH-nak", "meaning": "How are you? (to a man; to a woman, shlonik)" },
-        { "phrase": "Bahi (باهي)", "say": "BAA-hee", "meaning": "Good; OK" },
         { "phrase": "Shukran (شكرا)", "say": "SHOOK-ran", "meaning": "Thank you" },
         { "phrase": "Bkam? (بكم)", "say": "b-KAM", "meaning": "How much is it?" },
-        { "phrase": "Tfaddal (تفضل)", "say": "t-FAD-dal", "meaning": "Please, go ahead; come in (to a man)" },
-        { "phrase": "Insha'Allah (إن شاء الله)", "say": "in-SHAA-al-lah", "meaning": "God willing" },
         { "phrase": "Ma'a salama (مع السلامة)", "say": "ma-sa-LAA-ma", "meaning": "Goodbye" }
       ]
     }
@@ -138,12 +133,12 @@
     "items": [
       {
         "key": "currency",
-        "text": "Libyan dinar (LD, LYD). Bring enough cash: foreign cards rarely work.",
+        "text": "Libyan dinar (LD, LYD). Bring enough cash: bank cards can't be used at banks, ATMs or hotels, and taking dinar out of Libya is illegal.",
         "sources": [{ "property": "P38", "values": ["Q190699"] }]
       },
       {
         "key": "languages",
-        "text": "Arabic; everyday speech is Libyan Arabic. Berber (Amazigh) is spoken in the Nafusa Mountains and at Zuwara, and the Tuareg and Tebu of the south have languages of their own.",
+        "text": "Arabic; everyday speech is Libyan Arabic. Berber (Amazigh) languages are spoken in the Nafusa Mountains, at Zuwara and by the Tuareg of the south.",
         "sources": [{ "property": "P37", "values": ["Q13955"] }]
       },
       {
@@ -167,7 +162,7 @@
       },
       {
         "key": "emergency",
-        "text": "193 for police, 191 for ambulance and 190 for fire",
+        "text": "1515 for all emergencies and 193 for an ambulance",
         "sources": [{ "property": "P2852", "values": ["Q25648835", "Q25648876", "Q25648833"] }]
       },
       {

@@ -5,7 +5,6 @@ import {
   daysAway,
   daysByPlace,
   daysByYear,
-  distanceKm,
   furthestFromHome,
   homeOf,
   lifeAwayShare,
@@ -16,6 +15,7 @@ import {
   untrippedKm,
 } from '../src/utils/travelStats.js';
 import { positionFromMap, projectToMap } from '../src/utils/projection.js';
+import { distanceKm } from '../src/utils/distance.js';
 
 const LONDON = { latitude: 51.5074, longitude: -0.1278 };
 const PARIS = { latitude: 48.8566, longitude: 2.3522 };

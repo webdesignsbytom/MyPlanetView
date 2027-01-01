@@ -1,14 +1,14 @@
 {
   "code": "RS",
   "slug": "serbia",
-  "status": "draft",
-  "lastChecked": null,
-  "stamp": ["Zdravo", "Srbija", "Dobrodošli"],
+  "status": "checked",
+  "lastChecked": "2026-12-28",
+  "stamp": ["Zdravo", "Srbija"],
   "summary": "Belgrade's fortress and river clubs, old monasteries and the Danube gorge.",
   "overview": [
-    "Serbia's flat north, the farmland of Vojvodina, gives way to wooded hills and mountains as you travel south. Belgrade stands where the Sava flows into the Danube, with the walls of Kalemegdan fortress above the meeting of the rivers, the shopping street of Knez Mihailova, the old bohemian quarter of Skadarlija and the huge white Church of Saint Sava. The city's nightlife is famous, much of it on splavovi, floating bars and clubs moored along both rivers. Novi Sad, a short ride north on the fast train, has a relaxed old centre below Petrovaradin Fortress, with the monasteries of Fruška Gora in the hills nearby.",
-    "Medieval monasteries such as Studenica and Sopoćani keep 13th-century frescoes in quiet valleys of the south-west. In the east, the Danube squeezes through the Iron Gates gorge on the border with Romania, past Golubac Fortress and the Stone Age settlement of Lepenski Vir. Zlatibor and Tara, in the west, are walking country, and at Mokra Gora the Šargan Eight, a narrow-gauge railway, loops back over itself in a figure of eight. Kopaonik is the main ski resort, and Niš, in the south, was the birthplace of the Roman emperor Constantine.",
-    "Most journeys are by bus; trains are slow away from the fast line between Belgrade and Novi Sad. Cards are taken widely in towns, but carry dinars for markets, small cafés and village guesthouses."
+    "Serbia's flat north, the farmland of Vojvodina, gives way to wooded hills and mountains as you travel south. Belgrade stands where the Sava flows into the Danube, with the walls of Kalemegdan fortress above the meeting of the rivers, the pedestrian street of Knez Mihailova, the old bohemian quarter of Skadarlija and the huge white Church of Saint Sava. The city's nightlife is famous, much of it on splavovi, floating bars and clubs moored along both rivers. Novi Sad, a short ride north on the fast train, has a relaxed old centre across the Danube from Petrovaradin Fortress, with the monasteries of Fruška Gora in the hills nearby.",
+    "Medieval monasteries such as Studenica, near Kraljevo, and Sopoćani, near Novi Pazar, keep 13th-century frescoes. In the east, the Danube squeezes through the Iron Gates gorge on the border with Romania, past Golubac Fortress and the Stone Age settlement of Lepenski Vir. Zlatibor and Tara, in the west, are walking country, and at Mokra Gora the Šargan Eight, a narrow-gauge railway, loops back over itself in a figure of eight. Kopaonik is the main ski resort, and Niš, in the south, was the birthplace of the Roman emperor Constantine.",
+    "Most journeys are by bus; trains are slow away from the fast line between Belgrade and Novi Sad. Cards are taken widely, but carry small dinar notes for taxis, street vendors and small restaurants."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "best", "best", "best", "good", "good", "best", "best", "good", "good"],
@@ -21,20 +21,20 @@
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Quick to warm: by April the riverside cafés fill and the parks are green, and May is warm, with the first thunderstorms."
+        "text": "Changeable, with late snow possible in March; April days reach about 18°C, and May is warm, with the first thunderstorms."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Hot, often over 30°C, with heatwaves near 40°C. Belgraders cool off at Ada Ciganlija, a lake on the Sava with long beaches, and nightlife moves out onto the rivers."
+        "text": "Hot, with days of about 29°C and heatwaves that can reach 40°C. Belgraders cool off at Ada Ciganlija, a lake on the Sava with long beaches, and nightlife moves out onto the rivers."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September and October are warm and mellow, with the grape harvest on Fruška Gora and the hills turning colour. November is foggy and damp."
+        "text": "September is warm and October mild, and autumn is fairly dry; November turns cool."
       }
     ],
-    "weather": "Belgrade's summer days usually reach 28–30°C, and heatwaves can pass 38°C; winter days are just above freezing, nights below it, and snow comes in most winters. Rain, about 700 mm a year, peaks in May and June, often as thunderstorms. The southern and western mountains are cooler and snowier, and the košava, a cold south-easterly, can blow hard along the Danube in autumn and winter.",
+    "weather": "Belgrade's summer days usually reach 27–29°C, and heatwaves can reach 40°C; winter days reach about 5°C, nights fall below freezing, and snow falls often, though not heavily. Rain, about 600–700 mm a year, peaks in May and June, often as thunderstorms. The southern and western mountains are cooler and snowier, and the košava, a cold south-easterly, can blow hard along the Danube.",
     "festivals": [
       {
         "name": "Orthodox Christmas",
@@ -55,14 +55,14 @@
         "place": "Across Serbia",
         "when": "Usually in April or early May (2 May in 2027)",
         "months": [4, 5],
-        "text": "Families dye eggs, often red with onion skins, and knock them together end to end: the egg whose shell holds wins."
+        "text": "Families dye eggs, often red, and knock them together end to end: the egg whose shell holds wins."
       },
       {
         "name": "Guča Trumpet Festival",
         "place": "Guča",
         "when": "Usually in August",
         "months": [8],
-        "text": "Brass bands from across the Balkans compete in a small town in central Serbia, playing day and night to crowds that camp in the fields around it."
+        "text": "Brass bands compete in a small town in central Serbia, playing into the night to huge crowds, many of whom camp."
       },
       {
         "name": "BITEF",
@@ -74,16 +74,15 @@
     ]
   },
   "culture": {
-    "greetings": "Shake hands with everyone when you arrive and when you leave; friends greet with three kisses on alternate cheeks. “Dobar dan” is the polite hello, “Ćao” or “Zdravo” the casual one. Hospitality is a point of pride, so expect to be offered rakija, coffee and more food than you can eat.",
+    "greetings": "Friends greet with three kisses on alternate cheeks. “Dobar dan” is the polite hello, “Ćao” or “Zdravo” the casual one. Hospitality is a point of pride, so expect to be offered rakija, coffee and more food than you can eat.",
     "etiquette": [
-      "If you're invited to a slava, a family's feast day for its patron saint, bring wine or sweets. You'll be offered žito, sweet boiled wheat: take a spoonful.",
-      "Toast with “Živeli!”, looking each person in the eye, and wait for the first toast before you drink.",
+      "If you're invited to a slava, a family's feast day for its patron saint, bring a gift such as flowers or chocolate. You may be offered koljivo, boiled wheat sweetened with sugar.",
+      "Toast with “Živeli!”, looking each person in the eye.",
       "Smoking is still allowed in many cafés and bars, so ask for a non-smoking area if it matters to you.",
-      "The wars of the 1990s and Kosovo are sensitive subjects: let your hosts raise them, and listen rather than argue.",
-      "Monasteries expect women in skirts with covered shoulders, and men in long trousers."
+      "The wars of the 1990s and Kosovo are sensitive subjects: let your hosts raise them, and listen rather than argue."
     ],
-    "tipping": "A tip of around 10% is normal in restaurants; in cafés and taxis, people round up.",
-    "dress": "Belgraders dress up for an evening out, so bring something smart for the city. Cover up for monasteries, and pack warm layers for winter and the mountains.",
+    "tipping": "A tip of 10–15% is common in restaurants; in bars and taxis, people round up.",
+    "dress": "Cover up for monasteries, and pack warm layers for winter and the mountains.",
     "food": [
       {
         "name": "Ćevapi",
@@ -99,7 +98,7 @@
       },
       {
         "name": "Gibanica",
-        "text": "Filo pastry layered with white cheese and eggs and baked, eaten warm, often for breakfast."
+        "text": "Filo pastry layered with white cheese and eggs and baked, eaten for breakfast or as a snack."
       },
       {
         "name": "Domaća kafa",
@@ -107,19 +106,19 @@
       },
       {
         "name": "Šljivovica",
-        "text": "Plum rakija, the national drink, often home-made and very strong, offered as a welcome at any time of day."
+        "text": "Plum rakija, the national drink, often home-made and very strong, offered as a welcome."
       }
     ],
     "phrases": {
       "language": "Serbian",
-      "intro": "Serbian is written in both Cyrillic and Latin letters, and signs often show both. Many younger people speak good English.",
+      "intro": "Serbian is written in both Cyrillic and Latin letters: most shop signs are in Latin, and official ones in Cyrillic. Most younger people speak some English.",
       "items": [
         { "phrase": "Dobar dan (Добар дан)", "say": "DOH-bar dahn", "meaning": "Good day; hello" },
-        { "phrase": "Hvala lepo (Хвала лепо)", "say": "HVAH-lah LEH-poh", "meaning": "Thank you very much" },
-        { "phrase": "Molim vas (Молим вас)", "say": "MOH-leem vahs", "meaning": "Please" },
+        { "phrase": "Hvala (Хвала)", "say": "HVAH-lah", "meaning": "Thank you" },
+        { "phrase": "Molim (Молим)", "say": "MOH-leem", "meaning": "Please" },
         { "phrase": "Izvinite (Извините)", "say": "eez-VEE-nee-teh", "meaning": "Excuse me; sorry" },
         { "phrase": "Gde je…? (Где је…?)", "say": "GDEH yeh", "meaning": "Where is…?" },
-        { "phrase": "Ne razumem (Не разумем)", "say": "neh RAH-zoo-mem", "meaning": "I don't understand" },
+        { "phrase": "Ne razumem (Не разумем)", "say": "neh rah-ZOO-mem", "meaning": "I don't understand" },
         { "phrase": "Živeli! (Живели!)", "say": "ZHEE-veh-lee", "meaning": "Cheers!" },
         { "phrase": "Prijatno (Пријатно)", "say": "PREE-yaht-noh", "meaning": "Enjoy your meal; goodbye" }
       ]

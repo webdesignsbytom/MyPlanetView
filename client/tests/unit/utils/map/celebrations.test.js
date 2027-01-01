@@ -6,8 +6,12 @@ import {
   CELEBRATION_KICKERS,
   STAR_INKS,
   burstStars,
+  CELEBRATION_PASS_IN_S,
+  CELEBRATION_STAMP_S,
   CELEBRATION_TIMING,
+  CONFETTI_COUNT,
   CONFETTI_INKS,
+  CONFETTI_SPREAD_MS,
   confettiPieces,
   celebratesStamp,
   celebratesVisit,
@@ -217,8 +221,9 @@ describe('burstStars', () => {
 
 // 24 Dec 2026, the user's pick from the celebration lab: confetti falls as the plane lands
 describe('confettiPieces', () => {
-  it('is ninety papers, the same each time for the same place, another place’s its own', () => {
-    expect(confettiPieces('FR')).toHaveLength(90);
+  it('is 155 papers, the same each time for the same place, another place’s its own', () => {
+    expect(CONFETTI_COUNT).toBe(155);
+    expect(confettiPieces('FR')).toHaveLength(155);
     expect(confettiPieces('FR')).toEqual(confettiPieces('FR'));
     expect(confettiPieces('FR')).not.toEqual(confettiPieces('JP'));
     expect(confettiPieces('FR', 12)).toHaveLength(12);
@@ -230,7 +235,7 @@ describe('confettiPieces', () => {
       expect(piece.left).toBeGreaterThanOrEqual(0);
       expect(piece.left).toBeLessThanOrEqual(100);
       expect(piece.delay).toBeGreaterThanOrEqual(0);
-      expect(piece.delay).toBeLessThanOrEqual(1400);
+      expect(piece.delay).toBeLessThanOrEqual(2400);
       expect(piece.duration).toBeGreaterThanOrEqual(2600);
       expect(piece.duration).toBeLessThanOrEqual(4400);
       expect(Math.abs(piece.drift)).toBeLessThanOrEqual(6);
@@ -239,6 +244,10 @@ describe('confettiPieces', () => {
       expect(piece.width).toBeLessThanOrEqual(1.1);
     }
     expect(pieces.slice(0, CONFETTI_INKS.length).map((piece) => piece.ink)).toEqual(CONFETTI_INKS);
+    // Starting over 2.4 s, a second longer than it was, and as thick as the 90 over 1.4 s were
+    expect(CONFETTI_SPREAD_MS).toBe(2400);
+    expect(Math.max(...pieces.map((piece) => piece.delay))).toBeGreaterThan(2000);
+    expect(CONFETTI_COUNT / CONFETTI_SPREAD_MS).toBeGreaterThanOrEqual(90 / 1400);
     // Some round, most strips
     expect(pieces.some((piece) => piece.round)).toBe(true);
     expect(pieces.filter((piece) => piece.round).length).toBeLessThan(pieces.length / 2);
@@ -247,19 +256,28 @@ describe('confettiPieces', () => {
 
 // 24 Dec 2026: the landing for a country and a landmark, then "the last 3 ... we want the same basic style"
 describe('CELEBRATION_TIMING', () => {
-  it('times each celebration: its picture first, the rings with it, then the confetti and the stars, the stamp last', () => {
+  it('times each celebration: its picture first, the rings with it (a One Shot\'s shine instead), then the confetti and the stars; the stamp a second after the pass comes in', () => {
     expect(Object.keys(CELEBRATION_TIMING).sort()).toEqual(['bucket', 'complete', 'country', 'landmark', 'oneShot']);
     for (const timing of Object.values(CELEBRATION_TIMING)) {
-      expect(timing.rings).toBeLessThanOrEqual(timing.picture);
+      if (timing !== CELEBRATION_TIMING.oneShot) expect(timing.rings).toBeLessThanOrEqual(timing.picture);
       expect(timing.confetti).toBeGreaterThanOrEqual(timing.picture);
       expect(timing.stars).toBeGreaterThan(timing.confetti);
-      expect(timing.stamp).toBeGreaterThan(timing.stars + 0.3);
-      // Short: everything in within three seconds
-      expect(timing.stamp).toBeLessThan(3);
+      // The pass starts sliding in at 0.3 s, and its stamp comes down a second later
+      expect(CELEBRATION_PASS_IN_S).toBe(0.3);
+      expect(CELEBRATION_STAMP_S).toBe(1.3);
+      expect(timing.stamp).toBe(CELEBRATION_STAMP_S);
+      // Short: everything in within two seconds
+      expect(timing.stars).toBeLessThan(2);
     }
-    // A landing waits for the plane (1.6 s); the plane-free ones are quicker
-    expect(CELEBRATION_TIMING.country).toEqual(CELEBRATION_TIMING.landmark);
-    expect(CELEBRATION_TIMING.oneShot.stamp).toBeLessThan(CELEBRATION_TIMING.country.stamp);
+    // A landing waits for the plane (1.6 s); the plane-free ones are quicker, a landmark's pin
+    // (25 Dec 2026) quickest
+    expect(CELEBRATION_TIMING.landmark).toEqual({ picture: 0.6, rings: 0.55, confetti: 0.7, stars: 0.75, stamp: 1.3 });
+    expect(CELEBRATION_TIMING.landmark.picture).toBeLessThan(CELEBRATION_TIMING.country.picture);
+    expect(CELEBRATION_TIMING.oneShot.stars).toBeLessThan(CELEBRATION_TIMING.country.stars);
+    // A One Shot has no rings: a shine runs across its photo once its print has landed (25 Dec
+    // 2026, the user's pick from the lab: "the circles that expand are terrible")
+    expect(CELEBRATION_TIMING.oneShot).toEqual({ picture: 0.85, glint: 1, confetti: 0.95, stars: 1, stamp: 1.3 });
+    expect(CELEBRATION_TIMING.oneShot.glint).toBeGreaterThan(CELEBRATION_TIMING.oneShot.picture);
     expect(Object.isFrozen(CELEBRATION_TIMING.bucket)).toBe(true);
   });
 });

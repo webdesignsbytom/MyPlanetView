@@ -6,10 +6,10 @@ import { prisma } from '../prisma.js';
 /** The account part: who they are, their plan, and the maps and trips they're on. */
 export async function findAccountForExport(userId) {
   const [user, profile, subscription, grants, ownedMaps, mapMemberships, tripMemberships, photosOnOtherMaps, avatar, giftsBought, referralCode, referralRewards, dealOffers, challengeEntries, challengeProofs, challengeResults] = await Promise.all([
-    prisma.user.findUnique({ where: { id: userId }, select: { id: true, name: true, email: true, emailVerified: true, createdAt: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { id: true, name: true, email: true, emailVerified: true, createdAt: true, bouncedEmail: true, bouncedEmailAt: true } }),
     prisma.profile.findUnique({
       where: { userId },
-      select: { username: true, homeCountryCode: true, mapSettings: true, onThisDayEmails: true, tripShareEmails: true, offerEmails: true, offerEmailsAt: true, offerEmailsVia: true, promoTrialUsedAt: true, currency: true, promoCode: { select: { code: true } } },
+      select: { username: true, homeCountryCode: true, mapSettings: true, onThisDayEmails: true, tripShareEmails: true, offerEmails: true, offerEmailsAt: true, offerEmailsVia: true, termsAgreedAt: true, termsVersion: true, promoTrialUsedAt: true, currency: true, promoCode: { select: { code: true } } },
     }),
     prisma.subscription.findUnique({
       where: { userId },
@@ -46,13 +46,13 @@ export async function findAccountForExport(userId) {
       select: { kind: true, amountPence: true, currency: true, appliedAt: true, createdAt: true },
       orderBy: { createdAt: 'asc' },
     }),
-    // Special offers they were sent (JOBS.md job 22)
+    // Special offers they were sent (HISTORY.md job 22)
     prisma.dealOffer.findMany({
       where: { userId },
       select: { percentOff: true, sentAt: true, endsAt: true, takenAt: true, plan: true },
       orderBy: { sentAt: 'asc' },
     }),
-    // Friends challenges they're in, the proofs they added and their results (docs/JOBS.md job 23)
+    // Friends challenges they're in, the proofs they added and their results (docs/history/HISTORY.md job 23)
     prisma.friendChallengeEntry.findMany({
       where: { userId },
       select: { joinedAt: true, count: true, rank: true, map: { select: { name: true } }, challenge: { select: { title: true, measure: true, startsOn: true, endsOn: true, createdById: true } } },
@@ -99,7 +99,7 @@ const PLACE = { landmarkId: true, landmark: { select: { name: true } }, placeNam
 export async function findMapForExport(mapId) {
   const onMap = { mapId };
   const onMapsTrips = { trip: { mapId } };
-  const [map, travellers, visits, members, invites, trips, stops, tripTravellers, tripMembers, tripInvites, tripLinks, moments, momentTravellers, momentPhotos, goals, badges, stampPhotos, photoCount, subdivisionVisits, pins, pinVisits, pinVisitPhotos] =
+  const [map, travellers, visits, members, invites, trips, stops, tripTravellers, tripMembers, tripInvites, tripLinks, moments, momentTravellers, momentPhotos, goals, badges, stampPhotos, photoCount, subdivisionVisits, pins, pinVisits, pinVisitPhotos, pets] =
     await Promise.all([
       prisma.travelMap.findUnique({
         where: { id: mapId },
@@ -231,8 +231,28 @@ export async function findMapForExport(mapId) {
         orderBy: { createdAt: 'asc' },
       }),
       prisma.mapPinVisitPhoto.findMany({ where: { visit: { pin: onMap } }, select: { visitId: true, photoId: true, position: true }, orderBy: { position: 'asc' } }),
+      // Its pets on the passport (1 Jan 2027)
+      prisma.mapPet.findMany({
+        where: onMap,
+        select: {
+          id: true,
+          name: true,
+          animal: true,
+          breed: true,
+          birthDate: true,
+          birthCountryCode: true,
+          homeCountryCode: true,
+          portraitPhotoId: true,
+          portraitPictureId: true,
+          portraitFocusX: true,
+          portraitFocusY: true,
+          portraitZoom: true,
+          createdAt: true,
+        },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      }),
     ]);
-  return { map, travellers, visits, members, invites, trips, stops, tripTravellers, tripMembers, tripInvites, tripLinks, moments, momentTravellers, momentPhotos, goals, badges, stampPhotos, photoCount, subdivisionVisits, pins, pinVisits, pinVisitPhotos };
+  return { map, travellers, visits, members, invites, trips, stops, tripTravellers, tripMembers, tripInvites, tripLinks, moments, momentTravellers, momentPhotos, goals, badges, stampPhotos, photoCount, subdivisionVisits, pins, pinVisits, pinVisitPhotos, pets };
 }
 
 const PHOTO_EXPORT_SELECT = {

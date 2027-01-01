@@ -18,6 +18,7 @@ import TextInput from '@/components/ui/TextInput';
 import PasswordInput from '@/components/ui/PasswordInput';
 import CheckboxInput from '@/components/ui/CheckboxInput';
 import FormAlert from '@/components/forms/FormAlert';
+import TwoStepCodeForm from '@/components/forms/TwoStepCodeForm';
 
 function LoginForm() {
   const { login } = useAuth();
@@ -29,6 +30,8 @@ function LoginForm() {
 
   const [loginInProgress, setLoginInProgress] = useState(false);
   const [loginError, setLoginError] = useState(null);
+  // The password was right on an account with two-step sign-in on: its code comes next
+  const [twoStep, setTwoStep] = useState(false);
   // What a field still needs (checked before sending): { email?, password? }
   const [fieldErrors, setFieldErrors] = useState({});
   const [loginFormData, setLoginFormData] = useState({
@@ -78,12 +81,24 @@ function LoginForm() {
 
     setLoginInProgress(false);
 
+    if (result.twoStep) {
+      setTwoStep(true);
+      return;
+    }
+
     if (!result.ok) {
       setLoginError(result.error || 'Unable to sign in with those details. Please try again.');
       return;
     }
 
     navigate(redirectTo, { replace: true });
+  };
+
+  // Back from the code step: the password again, the address kept, the cursor in its field
+  const startAgain = () => {
+    setTwoStep(false);
+    setLoginFormData((prev) => ({ ...prev, password: '' }));
+    requestAnimationFrame(() => passwordRef.current?.focus());
   };
 
   const handleChange = (event) => {
@@ -99,6 +114,10 @@ function LoginForm() {
       keepMeLoggedIn: !prev.keepMeLoggedIn,
     }));
   };
+
+  if (twoStep) {
+    return <TwoStepCodeForm onDone={() => navigate(redirectTo, { replace: true })} onBack={startAgain} />;
+  }
 
   return (
     <form

@@ -37,9 +37,12 @@ vi.mock('@/components/photos/VideoPlayer', () => ({
     </div>
   ),
 }));
+vi.mock('@/components/plans/HouseSlotCard', () => ({
+  default: ({ card, fill }) => <a data-house-card={card.house} data-fill={fill ? '' : undefined} href='/gifts' />,
+}));
 vi.mock('@/components/photos/PhotoAlbumViewer', () => ({
-  default: ({ index, photos, onClose }) => (
-    <div data-album-viewer={index} data-count={photos.length}>
+  default: ({ index, photos, adverts, onClose }) => (
+    <div data-album-viewer={index} data-count={photos.length} data-adverts={adverts?.every ?? ''}>
       <button type='button' onClick={onClose}>
         Close album
       </button>
@@ -354,7 +357,7 @@ describe('PhotoViewer', () => {
     open();
     const area = document.querySelector('[data-photo-stage-box]');
     const size = area.className;
-    for (const name of ['bg-photo-stage', 'rounded-lg', 'overflow-hidden', 'h-[calc(100dvh_-_6.75rem_-_2px)]', 'nophone:h-[calc(100dvh_-_8.25rem_-_2px)]', 'w-[min(100rem,calc(100vw_-_3.5rem_-_2px))]'])
+    for (const name of ['bg-photo-stage', 'rounded-lg', 'overflow-hidden', 'h-[calc(100dvh_-_5.25rem_-_2px)]', 'sideways:h-[calc(100dvh_-_4.75rem_-_2px)]', 'nophone:h-[calc(100dvh_-_8.25rem_-_2px)]', 'w-[calc(100vw_-_2rem_-_2px)]', 'nophone:w-[min(100rem,calc(100vw_-_4rem_-_2px))]'])
       expect(size).toContain(name);
     expect(area.getAttribute('style')).toBeNull();
     const picture = document.querySelector('[data-photo-picture]');
@@ -530,5 +533,53 @@ describe('PhotoViewer', () => {
       expect(onChanged).toHaveBeenCalledWith({ ...video, videoState: 'READY' });
       expect(document.querySelector('[data-video-player]').getAttribute('data-video-player')).toBe('READY');
     });
+  });
+});
+
+// docs/adverts/PLACEMENTS.md (29 Dec 2026): our advert in the photo's place between the gallery's
+// photos, at the same spots ("flicking past the 12th photo, the 24th…")
+describe('PhotoViewer adverts', () => {
+  const adverts = { every: 2, cardAt: vi.fn(() => ({ house: 'gift' })) };
+  const next = () => fireEvent.click(screen.getByLabelText('Next photo'));
+
+  it('shows our advert filling the photo area after every `every` photos, its own buttons gone', () => {
+    open({ list: { photos: twelve, adverts } });
+    expect(screen.getByAltText('Photo 2')).toBeTruthy();
+    next();
+    const box = document.querySelector('[data-photo-stage-box] [data-photo-advert]');
+    expect(box.querySelector('[data-house-card="gift"]').hasAttribute('data-fill')).toBe(true);
+    expect(screen.getByRole('dialog', { name: 'From My Planet View' })).toBeTruthy();
+    expect(document.querySelector('[data-photo-about], [data-photo-edit], [data-photo-delete], [data-photo-download]')).toBeNull();
+    expect(document.querySelector('[data-photo-row-caption]')).toBeNull();
+    // Previous and Next stay
+    expect(screen.getByLabelText('Previous photo').disabled).toBe(false);
+    next();
+    expect(document.querySelector('[data-photo-advert]')).toBeNull();
+    expect(screen.getByAltText('Photo 3')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Previous photo'));
+    expect(document.querySelector('[data-photo-advert]')).not.toBeNull();
+    fireEvent.click(screen.getByLabelText('Previous photo'));
+    expect(screen.getByAltText('Photo 2')).toBeTruthy();
+  });
+
+  it('steps past it with the arrow keys', () => {
+    open({ list: { photos: twelve, adverts } });
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(document.querySelector('[data-photo-advert]')).not.toBeNull();
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(screen.getByAltText('Photo 3')).toBeTruthy();
+  });
+
+  it('hands the gallery’s adverts to full screen', () => {
+    open({ list: { photos: twelve, adverts } });
+    fireEvent.click(screen.getByLabelText('Show Photo 2 full screen'));
+    expect(document.querySelector('[data-album-viewer]').getAttribute('data-adverts')).toBe('2');
+  });
+
+  it('has none without the gallery’s adverts', () => {
+    open();
+    next();
+    expect(document.querySelector('[data-photo-advert]')).toBeNull();
+    expect(screen.getByAltText('Photo 3')).toBeTruthy();
   });
 });

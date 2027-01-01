@@ -212,7 +212,9 @@ describe('ScanPage', () => {
     pickFolder();
     await waitFor(() => expect(countries()).toEqual(['IT', 'JP']));
     fireEvent.click(document.querySelector('[data-scan-country="JP"] input'));
-    fireEvent.click(screen.getByText('Add 1 country to my map'));
+    // Waited for, not read at once: on a slow runner the count can redraw after the click
+    // (26 Dec 2026, CI: "Unable to find an element with the text")
+    fireEvent.click(await screen.findByText('Add 1 country to my map'));
     await waitFor(() => expect(quickFillVisits).toHaveBeenCalledWith('m-1', ['IT', 'FR'], { IT: '2012-08-01', FR: '2015-03-12' }));
   });
 
@@ -357,7 +359,7 @@ describe('ScanPage: photos with no location', () => {
     open();
     pickFolder();
     await waitFor(() => expect(countries()).toEqual(['IT']));
-    fireEvent.click(screen.getByText('Add 1 country to my map'));
+    fireEvent.click(await screen.findByText('Add 1 country to my map'));
     await waitFor(() => expect(document.querySelector('[data-scan-saved]')).toBeTruthy());
     choose('travel/philippines', 'PH');
     await waitFor(() => expect(countries()).toEqual(['PH']));

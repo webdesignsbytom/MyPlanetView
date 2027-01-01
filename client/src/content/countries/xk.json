@@ -1,14 +1,14 @@
 {
   "code": "XK",
   "slug": "kosovo",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-29",
   "stamp": ["Tungjatjeta", "Kosova", "Kosovo"],
   "summary": "Ottoman Prizren, frescoed monasteries and the Rugova peaks, in one of Europe's youngest countries.",
   "overview": [
-    "Kosovo is a small, landlocked country in the Balkans, ringed by mountains and bordered by Albania, North Macedonia, Montenegro and Serbia. It declared independence from Serbia in 2008 and has its own government, though Serbia still regards it as part of its territory. Most people are Albanians; Serbs live mainly in the north and in towns and villages around the old monasteries, and there are smaller Bosniak, Turkish and Roma communities. It has one of the youngest populations in Europe, and its towns feel busy and young, with cafés full until late.",
-    "Prizren, in the south, is the favourite town: an Ottoman centre with a stone bridge over the Lumbardhi river, mosques, Orthodox churches and a hilltop fortress with wide views. Pristina, the capital, is busy and unpolished, with the National Library, a building of white domes under a metal lattice, the Newborn monument and a long café-lined pedestrian street, Mother Teresa Boulevard. The Serbian Orthodox monasteries of Visoki Dečani, the Patriarchate of Peć and Gračanica, with their medieval frescoes, are listed by UNESCO, and Peja (Peć) is the gateway to the Rugova Gorge and hiking in the mountains along the Albanian and Montenegrin borders. Many places have both an Albanian and a Serbian name.",
-    "Buses link all the towns often and cheaply. Most visitors fly into Pristina or come by road from Albania, North Macedonia or Montenegro. Serbia doesn't accept Kosovo's own border crossings as international ones, which can make travelling straight on from Kosovo into Serbia difficult, so check the current rules before planning that route. Some governments also advise extra care in the north, around Mitrovica."
+    "Kosovo is a small, landlocked country in the Balkans, ringed by mountains and bordered by Albania, North Macedonia, Montenegro and Serbia. It declared independence from Serbia in 2008 and has its own government, though Serbia still regards it as part of its territory. Most people are Albanians; Serbs live mainly in the north and in enclaves such as Gračanica, and there are smaller Bosniak, Turkish and Roma communities. It has one of the youngest populations in Europe, and its towns feel busy and young, with cafés full until late.",
+    "Prizren, in the south, is the favourite town: an Ottoman centre with a stone bridge over the Lumbardhi river, mosques, Orthodox churches and a hilltop fortress above the river. Pristina, the capital, is busy and unpolished, with the National Library, a building of domes under a metal lattice, the Newborn monument and a long café-lined pedestrian street, Mother Teresa Boulevard. The Serbian Orthodox monasteries of Visoki Dečani, the Patriarchate of Peć and Gračanica, with their medieval frescoes, are listed by UNESCO, and Peja (Peć) is the gateway to the Rugova Gorge and hiking in the mountains along the Albanian and Montenegrin borders. Many places have both an Albanian and a Serbian name.",
+    "Buses link the towns cheaply. Most visitors fly into Pristina or come by road from Albania, North Macedonia or Montenegro. Serbia doesn't accept Kosovo's own border crossings as international ones, which can make travelling straight on from Kosovo into Serbia difficult, so check the current rules before planning that route."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "good", "best", "best", "best", "best", "best", "good", "good", "good"],
@@ -21,20 +21,20 @@
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Changeable, with rain and late snow on the heights into April, then green valleys, blossom and mild days by May."
+        "text": "Changeable, with rain and late snow on the heights into April, then mild days by May."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Warm and mostly dry, about 27–30°C by day, cooler in the Rugova mountains. In July and August the large diaspora comes home from Germany, Switzerland and elsewhere: roads, cafés and wedding halls fill, and Dokufest takes over Prizren."
+        "text": "Warm and mostly dry, about 26–28°C by day, cooler in the Rugova mountains. In summer the large diaspora comes home from Germany, Switzerland and elsewhere, filling the roads, and in August Dokufest takes over Prizren."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September is settled and mild, the season for the grape harvest around Rahovec and for roasting red peppers to make ajvar. October cools, and November is grey and wet."
+        "text": "September is sunny and mild, and autumn is the season for roasting red peppers to make ajvar. October cools, and November is grey and wet."
       }
     ],
-    "weather": "Continental, shaped by the mountains around the country: warm, dry summers around 28°C by day, and cold winters near freezing with regular snow. Rain is spread through the year, with a little more in late spring and late autumn. Most towns lie at about 300–700 m, and the highest peaks, over 2,500 m on the borders with Albania and Montenegro, keep snow until early summer.",
+    "weather": "Continental, shaped by the mountains around the country: warm, dry summers around 28°C by day, and cold winters near freezing with regular snow. Rain is spread through the year, with a little more in late spring and late autumn. Most towns lie on two high plains, and the highest peaks, over 2,500 m on the borders with Albania and Montenegro, have heavy snow in winter.",
     "festivals": [
       {
         "name": "Christmas, twice",
@@ -48,19 +48,19 @@
         "place": "Pristina and across Kosovo",
         "when": "17 February",
         "months": [2],
-        "text": "A public holiday marking the declaration of 2008. Crowds gather in Pristina around the Newborn monument, whose giant letters are repainted with a new design each year."
+        "text": "A public holiday marking the declaration of 2008. In Pristina, the giant letters of the Newborn monument are repainted with a new design each year."
       },
       {
         "name": "Ramadan and Fitër Bajram",
         "place": "Across Kosovo",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "Many Kosovars fast from dawn to dusk, though daily life carries on much as usual and cafés stay open. The end of the fast is a public holiday, with family visits and baklava."
+        "text": "Observant Muslims fast from dawn to dusk, though Kosovo's society is strongly secular. The end of the fast is a public holiday, with family visits and baklava."
       },
       {
         "name": "Kurban Bajram",
         "place": "Across Kosovo",
-        "when": "About ten weeks after Ramadan ends: in 2027, in May",
+        "when": "About ten weeks after Ramadan ends: in 2027, about mid-May",
         "months": [5],
         "text": "The Feast of the Sacrifice, a public holiday, when families gather and share meat with neighbours and those in need."
       },
@@ -74,24 +74,23 @@
     ]
   },
   "culture": {
-    "greetings": "A handshake on meeting, and kisses on the cheeks among friends. \"Tungjatjeta\" is the formal Albanian hello and \"Mirëdita\" good day; in Serbian areas, \"Zdravo\" or \"Dobar dan\". Expect plenty of questions about where you're from: guests are treated as honoured, and a coffee or a meal offered by a host is meant sincerely.",
+    "greetings": "\"Tungjatjeta\" is the formal Albanian hello and \"Mirëdita\" good day; in Serbian areas, \"Zdravo\" or \"Dobar dan\". Hospitality runs deep, and serving food is part of welcoming a guest.",
     "etiquette": [
       "Order a macchiato (makiato): Kosovars take great pride in their coffee and cafés are where life happens.",
       "Places, and the language itself, are sensitive: use the name the people you're with use (Peja or Peć, Mitrovicë or Mitrovica), and don't start political talk yourself.",
-      "Mosques and monasteries welcome visitors: cover shoulders and knees, women bring a scarf for mosques, and be quiet during services.",
-      "Bring your passport when visiting the Serbian Orthodox monasteries, some of which have guards at the gate.",
-      "Shoes come off at the door of a home."
+      "Mosques and monasteries welcome visitors: dress modestly, and women bring a scarf for mosques.",
+      "Bring your passport when visiting the Serbian Orthodox monasteries, some of which have guards at the gate."
     ],
-    "tipping": "Round up or leave about 10% in restaurants; it's appreciated, not demanded.",
+    "tipping": "Not expected from locals, but welcome from visitors, more so in upmarket places; in taxis, round up to the nearest euro or half euro.",
     "dress": "Pristina's young crowd dresses smartly, so pack something beyond hiking clothes. Cover up for religious buildings, and bring warm clothes for winter and the mountains.",
     "food": [
       {
         "name": "Flija",
-        "text": "Layer upon layer of thin batter brushed with cream, baked for hours under a metal lid heaped with hot embers; a dish for gatherings, eaten with yogurt, pickles or honey."
+        "text": "Layer upon layer of thin batter brushed with cream, baked for hours under a metal lid heaped with hot embers; a dish for gatherings, eaten with sour cream and butter, or white cheese and pickles."
       },
       {
         "name": "Pite",
-        "text": "Big round pies of thin pastry filled with cheese, spinach, leek or meat, cut in wedges for breakfast or lunch."
+        "text": "Pies of thin pastry layers filled with cheese, spinach, leek or meat."
       },
       {
         "name": "Pasul",
@@ -99,7 +98,7 @@
       },
       {
         "name": "Ajvar",
-        "text": "A relish of roasted red peppers, sometimes with aubergine, made in big batches each autumn and eaten with bread and cheese."
+        "text": "A relish of roasted red peppers, sometimes with aubergine, made in big batches each autumn and eaten on bread or as a side dish."
       },
       {
         "name": "Makiato",
@@ -118,7 +117,6 @@
         { "phrase": "Si jeni?", "say": "see YEH-nee", "meaning": "How are you?" },
         { "phrase": "Faleminderit shumë", "say": "fah-leh-meen-DEH-reet SHOO-muh", "meaning": "Thank you very much" },
         { "phrase": "Ju lutem", "say": "yoo LOO-tem", "meaning": "Please" },
-        { "phrase": "Një makiato, ju lutem", "say": "nyuh mah-kee-AH-toh yoo LOO-tem", "meaning": "A macchiato, please" },
         { "phrase": "Sa kushton?", "say": "sah koosh-TOHN", "meaning": "How much is it?" },
         { "phrase": "Hvala (Хвала)", "say": "HVAH-lah", "meaning": "Thank you (in Serbian)" },
         { "phrase": "Mirupafshim", "say": "meer-oo-PAHF-sheem", "meaning": "Goodbye" }
@@ -160,7 +158,7 @@
       },
       {
         "key": "emergency",
-        "text": "112 for all emergencies",
+        "text": "112 for all emergencies; 192 for police, 193 for fire and 194 for an ambulance are also listed",
         "sources": [{ "property": "P2852", "values": ["Q1061257"] }]
       },
       {

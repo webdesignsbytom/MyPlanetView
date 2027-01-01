@@ -5,7 +5,7 @@ import { DOMAINS, EVENT_MESSAGES, sendDataResponse } from '../utils/responses/re
 import { logEvent } from '../utils/events/logEvent.js';
 import { createMomentEvent } from '../event/travelUtils.js';
 import { clampInt, sanitizeText } from '../utils/sanitize.js';
-import { canEdit, canSeeMoment, canView, momentPhotoScope } from '../utils/access.js';
+import { canEdit, canSeeMoment, canView, isOwner, momentPhotoScope } from '../utils/access.js';
 import { isSubsetOf, isUuid } from '../utils/travelValidation.js';
 import { BUCKET_MOMENT_KIND, isMomentKind } from '../utils/constants/momentKinds.js';
 import {
@@ -31,6 +31,7 @@ import {
   findMapPhotosByIds,
   findMomentDetail,
   findMomentPhotoRefs,
+  findCountryMomentPages,
   findMomentsPage,
   isTripOnMap,
   updateMomentInDB,
@@ -40,6 +41,10 @@ import { landmarkPlace, placeOnMap } from '../utils/ukNations.js';
 import { parseMomentSpot, spotFitsPlace } from '../utils/momentSpots.js';
 import { isKnownCountry } from './helpers/countries.js';
 import { momentView } from './helpers/views.js';
+import { namesAnyField } from '../utils/changeBody.js';
+
+// Every field this change reads: a change naming none of them is refused (utils/changeBody.js)
+const MOMENT_CHANGE_FIELDS = ['kind', 'title', 'text', 'placeName', 'happenedOn', 'datePrecision', 'countryCode', 'landmarkId', 'spot', 'hidden', 'travellerIds', 'peopleMet', 'photoIds', 'tripId'];
 
 const D = DOMAINS.moments;
 
@@ -194,6 +199,32 @@ export async function momentPage({ query, mapId, tripId, role, photoAccess }) {
   };
 }
 
+/**
+ * Several countries' first pages at once, each as momentPage answers `country=<code>` (no
+ * cursor, `limit` as there): the map page's country lists (controllers/countryLists.js), in two
+ * queries however many countries (findCountryMomentPages).
+ * -> `{ pages: { [code]: { moments, nextCursor } } }` or `{ error }`
+ */
+export async function momentCountryPages({ query, codes, mapId, role, photoAccess }) {
+  if (!codes.length) return { pages: {} };
+  for (const code of codes) {
+    if (!(await isKnownCountry(code))) return { error: EVENT_MESSAGES.countryNotFound };
+  }
+  const limit = clampInt(query.limit, { min: 1, max: MOMENT_PAGE_MAX, fallback: MOMENT_PAGE_DEFAULT });
+  const found = await findCountryMomentPages({ mapId, countryCodes: codes, includeHidden: canEdit(role), limit });
+  const pages = {};
+  for (const code of codes) {
+    const rows = found.get(code) ?? [];
+    const page = rows.slice(0, limit);
+    pages[code] = {
+      // The query already left hidden ones out below editor; this is a second check
+      moments: await Promise.all(page.filter((m) => canSeeMoment(role, m)).map((m) => momentView(m, { role, photoAccess }))),
+      nextCursor: rows.length > limit ? momentCursor(page[page.length - 1]) : null,
+    };
+  }
+  return { pages };
+}
+
 // Lists
 
 export const getMapMomentsHandler = handler(D, 'Get map moments', async (req, res) => {
@@ -246,8 +277,9 @@ export const createMomentHandler = handler(D, 'Create moment', async (req, res) 
   const { map, mapRole, role } = await loadMomentTarget(req, req.params.mapId, tripId);
   if (denyUnless(req, res, D, role, canEdit, EVENT_MESSAGES.mapNotFound)) return undefined;
   if (bucketItemId) {
-    // The list is the map's: ticking it needs an editor of the map (a trip-only editor can't)
-    if (!canEdit(mapRole)) return forbidden(req, res, D);
+    // The list is its owner's: only they tick it off (1 Jan 2027, the user's decision), not the
+    // map's co-owners or editors, nor anyone added to one of its trips
+    if (!isOwner(mapRole)) return forbidden(req, res, D, EVENT_MESSAGES.bucketListOwnerOnly);
     const item = await findBucketItemForTick(bucketItemId);
     if (!item || item.mapId !== map.id) return notFound(req, res, D, EVENT_MESSAGES.bucketItemNotFound);
     if (item.moment) return conflict(req, res, D, EVENT_MESSAGES.bucketItemDone);
@@ -291,6 +323,9 @@ export const updateMomentHandler = handler(D, 'Update moment', async (req, res) 
   const { moment, mapRole, role } = await loadMoment(req, req.params.momentId);
   if (!canSeeMoment(role, moment)) return notFound(req, res, D, EVENT_MESSAGES.momentNotFound);
   if (!canEdit(role)) return forbidden(req, res, D);
+  // A bucket list tick is the list owner's to change, as the list is
+  if (moment.bucketItemId && !isOwner(mapRole)) return forbidden(req, res, D, EVENT_MESSAGES.bucketListOwnerOnly);
+  if (!namesAnyField(req.body, MOMENT_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
   const body = req.body || {};
 
   // A bucket list tick keeps its kind and its item's title (renamed on the list); no other
@@ -342,9 +377,11 @@ export const updateMomentHandler = handler(D, 'Update moment', async (req, res) 
 });
 
 export const deleteMomentHandler = handler(D, 'Delete moment', async (req, res) => {
-  const { moment, role } = await loadMoment(req, req.params.momentId);
+  const { moment, mapRole, role } = await loadMoment(req, req.params.momentId);
   if (!canSeeMoment(role, moment)) return notFound(req, res, D, EVENT_MESSAGES.momentNotFound);
   if (!canEdit(role)) return forbidden(req, res, D);
+  // Deleting a tick unticks its item: only the list's owner does that
+  if (moment.bucketItemId && !isOwner(mapRole)) return forbidden(req, res, D, EVENT_MESSAGES.bucketListOwnerOnly);
   await deleteMomentInDB(moment.id);
   logEvent(createMomentEvent({ user: req.user, action: 'Delete Success', id: moment.id, detail: `map=${moment.mapId}` }));
   return sendDataResponse(res, 200, { message: 'Moment deleted.' });

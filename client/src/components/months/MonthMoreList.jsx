@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 // Constants
-import { countryPagePath } from '@/utils/constants/routes';
+import { countryPagePath } from '@/utils/countries/countryPages';
 // Components
 import GuideSection from '@/components/countries/GuideSection';
 import CountryFlag from '@/components/countryMap/CountryFlag';
@@ -9,7 +9,7 @@ import CountryFlag from '@/components/countryMap/CountryFlag';
 import '@/styles/stubTicket.css';
 
 // A punched notch where the stub's perforation meets the ticket's edge, showing the page's ground
-const NOTCH = 'absolute size-4 rounded-full border border-atlas-gold atlas-leather';
+const NOTCH = 'absolute size-4 rounded-full border border-atlas-gold atlas-navy';
 
 /**
  * The month's second list, in short (21 Dec 2026, the user's wish: "all the containers need a

@@ -1,106 +1,104 @@
 {
   "code": "LV",
   "slug": "latvia",
-  "status": "draft",
-  "lastChecked": null,
-  "stamp": ["Sveiki", "Latvija", "Laipni lūdzam"],
+  "status": "checked",
+  "lastChecked": "2026-12-28",
+  "stamp": ["Sveiki", "Latvija"],
   "summary": "Art nouveau Riga, long white Baltic beaches, pine forests and the great midsummer feast of Jāņi.",
   "overview": [
-    "Latvia is the middle one of the three Baltic states, a low, green country of pine forest, lakes and almost 500 km of sandy coast on the Baltic Sea and the Gulf of Riga. Riga, the capital and the largest city in the Baltics, has a medieval old town of church spires, guild halls and merchants' houses; just beyond it, whole streets of art nouveau apartment blocks, with faces, peacocks and sphinxes on their façades, make up one of the finest collections in Europe, many of them by the architect Mikhail Eisenstein.",
-    "Jūrmala, a string of beach resorts with old wooden villas behind the dunes, is under an hour from Riga by train. Gauja National Park, around Sigulda and Cēsis, has sandstone cliffs, castle ruins and quiet stretches of river for canoeing, and Rundāle Palace, in the farmland south of Riga, is a baroque palace by Rastrelli, who designed the Winter Palace in St Petersburg. In the west, Kuldīga has Ventas Rumba, said to be the widest waterfall in Europe, though it is barely two metres high, and the Kurzeme coast runs empty and wild up to Cape Kolka.",
-    "Trains run from Riga to the coast, to Sigulda and Cēsis and east to Daugavpils, and buses cover the rest. Picking mushrooms and berries is a national habit, and the boardwalk across the Great Ķemeri Bog is an easy outing from Jūrmala. Russian is widely spoken in Riga and the east, but Latvian is the state language, and many Latvians would rather a visitor used Latvian or English."
+    "Latvia is the middle one of the three Baltic states, a low, green country of pine forest, lakes and about 500 km of sandy coast on the Baltic Sea and the Gulf of Riga. Riga, the capital and largest city, has a medieval old town listed by UNESCO; just beyond it, art nouveau buildings, their façades carved with flowers and mythical creatures, make up about a third of the centre, one of the densest collections in the world, and many on Alberta iela are by the architect Mikhail Eisenstein.",
+    "Jūrmala, a string of beach resorts with old wooden villas behind the dunes, is about half an hour from Riga by train. Gauja National Park, between Sigulda and Cēsis, has sandstone cliffs, castle ruins and canoe trips on the river, and Rundāle Palace, near Bauska, is a baroque palace by Rastrelli, who designed the Winter Palace in St Petersburg. In the west, Kuldīga has Ventas Rumba, the widest waterfall in Europe, though only about 2 m high, and around Cape Kolka the Livonian Coast is remote, with wild beaches and dunes.",
+    "Trains run from Riga to Jūrmala, Sigulda and Daugavpils, and buses connect most towns. Picking mushrooms and berries is a national habit, and the boardwalk across the Great Ķemeri Bog is an easy outing from Jūrmala. Russian is widely spoken in Riga and the east, but Latvian is the only official language, and younger people widely speak English."
   ],
   "whenToGo": {
-    "months": ["good", "good", "good", "good", "best", "best", "best", "best", "good", "good", "good", "good"],
+    "months": ["good", "good", "good", "good", "good", "best", "best", "best", "good", "good", "good", "good"],
     "seasons": [
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Cold and often grey, usually a few degrees below freezing with snow on and off, and about seven hours of daylight in December. A Christmas market fills Riga's Dom Square, and Sigulda has a bobsleigh track and small ski slopes."
+        "text": "Cold and often grey, usually a few degrees below freezing with snow on and off, and about seven hours of daylight in December. A Christmas market is held in Riga's old town, and Sigulda has a bobsleigh track and a small ski resort."
       },
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Snow melts in March and April, white storks return to their nests on poles and rooftops, and by May the birches are green and café tables are out on the streets."
+        "text": "Spring comes late, with snow still about in early April; white storks come back in late March and April to nest on rooftops and poles, and by late May the warmest days pass 20°C."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Mild to warm, about 20–25°C by day, with long evenings and short, pale nights. The beaches at Jūrmala and Liepāja are busy, the sea cool but swimmable, and the whole country heads to the countryside for Jāņi."
+        "text": "Mild to warm, about 21–24°C by day, with long evenings and short, pale nights. Most visitors come to Jūrmala's beaches in summer, the sea is cool at about 17–18°C, and people head from the cities to the countryside for Jāņi."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "Cool and often clear in September, with golden forests and mushroom hunting into October, then grey, wet and dark through November."
+        "text": "Often grey and wet, with mushroom hunting in the forests in September; by October it is cold, and November brings the first snow."
       }
     ],
-    "weather": "Mild summers and cold, damp winters, softened by the sea along the coast. Riga averages about 23°C by day in July and a little below freezing in January; inland, above all in the east around Daugavpils, winters are colder and snowier. Rain comes in every month, most in summer and autumn. Daylight runs from about seven hours in December to about eighteen in late June.",
+    "weather": "Mild summers and cold, damp winters, softened by the sea along the coast. Riga averages about 23°C by day in July and a little below freezing in January; inland, above all in the east around Daugavpils, winters are colder. Rain comes in every month, most in summer and autumn. Daylight runs from about seven hours in December to about eighteen in late June.",
     "festivals": [
       {
         "name": "Restoration of Independence Day",
         "place": "Across Latvia",
         "when": "4 May",
         "months": [5],
-        "text": "A public holiday marking the vote of 1990 to restore independence. Many families lay a white tablecloth and share a meal, a newer tradition that has spread quickly."
+        "text": "A public holiday marking the vote of 1990 to restore independence. Since 2016 people have been asked to gather round a table laid with a white tablecloth, and flowers are laid at the Freedom Monument in Riga."
       },
       {
         "name": "Jāņi (Līgo and Jāņi)",
         "place": "Across Latvia",
         "when": "23–24 June",
         "months": [6],
-        "text": "The biggest holiday of the year. Cities empty as people gather in the countryside for bonfires kept burning until dawn, oak-leaf crowns for men and flower wreaths for women, caraway cheese, beer and the singing of līgo songs."
+        "text": "People travel from the cities to the countryside for bonfires kept burning from sunset until morning, oak-leaf wreaths for men and flower wreaths for women, caraway cheese, beer and the singing of līgo songs."
       },
       {
         "name": "Song and Dance Festival",
         "place": "Riga",
         "when": "Every five years, in early July: the last in 2023, the next expected in 2028",
         "months": [7],
-        "text": "Tens of thousands of singers and dancers from every corner of Latvia fill Mežaparks' open-air stage and Daugava Stadium, a tradition going back to 1873 that UNESCO lists alongside Estonia's and Lithuania's."
+        "text": "About 40,000 singers and dancers fill Mežaparks' open-air stage and Daugava Stadium, a tradition going back to 1873 that UNESCO lists alongside Estonia's and Lithuania's."
       },
       {
         "name": "Lāčplēsis Day and Proclamation Day",
         "place": "Riga and across Latvia",
         "when": "11 and 18 November",
         "months": [11],
-        "text": "On 11 November candles line the wall of Riga Castle along the river, for those who fought for independence. A week later, Proclamation Day, the national day, marks independence in 1918, with flowers at the Freedom Monument and fireworks over the Daugava."
+        "text": "On 11 November candles are placed by the wall of Riga Castle, for those who fought for independence. A week later, Proclamation Day, the national day, marks independence in 1918, with concerts, fireworks and a torchlight procession in Riga that ends at the Freedom Monument."
       }
     ]
   },
   "culture": {
-    "greetings": "Latvians are reserved with strangers: a firm handshake, little small talk, and plenty of personal space. \"Labdien\" (good day) is the polite greeting, and \"Sveiki\" the everyday hello. The warmth shows among friends, and above all at Jāņi.",
+    "greetings": "Latvians are fairly reserved and respect personal space, and don't usually greet strangers unless introduced. \"Labdien\" (good day) is the polite greeting, and \"Sveiki\" the everyday hello. The warmth shows among friends, and above all at Jāņi.",
     "etiquette": [
-      "Bring flowers in an odd number when visiting: even-numbered bunches are for funerals.",
       "The Freedom Monument in Riga has an honour guard and is a national symbol: don't sit or climb on it.",
-      "Invited to a Jāņi party in the country? Bring food or drink, expect singing and jumping over the fire, and try to stay up to see the sunrise.",
-      "Cross roads only at crossings and on the green light; police do fine jaywalkers.",
-      "Shoes usually come off at the door of a home."
+      "Invited to a Jāņi party in the country? Expect singing and jumping over the fire, and try to stay up to see the sunrise.",
+      "Take care crossing roads, as many drivers can be fairly reckless."
     ],
-    "tipping": "About 10% in restaurants for good service, left in cash or added when paying by card.",
-    "dress": "Smart-casual in Riga. Layers and a waterproof in summer, and a warm coat, hat and boots with grip in winter.",
+    "tipping": "Not expected: rounding up the bill, by about 5–10%, is enough. A few places add a service charge, so check the bill.",
+    "dress": "Smart-casual in Riga. Layers and a raincoat in summer, and a warm coat, hat, gloves and scarf in winter.",
     "food": [
       {
         "name": "Grey peas with bacon",
-        "text": "Pelēkie zirņi ar speķi: large grey peas fried with smoked bacon and onion, often with a glass of kefir; eaten at Christmas and found in canteens all year."
+        "text": "Pelēkie zirņi ar speķi: large grey peas, boiled and then fried with bacon, served with kefir or sour cream; a traditional Christmas dish."
       },
       {
         "name": "Rupjmaize",
-        "text": "Dark, dense rye bread, also turned into a dessert, rupjmaizes kārtojums, layered with whipped cream and jam."
+        "text": "Dark rye bread, a national staple, also made into a dessert, rupjmaizes kārtojums."
       },
       {
         "name": "Jāņu siers",
-        "text": "Fresh, mild cheese with caraway seeds, made for midsummer and eaten with beer."
+        "text": "A sour-milk cheese with caraway seeds, made for midsummer and eaten with beer."
       },
       {
         "name": "Sklandrausis",
-        "text": "A small open rye pie from Kurzeme, filled with a layer of mashed potato under one of sweetened carrot."
+        "text": "A small open rye pie of Livonian origin, filled with a layer of mashed potato under one of sweetened carrot."
       },
       {
         "name": "Smoked fish",
-        "text": "Flounder, eel, bream and sprats smoked in coastal villages; Riga's tinned sprats in oil are famous across the old Soviet world."
+        "text": "Hot- and cold-smoked fish is common in a country on the Baltic shore, with eel among the fish to try."
       },
       {
         "name": "Riga Black Balsam",
-        "text": "A thick, bitter herbal liqueur sold in a dark stoneware bottle, drunk in coffee, mixed with blackcurrant juice or taken as a shot."
+        "text": "A herbal liqueur, often called the national drink, sold in a ceramic bottle, and also made with blackcurrant or cherry."
       }
     ],
     "phrases": {
@@ -108,12 +106,12 @@
       "intro": "Latvian is one of only two living Baltic languages, with Lithuanian. Most younger people speak English.",
       "items": [
         { "phrase": "Sveiki", "say": "SVAY-kee", "meaning": "Hello" },
-        { "phrase": "Labdien", "say": "LAHB-dee-en", "meaning": "Good day" },
-        { "phrase": "Paldies", "say": "PAHL-dee-es", "meaning": "Thank you" },
+        { "phrase": "Labdien", "say": "lahb-DYEHN", "meaning": "Good day" },
+        { "phrase": "Paldies", "say": "PAHL-dyehs", "meaning": "Thank you" },
         { "phrase": "Lūdzu", "say": "LOO-dzoo", "meaning": "Please; you're welcome" },
-        { "phrase": "Atvainojiet", "say": "AHT-vai-noh-yee-et", "meaning": "Excuse me; sorry" },
+        { "phrase": "Atvainojiet", "say": "AHT-vai-noh-yeht", "meaning": "Excuse me; sorry" },
         { "phrase": "Cik maksā?", "say": "tsick MAHK-sah", "meaning": "How much is it?" },
-        { "phrase": "Priekā!", "say": "PREE-eh-kah", "meaning": "Cheers!" },
+        { "phrase": "Priekā!", "say": "PRYEH-kah", "meaning": "Cheers!" },
         { "phrase": "Uz redzēšanos", "say": "ooz REH-dzeh-shah-nohs", "meaning": "Goodbye" }
       ]
     }
@@ -129,7 +127,7 @@
       },
       {
         "key": "languages",
-        "text": "Latvian, official. Russian is the first language of about a third of the people, most of them in Riga and the east.",
+        "text": "Latvian, official. Russian is the first language of over a third of the people, above all in Riga and the east.",
         "sources": [{ "property": "P37", "values": ["Q9078"] }]
       },
       {

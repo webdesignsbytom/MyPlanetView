@@ -11,14 +11,16 @@
 // its own (an action camera's or a drone's), or one that can't be read well enough to check,
 // is refused, never uploaded.
 //
-// Pure (no DOM): the e2e suite runs it in Node too (tests/e2e-app/videos.spec.js).
+// Pure (no DOM).
+import { DAY_MS } from '../functions/time.js';
+import { MB } from '../functions/sizes.js';
 
 export const VIDEO_CHECK_FAILED = 'This video couldn’t be checked for its location, so it wasn’t uploaded.';
 export const VIDEO_HAS_GPS_TRACK =
   'This video carries GPS from the camera (a GoPro’s or a drone’s, say), which can’t be taken out here, so it wasn’t uploaded.';
 
 // The largest movie box read into memory (a 3-minute phone video's is well under 1 MB)
-const MOVIE_MAX_BYTES = 64 * 1024 * 1024;
+const MOVIE_MAX_BYTES = 64 * MB;
 // A fragmented file has a pair of boxes per fragment; this is far beyond any real one
 const MAX_TOP_LEVEL_BOXES = 100_000;
 // Seconds from 1904-01-01 (QuickTime's epoch) to 1970-01-01
@@ -290,7 +292,7 @@ function recordedAt(bytes, mvhd, now = Date.now()) {
   if (mvhd.end - mvhd.body < (version === 1 ? 12 : 8)) return null;
   const seconds = version === 1 ? Number(view.getBigUint64(mvhd.body + 4)) : view.getUint32(mvhd.body + 4);
   const ms = (seconds - QUICKTIME_EPOCH_OFFSET) * 1000;
-  return ms >= Date.UTC(1990, 0, 1) && ms <= now + 86_400_000 ? new Date(ms).toISOString() : null;
+  return ms >= Date.UTC(1990, 0, 1) && ms <= now + DAY_MS ? new Date(ms).toISOString() : null;
 }
 
 /**

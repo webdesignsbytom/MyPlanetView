@@ -9,6 +9,9 @@ import ForgettenPasswordPage from '@/users/password/ForgettenPasswordPage';
 import ResetLostPasswordPage from '@/users/password/ResetLostPasswordPage';
 import VerifyEmailPage from '@/users/verify/VerifyEmailPage';
 
+// The pages' code, loaded at once: useNavigateToPage goes when it's in
+vi.mock('@/utils/navigation/lazyPages', () => ({ preloadPage: () => Promise.resolve() }));
+
 // The sign-in pages (src/users/): each a boarding-pass ticket with one <main> named by its
 // heading, and its form inside. The forms themselves are tested in components/forms.
 describe('the sign-in pages', () => {
@@ -30,6 +33,16 @@ describe('the sign-in pages', () => {
     else expect(h1).toBe(title);
     expect(document.getElementById(main.getAttribute('aria-labelledby')).tagName).toBe('H1');
     expect(main.querySelector('form')).toBeTruthy();
+  });
+
+  // 26 Dec 2026, the user's pick: one slim line under the pass, never the footer band
+  it.each(pages)('%s ends in the slim footer line, not the footer band', (_, Page, path) => {
+    const at = path.replace(':userId', 'user-1').replace(':token', 'token-1');
+    renderPage(<Page />, { path, at });
+    const footers = document.querySelectorAll('footer');
+    expect(footers.length).toBe(1);
+    expect(footers[0].hasAttribute('data-slim-footer')).toBe(true);
+    expect(document.querySelector('footer[data-atlas-footer]')).toBeNull();
   });
 
   it('labels the login form for screen readers', () => {
@@ -85,8 +98,8 @@ describe('VerifyEmailPage', () => {
     expect(screen.getByText(/Redirecting in 5s/)).toBeTruthy();
     expect(screen.getByText('Go to Account')).toBeTruthy();
     for (let second = 0; second < 5; second += 1) await act(async () => vi.advanceTimersByTime(1000));
-    // useNavigateToPage goes 300 ms after it's asked
-    await act(async () => vi.advanceTimersByTime(300));
+    // useNavigateToPage goes once the page's code is in (mocked: at once)
+    await act(async () => {});
     expect(elsewhere().getAttribute('data-elsewhere')).toBe('/account');
   });
 
@@ -105,7 +118,7 @@ describe('VerifyEmailPage', () => {
     expect(verifyEmail).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/Redirecting in 5s/)).toBeTruthy();
     for (let second = 0; second < 5; second += 1) await act(async () => vi.advanceTimersByTime(1000));
-    await act(async () => vi.advanceTimersByTime(300));
+    await act(async () => {});
     expect(elsewhere().getAttribute('data-elsewhere')).toBe('/account');
   });
 
@@ -116,8 +129,8 @@ describe('VerifyEmailPage', () => {
     await act(async () => {});
     expect(screen.getByText('Go to Login')).toBeTruthy();
     for (let second = 0; second < 5; second += 1) await act(async () => vi.advanceTimersByTime(1000));
-    // useNavigateToPage goes 300 ms after it's asked
-    await act(async () => vi.advanceTimersByTime(300));
+    // useNavigateToPage goes once the page's code is in (mocked: at once)
+    await act(async () => {});
     expect(elsewhere().getAttribute('data-elsewhere')).toBe('/login');
   });
 
@@ -138,6 +151,19 @@ describe('VerifyEmailPage', () => {
     fireEvent.click(screen.getByLabelText('Retry email verification'));
     await waitFor(() => expect(headings(container)).toEqual(['Email verified']));
     expect(verifyEmail).toHaveBeenCalledTimes(2);
+  });
+
+  // An email change's link opened where another account is signed in (better-auth's INVALID_USER):
+  // the link is fine, so it says to sign out, and offers no Retry, which couldn't help
+  it('says to sign out when the link is for another account than the one signed in', async () => {
+    const verifyEmail = vi.fn().mockResolvedValue({ ok: false, error: 'Invalid user', code: 'INVALID_USER' });
+    const { container } = renderPage(<VerifyEmailPage />, { path: PATH, at: linkFor('?change=confirm'), auth: authValue({ verifyEmail }) });
+    await waitFor(() => expect(headings(container)).toEqual(['Email verification failed']));
+    const alert = container.querySelector('[role="alert"]');
+    expect(alert.textContent).toBe("You're signed in to another account in this browser. Sign out, then open the link in the email again.");
+    expect(alert.textContent).not.toMatch(/invalid or expired/);
+    expect(screen.queryByLabelText('Retry email verification')).toBeNull();
+    expect(screen.queryByText(/request a new verification link/)).toBeNull();
   });
 
   it('puts focus on the heading as the state changes, for screen readers', async () => {

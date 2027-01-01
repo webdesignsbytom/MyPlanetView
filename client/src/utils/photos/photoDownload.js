@@ -3,12 +3,13 @@
 // `listDownloadFiles`, which pages through the photo list with `best=1` (editors only).
 import { getPhotoPage } from '@/api/travelApi';
 import { countryName } from '@/utils/map/countries';
+import { MINUTE_MS } from '@/utils/functions/time';
 
 // The list's biggest page with `best=1` (the server's BEST_PAGE_MAX)
 export const DOWNLOAD_PAGE_SIZE = 200;
 // Signed links last at least an hour (signed at the start of the hour, valid for two):
 // a page listed longer ago than this is listed again before its files are fetched
-export const LINK_FRESH_MS = 45 * 60 * 1000;
+export const LINK_FRESH_MS = 45 * MINUTE_MS;
 // Without a save dialog that writes straight to disk (showSaveFilePicker), the browser
 // holds each zip in memory until it's saved: big downloads come as parts of at most this
 export const PART_MAX_BYTES = 500 * 1000 * 1000;
@@ -73,7 +74,7 @@ export async function relistPage(scope, pageInfo) {
  * The zip's entries: every photo with a best copy, named `<day> <caption>.<ext>` (or
  * `Photo` without either), numbered when two would share a name. `byCountry` (the whole
  * map) puts each in a folder named after its country ("No country" for unplaced ones).
- * Videos and photos with no file are counted, not listed: Stream keeps no original.
+ * Videos and photos with no file are counted, not listed: Mux keeps no original.
  * -> `{ files: [{ id, copy, name, url, bytes, lastModified, page }], videos, missing, totalBytes, unknownSizes }`
  */
 export function zipEntries(photos, { byCountry = false } = {}) {

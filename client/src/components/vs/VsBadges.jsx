@@ -4,6 +4,7 @@ import Button from '@/components/common/Button';
 // Utils
 import { badgeWords } from '@/utils/achievements/badges';
 import { vsBadgeIcon } from '@/utils/vs/vsIcons';
+import { plural } from '@/utils/functions/plural';
 
 const SHOWN = 12;
 
@@ -40,7 +41,7 @@ function VsBadges({ members }) {
               ? `You all have the same ${shared === 1 ? 'badge' : `${shared} badges`}.`
               : 'No badges yet.'
             : shared
-              ? `${shared} ${shared === 1 ? 'badge' : 'badges'} you all have. These are the ones only some of you have:`
+              ? `${plural(shared, 'badge')} you all have. These are the ones only some of you have:`
               : 'No badge yet that you all have. These are the ones only some of you have:'}
       </p>
       {counted.length >= 2 && some.length ? (

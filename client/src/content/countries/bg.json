@@ -1,14 +1,14 @@
 {
   "code": "BG",
   "slug": "bulgaria",
-  "status": "draft",
-  "lastChecked": null,
-  "stamp": ["Zdraveyte", "Balgariya", "Dobre doshli"],
+  "status": "checked",
+  "lastChecked": "2026-12-28",
+  "stamp": ["Zdraveyte", "Balgariya"],
   "summary": "Painted monasteries, Roman Plovdiv, Black Sea beaches and three mountain ranges.",
   "overview": [
-    "Bulgaria fits a great deal into a modest area: the Black Sea coast in the east, three high mountain ranges in the south-west, and Thracian tombs, Roman ruins and Orthodox monasteries almost everywhere in between. Sofia, the capital, sits at the foot of Mount Vitosha, close enough for an afternoon on its slopes; its best-known sights are the gold-domed Alexander Nevsky Cathedral and the streets of Roman Serdica, uncovered beneath the modern centre.",
-    "Rila Monastery, in the mountains south of Sofia, is the country's most famous, with striped arcades and painted walls around a big courtyard. Plovdiv, one of Europe's oldest continuously inhabited cities, has a Roman theatre still used for summer concerts and an old town of painted 19th-century merchants' houses on its hills. Veliko Tarnovo, capital of the medieval Bulgarian kingdom, clings to the bends of a river gorge beneath the walls of Tsarevets. In winter, skiers fill Bansko, Borovets and Pamporovo; in summer, the coast fills, from the big hotels of Sunny Beach to the old towns of Nesebar and Sozopol.",
-    "Buses are the easiest way between towns, and trains are slower but cheap and scenic in the mountains. Signs are in Cyrillic, which Bulgarians proudly point out was developed here in the 9th and 10th centuries; main roads and stations add Latin letters."
+    "Bulgaria fits a great deal into a modest area: the Black Sea coast in the east, the Rila, Pirin and Rhodope mountains in the south and south-west, and Thracian tombs, Roman ruins and Orthodox monasteries almost everywhere in between. Sofia, the capital, sits at the foot of Mount Vitosha, close enough for an afternoon on its slopes; its best-known sights are the gold-domed Alexander Nevsky Cathedral and the streets of Roman Serdica, uncovered beneath the modern centre.",
+    "Rila Monastery, in the mountains south of Sofia, is the country's most famous, with striped arcades and painted walls around a big courtyard. Plovdiv, one of Europe's oldest continuously inhabited cities, has a Roman theatre still used for concerts and an old town of National Revival houses on its hills. Veliko Tarnovo, capital of the medieval Bulgarian kingdom, clings to the bends of a river gorge beneath the walls of Tsarevets. In winter, skiers fill Bansko, Borovets and Pamporovo; in summer, the coast fills, from the big hotels of Sunny Beach to the old towns of Nesebar and Sozopol.",
+    "Buses are the fastest way between towns, and trains are slower but cheap, with a scenic narrow-gauge line in the Rhodopes. Signs are in Cyrillic, which Bulgarians proudly point out was developed here in the 9th century; main roads add Latin letters."
   ],
   "whenToGo": {
     "stripLabel": "Sofia, Plovdiv, Veliko Tarnovo and the monasteries. The coast and the mountains have strips of their own below.",
@@ -17,94 +17,91 @@
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "March starts cold, but by May the days are around 20–25°C, fruit trees are in blossom and the roses of the Valley of Roses open late in the month. Snow lingers on the high peaks."
+        "text": "March can still be cold, but by May the days are around 21–24°C, and the roses of the Valley of Roses flower from mid-May. Snow lingers on the high peaks."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Hot inland, with Plovdiv often over 32°C in July and August, and the beach season at its peak on the coast, where the resorts are crowded and loud. Cooler and greener in the mountains, the walking season."
+        "text": "Hot inland, with Plovdiv around 31°C by day in July and August, and the beach season at its peak on the coast. Cooler in the mountains, and the season for walking the high trails."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September keeps summer's warmth without the crowds, and the sea is still warm. October is mild and golden, with the grape harvest and new wine; by November it's grey and damp, and the resorts have closed."
+        "text": "September keeps summer's warmth, and the sea is still warm. October turns cooler, and by November the cold waves can begin and the coast's resort season, May to October, is over."
       },
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "Cold, around freezing in Sofia, with snow on the mountains and the ski season usually from mid-December to March. The coast is quiet and many hotels there shut."
+        "text": "Cold, around freezing in Sofia, with snow on the mountains and skiing usually possible from December to March. The coast is out of season."
       }
     ],
-    "weather": "A mostly continental climate: hot, dry summers and cold winters with snow, especially in the north and the mountains. Sofia, at about 550 m, has July days around 28°C and January days just above freezing. The Black Sea softens the coast a little, and the far south, near Greece and Turkey, is the warmest part. Rain falls through the year, most of it in late spring and early summer, often in thunderstorms.",
+    "weather": "A mostly continental climate: hot, dry summers and cold winters with snow, especially in the north and the mountains. Sofia, at about 550 m, has July days around 28°C and January days just above freezing. The Black Sea softens the coast a little, and the south-west, in the Struma valley near Greece, is the mildest part. Rain falls through the year, most of it in late spring and early summer, often in thunderstorms.",
     "festivals": [
       {
         "name": "Surva",
         "place": "Pernik",
         "when": "Usually the last weekend of January",
         "months": [1],
-        "text": "The biggest gathering of kukeri, masked dancers in shaggy goat-hair costumes with heavy bells on their belts, who leap and stamp to drive away evil spirits. Groups come from villages across Bulgaria and abroad."
+        "text": "The most spectacular gathering of kukeri, masked men in costumes of animal furs with big bells on their belts, who dance and jump to drive away evil spirits. Groups come from villages across Bulgaria and abroad."
       },
       {
         "name": "Baba Marta and Liberation Day",
         "place": "Across Bulgaria",
         "when": "1 March and 3 March",
         "months": [3],
-        "text": "On 1 March people give each other martenitsi, red and white tassels or bracelets, and wear them until they see a stork or a tree in blossom, then tie them on a branch. Two days later, Liberation Day, a public holiday, marks the end of Ottoman rule in 1878, with ceremonies at the Shipka Pass."
+        "text": "On 1 March people give each other martenitsi, red and white tassels or bracelets, and wear them until they see a stork or a tree in blossom, then tie them on a branch. Two days later, Liberation Day, a public holiday, marks the end of Ottoman rule in 1878."
       },
       {
         "name": "Orthodox Easter",
         "place": "Across Bulgaria",
         "when": "Usually in April or early May: in 2027, 2 May",
         "months": [4, 5],
-        "text": "The biggest religious feast. Churches fill for the midnight service, people tap painted eggs together to see whose cracks, and families share sweet kozunak bread."
+        "text": "Churches fill for the midnight service, people tap painted eggs together to see whose cracks, and families share sweet kozunak bread."
       },
       {
         "name": "Day of the Cyrillic alphabet and culture",
         "place": "Across Bulgaria",
         "when": "24 May",
         "months": [5],
-        "text": "A public holiday honouring Saints Cyril and Methodius and the Slavic alphabet, with processions of schoolchildren and students carrying flowers."
+        "text": "A public holiday for Bulgarian education and culture and the Cyrillic alphabet, which grew from the work of Saints Cyril and Methodius and their disciples."
       },
       {
         "name": "Rose Festival",
         "place": "Kazanlak",
-        "when": "Usually late May to early June, with the parade on a weekend in early June",
-        "months": [5, 6],
-        "text": "The Valley of Roses produces much of the world's rose oil. The festival brings rose-picking at dawn in the fields, the crowning of a Rose Queen and a costumed parade through town."
+        "when": "Usually in the first week of June, ending with a parade on the Sunday",
+        "months": [6],
+        "text": "The Valley of Roses produces much of the world's rose oil. The festival brings rose-picking in the early morning in nearby villages, the crowning of a Rose Queen and a costumed parade through town."
       }
     ],
     "regions": [
       {
         "name": "The Black Sea coast",
         "months": ["avoid", "avoid", "avoid", "good", "good", "best", "best", "best", "best", "good", "avoid", "avoid"],
-        "text": "Sunny Beach, Golden Sands, Nesebar, Sozopol and Varna. Beach weather runs from June to September, with the sea around 24°C at its warmest in August; July and August are packed and the big resorts noisy. From about November to April most resort hotels close, though Varna and Burgas stay lively cities."
+        "text": "Sunny Beach, Golden Sands, Nesebar, Sozopol and Varna. Beach weather runs from June to September, with the sea around 24°C at its warmest in August. The resort season runs from May to October; Varna and Burgas, the coast's two main ports, are cities all year round."
       },
       {
         "name": "The mountains",
         "months": ["best", "best", "best", "good", "good", "good", "best", "best", "best", "good", "avoid", "good"],
-        "text": "Rila, Pirin and the Rhodopes. Skiing at Bansko, Borovets and Pamporovo usually runs from mid-December into early April. In summer, the walks to the Seven Rila Lakes and up Musala (2,925 m, the highest peak in the Balkans) are usually clear of snow from late June to September. November is wet and between seasons."
+        "text": "Rila, Pirin and the Rhodopes. Skiing at Bansko, Borovets and Pamporovo is usually possible from December to the end of March, depending on the snow. In summer, the walks to the Seven Rila Lakes and up Musala (2,925 m, the highest peak in the Balkans) are usually clear of snow from late June to September. November falls between the walking and the ski seasons."
       }
     ]
   },
   "culture": {
-    "greetings": "A handshake for strangers and kisses on the cheek between friends. Use \"Gospodin\" (Mr) or \"Gospozha\" (Mrs) with a surname until you're asked to use first names. Beware the head: in Bulgaria a nod often means no and a sideways shake means yes, but some people switch for foreigners, so listen for \"da\" (yes) and \"ne\" (no).",
+    "greetings": "A handshake for strangers. It's a kind gesture to say \"dobar den\" (good day) as you pass someone in a quiet place. Beware the head: in Bulgaria a nod often means no and a sideways shake means yes, so listen for \"da\" (yes) and \"ne\" (no).",
     "etiquette": [
-      "Rakia is sipped slowly with a salad before the meal, not knocked back; look people in the eye as you clink glasses and say \"Nazdrave\".",
-      "Flowers for a host come in odd numbers: even bunches are for the dead.",
-      "Paper death notices with a photo (nekrolozi) are pasted on doors, trees and lamp posts, and stay up for months: leave them be.",
-      "In churches and monasteries, cover shoulders and knees and keep your voice down; lighting a candle is welcome, and photography inside is often not allowed.",
+      "Rakia is drunk neat at the start of a meal, with salads; say \"Nazdrave\" (cheers) as you raise your glass.",
       "Take taxis from known companies, with their fares displayed on the window, or book through an app, rather than drivers who approach you."
     ],
-    "tipping": "About 10% in restaurants, and rounding up for taxis and in bars.",
-    "dress": "Casual. Light clothes for hot summers, a warm coat and boots for winter and the mountains, and something to cover shoulders and knees for churches and monasteries.",
+    "tipping": "About 5–10% in restaurants, where tips aren't added to the bill.",
+    "dress": "Casual. Light clothes for hot summers, with a light jacket for the evening, and a warm coat, hat and gloves for winter and the mountains.",
     "food": [
       {
         "name": "Shopska salad",
-        "text": "Chopped tomato, cucumber, pepper and onion under a heap of grated white sheep's cheese (sirene): white, green and red, the colours of the flag."
+        "text": "Chopped tomato, cucumber, pepper and onion under a heap of grated white brined cheese (sirene): white, green and red, the colours of the flag."
       },
       {
         "name": "Banitsa",
-        "text": "Filo pastry layered with eggs, yogurt and sirene, baked until golden; a breakfast staple, often with ayran or boza, a thick, slightly fermented grain drink."
+        "text": "Filo pastry layered with eggs, yogurt and sirene, then baked; a breakfast staple, often with ayran or boza, a thick, lightly fermented grain drink."
       },
       {
         "name": "Tarator",
@@ -112,7 +109,7 @@
       },
       {
         "name": "Kavarma",
-        "text": "Pork or chicken stewed with onions, peppers and mushrooms in an earthenware pot, often brought to the table still bubbling."
+        "text": "Fried meat with tomatoes, onions and peppers."
       },
       {
         "name": "Kiselo mlyako",
@@ -120,12 +117,12 @@
       },
       {
         "name": "Rakia",
-        "text": "Strong fruit brandy, usually from grapes or plums, often home-made, and always offered to guests."
+        "text": "Strong fruit brandy, usually from grapes or plums, often home-made."
       }
     ],
     "phrases": {
       "language": "Bulgarian",
-      "intro": "Bulgarian is written in Cyrillic. Younger people in cities and resorts often speak English; older people may know Russian or German.",
+      "intro": "Bulgarian is written in Cyrillic. Younger people in cities and resorts often speak English; older people may know Russian.",
       "items": [
         { "phrase": "Zdraveyte (Здравейте)", "say": "zdrah-VAY-teh", "meaning": "Hello" },
         { "phrase": "Dobar den (Добър ден)", "say": "DOH-bur DEN", "meaning": "Good day" },

@@ -6,7 +6,9 @@
 import {
   CompanyEmailAddress,
   CompanyName,
+  LocationCountry,
   OperatorName,
+  OwnerName,
   ADDRESS_LINES,
 } from '../constants/constants.js';
 import { CURRENCIES, CURRENCY_NAMES, FOUNDING_PLACES, PLANS, TRANSFER_GRACE_DAYS, formatPrice, planPrice } from '../constants/plans.js';
@@ -16,6 +18,7 @@ import { CREATOR_TRIAL_DAYS, FRIEND_TRIAL_DAYS } from '../plans/promoCodes.js';
 import { TRIAL_DAYS } from '../plans/trials.js';
 import { SHOP_CLAIMS_DAYS } from '../shop/shopRules.js';
 import { MAP_BIN_DAYS } from '../map/mapBin.js';
+import { DEACTIVATED_DAYS } from '../user/deactivation.js';
 
 const PAID = `${PLANS.REGULAR.name} and ${PLANS.PREMIUM.name}`;
 
@@ -30,17 +33,34 @@ const CURRENCY_LIST = `${CURRENCIES.slice(0, -1).map((code) => CURRENCY_NAMES[co
 // 1.17.0 (17 Dec 2026): special offers emails, only with a yes, and the record of that answer;
 // the terms' "Special offers"
 // 1.18.0 (19 Dec 2026): offer cards seen are counted as clicks are, by offer, day and place
-// 1.19.0 (19 Dec 2026): prices in five currencies, the account's kept once it pays (JOBS.md job 5);
+// 1.19.0 (19 Dec 2026): prices in five currencies, the account's kept once it pays (HISTORY.md job 5);
 // the founding members' card among a member's own photos, and its analytics; a free trial's and a
-// payment's analytics say monthly or yearly (JOBS.md job 21)
+// payment's analytics say monthly or yearly (HISTORY.md job 21)
 // 1.20.0 (20 Dec 2026): friends challenges count much more from the map, show the photos people add
-// as proof to the others in them, and keep each person's final place (JOBS.md job 23)
+// as proof to the others in them, and keep each person's final place (HISTORY.md job 23)
 // 1.21.0 (21 Dec 2026): your content is never used in our own marketing, said plainly (the user's
 // wish, for the home page's promise; docs/business/SELLING-POINTS.md "Your photos are yours")
-export const LEGAL_VERSION = {
-  lastUpdated: '2026-12-21',
-  version: '1.21.0',
-};
+// 1.22.0 (25 Dec 2026): First Class videos are kept by Mux, no longer Cloudflare Stream
+// 1.23.0 (25 Dec 2026): all 3 free maps are on the account's plan, none on Economy (the user's wish)
+// 1.24.0 (26 Dec 2026): one free trial per card, and the scrambled code of the card kept for it (the
+// user's wish; docs/API.md "Free trials")
+// 1.25.0 (26 Dec 2026): run by a sole trader, trading as the site's own name, who is the data controller
+// (the user: not a limited company; Byte Toast Studio is only the developer credit)
+// 1.26.0 (26 Dec 2026): the page-speed reports (utils/seo/vitals.js, sent since 14 Nov) named among
+// what Google Analytics counts (audit 4, L1; the user's wording)
+// 1.27.0 (26 Dec 2026): our own cards among your photos while no partner offer runs, and the
+// record of the parts of your map opened, kept in your browser only (utils/plans/houseCards.js)
+// 1.28.0 (28 Dec 2026): "Cancel and refund" on the account page gives the first payment back in the
+// 14 days, once per account and per card (the card's scrambled code kept for it); a founding place
+// refunded goes back; an invite's free month comes once the friend's 14 days are over (docs/API.md "Refunds")
+// 1.29.0 (29 Dec 2026): our own cards in every card's place no partner offer fills, a slideshow's
+// end too, and on maps shared with you: our plans, deals and what the site can do (utils/plans/houseCards.js)
+// 1.30.0 (31 Dec 2026): two-step sign-in, its authenticator app's key and backup codes kept
+// encrypted (docs/API.md "Two-step sign-in")
+// 1.31.0 (1 Jan 2027): a suspended account's 30 days: signed out, its links closed and its plan not
+// renewing; back by signing in, else deleted as when you delete it (docs/API.md "Accounts")
+// The version and date themselves are in legalVersion.js (the sign-up sends the version)
+export { LEGAL_VERSION } from './legalVersion';
 
 // What Google Analytics counts, in the privacy policy's words: every event the site sends
 // (utils/analytics/siteActions.js ANALYTICS_EVENTS, compared with this list by a test, so a new
@@ -67,10 +87,11 @@ export const ANALYTICS_EVENT_WORDS = [
   {
     events: ['view_promotion', 'select_promotion'],
     words:
-      'seeing and choosing what a bigger plan would give when you reach a plan’s limit or ask under an ad (which limit, or that it was the ads, never the place), and seeing and pressing our own card about the founding members’ price among your photos (that it was that card)',
+      'seeing and choosing what a bigger plan would give when you reach a plan’s limit or ask under an ad (which limit, or that it was the ads, never the place), and seeing and pressing our own cards among photos or at a slideshow’s end, such as the founding members’ price, the shop’s prints or a part of the site to try (which card)',
   },
   { events: ['begin_checkout', 'purchase'], words: 'starting and completing a payment (the plan and whether monthly or yearly, or that it was a print from the print shop, its price and currency)' },
   { events: ['redeem_gift'], words: 'redeeming a gift (the plan)' },
+  { events: ['web_vital'], words: 'how quickly each page loads and responds' },
 ];
 
 // "a, b, and c": the last comma too, as the items have their own "and"s
@@ -84,7 +105,7 @@ export const TermsSectionsArray = [
     title: 'Overview',
     group: 'agreements',
     content: [
-      `These terms cover your use of ${CompanyName}, a website for keeping a private map of your travels, your travel photos and your trip plans. ${CompanyName} is run by ${OperatorName}.`,
+      `These terms cover your use of ${CompanyName}, a website for keeping a private map of your travels, your travel photos and your trip plans. ${CompanyName} is the trading name of ${OwnerName}, a sole trader in the ${LocationCountry}.`,
       'By creating an account or using the site you agree to these terms and to the privacy policy below.',
     ],
   },
@@ -138,6 +159,7 @@ export const TermsSectionsArray = [
       'Do not use the site to store or share anything illegal, abusive, or that infringes someone else’s rights or privacy.',
       'Do not try to access other people’s maps, get round sharing settings or rate limits, or interfere with how the site runs.',
       'We may remove content or suspend an account that breaks these rules.',
+      `A suspended account is signed out, its share links stop working and a paid plan on it stops renewing. Signing in within ${DEACTIVATED_DAYS} days brings it back, and the plan renews again if its paid time hasn’t run out; otherwise we delete the account after ${DEACTIVATED_DAYS} days, as if you had deleted it yourself (see “Closing your account”).`,
     ],
   },
   {
@@ -146,7 +168,7 @@ export const TermsSectionsArray = [
     group: 'agreements',
     content: [
       `${PLANS.FREE.name} is free. ${PAID} are paid plans, by the month or by the year, and you can add extra maps to any plan. The prices are on the Pricing page, and the price shown at checkout, including any VAT that applies, is what you pay.`,
-      // Prices in each visitor's currency (docs/API.md "Prices in your currency"; JOBS.md job 5)
+      // Prices in each visitor's currency (docs/API.md "Prices in your currency"; HISTORY.md job 5)
       `Our prices are set in ${CURRENCY_LIST}, each its own amount rather than a conversion. We show the one that suits where you are, and you can choose another on the Pricing page. Once you pay for anything, your account keeps that currency for every later payment, as our payment provider allows one currency per customer.`,
       'A map follows its owner’s plan: everyone who edits or views it gets that plan’s limits.',
       'Payments are handled by Stripe. Your card details go straight to them: we never see or store them.',
@@ -165,7 +187,7 @@ export const TermsSectionsArray = [
     ],
   },
   {
-    // Special offers for free members (JOBS.md job 22, 17 Dec 2026)
+    // Special offers for free members (HISTORY.md job 22, 17 Dec 2026)
     id: 'special-offers',
     title: 'Special offers',
     group: 'agreements',
@@ -192,9 +214,10 @@ export const TermsSectionsArray = [
     title: `${REFUND_DAYS} days to change your mind`,
     group: 'agreements',
     content: [
-      `When you first pay for a plan, or for extra maps, you have ${REFUND_DAYS} days to change your mind. Cancel, and tell us within ${REFUND_DAYS} days of that first payment, and we will refund it in full, even if you have used the plan meanwhile.`,
+      `When you first pay for a plan, or for extra maps, you have ${REFUND_DAYS} days to change your mind. Within ${REFUND_DAYS} days of that first payment, press “Cancel and refund” on your account page: we refund it in full straight away, with anything else charged on that plan in those days, even if you have used the plan meanwhile, and your account moves to ${PLANS.FREE.name} at once.`,
       `After a free trial or a promo code’s free months, the ${REFUND_DAYS} days start on the day of your first payment, when the free days end.`,
-      `To ask, email ${CompanyEmailAddress} or use the contact page. The refund goes back to the card you paid with, within ${REFUND_DAYS} days of your asking.`,
+      `The refund goes back to the card you paid with; your bank may take a few days to show it. It is once per account and once per card. If you had a founding members’ place, it goes back to the others, and its price with it.`,
+      `If the button isn’t there, or won’t refund your payment, email ${CompanyEmailAddress} or use the contact page within the ${REFUND_DAYS} days, and we will look at it. Cancelling with “Manage billing” doesn’t refund anything.`,
       'Renewals, and payments after those first days, aren’t refunded. Nothing in these terms takes away your rights under consumer law, for example if the service isn’t as described.',
     ],
   },
@@ -205,7 +228,7 @@ export const TermsSectionsArray = [
     content: [
       'A change of plan takes effect straight away. Moving up, you pay the difference for the rest of the period; moving down, the difference comes off your next payment.',
       `Nothing is deleted when you move down or a plan ends. Your photos, the originals already kept and your videos all stay. A country already over the new plan’s limit keeps its photos but takes no more; on ${PLANS.FREE.name}, new uploads keep a print-quality copy instead of the original; and videos stay viewable, but no new ones can be added.`,
-      'Every account has 3 maps free: your main map, on your plan, and two more on Economy. Each extra map you pay for puts one more map on your plan. Maps you stop paying for are never deleted either: they go back to Economy while one of your free maps is spare, and otherwise stay viewable and shareable but take no new photos until they are paid for again. Your main map always stays on your plan, and you choose which of the others do.',
+      'Every account has 3 maps free, all on your plan. Each extra map you pay for puts one more map on your plan. Maps you stop paying for are never deleted either: they carry on as one of your free maps while one is spare, and otherwise stay viewable and shareable but take no new photos until they are paid for again. Your main map always stays on your plan, and you choose which of the others do.',
       `A map someone hands over to you keeps working fully for ${TRANSFER_GRACE_DAYS} days, so you have time to add an extra map for it if you need one.`,
     ],
   },
@@ -215,8 +238,8 @@ export const TermsSectionsArray = [
     group: 'agreements',
     content: [
       `We sometimes give a plan free for a set time, for example to people who help us spread the word. When it ends, your account moves to ${PLANS.FREE.name} unless you choose to pay. Nothing is charged and nothing is deleted.`,
-      `You can try ${PAID} free for ${TRIAL_DAYS} days each, once per plan per account. You give a card at checkout. If you don’t cancel within the ${TRIAL_DAYS} days, the plan carries on as a paid plan: your card is charged the plan’s price when the trial ends, and at each renewal after that. We email you 7 days and again 1 day before the first payment. Cancel with “Manage billing” on your account page: the plan stays until the trial ends, then your account moves to ${PLANS.FREE.name}, nothing is charged and nothing is deleted. If you already pay for ${PLANS.REGULAR.name}, trying ${PLANS.PREMIUM.name} moves your plan to ${PLANS.PREMIUM.name} straight away, free for the ${TRIAL_DAYS} days, with what’s left of your ${PLANS.REGULAR.name} payment taken off your first ${PLANS.PREMIUM.name} payment; to stay on ${PLANS.REGULAR.name}, change back before the trial ends.`,
-      `A creator’s promo code gives you your first two months of ${PAID} free, once per account, in place of the ${TRIAL_DAYS}-day trial. You give a card at checkout. If you don’t cancel within the ${CREATOR_TRIAL_DAYS} days, the plan carries on as a paid plan: your card is charged when the free months end, and at each renewal after that. We email you 7 days and again 1 day before the first payment.`,
+      `You can try ${PAID} free for ${TRIAL_DAYS} days each, once per plan per account. You give a card at checkout. If you don’t cancel within the ${TRIAL_DAYS} days, the plan carries on as a paid plan: your card is charged the plan’s price when the trial ends, and at each renewal after that. We email you 7 days and again 1 day before the first payment. Cancel with “Manage billing” on your account page: the plan stays until the trial ends, then your account moves to ${PLANS.FREE.name}, nothing is charged and nothing is deleted. Each card has one free trial: one started with a card that has already had a free trial or a promo code’s free months on another account, even one since closed, is cancelled straight away, before anything is charged, and we email you to say so. If you already pay for ${PLANS.REGULAR.name}, trying ${PLANS.PREMIUM.name} moves your plan to ${PLANS.PREMIUM.name} straight away, free for the ${TRIAL_DAYS} days, with what’s left of your ${PLANS.REGULAR.name} payment taken off your first ${PLANS.PREMIUM.name} payment; to stay on ${PLANS.REGULAR.name}, change back before the trial ends.`,
+      `A creator’s promo code gives you your first two months of ${PAID} free, once per account and once per card, in place of the ${TRIAL_DAYS}-day trial. You give a card at checkout. If you don’t cancel within the ${CREATOR_TRIAL_DAYS} days, the plan carries on as a paid plan: your card is charged when the free months end, and at each renewal after that. We email you 7 days and again 1 day before the first payment.`,
       `If you create your account from an invite to someone’s ${PAID} map, you can have that plan, or a lower paid one, at half price for your first 3 monthly payments, or the same amount off your first yearly payment, if you choose it within 7 days of creating your account. It is once per account, and not with a promo code: an account gets one introductory offer. After the offer, the plan carries on at its usual price unless you cancel.`,
     ],
   },
@@ -232,7 +255,7 @@ export const TermsSectionsArray = [
     ],
   },
   {
-    // The print shop (JOBS.md job 20, 11 Dec 2026; docs/API.md "The print shop")
+    // The print shop (HISTORY.md job 20, 11 Dec 2026; docs/API.md "The print shop")
     id: 'print-shop',
     title: 'The print shop',
     group: 'agreements',
@@ -251,7 +274,7 @@ export const TermsSectionsArray = [
     group: 'agreements',
     content: [
       `Your account page gives you an invite link with your own code. A friend who creates an account with it gets their first month of ${PAID} free (${FRIEND_TRIAL_DAYS} days, with a card at checkout, charged when the free month ends unless they cancel first). It shows them your first name, so they know who invited them.`,
-      `When a friend you invited first pays for a plan, after their free month, you get a free month too: a month of your plan’s monthly price off your next bill if you pay by card, or otherwise a free month of ${PLANS.REGULAR.name} (or of the paid plan a free membership gives you), which starts when any free month you already have ends. It’s once per friend, up to 12 months in any year, and it can’t be exchanged for cash.`,
+      `When a friend you invited first pays for a plan, after their free month, you get a free month too, once their ${REFUND_DAYS} days to change their mind are over (none if they took their refund): a month of your plan’s monthly price off your next bill if you pay by card, or otherwise a free month of ${PLANS.REGULAR.name} (or of the paid plan a free membership gives you), which starts when any free month you already have ends. It’s once per friend, up to 12 months in any year, and it can’t be exchanged for cash.`,
       'Invite only people you know, who want to hear from you. Links shared as spam, or accounts made to earn months, are against these terms: we may take back months earned that way and turn the code off.',
     ],
   },
@@ -347,7 +370,7 @@ export const PrivacySectionsArray = [
     title: 'Who is responsible',
     group: 'policies',
     content: [
-      `${OperatorName} is the data controller for ${CompanyName}. Contact: ${CompanyEmailAddress}, or ${ADDRESS_LINES.join(', ')}.`,
+      `The data controller is ${OperatorName}. Contact: ${CompanyEmailAddress}, or by post to ${ADDRESS_LINES.join(', ')}.`,
     ],
   },
   {
@@ -355,14 +378,14 @@ export const PrivacySectionsArray = [
     title: 'What we store',
     group: 'policies',
     content: [
-      'Your account: your name, email address and a securely hashed password.',
+      'Your account: your name, email address and a securely hashed password, and, if you turn on two-step sign-in, the key your authenticator app shares with us and your backup codes, both stored encrypted.',
       'Your maps: the countries you mark, your trips and their stops, and the travellers on each map (names, and optionally a birth country, home, favourite country and date of birth). A date of birth is seen only by the map’s owner and its editors, never through a share link, and is used only to show how much of that person’s life they have spent travelling.',
       'Your photos: the files you upload, their captions, the date each was taken and, where your phone saved it, the place it was taken.',
       'Flights you log: the two airports, the day, the airline and the flight number. A boarding pass’s barcode is read in your own browser and only those details are sent to us, never the pass itself or the name on it.',
       'Your passport’s travellers page: a photo of each traveller, one you upload for the passport or one you choose from your map’s photos, how it is cropped, and a signature drawn with a finger or mouse. A photo you upload for the passport is kept for it alone, never added to your map’s photos, and is deleted when you replace it, take it off, or delete the traveller or the map. Everyone who can open the map’s passport sees them, people with its share link included.',
       'What you bring from Polarsteps: your browser reads the download you choose and sends us only the trips, photos and stories you pick from it.',
       'Games, slideshows and comparisons you make: a “Guess where I was” game or a shared slideshow shows the photos you chose to anyone with its link until you delete it. A player’s name stays on a game’s leaderboard; plays never given a name are deleted after 7 days. In a friends challenge, the others in it see your name, your score from the map you chose (and how much of it has a photo), and the photos you add to it as proof with your few words, never where they were taken, your map or your places; when it finishes, your place in it is kept for your map’s badges, even if the challenge is later deleted. In a Vs comparison, the others in it see your name, the counts from the map you chose and your badges’ names, never your map, photos or places. A map you put on your own website shows what its share link shows.',
-      `Your plan, if you pay: which plan and how often you pay, any extra maps, the promo code you signed up with, and the references Stripe gives your customer record and subscription. Your card details go straight to Stripe; we never see or store them.`,
+      `Your plan, if you pay: which plan and how often you pay, any extra maps, the promo code you signed up with, and the references Stripe gives your customer record and subscription. Your card details go straight to Stripe; we never see or store them. If you start a free trial or a promo code’s free months, we keep a scrambled code made from Stripe’s reference for the card, never the card itself, so each card has one free trial. If you take the refund of your first payment, we keep the same kind of code, so each card has one such refund. Both are kept after you close your account, as they show only that the card has had one.`,
       'Gifts you buy: the plan, who it’s for and your message, if you write them. Anyone with the gift’s code sees those on its page, with your name as who it’s from.',
       `Print shop orders: what you ordered and paid, the name, address and (if you give it) phone number it goes to, yours or someone else’s, a gift note, and the print file made from your photo. Printful receives the address, phone number, gift note and print file to make and post it. The address, note and print file are deleted ${SHOP_CLAIMS_DAYS} days after the order is posted, refunded or cancelled, in case something goes wrong with it; what was ordered and paid stays with the payment records.`,
       'Postcards you send: the place, the picture on the front (a photo of your own is kept for the card, apart from your map), the style, your message and the names you write on it. Anyone with its link sees the card and can download it, until you delete it or your account; a copy someone downloaded stays theirs.',
@@ -411,7 +434,7 @@ export const PrivacySectionsArray = [
     title: 'Who else handles it',
     group: 'policies',
     content: [
-      'We use a small number of providers to run the site, each bound to use your data only on our instructions: Cloudflare (photo storage, R2, and First Class videos, Stream), Vercel (the server), InMotion Hosting (the website), Stripe (payments), Printful (making and posting print shop orders), our database host and our email provider.',
+      'We use a small number of providers to run the site, each bound to use your data only on our instructions: Cloudflare (photo storage, R2), Mux (First Class videos), Vercel (the server), InMotion Hosting (the website), Stripe (payments), Printful (making and posting print shop orders), our database host and our email provider.',
       `Google Analytics runs only if you accept analytics cookies. Besides the pages viewed (and, when you arrive from a link marked with where it was posted, such as a creator’s link on TikTok, that place), it then counts a few things done on the site, so we can see where people get stuck: ${listWords(ANALYTICS_EVENT_WORDS.map((item) => item.words))}. Never your name, email address, map, photos, places, or any link or code.`,
       'We never sell your data or share it with advertisers. We would only disclose it if the law required us to.',
       'Some providers may process data outside the UK. Where they do, they use approved safeguards such as standard contractual clauses.',
@@ -427,6 +450,7 @@ export const PrivacySectionsArray = [
       'Opening an offer goes through our server, which adds one to a count for that offer, that day and where the card was (a photo gallery, a slideshow, a country guide or the Travel Desk). We record nothing about who clicked: no account, map, share link or time of day.',
       'In the same way, a card that has been on your screen for a second adds one to a count of how often it was seen, for that offer, that day and where it was. Your browser sends only the offer and where it showed: nothing about you, your map or the page, and no cookie.',
       'The partner sees the place and, for a trip you are planning, the dates in the link, so their search starts there, but not the page you came from. What happens on their site is covered by their own privacy policy.',
+      'Where no partner offer fills a card’s place among photos or at the end of a slideshow, one of our own shows instead, marked as ours rather than “Ad”. On your own map on the free plan: the shop’s prints, our plans, gifts, games, or a part of your map you haven’t opened yet. On a map someone has shared with you: our plans, deals such as paying yearly or a free trial, and what the site can do. Which parts you have opened is remembered in your browser only and never sent to us.',
     ],
   },
   {
@@ -449,6 +473,7 @@ export const PrivacySectionsArray = [
       'Contact messages are kept while we deal with them, and security records for as long as they are needed to protect the site.',
       `A print shop order’s address, gift note and print file are deleted ${SHOP_CLAIMS_DAYS} days after it is posted, refunded or cancelled, even if you close your account before then (an order on its way is still delivered). An order never paid for is deleted after 2 days.`,
       'Records of payments (invoices and receipts, kept in our Stripe account, and what was bought from the print shop) are kept for six years, as UK tax law requires, even after you close your account.',
+      'The scrambled code of a card that started a free trial, or had a first payment refunded, is kept after you close your account, so the card has one free trial and one refund however many accounts it is used on. It shows only that, never the card or who you are.',
     ],
   },
   {

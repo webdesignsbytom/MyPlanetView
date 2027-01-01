@@ -3,8 +3,8 @@
 // docs/API.md "Flights"). Pure, so tested on its own (tests/flights.test.js). The client reads
 // boarding passes itself (client/src/utils/flights/boardingPass.js) and sends the flights.
 import AIRPORTS from '../data/airports.json' with { type: 'json' };
-import { distanceKm } from './travelStats.js';
 import { parseDateOnly } from './travelValidation.js';
+import { distanceKm } from './distance.js';
 
 // One request's flights (a boarding pass holds up to four; a return trip's two passes)
 export const FLIGHTS_PER_REQUEST = 10;

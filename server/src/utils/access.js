@@ -41,9 +41,12 @@ export function tripRoleFor(mapRole, tripMembership) {
   return higherRole(mapRole, tripMembership?.role ?? null);
 }
 
-/** The role a share code gives anyone holding it. */
-export function linkRoleFor(linkAccess) {
-  return linkAccess === LINK_ACCESS.ANYONE_WITH_LINK ? ROLES.VIEWER : null;
+/**
+ * The role a share code gives anyone holding it: none while the link is off, or while its
+ * links are closed (`linksOpen` false: the owner's account is deactivated, 1 Jan 2027).
+ */
+export function linkRoleFor(linkAccess, linksOpen = true) {
+  return linkAccess === LINK_ACCESS.ANYONE_WITH_LINK && linksOpen !== false ? ROLES.VIEWER : null;
 }
 
 export const canView = (role) => hasAtLeast(role, ROLES.VIEWER);
@@ -67,7 +70,7 @@ export const isOwner = (role) => role === ROLES.OWNER;
 export const canDeleteTrip = (mapRole) => canEdit(mapRole);
 
 /** Viewers never see hidden photos. */
-// A video shows below editor only once Stream has converted it (videoState READY)
+// A video shows below editor only once Mux has converted it (videoState READY)
 export const canSeePhoto = (role, photo) =>
   canView(role) &&
   (!photo?.hidden || canEdit(role)) &&

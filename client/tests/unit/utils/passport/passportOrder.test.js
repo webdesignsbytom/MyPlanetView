@@ -1,9 +1,9 @@
 // @vitest-environment node
 // The passport's pages in the order visited (src/utils/passport/passportOrder.js; 24 Nov 2026, the
-// user's wish): a copy of the server's, for the mock.
+// user's wish): a copy of the server's.
 import { describe, expect, it } from 'vitest';
 import * as server from '../../../../../server/src/utils/passportOrder.js';
-import { earliestOf, passportPageOrder } from '@/utils/passport/passportOrder';
+import { passportPageOrder } from '@/utils/passport/passportOrder';
 
 const ROWS = {
   GB: { entered: '1990-05-01', marked: '2026-01-01T10:00:00Z' },
@@ -21,11 +21,5 @@ describe('passportPageOrder', () => {
     const codes = ['JP', 'IE', 'DO', 'FR', 'BE', 'AS', 'GB'];
     expect(passportPageOrder(codes, at)).toEqual(['GB', 'FR', 'DO', 'AS', 'JP', 'BE', 'IE']);
     expect(passportPageOrder(codes, at)).toEqual(server.passportPageOrder(codes, at));
-  });
-
-  it('takes the earliest date as the server does', () => {
-    for (const dates of [[new Date('2019-06-02'), '1990-05-01'], [null, '2019-04-12'], [undefined, null]]) {
-      expect(earliestOf(...dates)).toEqual(server.earliestOf(...dates));
-    }
   });
 });

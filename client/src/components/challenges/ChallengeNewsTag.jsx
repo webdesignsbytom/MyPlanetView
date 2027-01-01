@@ -22,7 +22,7 @@ const readClosed = () => {
 };
 
 /**
- * A friends challenge with news since you last looked (docs/JOBS.md job 23, the user's wish:
+ * A friends challenge with news since you last looked (docs/history/HISTORY.md job 23, the user's wish:
  * "people can just check in and see that their rank has changed or new results are in"): in the
  * map's notes, "You're 2nd in Most countries 2027" and "Open the challenge", from your
  * challenges list (kept for the visit, checked quietly). Opening the challenge marks it seen, so

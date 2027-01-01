@@ -1,7 +1,9 @@
 // A traveller's passport page (25 Nov 2026, the user's wish: "improve passport page for user
 // avatars and info"; docs/API.md "Passport"): their photo's crop, their drawn signature, the
 // made-up passport number, and the server's rules copied (server/src/utils/travellerPassport.js;
-// a test compares them), for the mock and the dialogs.
+// a test compares them), for the dialogs.
+import { clamp } from '../functions/numbers.js';
+import { MB } from '../functions/sizes.js';
 
 export const SIGNATURE_WIDTH = 300;
 export const SIGNATURE_HEIGHT = 100;
@@ -9,10 +11,7 @@ export const SIGNATURE_MAX_LENGTH = 20000;
 export const PORTRAIT_ZOOM_MIN = 1;
 export const PORTRAIT_ZOOM_MAX = 4;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const isNumber = (n) => typeof n === 'number' && Number.isFinite(n);
 const round = (n, places) => Number(n.toFixed(places));
-const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 
 /**
  * How a passport photo sits in its box: covering it, its focus (0 to 1 across and down) at the
@@ -88,74 +87,11 @@ export function strokesToPath(strokes) {
   return parts.join('');
 }
 
-// The server's rules (server/src/utils/travellerPassport.js), for the mock
+// The server's rules (server/src/utils/travellerPassport.js)
 
 // A passport photo uploaded for the traveller alone (11 Dec 2026): what the server takes
 export const PORTRAIT_PICTURE_TYPES = Object.freeze(['image/jpeg', 'image/webp', 'image/png']);
-export const PORTRAIT_PICTURE_MAX_BYTES = 5 * 1024 * 1024;
-const KEY_MAX_LENGTH = 512;
-
-/**
- * The passport photo from a request: null, or one of `{ photoId }`, `{ key }` (uploaded for it:
- * 11 Dec 2026) or `{ current: true }`, with its crop -> `{ value }` (null, or the choice with the
- * crop to thousandths), or `{ error: true }`. `isId` checks a photo's id: a UUID, as the
- * server's (the mock's seed photos have names for ids, so it passes its own).
- */
-export function parsePortrait(input, { isId = (id) => UUID.test(id) } = {}) {
-  if (input === null) return { value: null };
-  if (!input || typeof input !== 'object' || Array.isArray(input)) return { error: true };
-  const { photoId, key, current, focusX = 0.5, focusY = 0.5, zoom = PORTRAIT_ZOOM_MIN } = input;
-  const given = [photoId !== undefined, key !== undefined, current !== undefined].filter(Boolean).length;
-  if (given !== 1) return { error: true };
-  let choice;
-  if (photoId !== undefined) {
-    if (typeof photoId !== 'string' || !isId(photoId)) return { error: true };
-    choice = { photoId };
-  } else if (key !== undefined) {
-    if (typeof key !== 'string' || !key || key.length > KEY_MAX_LENGTH) return { error: true };
-    choice = { key };
-  } else {
-    if (current !== true) return { error: true };
-    choice = { current: true };
-  }
-  if (![focusX, focusY, zoom].every(isNumber)) return { error: true };
-  if (focusX < 0 || focusX > 1 || focusY < 0 || focusY > 1 || zoom < PORTRAIT_ZOOM_MIN || zoom > PORTRAIT_ZOOM_MAX) return { error: true };
-  return { value: { ...choice, focusX: round(focusX, 3), focusY: round(focusY, 3), zoom: round(zoom, 3) } };
-}
-
-/** An uploaded passport photo's presign -> null, or the problem (the server's words' names). */
-export function checkPortraitPicture({ contentType, bytes }) {
-  if (!PORTRAIT_PICTURE_TYPES.includes(contentType)) return 'portraitPictureType';
-  if (!Number.isSafeInteger(bytes) || bytes <= 0) return 'portraitPictureInvalid';
-  if (bytes > PORTRAIT_PICTURE_MAX_BYTES) return 'portraitPictureTooLarge';
-  return null;
-}
-
-const COMMAND = /^([ML])\s*(-?\d+(?:\.\d+)?)[\s,]+(-?\d+(?:\.\d+)?)\s*$/;
-
-/** A signature from a request -> `{ value }` (null, or the path to tenths), or `{ error: true }`. */
-export function parseSignature(input) {
-  if (input === null || input === '') return { value: null };
-  if (typeof input !== 'string' || input.length > SIGNATURE_MAX_LENGTH || !/^[ML0-9.,\s-]+$/.test(input)) return { error: true };
-  const commands = input.trim().match(/[ML][^ML]*/g) ?? [];
-  if (!commands.length || commands.join('').length !== input.trim().length) return { error: true };
-  const out = [];
-  let lines = 0;
-  for (const [i, chunk] of commands.entries()) {
-    const match = COMMAND.exec(chunk);
-    if (!match) return { error: true };
-    const [, command, xText, yText] = match;
-    const x = Number(xText);
-    const y = Number(yText);
-    if (x < 0 || x > SIGNATURE_WIDTH || y < 0 || y > SIGNATURE_HEIGHT) return { error: true };
-    if (i === 0 && command !== 'M') return { error: true };
-    if (command === 'L') lines += 1;
-    out.push(`${command}${round(x, 1)} ${round(y, 1)}`);
-  }
-  if (!lines) return { error: true };
-  const value = out.join('');
-  return value.length > SIGNATURE_MAX_LENGTH ? { error: true } : { value };
-}
+export const PORTRAIT_PICTURE_MAX_BYTES = 5 * MB;
 
 /** When a traveller started travelling: the earliest start of their trips that aren't still planned. -> 'YYYY-MM-DD' or null */
 export function travellingSince(trips) {
@@ -168,19 +104,3 @@ export function travellingSince(trips) {
   return first;
 }
 
-/**
- * The order of the passport's travellers' pages, the server's own (utils/travellerPassport.js
- * passportTravellerOrder, compared by a test), for the mock: the owner and co-owners first
- * (`adultUserIds`), as the map lists them; then the rest oldest first by date of birth; then
- * those with none, as the map lists them (29 Nov 2026, the user's wish: "parents on the first
- * pages and children on as many pages as needed").
- */
-export function passportTravellerOrder(travellers, adultUserIds = []) {
-  const adults = new Set(adultUserIds.filter(Boolean));
-  const rank = (traveller) => (traveller.userId && adults.has(traveller.userId) ? 0 : traveller.birthDate ? 1 : 2);
-  const born = (traveller) => new Date(traveller.birthDate).getTime();
-  return travellers
-    .map((traveller, index) => ({ traveller, index }))
-    .sort((a, b) => rank(a.traveller) - rank(b.traveller) || (rank(a.traveller) === 1 ? born(a.traveller) - born(b.traveller) : 0) || a.index - b.index)
-    .map(({ traveller }) => traveller);
-}

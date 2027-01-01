@@ -9,7 +9,7 @@
 import 'dotenv/config';
 import { printfulConfig } from '../src/services/shop/printfulConfig.js';
 
-const TYPES = ['package_shipped', 'order_failed', 'order_canceled', 'order_put_hold'];
+const TYPES = ['package_shipped', 'package_returned', 'order_failed', 'order_canceled', 'order_put_hold'];
 const arg = process.argv[2];
 
 async function printful(method, body) {

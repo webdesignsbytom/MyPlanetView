@@ -10,7 +10,6 @@ import {
   photoCountWords,
   showLink,
   showOrder,
-  showsAllowed,
   showsFullMessage,
   showsSavedWords,
 } from '@/utils/shows/showRules';
@@ -26,13 +25,11 @@ describe('the server’s rules, copied', () => {
   });
 
   // 27 Nov 2026, the user's wish: 2, 10 and 25 saved a map; 29 Nov 2026: 2, 25 and 100
-  it('keeps as many saved on each plan, and says so in the same words', () => {
+  it('says a full plan’s shows are full in the server’s words', () => {
     for (const planId of ['FREE', 'REGULAR', 'PREMIUM']) {
-      expect(showsAllowed(planId)).toBe(server.showsAllowed(planId));
-      const cap = showsAllowed(planId);
+      const cap = server.showsAllowed(planId);
       for (const count of [cap, cap + 3]) expect(showsFullMessage({ count, cap, planId })).toBe(server.showsFullMessage({ count, cap, planId }));
     }
-    expect([showsAllowed('FREE'), showsAllowed('REGULAR'), showsAllowed('PREMIUM')]).toEqual([2, 25, 100]);
   });
 });
 

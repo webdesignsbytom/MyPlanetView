@@ -1,7 +1,7 @@
 // The people met on a moment who aren't on the map (15 Dec 2026, the user's wish: the "with"
 // choices are "for adding extra people who you might of met on holiday", never the map's own
 // people): names as typed. The server's rules copied (server/src/utils/moments.js
-// cleanPersonName, parsePeopleMet; a test compares them), for the form and the mock.
+// cleanPersonName; a test compares them), for the form.
 import { MOMENT_PEOPLE_MAX, MOMENT_PERSON_MAX } from './momentKinds';
 import { othersOnMap } from '@/utils/map/mapPeople';
 
@@ -15,27 +15,6 @@ export function cleanPersonName(value) {
   if (typeof value !== 'string') return '';
   const oneLine = value.replace(TAG, '').replace(NOT_IN_A_NAME, ' ').replace(/\s+/g, ' ').trim();
   return Array.from(oneLine).slice(0, MOMENT_PERSON_MAX).join('').trim();
-}
-
-/**
- * The people met, from a request body (the mock): a list of names, null or [] for none, each
- * cleaned, empty ones and repeats (whatever their capitals) dropped. More than
- * MOMENT_PEOPLE_MAX, or anything but a list of text, is refused.
- * -> `{ ok: true, value: undefined }` when missing; `{ ok: true, value: [names] }`; `{ ok: false }`.
- */
-export function parsePeopleMet(input) {
-  if (input === undefined) return { ok: true, value: undefined };
-  if (input === null) return { ok: true, value: [] };
-  if (!Array.isArray(input) || input.length > MOMENT_PEOPLE_MAX || !input.every((name) => typeof name === 'string')) return { ok: false };
-  const names = [];
-  const seen = new Set();
-  for (const name of input.map(cleanPersonName)) {
-    const key = name.toLowerCase();
-    if (!name || seen.has(key)) continue;
-    seen.add(key);
-    names.push(name);
-  }
-  return { ok: true, value: names };
 }
 
 const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();

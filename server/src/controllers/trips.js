@@ -4,6 +4,7 @@ import { adsFor } from '../services/offers.js';
 import { logEvent } from '../utils/events/logEvent.js';
 import { createTripEvent } from '../event/travelUtils.js';
 import { sanitizeText } from '../utils/sanitize.js';
+import { isTextValue, namesAnyField } from '../utils/changeBody.js';
 import {
   canAddTripToMap,
   canDeleteTrip,
@@ -61,8 +62,13 @@ import { loadUploadRules } from '../services/travel/plans.js';
 import { tripNotOverYet } from '../utils/tripShare.js';
 import { parsePeopleMet } from '../utils/moments.js';
 
+// Every field this change reads: a change naming none of them is refused (utils/changeBody.js)
+const STOP_CHANGE_FIELDS = ['countryCode', 'landmarkId', 'placeName', 'arriveOn', 'leaveOn', 'notes'];
+
 const D = DOMAINS.trips;
 
+// Every field PATCH /trips/:tripId reads: a change naming none of them is refused (utils/changeBody.js)
+const TRIP_CHANGE_FIELDS = ['title', 'description', 'companions', 'status', 'startDate', 'endDate', 'coverPhotoId'];
 const cleanTitle = (value) => sanitizeText(value, { maxLength: TITLE_MAX });
 const cleanText = (value, maxLength) => (value === undefined ? undefined : sanitizeText(value, { maxLength }));
 
@@ -237,7 +243,8 @@ export const updateTripHandler = handler(D, 'Update trip', async (req, res) => {
   const { trip, mapRole, role } = await loadTrip(req, req.params.tripId);
   if (denyUnless(req, res, D, role, canEdit, EVENT_MESSAGES.tripNotFound)) return undefined;
 
-  const body = req.body || {};
+  if (!namesAnyField(req.body, TRIP_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
+  const body = req.body;
   const current = await findTripDetail(trip.id);
   const data = {};
 
@@ -246,6 +253,7 @@ export const updateTripHandler = handler(D, 'Update trip', async (req, res) => {
     if (!title) return badRequest(req, res, D, EVENT_MESSAGES.invalidTitle);
     data.title = title;
   }
+  if (!isTextValue(body.description)) return badRequest(req, res, D, EVENT_MESSAGES.malformedData);
   if (body.description !== undefined) data.description = cleanText(body.description, DESCRIPTION_MAX);
   // The people who came along (21 Dec 2026, the user's wish), the whole list each time; null for none
   const companions = parsePeopleMet(body.companions);
@@ -372,6 +380,8 @@ async function parseStop(body, { partial = false, current = {}, splitUk = false 
       return { error: EVENT_MESSAGES.landmarkNotFound };
     } else out.landmarkId = body.landmarkId;
   }
+  // Text or null (null clears it): an object, a list or true/false is refused, not read as a clear
+  if (!isTextValue(body.placeName) || !isTextValue(body.notes)) return { error: EVENT_MESSAGES.malformedData };
   if (body.placeName !== undefined) out.placeName = sanitizeText(body.placeName, { maxLength: TITLE_MAX });
   if (body.notes !== undefined) out.notes = sanitizeText(body.notes, { maxLength: NOTES_MAX });
   const arriveOn = parseDateOnly(body.arriveOn);
@@ -403,6 +413,7 @@ export const updateStopHandler = handler(D, 'Update stop', async (req, res) => {
   if (denyUnless(req, res, D, role, canEdit, EVENT_MESSAGES.tripNotFound)) return undefined;
   const current = isUuid(req.params.stopId) ? await findStop(trip.id, req.params.stopId) : null;
   if (!current) return notFound(req, res, D, EVENT_MESSAGES.stopNotFound);
+  if (!namesAnyField(req.body, STOP_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
   const parsed = await parseStop(req.body || {}, { partial: true, current, splitUk: trip.map.splitUk });
   if (parsed.error) return badRequest(req, res, D, parsed.error);
 

@@ -53,6 +53,19 @@ export const saveOfferEmails = (userId, offerEmails, via, at = new Date()) =>
   });
 
 /**
+ * The sign-up's terms box (utils/termsAgreement.js): when it was ticked and the terms' version
+ * its page showed (or null), kept once by the sign-up's after hook, creating the Profile row if
+ * missing.
+ */
+export const saveTermsAgreement = (userId, termsVersion, at = new Date()) =>
+  prisma.profile.upsert({
+    where: { userId },
+    update: { termsAgreedAt: at, termsVersion },
+    create: { userId, termsAgreedAt: at, termsVersion },
+    select: { termsAgreedAt: true, termsVersion: true },
+  });
+
+/**
  * How a new account found us (docs/API.md "Where sign-ups come from"; utils/signupSources.js,
  * already cleaned): kept once, by the sign-up's after hook, creating the Profile row if missing.
  */

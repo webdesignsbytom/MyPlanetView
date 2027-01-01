@@ -8,6 +8,7 @@ import { DOMAINS, EVENT_MESSAGES, sendDataResponse, sendMessageResponse } from '
 import { logEvent } from '../utils/events/logEvent.js';
 import { createPhotoEvent } from '../event/travelUtils.js';
 import { clampInt, sanitizeText } from '../utils/sanitize.js';
+import { isTextValue, namesAnyField } from '../utils/changeBody.js';
 import { canEdit, canSeePhoto, canView } from '../utils/access.js';
 import {
   CAPTION_MAX,
@@ -46,6 +47,7 @@ import {
   findPhotoFileKeys,
   findPhotoIdsForList,
   countPhotosForList,
+  findCountryPhotoPages,
   findPhotosByIds,
   findPhotosPage,
   movePhotoInDB,
@@ -71,6 +73,7 @@ import {
 import { countryNameOf, isKnownCountry, parseOptionalCountry } from './helpers/countries.js';
 import { photoDetailView, photoListItem, visiblePhotos } from './helpers/views.js';
 import { findBucketItemsOfPhoto } from '../domain/bucketList.js';
+import { MINUTE_MS } from '../utils/time.js';
 
 const D = DOMAINS.photos;
 const REQUIRED_SIZES = ['THUMB', 'DISPLAY'];
@@ -89,13 +92,13 @@ const photoLimits = async (planId, countryCode, kind = 'PHOTO') => ({
   countryName: countryCode ? await countryNameOf(countryCode) : null,
 });
 
-// This upload takes photos only; videos go to Cloudflare Stream (controllers/videos.js)
+// This upload takes photos only; videos go to Mux (controllers/videos.js)
 const PHOTO_KINDS = ['PHOTO'];
 
 /** -> `{ kind: 'PHOTO', durationS: null }`, or `{ status, message }` for anything else */
 function parseUploadKind(body) {
   const kind = body.kind ?? 'PHOTO';
-  // Videos upload to Cloudflare Stream instead (controllers/videos.js)
+  // Videos upload to Mux instead (controllers/videos.js)
   if (kind === 'VIDEO') return { status: 400, message: VIDEO_MESSAGES.useVideoUpload };
   if (!PHOTO_KINDS.includes(kind)) return { status: 400, message: EVENT_MESSAGES.photoUploadInvalid };
   return { kind, durationS: null };
@@ -189,7 +192,7 @@ async function checkUploadedFiles({ mapId, photoId, variants, userId }) {
   const keys = variants.map((v) => v.key);
   const items = await findMediaItemsByKeys(keys);
   const itemByKey = new Map(items.map((item) => [item.key, item]));
-  const presignedSince = Date.now() - PHOTO_SAVE_WINDOW_MINUTES * 60 * 1000;
+  const presignedSince = Date.now() - PHOTO_SAVE_WINDOW_MINUTES * MINUTE_MS;
 
   const checked = [];
   for (const variant of variants) {
@@ -462,6 +465,35 @@ export async function photoPage({ query, mapId, tripId, role, allowBest = true }
   };
 }
 
+/**
+ * Several countries' first pages at once, each as photoPage answers `country=<code>` (the
+ * country's order, no cursor, `limit` and `display` as there): the map page's country lists
+ * (controllers/countryLists.js), in two queries however many countries (findCountryPhotoPages).
+ * A share link reads it too, so it never adds a best copy.
+ * -> `{ pages: { [code]: { photos, nextCursor, total } } }` or `{ error }`
+ */
+export async function photoCountryPages({ query, codes, mapId, role }) {
+  if (!codes.length) return { pages: {} };
+  for (const code of codes) {
+    if (!(await isKnownCountry(code))) return { error: EVENT_MESSAGES.countryNotFound };
+  }
+  if (!isFlag(query.display)) return { error: EVENT_MESSAGES.malformedData };
+  const limit = clampInt(query.limit, { min: 1, max: PAGE_MAX, fallback: PAGE_DEFAULT });
+  const withDisplay = isTrue(query.display);
+  const found = await findCountryPhotoPages({ mapId, countryCodes: codes, includeHidden: canEdit(role), limit, withDisplay });
+  const pages = {};
+  for (const code of codes) {
+    const { rows = [], total = 0 } = found.get(code) ?? {};
+    const page = rows.slice(0, limit);
+    pages[code] = {
+      photos: await Promise.all(visiblePhotos(page, role).map((p) => photoListItem(withDisplay ? { ...p, withDisplay: true } : p, role))),
+      nextCursor: rows.length > limit ? page[page.length - 1].id : null,
+      total,
+    };
+  }
+  return { pages };
+}
+
 /** Answer a photoPage result that failed: 403 for `best=1` below editor, else 400. */
 export function replyPhotoPageError(req, res, result) {
   if (result.forbidden) return forbidden(req, res, D);
@@ -500,7 +532,7 @@ export async function photoBucketItems(photoId, mapRole) {
 export const getPhotoHandler = handler(D, 'Get photo', async (req, res) => {
   const { photo, mapRole, role } = await loadPhoto(req, req.params.photoId);
   if (!canSeePhoto(role, photo)) return notFound(req, res, D, EVENT_MESSAGES.photoNotFound);
-  // A video still converting (only editors see one): ask Stream, in case its notice is late
+  // A video still converting (only editors see one): ask Mux, in case its notice is late
   if (photo.kind === 'VIDEO' && photo.videoState === 'PROCESSING') await refreshVideoState(photo);
   const view = await photoDetailView(await findPhotoDetail(photo.id), role);
   // The bucket list items it's a photo of
@@ -508,13 +540,19 @@ export const getPhotoHandler = handler(D, 'Get photo', async (req, res) => {
   return sendDataResponse(res, 200, { photo: view });
 });
 
+// Every field PATCH /photos/:photoId reads (`takenOn` only goes with `countryCode` or `takenAt`):
+// a change naming none of them is refused (utils/changeBody.js)
+const PHOTO_CHANGE_FIELDS = ['caption', 'tags', 'countryCode', 'takenAt', 'hidden', 'tripId'];
+
 export const updatePhotoHandler = handler(D, 'Update photo', async (req, res) => {
   const { photo, mapRole, role } = await loadPhoto(req, req.params.photoId);
   if (!canSeePhoto(role, photo)) return notFound(req, res, D, EVENT_MESSAGES.photoNotFound);
   if (!canEdit(role)) return forbidden(req, res, D);
 
-  const body = req.body || {};
+  if (!namesAnyField(req.body, PHOTO_CHANGE_FIELDS)) return badRequest(req, res, D, EVENT_MESSAGES.nothingToChange);
+  const body = req.body;
   const data = {};
+  if (!isTextValue(body.caption)) return badRequest(req, res, D, EVENT_MESSAGES.malformedData);
   if (body.caption !== undefined) data.caption = sanitizeText(body.caption, { maxLength: CAPTION_MAX });
   // Its tags, the whole list (utils/photoTags.js; 15 Dec 2026)
   if (body.tags !== undefined) {
@@ -603,7 +641,7 @@ export const deletePhotoHandler = handler(D, 'Delete photo', async (req, res) =>
   if (!canEdit(role)) return forbidden(req, res, D);
 
   // Rows first: a file still referenced by a PhotoVariant can't be removed. A video's file
-  // is in Stream (a failed delete there is left for the daily clean-up).
+  // is in Mux (a failed delete there is left for the daily clean-up).
   const keys = await findPhotoFileKeys(photo.id);
   await deletePhotoInDB(photo.id);
   await deleteStoredObjects(keys);

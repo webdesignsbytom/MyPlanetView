@@ -1,14 +1,14 @@
 {
   "code": "AL",
   "slug": "albania",
-  "status": "draft",
-  "lastChecked": null,
-  "stamp": ["Përshëndetje", "Shqipëria", "Mirë se vini"],
+  "status": "checked",
+  "lastChecked": "2026-12-28",
+  "stamp": ["Përshëndetje", "Shqipëria"],
   "summary": "Ottoman hill towns, wild northern peaks and clear Ionian bays, in a country long sealed off.",
   "overview": [
-    "Albania spent most of the 20th century cut off from the outside world, and tourism here is still young, though it is growing quickly. The coast runs from the sandy Adriatic beaches around Durrës to the clearer, pebbly bays of the Ionian Riviera in the south: Dhërmi, Himarë, Sarandë and Ksamil, which look across the strait to Corfu. Inland, two Ottoman-era towns on UNESCO's list are the classic stops: Berat, whose white houses climb a hill beneath a castle, and Gjirokastër, built of grey stone with slate roofs. Near the Greek border, Butrint has Greek, Roman and Venetian ruins in a forest beside a lagoon.",
-    "In the north, the Albanian Alps, also called the Accursed Mountains, are some of the wildest ranges in Europe. A favourite trip takes the ferry along narrow, steep-sided Lake Koman, then a long day's hike over the pass between Valbona and Theth, where families put walkers up in their guesthouses. Tirana, the capital, is loud and cheerful, with blocks of flats painted in bright colours, cafés full at every hour and Bunk'Art, museums built into Cold War bunkers.",
-    "Trains are few, so buses and furgons (shared minibuses) link the towns, often leaving when they're full rather than to a timetable. Hiring a car is popular: the main roads are good now, but mountain roads are narrow and slow. Carry cash outside the cities and resorts. The small concrete bunkers of the communist era, built in their hundreds of thousands, still sit in fields and on beaches all over the country."
+    "Albania spent much of the 20th century cut off from the outside world, and tourism here is still young, though it is growing quickly. The coast runs from the sandy Adriatic beaches around Durrës to the pebbly bays of the Ionian Riviera in the south: Dhërmi, Himarë, Sarandë and Ksamil, which look across the strait to Corfu. Inland, two Ottoman-era towns on UNESCO's list are the classic stops: Berat, the 'city of 1001 windows' below its castle, and Gjirokastër, the 'city of stone', whose old houses are roofed with flat stones. Near the Greek border, Butrint has Greek, Roman and Venetian ruins beside a lagoon.",
+    "In the north, the Albanian Alps (Prokletije) rise to 2,694 m at Maja Jezercë. A favourite trip takes the ferry along Lake Koman, then the walk over the Valbona Pass to Theth.",
+    "Buses and furgons (shared minibuses) are the most reliable way between the towns. Mountain roads are narrow and winding, with hairpin bends. Carry cash outside the cities and resorts. The small concrete bunkers of the communist era, nearly 175,000 of them, still sit in fields and on beaches all over the country."
   ],
   "whenToGo": {
     "stripLabel": "Tirana, the museum towns and the coast. The northern mountains have a strip of their own below.",
@@ -17,17 +17,17 @@
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Green hills, wild flowers and mild days of about 15–25°C, with showers into April. The sea is too cool for most swimmers until late May, and snow lingers on the high passes of the north."
+        "text": "Mild days, about 17°C by day in March and 25°C in May. The sea is too cool for most swimmers until June at the earliest."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Hot and dry: Tirana and Berat often pass 30°C. In July and August the Riviera fills with Albanian, Kosovar and other European holidaymakers, beach bars play music late and rooms are hard to find. The northern mountains are the cool escape and in their hiking season."
+        "text": "Hot and dry: Tirana and Berat often pass 30°C. In July and August the beaches are crowded with locals and visitors. The northern mountains are the cool escape and in their hiking season."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "September is the pick of the year: the sea is at its warmest and the crowds have gone home. Rain returns in October, November is one of the wettest months, and many coastal hotels and mountain guesthouses close."
+        "text": "In September the sea is still warm and the crowds have gone home. Rain returns in October, November is one of the wettest months."
       },
       {
         "name": "Winter",
@@ -35,35 +35,35 @@
         "text": "Mild and rainy on the coast, about 12–15°C by day, colder inland. Snow buries the northern mountains. Tirana, Berat and Gjirokastër stay open and quiet, and good for museums and cafés."
       }
     ],
-    "weather": "The coast and lowlands have a Mediterranean climate: hot, dry summers, with July and August often above 30°C inland, and mild, wet winters. Most rain falls between October and March, and the northern mountains are among the wettest places in Europe, with heavy snow in winter. The sea is warm enough for most swimmers from about June to early October.",
+    "weather": "The coast and lowlands have a Mediterranean climate: hot, dry summers, with July and August often above 30°C inland, and mild, wet winters. Most rain falls between October and April, heaviest in the central uplands, and the mountains have heavy snow in winter. The sea is warm enough for most swimmers from about July to September.",
     "festivals": [
       {
         "name": "Summer Day (Dita e Verës)",
         "place": "Elbasan and across Albania",
         "when": "14 March",
         "months": [3],
-        "text": "A public holiday from pagan times that celebrates the end of winter. Elbasan holds the biggest party, and bakers everywhere sell ballokume, crumbly cornmeal and butter biscuits made for the day."
+        "text": "A public holiday from pagan times that celebrates the end of winter. Elbasan holds the biggest party, and ballokume, Elbasan's biscuits, are baked for the day."
       },
       {
         "name": "Easter, twice",
         "place": "Across Albania",
         "when": "Western Easter and Orthodox Easter: in 2027, 28 March and 2 May",
         "months": [3, 4, 5],
-        "text": "Both Easters are public holidays, a sign of the country's mix of Catholics in the north and Orthodox Christians in the south. Churches hold midnight services and families share lamb."
+        "text": "The two dates follow the country's mix: Catholics mostly in the north, Orthodox Christians in the south."
       },
       {
         "name": "The two Bajrams",
         "place": "Across Albania",
         "when": "Both about 11 days earlier each year: in 2027, the Great Bajram in March and Kurban Bajram in May",
         "months": [3, 5],
-        "text": "The Great Bajram (Eid al-Fitr), at the end of Ramadan, and Kurban Bajram (Eid al-Adha) are public holidays. Albanian Islam is relaxed, and most visitors notice little more than family visits, sweets such as baklava and some offices closing."
+        "text": "The Great Bajram (Eid al-Fitr), at the end of Ramadan, and Kurban Bajram (Eid al-Adha) are public holidays. Bajram is a holiday of forgiveness and fellowship, and baklava is made for it."
       },
       {
         "name": "Pilgrimage to Mount Tomorr",
         "place": "Mount Tomorr, near Berat",
         "when": "Usually in late August",
         "months": [8],
-        "text": "Bektashi Muslims, a Sufi order with its world centre in Tirana, climb to the shrine of Abbas Ali near the summit. Pilgrims camp on the mountain for several days, and many sacrifice a lamb."
+        "text": "Bektashi Muslims, a Sufi order with its world centre in Albania, climb to the shrine of Abbas Ali near the summit. The pilgrimage lasts five days, with animal sacrifices."
       },
       {
         "name": "Independence Day and Liberation Day",
@@ -77,29 +77,28 @@
       {
         "name": "The Albanian Alps",
         "months": ["avoid", "avoid", "avoid", "avoid", "good", "best", "best", "best", "best", "good", "avoid", "avoid"],
-        "text": "Theth, Valbona and the Lake Koman ferry. Guesthouses open from about May to October; the pass between Valbona and Theth is usually clear of snow by June, and July to September are the surest months for walking. In winter, snow cuts off the high villages and most places close."
+        "text": "Theth, Valbona and the Lake Koman ferry."
       },
       {
         "name": "The Riviera",
-        "text": "Dhërmi, Himarë, Sarandë and Ksamil. Beach weather from June to September, with the sea still warm in early October. July and August are packed and noisy; from about November to April many hotels and beach bars shut, though Sarandë stays a working town."
+        "text": "Dhërmi, Himarë, Sarandë and Ksamil. Beach weather from July to September. July and August are packed."
       }
     ]
   },
   "culture": {
-    "greetings": "A handshake on meeting, and kisses on both cheeks among friends. Albanians take pride in hospitality, tied to besa, an old code of keeping your word and protecting a guest, so in villages you may be offered coffee or raki by people you met a minute ago. Watch heads: some Albanians, older people above all, shake the head for yes and nod for no, so check with words: \"po\" is yes, \"jo\" is no.",
+    "greetings": "A handshake on meeting; men often kiss each other on the cheek, though in the north they only touch cheeks. Albanians take pride in hospitality, tied to besa, an old code of keeping your word and protecting a guest, and guests can expect to be treated like royalty.",
     "etiquette": [
-      "Join the xhiro, the early-evening stroll along the main street or seafront, when whole towns come out to walk and talk.",
       "Accept a coffee or a glass of raki if you can when it's offered; turning down hospitality flatly can seem cold.",
-      "Most Albanians are Muslim by background, with Orthodox and Catholic minorities, and faith is worn lightly. Even so, cover shoulders and knees in mosques, churches and Bektashi tekkes, and take your shoes off where others do.",
-      "Drivers are impatient and often ignore zebra crossings: look both ways and cross with care.",
+      "Most Albanians are Muslim by background, with Orthodox and Catholic minorities, and faith is worn lightly.",
+      "Drivers often ignore stop signs and right of way: look both ways and cross with care.",
       "Small guesthouses, furgons and village cafés rarely take cards, so keep lek in small notes."
     ],
-    "tipping": "Welcome rather than expected. Round up the bill or leave about 10% in restaurants, and give something to guides and drivers who've looked after you.",
+    "tipping": "Welcome rather than expected.",
     "dress": "Casual. Summer calls for light clothes, a hat and sun cream; the mountains need proper boots and a warm layer, as nights are cold even in July. Away from the beach, swimwear stays at the beach.",
     "food": [
       {
         "name": "Byrek",
-        "text": "Flaky filo pie filled with cheese, spinach, minced meat or tomato and onion, sold warm by bakeries from early morning: the usual breakfast on the go."
+        "text": "Flaky filo pie filled with cheese, spinach, or minced meat and onion."
       },
       {
         "name": "Tavë kosi",
@@ -107,24 +106,24 @@
       },
       {
         "name": "Fërgesë",
-        "text": "A rich pan dish from Tirana of peppers, tomatoes and salty curd cheese, eaten hot with bread; some versions add liver or meat."
+        "text": "A dish from Tirana of peppers, tomatoes and cottage cheese, one of the national dishes."
       },
       {
         "name": "Qofte",
-        "text": "Small grilled meatballs or sausages of minced lamb or beef with herbs, served with chips, salad and yogurt in simple grill houses."
+        "text": "Meatballs, made many ways and served with salad, bread or rice."
       },
       {
         "name": "Raki",
-        "text": "Clear, strong brandy, usually from grapes, sometimes from mulberries, often home-made and poured for guests at any hour."
+        "text": "Clear, strong brandy, made from grapes, plums or blackberries, and the country's most popular spirit."
       },
       {
         "name": "Trileçe",
-        "text": "Sponge cake soaked in three kinds of milk and topped with caramel, on sale in almost every pastry shop."
+        "text": "Sponge cake soaked in three kinds of milk and topped with caramel."
       }
     ],
     "phrases": {
       "language": "Albanian (shqip)",
-      "intro": "Italian is widely understood, thanks to Italian television, and many young people speak good English. A few words of Albanian are warmly received.",
+      "intro": "Italian is the most widely spoken foreign language, and many young people speak good English. A few words of Albanian are warmly received.",
       "items": [
         { "phrase": "Përshëndetje", "say": "pur-shun-DET-yeh", "meaning": "Hello" },
         { "phrase": "Mirëdita", "say": "meer-uh-DEE-tah", "meaning": "Good day" },
@@ -143,7 +142,7 @@
     "items": [
       {
         "key": "currency",
-        "text": "Albanian lek (L, ALL). Cash is used for most things; euros are taken in many hotels and shops on the coast.",
+        "text": "Albanian lek (L, ALL). Cash is used for most things.",
         "sources": [{ "property": "P38", "values": ["Q125999"] }]
       },
       {

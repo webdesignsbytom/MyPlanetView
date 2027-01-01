@@ -1,5 +1,5 @@
 // A map's photo tags and its photos' search (docs/API.md "Photo tags and search"; 15 Dec 2026,
-// the user's wish: "a search by tag button" in the photo album, and the rest of docs/JOBS.md job
+// the user's wish: "a search by tag button" in the photo album, and the rest of docs/history/HISTORY.md job
 // 11). Anyone who can see the map reads its tags and searches (as they see it: no hidden photo,
 // nor a hidden moment's); the owner, co-owners and editors tag many photos at once, and rename or
 // delete a tag across the map (a verified email, as every change to content). A photo's own tags

@@ -18,7 +18,7 @@ import { FOUNDING_PROMISE, foundingOffered, hasFoundingPrice, placesLeftText } f
 import { freeTimeWords, promoTrialText } from '@/utils/plans/promoCodes';
 import { inviteOfferText, offerCovers, offerMonthlyPrice, yearlyInviteSaving } from '@/utils/plans/inviteOffer';
 import { TRIAL_PROMISE, tryLabel } from '@/utils/plans/trials';
-import { downgradeLimitLines, downgradeWhenText, economyFareWords, isDowngrade } from '@/utils/plans/downgrade';
+import { downgradeLimitLines, downgradeWhenText, economyFareWords, isDowngrade, planChangeText } from '@/utils/plans/downgrade';
 
 // An offer's notice (a code's free days, the founding members' price, a special offer, the invite
 // offer): a gold-edged box on the card, a star in its corner
@@ -30,10 +30,13 @@ const NOTCH = 'stub-ticket-notch absolute -top-2 size-4 rounded-full';
 // The ticket's printed labels: the account's spaced capitals, spaced less, so they keep to one
 // line on a ticket half the card wide
 const LABEL = 'whitespace-nowrap text-2xs uppercase tracking-wider text-atlas-gold-muted';
-// The rows' labels and values a size smaller below 340px (24 Dec 2026, the user's wish: at 320
+// The rows' labels and values a size smaller below 350px (24 Dec 2026, the user's wish: at 320
 // "Photos per country" ran into its value), their own sizes as soon as the widest pair fits
-const ROW_LABEL = 'whitespace-nowrap text-[0.625rem] uppercase tracking-wider text-atlas-gold-muted min-[340px]:text-2xs';
-const ROW_VALUE = 'text-right text-xs font-semibold min-[340px]:text-sm';
+// ("Photos kept as" beside Economy's "Print copies", from 345px); below 350 the labels' letters
+// spaced a little less and the row's gap (ROW_GAP) 0.5rem, so that pair fits at 320 too
+const ROW_LABEL = 'whitespace-nowrap text-[0.625rem] uppercase tracking-wide text-atlas-gold-muted min-[350px]:text-2xs min-[350px]:tracking-wider';
+const ROW_VALUE = 'text-right text-xs font-semibold min-[350px]:text-sm';
+const ROW_GAP = 'gap-2 min-[350px]:gap-3';
 
 // The plans the account can move to, on the `interval` chosen above. With a subscription
 // the plan line changes in place (change-plan, prorated by Stripe; the same plan on the
@@ -48,7 +51,7 @@ const ROW_VALUE = 'text-right text-xs font-semibold min-[340px]:text-sm';
 // The founding members' price (docs/API.md "Founding members' price"): while GET /billing's
 // `founding.applies`, every plan is at it (the usual one struck through): a founding member's on
 // any plan, anyone else's while places are left (with how many). A special offer (`billing.deal`,
-// JOBS.md job 22, a free member's, sent by email): its price on every plan the same way, with
+// HISTORY.md job 22, a free member's, sent by email): its price on every plan the same way, with
 // what it is and its last day. Every price is in the account's currency (GET /billing's `currency`).
 // A yearly price shows as its month with the year's total ("£4.00 a month, paid yearly (£47.99 a
 // year)"; 19 Dec 2026, the user's wish: the yearly price first).
@@ -65,6 +68,9 @@ const ROW_VALUE = 'text-right text-xs font-semibold min-[340px]:text-sm';
 // paid for, else Stripe's page cancels it at the end of the time paid for). Every move to a lower
 // plan asks first (ConfirmModal): when it happens, that nothing is deleted, and what the lower
 // plan's limits mean for content already over them.
+// The plan page straight after sign-up (25 Dec 2026, the user's wish) passes `onStayFree`: Economy
+// is then a ticket of its own, first, as plain a choice as the others ("Carry on with Economy"),
+// `listClassName` lays the three out and `checkoutNote` says where Checkout comes back to.
 function PlanTicket({ plan, fare, children }) {
   const fareClass = FARE_CLASSES[plan.id];
   return (
@@ -93,7 +99,7 @@ function PlanTicket({ plan, fare, children }) {
           data-plan-fields=''
         >
           {ticketFields(plan.id).map((field) => (
-            <div key={field.label} className='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-1.5'>
+            <div key={field.label} className={`grid grid-cols-[minmax(0,1fr)_auto] items-baseline ${ROW_GAP} py-1.5`}>
               <dt className={ROW_LABEL}>{field.label}</dt>
               <dd className={ROW_VALUE}>{field.value}</dd>
             </div>
@@ -115,7 +121,9 @@ function PlanTicket({ plan, fare, children }) {
   );
 }
 
-function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy }) {
+const CHECKOUT_NOTE = 'You pay on Stripe’s secure checkout, then come back here.';
+
+function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy, onStayFree = null, listClassName = 'sm:grid-cols-2', checkoutNote = CHECKOUT_NOTE }) {
   // The lower plan being asked about before the move
   const [asking, setAsking] = useState(null);
   const current = planOf(billing.plan);
@@ -133,9 +141,32 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy }) {
 
   // Economy, for a paying member whose subscription isn't already stopping
   const economy = paying && current.id !== 'FREE' && !billing.cancelAtPeriodEnd;
-  const choose = (planId) => (isDowngrade(current.id, planId) ? setAsking(planId) : onChoose(planId));
+  // Economy kept, on the plan page after sign-up
+  const stayFree = Boolean(onStayFree) && !paying && current.id === 'FREE';
+  // A move down always asks first; so does any change made at once on a subscription, a plan
+  // or extra maps alone (28 Dec 2026, the user's wish). A Checkout asks on Stripe's page
+  const choose = (planId) => (isDowngrade(current.id, planId) || hasSubscription(billing) ? setAsking(planId) : onChoose(planId));
   const asked = asking ? planOf(asking) : null;
-  const limitLines = asked ? downgradeLimitLines(current.id, asked.id) : [];
+  const askedDown = Boolean(asked) && isDowngrade(current.id, asked.id);
+  const limitLines = askedDown ? downgradeLimitLines(current.id, asked.id) : [];
+  // The confirm box's words: a move down's, else the change's at once
+  const askedFor = !asked
+    ? null
+    : askedDown
+      ? { header: `Change to ${asked.name}?`, message: downgradeWhenText(billing, asked.id), confirm: `Change to ${asked.name}`, keep: `Keep ${current.name}` }
+      : asked.id === current.id
+        ? {
+            header: `Pay ${INTERVAL_NAMES[interval]} instead?`,
+            message: planChangeText(billing, asked.id, interval, choicePrice(billing, asked.id, interval), currency),
+            confirm: `Pay ${INTERVAL_NAMES[interval]}`,
+            keep: `Keep paying ${INTERVAL_NAMES[billing.interval] ?? 'as now'}`,
+          }
+        : {
+            header: `Upgrade to ${asked.name}?`,
+            message: planChangeText(billing, asked.id, interval, choicePrice(billing, asked.id, interval), currency),
+            confirm: `Upgrade to ${asked.name}`,
+            keep: `Keep ${current.name}`,
+          };
 
   if (!choices.length && !economy) {
     return <p className='text-sm'>You’re on our top plan, so there’s nothing to upgrade to.</p>;
@@ -145,7 +176,7 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy }) {
   const offer = !trial && !hasSubscription(billing) ? billing.inviteOffer : null;
   const founding = billing.founding?.applies ? billing.founding : null;
   const foundingMember = founding && hasFoundingPrice(founding);
-  // A special offer (JOBS.md job 22): its price on every paid plan, never with the founding one
+  // A special offer (HISTORY.md job 22): its price on every paid plan, never with the founding one
   const deal = dealApplies(billing) ? billing.deal : null;
 
   return (
@@ -173,7 +204,21 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy }) {
           {inviteOfferText(offer, currency)}
         </p>
       ) : null}
-      <ul className='grid gap-4 sm:grid-cols-2'>
+      <ul className={`grid gap-4 ${listClassName}`}>
+        {stayFree ? (
+          <PlanTicket
+            plan={planOf('FREE')}
+            fare={
+              <>
+                <strong className='font-semibold'>Free</strong>, for as long as you like.
+              </>
+            }
+          >
+            <Button small busy={busy} onClick={onStayFree}>
+              Carry on with Economy
+            </Button>
+          </PlanTicket>
+        ) : null}
         {choices.map((plan) => {
           const price = choicePrice(billing, plan.id, interval);
           const usual = planPrice(billing, plan.id, interval);
@@ -249,10 +294,10 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy }) {
       {asked ? (
         <ConfirmModal
           portal
-          header={`Change to ${asked.name}?`}
-          message={downgradeWhenText(billing, asked.id)}
-          confirmLabel={`Change to ${asked.name}`}
-          cancelLabel={`Keep ${current.name}`}
+          header={askedFor.header}
+          message={askedFor.message}
+          confirmLabel={askedFor.confirm}
+          cancelLabel={askedFor.keep}
           onClose={() => setAsking(null)}
           onConfirm={() => (asked.id === 'FREE' ? onEconomy() : onChoose(asked.id))}
         >
@@ -270,9 +315,7 @@ function PlanChoices({ billing, interval, busy, onChoose, onTry, onEconomy }) {
       ) : null}
       {tries.length ? <p className='text-xs opacity-80'>{TRIAL_PROMISE}</p> : null}
       <p className='text-xs opacity-80'>
-        {paying
-          ? 'Stripe adjusts your next payment for the time left on this one.'
-          : 'You pay on Stripe’s secure checkout, then come back here.'}{' '}
+        {paying ? 'A move up is charged today for the time left; a move down comes off your next payment.' : checkoutNote}{' '}
         <AppLink to={PRICING_PAGE_URL} label='Compare the plans' className='font-semibold underline' />
       </p>
     </div>

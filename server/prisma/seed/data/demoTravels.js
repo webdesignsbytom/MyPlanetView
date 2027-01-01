@@ -4,10 +4,8 @@
 // a few hertiage sites visited. basically have all the trip variations ... and at least 15
 // countries visted so i can check all the things work").
 //
-// One history for both seeds: the server's (seed/travel.js and seed/moments.js, on the USER's
-// map, "Sam & Alex's travels") and mock mode's (the client's generated copy,
-// src/dev/mock/data/demoTravels.js, from `node scripts/generate-mock-travels.mjs` in client/;
-// seed.js, on "Charlie & Alex's travels"). `owner` and `partner` are the map's two travellers
+// The seed's demo history (seed/travel.js and seed/moments.js, on the USER's map, "Sam & Alex's
+// travels"). `owner` and `partner` are the map's two travellers
 // (the account holder and the partner with their own login); `{owner}` and `{partner}` in a
 // title are their names. Landmarks are named by slug (the seed's: slugify(name)), photos by their
 // assets/seed-photos/ slug (assets/seed-photos/photos.json gives each its date and trip).
@@ -61,7 +59,7 @@ export const DEMO_VISITS = [
 // Every kind of trip: completed ones of one place, several places and several countries; one
 // only the owner went on and one only the partner; a return to a country already visited; one
 // shared by link; an active one (now); a planned one with dates (the countdown) and one with
-// none. `key` names it (the mock's ids: `trip-<key>`, `stop-<key>`); `travellers` who went;
+// none. `key` names it; `travellers` who went;
 // `cover` a photo's slug.
 export const DEMO_TRIPS = [
   {

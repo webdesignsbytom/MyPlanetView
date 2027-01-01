@@ -1,13 +1,13 @@
 {
   "code": "CV",
   "slug": "cape-verde",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["Bon dia", "Kabu Verdi", "Morabeza"],
   "summary": "Ten volcanic islands: Sal's beaches, Fogo's volcano, Santo Antão's trails and Mindelo's morna.",
   "overview": [
-    "Cape Verde is a group of ten volcanic islands in the Atlantic, some 570 km off the coast of Senegal; nine are lived on, and each is quite different. Sal and Boa Vista are flat and sandy, with long beaches, steady wind for kitesurfing and the big resort hotels. Santiago, the largest island, has the capital, Praia, and Cidade Velha, the first town Europeans built in the tropics. Fogo is one great volcano, Pico do Fogo, whose wide crater holds a village where vines grow in the black volcanic soil. Santo Antão is all mountains, with deep green valleys and paths along the cliffs, and the best walking.",
-    "Mindelo, on São Vicente, is the cultural capital: home of morna, the slow, aching song Cesária Évora carried around the world, and of the islands' biggest Carnival. Between the islands there are short flights and ferries, which can be cancelled in rough seas or high wind, so leave slack in your plans; Santo Antão is reached by ferry from Mindelo. On each island, shared minibuses and pick-ups (aluguers) run from village to village and leave when they're full."
+    "Cape Verde is a group of ten volcanic islands in the Atlantic, some 570 km off the coast of Senegal; nine are lived on, and each is quite different. Sal and Boa Vista are flat and sandy, with long beaches, steady wind for kitesurfing and the big resort hotels. Santiago, the largest island, has the capital, Praia, and Cidade Velha, the first town Europeans built in the tropics. Fogo is one great volcano, Pico do Fogo, whose wide crater holds a village where vines are grown for the island's wine. Santo Antão is all mountains, with deep green valleys and paths along the cliffs, and the best walking.",
+    "Mindelo, on São Vicente, is the cultural capital, known for its Carnival and for live morna, the slow song of the islands; Cesária Évora, morna's best-known singer, was born there. Between the islands there are short flights and ferries, which can be cancelled in rough seas or high wind, so leave slack in your plans; Santo Antão is reached by ferry from Mindelo. On each island, shared minibuses and pick-ups (aluguers) run from village to village and leave when they're full."
   ],
   "whenToGo": {
     "months": ["best", "best", "best", "best", "best", "best", "good", "good", "good", "good", "best", "best"],
@@ -15,71 +15,63 @@
       {
         "name": "Windy season",
         "months": [11, 12, 1, 2, 3],
-        "text": "The north-east trade wind blows steadily, best for kitesurfing and windsurfing on Sal and Boa Vista. Days are about 25°C, the sea is at its coolest, around 22°C, and Saharan dust hazes the sky on some days. Good, fresh weather for walking on Santo Antão."
+        "text": "The north-east trade wind blows steadily, best for kitesurfing and windsurfing on Sal and Boa Vista. Days are about 24–27°C, the sea is at its coolest, around 22°C, and Saharan dust hazes the sky on some days. Good, fresh weather for walking on Santo Antão."
       },
       {
         "name": "Calm dry season",
         "months": [4, 5, 6, 7],
-        "text": "The wind eases, the sea warms and the skies are clear and dry. A good time for diving and for the beaches."
+        "text": "The skies are at their clearest and driest, the sea slowly warms and the trade wind drops after May. A good time for diving and for the beaches."
       },
       {
         "name": "Rainy season",
         "months": [8, 9, 10],
-        "text": "Hot and humid, about 30°C, with short, heavy showers on some days and the hillsides briefly green. Loggerhead turtles nest on the beaches of Boa Vista and Sal. Tropical storms form nearby and now and then bring strong wind and rain."
+        "text": "Hot and humid, about 30°C, with short, heavy showers on some days. Loggerhead turtles nest on the beaches of Boa Vista and Sal. Tropical storms form nearby and now and then bring strong wind and rain."
       }
     ],
-    "weather": "Warm, dry and breezy all year, with little change between seasons: about 25°C by day in winter and 29 to 30°C in late summer at sea level. Rain is scarce and comes mainly from August to October in short bursts; the high, windward slopes of Santo Antão, Fogo and Santiago get much more than the flat eastern islands, which can go months without any. Fine dust from the Sahara (bruma seca) often hazes the air between December and March. The sea ranges from about 22°C in March to 27°C in September and October.",
+    "weather": "Warm, dry and breezy all year, with little change between seasons: about 24–27°C by day in winter and 29–31°C in late summer at sea level. Rain is scarce and comes mainly from August to October in short bursts; the high, windward slopes of Santo Antão, Fogo and Santiago get much more than the flat eastern islands, which can go months without any. Fine dust from the Sahara (bruma seca) can haze the air between December and March. The sea ranges from about 22–23°C in February and March to 27–28°C in September and October.",
     "festivals": [
       {
         "name": "Carnival",
         "place": "Mindelo, and every island",
-        "when": "February or early March, ending on Shrove Tuesday: in 2027, the parades are on 8–9 February",
+        "when": "February or early March, ending on Shrove Tuesday, which falls on 9 February in 2027",
         "months": [2],
-        "text": "Mindelo's Carnival is the islands' biggest: neighbourhood groups spend months on floats, costumes and songs, then parade through the town on the Tuesday to drums and brass. Smaller parades fill São Nicolau and the other islands."
-      },
-      {
-        "name": "Festa de São João",
-        "place": "Porto Novo, Santo Antão, and other islands",
-        "when": "Around 24 June",
-        "months": [6],
-        "text": "Saint John's feast, celebrated hardest on Santo Antão: processions with drums, model ships carried through the streets and dancing that goes on for days."
+        "text": "Mindelo's lively Carnival has taken on Brazilian ways, and its groups compete for a yearly prize. São Nicolau's is more traditional, with groups parading through Ribeira Brava, and every inhabited island keeps it."
       },
       {
         "name": "Independence Day",
         "place": "Across Cape Verde",
         "when": "5 July",
         "months": [7],
-        "text": "Cape Verde's independence from Portugal in 1975 is a public holiday, with official events in Praia."
+        "text": "Cape Verde's independence from Portugal, handed over in Praia in 1975, is a public holiday."
       },
       {
         "name": "Baía das Gatas Festival",
         "place": "Baía das Gatas, São Vicente",
         "when": "Usually in August, over the weekend of the full moon",
         "months": [8],
-        "text": "Three nights of music on a beach outside Mindelo, from morna and funaná to international acts, with thousands camping by the bay."
+        "text": "Three days of free music by the bay, the country's most popular music festival, drawing more than 15,000 people a year, with horse racing and water sports beside the concerts."
       }
     ],
     "regions": [
       {
         "name": "Sal, Boa Vista and Maio",
-        "text": "The flat, dry eastern islands, with the best beaches and the most sunshine. Windy from about November to May, which the kitesurfers come for; calmer and hotter from June to October."
+        "text": "The flat, dry eastern islands, with long white sandy beaches. Windy from about November to May, which the kitesurfers come for; calmer and hotter from June to October."
       },
       {
         "name": "Santo Antão, Fogo and Santiago's mountains",
-        "text": "High and green on the slopes that face the trade wind, and cooler than the coast. Good for walking in any month outside the heaviest rain; the top of Pico do Fogo, 2,829 m, is cold and windy, and the climb is steep loose cinder."
+        "text": "High and green on the slopes that face the trade wind, and cooler than the coast. Good for walking in any month outside the heaviest rain; Pico do Fogo, 2,829 m, is climbed only with a guide, best from sunrise before its black stones heat up, and a warm jacket helps at the top."
       }
     ]
   },
   "culture": {
-    "greetings": "Cape Verdeans are known for morabeza, an easy, welcoming warmth. A handshake and \"Bon dia\" (good morning) or \"Boa tardi\" (good afternoon) start most conversations; friends and women greet with a kiss on the cheek. Kriolu varies from island to island, but everyone understands Portuguese greetings.",
+    "greetings": "Cape Verdeans are known for morabeza, an easy, welcoming warmth. Kriolu varies from island to island.",
     "etiquette": [
       "Fresh water is scarce, and much of it comes from desalination: keep showers short.",
-      "On nesting beaches, don't use torches or flash at night, keep clear of turtles, and go with a licensed guide to watch them.",
       "Aluguers leave only once they're full, so be ready to wait; agree a taxi fare before you set off.",
       "Things run at an unhurried pace, and ferries and flights change often: patience goes a long way."
     ],
-    "tipping": "Not expected, but appreciated: round up or leave about 10% in restaurants for visitors, and tip mountain guides and boat crews.",
-    "dress": "Casual and light. Beachwear is for the beach; in towns and churches, cover up a little more. Bring walking boots for Santo Antão and Fogo, and a warm layer for Fogo's crater, where nights are cool.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture.",
+    "dress": "Casual and light. Bring walking boots for Santo Antão and Fogo, and a warm layer for Fogo's crater, where nights are cool.",
     "food": [
       {
         "name": "Cachupa",
@@ -87,36 +79,23 @@
       },
       {
         "name": "Fresh fish",
-        "text": "Tuna, wahoo and grouper, grilled simply with garlic and served with rice or boiled potatoes, and lobster in the better restaurants."
-      },
-      {
-        "name": "Pastel com diabo dentro",
-        "text": "\"Pastry with the devil inside\": a fried pastry of maize and sweet potato dough stuffed with spicy tuna, sold in Mindelo's cafés."
-      },
-      {
-        "name": "Goat's cheese and papaya jam",
-        "text": "Fresh, soft goat's cheese from the hills, served with sweet papaya jam as the usual dessert."
+        "text": "Tuna, wahoo and grouper, often grilled, with rice or fried potatoes, and lobster dishes such as lagostada."
       },
       {
         "name": "Grogue",
-        "text": "A strong spirit distilled from sugar cane, above all on Santo Antão. Ponche softens it with honey or molasses."
+        "text": "A strong spirit distilled from sugar cane, above all on Santo Antão. Ponche softens it with molasses or condensed milk."
       },
       {
         "name": "Fogo wine",
-        "text": "Red and white wine made from vines grown in the volcano's crater, a rarity in West Africa."
+        "text": "Red, white and rosé wine made from vines grown in the volcano's crater."
       }
     ],
     "phrases": {
       "language": "Cape Verdean Creole (Kriolu)",
-      "intro": "Portuguese is the language of government and schools, and English is spoken in the resort hotels. These phrases are in the Kriolu of Santiago; other islands say some things differently.",
+      "intro": "Portuguese is the language of government and schools, and many younger people in the towns speak English. These phrases are in the Kriolu of Santiago; other islands say some things differently.",
       "items": [
         { "phrase": "Bon dia", "say": "bon DEE-a", "meaning": "Good morning" },
-        { "phrase": "Modi ki bu sta?", "say": "MOH-dee kee boo STAH", "meaning": "How are you?" },
-        { "phrase": "N sta bon", "say": "n stah BON", "meaning": "I'm fine" },
-        { "phrase": "Obrigadu", "say": "oh-bree-GAH-doo", "meaning": "Thank you" },
-        { "phrase": "Kantu ki e?", "say": "KAN-too kee EH", "meaning": "How much is it?" },
-        { "phrase": "Txau", "say": "CHOW", "meaning": "Bye" },
-        { "phrase": "Morabeza", "say": "mo-ra-BEH-za", "meaning": "Warmth and hospitality, the islands' pride" }
+        { "phrase": "N sta bon", "say": "n stah BON", "meaning": "I'm fine" }
       ]
     }
   },

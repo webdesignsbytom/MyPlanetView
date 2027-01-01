@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLACEHOLDER_WORDS, emptyOfferForm, offerBodyFrom, offerFormFrom, offerUrlProblem, previewOfferFrom } from '@/utils/offers/offerForm';
-import { OFFER_PLACEMENTS, checkOfferUrl, parseOfferInput } from '@/utils/offers/offerRules';
+import { OFFER_PLACEMENTS, checkOfferUrl } from '@/utils/offers/offerRules';
 
 const filled = (extra = {}) => ({
   ...emptyOfferForm(),
@@ -114,7 +114,6 @@ describe('offerBodyFrom', () => {
         endsAt: null,
       },
     });
-    expect(parseOfferInput(result.body, { isKnownCountry: () => true }).ok).toBe(true);
   });
 
   it('sends the days as the first and last moments of UTC days', () => {

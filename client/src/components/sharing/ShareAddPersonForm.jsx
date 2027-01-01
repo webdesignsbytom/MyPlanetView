@@ -7,6 +7,7 @@ import PlainOptionSelect from '@/components/ui/PlainOptionSelect';
 import Button from '@/components/common/Button';
 // Utils
 import { SHARE_ROLE_OPTIONS } from '@/utils/sharing/shareRoles';
+import { tidyEmail } from '@/utils/functions/email';
 
 // "Add people": an email and a role. Someone with an account gets access straight away;
 // anyone else is emailed an invite. On a map, `roleOptions` adds Co-owner, and `coOwner`
@@ -31,7 +32,7 @@ function ShareAddPersonForm({ onAdd, roleOptions = SHARE_ROLE_OPTIONS, coOwner =
     if (!email.trim() || noRoom) return;
     setBusy(true);
     try {
-      await onAdd({ email: email.trim().toLowerCase(), role, ...(asCoOwner ? { travellerId: chosenTraveller } : {}) });
+      await onAdd({ email: tidyEmail(email), role, ...(asCoOwner ? { travellerId: chosenTraveller } : {}) });
       setEmail('');
     } catch {
       // The dialog shows the message

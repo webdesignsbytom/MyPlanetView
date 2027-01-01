@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  ADVERT_MIDDLE_FROM,
   DEFAULT_SLIDE_SPEED,
   MOMENT_CARD_SECONDS,
   SLIDE_SPEEDS,
@@ -7,6 +8,7 @@ import {
   chosenShowOrder,
   newShuffleSeed,
   photoPlace,
+  withAdvertSlides,
 } from '@/utils/photos/slideshow';
 
 const photo = (id, countryCode, takenAt = null) => ({ id, countryCode, takenAt });
@@ -85,6 +87,37 @@ describe('buildSlides', () => {
   it('names a moment’s slide after the moment', () => {
     const [slide] = buildSlides([photo('a', 'FR', '2025-02-01')], { moments: [moment(7, '2025-01-01', 'FR')] });
     expect(slide).toEqual({ id: 'moment-7', type: 'moment', moment: moment(7, '2025-01-01', 'FR') });
+  });
+});
+
+// docs/adverts/PLACEMENTS.md (29 Dec 2026, the user: "we have a advert at the halfway point at normal
+// time, and one at the end at twice the time")
+describe('withAdvertSlides', () => {
+  const ads = (slides) => slides.map((s) => (s.type === 'advert' ? `ad:${s.slot}${s.double ? ':double' : ''}` : s.type === 'photo' ? s.id : s.type));
+  const show = (count, complete = true) => buildSlides(Array.from({ length: count }, (_, i) => photo(`p${i + 1}`, 'FR')), { complete });
+
+  it('puts one after the middle photo and one just before the end card, up twice as long', () => {
+    expect(ads(withAdvertSlides(show(8), { total: 8 }))).toEqual(['p1', 'p2', 'p3', 'p4', 'ad:0', 'p5', 'p6', 'p7', 'p8', 'ad:1:double', 'end']);
+    expect(ads(withAdvertSlides(show(7), { total: 7 }))).toEqual(['p1', 'p2', 'p3', 'ad:0', 'p4', 'p5', 'p6', 'p7', 'ad:1:double', 'end']);
+    const slides = withAdvertSlides(show(8), { total: 8 });
+    expect(slides.find((s) => s.type === 'advert')).toEqual({ id: 'advert-middle', type: 'advert', slot: 0 });
+    expect(slides.at(-2)).toEqual({ id: 'advert-end', type: 'advert', slot: 1, double: true });
+  });
+
+  it('places the middle one by the whole show’s total while its pages still come, and the end one only at the end', () => {
+    expect(ads(withAdvertSlides(show(5, false), { total: 8 }))).toEqual(['p1', 'p2', 'p3', 'p4', 'ad:0', 'p5']);
+    expect(ads(withAdvertSlides(show(3, false), { total: 8 }))).toEqual(['p1', 'p2', 'p3']);
+  });
+
+  it('has no middle one in a short show, or before the total is known', () => {
+    expect(ADVERT_MIDDLE_FROM).toBe(6);
+    expect(ads(withAdvertSlides(show(5), { total: 5 }))).toEqual(['p1', 'p2', 'p3', 'p4', 'p5', 'ad:1:double', 'end']);
+    expect(ads(withAdvertSlides(show(8, false)))).toEqual(['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8']);
+  });
+
+  it('counts only the photos, not the title and moment cards', () => {
+    const slides = buildSlides([photo('a', 'FR'), photo('b', 'FR'), photo('c', 'IT'), photo('d', 'IT'), photo('e', 'IT'), photo('f', 'IT')], { titleCards: true, complete: true });
+    expect(ads(withAdvertSlides(slides, { total: 6 }))).toEqual(['card', 'a', 'b', 'card', 'c', 'ad:0', 'd', 'e', 'f', 'ad:1:double', 'end']);
   });
 });
 

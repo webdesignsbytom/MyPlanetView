@@ -26,6 +26,7 @@ import PanelEmptyState from '@/components/map/PanelEmptyState';
 import { STATUS_WORDS, challengeName, dateRange, measureDescription, measureLabel, targetWords } from '@/utils/challenges/challengeWords';
 import useViewerDistanceUnit from '@/hooks/useViewerDistanceUnit';
 import { trackGroupJoined } from '@/utils/analytics/siteActions';
+import { plural } from '@/utils/functions/plural';
 
 // A friends challenge's join link (docs/API.md, "Friends challenges"): what it counts, the
 // dates and who started it, for anyone with the link. Signed in, you pick the map that
@@ -118,7 +119,7 @@ function ChallengeJoinPage() {
                     <dt className='font-medium'>Who</dt>
                     <dd>
                       {challenge.startedBy ? `Started by ${challenge.startedBy}` : 'Started by a friend'},{' '}
-                      {challenge.memberCount === 1 ? '1 person in' : `${challenge.memberCount} people in`}
+                      {plural(challenge.memberCount, 'person', 'people')} in
                     </dd>
                   </div>
                 </dl>

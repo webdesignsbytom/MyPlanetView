@@ -6,7 +6,7 @@ import { newsLines } from '@/utils/challenges/challengeWords';
 import { formatDay } from '@/utils/functions/dates';
 
 /**
- * "Since you last looked" (docs/JOBS.md job 23, the user's wish: "people can just check in and
+ * "Since you last looked" (docs/history/HISTORY.md job 23, the user's wish: "people can just check in and
  * see that their rank has changed or new results are in"): over the leaderboard, your place
  * then and now, each person's gain, who joined and the photos added, from the server's `news`.
  * Nothing on a first look, or when nothing changed. A polite status, so it's read once.

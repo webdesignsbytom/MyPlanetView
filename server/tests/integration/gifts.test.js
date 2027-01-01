@@ -74,6 +74,28 @@ async function buyGift(buyer, { plan = 'PREMIUM', toName = 'Jo', message = 'Happ
 }
 
 const show = (code) => `${code.slice(0, 4)}-${code.slice(4, 8)}-${code.slice(8)}`;
+const DAY = 24 * 60 * 60 * 1000;
+
+/** Start a gift's Checkout. -> `{ giftId, event(type, paymentStatus) }`, Stripe's word on it */
+async function startGift(buyer, plan = 'REGULAR') {
+  const res = await buyer.agent.post('/api/billing/gift-checkout').send({ plan, toName: 'Sam' });
+  expect(res.status).toBe(200);
+  const session = fake.sessions.at(-1);
+  const { giftId } = session.params.metadata;
+  giftIds.push(giftId);
+  const event = (type, paymentStatus) =>
+    sendEvent(type, {
+      id: session.id,
+      object: 'checkout.session',
+      mode: 'payment',
+      status: 'complete',
+      payment_status: paymentStatus,
+      payment_intent: `pi_gift_${RUN}_${giftId}`,
+      client_reference_id: buyer.user.id,
+      metadata: { userId: buyer.user.id, giftId },
+    });
+  return { giftId, event };
+}
 
 describe('gifts', () => {
   let buyer;
@@ -166,6 +188,51 @@ describe('gifts', () => {
     expect(JSON.stringify(data(page))).not.toContain(buyer.email);
   });
 
+  // 31 Dec 2026, the user's choice (docs/API.md "Late payments"): a bank debit's money clears days later
+  it('waits for a bank debit’s money: listed with no code, kept from the clean-up, made once it clears', async () => {
+    const { giftId, event } = await startGift(buyer);
+    expect((await event('checkout.session.completed', 'unpaid')).status).toBe(200);
+    const pending = await prisma.giftCode.findUnique({ where: { id: giftId } });
+    expect(pending.paidAt).toBeNull();
+    expect(pending.paymentPendingAt).not.toBeNull();
+    expect(data(await buyer.agent.get('/api/gifts')).gifts.find((g) => g.id === giftId)).toMatchObject({ status: 'PENDING', code: null });
+    // Its code works nowhere until then
+    expect((await anon().get(`/api/gifts/${show(pending.code)}`)).status).toBe(404);
+    // Past the unpaid gifts' 2 days, the clean-up keeps it
+    await prisma.giftCode.update({ where: { id: giftId }, data: { createdAt: new Date(Date.now() - 5 * DAY) } });
+    await deleteUnpaidGiftsInDB(new Date(Date.now() - 2 * DAY), new Date(Date.now() - 30 * DAY));
+    expect(await prisma.giftCode.count({ where: { id: giftId } })).toBe(1);
+
+    // Cleared: made, and its code emailed
+    expect((await event('checkout.session.async_payment_succeeded', 'paid')).status).toBe(200);
+    const made = await prisma.giftCode.findUnique({ where: { id: giftId } });
+    expect(made.paidAt).not.toBeNull();
+    expect(made.paymentPendingAt).toBeNull();
+    await vi.waitFor(() => expect(sentEmails().some((e) => e.template === 'giftEmail' && e.context.code === show(made.code))).toBe(true));
+    expect(data(await buyer.agent.get('/api/gifts')).gifts.find((g) => g.id === giftId)).toMatchObject({ status: 'READY', code: show(made.code) });
+    expect((await anon().get(`/api/gifts/${show(made.code)}`)).status).toBe(200);
+  });
+
+  it('tells the buyer when a bank debit fails, and the clean-up then takes the gift', async () => {
+    const { giftId, event } = await startGift(buyer, 'PREMIUM');
+    await event('checkout.session.completed', 'unpaid');
+    expect((await event('checkout.session.async_payment_failed', 'unpaid')).status).toBe(200);
+    expect(await prisma.giftCode.findUnique({ where: { id: giftId } })).toMatchObject({ paidAt: null, paymentPendingAt: null });
+    await vi.waitFor(() => expect(sentEmails().some((e) => e.template === 'giftPaymentFailedEmail' && e.to === buyer.email)).toBe(true));
+    const email = sentEmails().find((e) => e.template === 'giftPaymentFailedEmail' && e.to === buyer.email);
+    expect(email).toMatchObject({ subject: 'Your payment for a gift didn’t go through', context: { giftName: 'A year of First Class' } });
+    expect(email.context.giftsUrl).toMatch(/\/gifts$/);
+    expect(data(await buyer.agent.get('/api/gifts')).gifts.some((g) => g.id === giftId)).toBe(false);
+    // Stripe saying so again tells no one twice
+    const sent = sentEmails().filter((e) => e.template === 'giftPaymentFailedEmail').length;
+    await event('checkout.session.async_payment_failed', 'unpaid');
+    expect(sentEmails().filter((e) => e.template === 'giftPaymentFailedEmail')).toHaveLength(sent);
+
+    await prisma.giftCode.update({ where: { id: giftId }, data: { createdAt: new Date(Date.now() - 5 * DAY) } });
+    await deleteUnpaidGiftsInDB(new Date(Date.now() - 2 * DAY), new Date(Date.now() - 30 * DAY));
+    expect(await prisma.giftCode.count({ where: { id: giftId } })).toBe(0);
+  });
+
   it('is redeemed once, for a year of its plan', async () => {
     const gift = await buyGift(buyer);
     expect((await unverified.agent.post('/api/gifts/redeem').send({ code: gift.code })).status).toBe(403);
@@ -212,6 +279,9 @@ describe('gifts', () => {
     const gift = await buyGift(buyer);
     expect((await sendEvent('charge.refunded', { object: 'charge', refunded: true, payment_intent: gift.stripePaymentIntentId })).status).toBe(200);
     expect(data(await anon().get(`/api/gifts/${gift.code}`)).gift.status).toBe('REFUNDED');
-    expect((await jo.agent.post('/api/gifts/redeem').send({ code: gift.code })).status).toBe(409);
+    const refused = await jo.agent.post('/api/gifts/redeem').send({ code: gift.code });
+    expect(refused.status).toBe(409);
+    // Says it was refunded, not that it was used (a page left open while it was refunded)
+    expect(refused.body.message).toBe("That gift was refunded, so it can't be redeemed.");
   });
 });

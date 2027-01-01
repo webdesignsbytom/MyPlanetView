@@ -53,7 +53,7 @@ const LIFETIME_MARK = 'postmark-blue absolute right-[3%] top-[72%] block h-auto 
  * photos utils/bucketList/bucketHero.js `HERO_PHOTOS`, which need no credit, built into the
  * site with the page). The look is components/common/PrintsHero.jsx, which the FAQ's top shares
  * (17 Dec 2026). Its words are the ground's: navy with the darker gold on light mode's paper, as in
- * the user's picture, cream with gold on dark mode's leather (its navy copy, 16 Dec 2026).
+ * the user's picture, cream with gold on dark mode's navy (its navy copy, 16 Dec 2026).
  */
 function BucketHero({ headingId }) {
   return (

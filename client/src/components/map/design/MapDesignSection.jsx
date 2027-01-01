@@ -11,7 +11,7 @@ import SettingsColumns from '@/components/map/settings/SettingsColumns';
 import useMapDesignEditor from '@/hooks/useMapDesignEditor';
 import useMustVerifyEmail from '@/hooks/useMustVerifyEmail';
 // Utils
-import { designFor, readStyleColours } from '@/utils/map/mapDesign';
+import { designFor, readStyleColours, shuffledCountryColours } from '@/utils/map/mapDesign';
 import { mapStyleById } from '@/utils/map/mapStyles';
 import { DASHED_ROWS, SETTINGS_HEADING, SETTINGS_NOTE, SETTINGS_SUBHEADING } from '@/components/map/settings/settingsLook';
 
@@ -114,6 +114,7 @@ function MapDesignSection({ map, styleId, onDesignChange, preview, onOpenStrings
               usual={usual.places}
               onChange={editor.setCountryColour}
               onResetAll={() => editor.change({ countries: {} })}
+              onRandomise={() => editor.change({ countries: shuffledCountryColours(usual.places, design?.countries) })}
               saving={saving.has('countries')}
             />
           }

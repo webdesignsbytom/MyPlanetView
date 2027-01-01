@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 // Components
 import MonthStrip from '@/components/countries/MonthStrip';
 // Constants
-import { countryPagePath } from '@/utils/constants/routes';
+import { countryPagePath } from '@/utils/countries/countryPages';
 
 /**
  * The Travel Desk's "When to go": a country guide's month strip (each month best, good or

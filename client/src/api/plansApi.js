@@ -28,9 +28,29 @@ export const getBilling = () => {
   });
   return billingOnItsWay;
 };
+// Back from Stripe's Checkout (27 Dec 2026): the server asks Stripe for what was paid for and
+// records it, rather than waiting for Stripe's notice -> the billing view, as getBilling. One
+// request however many times it's asked while it's on its way.
+let syncOnItsWay = null;
+// "Cancel and refund" (docs/API.md "Refunds"): the first payment back, the plan ended now.
+// -> `{ billing, refunded: { amount, currency } }`
+export const refundPlan = () => data(client.post(`${BILLING_API}/refund`, withCurrency({})));
+
+export const syncBilling = () => {
+  syncOnItsWay ??= data(client.post(`${BILLING_API}/sync`, withCurrency({}))).finally(() => {
+    syncOnItsWay = null;
+  });
+  return syncOnItsWay;
+};
+
+// Where Stripe's Checkout comes back to (the server's utils/checkoutReturn.js): the plan page after
+// sign-up says `from: 'sign-up'`, back to the map's setup; else the account page
+export const CHECKOUT_FROM_SIGN_UP = 'sign-up';
+const fromField = (from) => (from ? { from } : {});
+
 // A new subscription -> { url } (Stripe Checkout). `plan: 'FREE'` buys extra maps only.
-export const startCheckout = ({ plan, interval, extraMaps = 0 }) =>
-  data(client.post(`${BILLING_API}/checkout`, withCurrency({ plan, interval, extraMaps })));
+export const startCheckout = ({ plan, interval, extraMaps = 0, from = null }) =>
+  data(client.post(`${BILLING_API}/checkout`, withCurrency({ plan, interval, extraMaps, ...fromField(from) })));
 // The live subscription's plan line -> { billing }
 export const changePlan = ({ plan, interval }) => data(client.post(`${BILLING_API}/change-plan`, withCurrency({ plan, interval })));
 // How many extra maps to pay for -> { billing } (a subscription changed), or { url } (a Checkout)
@@ -43,12 +63,13 @@ export const saveCurrency = (currency) => data(client.put(`${BILLING_API}/curren
 export const openBillingPortal = (body = {}) => data(client.post(`${BILLING_API}/portal`, body));
 // A free trial of a paid plan, 30 days with a card (docs/API.md "Free trials"): `{ url }`,
 // Stripe's Checkout to go to, or `{ billing }` when a Business subscription moved to it at once
-export const startTrial = (plan, interval = 'MONTH') => data(client.post(`${BILLING_API}/trials`, withCurrency({ plan, interval })));
+export const startTrial = (plan, interval = 'MONTH', { from = null } = {}) =>
+  data(client.post(`${BILLING_API}/trials`, withCurrency({ plan, interval, ...fromField(from) })));
 // The account's running trial -> { trial }: `{ plan, planName, endsAt, daysLeft, interval,
 // cancelling, founding }` or null
 export const getTrial = () => data(client.get(`${BILLING_API}/trial`, true, { params: currencyParams() }));
 
-// A special offer running (JOBS.md job 22): `{ deal }`, `{ id, percentOff, endsAt, currency, prices }` or null
+// A special offer running (HISTORY.md job 22): `{ deal }`, `{ id, percentOff, endsAt, currency, prices }` or null
 export const getDeal = () => data(client.get(`${BILLING_API}/deal`, true, { params: currencyParams() }));
 // The founding members' price as the Pricing page shows it, for anyone (docs/API.md "Founding
 // members' price") -> { founding }: `{ places, left, currency, prices }`, or null while it's off.

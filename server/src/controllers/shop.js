@@ -1,4 +1,4 @@
-// The print shop (docs/API.md "The print shop", JOBS.md job 20; 11 Dec 2026, the user's wish:
+// The print shop (docs/API.md "The print shop", HISTORY.md job 20; 11 Dec 2026, the user's wish:
 // "get the store going on its own pages"): posters, framed posters, canvases, mugs and
 // postcards printed with the buyer's own picture and posted by Printful. Anyone browses the
 // products; a signed-in member with a verified email orders: the browser makes the print file
@@ -9,7 +9,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { DOMAINS, EVENT_MESSAGES, sendDataResponse, sendMessageResponse } from '../utils/responses/responses.js';
 import { logEvent } from '../utils/events/logEvent.js';
 import { createShopEvent } from '../event/travelUtils.js';
-import { OtherErrorEvent } from '../event/errorUtils.js';
+import { BadRequestEvent, OtherErrorEvent } from '../event/errorUtils.js';
 import { FRONTEND_ORIGINS } from '../utils/config.js';
 import { FrontendUrl } from '../utils/constants/siteConstants.js';
 import { isUuid } from '../utils/travelValidation.js';
@@ -34,6 +34,7 @@ import {
   findShopOrderById,
   findShopOrderWithFile,
   findShopOrdersForAdmin,
+  findShopDraftHoldingFile,
   findShopOrdersOf,
   findShopPrintUpload,
   setShopSessionInDB,
@@ -51,6 +52,7 @@ import { quoteIn } from '../utils/shopCurrency.js';
 import { chooseCurrency } from '../utils/constants/plans.js';
 import { accountCurrency, currencyAsked } from '../services/billing/currency.js';
 import { shopRate } from '../services/shop/exchangeRates.js';
+import { MINUTE_MS } from '../utils/time.js';
 
 const D = DOMAINS.shop;
 const siteOrigin = () => FRONTEND_ORIGINS[0] ?? FrontendUrl;
@@ -58,7 +60,7 @@ const siteOrigin = () => FRONTEND_ORIGINS[0] ?? FrontendUrl;
 const log = (req, action, id, extra = {}) => logEvent(createShopEvent({ user: req.user, action, id, ...extra }));
 const shopClosed = (req, res) => reply(res, new OtherErrorEvent(req.user, D, 503, EVENT_MESSAGES.shopNotOpen, 'shop-closed'));
 
-// The currency a request's prices are in (docs/API.md "Prices in your currency"; JOBS.md job 5): a
+// The currency a request's prices are in (docs/API.md "Prices in your currency"; HISTORY.md job 5): a
 // signed-in account's own (the one it's billed in, which Stripe fixes, else its choice), anyone
 // else's by what the page asks for and guesses, else US dollars
 const shopCurrencyOf = async (req) =>
@@ -90,17 +92,25 @@ export const presignShopPrintFileHandler = handler(D, 'Presign print file', asyn
   });
 });
 
+// A print file to make and upload again (too old, or gone): `field: 'printFileKey'` says so, and
+// the browser does it by itself (1 Jan 2027, the bug hunt: a page left open kept sending the
+// old one)
+const makeAgain = (req, res, message) => ({ reply: reply(res, new BadRequestEvent(req.user, D, message), { field: 'printFileKey' }) });
+
 // The print file an order names: the buyer's own upload, fresh, in the bucket as a JPEG or PNG,
 // and no paid order's (a draft's may be taken over). -> `{ file }` (`{ mediaId, key, bytes,
 // contentType }`), or `{ reply }` sent
 async function checkSentPrintFile(req, res, key) {
-  const invalid = () => ({ reply: badRequest(req, res, D, EVENT_MESSAGES.shopPrintFileInvalid) });
+  const invalid = () => makeAgain(req, res, EVENT_MESSAGES.shopPrintFileInvalid);
   if (!key.startsWith(`${shopPrintFolder(req.user.id)}print-`)) return invalid();
   const item = await findShopPrintUpload(key);
   if (!item || item.resource !== 'shopPrint' || item.ownerId !== req.user.id) return invalid();
-  if (item.usedAsShopPrintFile && item.usedAsShopPrintFile.status !== 'DRAFT') return invalid();
-  if (Date.now() - new Date(item.createdAt).getTime() > PRINT_FILE_SAVE_WINDOW_MINUTES * 60 * 1000) {
-    return { reply: badRequest(req, res, D, EVENT_MESSAGES.shopPrintFileExpired) };
+  // Paid for (the page come back to after paying): never made again and ordered twice
+  if (item.usedAsShopPrintFile && item.usedAsShopPrintFile.status !== 'DRAFT') {
+    return { reply: conflict(req, res, D, EVENT_MESSAGES.shopOrderPaidAlready) };
+  }
+  if (Date.now() - new Date(item.createdAt).getTime() > PRINT_FILE_SAVE_WINDOW_MINUTES * MINUTE_MS) {
+    return makeAgain(req, res, EVENT_MESSAGES.shopPrintFileExpired);
   }
   const stored = await headPrivateObject(key);
   if (!stored) return invalid();
@@ -172,16 +182,45 @@ export const quoteShopOrderHandler = handler(D, 'Quote shop order', async (req, 
   return sendDataResponse(res, 200, { quote: quoteView(made.quote) });
 });
 
+/**
+ * Closes the Checkout of the draft this print file moves from (a Checkout started again takes
+ * the file): its page, open for a day, would take the money for an order with nothing to print
+ * (31 Dec 2026, the bug hunt). -> `{ paid, sessionId }`: whether that one was paid already,
+ * Stripe's notice not here yet, and the Checkout looked at (only its draft gives up the file).
+ */
+async function closeOlderCheckout(stripe, printFileId) {
+  const draft = await findShopDraftHoldingFile(printFileId);
+  if (!draft) return { paid: false, sessionId: null };
+  const sessionId = draft.stripeSessionId;
+  const status = async () => (await stripe.checkout.sessions.retrieve(sessionId)).status;
+  const before = await status();
+  if (before !== 'open') return { paid: before === 'complete', sessionId };
+  try {
+    await stripe.checkout.sessions.expire(sessionId);
+    return { paid: false, sessionId };
+  } catch (err) {
+    // Paid in the moment between: Stripe closes only an open one
+    if ((await status()) === 'complete') return { paid: true, sessionId };
+    throw err;
+  }
+}
+
 // POST /api/shop/checkout (verified) `{ …the quote's, giftNote? }` -> `{ url, orderId, quote }`:
-// priced again (Printful's price today), the order kept as a draft, then Stripe's Checkout
+// priced again (Printful's price today), an older Checkout for the same picture closed (409 if
+// it's paid already), the order kept as a draft (409 while another for the same picture is
+// opening), then Stripe's Checkout
 export const shopCheckoutHandler = handler(D, 'Shop checkout', async (req, res) => {
   const made = await orderFrom(req, res);
   if (made.reply) return made.reply;
   const { order, file, quote } = made;
 
-  const draft = await createShopOrderInDB({
+  const stripe = await stripeClient();
+  const older = await closeOlderCheckout(stripe, file.mediaId);
+  if (older.paid) return conflict(req, res, D, EVENT_MESSAGES.shopOrderPaidAlready);
+  const created = await createShopOrderInDB({
     userId: req.user.id,
     file,
+    checkedSessionId: older.sessionId,
     order: {
       productKey: order.product.key,
       variantId: order.variant.id,
@@ -192,9 +231,10 @@ export const shopCheckoutHandler = handler(D, 'Shop checkout', async (req, res) 
       ...quote,
     },
   });
+  if (created.refused) return conflict(req, res, D, created.refused === 'paid' ? EVENT_MESSAGES.shopOrderPaidAlready : EVENT_MESSAGES.shopCheckoutBusy);
+  const draft = created.order;
   let session;
   try {
-    const stripe = await stripeClient();
     const customer = await ensureStripeCustomer(stripe, req.user, (await findSubscription(req.user.id))?.stripeCustomerId);
     const lineItem = (name, unitAmount, quantity) => ({ quantity, price_data: { currency: quote.currency, unit_amount: unitAmount, product_data: { name } } });
     session = await stripe.checkout.sessions.create({
@@ -287,13 +327,17 @@ export const sendAdminShopOrderHandler = handler(D, 'Send shop order', async (re
 });
 
 // POST /api/users/admin/shop-orders/:orderId/refund -> `{ order, printfulStopped, printfulNote }`:
-// Printful asked to stop it if it can, then the whole payment refunded
+// Printful asked to stop it if it can, then the whole payment refunded; 409 while it's being
+// sent (Printful could make it just after the look: 1 Jan 2027, the bug hunt)
 export const refundAdminShopOrderHandler = handler(D, 'Refund shop order', async (req, res) => {
   const found = await adminOrder(req, res);
   if (found.reply) return found.reply;
   const { row } = found;
   if (row.status === 'DRAFT' || !row.stripePaymentIntentId) return conflict(req, res, D, EVENT_MESSAGES.shopOrderNotPaid);
   if (row.status === 'REFUNDED') return conflict(req, res, D, EVENT_MESSAGES.shopOrderRefunded);
+  if (row.status === 'PAID' && row.sendLockedUntil && new Date(row.sendLockedUntil) > new Date()) {
+    return conflict(req, res, D, EVENT_MESSAGES.shopOrderBeingSent);
+  }
   const result = await refundShopOrder(row, await stripeClient());
   log(req, 'Admin Refunded', row.id, { detail: `printfulStopped=${result.printfulStopped}` });
   const updated = await findShopOrderWithFile(row.id);

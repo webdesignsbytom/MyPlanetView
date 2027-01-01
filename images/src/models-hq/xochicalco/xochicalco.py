@@ -91,6 +91,8 @@ M['xcDry'] = material('xcDry', '#aaa66b', 0.95, vary='#9e9a60', vary_scale=24, b
 M['xcPath'] = material('xcPath', '#d6c9a8', 0.95, vary='#ccbe9c', vary_scale=40, bump=0.3, bump_scale=400)
 M['xcCourt'] = material('xcCourt', '#cfb68f', 0.95, vary='#c4aa82', vary_scale=30, bump=0.3, bump_scale=400)
 M['xcEarth'] = material('xcEarth', '#9b8160', 0.95)
+for _m in ('xcLawn', 'xcTerrace', 'xcDry'):     # each ground wraps down the base's side in its own colour (28 Dec 2026: the
+    M[_m]['own_cut'] = True                     # pale dry slope at the front wore the terrace's green down its side)
 M['xcTree'] = material('xcTree', '#5f8a3a', 0.9, vary='#557d33', vary_scale=8)
 M['xcTreeDry'] = material('xcTreeDry', '#7f9447', 0.9, vary='#74883f', vary_scale=8)
 

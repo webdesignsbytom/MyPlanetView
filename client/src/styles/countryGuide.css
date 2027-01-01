@@ -4,7 +4,7 @@
    just laid out on the page"): the bucket list's top, then its words straight on the page's
    ground, as About's, and a navy card only for the few things worth one (the months, what to
    eat, the practical facts, planning the trip). Light mode the cream paper and navy cards, dark
-   mode the navy leather and cream cards. Fixed colours: the atlas look's. */
+   mode the navy and cream cards. Fixed colours: the atlas look's. */
 
 /* What's drawn straight on the page: the ground's words (the cards inside keep their own set's
    colours, as nothing here repoints the tokens) */
@@ -174,7 +174,7 @@
 }
 
 /* The etiquette's ticks: the site's burgundy (About's privacy promise's), lifted towards the cream
-   on dark mode's navy leather, where the burgundy itself would not show */
+   on dark mode's navy, where the burgundy itself would not show */
 .guide-tick {
   color: var(--atlas-red-top);
 }

@@ -3,7 +3,7 @@
 // media.test.js. "Delete all" empties the whole contact_form table: fine here, as this
 // only ever runs against a throwaway *_test database, one file at a time.
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { anon, cleanUp, data, inBucket, prisma, signUp } from './helpers.js';
+import { anon, cleanUp, data, inBucket, prisma, sentEmails, signUp } from './helpers.js';
 
 vi.mock('../../src/services/s3/s3public.js', async (importOriginal) => {
   const actual = await importOriginal();
@@ -77,6 +77,23 @@ describe('listing contact forms', () => {
     expect(refused.body.message).toBe('This action requires an admin or developer role.');
     expect((await anon().get(LIST)).status).toBe(401);
   });
+
+  // A read writes nothing to the event log (audit 4, 26 Dec 2026). Events are written after the
+  // answer, so a change made after the read marks the moment: once its event is in, the read's
+  // would be too.
+  it('writes nothing to the event log', async () => {
+    const admin = await withRole('Contact reader', 'ADMIN');
+    const form = await sendForm('Read me, log nothing.');
+    expect((await admin.agent.get(LIST)).status).toBe(200);
+    expect((await admin.agent.delete(deleteOne(form.id))).status).toBe(200);
+
+    const where = { actorId: admin.user.id, domain: 'contact' };
+    await vi.waitFor(async () => {
+      if (!(await prisma.appEvent.findFirst({ where: { ...where, action: 'Delete Success' } }))) throw new Error('no event yet');
+    }, { timeout: 10_000, interval: 50 });
+    const actions = (await prisma.appEvent.findMany({ where, select: { action: true } })).map((e) => e.action);
+    expect(actions.sort()).toEqual(['Delete Requested', 'Delete Success']);
+  });
 });
 
 describe('deleting a contact form', () => {
@@ -133,5 +150,49 @@ describe('deleting every contact form', () => {
     expect(await prisma.contactForm.findUnique({ where: { id: plain.id } })).toBeNull();
     expect(inBucket(pictured.imageKey)).toBe(false);
     expect(data(await admin.agent.get(LIST)).contactForms).toEqual([]);
+  });
+});
+
+describe('the notification email', () => {
+  // The notification the form sends after the reply (to the admins' inbox)
+  async function notificationFor(message, options) {
+    const before = sentEmails().length;
+    await sendForm(message, options);
+    await vi.waitFor(() => expect(sentEmails().slice(before).some((m) => m.kind === 'contact')).toBe(true));
+    return sentEmails().slice(before).find((m) => m.kind === 'contact');
+  }
+
+  async function withReceiver(value, run) {
+    const saved = process.env.CONTACT_ADMIN_RECIEVER_EMAIL;
+    if (value === undefined) delete process.env.CONTACT_ADMIN_RECIEVER_EMAIL;
+    else process.env.CONTACT_ADMIN_RECIEVER_EMAIL = value;
+    try {
+      await run();
+    } finally {
+      if (saved === undefined) delete process.env.CONTACT_ADMIN_RECIEVER_EMAIL;
+      else process.env.CONTACT_ADMIN_RECIEVER_EMAIL = saved;
+    }
+  }
+
+  it('goes to support@myplanetview.me when CONTACT_ADMIN_RECIEVER_EMAIL is empty', async () => {
+    await withReceiver(undefined, async () => {
+      const mail = await notificationFor('Where has my map gone?');
+      expect(mail.to).toBe('support@myplanetview.me');
+      expect(mail.template).toBe('contactFormNotification');
+      expect(mail.context.message).toBe('Where has my map gone?');
+    });
+  });
+
+  it('says a picture came with a link to the admin page, never the private picture itself', async () => {
+    const pictured = await notificationFor('Here is the problem', { image: true });
+    expect(pictured.context).toMatchObject({ hasImage: true, adminUrl: expect.stringMatching(/\/admin\/contact-forms$/) });
+    expect(JSON.stringify(pictured.context)).not.toContain('myplanetview/contact/');
+    expect((await notificationFor('No picture')).context.hasImage).toBe(false);
+  });
+
+  it('goes to CONTACT_ADMIN_RECIEVER_EMAIL when it is set', async () => {
+    await withReceiver('inbox@example.test', async () => {
+      expect((await notificationFor('Hello')).to).toBe('inbox@example.test');
+    });
   });
 });

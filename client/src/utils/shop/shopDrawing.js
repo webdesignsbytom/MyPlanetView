@@ -6,11 +6,10 @@
 import { SHOP_COLOURS } from '@/utils/constants/brandColours';
 import { SHOP_PICTURES } from './shopPictures';
 import { MUG_SIDE_SHARE, PRINT_FILE_QUALITY, cropBox, printFileSize, printTarget } from './shopRules';
+import { clamp } from '@/utils/functions/numbers';
 
 // A mug's band reaches this share of the way round; its two ends meet at the handle
 export const MUG_BAND_SHARE = 0.88;
-
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 /** The product photo a variant is drawn on (a framed poster's in its frame's colour) */
 export function shopPictureFor(product, variant) {
@@ -177,10 +176,12 @@ function drawMug(canvas, base, picture, band) {
 }
 
 /**
- * The preview: the print (`seenPrint`'s) on the product's photo (`base`, its loaded image).
+ * The preview: the print (`seenPrint`'s) on the product's photo (`base`, its loaded image), on the
+ * shop's paper; with `clear`, on nothing (a photo with nothing round the product, the shop adverts'
+ * on their navy: utils/shop/shopCutouts.js).
  * -> `{ x, y }`: how many of the canvas's pixels the whole print spans across and down
  */
-export function drawProductPreview(canvas, base, picture, seen) {
+export function drawProductPreview(canvas, base, picture, seen, { clear = false } = {}) {
   const full = makeCanvas(1, 1);
   const { span, crop } = picture.cylinder ? drawMug(full, base, picture, seen) : drawFlat(full, base, picture, seen);
   // Only the product and a little room round it (Printful's photos are mostly white)
@@ -189,8 +190,10 @@ export function drawProductPreview(canvas, base, picture, seen) {
   canvas.width = Math.max(1, Math.min(full.width - x, Math.round(crop.width)));
   canvas.height = Math.max(1, Math.min(full.height - y, Math.round(crop.height)));
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = SHOP_COLOURS.paper;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (!clear) {
+    ctx.fillStyle = SHOP_COLOURS.paper;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
   ctx.drawImage(full, x, y, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
   full.width = 0;
   full.height = 0;

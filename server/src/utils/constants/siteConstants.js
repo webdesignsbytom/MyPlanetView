@@ -13,10 +13,12 @@ export const FrontendUrl = process.env.NODE_ENV === 'production' ? BusinessSiteU
 
 export const UserEmailVerificationUrl = `${FrontendUrl}/verify-email-address`;
 export const UserResetPasswordUrl = `${FrontendUrl}/reset-password`;
+export const LoginPageUrl = `${FrontendUrl}/login`;
 
 // Travel pages (client routes the API links to; see docs/API.md)
 export const SharedPageUrl = `${FrontendUrl}/shared`; // + /<share code>
 export const InviteAcceptUrl = `${FrontendUrl}/invite`; // + /<token>
+export const TripOfferUrl = `${FrontendUrl}/sent-trip`; // + /<token>: a trip sent to someone who was there
 export const MapPageUrl = `${FrontendUrl}/maps`; // + /<mapId>
 // Your maps on the map page, opened at once: the bin's email (docs/API.md "Deleting a map")
 export const MapBinUrl = `${FrontendUrl}/map?open=maps`;

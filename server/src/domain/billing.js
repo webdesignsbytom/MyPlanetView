@@ -1,5 +1,7 @@
 import { prisma } from '../prisma.js';
 import { LIVE_MAP } from './maps.js';
+import { DAY_MS } from '../utils/time.js';
+import { ENDED_STATUSES } from '../utils/stripeState.js';
 
 // Plans and payments: the Stripe subscription, complimentary grants, webhook events,
 // and what the plan rules need (utils/plans.js, utils/mapSlots.js).
@@ -15,6 +17,7 @@ const SUBSCRIPTION_SELECT = {
   currentPeriodEnd: true,
   cancelAtPeriodEnd: true,
   currency: true,
+  stoppedByDeactivation: true,
 };
 
 const GRANT_SELECT = { id: true, plan: true, startsAt: true, endsAt: true, extraMaps: true, reason: true, grantedById: true, createdAt: true };
@@ -68,15 +71,35 @@ export const findSubscriptionByCustomer = (stripeCustomerId) =>
 
 /**
  * Link a Stripe customer (and subscription, when known) to a user: from checkout, or
- * the first subscription event. A user has one row; a newer customer replaces the old id.
+ * the first subscription event. A user has one row; a newer customer replaces the old id. (A
+ * new subscription replacing an old one goes through linkNewSubscriptionInDB.)
  */
-export const linkStripeCustomer = ({ userId, stripeCustomerId, stripeSubscriptionId, clearStatus = false }) =>
+export const linkStripeCustomer = ({ userId, stripeCustomerId, stripeSubscriptionId }) =>
   prisma.subscription.upsert({
     where: { userId },
     create: { userId, stripeCustomerId, stripeSubscriptionId: stripeSubscriptionId ?? null },
-    update: { stripeCustomerId, ...(stripeSubscriptionId ? { stripeSubscriptionId } : {}), ...(clearStatus ? { status: null } : {}) },
+    update: { stripeCustomerId, ...(stripeSubscriptionId ? { stripeSubscriptionId } : {}) },
     select: SUBSCRIPTION_SELECT,
   });
+
+/**
+ * Point the account's row at a new subscription (checkout.session.completed), clearing the old
+ * one's status, but only while the row hasn't recorded it yet: the subscription's own event may
+ * have saved it, with its status, a moment after the caller read the row, and that's never undone
+ * (31 Dec 2026, the bug hunt: a new member's plan was wiped as they paid). An account with no row
+ * gets one. -> true when this call changed or made the row
+ */
+export async function linkNewSubscriptionInDB({ userId, stripeCustomerId, stripeSubscriptionId }) {
+  const { count } = await prisma.subscription.updateMany({
+    // A null id never equals anything in SQL, so it's asked for on its own
+    where: { userId, OR: [{ stripeSubscriptionId: null }, { stripeSubscriptionId: { not: stripeSubscriptionId } }] },
+    data: { stripeCustomerId, stripeSubscriptionId, status: null },
+  });
+  if (count) return true;
+  if (await prisma.subscription.findUnique({ where: { userId }, select: { userId: true } })) return false;
+  await prisma.subscription.create({ data: { userId, stripeCustomerId, stripeSubscriptionId } });
+  return true;
+}
 
 /**
  * Give the account this newly made Stripe customer, unless it has one already: two Checkouts
@@ -100,11 +123,62 @@ export async function claimStripeCustomer({ userId, stripeCustomerId }) {
 export const saveSubscriptionState = (userId, state) =>
   prisma.subscription.update({ where: { userId }, data: state, select: SUBSCRIPTION_SELECT });
 
+/** Note (or clear) that a deactivation has this account's renewal stopped (services/billing/deactivationRenewal.js). */
+export const setStoppedByDeactivationInDB = (userId, stopped) =>
+  prisma.subscription.updateMany({ where: { userId }, data: { stoppedByDeactivation: stopped } });
+
+/**
+ * The renewals the daily clean-up settles (services/billing/deactivationRenewal.js): accounts
+ * deactivated after `since` (still in their days) whose plan still renews, found by the user's
+ * `deactivatedAt` index; and accounts active again whose renewal a deactivation stopped, by the
+ * subscription's own index. -> `{ toStop, toResume }`, user ids
+ */
+export async function findRenewalsToSettleInDB({ since, take = 20 }) {
+  const [toStop, toResume] = await Promise.all([
+    prisma.user.findMany({
+      where: {
+        isActive: false,
+        deactivatedAt: { gt: since },
+        subscription: {
+          is: { stoppedByDeactivation: false, cancelAtPeriodEnd: false, stripeSubscriptionId: { not: null }, status: { notIn: [...ENDED_STATUSES] } },
+        },
+      },
+      orderBy: [{ deactivatedAt: 'asc' }, { id: 'asc' }],
+      take,
+      select: { id: true },
+    }),
+    prisma.subscription.findMany({
+      where: { stoppedByDeactivation: true, user: { isActive: true } },
+      orderBy: { userId: 'asc' },
+      take,
+      select: { userId: true },
+    }),
+  ]);
+  return { toStop: toStop.map((user) => user.id), toResume: toResume.map((row) => row.userId) };
+}
+
 // Grants (complimentary memberships)
 
 /** A user's grants in force at `now` (their plan and their given extra maps). */
 export const findGrantsInForce = (userId, now = new Date()) =>
   prisma.planGrant.findMany({ where: { userId, ...grantsInForce(now) }, select: GRANT_SELECT });
+
+/**
+ * Accounts paying for extra maps whose membership, gift or reward began or ended between `since`
+ * and `now` (services/billing/extraMapsPrice.js: their extra maps' price follows). -> ids
+ */
+export async function findExtraMapPayersWithPlanChangesInDB({ since, now = new Date(), take = 500 }) {
+  const rows = await prisma.planGrant.findMany({
+    where: {
+      OR: [{ startsAt: { gte: since, lte: now } }, { endsAt: { gte: since, lte: now } }],
+      user: { subscription: { is: { extraMaps: { gt: 0 } } } },
+    },
+    select: { userId: true },
+    distinct: ['userId'],
+    take,
+  });
+  return rows.map((row) => row.userId);
+}
 
 export const findGrantsForUser = (userId) =>
   prisma.planGrant.findMany({ where: { userId }, select: GRANT_SELECT, orderBy: { createdAt: 'desc' } });
@@ -138,8 +212,6 @@ export const recordStripeEvent = async ({ id, type }) => {
 
 /** Forget an event whose handling failed, so Stripe's retry runs it again. */
 export const forgetStripeEvent = (id) => prisma.stripeEvent.deleteMany({ where: { id } });
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Retention, for the daily cron: events handled over `olderThanDays` ago. -> `{ count }` */
 export const deleteOldStripeEvents = ({ olderThanDays = 90 } = {}) => {

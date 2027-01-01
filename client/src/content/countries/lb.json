@@ -1,15 +1,14 @@
 {
   "code": "LB",
   "slug": "lebanon",
-  "status": "draft",
-  "lastChecked": null,
+  "status": "checked",
+  "lastChecked": "2026-12-28",
   "stamp": ["Ahlein", "Lubnan"],
   "summary": "Baalbek's Roman temples, old Byblos, mountain cedars and long Beirut dinners.",
   "overview": [
-    "Lebanon is a small country, under 250 km from north to south, where mountains climb steeply from the Mediterranean: snow lies on the peaks in spring while people swim off the coast below. Beirut, the capital, is a city of seafront walks along the Corniche to the Pigeon Rocks, a fine National Museum, and restaurants and bars in the old streets of Gemmayzeh and Mar Mikhael that stay busy far into the night.",
-    "Byblos (Jbeil), an hour north, is one of the oldest towns in the world still lived in, with a small harbour, a Crusader castle and ruins going back to the Phoenicians. Inland are the Jeita Grotto's limestone caverns, explored partly by boat; the Qadisha Valley, where monasteries cling to the cliffs; and, above the town of Bsharri, a grove of the ancient cedars that are the country's emblem. Across the mountains in the Bekaa Valley, Baalbek has some of the largest temples the Romans ever built, and wineries among the vineyards. South of Beirut are the Beiteddine palace in the Chouf hills and the seafront souks and castle of Sidon.",
-    "There are no trains. Shared taxis called \"service\" pick up and drop off along fixed routes, minibuses link the towns, and many visitors hire a driver for the day; Beirut's traffic is heavy. The army runs checkpoints on main roads, so carry your passport. Since the financial crisis that began in 2019, cash rules: US dollars circulate alongside Lebanese pounds, and cards aren't taken everywhere.",
-    "Lebanon is covered by travel warnings from many governments: some advise against all travel there, others against parts of the country, above all the south and the areas near the Syrian border. Advice is updated often as things change, so check what your own government says now, not what it said when you first started planning."
+    "Lebanon is a small country, with a coastline of about 225 km, where mountains climb steeply from the Mediterranean: snow lies on the high peaks into late spring while people swim off the coast below. Beirut, the capital, is a city of seafront walks along the Corniche to the Pigeon Rocks, a fine National Museum, and restaurants and bars in the old streets of Gemmayzeh and Mar Mikhael that stay busy far into the night.",
+    "Byblos (Jbeil), about 35–42 km north, is one of the oldest towns in the world still lived in, with a small harbour, a Crusader castle and ruins going back to the Phoenicians. Inland are the Jeita Grotto's limestone caverns, explored partly by boat; the Qadisha Valley, where monasteries cling to the cliffs; and, above the town of Bsharri, a grove of the ancient cedars that are the country's emblem. Across the mountains in the Bekaa Valley, Baalbek has some of the largest temples the Romans ever built, and wineries among the vineyards. South of Beirut are the Beiteddine palace in the Chouf hills and the seafront souks and castle of Sidon.",
+    "There are no trains. Shared taxis called \"service\" pick up and drop off along fixed routes, and minibuses link the towns; Beirut's traffic is heavy. The army runs checkpoints on major and minor roads, so carry ID at all times. Since the financial crisis that began in 2019, cash rules: US dollars circulate alongside Lebanese pounds, and cards aren't taken everywhere."
   ],
   "whenToGo": {
     "months": ["good", "good", "good", "best", "best", "best", "good", "good", "best", "best", "good", "good"],
@@ -17,22 +16,22 @@
       {
         "name": "Winter",
         "months": [12, 1, 2],
-        "text": "The wet season: heavy rain on the coast, about 17°C by day in Beirut, and snow on the mountains, where the ski resorts of Faraya and the Cedars open. The Bekaa is cold, and mountain roads can close."
+        "text": "The wet season: heavy rain on the coast, about 18–20°C by day in Beirut, and snow on the mountains, where the ski resorts of Faraya and the Cedars open. The Bekaa is cold, with heavy snow in cold spells."
       },
       {
         "name": "Spring",
         "months": [3, 4, 5],
-        "text": "Showers in March, then mild, green and flowering in April and May, the best time for walking in the hills and the Qadisha Valley. Snow lingers on the high peaks."
+        "text": "Showers in March, then mild in April and May, one of the best times to visit, with highs of about 23–26°C in Beirut. Snow lingers on the high peaks."
       },
       {
         "name": "Summer",
         "months": [6, 7, 8],
-        "text": "Dry and sunny. The coast is hot and sticky, around 31°C in August, so the Lebanese head for the mountain villages, which are fresh and green. The beach clubs and the big summer festivals are in full swing."
+        "text": "Dry and sunny. The coast is hot and sticky, around 31°C in August, so the Lebanese head for the mountain villages, which are drier and cooler. The beach clubs and the big summer festivals are in full swing."
       },
       {
         "name": "Autumn",
         "months": [9, 10, 11],
-        "text": "Warm, settled days and a sea still good for swimming into October; the grape harvest in the Bekaa. The first rains arrive, usually in November."
+        "text": "Warm, settled days and a sea still good for swimming into October; the grape harvest in the Bekaa. The first rains come in October, and November is wetter."
       }
     ],
     "weather": "A Mediterranean climate shaped by the mountains. The coast has long, hot, humid summers and mild winters, with most of the rain falling from November to March in heavy bursts. The Mount Lebanon range catches that rain and is covered in snow from about December to March or April. Behind it, the Bekaa Valley, around 1,000 m up, is drier, with hot summer days, cool nights and cold winters.",
@@ -42,75 +41,74 @@
         "place": "Across Lebanon",
         "when": "About 11 days earlier each year: in 2027, February into March",
         "months": [2, 3],
-        "text": "Kept by Lebanon's Muslims; Christian districts carry on as usual. In Beirut and Tripoli the evenings come alive after iftar, with special Ramadan sweets in the bakeries. Eid al-Fitr is a public holiday."
+        "text": "Kept by Lebanon's Muslims. Eid al-Fitr is a public holiday."
       },
       {
         "name": "Easter",
         "place": "Across Lebanon",
         "when": "Western and Orthodox Easter, usually from late March to early May: in 2027, 28 March and 2 May",
         "months": [3, 4, 5],
-        "text": "Both Easters bring public holidays. Church processions wind through the streets on Good Friday, and families share ma'amoul, small shortbread pastries filled with dates or nuts."
+        "text": "Both Easters bring public holidays. Families share ma'amoul, crumbly semolina cookies filled with dates or nuts."
       },
       {
         "name": "Baalbek International Festival",
         "place": "Baalbek",
         "when": "Usually in July and August",
         "months": [7, 8],
-        "text": "Concerts of Arab and Western music, opera and dance on a stage set among the Roman temples, lit up at night. Running since the 1950s."
+        "text": "Classical music, opera, dance, theatre, jazz and world music among the Roman temples. Running since 1955, with a break during the civil war."
       },
       {
         "name": "Beiteddine and Byblos festivals",
         "place": "Beiteddine and Byblos",
-        "when": "Usually from July to August",
-        "months": [7, 8],
-        "text": "Summer concerts in the courtyards of the Beiteddine palace in the Chouf and by the old harbour at Byblos, with Lebanese stars and international names."
+        "when": "In summer; Byblos's is usually in July",
+        "months": [6, 7, 8],
+        "text": "Summer concerts in the Beiteddine palace in the Chouf Mountains and by the sea in front of Byblos's Crusader castle, with Lebanese and international performers."
       },
       {
         "name": "Independence Day",
         "place": "Across Lebanon",
         "when": "22 November",
         "months": [11],
-        "text": "Celebrates the end of French rule in 1943, with a military parade in Beirut and flags on balconies; offices and schools close."
+        "text": "Celebrates the end of French rule in 1943, after 23 years of the Mandate; a public holiday."
       }
     ],
     "regions": [
       {
         "name": "The mountains",
-        "text": "Villages such as Bsharri, Ehden and Faraya are cool in summer, when many Lebanese spend weekends there, and snowbound from about December to March, the ski season. Hiking is best from April to June and in September and October."
+        "text": "Villages such as Bsharri, Ehden and Faraya are drier and cooler in summer, when many Lebanese escape the coast's heat there, and snowy from about December to early April, the ski season."
       },
       {
         "name": "The Bekaa Valley",
-        "text": "The broad plain between Lebanon's two mountain ranges, home to Baalbek, Anjar's Umayyad ruins and the wineries. Hot and dry by day in summer, cold in winter, and lovely in spring and at the autumn harvest."
+        "text": "The broad plain between Lebanon's two mountain ranges, home to Baalbek, Anjar's Umayyad ruins and the wineries. Hot by day and cool at night in summer, cold in winter, and best in spring and autumn, though April and October nights are cold."
       }
     ]
   },
   "culture": {
-    "greetings": "Lebanese greetings slip between languages: \"Hi, kifak, ça va?\" mixes English, Arabic and French in one breath. Friends kiss three times on the cheeks, and men shake hands warmly. Hospitality is generous and insistent: expect food to keep arriving, and coffee to be offered on every visit.",
+    "greetings": "Lebanese greetings slip between languages: \"Hi, kifak, ça va?\" mixes English, Arabic and French in one breath.",
     "etiquette": [
-      "Lebanon has 18 officially recognised religious communities. Religion and politics are sensitive, so leave them alone with people you've just met.",
-      "Never photograph army checkpoints, soldiers or military buildings.",
-      "Mezze is for sharing: dishes go in the middle of the table and everyone helps themselves, and meals are long.",
-      "In mosques, and in conservative towns such as Tripoli and Baalbek, cover your shoulders and knees; women cover their hair to enter a mosque.",
-      "Being late by Lebanese standards is normal for social plans, but be on time for business and tours."
+      "Lebanon has 18 officially recognised religious communities. Respect each community's faith and customs, though politics is freely discussed.",
+      "Never photograph soldiers or military buildings.",
+      "Mezze is for sharing: small dishes are set before everyone to share, and not every dish needs finishing.",
+      "Dress modestly at churches and mosques and in villages, and women should dress conservatively in Tripoli's old city and the traditional souks."
     ],
-    "tipping": "Usual: about 10% in restaurants and cafés where service isn't already on the bill, often more in smart places. Tip valet parkers, who are everywhere in Beirut, and guides and drivers at the end of a day.",
-    "dress": "Beirut is fashionable, and people dress up for an evening out. Modest clothes are expected in mosques, churches and conservative areas outside the capital. Beachwear stays at the beach. Bring warm clothes for the mountains, even in summer evenings, and a waterproof in winter.",
+    "tipping": "Not required, though a small tip for good service is a kind gesture. Taxi drivers are rarely tipped.",
+    "dress": "Beirut is fashionable, and people dress up for an evening out. Modest clothes are expected in mosques, churches and rural towns and villages. Going topless isn't acceptable on any beach. Bring warm clothes for the mountains, even in summer evenings, and a waterproof in winter.",
     "food": [
       {
         "name": "Mezze",
-        "text": "A spread of small dishes that can make a whole meal: hummus, moutabal (smoky aubergine), tabbouleh heavy with parsley, fattoush salad with crisp bread, little pies and grilled meats to follow."
+        "text": "A spread of small dishes that can make a whole meal: hummus, moutabal, tabbouleh of diced parsley and bulgur, fattoush salad with pieces of pita, and skewered meats."
       },
       {
         "name": "Manakish",
-        "text": "Flatbread baked with za'atar (thyme, sumac and sesame) and olive oil, or with cheese, straight from the oven of a corner bakery: Lebanon's breakfast."
+        "text": "Flatbread baked with za'atar (thyme, sesame and spices such as sumac) and olive oil, or with cheese: a favourite breakfast."
       },
       {
         "name": "Kibbeh",
-        "text": "The national dish: bulgur wheat and minced lamb, shaped into fried torpedoes, baked in a tray or, in the mountains, served raw (kibbeh nayyeh) with olive oil and mint."
+        "text": "The national dish: bulgur wheat and minced lamb, shaped into fried torpedoes, baked in a tray or served raw (kibbeh nayyeh) with olive oil and mint."
       },
       {
         "name": "Sfeeha Baalbakiyeh",
-        "text": "Small open pies of minced lamb, tomato and pomegranate molasses, the speciality of Baalbek, baked by the dozen and eaten hot."
+        "text": "Small open pies of minced meat with onion, tomato and pine nuts, sometimes pomegranate molasses: the speciality of Baalbek."
       },
       {
         "name": "Arak and Bekaa wine",
@@ -125,14 +123,14 @@
       "language": "Arabic (Lebanese Arabic)",
       "intro": "Most Lebanese speak French or English, or both, and switch between them and Arabic without a pause.",
       "items": [
-        { "phrase": "Ahlein (أهلين)", "say": "ah-LAYN", "meaning": "Hi; welcome" },
-        { "phrase": "Shu l-akhbar? (شو الأخبار)", "say": "SHOO lakh-BAAR", "meaning": "What's new? How are things?" },
-        { "phrase": "Merci (ميرسي)", "say": "MER-see", "meaning": "Thank you (borrowed from French)" },
-        { "phrase": "Ya'tik al-afieh (يعطيك العافية)", "say": "YA-tee-kil AA-fyeh", "meaning": "God give you strength (to someone working)" },
-        { "phrase": "Kteer tayyeb (كتير طيب)", "say": "k-TEER TAY-yeb", "meaning": "Delicious; very good" },
-        { "phrase": "Addesh haida? (قديش هيدا)", "say": "ad-DAYSH HAY-da", "meaning": "How much is this?" },
+        { "phrase": "Ahlein (أهلين)", "say": "ah-LAYN", "meaning": "Hi; hello, often in reply to 'ahlan'" },
+        { "phrase": "Kifak? / Kifik?", "say": "KEE-fak / KEE-fik", "meaning": "How are you? (to a man / to a woman)" },
+        { "phrase": "Merci", "say": "MER-see", "meaning": "Thank you (borrowed from French)" },
+        { "phrase": "Ya'tik al-afieh (يعطيك العافية)", "say": "YA-tee-kil AA-fyeh", "meaning": "Thanks; literally, may God give you wellness" },
+        { "phrase": "Kenit taybé", "say": "KEH-nit TAY-beh", "meaning": "It was delicious" },
+        { "phrase": "Bi addé hay?", "say": "bee AD-deh HAY", "meaning": "How much is this?" },
         { "phrase": "Ma fi mishkle (ما في مشكلة)", "say": "MA fee MISH-kleh", "meaning": "No problem" },
-        { "phrase": "Yalla bye (يلا باي)", "say": "YAL-la BYE", "meaning": "Bye, then (the everyday goodbye)" }
+        { "phrase": "Ma'el salémé", "say": "ma-el sa-LEH-meh", "meaning": "Goodbye (formal; the everyday one is the English bye)" }
       ]
     }
   },
@@ -147,13 +145,13 @@
       },
       {
         "key": "languages",
-        "text": "Arabic, the official language. French is used widely in schools, business and government, and English is spoken by most younger people.",
+        "text": "Arabic, the official language. French is widely spoken and taught in most secondary schools, and English is spoken by most younger people.",
         "sources": [{ "property": "P37", "values": ["Q13955", "Q150"] }],
         "note": "Wikidata lists French as an official language too; Lebanon's constitution names Arabic as the official language and leaves it to the law to say where French may be used, so the page describes French that way."
       },
       {
         "key": "plugs",
-        "text": "A mix: mostly Type C (two round pins) and Type G (three rectangular pins, as in the UK), with American Types A and B in places; 220 V",
+        "text": "A mix: Type C (two round pins) is the most common, and Types A, B, D and G (three rectangular pins, as in the UK) are also used; 220 V",
         "sources": [
           { "property": "P2853", "values": ["Q1378312", "Q1528507", "Q60740126", "Q24288454", "Q24288456"] },
           { "property": "P2884", "values": ["220"] }

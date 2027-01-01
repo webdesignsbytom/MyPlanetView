@@ -115,14 +115,17 @@ def mound(X, Y):
     """How far up the mound (0 at its foot, 1 on its top), its edge eroded, brought down near the rim."""
     a = math.atan2(Y - MCY, X - MCX)
     d = math.hypot(X - MCX, Y - MCY) + 0.4 * math.sin(5 * a + 0.6) + 0.2 * math.sin(11 * a + 2.0)
-    return smooth((MFOOT - d) / (MFOOT - MTOP)) * smooth((PL.reach - 0.2 - PL.r(X, Y)) / 1.2)
+    # down to the turf top well inside the rim, a slope and not a wall at the edge (28 Dec 2026, the user's rule)
+    return smooth((MFOOT - d) / (MFOOT - MTOP)) * smooth((PL.reach - 0.6 - PL.r(X, Y)) / 3.0)
 
 
 def height_m(X, Y):
     up = mound(X, Y)
     a = math.atan2(Y - MCY, X - MCX)
     gullies = 0.5 * up * (1 - up) * (0.5 + 0.5 * math.sin(13 * a))
-    return MT * up - gullies - 0.6 * smooth((3.4 - abs(X - river_x(Y))) / 1.4)
+    # the river's channel rising to the turf top at the rim, so the water meets the edge level with the land (28 Dec 2026)
+    dip = 0.6 * smooth((3.4 - abs(X - river_x(Y))) / 1.4) * smooth((PL.reach - 0.3 - PL.r(X, Y)) / 2.0)
+    return MT * up - gullies - dip
 
 
 def plan_of(x, y):

@@ -13,7 +13,7 @@ import { saveVideo, startVideoUpload } from '@/api/travelApi';
 import { readVideoInfo, stripVideoLocation } from '@/utils/photos/videoFile';
 import { readVideoElementLength } from '@/utils/photos/videoElementLength';
 import { sendToStream } from '@/utils/photos/streamUpload';
-import { VIDEOS_ARE_FIRST_CLASS, uploadVideo, videoCapMessage } from '@/utils/photos/uploadVideo';
+import { VIDEOS_ARE_FIRST_CLASS, VIDEO_SAVE_TRIES, saveWhenReady, uploadVideo, videoCapMessage } from '@/utils/photos/uploadVideo';
 import { LOCKED_MAP } from '@/utils/photos/uploadPhoto';
 
 const MB = 1024 * 1024;
@@ -25,7 +25,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   readVideoInfo.mockResolvedValue({ seconds: 41.2, durationS: 42, recordedAt: '2025-06-14T09:00:00.000Z' });
   stripVideoLocation.mockResolvedValue(cleaned);
-  startVideoUpload.mockResolvedValue({ uploadUrl: 'https://upload.example/tus/1', ticket: 'ticket-1' });
+  startVideoUpload.mockResolvedValue({ uploadUrl: 'https://storage.googleapis.com/video-storage/upload-1', ticket: 'ticket-1' });
   sendToStream.mockResolvedValue();
   saveVideo.mockResolvedValue({ photo: { id: 'v1', videoState: 'PROCESSING' } });
 });
@@ -84,7 +84,7 @@ describe('uploadVideo refuses before anything is sent', () => {
 });
 
 describe('uploadVideo', () => {
-  it('cleans the file, starts the upload, sends it to Stream and saves it', async () => {
+  it('cleans the file, starts the upload, sends it to Mux and saves it', async () => {
     const stages = [];
     const onProgress = vi.fn();
     const file = video({ type: '', name: 'clip.MOV' });
@@ -94,7 +94,7 @@ describe('uploadVideo', () => {
     expect(stages).toEqual(['reading', 'cleaning', 'uploading', 'saving']);
     expect(stripVideoLocation).toHaveBeenCalledWith(file, { type: 'video/quicktime' });
     expect(startVideoUpload).toHaveBeenCalledWith('m', { bytes: 4000, contentType: 'video/quicktime', durationS: 42, tripId: 't', countryCode: 'IT' });
-    expect(sendToStream).toHaveBeenCalledWith(cleaned, 'https://upload.example/tus/1', { onProgress });
+    expect(sendToStream).toHaveBeenCalledWith(cleaned, 'https://storage.googleapis.com/video-storage/upload-1', { onProgress });
     expect(saveVideo).toHaveBeenCalledWith('m', { ticket: 'ticket-1', countryCode: 'IT', takenAt: '2025-06-14T09:00:00.000Z' });
     expect(readVideoElementLength).not.toHaveBeenCalled();
   });
@@ -110,5 +110,35 @@ describe('uploadVideo', () => {
   it('uses the standard limits when the rules leave them out', async () => {
     readVideoInfo.mockResolvedValue({ seconds: 200, durationS: 200, recordedAt: null });
     await expect(uploadVideo({ mapId: 'm', file: video(), uploadRules: { videos: {} } })).rejects.toThrow('over 3 minutes');
+  });
+});
+
+// The server's answer while Mux hasn't taken the file yet (controllers/videos.js), and a cap's
+const waiting = () => Object.assign(new Error('The video hasn’t finished uploading yet.'), { response: { status: 409, data: { waiting: true } } });
+const full = () => Object.assign(new Error('20 of 20 videos of Italy on this map.'), { response: { status: 409, data: { limit: {} } } });
+
+describe('saving a video Mux is still taking', () => {
+  it('asks again with the same ticket, so the video isn’t sent twice', async () => {
+    saveVideo.mockRejectedValueOnce(waiting()).mockRejectedValueOnce(waiting()).mockResolvedValueOnce({ photo: { id: 'v1' }, newPlace: 'IT' });
+    const result = await uploadVideo({ mapId: 'm', file: video(), countryCode: 'IT', uploadRules: rules, savePauseMs: 0 });
+    expect(result).toEqual({ photo: { id: 'v1' }, newPlace: 'IT' });
+    expect(saveVideo).toHaveBeenCalledTimes(3);
+    expect(new Set(saveVideo.mock.calls.map((call) => call[1].ticket))).toEqual(new Set(['ticket-1']));
+    expect(startVideoUpload).toHaveBeenCalledTimes(1);
+    expect(sendToStream).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives up after its tries, with the server’s words', async () => {
+    saveVideo.mockRejectedValue(waiting());
+    await expect(saveWhenReady('m', { ticket: 't' }, { pauseMs: 0 })).rejects.toThrow('The video hasn’t finished uploading yet.');
+    expect(saveVideo).toHaveBeenCalledTimes(VIDEO_SAVE_TRIES);
+  });
+
+  it('never asks again after any other refusal', async () => {
+    saveVideo.mockRejectedValueOnce(full());
+    await expect(saveWhenReady('m', { ticket: 't' }, { pauseMs: 0 })).rejects.toThrow('20 of 20 videos of Italy on this map.');
+    saveVideo.mockRejectedValueOnce(new Error('No response from the server. Please try again.'));
+    await expect(saveWhenReady('m', { ticket: 't' }, { pauseMs: 0 })).rejects.toThrow('No response');
+    expect(saveVideo).toHaveBeenCalledTimes(2);
   });
 });

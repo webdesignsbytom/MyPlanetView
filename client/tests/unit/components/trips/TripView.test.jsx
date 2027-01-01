@@ -209,6 +209,15 @@ describe('TripMoments', () => {
     expect(typeof props.form.onAddTraveller).toBe('function');
   });
 
+  // 1 Jan 2027, the user's decision: a bucket list tick is the map owner's alone to change
+  it('lets its moments change a bucket list tick only for the map’s owner', () => {
+    for (const [role, owns] of [['OWNER', true], ['CO_OWNER', false], ['EDITOR', false]]) {
+      const { unmount } = render(<TripMoments trip={{ ...TRIP, role }} canEdit onTripChange={() => {}} />);
+      expect(MomentList.mock.lastCall[0].canEditTicks).toBe(owns);
+      unmount();
+    }
+  });
+
   it('shows a share link’s moments, read only', () => {
     render(<TripMoments trip={TRIP} canEdit shareCode='ABCD' onTripChange={() => {}} />);
     expect(useMomentPage).toHaveBeenCalledWith({ shareCode: 'ABCD' });
@@ -272,7 +281,7 @@ describe('TripPhotosSection', () => {
     fireEvent.click(screen.getByLabelText('Open Nice'));
     const viewer = document.querySelector('[data-photo-viewer="p2"]');
     expect(viewer.getAttribute('data-can-edit')).toBe('true');
-    expect(viewer.getAttribute('data-list')).toBe('{"filters":{"tripId":"t1","display":true}}');
+    expect(viewer.getAttribute('data-list')).toBe('{"filters":{"tripId":"t1","display":true},"adverts":null}');
   });
 
   // 20 Dec 2026, the user's wish: "none of the images on this page should have this yellow border

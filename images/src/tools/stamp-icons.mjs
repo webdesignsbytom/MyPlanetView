@@ -12,6 +12,10 @@
 //   site, on a navy square (opaque, as iOS fills transparency with black);
 // - web-app-manifest-maskable-512x512.png: the same with the stamp inside the safe circle
 //   (radius 40% of the width), for launchers that crop icons to their own shape.
+// And, into client/public/brand/ (or `outDir`), the stamp as the site's logo (26 Dec 2026, the
+// user's word: the stamp is the logo; the old traveller logo and its tool are gone):
+// - logo.png (480): the emails' logo and the structured data's `logo` (LogoUrl, constants.js);
+// - og-default.jpg (1200 × 630): the share picture of every page without its own.
 //
 // The stamp is drawn here as RoundStamp.jsx draws it (the 240 grid); change both together. Its
 // words are set in Gelasio, the site's face, so the big icons are drawn by Chromium (the client's
@@ -24,6 +28,7 @@ import sharp from 'sharp';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'client/public/favicon'));
+const BRAND_OUT = process.argv[2] ? OUT : path.join(ROOT, 'client/public/brand');
 const FONT = path.join(ROOT, 'client/src/assets/fonts/Gelasio/Gelasio.woff2');
 const { chromium } = createRequire(path.join(ROOT, 'client/package.json'))('playwright');
 
@@ -157,9 +162,9 @@ function icoFrom(pngs) {
 }
 
 const written = [];
-async function save(name, data) {
-  await fs.writeFile(path.join(OUT, name), data);
-  written.push(`${name} (${Math.round(data.length / 102.4) / 10} KB)`);
+async function save(name, data, dir = OUT) {
+  await fs.writeFile(path.join(dir, name), data);
+  written.push(`${path.relative(ROOT, path.join(dir, name)).replaceAll('\\', '/')} (${Math.round(data.length / 102.4) / 10} KB)`);
 }
 
 const pngOf = (buf) => sharp(buf).removeAlpha().png({ compressionLevel: 9 }).toBuffer();
@@ -171,27 +176,31 @@ const faviconAt = (size) => {
     .toBuffer();
 };
 
-/** The whole stamp on the navy square, `share` of the width across the stamp's box. */
+/**
+ * The whole stamp in the middle of a navy picture, `width` × `height` (square unless given), with
+ * `share` of the shorter side across the stamp's box.
+ */
 async function drawIcons(targets) {
   const font = (await fs.readFile(FONT)).toString('base64');
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ deviceScaleFactor: 1 });
     const out = {};
-    for (const { name, size, share } of targets) {
-      await page.setViewportSize({ width: size, height: size });
+    for (const { name, width, height = width, share } of targets) {
+      const stamp = Math.min(width, height) * share;
+      await page.setViewportSize({ width, height });
       await page.setContent(`<!doctype html><style>
         @font-face { font-family: Gelasio; src: url(data:font/woff2;base64,${font}) format('woff2'); font-weight: 400 700; }
         html, body { margin: 0; }
-        .icon { width: ${size}px; height: ${size}px; display: grid; place-items: center;
+        .icon { width: ${width}px; height: ${height}px; display: grid; place-items: center;
           background: radial-gradient(circle at 50% 42%, ${NAVY_LIGHT}, ${NAVY} 55%, ${NAVY_DEEP}); }
-        .icon svg { width: ${size * share}px; height: ${size * share}px; display: block; }
+        .icon svg { width: ${stamp}px; height: ${stamp}px; display: block; }
       </style><div class="icon">${stampSvg()}</div>`);
       await page.evaluate(async () => {
         await Promise.all([document.fonts.load('600 17px Gelasio'), document.fonts.load('700 18px Gelasio')]);
         await document.fonts.ready;
       });
-      out[name] = await page.screenshot({ clip: { x: 0, y: 0, width: size, height: size } });
+      out[name] = await page.screenshot({ clip: { x: 0, y: 0, width, height } });
     }
     return out;
   } finally {
@@ -214,12 +223,22 @@ async function main() {
   // grid's 120, so a box of `share` w spans 0.954 × share × w: 0.9 leaves a narrow navy rim
   // for iOS's rounded corners, and the maskable 0.82 keeps it in the safe circle (0.8 w)
   const icons = await drawIcons([
-    { name: 'apple-touch-icon.png', size: 180, share: 0.9 },
-    { name: 'web-app-manifest-192x192.png', size: 192, share: 0.9 },
-    { name: 'web-app-manifest-512x512.png', size: 512, share: 0.9 },
-    { name: 'web-app-manifest-maskable-512x512.png', size: 512, share: 0.82 },
+    { name: 'apple-touch-icon.png', width: 180, share: 0.9 },
+    { name: 'web-app-manifest-192x192.png', width: 192, share: 0.9 },
+    { name: 'web-app-manifest-512x512.png', width: 512, share: 0.9 },
+    { name: 'web-app-manifest-maskable-512x512.png', width: 512, share: 0.82 },
   ]);
   for (const [name, buf] of Object.entries(icons)) await save(name, await pngOf(buf));
+
+  // The logo (the emails, the structured data) and the default share picture, the stamp as the
+  // big icons draw it; the share picture's stamp fills most of its height, so a square crop of
+  // the middle (as some apps show it) keeps it whole
+  const brand = await drawIcons([
+    { name: 'logo.png', width: 480, share: 0.9 },
+    { name: 'og-default.jpg', width: 1200, height: 630, share: 0.86 },
+  ]);
+  await save('logo.png', await pngOf(brand['logo.png']), BRAND_OUT);
+  await save('og-default.jpg', await sharp(brand['og-default.jpg']).jpeg({ quality: 85, mozjpeg: true }).toBuffer(), BRAND_OUT);
 
   console.log(`Into ${path.relative(ROOT, OUT) || OUT}:`);
   for (const line of written) console.log(`  ${line}`);

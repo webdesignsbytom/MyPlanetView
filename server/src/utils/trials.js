@@ -8,12 +8,19 @@
 // once per account (the `PlanTrial` rows). Pure: callers load the account's plan, its trials
 // and its subscription row. The client keeps a copy (utils/plans/trials.js), compared by a test.
 import { PAID_PLAN_IDS, formatPrice, planOf, planPrice } from './constants/plans.js';
+import { dealPricePence } from './dealOffers.js';
+import { DAY_MS } from './time.js';
+import { formatDay } from './dates.js';
 
 export const TRIAL_DAYS = 30;
 // The reminders before a trial's first payment (the daily emails run)
 export const TRIAL_NOTICE_DAYS = Object.freeze({ week: 7, day: 1 });
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+// The daily emails run's time for the trials' reminders, soonest-ending first; what's left goes the
+// next day (1 Jan 2027, the bug hunt: with none, a slow Resend ran the whole run past Vercel's 60
+// seconds, and nothing after them went or was recorded)
+export const TRIAL_NOTICE_BUDGET_MS = 15_000;
+
 const time = (value) => (value instanceof Date ? value.getTime() : new Date(value).getTime());
 
 /** When a trial started at `now` ends: 30 days on, to the second. */
@@ -25,11 +32,24 @@ export const trialEndsAt = (now = new Date()) => new Date(time(now) + TRIAL_DAYS
  * Class trial tries nothing), never one it has tried (`triedPlans`), and never the plan of its
  * subscription row or one below it, whatever the row's status (`subscriptionPlan`: an account
  * that has paid for Business, or had a promo code's free month of it, doesn't try it again).
+ * An account that has ever paid for Business or First Class (`paidBefore`, hasPaidForPlan) tries
+ * nothing (28 Dec 2026, the user's wish: "once they purchase an account they cant have another
+ * offer. but free members can try business and first class upgrades for free"): a paying member
+ * is offered the upgrade alone.
  */
-export function trialChoices({ plan = 'FREE', triedPlans = [], subscriptionPlan = null } = {}) {
+export function trialChoices({ plan = 'FREE', triedPlans = [], subscriptionPlan = null, paidBefore = false } = {}) {
+  if (paidBefore) return [];
   const floor = Math.max(planOf(plan).rank, subscriptionPlan ? planOf(subscriptionPlan).rank : 0);
   return PAID_PLAN_IDS.filter((id) => planOf(id).rank > floor && !triedPlans.includes(id));
 }
+
+/**
+ * Whether an account has ever paid for Business or First Class: one of its subscriptions' records
+ * was paid on one (`paidRun`: a SubscriptionRun's `paidAt`), or its subscription pays for one now
+ * (`subscription`: its row; a free trial's `trialing` hasn't paid, extra maps alone aren't a plan).
+ */
+export const hasPaidForPlan = ({ paidRun = false, subscription = null } = {}) =>
+  Boolean(paidRun) || (['active', 'past_due'].includes(subscription?.status) && PAID_PLAN_IDS.includes(subscription?.plan));
 
 /** Whole days left, rounded up (a trial ending in 3 hours has 1 left); 0 once it's ended. */
 export const trialDaysLeft = (endsAt, now = new Date()) => Math.max(0, Math.ceil((time(endsAt) - time(now)) / DAY_MS));
@@ -80,27 +100,32 @@ export function trialNoticeDue(trial, now = new Date()) {
 /**
  * A plan's price as the trial's end charges it, in the trial's `currency`: "£7.99 a month",
  * "$79.99 a year"; the founding members' price when `founding` (a trial started while places
- * were left: "£5.99 a month").
+ * were left: "£5.99 a month"), else a special offer's when `percentOff` (a trial started while one
+ * ran, its coupon on the subscription: "£5.99 a month" for 25% off; 31 Dec 2026, the bug hunt).
  */
-export const trialPriceText = (plan, interval = 'MONTH', founding = false, currency = 'GBP') => {
-  const amount = planPrice(plan, interval, currency, { founding });
+export const trialPriceText = (plan, interval = 'MONTH', founding = false, currency = 'GBP', percentOff = null) => {
+  const amount = !founding && percentOff > 0 ? dealPricePence(plan, interval, percentOff, currency) : planPrice(plan, interval, currency, { founding });
   return amount == null ? null : `${formatPrice(amount, currency)} a ${interval === 'YEAR' ? 'year' : 'month'}`;
 };
 
-const dayWords = (date) =>
-  new Date(date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const dayWords = (date) => formatDay(date, { weekday: 'long', month: 'long', year: false });
 
 /**
  * The reminder's words: `{ subject, headline, charge, manage }` ("Your First Class trial ends in
  * 7 days", "From Monday 6 January, First Class is £7.99 a month.", "Manage billing"). A trial
  * on the founding members' price (`founding`) says so: "…is £7.99 a month, your founding
- * member's price for as long as you keep paying, paid with the card you gave."
+ * member's price for as long as you keep paying, paid with the card you gave."; one with a special
+ * offer's coupon (`percentOff`) gives that price: "…is £5.99 a month, 25% off for as long as you
+ * keep paying…" (31 Dec 2026, the bug hunt: it gave the usual price). The week's reminder says
+ * the days there are (`daysLeft`): one that failed to send goes again the next day, "in 6 days"
+ * (1 Jan 2027, the bug hunt).
  */
-export function trialNoticeWords({ plan, endsAt, kind, interval = 'MONTH', founding = false, currency = 'GBP' }) {
+export function trialNoticeWords({ plan, endsAt, kind, interval = 'MONTH', founding = false, currency = 'GBP', percentOff = null, daysLeft = TRIAL_NOTICE_DAYS.week }) {
   const name = planOf(plan).name;
-  const when = kind === 'day' ? 'tomorrow' : `in ${TRIAL_NOTICE_DAYS.week} days`;
-  const price = trialPriceText(plan, interval, founding, currency);
-  const kept = founding ? ', your founding member’s price for as long as you keep paying' : '';
+  const when = kind === 'day' ? 'tomorrow' : `in ${daysLeft} days`;
+  const price = trialPriceText(plan, interval, founding, currency, percentOff);
+  const offer = !founding && percentOff > 0 && price;
+  const kept = founding ? ', your founding member’s price for as long as you keep paying' : offer ? `, ${percentOff}% off for as long as you keep paying` : '';
   return {
     subject: `Your ${name} trial ends ${when}`,
     headline: `Your ${name} trial ends ${when}`,

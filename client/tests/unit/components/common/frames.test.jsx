@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import AppPageShell from '@/components/common/AppPageShell';
 import PublicPageLayout from '@/components/common/PublicPageLayout';
-import BrandWordmark from '@/components/common/BrandWordmark';
 import { LOADING_STAMPS, PASSPORT_STAMPS, drawStamp, INK } from '@/components/common/passportStampArt';
 import { renderPage } from '../../pages/renderPage';
 import { COUNTRY_BY_CODE } from '@/utils/map/countries';
@@ -81,20 +80,8 @@ describe('PublicPageLayout', () => {
   });
 });
 
-describe('BrandWordmark', () => {
-  it('is a decorative picture with AVIF and WebP at the size asked for', () => {
-    const { container, rerender } = render(<BrandWordmark />);
-    const img = container.querySelector('img');
-    expect(img.getAttribute('alt')).toBe('');
-    expect(container.querySelector('picture').className).toContain('w-28');
-    const types = [...container.querySelectorAll('source')].map((s) => s.getAttribute('type'));
-    expect(types).toEqual(['image/avif', 'image/webp']);
-    expect(container.querySelector('source').getAttribute('sizes')).toBe('7rem');
-    rerender(<BrandWordmark size='lg' />);
-    expect(container.querySelector('picture').className).toContain('w-48');
-    expect(container.querySelector('source').getAttribute('sizes')).toBe('12rem');
-  });
-});
+// The logo (BrandWordmark) has its own test since it became the passport office stamp
+// (26 Dec 2026): tests/unit/components/common/BrandWordmark.test.jsx
 
 describe('The stamp art', () => {
   it('places and inks each stamp, with a fade and ink of its own when asked', () => {

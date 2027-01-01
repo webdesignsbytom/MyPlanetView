@@ -81,7 +81,7 @@ describe('BucketListPage', () => {
   });
 
   // 17 Dec 2026, the user's wish: this page is how every page but the map looks, the cream paper
-  // and navy cards in light mode, the navy leather and cream cards in dark (the device's setting,
+  // and navy cards in light mode, the navy and cream cards in dark (the device's setting,
   // in the stylesheets: styles/index.css's atlas-page, styles/bucketList.css), so the page draws
   // its words in the ground's colours and has no look of its own; its title has the gold swash
   it('draws its words in the ground’s colours, its title over the gold swash', async () => {

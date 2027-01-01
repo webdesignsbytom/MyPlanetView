@@ -15,7 +15,7 @@ const TAG = `it-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 
 async function signUpFrom(label, signupSource, { verified = true } = {}) {
   const email = testEmail(label);
   const agent = request.agent(app).set('Origin', ORIGIN);
-  const res = await agent.post('/api/auth/sign-up/email').send({ email, password: PASSWORD, name: label, signupSource });
+  const res = await agent.post('/api/auth/sign-up/email').send({ agreedToTerms: true, email, password: PASSWORD, name: label, signupSource });
   expect(res.status).toBe(200);
   const user = await prisma.user.update({ where: { email }, data: { emailVerified: verified } });
   trackUser(user.id);
@@ -158,11 +158,11 @@ describe('a share link’s free month', () => {
     await prisma.user.update({ where: { id: owner.user.id }, data: { emailVerified: false } });
     expect(data(await openMap()).invite.code).toBeNull();
     await prisma.user.update({ where: { id: owner.user.id }, data: { emailVerified: true, isActive: false } });
-    // A deactivated owner's link still opens
-    const res = await openMap();
-    expect(res.status).toBe(200);
-    expect(data(res).invite.code).toBeNull();
+    // A deactivated owner's link opens nothing at all (docs/API.md "Access", 1 Jan 2027), so no
+    // free month either; back as it was once the account is
+    expect((await openMap()).status).toBe(404);
     await prisma.user.update({ where: { id: owner.user.id }, data: { isActive: true } });
+    expect(data(await openMap()).invite).toEqual({ from: 'Robin', code });
   });
 
   it('never makes a code for an owner who has never been verified', async () => {
