@@ -57,8 +57,8 @@ async function viewableMap(req, res) {
   return { map, role };
 }
 
-/** The same for an editor: 404 without a role, 403 below editor. */
-async function editableMap(req, res) {
+/** The same for an editor: 404 without a role, 403 below editor (a pet's routes too: controllers/pets.js). */
+export async function editableMap(req, res) {
   const loaded = await viewableMap(req, res);
   if (!loaded) return null;
   if (!canEdit(loaded.role)) {
@@ -134,25 +134,34 @@ async function editableTraveller(req, res) {
 export const presignTravellerPortraitHandler = handler(D, 'Presign passport photo', async (req, res) => {
   const loaded = await editableTraveller(req, res);
   if (!loaded) return undefined;
+  return presignPortraitFor(req, res, loaded.map);
+});
+
+/**
+ * The presigned upload of a passport photo for one of `map`'s travellers or pets (a pet's:
+ * controllers/pets.js), a web image of PORTRAIT_PICTURE_MAX_BYTES at most, into the map's
+ * portraits folder. -> the reply sent
+ */
+export async function presignPortraitFor(req, res, map) {
   const { contentType, bytes } = req.body || {};
   const problem = checkPortraitPicture({ contentType, bytes });
   if (problem === 'portraitPictureTooLarge') return sendMessageResponse(res, 413, EVENT_MESSAGES[problem]);
   if (problem) return badRequest(req, res, D, EVENT_MESSAGES[problem]);
-  const key = buildPortraitPictureKey({ mapId: loaded.map.id, contentType });
+  const key = buildPortraitPictureKey({ mapId: map.id, contentType });
   const { url, expiresIn } = await presignPortraitPicture({ key, contentType, bytes, userId: req.user.id, limit: PORTRAIT_PICTURE_UNSAVED_LIMIT });
   return sendDataResponse(res, 200, { key, upload: { url, method: 'PUT', headers: { 'Content-Type': contentType }, bytes, expiresIn } });
-});
+}
 
 /**
  * An uploaded passport photo, checked as a design's picture is: the caller's own upload of a
- * passport photo for this map, not used by another traveller, saved in time, and in the bucket
- * at a size and type allowed (a wrong one is deleted). -> `{ picture }`, or `{ reply }` sent
+ * passport photo for this map, not used by another traveller or a pet, saved in time, and in
+ * the bucket at a size and type allowed (a wrong one is deleted). -> `{ picture }`, or `{ reply }` sent
  */
 async function checkedPortraitUpload(req, res, map, key) {
   const invalid = () => ({ reply: badRequest(req, res, D, EVENT_MESSAGES.portraitPictureInvalid) });
   if (!key.startsWith(`${portraitPictureFolder(map.id)}face-`)) return invalid();
   const item = await findPortraitUpload(key);
-  if (!item || item.resource !== 'portrait' || item.ownerId !== req.user.id || item.usedAsPortrait) return invalid();
+  if (!item || item.resource !== 'portrait' || item.ownerId !== req.user.id || item.usedAsPortrait || item.usedAsPetPortrait) return invalid();
   if (Date.now() - new Date(item.createdAt).getTime() > PORTRAIT_PICTURE_SAVE_WINDOW_MINUTES * MINUTE_MS) {
     return { reply: badRequest(req, res, D, EVENT_MESSAGES.portraitPictureExpired) };
   }
@@ -165,6 +174,34 @@ async function checkedPortraitUpload(req, res, map, key) {
       : { reply: badRequest(req, res, D, EVENT_MESSAGES.portraitPictureType) };
   }
   return { picture: { mediaId: item.id, bytes: stored.bytes, contentType: stored.contentType } };
+}
+
+/**
+ * A passport photo change from a request's `photo`, a traveller's or a pet's (controllers/pets.js):
+ * null takes it off; `current` places the one it has again, with a new crop (`hasPortrait()`
+ * says whether it has one; `nothingToPlace`, the message when it hasn't); a `key`, a picture
+ * uploaded for it (checkedPortraitUpload); else one of the map's photos, not a video and not
+ * hidden. -> `{ data, picture }`: the row's new fields and the checked upload (or null), else `{ reply }` sent
+ */
+export async function portraitChange(req, res, map, input, { hasPortrait, nothingToPlace }) {
+  const portrait = parsePortrait(input);
+  if (portrait.error) return { reply: badRequest(req, res, D, EVENT_MESSAGES.passportPhotoInvalid) };
+  if (!portrait.value) {
+    return { data: { portraitPhotoId: null, portraitPictureId: null, portraitFocusX: null, portraitFocusY: null, portraitZoom: null }, picture: null };
+  }
+  const crop = { portraitFocusX: portrait.value.focusX, portraitFocusY: portrait.value.focusY, portraitZoom: portrait.value.zoom };
+  if (portrait.value.current) {
+    if (!(await hasPortrait())) return { reply: badRequest(req, res, D, nothingToPlace) };
+    return { data: crop, picture: null };
+  }
+  if (portrait.value.key) {
+    const checked = await checkedPortraitUpload(req, res, map, portrait.value.key);
+    if (checked.reply) return checked;
+    return { data: { portraitPictureId: checked.picture.mediaId, portraitPhotoId: null, ...crop }, picture: checked.picture };
+  }
+  const photo = await findPortraitCandidate(map.id, portrait.value.photoId);
+  if (!photo || photo.kind !== 'PHOTO' || photo.hidden) return { reply: badRequest(req, res, D, EVENT_MESSAGES.passportPhotoInvalid) };
+  return { data: { portraitPhotoId: photo.id, portraitPictureId: null, ...crop }, picture: null };
 }
 
 // A traveller's passport page (25 Nov 2026, the user's wish; docs/API.md "Passport"): their
@@ -182,25 +219,16 @@ export const updateTravellerPassportHandler = handler(D, 'Update traveller passp
   const data = {};
   let picture = null;
   if (body.photo !== undefined) {
-    const portrait = parsePortrait(body.photo);
-    if (portrait.error) return badRequest(req, res, D, EVENT_MESSAGES.passportPhotoInvalid);
-    const crop = portrait.value && { portraitFocusX: portrait.value.focusX, portraitFocusY: portrait.value.focusY, portraitZoom: portrait.value.zoom };
-    if (!portrait.value) {
-      Object.assign(data, { portraitPhotoId: null, portraitPictureId: null, portraitFocusX: null, portraitFocusY: null, portraitZoom: null });
-    } else if (portrait.value.current) {
-      const has = await findTravellerPortrait(travellerId);
-      if (!has?.portraitPhotoId && !has?.portraitPictureId) return badRequest(req, res, D, EVENT_MESSAGES.noPortraitToPlace);
-      Object.assign(data, crop);
-    } else if (portrait.value.key) {
-      const checked = await checkedPortraitUpload(req, res, map, portrait.value.key);
-      if (checked.reply) return checked.reply;
-      picture = checked.picture;
-      Object.assign(data, { portraitPictureId: picture.mediaId, portraitPhotoId: null, ...crop });
-    } else {
-      const photo = await findPortraitCandidate(map.id, portrait.value.photoId);
-      if (!photo || photo.kind !== 'PHOTO' || photo.hidden) return badRequest(req, res, D, EVENT_MESSAGES.passportPhotoInvalid);
-      Object.assign(data, { portraitPhotoId: photo.id, portraitPictureId: null, ...crop });
-    }
+    const change = await portraitChange(req, res, map, body.photo, {
+      hasPortrait: async () => {
+        const has = await findTravellerPortrait(travellerId);
+        return Boolean(has?.portraitPhotoId || has?.portraitPictureId);
+      },
+      nothingToPlace: EVENT_MESSAGES.noPortraitToPlace,
+    });
+    if (change.reply) return change.reply;
+    Object.assign(data, change.data);
+    picture = change.picture;
   }
   if (body.signature !== undefined) {
     const signature = parseSignature(body.signature);

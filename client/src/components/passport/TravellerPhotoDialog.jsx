@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FaCameraRetro, FaImages, FaUpload } from 'react-icons/fa';
 // Api
-import { updateTravellerPassport } from '@/api/travelApi';
+import { updatePet, updateTravellerPassport } from '@/api/travelApi';
 // Hooks
 import usePhotoPage from '@/hooks/usePhotoPage';
 // Components
@@ -156,8 +156,10 @@ function PortraitAlbum({ mapId, onPick, onBack, onClose }) {
  * to their account's picture or initials). The album stays open, hidden, while a photo from it
  * is placed, so "Choose another photo" goes back to it. Saved for the map's editors; `onSaved`
  * gets the traveller as the passport shows them. Portalled, so it sits over the whole page.
+ * `forPet` (1 Jan 2027, pets on the passport): `traveller` is a pet, saved through its own
+ * route, and `onSaved` gets the pet as the passport shows it.
  */
-function TravellerPhotoDialog({ mapId, traveller, onSaved, onClose }) {
+function TravellerPhotoDialog({ mapId, traveller, onSaved, onClose, forPet = false }) {
   const fileId = useId();
   const fileRef = useRef(null);
   // The photo it has, uploaded or the map's (an account's picture has no crop to change)
@@ -199,8 +201,8 @@ function TravellerPhotoDialog({ mapId, traveller, onSaved, onClose }) {
     setBusy(true);
     setError('');
     try {
-      const { traveller: saved } = await updateTravellerPassport(mapId, traveller.id, { photo });
-      onSaved(saved);
+      const reply = forPet ? await updatePet(mapId, traveller.id, { photo }) : await updateTravellerPassport(mapId, traveller.id, { photo });
+      onSaved(forPet ? reply.pet : reply.traveller);
       onClose();
     } catch (err) {
       setError(err?.friendlyMessage || 'The photo couldn’t be saved.');
@@ -214,7 +216,7 @@ function TravellerPhotoDialog({ mapId, traveller, onSaved, onClose }) {
     setError('');
     let key;
     try {
-      key = await uploadPortrait(mapId, traveller.id, chosen);
+      key = await uploadPortrait(mapId, traveller.id, chosen, { pet: forPet });
     } catch (err) {
       setError(err?.friendlyMessage || 'The photo couldn’t be uploaded. Please try again.');
       setBusy(false);

@@ -163,6 +163,12 @@ export const EVENT_MESSAGES = {
   portraitPictureTooLarge: `That photo is too big. Please choose a smaller one.`,
   portraitPictureExpired: `That upload took too long. Please choose the photo again.`,
   noPortraitToPlace: `This traveller has no passport photo to move. Choose one first.`,
+  // Pets on the passport (1 Jan 2027; docs/API.md "Passport")
+  petNotFound: `That pet isn't on this map.`,
+  petsFull: `A passport has room for up to 5 pets.`,
+  invalidPetAnimal: `Choose what animal it is.`,
+  invalidPetBreed: `Give its breed in words, or leave it empty.`,
+  petNoPortraitToPlace: `This pet has no passport photo to move. Choose one first.`,
   signatureInvalid: `That signature couldn't be saved. Please draw it again.`,
   lastTraveller: `A map needs at least one traveller.`,
   travellerIsCoOwner: `This traveller is a co-owner, or invited as one. Take that away in Share first.`,

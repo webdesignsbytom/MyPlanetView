@@ -362,6 +362,9 @@ model Country {
   favouriteTravellers Traveller[] @relation("TravellerFavouriteCountry")
   nationalTravellers  Traveller[] @relation("TravellerNationality")
   homeTravellers      Traveller[] @relation("TravellerHomeCountry")
+  // Pets on the passport born or living here (docs/API.md "Passport")
+  birthPets           MapPet[]    @relation("MapPetBirthCountry")
+  homePets            MapPet[]    @relation("MapPetHomeCountry")
   // Strings tied between places on maps (docs/API.md "Strings")
   stringsFrom MapString[] @relation("MapStringFrom")
   stringsTo   MapString[] @relation("MapStringTo")
@@ -530,6 +533,8 @@ model TravelMap {
   scrapbookDesign   String?
 
   travellers Traveller[]
+  // Its pets, on the passport only (docs/API.md "Passport")
+  pets       MapPet[]
   members    MapMember[]
   visits     CountryVisit[]
   trips      Trip[]
@@ -702,6 +707,61 @@ model Traveller {
   @@index([userId])
   @@index([portraitPhotoId])
   @@map("traveller")
+}
+
+// What a pet on the passport is (utils/pets.js PET_ANIMALS, copied by the client)
+enum PetAnimal {
+  DOG
+  CAT
+  RABBIT
+  GUINEA_PIG
+  HAMSTER
+  FERRET
+  BIRD
+  HORSE
+  TORTOISE
+  OTHER
+}
+
+// A pet on the map's passport (1 Jan 2027, the user's wish: "Add a pet to the passport";
+// docs/API.md "Passport"): a page of its own in the book, after the travellers' pages, and
+// nowhere else (the user's decision, "passport only": never on trips, moments, invites or the
+// statistics, and its birthplace marks no visit). Up to PETS_PER_MAP (5) a map, on every plan
+// (the user's decision; utils/pets.js), counted with the map row locked. Its page shows its
+// photo, name, what animal it is and its breed, its date of birth (the map's editors only, as a
+// traveller's), where it was born and its home, and a paw print the site draws where people sign.
+// Its passport photo works as a traveller's: one of the map's photos, or a picture uploaded for
+// it alone (private bucket, resource "portrait", never in the album), with its crop: CHECK
+// map_pet_portrait, map_pet_portrait_picture. CHECK map_pet_birth_date: from 1900; not in the
+// future is checked in code
+model MapPet {
+  id     String    @id @default(uuid())
+  mapId  String
+  map    TravelMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  name   String
+  animal PetAnimal
+  breed  String?
+
+  birthDate        DateTime? @db.Date
+  birthCountryCode String?   @db.Char(2)
+  birthCountry     Country?  @relation("MapPetBirthCountry", fields: [birthCountryCode], references: [code], onDelete: SetNull)
+  homeCountryCode  String?   @db.Char(2)
+  homeCountry      Country?  @relation("MapPetHomeCountry", fields: [homeCountryCode], references: [code], onDelete: SetNull)
+
+  portraitPhotoId   String?
+  portraitPhoto     Photo?     @relation("MapPetPortrait", fields: [portraitPhotoId], references: [id], onDelete: SetNull)
+  portraitPictureId String?    @unique
+  portraitPicture   MediaItem? @relation("MapPetPortraitPicture", fields: [portraitPictureId], references: [id], onDelete: SetNull)
+  portraitFocusX    Float?
+  portraitFocusY    Float?
+  portraitZoom      Float?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([mapId, createdAt])
+  @@index([portraitPhotoId])
+  @@map("map_pet")
 }
 
 // People added to a map (the owner is not a row here)
@@ -1022,6 +1082,8 @@ model Photo {
   stampCovers  LandmarkCover[]
   // Travellers whose passport photo it is (docs/API.md "Passport")
   portraitOf   Traveller[]       @relation("TravellerPortrait")
+  // Pets whose passport photo it is (docs/API.md "Passport")
+  petPortraitOf MapPet[]         @relation("MapPetPortrait")
   // Friends challenges it's the proof for (docs/API.md "Friends challenges")
   challengeProofs FriendChallengeProof[]
 
@@ -1522,6 +1584,8 @@ model MediaItem {
   usedAsShopPrintFile      ShopOrder?
   // A traveller's passport photo, uploaded for it (docs/API.md "Passport")
   usedAsPortrait           Traveller? @relation("TravellerPortraitPicture")
+  // A pet's passport photo, uploaded for it (docs/API.md "Passport")
+  usedAsPetPortrait        MapPet?    @relation("MapPetPortraitPicture")
 
   createdAt DateTime @default(now())
 

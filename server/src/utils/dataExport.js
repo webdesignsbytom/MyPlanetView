@@ -329,6 +329,27 @@ export function exportMapView(rows, { userId }) {
       signature: t.signature ?? null,
       addedAt: iso(t.createdAt),
     })),
+    // Its pets on the passport (1 Jan 2027), as the travellers are
+    pets: (rows.pets ?? []).map((p) => ({
+      id: p.id,
+      name: p.name,
+      animal: p.animal,
+      breed: p.breed ?? null,
+      birthDate: toDateOnly(p.birthDate),
+      birthCountryCode: p.birthCountryCode ?? null,
+      homeCountryCode: p.homeCountryCode ?? null,
+      passportPhoto:
+        p.portraitPhotoId || p.portraitPictureId
+          ? {
+              photoId: p.portraitPhotoId ?? null,
+              uploaded: Boolean(p.portraitPictureId),
+              focusX: p.portraitFocusX ?? null,
+              focusY: p.portraitFocusY ?? null,
+              zoom: p.portraitZoom ?? null,
+            }
+          : null,
+      addedAt: iso(p.createdAt),
+    })),
     countries: rows.visits.map((v) => ({
       countryCode: v.countryCode,
       status: v.status,

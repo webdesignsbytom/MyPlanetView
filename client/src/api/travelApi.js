@@ -297,6 +297,15 @@ export const updateTravellerPassport = (mapId, travellerId, body) =>
 // then saved with updateTravellerPassport's `photo: { key, focusX, focusY, zoom }`
 export const presignTravellerPortrait = (mapId, travellerId, body) =>
   data(client.post(`${MAPS_API}/${enc(mapId)}/travellers/${enc(travellerId)}/passport/photo/presign`, body));
+// Pets on the passport (1 Jan 2027; docs/API.md "Passport"): { name, animal, breed?, birthDate?,
+// birthCountryCode?, homeCountryCode? } -> { pet }, as the passport shows it
+export const createPet = (mapId, body) => data(client.post(`${MAPS_API}/${enc(mapId)}/pets`, body));
+// Any of those, or `photo` as a traveller's passport photo -> { pet }
+export const updatePet = (mapId, petId, body) => data(client.patch(`${MAPS_API}/${enc(mapId)}/pets/${enc(petId)}`, body));
+export const deletePet = (mapId, petId) => data(client.delete(`${MAPS_API}/${enc(mapId)}/pets/${enc(petId)}`));
+// A passport photo uploaded for the pet alone: { contentType, bytes } -> { key, upload }; then saved
+// with updatePet's `photo: { key, focusX, focusY, zoom }`
+export const presignPetPhoto = (mapId, petId, body) => data(client.post(`${MAPS_API}/${enc(mapId)}/pets/${enc(petId)}/photo/presign`, body));
 // A stamp's photo isn't chosen in the passport any more (24 Nov 2026, the user's wish): the
 // server's PUT|DELETE …/passport/stamps/:landmarkId/photo stay, unused by the site
 // -> { badges, newlyEarned } (the owner and editors award as they load)

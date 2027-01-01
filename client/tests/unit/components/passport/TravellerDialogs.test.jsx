@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import TravellerPhotoDialog from '@/components/passport/TravellerPhotoDialog';
 import TravellerSignatureDialog from '@/components/passport/TravellerSignatureDialog';
-import { updateTravellerPassport } from '@/api/travelApi';
+import { updatePet, updateTravellerPassport } from '@/api/travelApi';
 import usePhotoPage from '@/hooks/usePhotoPage';
 import { preparePortrait, uploadPortrait } from '@/utils/passport/uploadPortrait';
 
-vi.mock('@/api/travelApi', () => ({ updateTravellerPassport: vi.fn() }));
+vi.mock('@/api/travelApi', () => ({ updatePet: vi.fn(), updateTravellerPassport: vi.fn() }));
 vi.mock('@/hooks/usePhotoPage', () => ({ default: vi.fn() }));
 // The browser's drawing and the bucket aren't in jsdom: the upload's own test is uploadPortrait.test.js
 vi.mock('@/utils/passport/uploadPortrait', () => ({
@@ -198,7 +198,7 @@ describe('TravellerPhotoDialog', () => {
       fireEvent.change(screen.getByLabelText('Zoom'), { target: { value: '1.5' } });
       fireEvent.click(button('Save the photo'));
       await waitFor(() => expect(onSaved).toHaveBeenCalledWith(SAVED));
-      expect(uploadPortrait).toHaveBeenCalledWith('map-1', 'trav-test', expect.objectContaining({ kind: 'file', contentType: 'image/webp' }));
+      expect(uploadPortrait).toHaveBeenCalledWith('map-1', 'trav-test', expect.objectContaining({ kind: 'file', contentType: 'image/webp' }), { pet: false });
       expect(updateTravellerPassport).toHaveBeenCalledWith('map-1', 'trav-test', {
         photo: { key: 'myplanetview/portraits/map-1/face-abc.webp', focusX: 0.5, focusY: 0.5, zoom: 1.5 },
       });
@@ -232,6 +232,41 @@ describe('TravellerPhotoDialog', () => {
       fireEvent.click(button('Choose another photo'));
       expect(document.querySelector('[data-portrait-choose]')).toBeTruthy();
       await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:picked'));
+    });
+  });
+
+  // 1 Jan 2027, the user's wish: "Add a pet to the passport", its photo as a traveller's
+  describe('a pet’s photo (`forPet`)', () => {
+    const REX = { id: 'pet-rex', name: 'Rex', animal: 'DOG', photo: null };
+    const SAVED_REX = { ...REX, photo: { source: 'MAP', photoId: 'p-rome', url: '/rome-d.jpg', focusX: 0.5, focusY: 0.5, zoom: 1 } };
+    const openPet = () => {
+      const handlers = { onSaved: vi.fn(), onClose: vi.fn() };
+      render(<TravellerPhotoDialog forPet mapId='map-1' traveller={REX} {...handlers} />);
+      return handlers;
+    };
+    beforeEach(() => updatePet.mockResolvedValue({ pet: SAVED_REX }));
+
+    it('saves one of the map’s photos through the pet’s own route, handing back the pet', async () => {
+      const { onSaved, onClose } = openPet();
+      expect(document.querySelector('[role="dialog"]').textContent).toContain('Rex’s passport photo');
+      fireEvent.click(button('Pick from the album'));
+      fireEvent.click(screen.getByText('First morning in Rome').closest('button'));
+      fireEvent.click(button('Save the photo'));
+      await waitFor(() => expect(onSaved).toHaveBeenCalledWith(SAVED_REX));
+      expect(updatePet).toHaveBeenCalledWith('map-1', 'pet-rex', { photo: { photoId: 'p-rome', focusX: 0.5, focusY: 0.5, zoom: 1 } });
+      expect(updateTravellerPassport).not.toHaveBeenCalled();
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it('uploads one for the pet alone, then saves it on the pet', async () => {
+      const { onSaved } = openPet();
+      fireEvent.change(document.querySelector('[data-portrait-file]'), { target: { files: [new File(['x'], 'rex.jpg', { type: 'image/jpeg' })] } });
+      await waitFor(() => expect(document.querySelector('[data-portrait-cropper]')).toBeTruthy());
+      fireEvent.click(button('Save the photo'));
+      await waitFor(() => expect(onSaved).toHaveBeenCalledWith(SAVED_REX));
+      expect(uploadPortrait).toHaveBeenCalledWith('map-1', 'pet-rex', expect.objectContaining({ kind: 'file' }), { pet: true });
+      expect(updatePet).toHaveBeenCalledWith('map-1', 'pet-rex', { photo: { key: 'myplanetview/portraits/map-1/face-abc.webp', focusX: 0.5, focusY: 0.5, zoom: 1 } });
+      expect(updateTravellerPassport).not.toHaveBeenCalled();
     });
   });
 });

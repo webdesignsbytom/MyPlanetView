@@ -99,7 +99,7 @@ const PLACE = { landmarkId: true, landmark: { select: { name: true } }, placeNam
 export async function findMapForExport(mapId) {
   const onMap = { mapId };
   const onMapsTrips = { trip: { mapId } };
-  const [map, travellers, visits, members, invites, trips, stops, tripTravellers, tripMembers, tripInvites, tripLinks, moments, momentTravellers, momentPhotos, goals, badges, stampPhotos, photoCount, subdivisionVisits, pins, pinVisits, pinVisitPhotos] =
+  const [map, travellers, visits, members, invites, trips, stops, tripTravellers, tripMembers, tripInvites, tripLinks, moments, momentTravellers, momentPhotos, goals, badges, stampPhotos, photoCount, subdivisionVisits, pins, pinVisits, pinVisitPhotos, pets] =
     await Promise.all([
       prisma.travelMap.findUnique({
         where: { id: mapId },
@@ -231,8 +231,28 @@ export async function findMapForExport(mapId) {
         orderBy: { createdAt: 'asc' },
       }),
       prisma.mapPinVisitPhoto.findMany({ where: { visit: { pin: onMap } }, select: { visitId: true, photoId: true, position: true }, orderBy: { position: 'asc' } }),
+      // Its pets on the passport (1 Jan 2027)
+      prisma.mapPet.findMany({
+        where: onMap,
+        select: {
+          id: true,
+          name: true,
+          animal: true,
+          breed: true,
+          birthDate: true,
+          birthCountryCode: true,
+          homeCountryCode: true,
+          portraitPhotoId: true,
+          portraitPictureId: true,
+          portraitFocusX: true,
+          portraitFocusY: true,
+          portraitZoom: true,
+          createdAt: true,
+        },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      }),
     ]);
-  return { map, travellers, visits, members, invites, trips, stops, tripTravellers, tripMembers, tripInvites, tripLinks, moments, momentTravellers, momentPhotos, goals, badges, stampPhotos, photoCount, subdivisionVisits, pins, pinVisits, pinVisitPhotos };
+  return { map, travellers, visits, members, invites, trips, stops, tripTravellers, tripMembers, tripInvites, tripLinks, moments, momentTravellers, momentPhotos, goals, badges, stampPhotos, photoCount, subdivisionVisits, pins, pinVisits, pinVisitPhotos, pets };
 }
 
 const PHOTO_EXPORT_SELECT = {

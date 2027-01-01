@@ -13,12 +13,14 @@ vi.mock('@/api/travelApi', () => ({ getPassport: vi.fn(), updateMap: vi.fn() }))
 vi.mock('@/utils/map/mapListCache', () => ({ myMaps: { load: vi.fn() } }));
 // The book is PassportBook's own test's: a stand-in with its callback, saying what else it got
 vi.mock('@/components/passport/PassportBook', () => ({
-  default: ({ passport, onOpenPhoto, openAt, travellerEdit, ...rest }) => (
+  default: ({ passport, onOpenPhoto, openAt, travellerEdit, petEdit, ...rest }) => (
     <div
       data-book={passport.map.name}
       data-open-at={openAt ?? ''}
       data-props={Object.keys(rest).sort().join(',')}
       data-edit={travellerEdit ? (travellerEdit.locked ? 'locked' : 'on') : 'off'}
+      data-pet-edit={petEdit ? (petEdit.locked ? 'locked' : 'on') : 'off'}
+      data-pets={(passport.pets ?? []).map((p) => `${p.id}:${p.photo?.source ?? ''}`).join(',')}
       data-travellers={passport.travellers.map((t) => `${t.id}:${t.signature ?? ''}`).join(',')}
       data-traveller-names={passport.travellers.map((t) => `${t.id}:${[t.name, t.lastName].filter(Boolean).join(' ')}`).join(',')}
       data-cover={passport.map.passportColour ?? ''}
@@ -37,13 +39,18 @@ vi.mock('@/components/passport/PassportBook', () => ({
           </button>
         </>
       ) : null}
+      {petEdit && passport.pets?.length ? (
+        <button type='button' onClick={() => petEdit.onEditPhoto(passport.pets[0])}>
+          Edit a pet’s photo
+        </button>
+      ) : null}
     </div>
   ),
 }));
 // A traveller's photo and signature dialogs (their own tests): stand-ins that save
 vi.mock('@/components/passport/TravellerPhotoDialog', () => ({
-  default: ({ mapId, traveller, onSaved, onClose }) => (
-    <div role='dialog' data-photo-dialog={`${mapId}:${traveller.id}`}>
+  default: ({ mapId, traveller, onSaved, onClose, forPet = false }) => (
+    <div role='dialog' data-photo-dialog={`${mapId}:${traveller.id}`} data-for-pet={String(forPet)}>
       <button type='button' onClick={() => onSaved({ ...traveller, photo: { source: 'MAP' } })}>
         Save it
       </button>
@@ -84,6 +91,21 @@ vi.mock('@/components/passport/PassportDetailsCard', () => ({
       <button type='button' onClick={() => onSaved([{ id: 'trav-1', birthCountryCode: 'IE' }], { birthplaceChanged: true })}>
         Save a birthplace
       </button>
+    </div>
+  ),
+}));
+// The pets card under the book (tested on its own): where it shows, and what its saves do
+vi.mock('@/components/passport/PassportPetsCard', () => ({
+  default: ({ mapId, pets, locked, onChanged, onEditPhoto }) => (
+    <div data-pets-card={`${mapId}:${pets.map((p) => p.id).join(',')}`} data-locked={String(locked)}>
+      <button type='button' onClick={() => onChanged([...pets, { id: 'pet-new', name: 'Biscuit', animal: 'DOG', photo: null }])}>
+        Add Biscuit
+      </button>
+      {pets.length ? (
+        <button type='button' onClick={() => onEditPhoto(pets[0])}>
+          Card pet photo
+        </button>
+      ) : null}
     </div>
   ),
 }));
@@ -493,6 +515,75 @@ describe('PassportPage', () => {
       fireEvent.click(screen.getByText('Save a birthplace'));
       await waitFor(() => expect(getPassport).toHaveBeenCalledTimes(2));
       expect(getPassport).toHaveBeenLastCalledWith({ mapId: 'map-1' });
+    });
+  });
+
+  // 1 Jan 2027, the user's wish: "Add a pet to the passport"
+  describe('pets', () => {
+    const REX = { id: 'pet-rex', name: 'Rex', animal: 'DOG', photo: null };
+    const editable = (over = {}) =>
+      passport({ map: { id: 'map-1', name: 'Our map', groupType: 'COUPLE', canEdit: true }, travellers: [{ id: 'trav-1', name: 'Charlie' }], pets: [REX], ...over });
+    const card = () => document.querySelector('[data-pets-card]');
+
+    it('are under the travellers’ details for the map’s editors, locked for an unverified address', async () => {
+      getPassport.mockResolvedValue({ passport: editable() });
+      const { unmount } = openOwn();
+      await waitFor(() => expect(card()).toBeTruthy());
+      expect(card().getAttribute('data-pets-card')).toBe('map-1:pet-rex');
+      expect(card().getAttribute('data-locked')).toBe('false');
+      expect(book().getAttribute('data-pet-edit')).toBe('on');
+      expect(document.querySelector('[data-details-card]').compareDocumentPosition(card()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      unmount();
+      renderPage(<PassportPage />, { path: MAP_PASSPORT_PAGE_URL, at: '/maps/map-1/passport', auth: signedIn({ emailVerified: false }) });
+      await waitFor(() => expect(card()?.getAttribute('data-locked')).toBe('true'));
+      expect(book().getAttribute('data-pet-edit')).toBe('locked');
+    });
+
+    it('go into the book at once when the card saves them', async () => {
+      getPassport.mockResolvedValue({ passport: editable() });
+      openOwn();
+      await waitFor(() => expect(card()).toBeTruthy());
+      fireEvent.click(screen.getByText('Add Biscuit'));
+      await waitFor(() => expect(book().getAttribute('data-pets')).toBe('pet-rex:,pet-new:'));
+      expect(card().getAttribute('data-pets-card')).toBe('map-1:pet-rex,pet-new');
+      expect(getPassport).toHaveBeenCalledTimes(1);
+    });
+
+    it('have their photo in the travellers’ photo dialog, from the book or the card, saved into the book', async () => {
+      getPassport.mockResolvedValue({ passport: editable() });
+      openOwn();
+      await waitFor(() => expect(card()).toBeTruthy());
+      fireEvent.click(screen.getByText('Edit a pet’s photo'));
+      const dialog = await waitFor(() => {
+        const found = document.querySelector('[data-photo-dialog="map-1:pet-rex"]');
+        expect(found).toBeTruthy();
+        return found;
+      });
+      expect(dialog.getAttribute('data-for-pet')).toBe('true');
+      fireEvent.click(screen.getByText('Save it'));
+      await waitFor(() => expect(book().getAttribute('data-pets')).toBe('pet-rex:MAP'));
+      fireEvent.click(screen.getByText('Close it'));
+      fireEvent.click(screen.getByText('Card pet photo'));
+      expect(document.querySelector('[data-photo-dialog="map-1:pet-rex"]').getAttribute('data-for-pet')).toBe('true');
+      // A traveller's is still a traveller's
+      fireEvent.click(screen.getByText('Close it'));
+      fireEvent.click(screen.getByText('Edit a photo'));
+      expect(document.querySelector('[data-photo-dialog="map-1:trav-1"]').getAttribute('data-for-pet')).toBe('false');
+    });
+
+    it('show in the book for anyone, but are changed by nobody through a share link or who only views', async () => {
+      getPassport.mockResolvedValue({ passport: editable() });
+      const { unmount } = openShared();
+      await waitFor(() => expect(book()).toBeTruthy());
+      expect(book().getAttribute('data-pets')).toBe('pet-rex:');
+      expect(book().getAttribute('data-pet-edit')).toBe('off');
+      expect(card()).toBeNull();
+      unmount();
+      getPassport.mockResolvedValue({ passport: { ...editable(), map: { ...editable().map, canEdit: false } } });
+      openOwn();
+      await waitFor(() => expect(book()).toBeTruthy());
+      expect(book().getAttribute('data-pet-edit')).toBe('off');
+      expect(card()).toBeNull();
     });
   });
 

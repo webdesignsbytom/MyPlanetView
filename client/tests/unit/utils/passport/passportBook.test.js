@@ -153,6 +153,22 @@ describe('bookLeaves', () => {
     ]);
     expect(bookLeaves(passport, { perLeaf: 1 }).filter((leaf) => leaf.kind === 'travellers').map((leaf) => leaf.label)).toEqual(['Mum', 'Dad', 'Lily']);
   });
+
+  // 1 Jan 2027, the user's wish: "Add a pet to the passport"
+  it('puts the pets’ pages after the travellers’, before the visas, as many a leaf as the travellers', () => {
+    const REX = { id: 'rex', name: 'Rex' };
+    const TIBBS = { id: 'tibbs', name: 'Tibbs' };
+    const BUN = { id: 'bun', name: 'Bun' };
+    const passport = { pages: [{ countryCode: 'FR' }], travellers: [MUM], pets: [REX, TIBBS, BUN] };
+    expect(bookLeaves(passport).map((leaf) => leaf.key)).toEqual(['cover', 'travellers-m', 'pets-rex', 'pets-bun', 'visa-FR', 'totals']);
+    expect(bookLeaves(passport).filter((leaf) => leaf.kind === 'pets')).toEqual([
+      { key: 'pets-rex', kind: 'pets', label: 'Rex and Tibbs', pets: [REX, TIBBS] },
+      { key: 'pets-bun', kind: 'pets', label: 'Bun', pets: [BUN] },
+    ]);
+    expect(bookLeaves(passport, { perLeaf: 1 }).filter((leaf) => leaf.kind === 'pets').map((leaf) => leaf.label)).toEqual(['Rex', 'Tibbs', 'Bun']);
+    // No pets, no page
+    expect(bookLeaves({ ...passport, pets: [] }).some((leaf) => leaf.kind === 'pets')).toBe(false);
+  });
 });
 
 describe('visaLeafIndex', () => {

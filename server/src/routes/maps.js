@@ -53,6 +53,7 @@ import {
   updateTravellerPassportHandler,
   presignTravellerPortraitHandler,
 } from '../controllers/passport.js';
+import { createPetHandler, deletePetHandler, presignPetPhotoHandler, updatePetHandler } from '../controllers/pets.js';
 import { sharingHandlers } from '../controllers/sharing.js';
 import {
   createCopyHandler,
@@ -241,6 +242,12 @@ router.delete('/:mapId/passport/stamps/:landmarkId/photo', verified, clearStampP
 router.patch('/:mapId/travellers/:travellerId/passport', verified, updateTravellerPassportHandler);
 // One uploaded for it alone (11 Dec 2026): presigned, then saved with the PATCH above
 router.post('/:mapId/travellers/:travellerId/passport/photo/presign', verified, presignTravellerPortraitHandler);
+// Pets on the passport (1 Jan 2027; docs/API.md "Passport"): editors, verified. Its passport
+// photo is saved with the PATCH, one uploaded for it presigned first
+router.post('/:mapId/pets', verified, createPetHandler);
+router.patch('/:mapId/pets/:petId', verified, updatePetHandler);
+router.delete('/:mapId/pets/:petId', verified, deletePetHandler);
+router.post('/:mapId/pets/:petId/photo/presign', verified, presignPetPhotoHandler);
 router.get('/:mapId/badges', getBadgesHandler);
 // What earned a badge (27 Nov 2026): never awards
 router.get('/:mapId/badges/:badgeKey', getBadgeStoryHandler);

@@ -1,5 +1,5 @@
 // The passport (docs/API.md, "Passport"): a cover, a page for each traveller (the owner and
-// co-owners first: passportTravellerOrder), a page per country in the order they were first
+// co-owners first: passportTravellerOrder), then each pet's (1 Jan 2027), a page per country in the order they were first
 // visited, each with its landmark stamps and the landmarks still to stamp, and the totals. One
 // passport per map, everyone on it in the one book (29 Nov 2026, the user's decision: "you dont
 // get individual passports for everyone in the family map, they all share one"; each traveller's
@@ -20,6 +20,7 @@ import {
   findTravellerTrips,
   findVisitsForPassport,
 } from '../../domain/passport.js';
+import { findPassportPets } from '../../domain/pets.js';
 import { loadMapFacts } from './achievements.js';
 import { landmarkPlace, placeOnMap } from '../../utils/ukNations.js';
 import { loadMapPlan } from './plans.js';
@@ -92,6 +93,27 @@ export async function passportTravellerView(row, { editor, since = null }) {
   };
 }
 
+/**
+ * A pet as its passport page shows it (1 Jan 2027, the user's wish: "Add a pet to the passport";
+ * docs/API.md "Passport"): its photo (portraitOf: uploaded for it or one of the map's, else
+ * null, its initials), name, what animal it is and its breed, where it was born and its home,
+ * the date of birth for editors only (as a traveller's), and the day it was added to the map
+ * (the "date of issue"). The paw print where people sign is the site's own drawing.
+ */
+export async function passportPetView(row, { editor }) {
+  return {
+    id: row.id,
+    name: row.name,
+    animal: row.animal,
+    breed: row.breed ?? null,
+    birthCountryCode: row.birthCountryCode ?? null,
+    homeCountryCode: row.homeCountryCode ?? null,
+    ...(editor ? { birthDate: toDateOnly(row.birthDate) } : {}),
+    issuedOn: toDateOnly(row.createdAt),
+    photo: await portraitOf(row, editor),
+  };
+}
+
 /** Each traveller's first trip that isn't still planned: Map travellerId -> Date. */
 export async function travellingSinceByTraveller(mapId) {
   const byTraveller = new Map();
@@ -109,9 +131,10 @@ export async function travellingSinceByTraveller(mapId) {
  */
 export async function buildPassport(mapId, role) {
   const editor = canEdit(role);
-  const [map, travellers, coOwnerIds, visits, covers, mapPlan, since, facts, completedTrips, positions, flights] = await Promise.all([
+  const [map, travellers, pets, coOwnerIds, visits, covers, mapPlan, since, facts, completedTrips, positions, flights] = await Promise.all([
     findPassportMap(mapId),
     findPassportTravellers(mapId),
+    findPassportPets(mapId),
     findCoOwnerUserIds(mapId),
     findVisitsForPassport(mapId),
     findLandmarkCovers(mapId),
@@ -238,6 +261,8 @@ export async function buildPassport(mapId, role) {
     travellers: await Promise.all(
       passportTravellerOrder(travellers, [map.ownerId, ...coOwnerIds]).map((row) => passportTravellerView(row, { editor, since: since.get(row.id) ?? null })),
     ),
+    // Each pet's page after them (1 Jan 2027, the user's wish), in the order they were added
+    pets: await Promise.all(pets.map((row) => passportPetView(row, { editor }))),
     pages,
     totals: {
       countries: countries.length,

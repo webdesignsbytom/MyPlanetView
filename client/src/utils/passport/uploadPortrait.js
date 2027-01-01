@@ -4,7 +4,7 @@
 // leaves its location and camera details behind; it's sent only once it's placed and saved, so
 // a photo looked at and put back is never uploaded. Never one of the map's photos: it's not in
 // the album, a gallery or a slideshow.
-import { presignTravellerPortrait } from '@/api/travelApi';
+import { presignPetPhoto, presignTravellerPortrait } from '@/api/travelApi';
 import { decode, encode } from '@/utils/photos/makePhotoCopies';
 import { putFile } from '@/utils/photos/putFile';
 import { PORTRAIT_PICTURE_MAX_BYTES } from './travellerDetails';
@@ -44,10 +44,14 @@ export async function preparePortrait(file) {
   return { blob: picture.blob, contentType: picture.contentType, url: URL.createObjectURL(picture.blob) };
 }
 
-/** Send a prepared picture straight to the bucket. -> its key, for the passport's save */
-export async function uploadPortrait(mapId, travellerId, { blob, contentType }) {
+/**
+ * Send a prepared picture straight to the bucket, a traveller's, or with `pet` a pet's (1 Jan
+ * 2027: `id` is the pet's). -> its key, for the passport's save
+ */
+export async function uploadPortrait(mapId, id, { blob, contentType }, { pet = false } = {}) {
   const bytes = blob.size;
-  const { key, upload } = await presignTravellerPortrait(mapId, travellerId, { contentType, bytes });
+  const presign = pet ? presignPetPhoto : presignTravellerPortrait;
+  const { key, upload } = await presign(mapId, id, { contentType, bytes });
   await putFile(upload.url, blob, contentType, undefined, bytes);
   return key;
 }
