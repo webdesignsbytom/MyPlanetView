@@ -1,6 +1,6 @@
 // The tester (prisma/seed/users.js): a blank, verified Economy account for the browser test run
 // (docs/launch/LOCAL-BROWSER-TESTS.md). Nothing else in the seed may name it, so it starts with
-// no map, no plan record, no challenges and no shares, and its first sign-in is the welcome steps.
+// only the empty "My map" every new account gets: no plan record, no challenges and no shares.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

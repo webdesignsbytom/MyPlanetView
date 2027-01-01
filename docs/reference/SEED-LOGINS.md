@@ -14,7 +14,7 @@ Every seeded account's password is `12345678`. Local database only (`server/pris
 | `business@gmail.com` | `12345678` | Bea Hughes | User | Business, monthly |
 | `firstclass@gmail.com` | `12345678` | Fran Okafor | User | First Class, yearly |
 | `economy@gmail.com` | `12345678` | Ella Brooks | User (a full Economy map: 15 countries of 30 photos each, trips, One Shots, bucket list, challenges) | Economy |
-| `tester@gmail.com` | `12345678` | Riley Morgan | User (blank: no map, so the first sign-in is the welcome steps; for the browser test run, `docs/launch/LOCAL-BROWSER-TESTS.md`) | Economy |
+| `tester@gmail.com` | `12345678` | Riley Morgan | User (blank: only the empty "My map" every new account gets; for the browser test run, `docs/launch/LOCAL-BROWSER-TESTS.md`) | Economy |
 
 The admin pages are at `/admin`; the developer account also sees `/admin/events`.
 

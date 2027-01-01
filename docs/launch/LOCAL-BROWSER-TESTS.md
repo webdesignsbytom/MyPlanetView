@@ -30,22 +30,18 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
 1. **Add the test account to the local seed.** Done 1 Jan 2027, waiting for your reseed.
    - `tester@gmail.com`, password `12345678`, "Riley Morgan", role USER, on Economy, verified like the others.
    - It's last in `seedAccounts` (`server/prisma/seed/users.js`), so the lookups by role and plan still find Sam, Alex and the others.
-   - No other seed file names it, so it has no map and the first sign-in starts at the welcome steps. `server/tests/seedTester.test.js` checks all this.
+   - No other seed file names it, so all it has is the empty solo "My map" every new account gets. Signing in opens that map with the tips. `server/tests/seedTester.test.js` checks all this.
    - It's in `docs/reference/seed-logins.md`.
-2. **Sign up as a stranger (email link).**
-   - Use the real `/sign-up` form with a new address: check the password rules and their messages.
-   - While unverified: every write is refused with the "verify your email" message, and the resend link works.
-   - Verify with the link from the server's terminal, then arrive at the welcome steps.
-   - This account is kept for job 38.
+2. **Dropped** (the user, 1 Jan 2027): no sign-ups through the form. The run uses the seeded, verified tester only.
 3. **Sign-in and passwords (email link).**
    - A wrong password and an unknown email: the messages are clear and give nothing away.
-   - "Forgot password": the email link resets it, and the old password stops working.
+   - "Forgot password": the email link resets it, and the old password stops working. The new password goes in "The run so far" (the rules don't allow `12345678` back), until the next reseed.
    - Signing out and back in.
    - Several wrong tries: the rate-limit message reads well.
-4. **Welcome steps as the tester.**
-   - Go through `/welcome`: solo, couple and family, and the travellers.
+4. **Welcome steps as the tester.** The welcome steps only follow the sign-up form, so open `/welcome/plan` and `/welcome` by their addresses.
    - On `/welcome/plan`, choose Economy.
-   - Arrive at the map with the welcome dialog and the map tips.
+   - On `/welcome`, try solo, couple and family, and the travellers. Set it up as a couple, so job 18 has two travellers.
+   - Arrive at the map.
    - Reload halfway through: it picks up where it was.
 
 ### B. The map
@@ -134,7 +130,7 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
     - The QR code shows.
     - Setting it up needs a code from a phone, so the rest is yours or is skipped.
 30. **Sessions:** sign out the other sessions, and that tab is signed out.
-31. **Invite a friend:** the invite code and its link. Signing up from it gives the free month.
+31. **Invite a friend:** the invite code and its link. The link opens sign-up with the code filled in (not submitted).
 32. **The rest of the page:**
     - the gifts, postcards and import sections
     - "Download my data": the file holds the maps and photo links
@@ -148,7 +144,7 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
     - An extra map.
     - The features locked on Economy show the upgrade prompt first, then unlock.
 34. **Gifts and the shop.**
-    - Buy a gift on `/gifts` and redeem it with `/gift/<code>` on the job 2 account (also Economy), so no seeded account changes plan.
+    - Buy a gift on `/gifts`, and check that `/gift/<code>` shows it. It's redeemed in job 45, on the tester once it's on First Class.
     - `/shop`, a product page, and `/shop/orders`.
     - The order itself only if you say so, because it reaches Printful as a draft.
 
@@ -162,7 +158,7 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
     - a month page
     - the "page not found" page
     - Check each page's title, one heading, no console errors, and no analytics before the cookie choice.
-36. **The demo map:** Hannah's shared map (`/shared/PZ5X-2VJZ-F2Q4`) and her passport, signed out. Sign up from its invite banner.
+36. **The demo map:** Hannah's shared map (`/shared/PZ5X-2VJZ-F2Q4`) and her passport, signed out. Its invite banner opens sign-up with her code filled in (not submitted).
 
 ### G. Admin
 
@@ -173,7 +169,10 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
 
 ### H. Last checks
 
-38. **Deleting an account:** delete the job 2 account from the account page. Its maps and photos are gone, and it can no longer sign in.
+38. **Deleting an account:** done last of all, after job 45, on the tester from the account page.
+    - The running First Class subscription is cancelled in Stripe.
+    - Its maps and photos are gone, and it can no longer sign in.
+    - A reseed brings the tester back.
 39. **Trying to break things:**
     - Double-click the save buttons: nothing is saved twice.
     - Long text and emoji in every box.
@@ -203,9 +202,26 @@ This is separate from `LAUNCH-CHECKLIST.md` section 5, which the user runs on th
 45. **The other side sees it too.** A map's plan comes from its owner, so on the tester's map:
     - Sam (editor) can upload a video
     - Ella (viewer) sees no advert cards
+    - Redeem job 34's gift on the tester, which already pays for First Class: what the site says and does. Then job 38.
 
 46. **Write up.** Sort the findings into broken, wrong and looks off, and list the jobs that were skipped and why.
 
+## The run so far
+
+- **Started 1 Jan 2027**, in Chrome at 1568 × 744 (the window wouldn't go smaller).
+- **Made by mistake:** `newcomer@gmail.com` (password `Voyage#2027x`), through the sign-up form before the user said the run uses the seeded tester only. It's unverified and isn't used again; the next reseed removes it.
+- **Checked on it and fine:**
+  - The sign-up form's messages.
+  - The unverified notices on the map and in the country panel.
+  - "Send the link again".
+  - Escape closes the map tips.
+
 ## Findings
 
-(None yet.)
+1. **Broken: the home page froze the browser tab.**
+   - Steps: signed in as the unverified `newcomer` account, on `/map` right after setting up its map, go to `http://localhost:5173/` in the same tab.
+   - Expected: the home page.
+   - What happened: the tab's title changed to the home page's and React started (at 19:10:35 in its console), then the page stopped responding. Chrome couldn't close the tab. A second tab opened on `/about` froze too, as tabs on the same site share one process.
+   - There were no console errors. Not yet known whether it happens signed out, or with a verified account.
+2. **Looks off (small): one message for two password mistakes.** With matching but weak passwords, or a confirmation that doesn't match, the sign-up form says "Passwords do not match or fail requirements". It could say which of the two it is.
+3. **To check in a build: requests made twice.** The map asked for `GET /api/maps` and `GET /api/maps/<id>` twice each on load. This may just be React's development mode, which runs effects twice.

@@ -124,7 +124,7 @@ Version 1 is "Print or download" and a print partner's link. The site's own orde
 
 ### The passport
 
-A page per traveller, then a page per country in the order first visited, with its entry stamp and landmark stamps. A landmark is stamped by a confirmed photo or a "been here" tick. The landmarks are every UNESCO World Heritage Site plus well-known sights, each with a Commons photo and Wikipedia's words on its card. The cover follows the plan, its leather colour chosen per map. The bearer's request fills an empty right-hand page (17 Dec 2026). **The Wonders page** (`/wonders`, 15 Dec 2026): each landmark seen as a scrapbook page.
+A page per traveller, then a page per country in the order first visited, with its entry stamp and landmark stamps. A landmark is stamped by a confirmed photo or a "been here" tick. The landmarks are every UNESCO World Heritage Site plus well-known sights, each with a Commons photo and Wikipedia's words on its card. The cover follows the plan, its leather colour chosen per map. The bearer's request fills an empty right-hand page (17 Dec 2026). **The Wonders page** (`/wonders`, 15 Dec 2026): each landmark seen as a scrapbook page. **Pets** (1 Jan 2027, the user's wish): up to 5 a map on every plan, each on a page after the travellers' with its photo and a paw print where people sign; on the passport only (docs/API.md "Passport").
 
 ### Moments
 

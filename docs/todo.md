@@ -1,6 +1,5 @@
 # To do
 
-1. Add a pet to the passport?
 2. Guess a visitor's currency from their country (by address), not their time zone.
 3. Build a link-in-bio address: `myplanetview.me/@name` for a map shared by link.
 6. Join the print shop to the map: the map's poster as a print, printed postcards, a photo ordered from the map. When you say.

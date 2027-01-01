@@ -23,7 +23,7 @@ export const seedAccounts = [
   { role: 'USER', email: 'economy@gmail.com', password: '12345678', name: 'Ella Brooks', plan: 'FREE' },
   // The tester (1 Jan 2027, the user's wish): a blank Economy account for the browser test run
   // (docs/launch/LOCAL-BROWSER-TESTS.md). Verified like the others, but no other seed file names
-  // it, so it has no map and its first sign-in starts at the welcome steps. Last, after the others.
+  // it, so all it has is the empty "My map" every new account gets. Last, after the others.
   { role: 'USER', email: 'tester@gmail.com', password: '12345678', name: 'Riley Morgan', plan: 'FREE' },
 ];
 
