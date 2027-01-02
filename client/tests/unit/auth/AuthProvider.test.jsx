@@ -10,6 +10,8 @@ import { presignAndUpload } from '@/utils/media/uploadViaMediaService';
 import { clearPanelCache } from '@/utils/data/panelCache';
 import { trackLogin } from '@/utils/analytics/siteActions';
 import { LEGAL_VERSION } from '@/utils/data/legalVersion';
+import { WELCOME_SHOWN_KEY } from '@/utils/map/welcome';
+import { QUICK_FILL_SHOWN_KEY } from '@/utils/map/quickFill';
 
 vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }));
 vi.mock('@/utils/media/uploadViaMediaService', () => ({ presignAndUpload: vi.fn() }));
@@ -344,6 +346,38 @@ describe('AuthProvider: logging out', () => {
     client.get.mockResolvedValueOnce(session({ ...sam, name: 'Sam again' }));
     await run(() => auth.refresh({ silent: true }));
     expect(clearPanelCache).toHaveBeenCalledTimes(1);
+  });
+
+  // 2 Jan 2027, the user's wish: every account's first visit to the map greets it
+  describe('the map’s welcome and "Where have you been?" this visit', () => {
+    const marked = () => [WELCOME_SHOWN_KEY, QUICK_FILL_SHOWN_KEY].map((key) => sessionStorage.getItem(key));
+    beforeEach(() => {
+      sessionStorage.clear();
+      sessionStorage.setItem(WELCOME_SHOWN_KEY, '1');
+      sessionStorage.setItem(QUICK_FILL_SHOWN_KEY, '1');
+    });
+    afterEach(() => sessionStorage.clear());
+
+    it('stay through the page load’s own sign-in and a read of the same account', async () => {
+      await signedIn();
+      client.get.mockResolvedValueOnce(session({ ...sam, name: 'Sam again' }));
+      await run(() => auth.refresh({ silent: true }));
+      expect(marked()).toEqual(['1', '1']);
+    });
+
+    it('are forgotten on signing out', async () => {
+      await signedIn();
+      client.post.mockResolvedValueOnce({});
+      await run(() => auth.logout());
+      expect(marked()).toEqual([null, null]);
+    });
+
+    it('are forgotten on signing into another account', async () => {
+      await signedIn();
+      client.get.mockResolvedValueOnce(session({ id: 'u2', email: 'alex@example.com', name: 'Alex', emailVerified: true }));
+      await run(() => auth.refresh({ silent: true }));
+      expect(marked()).toEqual([null, null]);
+    });
   });
 });
 

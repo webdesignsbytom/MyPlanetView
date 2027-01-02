@@ -5,7 +5,7 @@ Search and AI search for My Planet View (`myplanetview.me`, bought on 20 Decembe
 | Path | What it is |
 | --- | --- |
 | [`SEO-PLAYBOOK.md`](SEO-PLAYBOOK.md) | **The rules.** The twelve that matter most (section 1), how the engines behave (2), every rule with an ID (3), the checklists (4), traps (5), how to build each piece (6), the tools (7), the evidence (8) and the sources (9). A copy of DummyFullstack's, the main copy for Vite and React sites (the same as it on 20 December 2026) |
-| [`reports/`](reports/) | One dated report per review. The latest is [`reports/2026-12-19.md`](reports/2026-12-19.md): the whole site checked before launch, what's new in search, and what was fixed on the day |
+| [`reports/`](reports/) | One dated report per review. The latest is [`reports/2027-01-02.md`](reports/2027-01-02.md), launch day: the search set-up (sitemaps, IndexNow, Analytics) and the launch-day baseline (indexing, brand search, mobile Lighthouse) every later review is compared with. Before it, [`reports/2026-12-26.md`](reports/2026-12-26.md) and [`reports/2026-12-19.md`](reports/2026-12-19.md), the reviews before launch |
 
 ## Where the rules come from
 

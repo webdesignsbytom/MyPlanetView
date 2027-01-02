@@ -35,6 +35,7 @@ import { AuthContext } from './AuthContext';
 import { IS_LOGGED_IN_KEY, takeSessionRequest } from './bootSession';
 import { getStoredItem, removeStoredItem, setStoredItem } from '@/utils/functions/safeStorage';
 import { clearPanelCache } from '@/utils/data/panelCache';
+import { forgetFirstVisitDialogs } from '@/utils/map/welcome';
 import { trackLogin, trackSignUp } from '@/utils/analytics/siteActions';
 import { rememberedVisitSource } from '@/utils/account/visitSource';
 import { currencyOfCountry, pickCurrency, pickedCurrency, visitorCurrency } from '@/utils/plans/currency';
@@ -73,11 +74,15 @@ export function AuthProvider({ children }) {
   const appliedRead = useRef(0);
 
   // The panels' data belongs to whoever was signed in: another account, or none, starts with
-  // an empty panel cache (utils/data/panelCache.js), so it never sees the last one's
+  // an empty panel cache (utils/data/panelCache.js), so it never sees the last one's. So do the
+  // map's welcome and "Where have you been?" this visit: signing out, or into another account,
+  // forgets them, so the next account's first visit shows them (2 Jan 2027, the user's wish);
+  // not the page load's own sign-in (no one before), which would show them twice a visit.
   const lastUserId = useRef(undefined);
   useEffect(() => {
     const id = user?.id ?? null;
     if (lastUserId.current !== undefined && lastUserId.current !== id) clearPanelCache();
+    if (lastUserId.current && lastUserId.current !== id) forgetFirstVisitDialogs();
     lastUserId.current = id;
   }, [user?.id]);
 

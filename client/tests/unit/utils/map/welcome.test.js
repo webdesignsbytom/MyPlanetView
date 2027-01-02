@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { WELCOME_SHOWN_KEY, welcomeDue } from '@/utils/map/welcome';
+import { WELCOME_SHOWN_KEY, forgetFirstVisitDialogs, welcomeDue } from '@/utils/map/welcome';
 import { DEFAULT_MAP_SETTINGS } from '@/utils/map/mapSettings';
 
 // The map's welcome (19 Dec 2026, the user's wish): the first time a new person's map loads
@@ -28,5 +28,12 @@ describe('welcomeDue', () => {
 
   it('keeps it to once a visit under its own key', () => {
     expect(WELCOME_SHOWN_KEY).toBe('mpv:welcomeShown');
+  });
+});
+
+// 2 Jan 2027 (AuthProvider forgets them on signing out; tests/unit/auth/AuthProvider.test.jsx)
+describe('forgetFirstVisitDialogs', () => {
+  it('never throws where there’s no storage', () => {
+    expect(() => forgetFirstVisitDialogs()).not.toThrow();
   });
 });
