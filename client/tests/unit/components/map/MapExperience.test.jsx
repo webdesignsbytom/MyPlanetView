@@ -412,6 +412,25 @@ describe('MapExperience', () => {
       await waitFor(() => expect(panel('MapTipsDialog')).not.toBeNull());
     });
 
+    // 2 Jan 2027, the user's report: a new account was asked "Where have you been?" in place of
+    // the welcome, on this browser's copy of another account's settings
+    it('decides only once the account’s own settings are in, not on this browser’s copy', async () => {
+      const onChangeSetting = vi.fn();
+      const page = (settings, settingsLoaded) => (
+        <MapExperience map={MAP} trips={[]} role='OWNER' actions={actions()} currentUser={{ id: 'user-1', name: 'Charlie' }} settings={settings} settingsLoaded={settingsLoaded} onChangeSetting={onChangeSetting} />
+      );
+      const { q, panel, rerender } = open({ settings: { ...DEFAULT_MAP_SETTINGS, welcomeShown: true }, settingsLoaded: false, onChangeSetting });
+      await waitFor(() => expect(q('[data-map-loading]')).toBeNull());
+      expect(panel('WelcomeDialog')).toBeNull();
+      expect(panel('QuickFillDialog')).toBeNull();
+      expect(panel('MapTipsDialog')).toBeNull();
+      // The account's own: none saved, a new one's
+      rerender(withProviders(page(DEFAULT_MAP_SETTINGS, true), { route: '/maps/map-1' }));
+      await waitFor(() => expect(panel('WelcomeDialog')).not.toBeNull());
+      expect(onChangeSetting).toHaveBeenCalledWith('welcomeShown', true);
+      expect(panel('QuickFillDialog')).toBeNull();
+    });
+
     it('welcomes someone new on a map shared with them too, then the tips', async () => {
       const { panel, click } = open({ settings: DEFAULT_MAP_SETTINGS, role: 'VIEWER' });
       await waitFor(() => expect(panel('WelcomeDialog')).not.toBeNull());

@@ -303,7 +303,7 @@ function uiReducer(state, action) {
  * owner's name and invite code for someone signed out: docs/API.md "Where sign-ups come from").
  * `actions` comes from useTravelMap; `settings` from useMapSettings.
  */
-function MapExperience({ map, trips, role, actions = null, shareCode = null, invite = null, currentUser = null, settings, onChangeSetting }) {
+function MapExperience({ map, trips, role, actions = null, shareCode = null, invite = null, currentUser = null, settings, settingsLoaded = true, onChangeSetting }) {
   const navigate = useNavigate();
   const { showAntarctica } = settings;
   // The map reaches further down with Antarctica; the viewport re-fits when it's toggled
@@ -652,13 +652,15 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
   // `welcomeShown`, set as it opens) and once a visit, for anyone signed in off a share link whose
   // account is new to the map (utils/map/welcome.js), once the loading screen has lifted and the
   // cookie pop-up is answered (it would cover it on a phone). First of the first-load dialogs:
-  // "Where have you been?" and the rest wait for it, so "Start exploring" leads into them.
+  // "Where have you been?" and the rest wait for it, so "Start exploring" leads into them. Only
+  // once the account's settings are in (`settingsLoaded`; 2 Jan 2027, the user's report), not on
+  // this browser's copy of them, which may be another account's.
   const cookiesAnswered = useCookieChoiceMade();
   const welcomeWanted = welcomeDue({ signedIn, shareCode, settings });
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [welcomeChecked, setWelcomeChecked] = useState(false);
   useEffect(() => {
-    if (!dataReady || welcomeChecked) return;
+    if (!dataReady || !settingsLoaded || welcomeChecked) return;
     let shown = !welcomeWanted;
     try {
       shown = shown || sessionStorage.getItem(WELCOME_SHOWN_KEY) === '1';
@@ -683,7 +685,7 @@ function MapExperience({ map, trips, role, actions = null, shareCode = null, inv
       },
       () => setWelcomeChecked(true),
     );
-  }, [dataReady, welcomeWanted, welcomeChecked, cookiesAnswered, onChangeSetting]);
+  }, [dataReady, settingsLoaded, welcomeWanted, welcomeChecked, cookiesAnswered, onChangeSetting]);
 
   // "Where have you been?" (QuickFillDialog; 22 Nov 2026, the user's wish: optional, once the
   // map first loads, never on the sign-up pages): once per account (the viewer's setting

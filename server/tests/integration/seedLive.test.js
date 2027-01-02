@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import app from '../../src/server.js';
 import { PASSWORD, cleanUp, data, prisma, sentEmails, signUp, testEmail, trackUser } from './helpers.js';
-import { addMissingAccounts, resetSeedPassword, trimSeededExtraMaps } from '../../prisma/seed/liveAccounts.js';
+import { addMissingAccounts, resetOwnerAccount, resetSeedPassword, trimSeededExtraMaps } from '../../prisma/seed/liveAccounts.js';
 import { SPECIAL_ACCOUNTS } from '../../prisma/seed/data/specialAccounts.js';
 import { OWNER_ACCOUNT } from '../../prisma/seed/owner.js';
 import { DEFAULT_MAP_NAME } from '../../src/services/travel/maps.js';
@@ -282,5 +282,70 @@ describe('a new password for a special account', () => {
     const missing = testEmail('ResetMissing');
     await expect(resetSeedPassword(missing, { accounts: [friendAt(missing)] })).rejects.toThrow(/has no account yet/);
     await expect(resetSeedPassword('', { accounts: [] })).rejects.toThrow(/No address/);
+  });
+});
+
+// 2 Jan 2027, the user's wish: the live site's owner account still had the two maps the seed
+// wrote before 25 Dec (`npm run seed:live -- --reset-owner`)
+describe('setting the owner’s account back to a new one’s', () => {
+  const oldOwnerAt = (email) => ({
+    ...ownerAt(email),
+    maps: [
+      { name: "Tom & Gigie's travels", groupType: 'COUPLE', travellers: ['Tom', 'Gigie'] },
+      { name: "Tom's travels", groupType: 'SOLO', travellers: ['Tom'] },
+    ],
+  });
+
+  it('deletes every map on it for good, takes it off shared ones, and leaves one new solo map', async () => {
+    const email = testEmail('ResetOwnerMaps');
+    await addMissingAccounts({ owner: oldOwnerAt(email), ownerPassword: PASSWORD, accounts: [] });
+    const user = await track(email);
+    const oldMaps = await mapsOf(user.id);
+    expect(oldMaps).toHaveLength(2);
+    // One in the bin, and the account changed since: a plain user, unverified, switched off, its plan gone
+    await prisma.travelMap.update({ where: { id: oldMaps[1].id }, data: { deletedAt: new Date() } });
+    await prisma.user.update({ where: { id: user.id }, data: { role: 'USER', emailVerified: false, isActive: false } });
+    await prisma.planGrant.deleteMany({ where: { userId: user.id } });
+    // The map settings it saved: the welcome seen, the old defaults (its profile made by the first save)
+    const saved = { welcomeShown: true, mapType: 'regular' };
+    await prisma.profile.upsert({ where: { userId: user.id }, create: { userId: user.id, mapSettings: saved }, update: { mapSettings: saved } });
+    // Shared on a friend's map
+    const friend = await signUp('ResetOwnerFriend');
+    const friendMap = await prisma.travelMap.findFirstOrThrow({ where: { ownerId: friend.user.id } });
+    await prisma.mapMember.create({ data: { mapId: friendMap.id, userId: user.id, role: 'EDITOR' } });
+
+    expect(await resetOwnerAccount({ owner: ownerAt(email) })).toEqual({ email, mapsDeleted: 2, sharesLeft: 1 });
+
+    const maps = await mapsOf(user.id);
+    expect(maps).toHaveLength(1);
+    expect(maps[0]).toMatchObject({ name: DEFAULT_MAP_NAME, groupType: 'SOLO', defaultForOwnerId: user.id, deletedAt: null });
+    expect(maps[0].travellers).toMatchObject([{ userId: user.id }]);
+    expect(await prisma.travelMap.count({ where: { id: { in: oldMaps.map((m) => m.id) } } })).toBe(0);
+    expect(await prisma.mapMember.count({ where: { userId: user.id } })).toBe(0);
+    expect(await prisma.travelMap.count({ where: { id: friendMap.id } })).toBe(1);
+
+    expect(await prisma.user.findUnique({ where: { id: user.id } })).toMatchObject({ role: 'DEVELOPER', emailVerified: true, isActive: true });
+    expect(await prisma.planGrant.findMany({ where: { userId: user.id } })).toMatchObject([{ plan: 'PREMIUM', endsAt: FOR_LIFE_ENDS_AT, extraMaps: 0 }]);
+    // No saved map settings, as a new account: the map greets it and opens with the defaults
+    expect((await prisma.profile.findUniqueOrThrow({ where: { userId: user.id } })).mapSettings).toBeNull();
+    // Its password still signs in
+    const { agent, status } = await signIn(email, PASSWORD);
+    expect(status).toBe(200);
+    expect(data(await agent.get('/api/users/map-settings'))).toEqual({ mapSettings: null });
+  });
+
+  it('keeps the plan it has, and does nothing for an address with no account', async () => {
+    const email = testEmail('ResetOwnerAgain');
+    await addMissingAccounts({ owner: ownerAt(email), ownerPassword: PASSWORD, accounts: [] });
+    const user = await track(email);
+    const [first] = await mapsOf(user.id);
+
+    expect(await resetOwnerAccount({ owner: ownerAt(email) })).toEqual({ email, mapsDeleted: 1, sharesLeft: 0 });
+    const maps = await mapsOf(user.id);
+    expect(maps).toHaveLength(1);
+    expect(maps[0].id).not.toBe(first.id);
+    expect(await prisma.planGrant.count({ where: { userId: user.id } })).toBe(1);
+
+    expect(await resetOwnerAccount({ owner: ownerAt(testEmail('ResetOwnerNobody')) })).toBeNull();
   });
 });

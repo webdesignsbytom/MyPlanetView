@@ -20,28 +20,37 @@ function savePending(pendingRef) {
 /**
  * The viewer's map preferences. Always kept in this browser, which gives the first paint;
  * when `remote` (signed in) they're also loaded from the profile (and that copy kept in
- * this browser) and saved to it, a moment after the last change.
+ * this browser) and saved to it, a moment after the last change. `loaded`: the profile's
+ * answer is in (or failed), or there's none to wait for; what's kept once per account
+ * (`welcomeShown`, `countriesAsked`) is only sure after it.
  */
 export default function useMapSettings({ remote = false } = {}) {
   const [settings, setSettings] = useState(keptMapSettings);
+  const [answered, setAnswered] = useState(false);
   const changedRef = useRef(false);
 
   // Signed in: the profile's settings win over this browser's. The page draws with this
   // browser's copy first; the profile's are kept here too, so the next visit starts with
-  // them rather than redrawing in another style once they arrive.
+  // them rather than redrawing in another style once they arrive. A profile with none saved
+  // (a new account) gets the defaults, not this browser's copy, which may be another
+  // account's (2 Jan 2027, the user's report: a new account was shown "Where have you been?"
+  // and not the welcome, as the copy said it had been welcomed).
   useEffect(() => {
     if (!remote) return undefined;
     let cancelled = false;
     getMapSettings()
       .then(({ mapSettings }) => {
-        if (cancelled || !mapSettings || changedRef.current) return;
+        if (cancelled || changedRef.current) return;
         const clean = cleanMapSettings(mapSettings);
         setStoredItem(MAP_SETTINGS_STORAGE_KEY, JSON.stringify(clean));
         // Unchanged: keep the same object, so nothing re-renders
         setSettings((prev) => (JSON.stringify(prev) === JSON.stringify(clean) ? prev : clean));
       })
       .catch(() => {
-        // No saved settings yet, or the endpoint is unavailable: this browser's copy stands
+        // The endpoint is unavailable: this browser's copy stands
+      })
+      .finally(() => {
+        if (!cancelled) setAnswered(true);
       });
     return () => {
       cancelled = true;
@@ -70,5 +79,5 @@ export default function useMapSettings({ remote = false } = {}) {
     setSettings((prev) => cleanMapSettings({ ...prev, [key]: value }));
   }, []);
 
-  return { settings, updateSetting };
+  return { settings, updateSetting, loaded: !remote || answered };
 }

@@ -4,9 +4,11 @@
 // never changes an account that's already there (its password, membership and maps stay as
 // they are): an address with an account is skipped. Run by `npm run seed:live`
 // (scripts/seed-live.mjs). No email goes out: the sign-ups' verification emails are off.
+import { Prisma } from '@prisma/client';
 import { prisma } from '../../src/prisma.js';
 import { auth, disableAuthEmails } from '../../src/auth.js';
 import { LIVE_MAP } from '../../src/domain/maps.js';
+import { deleteMapWithFiles, ensureDefaultMap } from '../../src/services/travel/maps.js';
 import { FOR_LIFE_ENDS_AT } from '../../src/utils/promoCodes.js';
 import { OWNER_ACCOUNT, usableOwnerPassword } from './owner.js';
 import { createSpecialAccount } from './specialAccounts.js';
@@ -61,6 +63,61 @@ export async function addMissingAccounts({
     made({ email: account.email, password });
   }
   return { created, existing, ownerSkipped };
+}
+
+/**
+ * The owner's account set back to a new one's (2 Jan 2027, the user's wish: the live site's
+ * still had the two maps the seed wrote before 25 Dec, "Tom & Gigie's travels" and "Tom's
+ * travels"). Only with `npm run seed:live -- --reset-owner`, as it wipes what's on the account:
+ * every map it owns goes for good, the bin's too, with their photos' files and videos
+ * (deleteMapWithFiles), and it leaves every map and trip shared with it. Then it's as `owner`
+ * writes it (its role, verified, active, its for-life plan) with one new solo map, as a
+ * sign-up's, and no saved map settings, so the map opens with the defaults and greets it as a
+ * new account (the same day, the user's report: the welcome it had seen kept it from showing,
+ * and "Where have you been?" came instead). Its password, sessions and two-step sign-in stay as
+ * they are.
+ * -> `{ email, mapsDeleted, sharesLeft }`, or null when the address has no account
+ */
+export async function resetOwnerAccount({ owner = OWNER_ACCOUNT } = {}) {
+  const problem = specialAccountProblem(owner);
+  if (problem) throw new Error(`Owner account not reset: ${problem}`);
+  const user = await prisma.user.findUnique({ where: { email: owner.email }, select: { id: true, name: true } });
+  if (!user) return null;
+
+  // Every map it owns, the bin's included (no LIVE_MAP): they all go for good
+  const maps = await prisma.travelMap.findMany({ where: { ownerId: user.id }, select: { id: true } });
+  for (const { id } of maps) await deleteMapWithFiles(id);
+  const [tripShares, mapShares] = await prisma.$transaction([
+    prisma.tripMember.deleteMany({ where: { userId: user.id } }),
+    prisma.mapMember.deleteMany({ where: { userId: user.id } }),
+  ]);
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { emailVerified: true, isActive: true, ...(owner.role ? { role: owner.role } : {}) },
+  });
+  await prisma.profile.updateMany({ where: { userId: user.id }, data: { mapSettings: Prisma.DbNull } });
+  const { membership } = owner;
+  if (membership?.forLife) {
+    const kept = await prisma.planGrant.findFirst({
+      where: { userId: user.id, plan: membership.plan, endsAt: FOR_LIFE_ENDS_AT },
+      select: { id: true },
+    });
+    if (!kept) {
+      await prisma.planGrant.create({
+        data: {
+          userId: user.id,
+          plan: membership.plan,
+          startsAt: new Date(),
+          endsAt: FOR_LIFE_ENDS_AT,
+          extraMaps: membership.extraMaps ?? 0,
+          reason: membership.reason ?? null,
+        },
+      });
+    }
+  }
+  await ensureDefaultMap({ id: user.id, name: user.name || owner.name });
+  return { email: owner.email, mapsDeleted: maps.length, sharesLeft: mapShares.count + tripShares.count };
 }
 
 /**

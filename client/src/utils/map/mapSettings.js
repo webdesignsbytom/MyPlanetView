@@ -23,7 +23,9 @@ export const LANDMARK_PIN_MODE_IDS = LANDMARK_PIN_MODES.map((mode) => mode.id);
 
 export const DEFAULT_MAP_SETTINGS = {
   style: 'animated',
-  mapType: 'regular',
+  // Detailed, and the lines' labels and the country names on (2 Jan 2027, the user's wish; it
+  // was Regular with both off)
+  mapType: 'detailed',
   // Only the passport's landmarks, at every zoom (18 Nov 2026, the user's wish; it was 'zoomed')
   landmarkPins: 'stamped',
   // The statistics' distances (utils/map/distanceUnits.js; 24 Nov 2026, the user's wish:
@@ -31,9 +33,9 @@ export const DEFAULT_MAP_SETTINGS = {
   // kilometres, unless one is chosen
   distanceUnit: 'auto',
   showGrid: true,
-  showGridLabels: false,
+  showGridLabels: true,
   animatedSea: true,
-  showCountryNames: false,
+  showCountryNames: true,
   // Each country's name in its own language and script (utils/map/countryLocalNames.js: the
   // first, main one; 13 Dec 2026, the user's wish) on the map, its hover card and its ticket's
   // title, instead of the English: 日本, Россия, مصر. Lists and pickers stay in English

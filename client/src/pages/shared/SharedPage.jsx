@@ -40,7 +40,7 @@ function SharedPage() {
 function SharedLink() {
   const { code } = useParams();
   const { user, isAuthenticated } = useAuth();
-  const { settings, updateSetting } = useMapSettings({ remote: isAuthenticated });
+  const { settings, updateSetting, loaded: settingsLoaded } = useMapSettings({ remote: isAuthenticated });
   const [shared, setShared] = useState(null);
   const [error, setError] = useState(null);
 
@@ -125,6 +125,7 @@ function SharedLink() {
           invite={shared.invite}
           currentUser={user}
           settings={settings}
+          settingsLoaded={settingsLoaded}
           onChangeSetting={updateSetting}
         />
       </Suspense>

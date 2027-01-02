@@ -9,6 +9,9 @@
 //      and again at the end, whatever fails after it);
 //   3. the site's images in assets/media/ (posters, landmark, festival, One Shots' and postcard
 //      photos) sent to the public bucket, only what it lacks (as `npm run media:upload`).
+// With `-- --reset-owner` (2 Jan 2027, the user's wish), step 2 also sets the owner's account
+// back to a new one's: every map on it deleted for good, then one new solo map and no saved map
+// settings (so the map greets it as new again); its password and sign-in kept (resetOwnerAccount, prisma/seed/liveAccounts.js). Only ever on that flag.
 // The user runs it, with the live env file:
 //   DOTENV_CONFIG_PATH=<the live env file> npm run seed:live
 // Env (DOTENV_CONFIG_PATH's file), then the seed's own connection (the direct URL, not
@@ -17,9 +20,11 @@ import 'dotenv/config';
 import '../prisma/seed/connection.js';
 import { prisma } from '../src/prisma.js';
 import { upsertCountries, upsertLandmarks } from '../prisma/seed/reference.js';
-import { addMissingAccounts } from '../prisma/seed/liveAccounts.js';
+import { addMissingAccounts, resetOwnerAccount } from '../prisma/seed/liveAccounts.js';
 import { OWNER_ACCOUNT } from '../prisma/seed/owner.js';
 import { uploadPublicMedia } from './upload-public-media.mjs';
+
+const RESET_OWNER = process.argv.includes('--reset-owner');
 
 // The new special accounts' logins, `{ email, password }`
 const logins = [];
@@ -42,8 +47,19 @@ async function main() {
       if (login.password) logins.push(login);
     },
   });
-  for (const email of existing) console.log(`   ${email} has an account already: left as it is`);
+  for (const email of existing) {
+    if (!(RESET_OWNER && email === OWNER_ACCOUNT.email)) console.log(`   ${email} has an account already: left as it is`);
+  }
   if (ownerSkipped) console.log(`   ${OWNER_ACCOUNT.email} skipped: set SEED_OWNER_PASSWORD (8+ characters) to add it`);
+  if (RESET_OWNER) {
+    const reset = await resetOwnerAccount();
+    if (!reset) console.log(`   ${OWNER_ACCOUNT.email} has no account: nothing to reset`);
+    else {
+      console.log(
+        `   ${reset.email} reset: ${reset.mapsDeleted} map(s) deleted for good, taken off ${reset.sharesLeft} shared map(s) and trip(s), one new solo map made. Password and sign-in kept.`,
+      );
+    }
+  }
 
   console.log('3. The site’s images');
   const { failed } = await uploadPublicMedia();

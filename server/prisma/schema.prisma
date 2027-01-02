@@ -513,8 +513,9 @@ model TravelMap {
   // 25 Nov 2026, the user's wish: on all the map's styles, not one style's design): their badge
   // (as always), one colour over each one's own, or both; `visitedColour` "#rrggbb", or null for
   // the map style's usual one (CHECK travel_map_visited_colour); `visitedFinish` gold, silver
-  // or bronze metal in place of that colour, or null for the plain colour
-  visitedLook   VisitedLook    @default(BADGE)
+  // or bronze metal in place of that colour, or null for the plain colour. A new map has both
+  // (2 Jan 2027, the user's wish; it was the badge)
+  visitedLook   VisitedLook    @default(BOTH)
   visitedColour String?
   visitedFinish VisitedFinish?
   // The passport's cover colour (26 Nov 2026, the user's wish: "just the cover colour"): one of

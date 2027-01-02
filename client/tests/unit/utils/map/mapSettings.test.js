@@ -19,17 +19,19 @@ import { MAP_TYPE_IDS } from '@/utils/map/mapTypes';
 import * as server from '../../../../../server/src/utils/mapSettings.js';
 
 describe('the defaults', () => {
-  it('open the World map, Regular, with only the passport’s landmark pins', () => {
+  // Detailed since 2 Jan 2027 (the user's wish; it was Regular)
+  it('open the World map, Detailed, with only the passport’s landmark pins', () => {
     expect(DEFAULT_MAP_SETTINGS.style).toBe('animated');
-    expect(DEFAULT_MAP_SETTINGS.mapType).toBe('regular');
+    expect(DEFAULT_MAP_SETTINGS.mapType).toBe('detailed');
     expect(DEFAULT_MAP_SETTINGS.landmarkPins).toBe('stamped');
   });
 
-  it('switch every feature on but the grid’s labels, the country names and their own names, and haven’t asked about countries yet', () => {
+  // The lines' labels and the country names on since 2 Jan 2027 (the user's wish)
+  it('switch every feature on but the countries’ own names, and haven’t asked about countries yet', () => {
     const off = Object.entries(DEFAULT_MAP_SETTINGS)
       .filter(([, value]) => value === false)
       .map(([key]) => key);
-    expect(off.sort()).toEqual(['countriesAsked', 'ownCountryNames', 'showCountryNames', 'showGridLabels', 'welcomeShown']);
+    expect(off.sort()).toEqual(['countriesAsked', 'ownCountryNames', 'welcomeShown']);
   });
 
   it('keep the browser’s copy under one key', () => {
@@ -197,7 +199,7 @@ describe('cleanMapSettings', () => {
     expect(clean.showTips).toBe(true);
     expect(clean.showCelebrations).toBe(true);
     expect(clean.countriesAsked).toBe(false);
-    expect(clean.mapType).toBe('regular');
+    expect(clean.mapType).toBe('detailed');
     expect(clean.landmarkPins).toBe('stamped');
   });
 

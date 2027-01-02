@@ -23,8 +23,9 @@ describe('the visited look', () => {
     expect((await owner.agent.post(`/api/maps/${map.id}/members`).send({ email: viewer.email, role: 'VIEWER' })).status).toBe(201);
   });
 
-  it('starts as badges, with the style’s own colour and no metal', async () => {
-    expect(lookOf(await mapFor(owner))).toEqual({ visitedLook: 'BADGE', visitedColour: null, visitedFinish: null });
+  // A colour and a badge since 2 Jan 2027 (the user's wish; it was the badge)
+  it('starts as a colour and a badge, with the style’s own colour and no metal', async () => {
+    expect(lookOf(await mapFor(owner))).toEqual({ visitedLook: 'BOTH', visitedColour: null, visitedFinish: null });
   });
 
   it('saves a colour, in any case, and gives it to everyone in every style, share links too', async () => {

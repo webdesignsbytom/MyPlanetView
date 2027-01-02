@@ -47,7 +47,7 @@ function MapPage() {
   const mapId = routeMapId || defaultMapId;
   // Visits show before the server answers, unless it's sure to refuse (an unverified email)
   const travelMap = useTravelMap(mapId, { optimistic: user?.emailVerified !== false });
-  const { settings, updateSetting } = useMapSettings({ remote: true });
+  const { settings, updateSetting, loaded: settingsLoaded } = useMapSettings({ remote: true });
 
   // The map's photo lists (and the landmarks, when pins show from the start: the landmark
   // pins setting on 'always' or 'stamped') alongside the map, not after it. A phone opens fully zoomed out, a little under desktop size, with no pins.
@@ -115,6 +115,7 @@ function MapPage() {
           actions={travelMap}
           currentUser={user}
           settings={settings}
+          settingsLoaded={settingsLoaded}
           onChangeSetting={updateSetting}
         />
       </Suspense>

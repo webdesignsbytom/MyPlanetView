@@ -373,12 +373,13 @@ describe('SettingsPanel', () => {
 
   it('changes the viewer’s own settings', () => {
     const { onChangeSetting, container } = open();
-    fireEvent.click(screen.getByLabelText(/Detailed/));
+    // Detailed to start with (2 Jan 2027, the user's wish)
+    fireEvent.click(screen.getByLabelText(/Regular/));
     choose('Map overlays');
     fireEvent.click(screen.getByLabelText('Always, at every zoom'));
     fireEvent.click(container.querySelector('#setting-showMoments'));
     expect(onChangeSetting.mock.calls).toEqual([
-      ['mapType', 'detailed'],
+      ['mapType', 'regular'],
       ['landmarkPins', 'always'],
       ['showMoments', false],
     ]);

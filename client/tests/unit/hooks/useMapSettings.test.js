@@ -55,6 +55,48 @@ describe('useMapSettings', () => {
     expect(putMapSettings).not.toHaveBeenCalled();
   });
 
+  // 2 Jan 2027, the user's report: a new account on a browser another had used skipped the welcome
+  it('signed in with none saved: the defaults, not this browser’s copy, which may be another account’s', async () => {
+    localStorage.setItem(MAP_SETTINGS_STORAGE_KEY, JSON.stringify({ style: 'starry', welcomeShown: true, mapType: 'regular' }));
+    const { result } = renderHook(() => useMapSettings({ remote: true }));
+    expect(result.current.settings.welcomeShown).toBe(true);
+    await flush();
+    expect(result.current.settings).toEqual(DEFAULT_MAP_SETTINGS);
+    expect(stored()).toEqual(DEFAULT_MAP_SETTINGS);
+    expect(putMapSettings).not.toHaveBeenCalled();
+  });
+
+  it('is loaded at once signed out, and signed in once the profile answers', async () => {
+    expect(renderHook(() => useMapSettings()).result.current.loaded).toBe(true);
+    let answer;
+    getMapSettings.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { result } = renderHook(() => useMapSettings({ remote: true }));
+    expect(result.current.loaded).toBe(false);
+    await act(async () => answer({ mapSettings: { style: 'old-map' } }));
+    expect(result.current.loaded).toBe(true);
+    expect(result.current.settings.style).toBe('old-map');
+  });
+
+  it('is loaded when the profile can’t answer, on this browser’s copy', async () => {
+    localStorage.setItem(MAP_SETTINGS_STORAGE_KEY, JSON.stringify({ style: 'starry' }));
+    getMapSettings.mockRejectedValue(new Error('offline'));
+    const { result } = renderHook(() => useMapSettings({ remote: true }));
+    await flush();
+    expect(result.current.loaded).toBe(true);
+    expect(result.current.settings.style).toBe('starry');
+  });
+
+  it('waits again when someone signs in after the page opened', async () => {
+    let answer;
+    getMapSettings.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { result, rerender } = renderHook(({ remote }) => useMapSettings({ remote }), { initialProps: { remote: false } });
+    expect(result.current.loaded).toBe(true);
+    rerender({ remote: true });
+    expect(result.current.loaded).toBe(false);
+    await act(async () => answer({ mapSettings: null }));
+    expect(result.current.loaded).toBe(true);
+  });
+
   it('keeps the same settings object when the profile says the same', async () => {
     getMapSettings.mockResolvedValue({ mapSettings: { ...DEFAULT_MAP_SETTINGS } });
     const { result } = renderHook(() => useMapSettings({ remote: true }));
