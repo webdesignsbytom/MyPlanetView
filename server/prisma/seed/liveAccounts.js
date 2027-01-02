@@ -4,11 +4,11 @@
 // never changes an account that's already there (its password, membership and maps stay as
 // they are): an address with an account is skipped. Run by `npm run seed:live`
 // (scripts/seed-live.mjs). No email goes out: the sign-ups' verification emails are off.
-import { Prisma } from '@prisma/client';
 import { prisma } from '../../src/prisma.js';
-import { auth, disableAuthEmails } from '../../src/auth.js';
+import { auth, deleteUserMedia, disableAuthEmails } from '../../src/auth.js';
+import { deleteUserById } from '../../src/domain/users.js';
 import { LIVE_MAP } from '../../src/domain/maps.js';
-import { deleteMapWithFiles, ensureDefaultMap } from '../../src/services/travel/maps.js';
+import { deleteMapWithFiles } from '../../src/services/travel/maps.js';
 import { FOR_LIFE_ENDS_AT } from '../../src/utils/promoCodes.js';
 import { OWNER_ACCOUNT, usableOwnerPassword } from './owner.js';
 import { createSpecialAccount } from './specialAccounts.js';
@@ -66,58 +66,50 @@ export async function addMissingAccounts({
 }
 
 /**
- * The owner's account set back to a new one's (2 Jan 2027, the user's wish: the live site's
- * still had the two maps the seed wrote before 25 Dec, "Tom & Gigie's travels" and "Tom's
- * travels"). Only with `npm run seed:live -- --reset-owner`, as it wipes what's on the account:
- * every map it owns goes for good, the bin's too, with their photos' files and videos
- * (deleteMapWithFiles), and it leaves every map and trip shared with it. Then it's as `owner`
- * writes it (its role, verified, active, its for-life plan) with one new solo map, as a
- * sign-up's, and no saved map settings, so the map opens with the defaults and greets it as a
- * new account (the same day, the user's report: the welcome it had seen kept it from showing,
- * and "Where have you been?" came instead). Its password, sessions and two-step sign-in stay as
- * they are.
- * -> `{ email, mapsDeleted, sharesLeft }`, or null when the address has no account
+ * The owner's account wiped and made again, as new (2 Jan 2027, the user's wish: "a full reset
+ * that gives me nothing but an account with my admin settings and lifetime First Class and email
+ * approved... nothing done on the site"). Only with `npm run seed:live -- --reset-owner`, and
+ * only with SEED_OWNER_PASSWORD set (8+ characters), the password it signs in with after:
+ * without one nothing is changed. It goes as the site deletes an account, with nothing handed on:
+ * 1. every map it owns, the bin's too, for good, with their photos' files and videos
+ *    (deleteMapWithFiles), so none passes to an editor or a co-owner;
+ * 2. the site's own account deletion (auth.js deleteUserMedia): any subscription ended in Stripe
+ *    (if Stripe can't be told, it stops there and the account stays), its photos on other
+ *    people's maps left there as those maps' owners', the challenges it started handed on, its
+ *    avatar's files;
+ * 3. the account itself, which takes everything else of its own with it: sessions, two-step
+ *    sign-in, settings, memberships, badges, games, plans given, emails' choices. What it made
+ *    that lives on without it (a challenge others are in, the admin log's events) is no longer
+ *    its.
+ * Then it's made again as `owner` writes it, as the seed makes it (createSpecialAccount): its
+ * role, verified, its for-life plan and one new solo map, with no map settings saved, so the map
+ * greets it as new (the same day, the user's report: the welcome it had seen kept it from
+ * showing).
+ * -> `{ email, mapsDeleted, sharesLeft, photosLeft }`, or null when the address has no account
  */
-export async function resetOwnerAccount({ owner = OWNER_ACCOUNT } = {}) {
+export async function resetOwnerAccount({ owner = OWNER_ACCOUNT, ownerPassword = process.env.SEED_OWNER_PASSWORD } = {}) {
   const problem = specialAccountProblem(owner);
   if (problem) throw new Error(`Owner account not reset: ${problem}`);
-  const user = await prisma.user.findUnique({ where: { email: owner.email }, select: { id: true, name: true } });
+  const user = await prisma.user.findUnique({ where: { email: owner.email } });
   if (!user) return null;
+  if (!usableOwnerPassword(ownerPassword)) {
+    throw new Error('Owner account not reset: set SEED_OWNER_PASSWORD (8+ characters), the password it signs in with after. Nothing was changed.');
+  }
+  disableAuthEmails();
 
   // Every map it owns, the bin's included (no LIVE_MAP): they all go for good
   const maps = await prisma.travelMap.findMany({ where: { ownerId: user.id }, select: { id: true } });
   for (const { id } of maps) await deleteMapWithFiles(id);
-  const [tripShares, mapShares] = await prisma.$transaction([
-    prisma.tripMember.deleteMany({ where: { userId: user.id } }),
-    prisma.mapMember.deleteMany({ where: { userId: user.id } }),
+  const [tripShares, mapShares, photosLeft] = await Promise.all([
+    prisma.tripMember.count({ where: { userId: user.id } }),
+    prisma.mapMember.count({ where: { userId: user.id } }),
+    prisma.photo.count({ where: { uploaderId: user.id } }),
   ]);
+  await deleteUserMedia(user);
+  await deleteUserById(user.id);
 
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { emailVerified: true, isActive: true, ...(owner.role ? { role: owner.role } : {}) },
-  });
-  await prisma.profile.updateMany({ where: { userId: user.id }, data: { mapSettings: Prisma.DbNull } });
-  const { membership } = owner;
-  if (membership?.forLife) {
-    const kept = await prisma.planGrant.findFirst({
-      where: { userId: user.id, plan: membership.plan, endsAt: FOR_LIFE_ENDS_AT },
-      select: { id: true },
-    });
-    if (!kept) {
-      await prisma.planGrant.create({
-        data: {
-          userId: user.id,
-          plan: membership.plan,
-          startsAt: new Date(),
-          endsAt: FOR_LIFE_ENDS_AT,
-          extraMaps: membership.extraMaps ?? 0,
-          reason: membership.reason ?? null,
-        },
-      });
-    }
-  }
-  await ensureDefaultMap({ id: user.id, name: user.name || owner.name });
-  return { email: owner.email, mapsDeleted: maps.length, sharesLeft: mapShares.count + tripShares.count };
+  await createSpecialAccount(owner, ownerPassword);
+  return { email: owner.email, mapsDeleted: maps.length, sharesLeft: mapShares + tripShares, photosLeft };
 }
 
 /**
